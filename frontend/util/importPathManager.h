@@ -229,8 +229,6 @@ public:
         // NOLINTEND(misc-non-private-member-variables-in-classes)
     };
 
-    using FileDependenciesMap = ArenaUnorderedMap<ArenaString, ArenaUnorderedSet<ArenaString>>;
-
     explicit ImportPathManager(public_lib::Context *context);
 
     NO_COPY_SEMANTIC(ImportPathManager);
@@ -301,21 +299,6 @@ public:
         return srcPos_;
     }
 
-    const auto &GetFileDependencies() const
-    {
-        return fileDependencies_;
-    }
-
-    auto &GetFileDependencies()
-    {
-        return fileDependencies_;
-    }
-
-    void AddFileDependencies(std::string_view file, std::string_view depFile)
-    {
-        fileDependencies_[ArenaString {file}].emplace(depFile);
-    }
-
 private:
     void SetupGlobalProgram(public_lib::Context *ctx);
 
@@ -355,8 +338,6 @@ private:
     mutable lexer::SourcePosition srcPos_ {};
     struct AbcFile;
     std::unordered_map<std::string, std::unique_ptr<AbcFile>> abcFiles_;
-
-    FileDependenciesMap fileDependencies_;
 };
 
 }  // namespace ark::es2panda::util

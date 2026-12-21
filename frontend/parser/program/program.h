@@ -319,6 +319,7 @@ public:
 
     void AddModuleSource(Program *source)
     {
+        source->moduleOwner_ = this;
         moduleSources_.push_back(source);
     }
 
@@ -384,12 +385,12 @@ public:
 
     void SetProgramModified(bool isModified)
     {
-        isModified_ = isModified;
+        moduleOwner_->isModified_ = isModified;
     }
 
     bool IsProgramModified() const
     {
-        return isModified_;
+        return moduleOwner_->isModified_;
     }
 
     bool IsBuiltSimultaneously() const;
@@ -470,6 +471,8 @@ private:
     mutable ArenaString *cachedRelativePath_ {nullptr};
 
     bool isASTlowered_ {};
+    // Positions refer to individual files, but binding and checking operate on the merged module.
+    Program *moduleOwner_ {this};
     bool isModified_ {true};
     bool isBuiltSimultaneously_ {false};
 

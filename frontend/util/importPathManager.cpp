@@ -104,7 +104,6 @@ parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, 
         return nullptr;
     }
 
-    AddFileDependencies(importer->AbsoluteName().Utf8(), importInfo.ResolvedSource());
     LOG(DEBUG, ES2PANDA) << "[" << importer->ModuleName() << "] " << "Import " << importPath->ToString()
                          << " resolved to " << importInfo.ResolvedSource();
     auto *importedProgram = LookupImportDataAndIntroduceProgram(&importInfo);

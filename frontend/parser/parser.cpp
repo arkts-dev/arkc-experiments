@@ -291,7 +291,6 @@ void Parser::ParseSource(Program *program)
             auto *part = file == path ? program : imports->LoadModuleFile(file);
             if (part != program) {
                 program->AddModuleSource(part);
-                imports->AddFileDependencies(path, file);
             }
             ParseModuleFile(part);
             ES2PANDA_ASSERT(part->HasModuleDeclaration() && part->ModuleName() == module->first);

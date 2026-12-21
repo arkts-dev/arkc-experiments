@@ -35,3 +35,7 @@ export function produced(
 export function defaultEvaluations(): int {
     return evaluations;
 }
+
+export class Plain {
+    value: int = 17;
+}

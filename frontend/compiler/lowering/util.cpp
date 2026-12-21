@@ -28,6 +28,8 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/module.h"
+#include "ir/ets/reExportDeclaration.h"
+#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
@@ -276,60 +278,44 @@ static varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *v
     return scope;
 }
 
-static bool ExtendModifiedFlagOnDependentPrograms(public_lib::Context *ctx, parser::Program *program)
+static void MarkDependentPrograms(public_lib::Context *ctx, parser::Program *program)
 {
-    auto *globalProg = ctx->parserProgram;
-
-    std::map<std::string_view, parser::Program *> programsByPath;
-    programsByPath.emplace(program->AbsoluteName().Utf8(), program);
-    globalProg->GetExternalDecls()->Visit([&programsByPath](auto *dependency) {
-        programsByPath.emplace(dependency->AbsoluteName().Utf8(), dependency);
-    });
-    const auto &fileDependencies = ctx->parser->GetImportPathManager()->GetFileDependencies();
+    // An ABC may supply several modules with no source filename. Use the same
+    // resolved imports as the binder, including forwarded declarations.
+    const auto *imports = ctx->parser->GetImportPathManager();
     std::map<parser::Program *, std::vector<parser::Program *>> importers;
-    std::vector<parser::Program *> pending {program};
     std::vector<parser::Program *> modified;
-    std::set<parser::Program *> visited;
-    while (!pending.empty()) {
-        auto *current = pending.back();
-        pending.pop_back();
-        if (!visited.insert(current).second) {
-            continue;
-        }
+    auto collect = [&](parser::Program *current) {
         if (current->IsProgramModified()) {
             modified.push_back(current);
+            return;
         }
-        auto addDependency = [&](parser::Program *dependency) {
-            importers[dependency].push_back(current);
-            pending.push_back(dependency);
+        auto record = [&](const ir::ResolvedImportDeclaration *decl) {
+            if (auto *dependency = imports->SearchResolved(decl->ImportInfo())) {
+                importers[dependency].push_back(current);
+            }
         };
-        if (current->Is<util::ModuleKind::SIMULT_MAIN>()) {
-            for (auto &[_, dependency] : current->GetExternalDecls()->Direct()) {
-                addDependency(dependency);
-            }
-        } else if (auto dependencies = fileDependencies.find(ArenaString {current->AbsoluteName().Utf8()});
-                   dependencies != fileDependencies.end()) {
-            for (const auto &path : dependencies->second) {
-                if (auto found = programsByPath.find(path); found != programsByPath.end()) {
-                    addDependency(found->second);
-                }
+        for (auto *stmt : current->Ast()->Statements()) {
+            if (stmt->IsResolvedImportDeclaration()) {
+                record(stmt->AsResolvedImportDeclaration());
             }
         }
-    }
-
-    visited.clear();
+        for (auto *decl : current->Exports().reExports) {
+            record(decl->GetResolvedImportDeclarations());
+        }
+    };
+    collect(program);
+    program->GetExternalDecls()->Visit(collect);
     while (!modified.empty()) {
         auto *current = modified.back();
         modified.pop_back();
-        if (!visited.insert(current).second) {
-            continue;
+        for (auto *dependent : importers[current]) {
+            if (!dependent->IsProgramModified()) {
+                dependent->SetProgramModified(true);
+                modified.push_back(dependent);
+            }
         }
-        current->SetProgramModified(true);
-        const auto &dependents = importers[current];
-        modified.insert(modified.end(), dependents.begin(), dependents.end());
     }
-
-    return program->IsProgramModified();
 }
 
 static varbinder::Binder *RebindPrograms(public_lib::Context *ctx, parser::Program *program)
@@ -349,7 +335,8 @@ static varbinder::Binder *RebindPrograms(public_lib::Context *ctx, parser::Progr
 static bool RecheckProgram(PhaseManager *phaseManager, parser::Program *program)
 {
     auto ctx = phaseManager->Context();
-    if (!ExtendModifiedFlagOnDependentPrograms(ctx, program)) {
+    MarkDependentPrograms(ctx, program);
+    if (!program->IsProgramModified()) {
         return true;
     }
 

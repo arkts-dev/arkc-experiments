@@ -15,6 +15,7 @@
 
 module memo_callbacks_consumer
 
+import { read } from 'memo_plain';
 import { defaultEvaluations, produced } from 'memo-api';
 import { initCurrentStateManager, TestNode, testTick } from 'arkui.incremental.runtime';
 
@@ -23,6 +24,7 @@ function offset(): int {
 }
 
 function main(): void {
+    arktest.assertEQ(read(), 17);
     initCurrentStateManager(true);
     const delta = offset();
     let renders = 0;

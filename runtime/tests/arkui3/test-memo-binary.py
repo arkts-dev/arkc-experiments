@@ -66,7 +66,9 @@ def main(package_config, ark_build):
         producer = compile_module(driver, directory / 'producer', fixture / 'producer.ets', paths)
         # The consumer can resolve the producer only through this ABC dependency.
         producer.with_suffix('.ets').unlink()
-        consumer = compile_module(driver, directory / 'consumer', fixture / 'consumer.ets', paths, support, producer)
+        # The plugin rewrites the binary declarations while plain.ets keeps its original source.
+        consumer = compile_module(driver, directory / 'consumer', fixture / 'consumer.ets',
+                                  paths, [fixture / 'plain.ets', *support], producer)
         linked = directory / 'linked.abc'
         run([ark_build / 'bin/ark_link', '--output', linked, '--', producer, consumer], directory)
         run([ark_build / 'bin/ark', f'--boot-panda-files={stdlib}', '--load-runtimes=ets',
