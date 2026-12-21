@@ -4829,6 +4829,36 @@ TEST_F(GlobalObjectTypeTest, TypedFunctionNPacksTheErasedArguments)
     FAIL() << "Missing typed FunctionN invocation";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedLocalAssignmentYieldsTheCheckedValue)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("local_assignment_result.ets", R"(
+        function assign(x: string): string {
+            let slot: string | undefined;
+            return (slot = x);
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "assign") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *sequence = std::get_if<tir::Sequence>(&result->operation);
+        ASSERT_NE(sequence, nullptr);
+        ASSERT_EQ(sequence->code.statements.size(), 2U);
+        auto const &store = std::get<tir::Evaluate>(sequence->code.statements.back());
+        auto const &write = std::get<tir::LocalWrite>(store.value->operation);
+        EXPECT_TRUE(write.variable->TsType()->IsUnionType());
+        EXPECT_TRUE(sequence->result->Type()->IsStringType());
+        return;
+    }
+    FAIL() << "Missing typed assignment result";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

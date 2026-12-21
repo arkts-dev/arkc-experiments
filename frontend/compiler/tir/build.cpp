@@ -88,6 +88,7 @@
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
+#include "util/helpers.h"
 #include "util/options.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
@@ -1641,19 +1642,29 @@ static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpr
     return tir::ValueBuilder(body.ctx, expr).Binary(op, left, right, expr->TsType());
 }
 
-static varbinder::LocalVariable const *LocalSlot(varbinder::FunctionScope *scope, ir::Expression const *expr)
+static varbinder::LocalVariable const *LocalSlot(ir::ScriptFunction const *function, ir::Expression const *expr)
 {
     if (!expr->IsIdentifier()) {
         return nullptr;
     }
-    // Fields and imported constants can also be represented by LocalVariable.
     auto *variable = expr->Variable();
-    if (variable == nullptr || !variable->IsLocalVariable() || variable->LexicalBound() ||
-        variable->GetScope() == nullptr ||
-        (variable->GetScope() != scope->ParamScope() && variable->GetScope()->EnclosingVariableScope() != scope)) {
+    if (variable == nullptr || !variable->IsLocalVariable() || variable->LexicalBound()) {
         return nullptr;
     }
-    return variable->AsLocalVariable();
+    auto *scope = function->Scope();
+    auto *declaredScope = variable->GetScope();
+    if (declaredScope != nullptr &&
+        (declaredScope == scope->ParamScope() || declaredScope->EnclosingVariableScope() == scope)) {
+        return variable->AsLocalVariable();
+    }
+    // LEGACY: lowered block expressions can retain a scope parent from the
+    // original location. The declaration still belongs to its actual body.
+    auto *declaration = variable->Declaration();
+    auto *node = declaration != nullptr ? declaration->Node() : nullptr;
+    return variable->HasFlag(varbinder::VariableFlags::LOCAL) && node != nullptr &&
+                   util::Helpers::GetContainingFunction(node) == function
+               ? variable->AsLocalVariable()
+               : nullptr;
 }
 
 static tir::Value const *ReadEnumValue(BodyBuilder const &body, checker::Type const *source, tir::Value const *value)
@@ -1756,7 +1767,7 @@ static bool ReturnsPrevious(ir::Expression const *expr, bool discarded)
 static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression const *expr,
                                          ir::Expression const *target, bool discarded)
 {
-    auto *slot = LocalSlot(body.function->Scope(), target);
+    auto *slot = LocalSlot(body.function, target);
     if (body.adaptation != nullptr) {
         auto binding = body.adaptation->Lookup(slot);
         slot = binding.getter == nullptr && binding.projected == nullptr ? binding.slot : nullptr;
@@ -1769,9 +1780,6 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
     tir::Value const *input;
     bool const plain = assignment != nullptr && assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION;
     if (plain) {
-        if (!discarded && !body.ctx->GetChecker()->Relation()->IsIdenticalTo(expr->TsType(), slot->TsType())) {
-            return nullptr;
-        }
         input = BuildStoredValue(body, assignment->Right(), expr->TsType());
     } else {
         // The operation still uses the checked read width, which may be
@@ -1781,11 +1789,22 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
         }
         input = BuildUpdateValue(body, expr, tir::ValueBuilder(body.ctx, target).Read(slot));
     }
-    if (input == nullptr) {
-        return nullptr;
+    if (input == nullptr || input->Type()->IsNeverType()) {
+        return input;
+    }
+    auto *allocator = body.ctx->Allocator();
+    if (plain && !discarded && !body.ctx->GetChecker()->Relation()->IsIdenticalTo(expr->TsType(), slot->TsType())) {
+        // The assignment yields the checked assigned value, even if the
+        // variable stores it through a wider or erased representation.
+        tir::Sequence sequence {allocator};
+        tir::ValueBuilder values {body.ctx, expr};
+        sequence.result = values.Read(values.Bind(sequence.code, input));
+        auto *store = allocator->New<tir::Value>(tir::Value {expr, tir::LocalWrite {slot, sequence.result}});
+        sequence.code.statements.emplace_back(tir::Evaluate {store});
+        return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
     }
     tir::LocalWrite write {slot, input, ReturnsPrevious(expr, discarded)};
-    return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, write});
+    return allocator->New<tir::Value>(tir::Value {expr, write});
 }
 
 static tir::Value const *BindSequenceValue(BodyBuilder const &body, tir::Sequence &sequence, tir::Value const *input)
@@ -2489,8 +2508,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         auto field = BuildStaticField(relation, variable, expr->TsType());
         return field ? ctx->Allocator()->New<tir::Value>(tir::Value {expr, *field}) : nullptr;
     }
-    auto binding =
-        adaptation != nullptr ? adaptation->Lookup(variable) : LocalBinding {LocalSlot(function->Scope(), expr)};
+    auto binding = adaptation != nullptr ? adaptation->Lookup(variable) : LocalBinding {LocalSlot(function, expr)};
     if (binding.projected != nullptr) {
         return nullptr;
     }
@@ -2604,7 +2622,7 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
     if (!lhs->IsIdentifier()) {
         return false;
     }
-    auto *binding = LocalSlot(function->Scope(), lhs->AsIdentifier());
+    auto *binding = LocalSlot(function, lhs->AsIdentifier());
     auto *elementType = tir::ArrayElementType(checker, array);
     if (binding == nullptr) {
         return false;
