@@ -16,6 +16,7 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/iteration.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
@@ -1218,7 +1219,7 @@ static bool AddCallArgumentConstraint(Checker *checker, ArgumentConstraints &con
         return constraints.AddTupleSpread(parameter, operand->AsTupleType());
     }
     auto *element = util::Helpers::IsArrayType(operand) ? checker->GetElementTypeOfArray(operand)
-                                                        : checker->GetElementTypeOfSpreadType(operand, argument);
+                                                        : checker->ResolveSpread(operand, argument).element;
     return constraints.Add(parameter, element);
 }
 
@@ -1395,7 +1396,7 @@ static Type *GetCallSpreadElementType(Checker *checker, Type *spread, ir::Expres
     if (spread->IsTupleType()) {
         return util::Helpers::CreateUnionOfTupleConstituentTypes(checker, spread->AsTupleType());
     }
-    return checker->GetElementTypeOfSpreadType(spread, argument);
+    return checker->ResolveSpread(spread, argument).element;
 }
 
 static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argument, Signature const *substitutedSig, [[maybe_unused]] size_t index)

@@ -4924,6 +4924,38 @@ TEST_F(GlobalObjectTypeTest, TypedCallsEndBeforeArgumentsWithoutAnEvaluationPath
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedIterableSpreadTestsDoneBeforeReadingTheValue)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("iterable_spread.ets", R"(
+        class Items implements Iterable<string | undefined> {
+            $_iterator(): Iterator<string | undefined> { throw new Error("stop"); }
+        }
+        function copy(source: Items): Array<string | undefined> { return [...source]; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "copy") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *sequence = std::get_if<tir::Sequence>(&result->operation);
+        ASSERT_NE(sequence, nullptr);
+        ASSERT_EQ(sequence->code.statements.size(), 3U);
+        auto *iteration = std::get<tir::Loop *>(sequence->code.statements.back());
+        ASSERT_EQ(iteration->body.statements.size(), 3U);
+        auto const &branch = *std::get<tir::If *>(iteration->body.statements[1]);
+        auto const &test = std::get<tir::Condition::Predicate>(branch.condition.operation);
+        EXPECT_TRUE(test.operand->Type()->IsBooleanType());
+        EXPECT_TRUE(std::holds_alternative<tir::Jump>(branch.consequent.statements.front()));
+        return;
+    }
+    FAIL() << "Missing typed iterator spread";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

@@ -23,6 +23,10 @@ namespace ark::es2panda::checker {
 class Type;
 }  // namespace ark::es2panda::checker
 
+namespace ark::es2panda::checker {
+struct IteratorProtocol;
+}
+
 namespace ark::es2panda::ir {
 class SpreadElement final : public AnnotatedExpression {
 private:
@@ -66,11 +70,18 @@ public:
         optional_ = optional;
     }
 
-    void SetResolvedSpread(ResolvedSpreadKind kind, checker::Type *sourceType, checker::Type *elementType) noexcept
+    void SetResolvedSpread(ResolvedSpreadKind kind, checker::Type *sourceType, checker::Type *elementType,
+                           checker::IteratorProtocol const *iterator = nullptr) noexcept
     {
         resolvedSpreadKind_ = kind;
         resolvedSpreadSourceType_ = sourceType;
         resolvedSpreadElementType_ = elementType;
+        iterator_ = iterator;
+    }
+
+    [[nodiscard]] checker::IteratorProtocol const *Iterator() const noexcept
+    {
+        return iterator_;
     }
 
     [[nodiscard]] ResolvedSpreadKind GetResolvedSpreadKind() const noexcept
@@ -110,6 +121,7 @@ private:
     ResolvedSpreadKind resolvedSpreadKind_ {ResolvedSpreadKind::INVALID};
     checker::Type *resolvedSpreadSourceType_ {nullptr};
     checker::Type *resolvedSpreadElementType_ {nullptr};
+    checker::IteratorProtocol const *iterator_ {nullptr};
 };
 }  // namespace ark::es2panda::ir
 

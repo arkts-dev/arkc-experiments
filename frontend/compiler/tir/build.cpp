@@ -17,6 +17,7 @@
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
 #include "checker/declarations.h"
+#include "checker/iteration.h"
 #include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
@@ -728,6 +729,63 @@ static bool AppendIndexedSpread(BodyBuilder const &body, tir::Block &block, ir::
     return true;
 }
 
+template <class Append>
+static bool AppendIterableSpread(BodyBuilder const &body, tir::Block &block, ir::SpreadElement const *spread,
+                                 Append append)
+{
+    auto *protocol = spread->Iterator();
+    if (protocol == nullptr) {
+        return false;
+    }
+    auto *checker = body.ctx->GetChecker();
+    auto *allocator = body.ctx->Allocator();
+    tir::ValueBuilder values {body.ctx, spread};
+    auto *input = body.Operand(spread->Argument(), spread->GetResolvedSpreadSourceType());
+    auto *open = values.VirtualCall(protocol->open, input);
+    if (open == nullptr) {
+        return false;
+    }
+    auto *iterator = values.Read(values.Bind(block, open));
+    auto *next = values.VirtualCall(protocol->next, iterator);
+    if (next == nullptr || !next->Type()->IsObjectType()) {
+        return false;
+    }
+
+    auto empty = [&] { return tir::Block {nullptr, ArenaVector<tir::Statement>(allocator->Adapter())}; };
+    auto iteration = empty();
+    auto *item = values.Read(values.Bind(iteration, next));
+    auto read = [&](util::StringView name) -> tir::Value const * {
+        auto *field =
+            item->Type()->AsObjectType()->GetOwnProperty(checker, checker::PropertyType::INSTANCE_FIELD, name);
+        if (field == nullptr || !field->IsLocalVariable() || tir::FieldStorage(field) == nullptr) {
+            return nullptr;
+        }
+        return allocator->New<tir::Value>(
+            tir::Value {spread, tir::Field {item, field->AsLocalVariable(), field->TsType()}});
+    };
+    auto *done = read("done");
+    auto *element = read("value");
+    if (done == nullptr || element == nullptr) {
+        return false;
+    }
+    // A yielded value can be undefined. Only the protocol's done field
+    // terminates the iteration, before the value is read or converted.
+    auto finish = empty();
+    finish.statements.emplace_back(tir::Jump {spread, spread, tir::Jump::Kind::BREAK});
+    tir::Condition test {spread, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, done}};
+    iteration.statements.emplace_back(allocator->New<tir::If>(tir::If {test, std::move(finish), empty()}));
+    auto *value = allocator->New<tir::Value>(
+        tir::Value {spread, tir::Cast {element, protocol->element, tir::Cast::Mode::SOURCE_ASSERTION}});
+    auto *insert = append(value);
+    if (insert == nullptr) {
+        return false;
+    }
+    iteration.statements.emplace_back(tir::Evaluate {insert});
+    block.statements.emplace_back(allocator->New<tir::Loop>(
+        tir::Loop {spread, tir::Loop::Test::BEFORE_BODY, std::nullopt, std::move(iteration), nullptr, true}));
+    return true;
+}
+
 static tir::Value const *BuildArraySpreads(BodyBuilder const &body, ir::AstNode const *origin, tir::Operands elements,
                                            checker::Type const *elementType, checker::Type const *layout)
 {
@@ -750,8 +808,9 @@ static tir::Value const *BuildArraySpreads(BodyBuilder const &body, ir::AstNode 
     auto *buffer = allocator->New<tir::Value>(tir::Value {
         origin, tir::ArrayAllocation {bufferType, values.Int32(0), absent, tir::ArrayAllocation::Kind::RAW}});
     auto *receiver = values.Read(values.Bind(sequence.code, buffer));
+    auto buildPush = [&](tir::Value const *value) { return values.VirtualCall(push, receiver, {&value, 1}); };
     auto append = [&](tir::Value const *value) {
-        auto *call = values.VirtualCall(push, receiver, {&value, 1});
+        auto *call = buildPush(value);
         if (call == nullptr) {
             return false;
         }
@@ -772,6 +831,12 @@ static tir::Value const *BuildArraySpreads(BodyBuilder const &body, ir::AstNode 
         if (spread->GetResolvedSpreadKind() == ir::SpreadElement::ResolvedSpreadKind::TUPLE) {
             if (!ReadTupleSpread(body, sequence.code, spread,
                                  [&](auto *value) { return append(ConvertForAssignment(body, value, elementType)); })) {
+                return nullptr;
+            }
+        } else if (spread->GetResolvedSpreadKind() == ir::SpreadElement::ResolvedSpreadKind::ITERABLE) {
+            if (!AppendIterableSpread(body, sequence.code, spread, [&](auto *value) {
+                    return buildPush(ConvertForAssignment(body, value, elementType));
+                })) {
                 return nullptr;
             }
         } else if (!AppendIndexedSpread(body, sequence.code, spread, receiver, push)) {

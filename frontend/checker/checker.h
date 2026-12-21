@@ -64,6 +64,9 @@ struct Context;
 
 namespace ark::es2panda::checker {
 
+struct IteratorProtocol;
+struct SpreadInfo;
+
 // A probe selects a signature without committing its trailing lambda.
 enum class CallCheck { SELECT, PROBE };
 
@@ -392,11 +395,10 @@ public:
                           ir::TSTypeAliasDeclaration *const typeAliasNode);
     checker::Type *GetElementTypeOfArray(checker::Type *type) const;
     const checker::Type *GetElementTypeOfArray(const checker::Type *type) const;
-    Type *GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::Expression *expr, bool reportDiagnostics);
+    IteratorProtocol ResolveIterator(ObjectType *sourceType, ir::Expression const *expr, bool reportDiagnostics);
     [[nodiscard]] bool HasStandardLibraryIterableInterface(ObjectType *type);
     Type *NormalizeSpreadType(Type *type);
-    [[nodiscard]] bool IsValidSpreadType(Type *type, ir::Expression const *use);
-    Type *GetElementTypeOfSpreadType(Type *type, ir::Expression const *use);
+    SpreadInfo ResolveSpread(Type *type, ir::Expression const *use);
     void CheckFunctionSignatureAnnotations(const ArenaVector<ir::Expression *> &params,
                                            ir::TSTypeParameterDeclaration *typeParams,
                                            ir::TypeNode *returnTypeAnnotation);

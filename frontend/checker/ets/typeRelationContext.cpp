@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/iteration.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCheckRootContext.h"
 #include "checker/types/ets/typeParameter.h"
@@ -95,9 +96,8 @@ static bool CheckArrayElementConversions(Checker *checker, ir::ArrayExpression *
             return false;
         }
         if (element->IsSpreadElement()) {
-            type = type->IsTupleType()
-                       ? util::Helpers::CreateUnionOfTupleConstituentTypes(checker, type->AsTupleType())
-                       : checker->GetElementTypeOfSpreadType(type, element);
+            type = type->IsTupleType() ? util::Helpers::CreateUnionOfTupleConstituentTypes(checker, type->AsTupleType())
+                                       : checker->ResolveSpread(type, element).element;
         }
         AssignmentContext conversion(checker->Relation(), element, type, elementType, element->Start(), std::nullopt);
         if (!conversion.IsAssignable()) {

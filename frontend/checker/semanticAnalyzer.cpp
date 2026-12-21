@@ -21,6 +21,7 @@
 #include "checker/declarations.h"
 #include "checker/diagnosticChecks.h"
 #include "checker/flowTypes.h"
+#include "checker/iteration.h"
 #include "checker/literalValue.h"
 #include "checker/loopFlow.h"
 #include "checker/scopeContext.h"
@@ -974,22 +975,25 @@ static ir::SpreadElement::ResolvedSpreadKind GetResolvedSpreadKind(Checker *chec
     return ir::SpreadElement::ResolvedSpreadKind::ITERABLE;
 }
 
-static void SetResolvedSpread(Checker *checker, ir::SpreadElement *expr, Type *sourceType)
+static bool CheckSpreadOperand(Checker *checker, ir::SpreadElement *expr, Type *sourceType)
 {
+    auto spread = checker->ResolveSpread(sourceType, expr);
+    if (spread.element->IsTypeError()) {
+        return false;
+    }
     auto const kind = GetResolvedSpreadKind(checker, sourceType);
-    auto *const elementType = kind == ir::SpreadElement::ResolvedSpreadKind::INVALID
-                                  ? checker->GlobalTypeError()
-                                  : checker->GetElementTypeOfSpreadType(sourceType, expr);
-    expr->SetResolvedSpread(kind, sourceType, elementType);
+    auto *iterator =
+        spread.iterator.next != nullptr ? checker->Allocator()->New<IteratorProtocol>(spread.iterator) : nullptr;
+    expr->SetResolvedSpread(kind, sourceType, spread.element, iterator);
+    return true;
 }
 
 checker::Type *NodeChecker::Check(ir::SpreadElement *expr)
 {
     Checker *checker = GetChecker();
     if (expr->TsType() != nullptr) {
-        if (expr->GetResolvedSpreadKind() == ir::SpreadElement::ResolvedSpreadKind::INVALID &&
-            checker->IsValidSpreadType(expr->TsType(), expr)) {
-            SetResolvedSpread(checker, expr, expr->TsType());
+        if (expr->GetResolvedSpreadKind() == ir::SpreadElement::ResolvedSpreadKind::INVALID) {
+            CheckSpreadOperand(checker, expr, expr->TsType());
         }
         return expr->TsType();
     }
@@ -999,7 +1003,7 @@ checker::Type *NodeChecker::Check(ir::SpreadElement *expr)
     }
 
     auto const exprType = checker->Analyzer().CheckNode(expr->Argument());
-    if (!checker->IsValidSpreadType(exprType, expr)) {
+    if (!CheckSpreadOperand(checker, expr, exprType)) {
         if (!exprType->IsTypeError()) {
             // Don't duplicate error messages for the same error
             checker->LogError(diagnostic::SPREAD_OF_INVALID_TYPE, {exprType}, expr->Start());
@@ -1009,7 +1013,6 @@ checker::Type *NodeChecker::Check(ir::SpreadElement *expr)
         return checker->InvalidateType(expr);
     }
 
-    SetResolvedSpread(checker, expr, exprType);
     return expr->SetTsType(exprType);
 }
 
@@ -1395,7 +1398,7 @@ static void AddSpreadElementTypes(Checker *checker, ir::SpreadElement *const ele
             elementTypes.emplace_back(type, element);
         }
     } else {
-        elementTypes.emplace_back(checker->GetElementTypeOfSpreadType(spreadArgumentType, element), element);
+        elementTypes.emplace_back(checker->ResolveSpread(spreadArgumentType, element).element, element);
     }
 }
 
@@ -1488,7 +1491,7 @@ static Type *InferPreferredTypeFromElements(Checker *checker, ir::ArrayExpressio
         }
 
         if (element->IsSpreadElement()) {
-            elementType = checker->GetElementTypeOfSpreadType(elementType, element);
+            elementType = checker->ResolveSpread(elementType, element).element;
         }
 
         arrayExpressionElementTypes.emplace_back(elementType);
@@ -5511,7 +5514,7 @@ static Type *IteratorElementType(Checker *checker, Type *type, ir::Expression co
         return type->AsArrayType()->ElementType();
     }
     if (type->IsObjectType()) {
-        return checker->GetElementTypeOfIteratorMethod(type->AsObjectType(), source, true);
+        return checker->ResolveIterator(type->AsObjectType(), source, true).element;
     }
     if (type->IsTupleType()) {
         // LEGACY: the tuple iterator currently exposes Any for every position.

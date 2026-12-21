@@ -18,6 +18,7 @@
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/flowState.h"
+#include "checker/iteration.h"
 #include "checker/objectMembers.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureRelations.h"
@@ -1063,16 +1064,16 @@ static Signature const *GetIteratorMethodSignature(Checker *checker, Type *metho
     return signature;
 }
 
-static Type *GetIteratorResultElementType(Checker *checker, Signature const *signature, PropertySearchFlags searchFlags,
-                                          ObjectType const *owner, const lexer::SourcePosition &position,
-                                          bool reportDiagnostics)
+static IteratorProtocol ResolveIteratorNext(Checker *checker, Signature const *signature,
+                                            PropertySearchFlags searchFlags, ObjectType const *owner,
+                                            const lexer::SourcePosition &position, bool reportDiagnostics)
 {
     auto *const returnType = signature->ReturnType();
     if (returnType == nullptr || !returnType->IsObjectType()) {
         if (reportDiagnostics) {
             checker->LogError(diagnostic::ITERATOR_DOESNT_RETURN_ITERABLE, {}, position);
         }
-        return checker->GlobalTypeError();
+        return {checker->GlobalTypeError()};
     }
 
     auto *const nextMethod = returnType->AsObjectType()->GetProperty(checker, ir::ITERATOR_INTERFACE_METHOD, searchFlags);
@@ -1080,27 +1081,26 @@ static Type *GetIteratorResultElementType(Checker *checker, Signature const *sig
         if (reportDiagnostics) {
             checker->LogError(diagnostic::ITERATOR_MISSING_NEXT, {}, position);
         }
-        return checker->GlobalTypeError();
+        return {checker->GlobalTypeError()};
     }
 
     auto *const nextMethodType = checker->GetTypeOfVariable(nextMethod);
     if (nextMethodType == nullptr || !nextMethodType->IsMethodType()) {
-        return checker->GlobalTypeError();
+        return {checker->GlobalTypeError()};
     }
 
     auto const *const nextSignature = FindZeroArgSignature(checker, nextMethodType->AsMethodType(), owner);
     if (nextSignature != nullptr && nextSignature->ReturnType()->IsObjectType()) {
         auto *const resultType = nextSignature->ReturnType()->AsObjectType();
         if (IsSameBuiltinObject(resultType, checker->GlobalBuiltinIteratorResultType())) {
-            return resultType->TypeArguments()[0];
+            return {resultType->TypeArguments()[0], signature, nextSignature};
         }
     }
 
-    return checker->GlobalTypeError();
+    return {checker->GlobalTypeError()};
 }
 
-Type *Checker::GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::Expression *expr,
-                                              bool reportDiagnostics)
+IteratorProtocol Checker::ResolveIterator(ObjectType *sourceType, const ir::Expression *expr, bool reportDiagnostics)
 {
     auto const position = expr->Start();
     auto const *owner = util::Helpers::GetContainingObjectType(expr);
@@ -1111,7 +1111,7 @@ Type *Checker::GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::
         if (reportDiagnostics) {
             LogError(diagnostic::MISSING_ITERATOR_METHOD, {}, position);
         }
-        return GlobalTypeError();
+        return {GlobalTypeError()};
     }
 
     if (method->TsType() != nullptr && method->TsType()->IsMethodType()) {
@@ -1121,7 +1121,7 @@ Type *Checker::GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::
             if (reportDiagnostics) {
                 LogError(diagnostic::MISSING_ITERATOR_METHOD_WITH_SIG, {}, position);
             }
-            return GlobalTypeError();
+            return {GlobalTypeError()};
         }
         sourceType = callSignatures[0]->Owner();
     }
@@ -1131,12 +1131,12 @@ Type *Checker::GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::
         if (reportDiagnostics) {
             LogError(diagnostic::MISSING_ITERATOR_METHOD_WITH_SIG, {}, position);
         }
-        return GlobalTypeError();
+        return {GlobalTypeError()};
     }
 
     auto *signature = GetIteratorMethodSignature(this, methodType, owner, position, reportDiagnostics);
     if (signature == nullptr) {
-        return GlobalTypeError();
+        return {GlobalTypeError()};
     }
 
     ES2PANDA_ASSERT(signature->Function() != nullptr);
@@ -1144,164 +1144,75 @@ Type *Checker::GetElementTypeOfIteratorMethod(ObjectType *sourceType, const ir::
         if (reportDiagnostics) {
             LogError(diagnostic::PROP_IS_STATIC, {compiler::Signatures::ITERATOR_METHOD, sourceType->Name()}, position);
         }
-        return GlobalTypeError();
+        return {GlobalTypeError()};
     }
 
     signature = ResolveInferredReturnType(this, signature);
     if (!CheckReturnTypeOfIteratorMethod(this, signature, position, reportDiagnostics)) {
-        return GlobalTypeError();
+        return {GlobalTypeError()};
     }
 
-    return GetIteratorResultElementType(this, signature, searchFlags, owner, position, reportDiagnostics);
+    return ResolveIteratorNext(this, signature, searchFlags, owner, position, reportDiagnostics);
 }
 
-class SpreadElementTypeCollector final {
-public:
-    static bool Collect(Checker *checker, Type *type, ir::Expression const *use, std::vector<Type *> &elementTypes)
-    {
-        return Collect(checker, type, use, elementTypes, true);
-    }
-
-    static bool IsValid(Checker *checker, Type *type, ir::Expression const *use)
-    {
-        return IsValid(checker, type, use, true);
-    }
-
-private:
-    static bool IsValidUnion(Checker *checker, UnionType *unionType, ir::Expression const *use)
-    {
-        for (auto *const constituentType : unionType->ConstituentTypes()) {
-            auto *const normalizedConstituent = checker->NormalizeSpreadType(constituentType);
-            if (normalizedConstituent->IsTupleType() || !IsValid(checker, constituentType, use, false)) {
-                return false;
-            }
-        }
-
-        return !unionType->ConstituentTypes().empty();
-    }
-
-    static bool IsValid(Checker *checker, Type *type, ir::Expression const *use, bool allowTuple)
-    {
-        type = checker->NormalizeSpreadType(type);
-        if (type->IsTypeError()) {
-            return false;
-        }
-
-        if (type->IsUnionType()) {
-            return IsValidUnion(checker, type->AsUnionType(), use);
-        }
-
-        if (type->IsStringType() || util::Helpers::IsArrayType(type)) {
-            return true;
-        }
-
-        if (type->IsTupleType()) {
-            return allowTuple;
-        }
-
-        if (!type->IsObjectType()) {
-            return false;
-        }
-
-        if (!checker->HasStandardLibraryIterableInterface(type->AsObjectType())) {
-            return false;
-        }
-
-        auto *const iterableElementType = checker->GetElementTypeOfIteratorMethod(type->AsObjectType(), use, false);
-        return iterableElementType != nullptr && !iterableElementType->IsTypeError();
-    }
-
-    static bool CollectUnion(Checker *checker, UnionType *unionType, ir::Expression const *use,
-                             std::vector<Type *> &elementTypes)
-    {
-        auto const initialSize = elementTypes.size();
-        for (auto *const constituentType : unionType->ConstituentTypes()) {
-            auto *const normalizedConstituent = checker->NormalizeSpreadType(constituentType);
-            if (normalizedConstituent->IsTupleType()) {
-                elementTypes.resize(initialSize);
-                return false;
-            }
-
-            if (!Collect(checker, constituentType, use, elementTypes, false)) {
-                elementTypes.resize(initialSize);
-                return false;
-            }
-        }
-
-        return elementTypes.size() != initialSize;
-    }
-
-    static bool Collect(Checker *checker, Type *type, ir::Expression const *use, std::vector<Type *> &elementTypes,
-                        bool allowTuple)
-    {
-        type = checker->NormalizeSpreadType(type);
-        if (type->IsTypeError()) {
-            return false;
-        }
-
-        if (type->IsUnionType()) {
-            return CollectUnion(checker, type->AsUnionType(), use, elementTypes);
-        }
-
-        if (type->IsStringType()) {
-            elementTypes.emplace_back(checker->GlobalBuiltinStringType());
-            return true;
-        }
-
-        if (type->IsTupleType()) {
-            if (!allowTuple) {
-                return false;
-            }
-            auto const &tupleTypes = type->AsTupleType()->GetTupleTypesList();
-            if (tupleTypes.empty()) {
-                elementTypes.emplace_back(checker->GlobalNeverType());
-                return true;
-            }
-            elementTypes.insert(elementTypes.end(), tupleTypes.begin(), tupleTypes.end());
-            return true;
-        }
-
-        if (util::Helpers::IsArrayType(type)) {
-            elementTypes.emplace_back(checker->GetElementTypeOfArray(type));
-            return true;
-        }
-
-        if (!type->IsObjectType()) {
-            return false;
-        }
-
-        if (!checker->HasStandardLibraryIterableInterface(type->AsObjectType())) {
-            return false;
-        }
-
-        auto *const iterableElementType = checker->GetElementTypeOfIteratorMethod(type->AsObjectType(), use, false);
-        if (iterableElementType != nullptr && !iterableElementType->IsTypeError()) {
-            elementTypes.emplace_back(iterableElementType);
-            return true;
-        }
-
+static bool CollectSpreadElements(Checker *checker, Type *type, ir::Expression const *use,
+                                  std::vector<Type *> &elements, bool allowTuple, IteratorProtocol *direct)
+{
+    type = checker->NormalizeSpreadType(type);
+    if (type->IsTypeError()) {
         return false;
     }
-};
-
-bool Checker::IsValidSpreadType(Type *type, ir::Expression const *use)
-{
-    return SpreadElementTypeCollector::IsValid(this, type, use);
+    if (type->IsUnionType()) {
+        auto const &members = type->AsUnionType()->ConstituentTypes();
+        return !members.empty() && std::all_of(members.begin(), members.end(), [&](auto *member) {
+            return CollectSpreadElements(checker, member, use, elements, false, nullptr);
+        });
+    }
+    if (type->IsStringType()) {
+        elements.push_back(checker->GlobalBuiltinStringType());
+        return true;
+    }
+    if (type->IsTupleType()) {
+        if (!allowTuple) {
+            return false;
+        }
+        auto const &types = type->AsTupleType()->GetTupleTypesList();
+        if (types.empty()) {
+            elements.push_back(checker->GlobalNeverType());
+        } else {
+            elements.insert(elements.end(), types.begin(), types.end());
+        }
+        return true;
+    }
+    if (util::Helpers::IsArrayType(type)) {
+        elements.push_back(checker->GetElementTypeOfArray(type));
+        return true;
+    }
+    if (!type->IsObjectType() || !checker->HasStandardLibraryIterableInterface(type->AsObjectType())) {
+        return false;
+    }
+    auto protocol = checker->ResolveIterator(type->AsObjectType(), use, false);
+    if (protocol.element->IsTypeError()) {
+        return false;
+    }
+    if (direct != nullptr) {
+        *direct = protocol;
+    }
+    elements.push_back(protocol.element);
+    return true;
 }
 
-Type *Checker::GetElementTypeOfSpreadType(Type *type, ir::Expression const *use)
+SpreadInfo Checker::ResolveSpread(Type *type, ir::Expression const *use)
 {
-    std::vector<Type *> elementTypes;
-    if (!SpreadElementTypeCollector::Collect(this, type, use, elementTypes) || elementTypes.empty()) {
-        return GlobalTypeError();
+    std::vector<Type *> elements;
+    IteratorProtocol iterator;
+    if (!CollectSpreadElements(this, type, use, elements, true, &iterator) || elements.empty()) {
+        return {GlobalTypeError()};
     }
-
-    if (elementTypes.size() == 1U) {
-        return elementTypes.front();
+    if (elements.size() == 1U) {
+        return {elements.front(), iterator};
     }
-
-    auto *const unionType = checker::CreateUnionType(this, std::move(elementTypes));
-    return GetNormalizedType(unionType);
+    return {GetNormalizedType(checker::CreateUnionType(this, std::move(elements)))};
 }
 
 checker::MethodType *Checker::FindFunctionInVectorGivenByName(util::StringView name,

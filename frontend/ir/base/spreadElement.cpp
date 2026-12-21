@@ -31,6 +31,7 @@ SpreadElement::SpreadElement([[maybe_unused]] Tag const tag, SpreadElement const
     resolvedSpreadKind_ = other.resolvedSpreadKind_;
     resolvedSpreadSourceType_ = other.resolvedSpreadSourceType_;
     resolvedSpreadElementType_ = other.resolvedSpreadElementType_;
+    iterator_ = other.iterator_;
 
     argument_ = other.argument_->Clone(allocator, this)->AsExpression();
 }
