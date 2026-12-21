@@ -286,9 +286,9 @@ static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &
 {
     auto *function = edit.function;
     if (function == nullptr || !edit.transform || edit.leading.empty() || !IsStaticEntry(function) ||
-        !function->Signature()->TypeParams().empty() || function->Body() == nullptr ||
-        !function->Body()->IsBlockStatement() || function->IsArrow() || function->IsConstructor() ||
-        function->IsOverload() || ctx->bodies.count(function) != 0 || entries.count(function) != 0) {
+        function->Body() == nullptr || !function->Body()->IsBlockStatement() || function->IsArrow() ||
+        function->IsConstructor() || function->IsOverload() || ctx->bodies.count(function) != 0 ||
+        entries.count(function) != 0) {
         return false;
     }
     auto *signature = function->Signature();

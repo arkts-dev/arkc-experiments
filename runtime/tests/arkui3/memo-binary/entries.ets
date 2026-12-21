@@ -16,7 +16,7 @@
 module memo_entries
 
 import { renderOptional } from 'memo_callbacks_producer';
-import { optionalValue, twice } from 'memo_owned_declaration';
+import { optionalValue, selectedValue, twice } from 'memo_owned_declaration';
 import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { memoEntry1 } from 'arkui.incremental.runtime.memo.entry';
@@ -25,7 +25,7 @@ import { TestNode } from 'arkui.incremental.runtime.memo.testing';
 
 @memo_entry
 export function invokeBinary(__memo_context: StateContext, __memo_id: int, n: int): int {
-    return twice(n) + optionalValue() + optionalValue("present");
+    return twice(selectedValue<int>(n)) + optionalValue() + optionalValue(selectedValue<string>("present"));
 }
 
 @memo_entry

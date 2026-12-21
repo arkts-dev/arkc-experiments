@@ -38,8 +38,11 @@ function countDouble(value: int): int {
 }
 
 @memo
+export function selectedValue<T>(value: T): T { return value; }
+
+@memo
 export function trackOwned(value: int): int {
-    return twice(evaluate(value));
+    return twice(selectedValue<int>(evaluate(value)));
 }
 
 @memo

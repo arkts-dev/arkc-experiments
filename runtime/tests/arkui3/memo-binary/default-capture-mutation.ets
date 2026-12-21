@@ -26,15 +26,23 @@ function mutate(amount: int, @memo_skip start: int = 1): int {
     return read();
 }
 
+@memo
+function rebind(amount: int): int {
+    let value = 1;
+    const read = (): int => { return value; };
+    value = amount;
+    return read();
+}
+
 @memo_entry
 function render(__memo_context: StateContext, __memo_id: int, amount: int): int {
-    return mutate(amount);
+    return mutate(amount) + rebind(amount);
 }
 
 function main(): void {
     initCurrentStateManager(true);
     const root = getCurrentStateManager().updatableNode<TestNode>(new TestNode(), (context: StateContext): void => {
-        arktest.assertEQ(render(context, 315, 2), 3);
+        arktest.assertEQ(render(context, 315, 2), 5);
     });
     testTick(root);
 }

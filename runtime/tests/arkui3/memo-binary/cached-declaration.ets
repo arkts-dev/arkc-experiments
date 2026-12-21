@@ -44,7 +44,9 @@ function cachePass(pass: int): int {
     checkKept(state.value);
     // A cached closure reads the current parameter through its state handle.
     // The local is a snapshot from the render that created the closure.
-    const snapshot = pass + 7;
+    // A writable binding with no subsequent writes can be copied into
+    // the cached closure. The tracked pass is read on each invocation.
+    let snapshot = pass + 7;
     // The checked call supplies the callback's parameter type.
     const single = observeSingle<CachedValue>(pass, (index): CachedValue => new CachedValue(snapshot + pass + index));
     if (pass == 0) {

@@ -23,7 +23,6 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
@@ -1052,27 +1051,41 @@ static std::vector<Capture> CaptureSlots(ArenaSet<varbinder::Variable *> const &
     return captures;
 }
 
-static bool IsEntryParameterBinding(varbinder::Variable const *binding, ir::ScriptFunction const *function)
+// A deferred callback may be prepared after its enclosing body. Its
+// capture must be initialized where the callback is created, even if a
+// later declaration already has a slot in the completed body.
+static bool InitializedBeforeCapture(varbinder::Variable const *binding, ir::ScriptFunction const *enclosing,
+                                     ir::Expression const *source)
 {
-    auto *declaration = binding->Declaration();
-    if (declaration->IsParameterDecl()) {
-        return binding->GetScope() == function->Scope()->ParamScope();
+    auto *decl = binding->Declaration();
+    if (decl->IsParameterDecl()) {
+        return binding->GetScope() == enclosing->Scope()->ParamScope();
     }
-    auto *id = declaration->Node();
-    auto *declarator = id == nullptr ? nullptr : id->Parent();
-    if (!declaration->IsLetDecl() || declarator == nullptr || !declarator->IsVariableDeclarator() ||
-        declarator->AsVariableDeclarator()->Id() != id) {
+    auto *id = decl->Node();
+    auto *var = id == nullptr ? nullptr : id->Parent();
+    if (!decl->IsLetOrConstDecl() || var == nullptr || !var->IsVariableDeclarator() ||
+        var->AsVariableDeclarator()->Id() != id || var->AsVariableDeclarator()->Init() == nullptr) {
         return false;
     }
-    auto *statement = declarator->Parent();
-    auto *parameter = ParameterForDefaultInitializer(statement);
-    // A defaulted parameter becomes a local initialized before the body.
-    // Other let declarations can occur after the closure that captures them.
-    return parameter != nullptr && parameter->Parent() == function && statement->Parent() == function->Body();
+    auto *statement = var->Parent();
+    auto *block = statement == nullptr ? nullptr : statement->Parent();
+    if (block == nullptr || !block->IsBlockStatement()) {
+        return false;
+    }
+    ir::AstNode const *use = source;
+    while (use != nullptr && use->Parent() != block) {
+        use = use->Parent();
+    }
+    if (use == nullptr || use == statement) {
+        return false;
+    }
+    auto const &body = block->AsBlockStatement()->Statements();
+    auto first = std::find_if(body.begin(), body.end(), [&](auto *item) { return item == use || item == statement; });
+    return first != body.end() && *first == statement;
 }
 
 static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, ir::ScriptFunction const *enclosing,
-                              LocalBindings const *outer)
+                              ir::Expression const *source, LocalBindings const *outer)
 {
     bool checkWrites = false;
     auto *scope = enclosing->Scope();
@@ -1090,16 +1103,13 @@ static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, i
             }
             continue;
         }
-        if (declaration->IsConstDecl()) {
-            continue;
-        }
-        if (!IsEntryParameterBinding(capture, enclosing)) {
+        if (!InitializedBeforeCapture(capture, enclosing, source)) {
             return false;
         }
-        checkWrites = true;
+        checkWrites |= !declaration->IsConstDecl();
     }
-    // A write in the parameter's own function can also require a shared
-    // slot. Test bound uses across the entire function, including after the arrow.
+    // A write in the declaring function can require shared storage too.
+    // Mutating a property of the captured object does not rebind the local.
     return !checkWrites || !enclosing->IsAnyChild([&](ir::AstNode const *node) {
         if (!node->IsIdentifier()) {
             return false;
@@ -1133,7 +1143,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
 
     auto *allocator = ctx->Allocator();
     auto variables = varbinder::FindCaptured(allocator, source);
-    if (!CanCaptureByValue(variables, enclosing, outer)) {
+    if (!CanCaptureByValue(variables, enclosing, source, outer)) {
         return std::nullopt;
     }
 

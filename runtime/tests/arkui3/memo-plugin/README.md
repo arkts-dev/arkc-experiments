@@ -8,4 +8,4 @@ At the checked hook the plugin describes calls and declarations using their reso
 
 The compiler validates the whole group before installing typed bodies. Imported binary methods must match their full prototypes, including instance receivers and return types. A source client that passes a method reference must also agree with the provider's callback signature. After installation the syntax tree is read-only. The final hook is inspection-only.
 
-Groups that need shared mutable captures, cached lambdas or other unsupported transformations still use the syntax transformer and recheck. Both paths use the same positional IDs. A declined group restores the position counter.
+Callbacks in cached arguments can capture initialized locals by value when no write can change the binding. Groups that require shared mutable storage or other unsupported transformations still use the syntax transformer and recheck. Both paths use the same positional IDs. A declined group restores the position counter.
