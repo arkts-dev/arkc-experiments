@@ -27,7 +27,7 @@
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/base/lreference.h"
+#include "compiler/base/memberAccess.h"
 #include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/lowering/util.h"
 #include "ir/base/classProperty.h"

@@ -65,15 +65,6 @@ struct EntryLayout {
     checker::Signature const *Apply(checker::Signature const *signature) const;
 };
 
-// All calls checked against an arrow share one invocation layout. An open
-// rest occupies one array slot. A finite tuple rest occupies positional slots.
-struct Invocation {
-    checker::Signature const *source;
-    checker::Signature const *entry;
-    checker::Type const *array;
-    ArenaVector<varbinder::LocalVariable const *> tupleFields;
-};
-
 struct Constant {
     struct ClassToken {
         util::StringView name;

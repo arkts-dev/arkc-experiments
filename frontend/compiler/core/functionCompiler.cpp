@@ -19,9 +19,7 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/base/catchTable.h"
 #include "compiler/core/codeGen.h"
-#include "compiler/core/controlFlowContext.h"
 #include "compiler/core/functionCompiler.h"
-#include "compiler/core/labelTarget.h"
 #include "compiler/tir/value.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
@@ -42,89 +40,6 @@
 
 namespace ark::es2panda::compiler {
 
-static void CompileInstanceFieldInitializers(CodeGen *etsg)
-{
-    const auto *classDef = etsg->ContainingObjectType()->GetDeclNode()->AsClassDefinition();
-
-    for (const auto *prop : classDef->Body()) {
-        if (prop->IsClassProperty() && !prop->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-            etsg->Compile(prop->AsClassProperty());
-        }
-    }
-}
-
-static void CompileConstructor(CodeGen *etsg, ir::ScriptFunction const *function, ir::BlockStatement const *body)
-{
-    auto plan = tir::PlanConstructor(etsg->Checker(), function, body);
-    if (auto *base = plan.implicitBase) {
-        etsg->EmitCall({{tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base}, {}});
-    }
-    auto const &statements = body->Statements();
-    for (size_t i = 0; i <= statements.size(); ++i) {
-        if (plan.fieldIndex == i) {
-            CompileInstanceFieldInitializers(etsg);
-        }
-        if (i < statements.size()) {
-            etsg->Compile(statements[i]);
-        }
-    }
-}
-
-void FunctionCompiler::CompileSourceBlock(CodeGen *etsg, const ir::BlockStatement *block)
-{
-    auto *scriptFunc = etsg->RootNode()->AsScriptFunction();
-    const auto &statements = block->Statements();
-    etsg->SetFirstStmt(statements.empty() ? static_cast<const ir::Statement *>(block) : statements.front());
-
-    if (scriptFunc->IsStaticBlock()) {
-        CompileAsStaticBlock(etsg, block);
-    } else if (scriptFunc->IsConstructor()) {
-        CompileConstructor(etsg, scriptFunc, block);
-    } else {
-        etsg->CompileStatements(statements);
-    }
-
-    auto const *last = statements.empty() ? static_cast<ir::Statement const *>(block) : statements.back();
-    if (!last->IsReturnStatement() || etsg->Context()->unreachableStatements.count(last) != 0) {
-        ExtendWithDefaultReturn(etsg, last, scriptFunc);
-    }
-}
-
-void FunctionCompiler::ExtendWithDefaultReturn(CodeGen *etsg, const ir::AstNode *node,
-                                               const ir::ScriptFunction *scriptFunc)
-{
-    if (scriptFunc->IsAsyncFunc() && etsg->Context()->config->options->IsStacklessCoros()) {
-        etsg->LoadAccumulatorUndefined(node);
-        etsg->ReturnAcc(node);
-        return;
-    }
-    if (etsg->ReturnType()->IsVoidType()) {
-        etsg->EmitReturnVoid(node);
-        return;
-    }
-
-    if (etsg->Checker()->Relation()->IsSubtypeOf(etsg->ReturnType(), etsg->Checker()->GlobalNeverType())) {
-        etsg->EmitNeverError(node);
-        return;
-    }
-
-    etsg->LoadDefaultValue(node, scriptFunc->Signature()->ReturnType());
-    etsg->ReturnAcc(node);
-}
-
-void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatement *block)
-{
-    auto plan = tir::PlanStaticInitializer(etsg->RootNode()->AsScriptFunction());
-    for (size_t i = 0; i <= plan.fields.size(); ++i) {
-        if (plan.blockIndex == i) {
-            etsg->CompileStatements(block->Statements());
-        }
-        if (i < plan.fields.size()) {
-            etsg->Compile(plan.fields[i]);
-        }
-    }
-}
-
 struct PendingExit {
     ir::AstNode const *origin;
     tir::Jump const *jump;
@@ -135,7 +50,8 @@ struct PendingExit {
 
 struct JumpLabels {
     ir::AstNode const *origin;
-    LabelTarget labels;
+    Label *breakTo;
+    Label *continueTo;
     JumpLabels const *parent;
     std::vector<PendingExit> *pending {};
     Label *nonCompletingFinalizer {};
@@ -156,9 +72,9 @@ static bool CompileBlock(CodeGen *etsg, tir::Block const &block, JumpLabels cons
 
 static bool CompileLoop(CodeGen *etsg, tir::Loop const &loop, JumpLabels const *parent)
 {
-    JumpLabels current {loop.origin, LabelTarget(etsg), parent};
-    auto *next = current.labels.ContinueTarget();
-    auto *exit = current.labels.BreakTarget();
+    auto *exit = etsg->AllocLabel();
+    auto *next = etsg->AllocLabel();
+    JumpLabels current {loop.origin, exit, next, parent};
     bool const postTest = loop.test == tir::Loop::Test::AFTER_BODY;
     auto *start = postTest || loop.update != nullptr ? etsg->AllocLabel() : next;
     etsg->SetLabel(loop.origin, start);
@@ -193,7 +109,7 @@ static bool CompileSwitch(CodeGen *etsg, tir::Switch const &sw, JumpLabels const
     }
 
     auto *exit = etsg->AllocLabel();
-    JumpLabels current {origin, LabelTarget(exit, LabelTarget::BREAK_LABEL), parent};
+    JumpLabels current {origin, exit, nullptr, parent};
     std::vector<Label *> caseLabels(sw.cases.size());
     for (auto *&label : caseLabels) {
         label = etsg->AllocLabel();
@@ -236,8 +152,7 @@ static void CompileExit(CodeGen *etsg, PendingExit exit, JumpLabels const *targe
 {
     for (auto *scope = targets; scope != nullptr; scope = scope->parent) {
         if (exit.jump != nullptr && scope->origin == exit.jump->target) {
-            auto *target = exit.jump->kind == tir::Jump::Kind::BREAK ? scope->labels.BreakTarget()
-                                                                     : scope->labels.ContinueTarget();
+            auto *target = exit.jump->kind == tir::Jump::Kind::BREAK ? scope->breakTo : scope->continueTo;
             ES2PANDA_ASSERT(target != nullptr);
             etsg->Branch(exit.origin, target);
             return;
@@ -263,6 +178,25 @@ static void CompileExit(CodeGen *etsg, PendingExit exit, JumpLabels const *targe
     }
 }
 
+class CatchScope final {
+public:
+    explicit CatchScope(CodeGen *codegen) : codegen_(codegen)
+    {
+        ++codegen_->catchDepth_;
+    }
+
+    ~CatchScope()
+    {
+        --codegen_->catchDepth_;
+    }
+
+    NO_COPY_SEMANTIC(CatchScope);
+    NO_MOVE_SEMANTIC(CatchScope);
+
+private:
+    CodeGen *const codegen_;
+};
+
 static bool CompileTry(CodeGen *etsg, tir::Try const &region, JumpLabels const *parent)
 {
     auto *origin = region.origin;
@@ -270,20 +204,20 @@ static bool CompileTry(CodeGen *etsg, tir::Try const &region, JumpLabels const *
     std::vector<PendingExit> pending;
     bool const resumes = region.finalizer && region.finalizer->FallsThrough();
     auto *replacement = region.finalizer && !resumes ? normal : nullptr;
-    JumpLabels inside {origin, LabelTarget {}, parent, resumes ? &pending : nullptr, replacement};
+    JumpLabels inside {origin, nullptr, nullptr, parent, resumes ? &pending : nullptr, replacement};
     CatchTable *cleanup = nullptr;
     bool fallsThrough;
     {
-        CatchContext scope(etsg, etsg->Allocator());
+        CatchScope scope(etsg);
         LabelPair range(etsg->AllocLabel(), etsg->AllocLabel());
         std::vector<CatchTable *> handlers;
         handlers.reserve(region.handlers.size());
         for (auto const &handler : region.handlers) {
             auto const &type = checker::RuntimeTypeQuery(handler.type->Domain()).Get(handler.type);
-            handlers.push_back(scope.AddNewCathTable(type.name, range));
+            handlers.push_back(etsg->CreateCatchTable(range, type.name));
         }
         if (region.finalizer) {
-            cleanup = scope.AddNewCathTable("", LabelPair(range.Begin(), normal));
+            cleanup = etsg->CreateCatchTable(LabelPair(range.Begin(), normal));
         }
         etsg->SetLabel(origin, range.Begin());
         fallsThrough = CompileBlock(etsg, region.body, &inside);
@@ -390,7 +324,7 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
         if (auto *label = std::get_if<tir::Labelled *>(&statement)) {
             auto const &region = **label;
             auto *exit = etsg->AllocLabel();
-            JumpLabels current {region.origin, LabelTarget(exit, LabelTarget::BREAK_LABEL), targets};
+            JumpLabels current {region.origin, exit, nullptr, targets};
             bool const fallsThrough = CompileBlock(etsg, region.body, &current);
             etsg->SetLabel(region.origin, exit);
             if (!fallsThrough && !region.hasBreak) {
@@ -499,53 +433,34 @@ static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)
     }
 }
 
-void FunctionCompiler::CompileFunction(CodeGen *etsg)
+static void CompileFunction(CodeGen *etsg, tir::Body const &body)
 {
-    const auto *decl = etsg->RootNode()->AsScriptFunction();
-    if (decl->HasAnyModifier(ir::ModifierFlags::DECLARE) || decl->IsExternal()) {
-        return;  // such methods should've been filtered in advance
-    }
-    if (decl->Signature()->Owner()->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        return;  // AST inconsistency!
-    }
-    auto const &bodies = etsg->Context()->bodies;
-    auto it = bodies.find(decl);
-    auto *source = decl->Body();
-    auto const *body = it != bodies.end()
-                           ? it->second->source
-                           : (source != nullptr && source->IsBlockStatement() ? source->AsBlockStatement() : nullptr);
-    if (body == nullptr) {
-        return;
-    }
-    auto emit = [&] {
-        if (it != bodies.end()) {
-            CompileTypedBody(etsg, *it->second);
-        } else {
-            CompileSourceBlock(etsg, body);
-        }
-    };
-    if (!decl->IsAsyncFunc() || !etsg->Context()->config->options->IsStacklessCoros() ||
-        tir::HasUninhabitedParameter(etsg->Checker()->Relation(), decl->Signature())) {
-        emit();
+    auto *function = etsg->RootNode()->AsScriptFunction();
+    if (!function->IsAsyncFunc() || !etsg->Context()->config->options->IsStacklessCoros() ||
+        tir::HasUninhabitedParameter(etsg->Checker()->Relation(), function->Signature())) {
+        CompileTypedBody(etsg, body);
         return;
     }
 
     // Source handlers have priority over the outer promise rejection handler.
     auto const &labels = etsg->CreateCatchTable()->LabelSet();
-    etsg->SetLabel(body, labels.TryBegin());
-    etsg->EmitEtsAsyncDispatch(body);
-    emit();
-    etsg->SetLabel(body, labels.TryEnd());
-    etsg->SetLabel(body, labels.CatchBegin());
-    etsg->EmitEtsAsyncReject(body, etsg->StoreError(body));
-    etsg->SetLabel(body, labels.CatchEnd());
+    auto *origin = body.source;
+    etsg->SetLabel(origin, labels.TryBegin());
+    etsg->EmitEtsAsyncDispatch(origin);
+    CompileTypedBody(etsg, body);
+    etsg->SetLabel(origin, labels.TryEnd());
+    etsg->SetLabel(origin, labels.CatchBegin());
+    etsg->EmitEtsAsyncReject(origin, etsg->StoreError(origin));
+    etsg->SetLabel(origin, labels.CatchEnd());
 }
 
-void FunctionCompiler::Compile(CodeGen *etsg)
+void FunctionCompiler::Compile(CodeGen *etsg, tir::Body const *body)
 {
     FunctionRegScope lrs(etsg);
     ES2PANDA_ASSERT(etsg->TopScope()->IsFunctionScope());
-    CompileFunction(etsg);
+    if (body != nullptr) {
+        CompileFunction(etsg, *body);
+    }
 
     etsg->FinalizeRegAllocation();
     etsg->SortCatchTables();

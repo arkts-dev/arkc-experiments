@@ -17,7 +17,6 @@
 #include "checker/checker.h"
 #include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
-#include "checker/typePrinter.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
@@ -28,11 +27,9 @@
 #include "codeGen-inl.h"  // IWYU pragma: keep; MoveImmediateToRegister template definitions.
 #include "compiler/base/catchTable.h"
 #include "compiler/core/codeGen.h"
-#include "compiler/core/controlFlowContext.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/regScope.h"
 #include "compiler/tir/call.h"
-#include "compiler/tir/stringConcat.h"
 #include "compiler/tir/value.h"
 #include "generated/isa.h"
 #include "generated/signatures.h"
@@ -52,9 +49,6 @@
 #include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statement.h"
-#include "ir/statements/breakStatement.h"
-#include "ir/statements/continueStatement.h"
-#include "ir/statements/tryStatement.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "libarkbase/compat/macros.h"
 #include "parser/program/program.h"
@@ -85,32 +79,29 @@ static inline void AssertAccumulatorValueMaterialized(CodeGen const *etsg)
 }
 
 CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Context *context,
-                 std::tuple<varbinder::FunctionScope *, ProgramElement *, AstCompiler *> toCompile) noexcept
-    : astCompiler_(std::get<AstCompiler *>(toCompile)),
-      allocator_(allocator),
+                 varbinder::FunctionScope *scope, ProgramElement *element) noexcept
+    : allocator_(allocator),
       context_(context),
       debugInfo_(allocator_),
-      topScope_(std::get<varbinder::FunctionScope *>(toCompile)),
+      topScope_(scope),
       scope_(topScope_),
       rootNode_(scope_->Node()),
       insns_(allocator_->Adapter()),
       catchList_(allocator_->Adapter()),
       typeMap_(allocator_->Adapter()),
       localRegs_(allocator_->Adapter()),
-      programElement_(std::get<ProgramElement *>(toCompile)),
+      programElement_(element),
       scopeInsnRanges_(allocator->Adapter()),
       sa_(this),
       ra_(this, spiller),
       rra_(this, spiller),
       containingObjectType_(util::Helpers::GetContainingObjectType(RootNode()))
 {
-    astCompiler_->SetCodeGen(this);
     const auto *emissionProgram = context->parserProgram;
     if (context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
         emissionProgram = topScope_->DeclaringProgram();
     }
     dependencies_ = Emitter()->DependenciesForProgram(emissionProgram);
-    FunctionCompiler::Compile(this);
 }
 
 static bool IsNegativeZeroUnaryLiteral(const ir::AstNode *node)
@@ -134,30 +125,6 @@ void CodeGen::SetAccumulatorType(const checker::Type *type)
 const checker::Type *CodeGen::GetAccumulatorType() const
 {
     return GetVRegType(acc_);
-}
-
-void CodeGen::CompileAndCheck(const ir::Expression *expr)
-{
-    // NOTE: vpukhov. bad accumulator type leads to terrible bugs in codegen
-    // make exact types match mandatory
-    Compile(expr);
-
-    auto const *const accType = GetAccumulatorType();
-    auto const *const exprType = expr->TsType();
-
-    if (Checker()->Relation()->IsIdenticalTo(accType, exprType)) {
-        return;
-    }
-
-    if (exprType->IsTupleType() &&
-        Checker()->Relation()->IsIdenticalTo(accType, exprType->AsTupleType()->GetWrapperType())) {
-        return;
-    }
-
-    ES2PANDA_ASSERT(accType != nullptr);
-    ASSERT_PRINT(false, std::string("Type mismatch after Expression::Compile: ") +
-                            checker::TypePrinter::ToString(accType) + " instead of " +
-                            checker::TypePrinter::ToString(exprType));
 }
 
 const checker::Checker *CodeGen::Checker() const noexcept
@@ -197,13 +164,6 @@ VReg &CodeGen::Acc() noexcept
 VReg CodeGen::Acc() const noexcept
 {
     return acc_;
-}
-
-void CodeGen::ApplyConversionAndStoreAccumulator(const ir::AstNode *const node, const VReg vreg,
-                                                 const checker::Type *const targetType)
-{
-    ApplyConversion(node, targetType);
-    StoreAccumulator(node, vreg);
 }
 
 template <typename Short, typename General, typename Range>
@@ -251,134 +211,6 @@ static void StoreOmittedArgument(CodeGen *codegen, ir::AstNode const *origin, VR
 {
     codegen->LoadAccumulatorUndefined(origin);
     codegen->StoreAccumulator(origin, destination);
-}
-
-void CodeGen::CopyAssignedBigInt(ir::AstNode const *origin, ir::Expression const *value)
-{
-    if (value->TsType()->IsBigIntType()) {
-        auto source = MoveAccToReg(origin);
-        CreateBigIntObject(origin, source, Signatures::BUILTIN_BIGINT_CTOR_BIGINT);
-    }
-}
-
-void CodeGen::EmitCall(tir::SourceCall const &call, std::optional<VReg> receiver)
-{
-    ES2PANDA_ASSERT(!receiver || (call.site.HasReceiver() && call.receiver == nullptr));
-    if (IsPrimitiveCast(call.site)) {
-        auto *operand = call.arguments[0];
-        Compile(operand);
-        return EmitPrimitiveCast(this, operand, call.site.result);
-    }
-    auto const &site = call.site;
-    auto *node = site.origin;
-    RegScope scope(this);
-    auto first = NextReg();
-    auto *invoke = call.invocation;
-    auto *source = invoke != nullptr ? invoke->source : site.target;
-    ES2PANDA_ASSERT(call.arguments.Size() >= source->MinArgCount());
-    ES2PANDA_ASSERT(source->HasRestParameter() || call.arguments.Size() <= source->ArgCount());
-    bool const hasReceiver = site.HasReceiver();
-    if (hasReceiver) {
-        auto dest = AllocReg();
-        RegScope temps(this);
-        if (receiver) {
-            LoadAccumulator(node, *receiver);
-        } else if (call.receiver == nullptr) {
-            LoadThis(node);
-        } else {
-            Compile(call.receiver);
-            if (GetAccumulatorType()->IsNeverType()) {
-                return;
-            }
-            ApplyConversion(call.receiver, call.receiverType);
-            SetAccumulatorType(call.receiverType);
-        }
-        StoreAccumulator(node, dest);
-    }
-
-    // Only the argument registers survive each operand. Range calls require
-    // contiguous registers even when computing an argument allocates temporaries.
-    auto inputs = NextReg();
-    const auto count = invoke != nullptr ? source->InvocationArity() : site.ParameterCount();
-    bool const spreadTuple = invoke != nullptr && !source->HasOpenRest() && source->HasRestParameter() &&
-                             call.arguments.Size() > source->ArgCount() &&
-                             call.arguments[source->ArgCount()]->IsSpreadElement();
-    const auto direct = spreadTuple ? source->ArgCount() : count;
-    for (size_t i = 0; i < direct; ++i) {
-        auto dest = AllocReg();
-        RegScope temps(this);
-        auto arg = call.ArgumentAt(i);
-        if (std::holds_alternative<tir::Argument::Omitted>(arg.value)) {
-            ES2PANDA_ASSERT(arg.slot->IsReferenceType() &&
-                            Checker()->Relation()->IsSubtypeOf(Checker()->GlobalUndefinedType(), arg.parameter));
-            StoreOmittedArgument(this, node, dest);
-            continue;
-        }
-        TargetTypeContext context(this, arg.parameter);
-        auto *origin = node;
-        if (auto *elements = std::get_if<tir::Operands>(&arg.value)) {
-            EmitArray(node, arg.parameter, *elements);
-        } else {
-            auto *value = std::get<ir::Expression const *>(arg.value);
-            Compile(value);
-            if (GetAccumulatorType()->IsNeverType()) {
-                return;
-            }
-            ApplyConversion(value, arg.parameter);
-            if (site.assignmentType != nullptr && i + 1U == count) {
-                CopyAssignedBigInt(node, value);
-            }
-            origin = value;
-        }
-        // The verifier sees the declaration slot even when substitution
-        // changes its source type, e.g. NonNullable<T> passed to an erased T.
-        if (arg.slot != arg.parameter && arg.slot->IsReferenceType()) {
-            ApplyConversion(origin, arg.slot);
-        }
-        StoreAccumulator(origin, dest);
-    }
-
-    if (spreadTuple) {
-        auto *tuple = call.arguments[direct]->AsSpreadElement()->Argument();
-        // Allocate consecutive range slots, then evaluate the spread once,
-        // including a spread of the empty tuple.
-        for (size_t i = direct; i < count; ++i) {
-            static_cast<void>(AllocReg());
-        }
-        RegScope temps(this);
-        Compile(tuple);
-        if (GetAccumulatorType()->IsNeverType()) {
-            return;
-        }
-        auto tupleReceiver = MoveAccToReg(tuple);
-        size_t index = direct;
-        for (auto *field : invoke->tupleFields) {
-            LoadField(tuple, field, tupleReceiver);
-            ApplyReadType(tuple, GetAccumulatorType(), field->TsType());
-            StoreAccumulator(tuple, inputs - index++);
-        }
-    }
-    if (invoke != nullptr && count >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
-        PackFunctionArguments(node, inputs, count, invoke->array);
-    }
-    EmitInvocation(site, first, site.ParameterCount() + static_cast<size_t>(hasReceiver));
-}
-
-void CodeGen::PackFunctionArguments(ir::AstNode const *origin, VReg first, size_t count, checker::Type const *arrayType)
-{
-    auto array = AllocReg();
-    auto offset = AllocReg();
-    LoadNumber(origin, checker::TypeFlag::INT, static_cast<int32_t>(count));
-    StoreAccumulator(origin, offset);
-    NewArray(origin, array, offset, arrayType);
-    for (size_t i = 0; i < count; ++i) {
-        LoadNumber(origin, checker::TypeFlag::INT, static_cast<int32_t>(i));
-        StoreAccumulator(origin, offset);
-        LoadAccumulator(origin, first - i);
-        StoreArrayElement(origin, array, offset, Checker()->GlobalAnyType());
-    }
-    LoadAccumulator(origin, array);
-    StoreAccumulator(origin, first);
 }
 
 void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constant)
@@ -632,8 +464,7 @@ void CodeGen::EmitValue(tir::Value const &value)
         return EmitArrayAllocation(value.origin, array->type, array->length, array->fill);
     }
     if (auto *literal = std::get_if<tir::ArrayLiteral>(&value.operation)) {
-        return EmitArrayElements<tir::Value>(value.origin, literal->type,
-                                             {literal->elements.data(), literal->elements.size()});
+        return EmitArrayElements(value.origin, literal->type, {literal->elements.data(), literal->elements.size()});
     }
     if (auto *array = std::get_if<tir::ArrayAccess>(&value.operation)) {
         return EmitArrayAccess(this, value.origin, *array);
@@ -862,68 +693,6 @@ void CodeGen::LoadAccumulatorPoison(const ir::AstNode *node, const checker::Type
     SetAccumulatorType(type);
 }
 
-enum class Storage { LOCAL, FIELD, STATIC_FIELD, NONE };
-
-static Storage VariableStorage(const varbinder::Variable *var)
-{
-    if (var->HasFlag(varbinder::VariableFlags::SYNTHETIC)) {
-        return Storage::NONE;
-    }
-    if (var->HasFlag(varbinder::VariableFlags::LOCAL)) {
-        return Storage::LOCAL;
-    }
-    const auto *decl = var->Declaration()->Node();
-    if (decl->IsClassProperty()) {
-        return decl->HasAnyModifier(ir::ModifierFlags::STATIC) ? Storage::STATIC_FIELD : Storage::FIELD;
-    }
-    if (decl->IsClassDefinition() || decl->IsMethodDefinition() || decl->IsTSInterfaceDeclaration()) {
-        return Storage::NONE;
-    }
-    return Storage::LOCAL;
-}
-
-void CodeGen::LoadVar(const ir::Identifier *node)
-{
-    auto *var = node->Variable();
-    switch (VariableStorage(var)) {
-        case Storage::STATIC_FIELD:
-            LoadField(node, var);
-            break;
-        case Storage::FIELD:
-            LoadField(node, var, GetThisReg());
-            break;
-        case Storage::NONE:
-            SetAccumulatorType(var->TsType());
-            break;
-        case Storage::LOCAL: {
-            auto reg = RegisterFor(var->AsLocalVariable());
-            LoadAccumulator(node, reg);
-            SetAccumulatorType(GetVRegType(reg));
-            break;
-        }
-    }
-}
-
-void CodeGen::StoreVar(const ir::Identifier *node)
-{
-    auto *var = node->Variable();
-    switch (VariableStorage(var)) {
-        case Storage::STATIC_FIELD:
-            StoreField(node, var);
-            break;
-        case Storage::FIELD:
-            StoreField(node, var, GetThisReg());
-            break;
-        case Storage::LOCAL: {
-            ApplyConversion(node, var->TsType());
-            StoreAccumulator(node, RegisterFor(var->AsLocalVariable()));
-            break;
-        }
-        case Storage::NONE:
-            ES2PANDA_UNREACHABLE();
-    }
-}
-
 util::StringView CodeGen::AssemblerReference(util::StringView ref)
 {
     Emitter()->AddDependence(Dependencies(), ref.Mutf8());
@@ -1140,7 +909,7 @@ const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const ch
                 return signature->ArgCount() == 0U && !signature->HasRestParameter();
             });
             if (it != signatures.cend()) {
-                EmitCall({{tir::CallSite::Kind::CONSTRUCT, node, type, *it}, {}});
+                EmitInvocation({tir::CallSite::Kind::CONSTRUCT, node, type, *it}, NextReg(), 0);
             } else {
                 LoadAccumulatorPoison(node, type);
             }
@@ -1754,17 +1523,6 @@ void CodeGen::CastToInt(const ir::AstNode *node)
     SetAccumulatorType(Checker()->GlobalIntType());
 }
 
-void CodeGen::ToBinaryResult(const ir::AstNode *node, Label *ifFalse)
-{
-    Label *end = AllocLabel();
-    Sa().Emit<Ldai>(node, 1);
-    Sa().Emit<Jmp>(node, end);
-    SetLabel(node, ifFalse);
-    Sa().Emit<Ldai>(node, 0);
-    SetLabel(node, end);
-    SetAccumulatorType(Checker()->GlobalBooleanType());
-}
-
 static bool HasImmediate(lexer::TokenType op, int64_t value)
 {
     return (op == lexer::TokenType::PUNCTUATOR_PLUS || op == lexer::TokenType::PUNCTUATOR_MINUS) &&
@@ -1806,34 +1564,6 @@ void CodeGen::EmitArithmetic(ir::AstNode const *origin, tir::Arithmetic const &b
         return;
     }
     EmitArithmetic(origin, binary.op, binary.type, binary.type, lhs);
-}
-
-void CodeGen::Binary(const ir::BinaryExpression *node)
-{
-    auto const op = node->OperatorType();
-    auto const *type = node->OperationType();
-    if (type->IsIntType() && node->TsType()->IsIntType() && node->Right()->IsNumberLiteral()) {
-        auto const &number = node->Right()->AsNumberLiteral()->Number();
-        if (number.IsInt() && HasImmediate(op, number.GetInt())) {
-            Compile(node->Left());
-            ApplyConversionCast(node->Left(), type);
-            return EmitImmediate(node, op, number.GetInt());
-        }
-    }
-
-    auto const lhs = AllocReg();
-    node->CompileOperands(this, lhs);
-    if (type->IsIntType()) {
-        ApplyCast(node->Right(), type);
-    }
-    if (node->IsEquality() || node->IsOrderedComparison()) {
-        auto *ifFalse = AllocLabel();
-        Condition(node, op, lhs, ifFalse);
-        ToBinaryResult(node, ifFalse);
-        return;
-    }
-
-    EmitArithmetic(node, op, type, node->TsType(), lhs);
 }
 
 void CodeGen::EmitArithmetic(ir::AstNode const *node, lexer::TokenType op, checker::Type const *type,
@@ -1944,120 +1674,6 @@ void CodeGen::Condition(const ir::AstNode *node, lexer::TokenType op, VReg lhs, 
         }
     }
 }
-
-template <typename CondCompare, bool BEFORE_LOGICAL_NOT>
-void CodeGen::ResolveConditionalResultFloat(const ir::AstNode *node, Label *realEndLabel)
-{
-    auto type = GetAccumulatorType();
-    ES2PANDA_ASSERT(type != nullptr);
-    VReg tmpReg = AllocReg();
-    StoreAccumulator(node, tmpReg);
-    if (type->IsFloatType()) {
-        FloatIsNaN(node);
-    } else {
-        DoubleIsNaN(node);
-    }
-    Sa().Emit<Xori>(node, 1);
-
-    BranchIfFalse(node, realEndLabel);
-    LoadAccumulator(node, tmpReg);
-    VReg zeroReg = AllocReg();
-
-    if (type->IsFloatType()) {
-        MoveImmediateToRegister(node, zeroReg, checker::TypeFlag::FLOAT, 0);
-        BinaryNumberComparison<Fcmpl, Jeqz>(node, zeroReg, realEndLabel);
-    } else {
-        MoveImmediateToRegister(node, zeroReg, checker::TypeFlag::DOUBLE, 0);
-        BinaryNumberComparison<FcmplWide, Jeqz>(node, zeroReg, realEndLabel);
-    }
-}
-
-template <typename CondCompare, bool BEFORE_LOGICAL_NOT, bool USE_FALSE_LABEL>
-void CodeGen::ResolveConditionalResultNumeric(const ir::AstNode *node, [[maybe_unused]] Label *ifFalse, Label **end)
-{
-    auto type = GetAccumulatorType();
-    ES2PANDA_ASSERT(type != nullptr);
-    auto realEndLabel = [end, ifFalse, this](bool useFalseLabel) {
-        if (useFalseLabel) {
-            return ifFalse;
-        }
-        if ((*end) == nullptr) {
-            (*end) = AllocLabel();
-        }
-        return (*end);
-    }(USE_FALSE_LABEL);
-    if (type->IsDoubleType() || type->IsFloatType()) {
-        ResolveConditionalResultFloat<CondCompare, BEFORE_LOGICAL_NOT>(node, realEndLabel);
-    }
-    if (type->IsLongType()) {
-        VReg zeroReg = AllocReg();
-        MoveImmediateToRegister(node, zeroReg, checker::TypeFlag::LONG, 0);
-        BinaryNumberComparison<CmpWide, CondCompare>(node, zeroReg, realEndLabel);
-    }
-    if constexpr (BEFORE_LOGICAL_NOT) {
-        Label *zeroPrimitive = AllocLabel();
-        BranchIfFalse(node, zeroPrimitive);
-        ToBinaryResult(node, zeroPrimitive);
-    }
-}
-
-template <typename CondCompare, bool BEFORE_LOGICAL_NOT, bool USE_FALSE_LABEL>
-void CodeGen::ResolveConditionalResult(const ir::AstNode *node, [[maybe_unused]] Label *ifFalse)
-{
-    auto type = GetAccumulatorType();
-    ES2PANDA_ASSERT(type != nullptr);
-    ES2PANDA_ASSERT(!type->IsVoidType());
-    if (type->IsReferenceType()) {
-        VReg valReg = AllocReg();
-        StoreAccumulator(node, valReg);
-        EmitEtsIstrue(node, valReg);
-        return;
-    }
-    if (type->IsBooleanType()) {
-        return;
-    }
-    Label *ifNullish {nullptr};
-    Label *end {nullptr};
-    if (!Checker()->Relation()->IsDisjointFromNullish(type)) {
-        if constexpr (USE_FALSE_LABEL) {
-            BranchIfNullish(node, ifFalse);
-        } else {
-            ifNullish = AllocLabel();
-            end = AllocLabel();
-            BranchIfNullish(node, ifNullish);
-        }
-    }
-    if (!Checker()->Relation()->IsNullishOnly(type)) {
-        ResolveConditionalResultNumeric<CondCompare, BEFORE_LOGICAL_NOT, USE_FALSE_LABEL>(node, ifFalse, &end);
-    }
-    if (ifNullish != nullptr) {
-        Branch(node, end);
-        SetLabel(node, ifNullish);
-        Sa().Emit<Ldai>(node, 0);
-    }
-    if (end != nullptr) {
-        SetLabel(node, end);
-    }
-}
-
-template <bool BEFORE_LOGICAL_NOT, bool FALSE_LABEL_EXISTED>
-void CodeGen::ResolveConditionalResultIfFalse(const ir::AstNode *node, Label *ifFalse)
-{
-    ResolveConditionalResult<Jeqz, BEFORE_LOGICAL_NOT, FALSE_LABEL_EXISTED>(node, ifFalse);
-}
-
-template void CodeGen::ResolveConditionalResultIfFalse<false, true>(const ir::AstNode *node, Label *ifFalse);
-template void CodeGen::ResolveConditionalResultIfFalse<true, false>(const ir::AstNode *node, Label *ifFalse);
-template void CodeGen::ResolveConditionalResultIfFalse<false, false>(const ir::AstNode *node, Label *ifFalse);
-
-template <bool BEFORE_LOGICAL_NOT, bool FALSE_LABEL_EXISTED>
-void CodeGen::ResolveConditionalResultIfTrue(const ir::AstNode *node, Label *ifFalse)
-{
-    ResolveConditionalResult<Jnez, BEFORE_LOGICAL_NOT, FALSE_LABEL_EXISTED>(node, ifFalse);
-}
-
-template void CodeGen::ResolveConditionalResultIfTrue<false, true>(const ir::AstNode *node, Label *ifFalse);
-template void CodeGen::ResolveConditionalResultIfTrue<false, false>(const ir::AstNode *node, Label *ifFalse);
 
 template <typename CondCompare>
 void CodeGen::BranchConditional(const ir::AstNode *node, Label *endLabel)
@@ -2407,20 +2023,6 @@ void CodeGen::BinaryBitwiseArithmetic(ir::AstNode const *node, VReg reg, checker
     }
 }
 
-void CodeGen::CompileStatements(const ArenaVector<ir::Statement *> &statements)
-{
-    for (const auto *stmt : statements) {
-        Compile(stmt);
-    }
-}
-
-void CodeGen::LogicalNot(const ir::AstNode *node)
-{
-    ResolveConditionalResultIfFalse<true, false>(node);
-    Sa().Emit<Xori>(node, 1);
-    SetAccumulatorType(Checker()->GlobalBooleanType());
-}
-
 void CodeGen::LoadAccumulatorBoolean(const ir::AstNode *node, bool value)
 {
     Sa().Emit<Ldai>(node, value ? 1 : 0);
@@ -2463,9 +2065,6 @@ void CodeGen::Unary(const ir::AstNode *node, lexer::TokenType op)
             break;
         case lexer::TokenType::PUNCTUATOR_TILDE:
             UnaryTilde(node);
-            break;
-        case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK:
-            LogicalNot(node);
             break;
         default:
             ES2PANDA_UNREACHABLE();
@@ -2636,75 +2235,8 @@ void CodeGen::AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg bui
     SetAccumulatorType(Checker()->GetGlobalTypesHolder()->GlobalStringBuilderBuiltinType());
 }
 
-
-bool CodeGen::EmitBigIntBinary(ir::BinaryExpression const *node, Label *ifFalse)
-{
-    auto *operation = node->OperationType();
-    if (operation == nullptr || !operation->IsBigIntType()) {
-        return false;
-    }
-    auto signature = tir::BigIntOperator(node->OperatorType());
-    if (signature.empty()) {
-        return false;
-    }
-    ES2PANDA_ASSERT(ifFalse == nullptr || node->IsOrderedComparison());
-
-    auto *checker = Checker();
-    // Unbox supplied the primitive operand in its comparison representation.
-    // LEGACY: floating-point ordering rounds the bigint to double, so
-    // 9007199254740993n can compare <= 2^53. Integral ordering is exact.
-    bool const floating = node->Left()->TsType()->IsDoubleType() || node->Right()->TsType()->IsDoubleType();
-    auto *type = floating ? checker->GlobalDoubleType() : operation;
-    auto ttctx = TargetTypeContext(this, type);
-    RegScope scope(this);
-    auto emitOperand = [this, checker, floating](ir::Expression const *operand) {
-        Compile(operand);
-        if (operand->TsType()->IsBigIntType()) {
-            ApplyConversion(operand, checker->GlobalBigIntType());
-            if (floating) {
-                CallExactDevirtual(operand, Signatures::BUILTIN_BIGINT_DOUBLE_VALUE, MoveAccToReg(operand));
-                SetAccumulatorType(checker->GlobalDoubleType());
-            }
-        } else if (!floating) {
-            ES2PANDA_ASSERT(GetAccumulatorType()->IsLongType());
-            CreateBigIntObject(operand, MoveAccToReg(operand), Signatures::BUILTIN_BIGINT_CTOR_LONG);
-        }
-    };
-    emitOperand(node->Left());
-    auto lhs = MoveAccToReg(node->Left());
-    emitOperand(node->Right());
-
-    if (floating) {
-        auto *failure = ifFalse == nullptr ? AllocLabel() : ifFalse;
-        Condition(node, node->OperatorType(), lhs, failure);
-        if (ifFalse == nullptr) {
-            ToBinaryResult(node, failure);
-        }
-    } else {
-        CallExact(node, signature, lhs, MoveAccToReg(node->Right()));
-        SetAccumulatorType(node->IsOrderedComparison() ? checker->GlobalBooleanType() : operation);
-        if (ifFalse != nullptr) {
-            BranchIfFalse(node, ifFalse);
-        }
-    }
-    return true;
-}
-
-void CodeGen::BuildString(const ir::Expression *node)
-{
-    std::vector<ir::Expression const *> parts;
-    auto add = [&](ir::Expression const *item) {
-        parts.push_back(item);
-        return true;
-    };
-    auto const op = node->IsTemplateLiteral() ? tir::StringOperation::INTERPOLATION : tir::StringOperation::ADDITION;
-    tir::VisitStringParts(node, add);
-    EmitStringParts(node, node->TsType(), op, Span<ir::Expression const *const>(parts));
-}
-
-template <class Element>
 void CodeGen::EmitStringParts(ir::AstNode const *node, checker::Type const *type, tir::StringOperation operation,
-                              Span<Element const *const> parts)
+                              Span<tir::Value const *const> parts)
 {
     auto const concat = Context()->config->options->IsEtsStringsConcat();
     if (parts.Empty()) {
@@ -2720,15 +2252,9 @@ void CodeGen::EmitStringParts(ir::AstNode const *node, checker::Type const *type
         SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
         StoreAccumulator(node, result);
     }
-    auto evaluate = [&](Element const *part) -> ir::AstNode const * {
-        ir::AstNode const *origin;
-        if constexpr (std::is_same_v<Element, tir::Value>) {
-            EmitValue(*part);
-            origin = part->origin;
-        } else {
-            Compile(part);
-            origin = part;
-        }
+    auto evaluate = [&](tir::Value const *part) -> ir::AstNode const * {
+        EmitValue(*part);
+        auto *origin = part->origin;
         if (GetAccumulatorType()->IsVoidType()) {
             LoadAccumulatorUndefined(origin);
         }
@@ -2817,49 +2343,18 @@ void CodeGen::InitializeArrayElement(const ir::AstNode *node, VReg array, VReg i
     }
 }
 
-void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir::Operands elements)
-{
-    if (type->IsTupleType()) {
-        auto *wrapper = type->AsTupleType()->GetWrapperType();
-        auto *constructor = wrapper->ConstructSignatures(Context()->GetChecker()).front();
-        EmitCall({{tir::CallSite::Kind::CONSTRUCT, node, wrapper, constructor}, elements});
-        return;
-    }
-
-    EmitArrayElements(node, type, elements);
-}
-
-template <class Element>
-void CodeGen::EmitArrayInput(Element const *value, checker::Type const *target)
-{
-    if constexpr (std::is_same_v<Element, tir::Value>) {
-        EmitValue(*value);
-    } else {
-        TargetTypeContext context(this, target);
-        Compile(value);
-        ApplyConversion(value, target);
-    }
-}
-
-void CodeGen::EmitArrayAllocation(ir::AstNode const *node, checker::Type const *type, tir::Operands arguments)
-{
-    ES2PANDA_ASSERT(arguments.Size() == 1U || arguments.Size() == 2U);
-    EmitArrayAllocation(node, type, arguments[0], arguments.Size() == 1U ? nullptr : arguments[1]);
-}
-
-template <class Element>
-void CodeGen::EmitArrayAllocation(ir::AstNode const *node, checker::Type const *type, Element const *length,
-                                  Element const *fill)
+void CodeGen::EmitArrayAllocation(ir::AstNode const *node, checker::Type const *type, tir::Value const *length,
+                                  tir::Value const *fill)
 {
     RegScope scope(this);
-    EmitArrayInput(length, Checker()->GlobalIntType());
+    EmitValue(*length);
     if (GetAccumulatorType()->IsNeverType()) {
         return;
     }
     auto size = MoveAccToReg(node);
     if (type->IsResizableArrayType()) {
         ES2PANDA_ASSERT(fill != nullptr);
-        EmitArrayInput(fill, Checker()->GlobalAnyType());
+        EmitValue(*fill);
         if (!GetAccumulatorType()->IsNeverType()) {
             CallExact(node, Signatures::BUILTIN_ARRAY_CREATE, size, MoveAccToReg(node));
             SetAccumulatorType(type);
@@ -2874,7 +2369,7 @@ void CodeGen::EmitArrayAllocation(ir::AstNode const *node, checker::Type const *
     }
     // Both constructor arguments are evaluated before allocation. In
     // particular, a zero length must not skip the second argument.
-    EmitArrayInput(fill, tir::ArrayElementType(Checker(), type));
+    EmitValue(*fill);
     if (GetAccumulatorType()->IsNeverType()) {
         return;
     }
@@ -2883,8 +2378,8 @@ void CodeGen::EmitArrayAllocation(ir::AstNode const *node, checker::Type const *
     InitializeArray(node, type, array, [size]() { return size; }, [&]() { LoadAccumulator(node, value); });
 }
 
-template <class Element>
-void CodeGen::EmitArrayElements(ir::AstNode const *node, checker::Type const *type, Span<Element const *const> elements)
+void CodeGen::EmitArrayElements(ir::AstNode const *node, checker::Type const *type,
+                                Span<tir::Value const *const> elements)
 {
     RegScope scope(this);
     auto array = AllocReg();
@@ -2902,17 +2397,11 @@ void CodeGen::EmitArrayElements(ir::AstNode const *node, checker::Type const *ty
         auto *value = elements[i];
         LoadNumber(node, checker::TypeFlag::INT, i);
         StoreAccumulator(node, index);
-        EmitArrayInput(value, elementType);
-        ir::AstNode const *origin;
-        if constexpr (std::is_same_v<Element, tir::Value>) {
-            origin = value->origin;
-        } else {
-            origin = value;
-        }
+        EmitValue(*value);
         if (GetAccumulatorType()->IsNeverType()) {
             return;
         }
-        InitializeArrayElement(origin, array, index, elementType);
+        InitializeArrayElement(value->origin, array, index, elementType);
     }
     LoadAccumulator(node, array);
 }
@@ -3106,91 +2595,11 @@ void CodeGen::DoubleIsNaN(const ir::AstNode *node)
     SetAccumulatorType(Checker()->GlobalBooleanType());
 }
 
-void CodeGen::ThrowException(const ir::Expression *expr)
-{
-    RegScope rs(this);
-
-    Compile(expr);
-    ThrowAccumulator(expr);
-}
-
 void CodeGen::ThrowAccumulator(const ir::AstNode *node)
 {
     if (!GetAccumulatorType()->IsNeverType()) {
         EmitThrow(node, MoveAccToReg(node));
     }
-}
-
-bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode)
-{
-    ir::AstNode const *target = nullptr;
-    if (originalNode->IsBreakStatement()) {
-        target = originalNode->AsBreakStatement()->Target();
-    } else if (originalNode->IsContinueStatement()) {
-        target = originalNode->AsContinueStatement()->Target();
-    }
-    return ExtendWithFinalizer(node, originalNode, target, nullptr);
-}
-
-bool CodeGen::ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode,
-                                  ir::AstNode const *target, Label *previousFinalizer)
-{
-    ES2PANDA_ASSERT(originalNode != nullptr);
-
-    if (node == nullptr || !node->IsStatement()) {
-        return false;
-    }
-
-    if (node == target) {
-        return false;
-    }
-
-    if (node->IsTryStatement() && node->AsTryStatement()->HasFinalizer()) {
-        auto context = activeTryContexts_.find(node->AsTryStatement());
-        ES2PANDA_ASSERT(context != activeTryContexts_.end());
-        Label *beginLabel = nullptr;
-
-        if (previousFinalizer == nullptr) {
-            beginLabel = AllocLabel();
-            Branch(originalNode, beginLabel);
-        } else {
-            beginLabel = previousFinalizer;
-        }
-
-        Label *endLabel = AllocLabel();
-
-        // An abrupt finalizer replaces this pending completion. Its own source
-        // jumps will unwind outer finalizers; do not also schedule the replaced
-        // return through them with an unrelated operand/result convention.
-        if (Context()->unreachableExits.count(node->AsTryStatement()->FinallyBlock()) == 0 &&
-            node->Parent() != nullptr &&
-            node->Parent()->IsStatement()) {
-            if (!ExtendWithFinalizer(node->Parent(), originalNode, target, endLabel)) {
-                endLabel = nullptr;
-            }
-        } else {
-            endLabel = nullptr;
-        }
-
-        LabelPair insertion = compiler::LabelPair(beginLabel, endLabel);
-
-        context->second->finalizerInsertions_.emplace_back(insertion, originalNode->AsStatement());
-
-        return true;
-    }
-
-    auto *parent = node->Parent();
-
-    if (parent == nullptr || !parent->IsStatement()) {
-        return false;
-    }
-
-    if (parent->IsTryStatement() && node->IsBlockStatement() &&
-        parent->AsTryStatement()->FinallyBlock() == node->AsBlockStatement()) {
-        parent = parent->Parent();
-    }
-
-    return ExtendWithFinalizer(parent, originalNode, target, previousFinalizer);
 }
 
 util::StringView CodeGen::ToAssemblerType(const es2panda::checker::Type *type) const

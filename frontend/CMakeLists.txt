@@ -269,20 +269,16 @@ set(ES2PANDA_LIB_SRC
   varbinder/scope.cpp
   varbinder/variable.cpp
   compiler/base/catchTable.cpp
-  compiler/base/condition.cpp
-  compiler/base/lreference.cpp
+  compiler/base/memberAccess.cpp
   compiler/core/codeGen.cpp
   compiler/core/compileJob.cpp
   compiler/core/compileQueue.cpp
   compiler/core/compilerImpl.cpp
-  compiler/core/controlFlowContext.cpp
   compiler/core/emitter.cpp
-  compiler/core/labelTarget.cpp
   compiler/core/programElement.cpp
   compiler/core/regAllocator.cpp
   compiler/core/regScope.cpp
   compiler/core/regSpiller.cpp
-  compiler/core/astCompiler.cpp
   compiler/core/emitterRecords.cpp
   compiler/core/runtimeTypeEncoding.cpp
   compiler/core/codeGenExpressions.cpp

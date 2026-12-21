@@ -19,7 +19,6 @@
 #include "libarkbase/utils/span.h"
 
 #include <array>
-#include <variant>
 
 namespace ark::es2panda::checker {
 class Checker;
@@ -46,8 +45,6 @@ struct Context;
 
 namespace ark::es2panda::tir {
 
-struct Invocation;
-
 checker::Signature const *PrependParameters(checker::Signature const *source,
                                             Span<varbinder::LocalVariable *const> parameters);
 
@@ -57,16 +54,6 @@ using Operands = Span<ir::Expression const *const>;
 struct Parameter {
     checker::Type const *type;
     checker::Type const *storage;
-};
-
-struct Argument {
-    // An omitted argument supplies undefined without manufacturing a literal.
-    struct Omitted {};
-    // A spread has already produced a container. Unpacked rest operands,
-    // including the empty sequence, require a fresh array at this call.
-    std::variant<Omitted, ir::Expression const *, Operands> value;
-    checker::Type const *parameter;
-    checker::Type const *slot;
 };
 
 // Operand lowering may change the register layout but must retain the
@@ -102,20 +89,17 @@ checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpr
 // Returns null until all physical callback arguments are available.
 checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallExpression const *call);
 
-// LEGACY operands still borrow lowered expressions until their bodies use typed
-// operations. Consume this view before any further mutation of the arguments.
+// The builder borrows the checked argument list while constructing a typed call.
 struct SourceCall {
     CallSite site;
     Operands arguments;
     ir::Expression const *receiver {};
     checker::Type const *receiverType {};
-    Invocation const *invocation {};
 
     static SourceCall From(ir::CallExpression const *expr);
-    Argument ArgumentAt(size_t index) const;
 };
 // Own the ordered operands of a checked getter or setter while the normal
-// call builder or emitter borrows its view.
+// call builder borrows its view.
 class AccessorCall {
 public:
     AccessorCall(ir::Expression const *access, checker::Signature const *target,

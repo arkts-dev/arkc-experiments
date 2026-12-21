@@ -42,7 +42,7 @@ public:
     NO_MOVE_SEMANTIC(CompileQueue);
     ~CompileQueue();
 
-    void CompileFunctions(public_lib::Context *context);
+    bool CompileFunctions(public_lib::Context *context);
 
 private:
     void EncodeBatch(Emitter *emitter);

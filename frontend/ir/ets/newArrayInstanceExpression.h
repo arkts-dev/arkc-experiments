@@ -23,10 +23,6 @@ namespace ark::es2panda::checker {
 class Signature;
 }  // namespace ark::es2panda::checker
 
-namespace ark::es2panda::compiler {
-class AstCompiler;
-}  // namespace ark::es2panda::compiler
-
 namespace ark::es2panda::ir {
 
 class NewArrayInstanceExpression final : public Expression {

@@ -18,10 +18,6 @@
 
 #include "ir/statement.h"
 
-namespace ark::es2panda::compiler {
-class AstCompiler;
-}  // namespace ark::es2panda::compiler
-
   // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::ir {
@@ -31,7 +27,6 @@ public:
     explicit ReturnStatement(Expression *argument) : Statement(AstNodeType::RETURN_STATEMENT), argument_(argument) {}
 
     // NOTE: csabahurton. these friend relationships can be removed once there are getters for private fields
-    friend class compiler::AstCompiler;
 
     Expression *Argument() noexcept
     {

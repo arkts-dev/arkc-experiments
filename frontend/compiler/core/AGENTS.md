@@ -7,19 +7,19 @@ Use this file for work under `compiler/core/` together with the repository-level
 | Attribute | Value |
 |-----------|--------|
 | **Name** | Compiler Core |
-| **Purpose** | Compiles the post-lowering AST into Panda bytecode: control-flow graph, register allocation, instruction emission, and module/function compile scheduling. This is the core code-generation layer of ets2panda. |
+| **Purpose** | Emits verified typed bodies as Panda bytecode: control-flow graph, register allocation, instruction emission, and module/function compile scheduling. This is the core code-generation layer of ets2panda. |
 | **Primary Language** | C++ |
 
 ## Change Frequency and Scope
 
 - **Logic in this directory is stable**. It is **modified infrequently**; most changes happen in lexer, parser, varbinder, checker, and compiler/lowering.
-- When changes are needed, they are usually limited to the **ETS path**: AstCompiler, ETSemitter, CodeGen, ETSfunction. The shared pipeline (scheduling and register allocation) is left unchanged.
+- Keep source analysis and representation lowering outside instruction selection. The compile queue schedules typed bodies and encodes their instructions.
 
 ## Directory Layout
 
 ```
 compiler/core/
-├── *Compiler*.cpp, *.h  # Per-language entry (AstCompiler, JSCompiler)
+├── *Compiler*.cpp, *.h  # Typed function emission
 ├── *emitter*.cpp, *.h   # Bytecode emission (ETSemitter, JSemitter, emitter, pandagen)
 ├── *Gen*.cpp, *.h       # ETS code generation (CodeGen, CodeGen-inl)
 ├── compileJob.*, compileQueue.*, compilerImpl.*   # Compile jobs and implementation
@@ -27,15 +27,14 @@ compiler/core/
 ├── function.*, ETSfunction.*   # Function compilation and ETS function context
 ├── regAllocator.*, regSpiller.*, regScope.*, vReg.*   # Register allocation and vregs
 ├── envScope.*, moduleContext.*, dynamicContext.*   # Scopes and module/dynamic context
-├── labelTarget.*, switchBuilder.*, labelPair.h    # Labels and switch generation
-├── programElement.*, targetTypeContext.*           # Program elements and target type context
-└── astCompiler.h
+├── labelPair.h    # Instruction labels
+└── programElement.*, targetTypeContext.*   # Program elements and target types
 ```
 
 ## Responsibilities
 
 - **Compile scheduling**: compileJob/compileQueue manage compile units and concurrency; compilerImpl orchestrates parser → varbinder → checker → lowering → this module.
-- **Instruction emission**: emitter/pandagen turn AST into Panda instructions; ETS/JS emitters handle language-specific instructions and conventions.
+- **Instruction emission**: FunctionCompiler and CodeGen select instructions from typed bodies. The emitter publishes their code and declaration metadata.
 - **Registers**: regAllocator, regSpiller and vReg manage virtual registers for backend constraints.
 - **Module and function**: moduleContext, envScope, ETSfunction manage module- and function-level state and generation.
 

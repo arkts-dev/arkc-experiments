@@ -18,7 +18,6 @@
 #include "ir/srcDump.h"
 #include "binaryExpression.h"
 
-#include "compiler/core/codeGen.h"
 
 namespace ark::es2panda::ir {
 void BinaryExpression::TransformChildren(const NodeTransformer &cb)
@@ -61,29 +60,6 @@ void BinaryExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("))");
 }
 
-void BinaryExpression::CompileOperands(compiler::CodeGen *etsg, compiler::VReg lhs) const
-{
-    // Comparison lowering has already selected each primitive operand's
-    // representation. Converting both to the operation type would round long.
-    const bool converted = (IsEquality() || IsOrderedComparison()) && operationType_->IsPrimitiveType();
-    const bool stringOrdering = IsOrderedComparison() && operationType_->IsStringType();
-    auto convert = [this, etsg, converted, stringOrdering](const Expression *operand) {
-        if (stringOrdering) {
-            // String ordering invokes compareTo. Check each concrete String
-            // slot as its operand is evaluated, just like an ordinary call.
-            etsg->ApplyConversion(operand, operationType_);
-        } else if (!converted) {
-            etsg->ApplyConversionCast(operand, operationType_);
-        }
-    };
-    etsg->Compile(left_);
-    if (operator_ != lexer::TokenType::KEYW_INSTANCEOF) {
-        convert(left_);
-    }
-    etsg->StoreAccumulator(left_, lhs);
-    etsg->Compile(right_);
-    convert(right_);
-}
 
 BinaryExpression *BinaryExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {

@@ -22,18 +22,16 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/base/lreference.h"
+#include "compiler/base/memberAccess.h"
 #include "compiler/tir/call.h"
 #include "compiler/tir/value.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/base/spreadElement.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/ts/tsAsExpression.h"
 #include "public/public.h"
 #include "varbinder/variable.h"
 
@@ -246,37 +244,6 @@ Parameter CallSite::ParameterAt(size_t index) const
 {
     auto *declaration = target->HasFunction() ? target->Function()->Signature() : target;
     return {checker::RuntimeParameterType(target, index), checker::RuntimeParameterType(declaration, index)};
-}
-
-Argument SourceCall::ArgumentAt(size_t index) const
-{
-    auto *target = invocation != nullptr ? invocation->source : site.target;
-    // The logical slots of a function call are erased before FunctionN
-    // packs them. An ordinary method retains its applied parameter types.
-    auto *element = invocation != nullptr && invocation->array != nullptr
-                        ? invocation->array->AsArrayType()->ElementType()
-                        : nullptr;
-    auto [type, storage] = element != nullptr ? Parameter {element, element} : site.ParameterAt(index);
-    auto fixed = invocation != nullptr ? target->FixedParameterCount() : target->ArgCount();
-    if (index < fixed) {
-        if (index >= arguments.Size() || arguments[index] == nullptr) {
-            return {Argument::Omitted {}, type, storage};
-        }
-        return {arguments[index], type, storage};
-    }
-
-    auto rest = index < arguments.Size() ? arguments.SubSpan(index) : Operands {};
-    if (!rest.Empty()) {
-        auto *first = rest[0];
-        if (first->IsTSAsExpression()) {
-            first = first->AsTSAsExpression()->Expr();
-        }
-        if (first->IsSpreadElement()) {
-            ES2PANDA_ASSERT(rest.Size() == 1U);
-            return {first->AsSpreadElement()->Argument(), type, storage};
-        }
-    }
-    return {rest, invocation != nullptr ? invocation->array : target->RestContainer(), storage};
 }
 
 }  // namespace ark::es2panda::tir

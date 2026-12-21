@@ -54,7 +54,6 @@ class LocalVariable;
 namespace ark::es2panda::tir {
 struct Body;
 struct EntryLayout;
-struct Invocation;
 }
 namespace ark::es2panda::ir {
 class AstNode;
@@ -146,7 +145,6 @@ struct Context final {
     // Physical entries are keyed by declaration. Two parameters with the
     // same source arrow type need not have the same invocation interface.
     std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *> entryLayouts;
-    std::unordered_map<checker::ArrowType const *, tir::Invocation *> invocations;
     // Source checking records completion facts for typed construction.
     // AST emission recomputes them after its remaining source rewrites.
     // An unreachable exit is a body, finalizer, or entered return with

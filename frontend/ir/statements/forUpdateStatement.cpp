@@ -18,9 +18,6 @@
 #include "ir/expression.h"
 #include "forUpdateStatement.h"
 
-#include "compiler/base/condition.h"
-#include "compiler/base/lreference.h"
-#include "compiler/core/labelTarget.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 

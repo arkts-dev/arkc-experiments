@@ -432,11 +432,7 @@ static bool VerifyArrayCopy(checker::TypeRelation *relation, ir::ScriptFunction 
         return false;
     }
     auto *checker = relation->GetChecker();
-    if (copy.type->IsArrayType()) {
-        if (!checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(copy.type->AsArrayType())) {
-            return false;
-        }
-    } else if (!copy.type->IsResizableArrayType()) {
+    if (!copy.type->IsArrayType() && !copy.type->IsResizableArrayType()) {
         return false;
     }
     if (copy.calls) {

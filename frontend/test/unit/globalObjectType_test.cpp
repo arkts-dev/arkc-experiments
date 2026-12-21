@@ -39,8 +39,8 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/core/astCompiler.h"
 #include "compiler/core/codeGen.h"
+#include "compiler/core/functionCompiler.h"
 #include "compiler/core/compileJob.h"
 #include "compiler/core/emitter.h"
 #include "compiler/core/programElement.h"
@@ -5305,12 +5305,32 @@ TEST_F(GlobalObjectTypeTest, RestSlotIsSelectedWithoutRewritingSourceArguments)
         }
     )", [&](ir::AstNode *node) {
         if (node->IsScriptFunction()) {
-            auto *base = Checker()->ImplicitSuperConstructor(node->AsScriptFunction());
-            if (base != nullptr && base->HasRestParameter()) {
-                tir::SourceCall call {{tir::CallSite::Kind::DIRECT, node, base->ReturnType(), base}, {}};
-                ASSERT_EQ(call.site.ParameterCount(), 1U);
-                EXPECT_TRUE(std::get<tir::Operands>(call.ArgumentAt(0).value).Empty());
-                ++empty;
+            auto *function = node->AsScriptFunction();
+            auto const &bodies = Program()->Binder()->GetContext()->bodies;
+            auto it = bodies.find(function);
+            if (it == bodies.end()) {
+                return;
+            }
+            for (auto const &statement : it->second->code.statements) {
+                auto *eval = std::get_if<tir::Evaluate>(&statement);
+                auto *call = eval != nullptr ? std::get_if<tir::Call>(&eval->value->operation) : nullptr;
+                if (call == nullptr || !call->site.target->HasRestParameter()) {
+                    continue;
+                }
+                ASSERT_EQ(call->site.ParameterCount(), 1U);
+                auto *container = call->inputs.back();
+                ASSERT_TRUE(container->Type()->IsArrayType());
+                if (auto *elements = std::get_if<tir::ArrayLiteral>(&container->operation)) {
+                    if (elements->elements.empty()) {
+                        ++empty;
+                    } else {
+                        EXPECT_EQ(elements->elements.size(), 2U);
+                        ++pairs;
+                    }
+                } else {
+                    EXPECT_TRUE(std::holds_alternative<tir::ArrayCopy>(container->operation));
+                    ++forwarded;
+                }
             }
             return;
         }
@@ -5325,28 +5345,6 @@ TEST_F(GlobalObjectTypeTest, RestSlotIsSelectedWithoutRewritingSourceArguments)
         auto const &args = node->IsCallExpression() ? node->AsCallExpression()->Arguments()
                                                     : node->AsNewClassInstanceExpression()->GetArguments();
         inputs.emplace_back(node, std::vector<ir::Expression *>(args.begin(), args.end()));
-        auto call = node->IsCallExpression() ? tir::SourceCall::From(node->AsCallExpression())
-                     : tir::SourceCall {{tir::CallSite::Kind::CONSTRUCT, node,
-                                   node->AsNewClassInstanceExpression()->TsType(), signature}, tir::Operands(args)};
-        ASSERT_EQ(call.site.ParameterCount(), 1U);
-        auto slot = call.ArgumentAt(0);
-        ASSERT_TRUE(slot.parameter->IsArrayType());
-        if (auto *elements = std::get_if<tir::Operands>(&slot.value)) {
-            EXPECT_EQ(elements->Size(), args.size());
-            if (elements->Empty()) {
-                ++empty;
-            } else {
-                ASSERT_EQ(elements->Size(), 2U);
-                EXPECT_EQ((*elements)[0], args[0]);
-                EXPECT_EQ((*elements)[1], args[1]);
-                ++pairs;
-            }
-        } else {
-            ASSERT_EQ(args.size(), 1U);
-            ASSERT_TRUE(args.front()->IsSpreadElement());
-            EXPECT_EQ(std::get<ir::Expression const *>(slot.value), args.front()->AsSpreadElement()->Argument());
-            ++forwarded;
-        }
     });
     ASSERT_NE(output, nullptr);
     EXPECT_EQ(empty, 2U);
@@ -5360,6 +5358,23 @@ TEST_F(GlobalObjectTypeTest, RestSlotIsSelectedWithoutRewritingSourceArguments)
             EXPECT_EQ(arg->Parent(), node);
         }
     }
+}
+
+TEST_F(GlobalObjectTypeTest, EmissionRequiresATypedBody)
+{
+    auto output =
+        RunCheckerWithCustomFunc("missing_body.ets", "function read(): int { return 7; }", [&](ir::AstNode *node) {
+            if (!node->IsScriptFunction()) {
+                return;
+            }
+            auto *function = node->AsScriptFunction();
+            if (function->Id() != nullptr && function->Id()->Name() == "read") {
+                EXPECT_EQ(Program()->Binder()->GetContext()->bodies.erase(function), 1U);
+            }
+        });
+    EXPECT_EQ(output, nullptr);
+    ASSERT_TRUE(Checker()->IsAnyError());
+    EXPECT_NE(GetAnyError().Message().find("typed function body"), std::string::npos);
 }
 
 TEST_F(GlobalObjectTypeTest, BackendRegistersBelongToEachJob)
@@ -5377,14 +5392,13 @@ TEST_F(GlobalObjectTypeTest, BackendRegistersBelongToEachJob)
         auto secondArena = ScopedAllocatorsManager::CreateAllocator();
         compiler::RegSpiller firstSpiller;
         compiler::RegSpiller secondSpiller;
-        compiler::AstCompiler firstCompiler;
-        compiler::AstCompiler secondCompiler;
         compiler::ProgramElement firstElement;
         compiler::ProgramElement secondElement;
-        compiler::CodeGen first(&firstArena, &firstSpiller, context,
-                                std::make_tuple(scope, &firstElement, &firstCompiler));
-        compiler::CodeGen second(&secondArena, &secondSpiller, context,
-                                 std::make_tuple(scope, &secondElement, &secondCompiler));
+        compiler::CodeGen first(&firstArena, &firstSpiller, context, scope, &firstElement);
+        compiler::CodeGen second(&secondArena, &secondSpiller, context, scope, &secondElement);
+        auto const *body = context->bodies.at(node->AsScriptFunction());
+        compiler::FunctionCompiler::Compile(&first, body);
+        compiler::FunctionCompiler::Compile(&second, body);
         ASSERT_FALSE(scope->ParamScope()->Params().empty());
         auto *parameter = scope->ParamScope()->Params().front();
         auto original = second.RegisterFor(parameter);
@@ -5414,9 +5428,10 @@ TEST_F(GlobalObjectTypeTest, ConcurrentEmissionRetainsGenericAndFinalizerProtoco
         auto *scope = node->AsScriptFunction()->Scope();
         std::array<std::size_t, 4> instructionCounts {};
         std::array<std::thread, 4> workers;
+        auto const *body = context->bodies.at(node->AsScriptFunction());
         std::array<std::unique_ptr<compiler::CompileJob>, 4> jobs;
         for (auto &job : jobs) {
-            job = std::make_unique<compiler::CompileJob>(context, scope);
+            job = std::make_unique<compiler::CompileJob>(context, scope, body);
         }
         std::atomic<std::size_t> ready {0};
         for (std::size_t i = 0; i < workers.size(); ++i) {

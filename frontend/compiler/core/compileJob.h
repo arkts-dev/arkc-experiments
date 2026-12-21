@@ -32,6 +32,10 @@ namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
 
+namespace ark::es2panda::tir {
+struct Body;
+}  // namespace ark::es2panda::tir
+
 namespace ark::es2panda::compiler {
 class IRNode;
 
@@ -39,7 +43,7 @@ class IRNode;
 // encode the resulting instructions into a private program element.
 class CompileJob final {
 public:
-    CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope);
+    CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope, tir::Body const *body);
 
     NO_COPY_SEMANTIC(CompileJob);
     NO_MOVE_SEMANTIC(CompileJob);

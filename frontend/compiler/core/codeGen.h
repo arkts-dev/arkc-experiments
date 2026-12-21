@@ -18,9 +18,7 @@
 
 #include "checker/types/signature.h"
 #include "compiler/base/literals.h"
-#include "compiler/core/astCompiler.h"
 #include "compiler/core/emitter.h"
-#include "compiler/core/functionCompiler.h"
 #include "compiler/core/regAllocator.h"
 #include "compiler/core/regScope.h"
 #include "compiler/core/targetTypeContext.h"
@@ -33,7 +31,6 @@
 #include <cstdint>
 #include <optional>
 #include <string_view>
-#include <tuple>
 #include <type_traits>
 #include <unordered_map>
 #include <utility>
@@ -63,8 +60,6 @@ enum class StringOperation : uint8_t;
 namespace ark::es2panda::compiler {
 class CatchTable;
 class LabelPair;
-class ControlFlowContext;
-class TryContext;
 
 class DebugInfo final {
 public:
@@ -136,11 +131,7 @@ public:
 
     void SetLabel(const ir::AstNode *node, Label *label);
     void Branch(const ir::AstNode *node, class Label *label);
-    [[nodiscard]] bool CheckControlFlowChange() const;
-    Label *ControlFlowChangeBreak(const ir::Identifier *label = nullptr);
-    [[nodiscard]] Label *ControlFlowChangeContinue(const ir::Identifier *label);
 
-    uint32_t TryDepth() const;
     [[nodiscard]] CatchTable *CreateCatchTable(util::StringView exceptionType = "");
     [[nodiscard]] CatchTable *CreateCatchTable(LabelPair tryLabelPair, util::StringView exceptionType = "");
     void SortCatchTables();
@@ -157,8 +148,6 @@ public:
 
     [[nodiscard]] uint32_t GetSpillDebugOffset() const noexcept;
 
-    compiler::AstCompiler *GetAstCompiler() const;
-    void Compile(const ir::AstNode *node) const;
 
     const SArenaList<IRNode *> &GetInsns() const noexcept
     {
@@ -215,7 +204,6 @@ private:
     [[nodiscard]] const TypeMap &GetTypeMap() const noexcept;
 
 private:
-    AstCompiler *astCompiler_;
     SArenaAllocator *allocator_ {};
     public_lib::Context *context_ {};
     detail::EmitterDependencies *dependencies_ {};
@@ -226,11 +214,10 @@ private:
     // NOTE(mbolshov): Refector to ArenaDeque
     SArenaList<IRNode *> insns_;
     SArenaVector<CatchTable *> catchList_;
+    uint32_t catchDepth_ {};
     TypeMap typeMap_;
     SArenaUnorderedMap<const varbinder::LocalVariable *, VReg> localRegs_;
     ProgramElement *programElement_ {};
-    ControlFlowContext *controlFlowContext_ {};
-    std::unordered_map<ir::TryStatement const *, TryContext *> activeTryContexts_;
     SArenaUnorderedMap<varbinder::Scope const *, std::pair<const compiler::IRNode *, const compiler::IRNode *>>
         scopeInsnRanges_;
 
@@ -248,12 +235,11 @@ private:
     friend class LocalRegScope;
     friend class ParamRegScope;
     friend class FunctionRegScope;
-    friend class ControlFlowContext;
-    friend class TryContext;
+    friend class CatchScope;
 
 public:
     explicit CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Context *context,
-                     std::tuple<varbinder::FunctionScope *, ProgramElement *, AstCompiler *> toCompile) noexcept;
+                     varbinder::FunctionScope *scope, ProgramElement *element) noexcept;
 
     [[nodiscard]] const checker::Checker *Checker() const noexcept;
     [[nodiscard]] const checker::Type *ReturnType() const noexcept;
@@ -270,10 +256,8 @@ public:
 
     void SetAccumulatorType(const checker::Type *type);
     [[nodiscard]] const checker::Type *GetAccumulatorType() const;
-    void CompileAndCheck(const ir::Expression *expr);
 
     [[nodiscard]] VReg StoreError(const ir::AstNode *node);
-    void ApplyConversionAndStoreAccumulator(const ir::AstNode *node, VReg vreg, const checker::Type *targetType);
     void StoreAccumulator(const ir::AstNode *node, VReg vreg);
     void LoadAccumulator(const ir::AstNode *node, VReg vreg);
     [[nodiscard]] IRNode *AllocMov(const ir::AstNode *node, VReg vd, VReg vs);
@@ -283,8 +267,6 @@ public:
     void AllocateLocal(varbinder::LocalVariable const *variable);
     [[nodiscard]] VReg RegisterFor(const varbinder::LocalVariable *variable) const;
 
-    void LoadVar(const ir::Identifier *node);
-    void StoreVar(const ir::Identifier *node);
 
     void LoadField(const ir::AstNode *node, const varbinder::Variable *field, VReg receiver = VReg::Invalid());
     void InitializeDefaultField(ir::ClassProperty const *field);
@@ -305,25 +287,9 @@ public:
         Sa().Emit<EtsNullcheck>(node);
     }
 
-    void Binary(const ir::BinaryExpression *node);
     void Unary(const ir::AstNode *node, lexer::TokenType op);
 
     void Condition(const ir::AstNode *node, lexer::TokenType op, VReg lhs, Label *ifFalse);
-
-    template <typename CondCompare, bool BEFORE_LOGICAL_NOT>
-    void ResolveConditionalResultFloat(const ir::AstNode *node, Label *realEndLabel);
-
-    template <typename CondCompare, bool BEFORE_LOGICAL_NOT, bool USE_FALSE_LABEL>
-    void ResolveConditionalResultNumeric(const ir::AstNode *node, [[maybe_unused]] Label *ifFalse, Label **end);
-
-    template <typename CondCompare, bool BEFORE_LOGICAL_NOT, bool USE_FALSE_LABEL>
-    void ResolveConditionalResult(const ir::AstNode *node, [[maybe_unused]] Label *ifFalse);
-
-    template <bool BEFORE_LOGICAL_NOT = false, bool FALSE_LABEL_EXISTED = true>
-    void ResolveConditionalResultIfFalse(const ir::AstNode *node, Label *ifFalse = nullptr);
-
-    template <bool BEFORE_LOGICAL_NOT = false, bool FALSE_LABEL_EXISTED = true>
-    void ResolveConditionalResultIfTrue(const ir::AstNode *node, Label *ifFalse = nullptr);
 
     template <typename CondCompare>
     void BranchConditional(const ir::AstNode *node, Label *endLabel);
@@ -383,11 +349,8 @@ public:
 
     void EmitNullishException(const ir::AstNode *node);
     void EmitNeverError(const ir::AstNode *node);
-    void ThrowException(const ir::Expression *expr);
     void ThrowAccumulator(const ir::AstNode *node);
-    bool ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode);
 
-    void LogicalNot(const ir::AstNode *node);
 
     void EmitConstant(const ir::AstNode *node, tir::Constant const &constant);
 
@@ -432,7 +395,6 @@ public:
     void FloatIsNaN(const ir::AstNode *node);
     void DoubleIsNaN(const ir::AstNode *node);
 
-    void CompileStatements(const ArenaVector<ir::Statement *> &statements);
 
     // Cast
     void CastToBoolean(const ir::AstNode *node);
@@ -448,18 +410,11 @@ public:
     void GuardUncheckedType(const ir::AstNode *node, const checker::Type *unchecked, const checker::Type *target);
 
     // Call, Construct
-    void EmitArrayAllocation(const ir::AstNode *node, const checker::Type *type,
-                             Span<ir::Expression const *const> arguments);
-    void EmitArray(const ir::AstNode *node, const checker::Type *type, Span<ir::Expression const *const> elements);
     void NewArray(const ir::AstNode *node, VReg arr, VReg dim, const checker::Type *arrType);
     void NewObject(const ir::AstNode *node, util::StringView name, VReg athis);
-    void BuildString(const ir::Expression *node);
     void EmitStringConversion(ir::AstNode const *origin, checker::Type const *parameter);
     void ToString(const ir::AstNode *node, VReg arg);
-    bool EmitBigIntBinary(ir::BinaryExpression const *node, Label *ifFalse = nullptr);
-    void EmitCall(tir::SourceCall const &call, std::optional<VReg> receiver = std::nullopt);
     void EmitEvaluation(tir::Evaluate const &statement);
-    void CopyAssignedBigInt(ir::AstNode const *origin, ir::Expression const *value);
     // Returns false if evaluating the condition always exits abruptly.
     bool EmitCondition(tir::Condition const &condition, Label *target, bool branchOnTrue = false);
     void EmitValue(tir::Value const &value);
@@ -567,8 +522,6 @@ public:
     void EmitEtsAsyncReject(const ir::AstNode *node, const VReg error);
 
 private:
-    bool ExtendWithFinalizer(ir::AstNode const *node, ir::AstNode const *originalNode,
-                             ir::AstNode const *target, Label *previousFinalizer);
 
     const VReg dummyReg_ = VReg::RegStart();
 
@@ -580,9 +533,8 @@ private:
     util::StringView AssemblerReference(checker::Signature const *sig);
 
     void AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg builder);
-    template <class Element>
     void EmitStringParts(ir::AstNode const *node, checker::Type const *type, tir::StringOperation operation,
-                         Span<Element const *const> parts);
+                         Span<tir::Value const *const> parts);
     void UnaryMinus(const ir::AstNode *node);
     void UnaryTilde(const ir::AstNode *node);
 
@@ -646,26 +598,20 @@ private:
     template <typename IntOp, typename LongOp>
     void BinaryBitwiseArithmetic(ir::AstNode const *node, VReg reg, checker::Type const *type);
 
-    void PackFunctionArguments(ir::AstNode const *origin, VReg first, size_t count, checker::Type const *arrayType);
     void EmitInvocation(tir::CallSite const &call, VReg first, size_t argc);
     template <typename Short, typename General, typename Range>
     IRNode *EmitCallInstruction(const ir::AstNode *node, util::StringView name, VReg first, size_t count);
 
-    void ToBinaryResult(const ir::AstNode *node, Label *ifFalse);
 
     template <typename T>
     void LoadNumber(const ir::AstNode *node, checker::TypeFlag typeKind, T number);
     void InitializeContainingClass();
 
-    template <class Element>
-    void EmitArrayInput(Element const *value, checker::Type const *target);
-    template <class Element>
-    void EmitArrayAllocation(ir::AstNode const *node, checker::Type const *type, Element const *length,
-                             Element const *fill);
+    void EmitArrayAllocation(ir::AstNode const *node, checker::Type const *type, tir::Value const *length,
+                             tir::Value const *fill);
     template <class Limit, class Load>
     void InitializeArray(ir::AstNode const *node, checker::Type const *type, VReg array, Limit limit, Load load);
-    template <class Element>
-    void EmitArrayElements(ir::AstNode const *node, checker::Type const *type, Span<Element const *const> elements);
+    void EmitArrayElements(ir::AstNode const *node, checker::Type const *type, Span<tir::Value const *const> elements);
     void AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg length, const checker::Type *type);
     void InitializeArrayElement(const ir::AstNode *node, VReg array, VReg index, const checker::Type *element);
     void EmitArrayCopy(const ir::AstNode *node, tir::ArrayCopy const &copy);

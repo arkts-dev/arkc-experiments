@@ -22,7 +22,6 @@
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
-#include "checker/typeErasure.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
@@ -32,7 +31,7 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/base/lreference.h"
+#include "compiler/base/memberAccess.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
@@ -41,6 +40,7 @@
 #include "compiler/tir/stringConcat.h"
 #include "compiler/tir/transform.h"
 #include "compiler/tir/value.h"
+#include "generated/signatures.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -604,9 +604,7 @@ static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadE
     }
     auto *checker = body.ctx->GetChecker();
     auto *source = checker->NormalizeSpreadType(spread->GetResolvedSpreadSourceType());
-    if (source->IsTypeError() ||
-        (storage->IsArrayType() &&
-         !checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(storage->AsArrayType()))) {
+    if (source->IsTypeError()) {
         return nullptr;
     }
     auto calls = source->IsArrayType() ? std::nullopt : ArrayReadCalls(checker, source, spread);
@@ -790,10 +788,6 @@ static tir::Value const *BuildArraySpreads(BodyBuilder const &body, ir::AstNode 
                                            checker::Type const *elementType, checker::Type const *layout)
 {
     auto *checker = body.ctx->GetChecker();
-    if (layout->IsArrayType() &&
-        !checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(layout->AsArrayType())) {
-        return nullptr;
-    }
     auto *allocator = body.ctx->Allocator();
     auto *bufferType = checker->CreateResizableArrayType(const_cast<checker::Type *>(elementType));
     auto *push = ArrayMethod(checker, bufferType, "push", 1);
@@ -865,6 +859,9 @@ static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *
     auto *allocator = body.ctx->Allocator();
     auto *checker = body.ctx->GetChecker();
     auto *elementType = checker->GetElementTypeOfArray(type);
+    // The checker already checked source construction. LEGACY generic rest
+    // forwarding can copy into the erased component class without knowing
+    // the caller's concrete type argument (see CheckCallRestArrayClass).
     auto *layout = storage != nullptr ? storage : type;
     if (layout->IsReadonlyArrayType()) {
         // Readonly array views are backed by the same fresh mutable storage.

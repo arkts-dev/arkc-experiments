@@ -21,7 +21,6 @@
 #include "compiler/core/regAllocator.h"
 #include "compiler/core/regScope.h"
 #include "public/public.h"
-#include "compiler/core/controlFlowContext.h"
 #include "compiler/base/catchTable.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
@@ -187,98 +186,16 @@ void CodeGen::Branch(const ir::AstNode *node, Label *label)
     sa_.Emit<Jmp>(node, label);
 }
 
-bool CodeGen::CheckControlFlowChange() const
-{
-    const auto *iter = controlFlowContext_;
-
-    while (iter != nullptr) {
-        if (iter->HasTryCatch()) {
-            return true;
-        }
-
-        iter = iter->Prev();
-    }
-
-    return false;
-}
-
-Label *CodeGen::ControlFlowChangeBreak(const ir::Identifier *label)
-{
-    auto *iter = controlFlowContext_;
-
-    util::StringView labelName = label != nullptr ? label->Name() : LabelTarget::BREAK_LABEL;
-    Label *breakTarget = nullptr;
-
-    while (iter != nullptr) {
-        const auto *constIter = iter;
-
-        const auto &labelTargetName = constIter->Target().BreakLabel();
-
-        if (constIter->Target().BreakTarget() != nullptr) {
-            breakTarget = constIter->Target().BreakTarget();
-        }
-
-        if (labelTargetName == labelName) {
-            break;
-        }
-
-        iter = iter->Prev();
-    }
-
-    return breakTarget;
-}
-
-Label *CodeGen::ControlFlowChangeContinue(const ir::Identifier *label)
-{
-    auto *iter = controlFlowContext_;
-    util::StringView labelName = label != nullptr ? label->Name() : LabelTarget::CONTINUE_LABEL;
-    Label *continueTarget = nullptr;
-
-    while (iter != nullptr) {
-        const auto *constIter = iter;
-
-        const auto &labelTargetName = constIter->Target().ContinueLabel();
-
-        if (constIter->Target().ContinueTarget() != nullptr) {
-            continueTarget = constIter->Target().ContinueTarget();
-        }
-
-        if (labelTargetName == labelName) {
-            break;
-        }
-
-        iter = iter->Prev();
-    }
-
-    return continueTarget;
-}
-
-std::uint32_t CodeGen::TryDepth() const
-{
-    const auto *iter = controlFlowContext_;
-    std::uint32_t depth = 0;
-
-    while (iter != nullptr) {
-        if (iter->HasTryCatch()) {
-            depth++;
-        }
-
-        iter = iter->Prev();
-    }
-
-    return depth;
-}
-
 CatchTable *CodeGen::CreateCatchTable(const util::StringView exceptionType)
 {
-    auto *catchTable = allocator_->New<CatchTable>(this, TryDepth(), exceptionType);
+    auto *catchTable = allocator_->New<CatchTable>(this, catchDepth_, exceptionType);
     catchList_.push_back(catchTable);
     return catchTable;
 }
 
 CatchTable *CodeGen::CreateCatchTable(const LabelPair tryLabelPair, const util::StringView exceptionType)
 {
-    auto *catchTable = allocator_->New<CatchTable>(this, TryDepth(), tryLabelPair, exceptionType);
+    auto *catchTable = allocator_->New<CatchTable>(this, catchDepth_, tryLabelPair, exceptionType);
     catchList_.push_back(catchTable);
     return catchTable;
 }
@@ -348,16 +265,6 @@ CodeGen::TypeMap &CodeGen::GetTypeMap() noexcept
 const CodeGen::TypeMap &CodeGen::GetTypeMap() const noexcept
 {
     return typeMap_;
-}
-
-compiler::AstCompiler *CodeGen::GetAstCompiler() const
-{
-    return astCompiler_;
-}
-
-void CodeGen::Compile(const ir::AstNode *node) const
-{
-    astCompiler_->Compile(node);
 }
 
 std::uint32_t CodeGen::GetSpillDebugOffset() const noexcept

@@ -24,7 +24,6 @@ namespace ark::es2panda::checker {
 class NodeChecker;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::compiler {
-class AstCompiler;
 }  // namespace ark::es2panda::compiler
 namespace ark::es2panda::ir {
 class ArrayExpression final : public AnnotatedExpression {
@@ -54,7 +53,6 @@ public:
 
     // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
     friend class checker::NodeChecker;
-    friend class compiler::AstCompiler;
 
     [[nodiscard]] Expression *GetElementNodeAtIdx(const size_t idx) const noexcept
     {

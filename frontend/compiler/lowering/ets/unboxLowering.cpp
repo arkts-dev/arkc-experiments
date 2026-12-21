@@ -32,7 +32,7 @@
 #include "checker/types/type.h"
 #include "checker/types/typeFlag.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/base/lreference.h"
+#include "compiler/base/memberAccess.h"
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/util.h"
 #include "compiler/tir/value.h"
@@ -868,27 +868,6 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     return expr;
 }
 
-static tir::Invocation *BindInvocation(UnboxContext *ctx, checker::Signature const *signature)
-{
-    auto *checker = ctx->checker;
-    auto arity = signature->InvocationArity();
-    auto *entry = tir::InvocationEntry(checker, arity);
-    HandleDeclarationNode(ctx, entry->Function());
-    bool const packed = arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
-    ES2PANDA_ASSERT(entry->ArgCount() == (packed ? 1U : arity));
-    auto *array = packed || signature->HasOpenRest() ? checker->CreateArrayType(checker->GlobalAnyType()) : nullptr;
-    ArenaVector<varbinder::LocalVariable const *> fields(ctx->allocator->Adapter());
-    if (auto *rest = signature->RestContainer(); rest != nullptr && rest->IsTupleType()) {
-        auto *tuple = rest->AsTupleType();
-        for (size_t i = 0; i < tuple->GetTupleSize(); ++i) {
-            auto *field = GetTupleField(checker, tuple, i);
-            HandleDeclarationNode(ctx, field->Declaration()->Node());
-            fields.push_back(field);
-        }
-    }
-    return ctx->allocator->New<tir::Invocation>(tir::Invocation {signature, entry, array, std::move(fields)});
-}
-
 static ir::Expression *AdjustCallArgument(UnboxContext *uctx, checker::Signature const *callSig,
                                           ir::Expression *argument, size_t index)
 {
@@ -1393,10 +1372,6 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         }
         if (arrow != nullptr) {
             auto *source = arrow->ArrowSignature();
-            auto [it, inserted] = context_->invocations.try_emplace(arrow);
-            if (inserted) {
-                it->second = BindInvocation(uctx_, source);
-            }
             // Source parameter conversion precedes erasure to the invoke slot.
             auto &args = call->Arguments();
             for (size_t i = 0; i < args.size(); ++i) {
@@ -1498,8 +1473,8 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             AdjustCallArgsForCallee(uctx_, call->Signature(), call->GetArguments());
         }
 
-        // Closure allocations keep the checked arrow view until its uses
-        // have recorded invocation metadata. The bytecode result is the class.
+        // The typed body already carries the source arrow view. The lowered
+        // constructor expression denotes the class instance.
         call->SetTsType(call->GetTypeRef()->TsType());
     }
 

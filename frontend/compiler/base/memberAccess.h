@@ -13,15 +13,12 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_BASE_LREFERENCE_H
-#define ES2PANDA_COMPILER_BASE_LREFERENCE_H
-
-#include "compiler/core/vReg.h"
+#ifndef ES2PANDA_COMPILER_BASE_MEMBER_ACCESS_H
+#define ES2PANDA_COMPILER_BASE_MEMBER_ACCESS_H
 
 #include <cstddef>
 
 namespace ark::es2panda::ir {
-class AstNode;
 class MemberExpression;
 }  // namespace ark::es2panda::ir
 
@@ -36,28 +33,12 @@ class LocalVariable;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::compiler {
-class CodeGen;
-
 checker::Type const *GetMemberReceiverType(ir::MemberExpression const *member);
 
 // The wrapper defines the storage for a checked tuple's constant slot.
 varbinder::LocalVariable *GetTupleField(checker::Checker *checker, checker::TupleType const *tuple, size_t index);
 varbinder::LocalVariable *GetTupleField(checker::Checker *checker, ir::MemberExpression const *member);
 
-// Evaluate the receiver and index before evaluating the right-hand side.
-class LReference final {
-public:
-    LReference(CodeGen *cg, const ir::AstNode *target);
-    void SetValue() const;
-
-private:
-    void SetValueComputed(const ir::MemberExpression *memberExpr) const;
-
-    CodeGen *const etsg_;
-    const ir::AstNode *const node_;
-    VReg baseReg_ {};
-    VReg propReg_ {};
-};
 }  // namespace ark::es2panda::compiler
 
 #endif

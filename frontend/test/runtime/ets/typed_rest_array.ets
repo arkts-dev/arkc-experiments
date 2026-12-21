@@ -38,7 +38,20 @@ function tupleRest(captured: string): void {
     arktest.assertEQ(second(1, "x", 2), "basex3");
 }
 
+class RestForwarder<T> extends Array<T> {
+    override toSpliced(start: int, count: int, ...items: FixedArray<T>): Array<T> {
+        return super.toSpliced(start, count, ...items);
+    }
+}
+
 function main(): void {
+    const forwarder = new RestForwarder<string>();
+    forwarder.push("first", "last");
+    const result = forwarder.toSpliced(1, 0, "inserted");
+    arktest.assertEQ(result.length, 3);
+    arktest.assertEQ(result[1], "inserted");
+    arktest.assertEQ(forwarder.length, 2);
+
     tupleRest("base");
     const f = fixed;
     const mutable = mutableRest;

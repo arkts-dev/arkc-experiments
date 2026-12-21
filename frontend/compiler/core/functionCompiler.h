@@ -16,12 +16,9 @@
 #ifndef ES2PANDA_COMPILER_CORE_FUNCTION_H
 #define ES2PANDA_COMPILER_CORE_FUNCTION_H
 
-#include "ir/irnode.h"
-
-namespace ark::es2panda::ir {
-class ScriptFunction;
-class BlockStatement;
-}  // namespace ark::es2panda::ir
+namespace ark::es2panda::tir {
+struct Body;
+}  // namespace ark::es2panda::tir
 
 namespace ark::es2panda::compiler {
 class CodeGen;
@@ -30,13 +27,7 @@ class FunctionCompiler final {
 public:
     FunctionCompiler() = delete;
 
-    static void Compile(CodeGen *etsg);
-
-private:
-    static void CompileSourceBlock(CodeGen *etsg, const ir::BlockStatement *block);
-    static void CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatement *block);
-    static void CompileFunction(CodeGen *etsg);
-    static void ExtendWithDefaultReturn(CodeGen *etsg, const ir::AstNode *node, const ir::ScriptFunction *scriptFunc);
+    static void Compile(CodeGen *etsg, tir::Body const *body);
 };
 }  // namespace ark::es2panda::compiler
 

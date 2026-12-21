@@ -18,8 +18,6 @@
 #include "forInStatement.h"
 
 #include "varbinder/scope.h"
-#include "compiler/base/lreference.h"
-#include "compiler/core/labelTarget.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 

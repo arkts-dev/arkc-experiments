@@ -14,10 +14,10 @@
  */
 
 #include "assembler/assembly-program.h"
-#include "compiler/core/astCompiler.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/compileJob.h"
 #include "compiler/core/emitter.h"
+#include "compiler/core/functionCompiler.h"
 #include "compiler/core/regSpiller.h"
 #include "ir/irnode.h"
 #include "ir/statement.h"
@@ -26,11 +26,11 @@
 
 namespace ark::es2panda::compiler {
 
-CompileJob::CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope)
+CompileJob::CompileJob(public_lib::Context *context, varbinder::FunctionScope *scope, tir::Body const *body)
 {
     RegSpiller regSpiller;
-    AstCompiler compiler;
-    CodeGen cg(&arena_, &regSpiller, context, std::make_tuple(scope, &programElement_, &compiler));
+    CodeGen cg(&arena_, &regSpiller, context, scope, &programElement_);
+    FunctionCompiler::Compile(&cg, body);
     FunctionEmitter(&cg, &programElement_).Generate();
     firstStatement_ = cg.Debuginfo().FirstStatement();
     totalRegs_ = cg.TotalRegsNum();

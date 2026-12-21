@@ -99,7 +99,9 @@ bool CheckerTest::RunPhases(std::string_view fileName, std::string_view src, con
 std::unique_ptr<ark::pandasm::Program> CheckerTest::EmitProgram()
 {
     compiler_alias::CompileQueue queue(options_->GetThread());
-    queue.CompileFunctions(publicContext_.get());
+    if (!queue.CompileFunctions(publicContext_.get())) {
+        return nullptr;
+    }
     emitter_->EmitRecords();
     return std::unique_ptr<ark::pandasm::Program>(emitter_->DumpDebugInfo());
 }

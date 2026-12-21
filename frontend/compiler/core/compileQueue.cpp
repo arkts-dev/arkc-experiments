@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/checker.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/emitter.h"
 #include "ir/base/scriptFunction.h"
@@ -49,7 +50,7 @@ CompileQueue::~CompileQueue()
     }
 }
 
-void CompileQueue::CompileFunctions(public_lib::Context *context)
+bool CompileQueue::CompileFunctions(public_lib::Context *context)
 {
     auto *emitter = context->emitter;
     uint32_t index = 0;
@@ -60,10 +61,18 @@ void CompileQueue::CompileFunctions(public_lib::Context *context)
 
     ES2PANDA_ASSERT(jobs_.empty());
     for (auto *scope : context->parserProgram->Binder()->FunctionScopes()) {
-        if (!context->ShouldEmit(scope->Node()->AsScriptFunction())) {
+        auto *function = scope->Node()->AsScriptFunction();
+        if (!context->ShouldEmit(function)) {
             continue;
         }
-        jobs_.emplace_back(context, scope);
+        auto it = context->bodies.find(function);
+        auto const *body = it == context->bodies.end() ? nullptr : it->second;
+        if (function->HasBody() && body == nullptr) {
+            context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"typed function body"}, function->Start());
+            jobs_.clear();
+            return false;
+        }
+        jobs_.emplace_back(context, scope, body);
         // Keep at most one instruction arena per encoder, including the caller.
         if (jobs_.size() == threads_.size() + 1U) {
             EncodeBatch(emitter);
@@ -72,6 +81,7 @@ void CompileQueue::CompileFunctions(public_lib::Context *context)
     if (!jobs_.empty()) {
         EncodeBatch(emitter);
     }
+    return true;
 }
 
 void CompileQueue::EncodeBatch(Emitter *emitter)

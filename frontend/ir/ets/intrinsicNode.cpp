@@ -18,7 +18,6 @@
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/core/codeGen.h"
 #include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "ir/astDump.h"
@@ -142,10 +141,6 @@ public:
         return ctx->Allocator()->New<tir::Value>(tir::Value {intrin, token});
     }
 
-    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
-    {
-        etsg->EmitLdaType(intrin, intrin->Arguments()[0]->AsStringLiteral()->Str());
-    }
 };
 
 // An explicit reference to one published declaration of an applied owner. The
@@ -229,13 +224,6 @@ public:
     }
 
 private:
-    void CompileImpl([[maybe_unused]] compiler::CodeGen *etsg,
-                     [[maybe_unused]] IntrinsicNode const *intrin) const override
-    {
-        // Only the enclosing call evaluates the receiver and emits the selected
-        // invocation. Compiling a method reference as a value is invalid.
-        ES2PANDA_UNREACHABLE();
-    }
 
     util::StringView const name_;
 };
@@ -259,10 +247,6 @@ public:
         return ctx->Allocator()->New<tir::Value>(tir::Value {intrin, tir::Trap {intrin->TsType()}});
     }
 
-    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *node) const override
-    {
-        etsg->EmitNeverError(node);
-    }
 };
 
 static tir::Value const *LowerRawArray(public_lib::Context *ctx, IntrinsicNode const *intrin,
@@ -314,21 +298,6 @@ public:
         return LowerRawArray(ctx, intrin, operand);
     }
 
-    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
-    {
-        auto const [size, expr] = Args<2U>(intrin);
-        auto *type = expr->TsType();
-        etsg->Compile(size);
-
-        auto const arr = etsg->AllocReg();
-        auto const dim = etsg->AllocReg();
-        etsg->ApplyConversionAndStoreAccumulator(intrin, dim, size->TsType());
-        etsg->NewArray(intrin, arr, dim, type);
-
-        etsg->SetVRegType(arr, type);
-        etsg->LoadAccumulator(intrin, arr);
-        ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), intrin->TsType()));
-    }
 };
 
 class IntrinsicCreateRawResizableArray final : public IntrinsicInfo {
@@ -361,19 +330,6 @@ public:
         return LowerRawArray(ctx, intrin, operand);
     }
 
-    void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const override
-    {
-        compiler::RegScope scope(etsg);
-        auto *size = intrin->Arguments()[0];
-        auto *initializer = intrin->Arguments()[1];
-        etsg->Compile(size);
-        auto length = etsg->AllocReg();
-        etsg->ApplyConversionAndStoreAccumulator(size, length, etsg->Checker()->GlobalIntType());
-        etsg->Compile(initializer);
-        auto value = etsg->AllocReg();
-        etsg->StoreAccumulator(initializer, value);
-        etsg->CallExact(intrin, compiler::Signatures::BUILTIN_ARRAY_CREATE, length, value);
-    }
 };
 // NOLINTNEXTLINE (cert-err58-cpp)
 const IntrinsicInfo::InfosMap IntrinsicInfo::INFOS = IntrinsicInfo::InitIntrinsicInfos();

@@ -209,7 +209,9 @@ static void MarkAsLowered(public_lib::Context *ctx)
 std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(public_lib::Context *context)
 {
     ES2PANDA_PERF_SCOPE("@EmitProgram");
-    context->queue->CompileFunctions(context);
+    if (!context->queue->CompileFunctions(context)) {
+        return {};
+    }
 
     if (context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
         return context->emitter->EmitRecordsSimultIncMode();

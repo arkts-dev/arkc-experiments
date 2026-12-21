@@ -18,7 +18,6 @@
 
 #include "checker/checker.h"
 #include "checker/semanticAnalyzer.h"
-#include "compiler/core/astCompiler.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/emitter.h"

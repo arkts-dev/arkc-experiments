@@ -18,10 +18,6 @@
 
 #include "ir/expression.h"
 
-namespace ark::es2panda::compiler {
-class AstCompiler;
-}  // namespace ark::es2panda::compiler
-
 namespace ark::es2panda::ir {
 
 class ClassLiteral final : public Expression {

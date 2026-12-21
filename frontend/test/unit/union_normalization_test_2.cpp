@@ -23,7 +23,6 @@
 #include "checker/types/ets/unionType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/core/astCompiler.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/emitter.h"

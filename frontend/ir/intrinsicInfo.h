@@ -2,7 +2,6 @@
 #define ES2PANDA_IR_INTRINSIC_INFO_H
 #include "ir/ets/intrinsicNode.h"
 #include "checker/checker.h"
-#include "compiler/core/codeGen.h"
 #include <functional>
 #include <memory>
 
@@ -44,20 +43,12 @@ public:
         return nullptr;
     }
 
-    void Compile(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const
-    {
-        CompileImpl(etsg, intrin);
-        etsg->SetAccumulatorType(intrin->TsType());
-    }
-
     IntrinsicInfo() = default;
     virtual ~IntrinsicInfo() = default;
     NO_COPY_SEMANTIC(IntrinsicInfo);
     NO_MOVE_SEMANTIC(IntrinsicInfo);
 
 protected:
-    virtual void CompileImpl(compiler::CodeGen *etsg, IntrinsicNode const *intrin) const = 0;
-
     bool CheckParams(checker::Checker *checker, IntrinsicNode *intrin) const
     {
         bool hasError = false;

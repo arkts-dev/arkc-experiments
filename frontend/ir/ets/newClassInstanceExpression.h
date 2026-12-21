@@ -24,10 +24,6 @@ class NodeChecker;
 class Signature;
 }  // namespace ark::es2panda::checker
 
-namespace ark::es2panda::compiler {
-class AstCompiler;
-}  // namespace ark::es2panda::compiler
-
 namespace ark::es2panda::ir {
 
 class ClassDefinition;
@@ -48,7 +44,6 @@ public:
     }
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
     friend class checker::NodeChecker;
-    friend class compiler::AstCompiler;
 
     explicit NewClassInstanceExpression(NewClassInstanceExpression const &other, ArenaAllocator *allocator);
 

@@ -16,17 +16,12 @@
 #ifndef ES2PANDA_IR_EXPRESSION_BINARY_EXPRESSION_H
 #define ES2PANDA_IR_EXPRESSION_BINARY_EXPRESSION_H
 
-#include "compiler/core/vReg.h"
 #include "generated/tokenType.h"
 #include "ir/expression.h"
 
 namespace ark::es2panda::checker {
 class NodeChecker;
 }  // namespace ark::es2panda::checker
-
-namespace ark::es2panda::compiler {
-class CodeGen;
-}  // namespace ark::es2panda::compiler
 
 namespace ark::es2panda::ir {
 class BinaryExpression final : public Expression {
@@ -177,7 +172,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void CompileOperands(compiler::CodeGen *etsg, compiler::VReg lhs) const;
 
     void Accept(ASTVisitorT *v) override
     {

@@ -25,10 +25,6 @@
 #include <utility>
 #include <variant>
 
-namespace ark::es2panda::compiler {
-class AstCompiler;
-}  // namespace ark::es2panda::compiler
-
 namespace ark::es2panda::checker {
 class ObjectType;
 struct SignatureMatch;
@@ -92,7 +88,6 @@ public:
     explicit MemberExpression(Tag tag, MemberExpression const &other, ArenaAllocator *allocator);
 
     // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
-    friend class compiler::AstCompiler;
 
     [[nodiscard]] Expression *Object() noexcept
     {

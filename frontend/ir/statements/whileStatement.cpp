@@ -17,8 +17,6 @@
 #include "ir/astNode.h"
 #include "whileStatement.h"
 
-#include "compiler/base/condition.h"
-#include "compiler/core/labelTarget.h"
 #include "compiler/core/regScope.h"
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
