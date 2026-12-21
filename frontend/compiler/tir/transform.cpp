@@ -96,8 +96,8 @@ struct DeferredClosure {
         }
         tir::ValueBuilder values(ctx, closure.source);
         std::vector<tir::Value const *> captures;
-        for (auto *variable : closure.captures) {
-            captures.push_back(values.Read(variable->AsLocalVariable()));
+        for (auto const &entry : closure.captures) {
+            captures.push_back(values.Read(entry.binding.slot));
         }
         auto *operand = CommitClosure(ctx, closure, std::move(code), {captures.data(), captures.size()});
         if (operand != nullptr && argument->wrap) {
@@ -128,7 +128,7 @@ static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, C
 {
     tir::Block code {prepared.implementation->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
     FunctionBody body {ctx, prepared, code, calls};
-    bool built = arg.transform ? arg.transform(body) : body.EmitSource({}, {});
+    bool built = arg.transform ? arg.transform(body) : body.EmitSource();
     if (!built || code.FallsThrough()) {
         return false;
     }
@@ -144,7 +144,9 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
         return false;
     }
     auto *lambda = expr->AsArrowFunctionExpression();
-    auto prepared = PrepareClosure(ctx, lambda, {arg.leading.data(), arg.leading.size()});
+    auto bindings = calls.bindings.find(plan.edit->caller);
+    auto *outer = bindings == calls.bindings.end() ? nullptr : &bindings->second;
+    auto prepared = PrepareClosure(ctx, lambda, {arg.leading.data(), arg.leading.size()}, outer);
     if (!prepared) {
         return false;
     }
@@ -156,11 +158,6 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
         }
     }
 
-    // A transformed caller can read a parameter through the state manager.
-    // Only an ordinary caller still uses the original slots for captures.
-    if (!plan.leading.Empty() && !prepared->captures.empty()) {
-        return false;
-    }
     return QueueClosure(ctx, std::move(*prepared), arg, calls, pending, plan.call, layout.leading.size() + arg.index);
 }
 

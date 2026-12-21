@@ -33,6 +33,7 @@ struct PlannedCall {
 struct PlannedCalls {
     std::unordered_map<ir::CallExpression const *, PlannedCall> sites;
     std::vector<PlannedCall *> ready;
+    std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
 };
 
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,

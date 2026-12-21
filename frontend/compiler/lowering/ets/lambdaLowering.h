@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_LAMDBA_LOWERING_H
 #define ES2PANDA_COMPILER_LOWERING_LAMDBA_LOWERING_H
 
-#include "compiler/lowering/phase.h"
+#include "compiler/tir/build.h"
 #include "libarkbase/utils/span.h"
 
 #include <optional>
@@ -43,6 +43,11 @@ class LocalVariable;
 
 namespace ark::es2panda::compiler {
 
+struct Capture {
+    varbinder::Variable *source;
+    LocalBinding binding;
+};
+
 // Preparation only allocates an isolated declaration and its bound slots.
 // The source arrow keeps its checked signature. The physical arrow describes
 // the interface and implementation accepted by the adapted call.
@@ -53,11 +58,12 @@ struct PreparedClosure {
     Span<varbinder::LocalVariable *const> leading;
     Span<varbinder::LocalVariable *const> parameters;
     // Capture fields, constructor operands and callee parameters use this order.
-    ArenaSet<varbinder::Variable *> captures;
+    std::vector<Capture> captures;
 };
 
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
-                                              Span<checker::Type *const> leadingTypes);
+                                              Span<checker::Type *const> leadingTypes,
+                                              LocalBindings const *outer = nullptr);
 tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
                                 Span<tir::Value const *const> captureOperands = {});
 

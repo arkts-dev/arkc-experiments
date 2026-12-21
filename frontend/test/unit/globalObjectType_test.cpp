@@ -3352,10 +3352,10 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     auto reader = compiler::PrepareClosure(context, arrows[2], {prefix.data(), prefix.size()});
     ASSERT_TRUE(reader);
     ASSERT_EQ(reader->captures.size(), 1U);
-    EXPECT_EQ((*reader->captures.begin())->Name().Utf8(), "copy");
+    EXPECT_EQ(reader->captures.front().source->Name().Utf8(), "copy");
     auto const &slots = reader->implementation->Scope()->ParamScope()->Params();
     ASSERT_EQ(slots.size(), 3U);
-    EXPECT_EQ(slots[0]->TsType(), (*reader->captures.begin())->TsType());
+    EXPECT_EQ(slots[0]->TsType(), reader->captures.front().binding.slot->TsType());
     EXPECT_EQ(slots[1], reader->leading[0]);
     EXPECT_EQ(slots[2], reader->leading[1]);
     EXPECT_EQ(reader->physical->ArrowSignature()->InvocationArity(), 2U);

@@ -22,7 +22,7 @@ export class CachedValue {
     constructor(value: int) { this.value = value; }
 }
 
-type Factory = () => CachedValue;
+type Factory = (index: int) => CachedValue;
 const previous: FixedArray<Factory | undefined> = [undefined, undefined, undefined];
 let singleRuns = 0;
 let pairRuns = 0;
@@ -36,7 +36,7 @@ function checkFactory(slot: int, make: Factory): int {
     } else {
         arktest.assertTrue(prior === make);
     }
-    return make().value;
+    return make(slot).value;
 }
 
 @memo_intrinsic

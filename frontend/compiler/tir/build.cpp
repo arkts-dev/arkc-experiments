@@ -89,12 +89,11 @@ static varbinder::LocalVariable *NewLocal(public_lib::Context *ctx, varbinder::S
     return slot;
 }
 
-Value const *ValueBuilder::Bind(Block &block, checker::Type *type, Value const *initializer) const
+varbinder::LocalVariable const *ValueBuilder::Bind(Block &block, Value const *initializer) const
 {
-    ES2PANDA_ASSERT(initializer->Type() == type);
-    auto *slot = NewLocal(ctx_, block.scope, type);
+    auto *slot = NewLocal(ctx_, block.scope, initializer->Type());
     block.statements.emplace_back(Evaluate {initializer, slot});
-    return Read(slot);
+    return slot;
 }
 
 Value const *ValueBuilder::VirtualCall(checker::Signature const *method, Value const *receiver,
@@ -206,16 +205,15 @@ struct BodyBuilder {
     LoopScope const *loops {};
 
     struct Adaptation {
-        std::unordered_map<varbinder::Variable const *, tir::Value const *> reads;
+        LocalBindings &locals;
         FunctionBody::ReturnMapper const &map;
         Span<varbinder::LocalVariable *const> leading;
         varbinder::Scope *scope;
-        std::unordered_map<varbinder::Variable const *, varbinder::LocalVariable *> locals {};
 
-        varbinder::LocalVariable const *Local(varbinder::Variable const *source) const
+        LocalBinding Lookup(varbinder::Variable const *source) const
         {
             auto it = locals.find(source);
-            return it == locals.end() ? nullptr : it->second;
+            return it == locals.end() ? LocalBinding {} : it->second;
         }
     };
     Adaptation *adaptation {};
@@ -438,7 +436,7 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
         // Packing validates the arguments even when invoke takes no inputs.
         code.statements.emplace_back(tir::Evaluate {packed});
     } else {
-        auto *array = builder.Bind(code, packer->ReturnType(), packed);
+        auto *array = builder.Read(builder.Bind(code, packed));
         for (size_t i = 0; i < arity; ++i) {
             call.inputs.push_back(ReadArgument(ctx, array, i));
         }
@@ -1070,7 +1068,8 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
     auto *target = update != nullptr ? update->Argument() : assignment->Left();
     auto *slot = LocalSlot(body.function->Scope(), target);
     if (body.adaptation != nullptr) {
-        slot = body.adaptation->Local(slot);
+        auto binding = body.adaptation->Lookup(slot);
+        slot = binding.getter == nullptr ? binding.slot : nullptr;
     }
     auto *type = target->TsType();
     // A refinement can have a different representation from its storage.
@@ -1166,15 +1165,16 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (!expr->IsIdentifier()) {
         return nullptr;
     }
-    auto *binding = expr->Variable();
-    if (adaptation != nullptr) {
-        auto it = adaptation->reads.find(binding);
-        if (it != adaptation->reads.end()) {
-            // A read with a flow refinement needs a checked conversion at this use.
-            return relation->IsIdenticalTo(expr->TsType(), it->second->Type()) ? it->second : nullptr;
+    auto binding = adaptation != nullptr ? adaptation->Lookup(expr->Variable())
+                                         : LocalBinding {LocalSlot(function->Scope(), expr)};
+    auto *slot = binding.slot;
+    if (binding.getter != nullptr) {
+        if (slot == nullptr || !relation->IsIdenticalTo(expr->TsType(), binding.getter->ReturnType())) {
+            return nullptr;
         }
+        tir::ValueBuilder values(ctx, expr);
+        return values.VirtualCall(binding.getter, values.Read(slot));
     }
-    auto *slot = adaptation != nullptr ? adaptation->Local(binding) : LocalSlot(function->Scope(), expr);
     if (slot == nullptr || !relation->IsSubtypeOf(expr->TsType(), slot->TsType())) {
         return nullptr;
     }
@@ -1378,7 +1378,7 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
             // The transformed body may live in a different function. Keep
             // its storage independent of the source scope.
             binding = tir::NewLocal(ctx, block.scope, slot->TsType());
-            adaptation->locals.emplace(slot->AsLocalVariable(), binding);
+            adaptation->locals.emplace(slot, LocalBinding {binding});
         }
         block.statements.emplace_back(tir::Evaluate {value, binding});
     }
@@ -1558,28 +1558,35 @@ void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
     }
 }
 
-bool FunctionBody::EmitSource(Span<tir::Value const *const> reads, ReturnMapper const &map) const
+bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const &map) const
 {
     auto *body = source_->Body();
-    if (body == nullptr || !body->IsBlockStatement() || reads.Size() != parameters.Size()) {
+    if (body == nullptr || !body->IsBlockStatement() || (!reads.Empty() && reads.Size() != parameters.Size())) {
         return false;
     }
-    // Read through the selected state at the use, not at entry. A skipped
-    // branch must not subscribe the frame to a parameter it never used.
-    BodyBuilder::Adaptation adaptation {{}, map, leading, code_.scope};
+    auto [it, inserted] = calls_.bindings.try_emplace(source_);
+    if (!inserted) {
+        return false;
+    }
+    BodyBuilder::Adaptation adaptation {it->second, map, leading, code_.scope};
     if (closure_ != nullptr) {
         auto const &slots = closure_->implementation->Scope()->ParamScope()->Params();
         size_t index = 0;
-        for (auto *source : closure_->captures) {
-            adaptation.locals.emplace(source, slots[index++]);
+        for (auto const &capture : closure_->captures) {
+            adaptation.locals.emplace(capture.source, LocalBinding {slots[index++], capture.binding.getter});
         }
     }
-    for (size_t i = 0; i < reads.Size(); ++i) {
+    for (size_t i = 0; i < parameters.Size(); ++i) {
         auto *param = source_->Signature()->Params()[i];
-        if (reads[i] == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(param->TsType(), reads[i]->Type())) {
+        auto binding = reads.Empty() ? LocalBinding {parameters[i]} : reads[i];
+        if (binding.slot == nullptr) {
             return false;
         }
-        adaptation.reads.emplace(checker::GetParameterBinding(param), reads[i]);
+        auto *type = binding.getter == nullptr ? binding.slot->TsType() : binding.getter->ReturnType();
+        if (!ctx->GetChecker()->Relation()->IsIdenticalTo(param->TsType(), type)) {
+            return false;
+        }
+        adaptation.locals.emplace(checker::GetParameterBinding(param), binding);
     }
     if (!BodyBuilder {ctx, source_, &calls_, nullptr, &adaptation}.FillBlock(code_, body->AsBlockStatement())) {
         return false;

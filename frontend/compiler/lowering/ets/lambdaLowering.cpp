@@ -93,7 +93,7 @@ struct LambdaInfo final {
     ir::TSInterfaceDeclaration *calleeInterface = nullptr;
     ir::ScriptFunction *enclosingFunction = nullptr;
     util::StringView name = "";
-    ArenaSet<varbinder::Variable *> const *capturedVars = nullptr;
+    Span<Capture const> captures {};
     ir::Expression *callReceiver = nullptr;
     ir::MethodReference reference;
     checker::ObjectType *objType = nullptr;
@@ -410,8 +410,7 @@ static varbinder::Variable *AppendParameter(varbinder::Binder *binder, ArenaVect
 }
 
 static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
-                                                    ArenaSet<varbinder::Variable *> const &captured,
-                                                    varbinder::ParamScope *paramScope,
+                                                    Span<Capture const> captured, varbinder::ParamScope *paramScope,
                                                     checker::Substitution *substitution)
 {
     auto allocator = ctx->allocator;
@@ -423,7 +422,8 @@ static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir
     resParams.reserve(captured.size() + lambda->Function()->Params().size());
     auto paramLexScope = varbinder::LexicalScope<varbinder::ParamScope>::Enter(varBinder, paramScope);
 
-    for (auto capturedVar : captured) {
+    for (auto const &capture : captured) {
+        auto *capturedVar = capture.source;
         auto *newType = capturedVar->TsType()->Substitute(checker->Relation(), substitution);
         varMap[capturedVar] = AppendParameter(varBinder, resParams, capturedVar->Name(), newType);
     }
@@ -604,7 +604,7 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
 
     // Lowerings after CallTargetPhase can introduce new lambdas.
     MaterializeArrowParameters(ctx, lambda->Function());
-    auto [params, varMap] = CreateLambdaCalleeParameters(ctx, lambda, *info->capturedVars, paramScope, &substitution);
+    auto [params, varMap] = CreateLambdaCalleeParameters(ctx, lambda, info->captures, paramScope, &substitution);
 
     auto *arrowSignature = lambda->TsType()->AsArrowType()->ArrowSignature();
     auto *alternative = arrowSignature->ReturnType()->Substitute(checker->Relation(), &substitution);
@@ -738,11 +738,11 @@ static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context 
         }
         capture("$this", owner);
     }
-    for (auto *var : *info->capturedVars) {
+    for (auto const &entry : info->captures) {
         // Field identity follows the capture order and cannot collide with an
         // inherited method or with another lexically distinct binding.
         util::UString name("$" + std::to_string(fields.size()), allocator);
-        capture(name.View(), var->TsType());
+        capture(name.View(), entry.binding.slot->TsType());
     }
     return fields;
 }
@@ -1007,7 +1007,8 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
     if (info->callReceiver != nullptr) {
         args.push_back(info->callReceiver);
     }
-    for (auto captured : *info->capturedVars) {
+    for (auto const &entry : info->captures) {
+        auto *captured = entry.source;
         auto *id = allocator->New<ir::Identifier>(captured->Name(), allocator);
         id->SetRange(captured->Declaration()->Node()->Range());
         id->SetVariable(captured);
@@ -1039,6 +1040,16 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
     // records the distinct class allocated for it when Unbox lowers the call.
     newExpr->SetTsType(view);
     return newExpr;
+}
+
+static std::vector<Capture> CaptureSlots(ArenaSet<varbinder::Variable *> const &capturedVars)
+{
+    std::vector<Capture> captures;
+    captures.reserve(capturedVars.size());
+    for (auto *var : capturedVars) {
+        captures.push_back({var, {var->AsLocalVariable()}});
+    }
+    return captures;
 }
 
 static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, ir::ScriptFunction const *enclosing)
@@ -1100,7 +1111,7 @@ static ir::ClassDefinition *CallbackOwner(public_lib::Context *ctx, ir::ArrowFun
 }
 
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
-                                              Span<checker::Type *const> leadingTypes)
+                                              Span<checker::Type *const> leadingTypes, LocalBindings const *outer)
 {
     if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr) {
         return std::nullopt;
@@ -1127,6 +1138,16 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
         return std::nullopt;
     }
 
+    auto captures = CaptureSlots(variables);
+    if (outer != nullptr) {
+        for (auto &capture : captures) {
+            auto it = outer->find(capture.source);
+            if (it == outer->end()) {
+                return std::nullopt;
+            }
+            capture.binding = it->second;
+        }
+    }
     auto *binder = checker->Binder();
     auto *parentScope = owner->Scope()->AsClassScope()->StaticMethodScope();
     auto *paramScope = allocator->New<varbinder::FunctionParamScope>(allocator, parentScope);
@@ -1143,8 +1164,8 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
         util::UString name(std::string(GENSYM_CORE) + std::to_string(parameters.size()), allocator);
         AppendParameter(binder, parameters, name.View(), type);
     };
-    for (auto *capture : variables) {
-        addSlot(capture->TsType());
+    for (auto const &capture : captures) {
+        addSlot(capture.binding.slot->TsType());
     }
     for (auto *type : leadingTypes) {
         addSlot(type);
@@ -1176,7 +1197,7 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
                             physical,
                             leading,
                             {first + leading.Size(), sourceSignature->ArgCount()},
-                            std::move(variables)};
+                            std::move(captures)};
 }
 
 static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &code,
@@ -1193,7 +1214,7 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
     varbinder::GlobalScopeContext global(checker->Binder(), program);
 
     info.calleeClass = program->GlobalClass()->Parent()->AsClassDeclaration();
-    info.capturedVars = &prepared.captures;
+    info.captures = {prepared.captures.data(), prepared.captures.size()};
     // The ordinary lambda sequence resets at its phase boundary. Use the
     // compilation's reserved temporary namespace for pre-lowering adapters.
     info.name = GenName(ctx).View();
@@ -1242,7 +1263,7 @@ tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const 
         !std::equal(captureOperands.begin(), captureOperands.end(), prepared.captures.begin(),
                     [relation = checker->Relation()](auto *operand, auto const &capture) {
                         return operand != nullptr && operand->Type() != nullptr &&
-                               relation->IsSubtypeOf(operand->Type(), capture->TsType());
+                               relation->IsSubtypeOf(operand->Type(), capture.binding.slot->TsType());
                     })) {
         return nullptr;
     }
@@ -1284,8 +1305,8 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     }
     info.name = CreateCalleeName(ctx);
 
-    auto capturedVars = varbinder::FindCaptured(allocator, lambda);
-    info.capturedVars = &capturedVars;
+    auto captures = CaptureSlots(varbinder::FindCaptured(allocator, lambda));
+    info.captures = {captures.data(), captures.size()};
     auto *thisOrSuper = FindIfNeedThis(lambda, checker);
     if (thisOrSuper != nullptr || info.calleeInterface != nullptr) {
         auto *receiver = allocator->New<ir::ThisExpression>();
@@ -1319,7 +1340,6 @@ static checker::ArrowType *MethodReferenceValueType(ir::Expression *reference)
 static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ctx, ir::Expression *funcRef,
                                                          ir::MethodDefinition *method)
 {
-    auto *allocator = ctx->allocator;
     LambdaInfo info;
 
     if (method->Parent()->Parent()->IsClassDeclaration()) {
@@ -1333,7 +1353,6 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
     info.enclosingFunction = nullptr;
     info.name = CreateCalleeName(ctx);
     info.isFunctionAsync = method->HasAnyModifier(ir::ModifierFlags::ASYNC);
-    info.capturedVars = allocator->New<ArenaSet<varbinder::Variable *>>(allocator->Adapter());
     info.reference = {method, false};
 
     if (method->HasAnyModifier(ir::ModifierFlags::STATIC)) {

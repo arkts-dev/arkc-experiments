@@ -48,7 +48,7 @@ function main(): void {
         arktest.assertEQ(invokeOwned(context, 91, n), 2 * (n + (renders >= 3 ? 5 : 0)));
         // The pair is first called on the second render. The provider checks
         // that all three callbacks keep their identity on later renders.
-        arktest.assertEQ(renderCached(context, 151, renders), renders == 0 ? 7 : 49 + 2 * renders);
+        arktest.assertEQ(renderCached(context, 151, renders), renders == 0 ? 7 : 49 + 3 * renders);
         arktest.assertEQ(cachedSingleRuns(), renders + 1);
         arktest.assertEQ(cachedPairRuns(), renders);
         // The second argument is first read on the third render.

@@ -172,7 +172,7 @@ function cachedArguments(
         const fn = arg.function
         // createLambdaCacheExpression also leaves an arrow in place when
         // deduceArrowWrapperType has no return type for its cast.
-        if (info.ScriptFunctionDescriptors?.has(fn.peer) || fn.params.length !== 0 ||
+        if (info.ScriptFunctionDescriptors?.has(fn.peer) ||
             (!fn.returnTypeAnnotation && !fn.getPreferredReturnTypePointer())) {
             return undefined
         }

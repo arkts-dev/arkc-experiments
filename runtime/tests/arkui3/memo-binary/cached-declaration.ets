@@ -35,11 +35,18 @@ function checkKept(kept: CachedValue): void {
 function cachePass(pass: int): int {
     const kept = remember(() => create());
     checkKept(kept);
-    const single = observeSingle(() => new CachedValue(7), pass);
+    // A cached closure reads the current parameter through its state handle.
+    // The local is a snapshot from the render that created the closure.
+    const snapshot = pass + 7;
+    const single = observeSingle((index: int) => new CachedValue(snapshot + pass + index), pass);
     if (pass == 0) {
         return single;
     }
-    return single + observePair(() => new CachedValue(4), (): CachedValue => new CachedValue(2), pass);
+    return single + observePair(
+        (index: int) => new CachedValue(index + 3),
+        (index: int): CachedValue => new CachedValue(index),
+        pass
+    );
 }
 
 @memo_entry

@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <functional>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -54,7 +55,7 @@ public:
     Value const *Cast(Value const *input, checker::Type const *type) const;
     Value const *Coalesce(varbinder::Scope *scope, Value const *left, Value const *right,
                           checker::Type const *type) const;
-    Value const *Bind(Block &block, checker::Type *type, Value const *initializer) const;
+    varbinder::LocalVariable const *Bind(Block &block, Value const *initializer) const;
     Value const *Int32(int32_t value) const;
     Value const *Binary(lexer::TokenType op, Value const *left, Value const *right, checker::Type const *type) const;
 
@@ -78,6 +79,15 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
                                              std::vector<ir::ClassProperty *> const &fields);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
+// A lifted body captures the storage, then applies the same read operation
+// at each source use. Reading through a getter at capture time can change
+// both the value seen by the closure and which updates it observes.
+struct LocalBinding {
+    varbinder::LocalVariable const *slot;
+    checker::Signature const *getter {};
+};
+using LocalBindings = std::unordered_map<varbinder::Variable const *, LocalBinding>;
+
 struct PlannedCalls;
 struct PreparedClosure;
 
@@ -97,13 +107,13 @@ public:
     Span<varbinder::LocalVariable *const> const parameters;
     checker::Type *const result;
 
-    tir::Value const *Bind(checker::Type *type, tir::Value const *initializer) const
+    varbinder::LocalVariable const *Bind(tir::Value const *initializer) const
     {
-        return values.Bind(code_, type, initializer);
+        return values.Bind(code_, initializer);
     }
 
     bool ReturnIf(tir::Value const *condition, tir::Value const *value) const;
-    bool EmitSource(Span<tir::Value const *const> reads, ReturnMapper const &map) const;
+    bool EmitSource(Span<LocalBinding const> parameters = {}, ReturnMapper const &map = {}) const;
 
 private:
     ir::ScriptFunction *const source_;

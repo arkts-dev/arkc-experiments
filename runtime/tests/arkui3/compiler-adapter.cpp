@@ -184,7 +184,7 @@ struct LambdaCache {
             return false;
         }
         element = checker->GetNonNullishType(slot);
-        array = body.Bind(type, value);
+        array = body.values.Read(body.Bind(value));
         return true;
     }
 
@@ -221,8 +221,8 @@ static bool Memoize(compiler::FunctionBody const &body, int32_t position, Lambda
     if (open == nullptr) {
         return false;
     }
-    auto *frame = body.Bind(owner, open);
-    std::vector<tir::Value const *> reads;
+    auto *frame = values.Read(body.Bind(open));
+    std::vector<compiler::LocalBinding> reads;
     for (auto *slot : body.parameters) {
         auto *method = ApplyMethod(checker, owner, "param", slot->TsType());
         if (method == nullptr) {
@@ -234,8 +234,7 @@ static bool Memoize(compiler::FunctionBody const &body, int32_t position, Lambda
         if (getter == nullptr || state == nullptr) {
             return false;
         }
-        auto *local = body.Bind(method->ReturnType(), state);
-        reads.push_back(values.VirtualCall(getter, local));
+        reads.push_back({body.Bind(state), getter});
     }
     if (cache != nullptr && cache->count != 0 && !cache->Open(body, owner, frame)) {
         return false;
