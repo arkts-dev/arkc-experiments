@@ -1088,15 +1088,28 @@ static bool InitializedBeforeCapture(varbinder::Variable const *binding, ir::Scr
     return first != body.end() && *first == statement;
 }
 
-static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, ir::ScriptFunction const *enclosing,
-                              ir::Expression const *source, LocalBindings const *outer)
+static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::ScriptFunction const *enclosing,
+                       ir::Expression const *source, LocalBindings const *outer)
 {
     bool checkWrites = false;
+    auto hasCell = [outer](auto *variable) {
+        if (outer == nullptr) {
+            return false;
+        }
+        auto cell = outer->find(variable);
+        return cell != outer->end() && cell->second.setter != nullptr;
+    };
     auto *scope = enclosing->Scope();
     for (auto *capture : captures) {
         auto *declaration = capture->Declaration();
         if (scope == nullptr || !capture->IsLocalVariable() || capture->TsType() == nullptr || declaration == nullptr ||
-            capture->LexicalBound() || capture->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+            capture->LexicalBound()) {
+            return false;
+        }
+        if (hasCell(capture)) {
+            continue;
+        }
+        if (capture->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
             return false;
         }
         if (varbinder::EnclosingCaptureScope(capture->GetScope()) != scope) {
@@ -1119,7 +1132,8 @@ static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, i
             return false;
         }
         auto *identifier = node->AsIdentifier();
-        return captures.count(identifier->Variable()) != 0 && ir::IsBindingWrite(identifier);
+        return captures.count(identifier->Variable()) != 0 && !hasCell(identifier->Variable()) &&
+               ir::IsBindingWrite(identifier);
     });
 }
 
@@ -1147,7 +1161,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
 
     auto *allocator = ctx->Allocator();
     auto variables = varbinder::FindCaptured(allocator, source);
-    if (!CanCaptureByValue(variables, enclosing, source, outer)) {
+    if (!CanCapture(variables, enclosing, source, outer)) {
         return std::nullopt;
     }
 

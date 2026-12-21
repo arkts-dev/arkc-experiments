@@ -95,6 +95,9 @@ struct LocalBinding {
     checker::Signature const *getter {};
     // The source binding keeps its checked type until layouts are committed.
     checker::Type *projected {};
+    // Closures forward the cell itself. Its setter is present only for
+    // mutable source storage, never for a projected parameter.
+    checker::Signature const *setter {};
 
     checker::Type *StorageType() const;
     tir::Value const *ReadStorage(tir::ValueBuilder const &values) const;

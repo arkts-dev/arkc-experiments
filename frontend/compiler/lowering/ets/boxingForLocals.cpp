@@ -19,6 +19,7 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/util.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/newClassInstanceExpression.h"
@@ -42,15 +43,16 @@ namespace ark::es2panda::compiler {
 
 // A closure can observe a write in the declaring function even if it only
 // reads the binding. CAPTURED_MODIFIED covers writes across the boundary only.
-static ArenaSet<varbinder::Variable *> FindVariablesToBox(ArenaAllocator *allocator, ir::ScriptFunction *func)
+ArenaSet<varbinder::Variable *> FindSharedLocals(ArenaAllocator *allocator, ir::ScriptFunction const *func)
 {
     auto modified = ArenaSet<varbinder::Variable *>(allocator->Adapter());
     func->IterateRecursively([&](ir::AstNode *node) {
-        if (!node->IsAssignmentExpression() || !node->AsAssignmentExpression()->Left()->IsIdentifier()) {
+        if (!node->IsIdentifier() || !ir::IsBindingWrite(node->AsIdentifier())) {
             return;
         }
-        auto *var = node->AsAssignmentExpression()->Left()->Variable();
-        if (var->HasFlag(varbinder::VariableFlags::LOCAL) && !var->HasFlag(varbinder::VariableFlags::PER_ITERATION) &&
+        auto *var = node->AsIdentifier()->Variable();
+        if (var != nullptr && var->HasFlag(varbinder::VariableFlags::LOCAL) &&
+            !var->HasFlag(varbinder::VariableFlags::PER_ITERATION) &&
             !var->HasFlag(varbinder::VariableFlags::PROPERTY) && !var->IsGlobalVariable()) {
             modified.insert(var);
         }
@@ -82,38 +84,46 @@ static ir::Identifier *Reference(public_lib::Context *ctx, varbinder::Variable *
     return id;
 }
 
-static ir::NewClassInstanceExpression *CreateBox(public_lib::Context *ctx, ir::Identifier *id, ir::Expression *value)
+CaptureBox PlanCaptureBox(checker::Checker *checker, checker::Type *type, bool initialized)
 {
-    auto *checker = ctx->GetChecker();
-    auto *type = id->Variable()->TsType();
-    auto args = ArenaVector<ir::Expression *>(ctx->allocator->Adapter());
-    if (value != nullptr) {
-        args.push_back(value);
-    } else if (checker->Relation()->IsIdenticalTo(type, checker->GlobalNullType())) {
-        value = ctx->AllocNode<ir::NullLiteral>();
-        value->SetTsType(type);
-        value->SetRange(id->Range());
-        args.push_back(value);
-    } else if (!type->IsObjectType() || !type->IsUnboxableObject()) {
-        // Definite assignment governs reads. Until the first write, a shared
-        // reference slot can contain undefined even when the local cannot.
-        type = checker::CreateUnionType(checker, {type, checker->GlobalUndefinedType()});
-        value = ctx->AllocNode<ir::UndefinedLiteral>();
-        value->SetTsType(checker->GlobalUndefinedType());
-        value->SetRange(id->Range());
-        args.push_back(value);
+    checker::Type *defaultArgument = nullptr;
+    if (!initialized) {
+        if (checker->Relation()->IsIdenticalTo(type, checker->GlobalNullType())) {
+            defaultArgument = checker->GlobalNullType();
+        } else if (!type->IsObjectType() || !type->IsUnboxableObject()) {
+            // Definite assignment governs the reads. Until the first store,
+            // a reference cell can contain undefined even when the local cannot.
+            defaultArgument = checker->GlobalUndefinedType();
+            type = checker::CreateUnionType(checker, {type, defaultArgument});
+        }
     }
-
     auto *box = checker->GlobalBuiltinBoxType(type);
     auto const &ctors = box->ConstructSignatures(checker);
-    auto ctor = std::find_if(ctors.begin(), ctors.end(), [&](auto *sig) { return sig->ArgCount() == args.size(); });
+    size_t const count = initialized || defaultArgument != nullptr ? 1U : 0U;
+    auto ctor = std::find_if(ctors.begin(), ctors.end(), [count](auto *sig) { return sig->ArgCount() == count; });
     ES2PANDA_ASSERT(ctor != ctors.end());
-    auto *ref = ctx->AllocNode<ir::OpaqueTypeNode>(box, ctx->allocator);
+    return {box, *ctor, defaultArgument};
+}
+
+static ir::NewClassInstanceExpression *CreateBox(public_lib::Context *ctx, ir::Identifier *id, ir::Expression *value)
+{
+    auto plan = PlanCaptureBox(ctx->GetChecker(), id->Variable()->TsType(), value != nullptr);
+    auto args = ArenaVector<ir::Expression *>(ctx->allocator->Adapter());
+    if (plan.defaultArgument != nullptr) {
+        value = plan.defaultArgument->IsNullType() ? static_cast<ir::Expression *>(ctx->AllocNode<ir::NullLiteral>())
+                                                   : ctx->AllocNode<ir::UndefinedLiteral>();
+        value->SetTsType(plan.defaultArgument);
+        value->SetRange(id->Range());
+    }
+    if (value != nullptr) {
+        args.push_back(value);
+    }
+    auto *ref = ctx->AllocNode<ir::OpaqueTypeNode>(plan.type, ctx->allocator);
     ref->SetRange(id->Range());
     auto *init =
         util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(ctx->allocator, ref, std::move(args));
-    init->SetSignature(*ctor);
-    init->SetTsType(box);
+    init->SetSignature(plan.constructor);
+    init->SetTsType(plan.type);
     init->SetRange(id->Range());
     return init;
 }
@@ -179,7 +189,7 @@ static ir::Expression *AccessBox(public_lib::Context *ctx, varbinder::Variable *
 
 static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *func)
 {
-    auto shared = FindVariablesToBox(ctx->allocator, func);
+    auto shared = FindSharedLocals(ctx->allocator, func);
     if (shared.empty()) {
         return;
     }

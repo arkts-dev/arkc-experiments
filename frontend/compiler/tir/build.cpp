@@ -33,6 +33,7 @@
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/base/memberAccess.h"
+#include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
@@ -254,6 +255,8 @@ struct BodyBuilder {
     Adaptation *adaptation {};
 
     tir::Value const *Operand(ir::Expression const *expr, checker::Type const *expected, bool discarded = false) const;
+    LocalBindings const *Bindings() const;
+    LocalBinding Binding(ir::Expression const *expr) const;
     varbinder::Scope *Scope() const
     {
         return adaptation == nullptr ? function->Scope() : adaptation->scope;
@@ -550,8 +553,8 @@ static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expressi
 static tir::Value const *ConvertAssignedValue(BodyBuilder const &body, tir::Value const *value,
                                               checker::Type const *source, checker::Type const *destination);
 
-static checker::Signature const *ArrayMethod(checker::Checker *checker, checker::ObjectType *owner,
-                                             util::StringView name, size_t count)
+static checker::Signature const *FindInstanceMethod(checker::Checker *checker, checker::ObjectType *owner,
+                                                    util::StringView name, size_t count)
 {
     using Flags = checker::PropertySearchFlags;
     auto *member = owner->GetProperty(checker, name,
@@ -590,8 +593,8 @@ static std::optional<tir::ArrayCopy::Calls> ArrayReadCalls(checker::Checker *che
         return std::nullopt;
     }
     auto *owner = source->AsObjectType();
-    auto *length = ArrayMethod(checker, owner, "length", 0);
-    auto *element = ArrayMethod(checker, owner, Signatures::GET_INDEX_METHOD, 1);
+    auto *length = FindInstanceMethod(checker, owner, "length", 0);
+    auto *element = FindInstanceMethod(checker, owner, Signatures::GET_INDEX_METHOD, 1);
     using Kind = tir::CallSite::Kind;
     if (length == nullptr || element == nullptr || !checker->MaybeUnboxType(length->ReturnType())->IsIntType() ||
         !checker->MaybeUnboxType(element->Params()[0]->TsType())->IsIntType()) {
@@ -899,7 +902,7 @@ static tir::Value const *BuildArraySpreads(BodyBuilder const &body, ir::AstNode 
     auto *checker = body.ctx->GetChecker();
     auto *allocator = body.ctx->Allocator();
     auto *bufferType = checker->CreateResizableArrayType(const_cast<checker::Type *>(elementType));
-    auto *push = ArrayMethod(checker, bufferType, "push", 1);
+    auto *push = FindInstanceMethod(checker, bufferType, "push", 1);
     if (push == nullptr) {
         return nullptr;
     }
@@ -2028,6 +2031,29 @@ static varbinder::LocalVariable const *LocalSlot(ir::ScriptFunction const *funct
                : nullptr;
 }
 
+LocalBindings const *BodyBuilder::Bindings() const
+{
+    if (adaptation != nullptr) {
+        return &adaptation->locals;
+    }
+    if (calls == nullptr) {
+        return nullptr;
+    }
+    auto it = calls->bindings.find(function);
+    return it == calls->bindings.end() ? nullptr : &it->second;
+}
+
+LocalBinding BodyBuilder::Binding(ir::Expression const *expr) const
+{
+    if (auto *bindings = Bindings()) {
+        auto it = bindings->find(expr->Variable());
+        if (it != bindings->end()) {
+            return it->second;
+        }
+    }
+    return {adaptation == nullptr ? LocalSlot(function, expr) : nullptr};
+}
+
 static tir::Value const *ReadEnumValue(BodyBuilder const &body, checker::Type const *source, tir::Value const *value)
 {
     if (value == nullptr || value->Type()->IsNeverType()) {
@@ -2125,19 +2151,36 @@ static bool ReturnsPrevious(ir::Expression const *expr, bool discarded)
     return !discarded && expr->IsUpdateExpression() && !expr->AsUpdateExpression()->IsPrefix();
 }
 
+static tir::Value const *StoreLocal(BodyBuilder const &body, ir::AstNode const *origin, LocalBinding binding,
+                                    tir::Value const *input)
+{
+    if (input == nullptr || binding.slot == nullptr || binding.projected != nullptr) {
+        return nullptr;
+    }
+    if (binding.setter != nullptr) {
+        auto *argument = ConvertForAssignment(body, input, binding.setter->Params()[0]->TsType());
+        tir::ValueBuilder values {body.ctx, origin};
+        return values.VirtualCall(binding.setter, binding.ReadStorage(values), {&argument, 1});
+    }
+    return binding.getter != nullptr
+               ? nullptr
+               : body.ctx->Allocator()->New<tir::Value>(tir::Value {origin, tir::LocalWrite {binding.slot, input}});
+}
+
 static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression const *expr,
                                          ir::Expression const *target, bool discarded)
 {
-    auto *slot = LocalSlot(body.function, target);
-    if (body.adaptation != nullptr) {
-        auto binding = body.adaptation->Lookup(slot);
-        slot = binding.getter == nullptr && binding.projected == nullptr ? binding.slot : nullptr;
-    }
+    auto binding = body.Binding(target);
     auto *type = target->TsType();
-    if (slot == nullptr || type == nullptr) {
+    if (binding.slot == nullptr || type == nullptr || binding.projected != nullptr ||
+        (binding.getter != nullptr && binding.setter == nullptr)) {
         return nullptr;
     }
     auto *assignment = expr->IsAssignmentExpression() ? expr->AsAssignmentExpression() : nullptr;
+    tir::ValueBuilder values {body.ctx, target};
+    auto *allocator = body.ctx->Allocator();
+    tir::Sequence sequence {allocator};
+    tir::Value const *previous = nullptr;
     tir::Value const *input;
     bool const plain = assignment != nullptr && assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION;
     if (plain) {
@@ -2145,26 +2188,36 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
     } else {
         // The operation still uses the checked read width, which may be
         // narrower than the variable's storage type after flow analysis.
-        if (type != slot->TsType() || expr->TsType() != type || type->IsBigIntType()) {
+        auto *read = body.Operand(target, type);
+        if (read == nullptr || expr->TsType() != type || type->IsBigIntType() ||
+            (binding.setter == nullptr && type != binding.Type())) {
             return nullptr;
         }
-        input = BuildUpdateValue(body, expr, tir::ValueBuilder(body.ctx, target).Read(slot));
+        if (binding.setter != nullptr && ReturnsPrevious(expr, discarded)) {
+            previous = values.Read(values.Bind(sequence.code, read));
+        }
+        input = BuildUpdateValue(body, expr, previous == nullptr ? read : previous);
     }
     if (input == nullptr || input->Type()->IsNeverType()) {
         return input;
     }
-    auto *allocator = body.ctx->Allocator();
-    if (plain && !discarded && !body.ctx->GetChecker()->Relation()->IsIdenticalTo(expr->TsType(), slot->TsType())) {
-        // The assignment yields the checked assigned value, even if the
-        // variable stores it through a wider or erased representation.
-        tir::Sequence sequence {allocator};
-        tir::ValueBuilder values {body.ctx, expr};
-        sequence.result = values.Read(values.Bind(sequence.code, input));
-        auto *store = allocator->New<tir::Value>(tir::Value {expr, tir::LocalWrite {slot, sequence.result}});
+    if (discarded) {
+        return StoreLocal(body, expr, binding, input);
+    }
+    if (binding.setter != nullptr ||
+        (plain && !body.ctx->GetChecker()->Relation()->IsIdenticalTo(expr->TsType(), binding.Type()))) {
+        // Assignment yields its converted operand and postfix yields the old
+        // operand, independently of the cell's erased return representation.
+        auto *saved = previous == nullptr ? values.Read(values.Bind(sequence.code, input)) : input;
+        auto *store = StoreLocal(body, expr, binding, saved);
+        if (store == nullptr) {
+            return nullptr;
+        }
         sequence.code.statements.emplace_back(tir::Evaluate {store});
+        sequence.result = previous == nullptr ? saved : previous;
         return allocator->New<tir::Value>(tir::Value {expr, std::move(sequence)});
     }
-    tir::LocalWrite write {slot, input, ReturnsPrevious(expr, discarded)};
+    tir::LocalWrite write {binding.slot, input, ReturnsPrevious(expr, discarded)};
     return allocator->New<tir::Value>(tir::Value {expr, write});
 }
 
@@ -2740,10 +2793,10 @@ static bool Destructure(BodyBuilder const &body, ir::Destructuring const *patter
     auto *allocator = body.ctx->Allocator();
     auto *type = input->Type();
     auto *tuple = type->IsTupleType() ? type->AsTupleType() : nullptr;
-    auto *indexer =
-        type->IsResizableArrayType() || type->IsReadonlyArrayType()
-            ? ArrayMethod(checker, const_cast<checker::Type *>(type)->AsObjectType(), Signatures::GET_INDEX_METHOD, 1)
-            : nullptr;
+    auto *indexer = type->IsResizableArrayType() || type->IsReadonlyArrayType()
+                        ? FindInstanceMethod(checker, const_cast<checker::Type *>(type)->AsObjectType(),
+                                             Signatures::GET_INDEX_METHOD, 1)
+                        : nullptr;
     auto const &targets = pattern->Elements();
     for (size_t i = 0; i < targets.size(); ++i) {
         auto *target = targets[i];
@@ -2816,7 +2869,6 @@ static bool StoreDestructuredValue(BodyBuilder const &body, tir::Block &block, i
         block.statements.emplace_back(tir::Evaluate {stored, *field});
         return true;
     }
-    auto *allocator = body.ctx->Allocator();
     if (target->IsMemberExpression() && IsWritableArrayElement(target->AsMemberExpression())) {
         auto *write = BuildArrayStore(body, target->AsMemberExpression(), target, target->TsType(), stored);
         if (write == nullptr) {
@@ -2825,15 +2877,10 @@ static bool StoreDestructuredValue(BodyBuilder const &body, tir::Block &block, i
         block.statements.emplace_back(tir::Evaluate {write});
         return true;
     }
-    auto *slot = LocalSlot(body.function, target);
-    if (body.adaptation != nullptr) {
-        auto binding = body.adaptation->Lookup(slot);
-        slot = binding.getter == nullptr && binding.projected == nullptr ? binding.slot : nullptr;
-    }
-    if (slot == nullptr) {
+    auto *write = StoreLocal(body, target, body.Binding(target), stored);
+    if (write == nullptr) {
         return false;
     }
-    auto *write = allocator->New<tir::Value>(tir::Value {target, tir::LocalWrite {slot, stored}});
     block.statements.emplace_back(tir::Evaluate {write});
     return true;
 }
@@ -2926,8 +2973,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         return BuildLiteral(ctx, expr);
     }
     if (expr->IsArrowFunctionExpression() && calls != nullptr) {
-        auto *outer = adaptation == nullptr ? nullptr : &adaptation->locals;
-        return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), outer,
+        return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), Bindings(),
                                    adaptation == nullptr ? Span<varbinder::LocalVariable *const> {}
                                                          : adaptation->leading);
     }
@@ -3046,7 +3092,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         auto field = BuildStaticField(relation, variable, expr->TsType());
         return field ? ctx->Allocator()->New<tir::Value>(tir::Value {expr, *field}) : nullptr;
     }
-    auto binding = adaptation != nullptr ? adaptation->Lookup(variable) : LocalBinding {LocalSlot(function, expr)};
+    auto binding = Binding(expr);
     if (binding.projected != nullptr) {
         return nullptr;
     }
@@ -3173,7 +3219,7 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
         return false;
     }
     auto *binding = LocalSlot(function, lhs->AsIdentifier());
-    if (binding == nullptr) {
+    if (binding == nullptr || (declares && calls != nullptr && calls->shared.count(binding) != 0)) {
         return false;
     }
 
@@ -3197,11 +3243,10 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
     if (declares) {
         loop.body.statements.emplace_back(tir::Evaluate {element, lhs->Variable()->AsLocalVariable()});
     } else {
-        auto *inputValue = CopyAssignmentInput(ctx, element);
-        if (inputValue == nullptr) {
+        auto *write = StoreLocal(*this, statement, Binding(lhs->AsExpression()), CopyAssignmentInput(ctx, element));
+        if (write == nullptr) {
             return false;
         }
-        auto *write = allocator->New<tir::Value>(tir::Value {statement, tir::LocalWrite {binding, inputValue}});
         loop.body.statements.emplace_back(tir::Evaluate {write});
     }
     JumpScope scope {statement, targets, loop.hasBreak};
@@ -3263,11 +3308,14 @@ bool BodyBuilder::Switch(tir::Block &block, ir::SwitchStatement *statement) cons
     return true;
 }
 
+static varbinder::LocalVariable *DeclareStorage(BodyBuilder const &body, varbinder::Scope *scope,
+                                                varbinder::LocalVariable *source, checker::Type *projected = nullptr);
+static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &steps, varbinder::Scope *scope,
+                         varbinder::LocalVariable *binding, ir::AstNode const *origin, tir::Value const *input,
+                         checker::Type *projected = nullptr);
+
 bool BodyBuilder::Try(tir::Block &block, ir::TryStatement *statement) const
 {
-    if (adaptation != nullptr) {
-        return false;
-    }
     auto *allocator = ctx->Allocator();
     auto *region = allocator->New<tir::Try>(
         tir::Try {statement, NewBlock(block.scope), ArenaVector<tir::Try::Catch>(allocator->Adapter()), std::nullopt});
@@ -3280,8 +3328,16 @@ bool BodyBuilder::Try(tir::Block &block, ir::TryStatement *statement) const
             clause->Scope() == nullptr || binding->GetScope() != clause->Scope()->ParamScope()) {
             return false;
         }
-        auto &handler = region->handlers.emplace_back(
-            tir::Try::Catch {clause, binding->AsLocalVariable(), clause->TsType(), NewBlock(block.scope)});
+        auto *source = binding->AsLocalVariable();
+        auto *scope = clause->Body()->Scope();
+        auto *physical = DeclareStorage(*this, adaptation == nullptr ? scope : adaptation->scope, source);
+        auto &handler =
+            region->handlers.emplace_back(tir::Try::Catch {clause, physical, clause->TsType(), NewBlock(scope)});
+        if (calls != nullptr && calls->shared.count(binding) != 0 &&
+            !DeclareLocal(*this, handler.body.statements, handler.body.scope, source, clause,
+                          tir::ValueBuilder(ctx, clause).Read(physical))) {
+            return false;
+        }
         if (!FillBlock(handler.body, clause->Body())) {
             return false;
         }
@@ -3437,15 +3493,59 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
 }
 
 static varbinder::LocalVariable *DeclareStorage(BodyBuilder const &body, varbinder::Scope *scope,
-                                                varbinder::LocalVariable *source, checker::Type *projected = nullptr)
+                                                varbinder::LocalVariable *source, checker::Type *projected)
 {
     if (body.adaptation == nullptr) {
+        if (body.calls != nullptr && !body.calls->shared.empty()) {
+            body.calls->bindings[body.function].emplace(source, LocalBinding {source});
+        }
         return source;
     }
     // A lifted body stores its locals in the implementation's scope.
     auto *slot = tir::NewLocal(body.ctx, scope, projected != nullptr ? projected : source->TsType());
     body.adaptation->locals.emplace(source, LocalBinding {slot, nullptr, projected});
     return slot;
+}
+
+static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &steps, varbinder::Scope *scope,
+                         varbinder::LocalVariable *binding, ir::AstNode const *origin, tir::Value const *input,
+                         checker::Type *projected)
+{
+    if (input != nullptr && input->Type()->IsNeverType()) {
+        steps.emplace_back(tir::Evaluate {input});
+        return true;
+    }
+    if (body.calls == nullptr || body.calls->shared.count(binding) == 0) {
+        steps.emplace_back(tir::Evaluate {input, DeclareStorage(body, scope, binding, projected)});
+        return true;
+    }
+    if (projected != nullptr) {
+        return false;
+    }
+    auto *checker = body.ctx->GetChecker();
+    auto plan = PlanCaptureBox(checker, binding->TsType(), input != nullptr);
+    auto *getter = FindInstanceMethod(checker, plan.type, "get", 0);
+    auto *setter = FindInstanceMethod(checker, plan.type, "set", 1);
+    ES2PANDA_ASSERT(getter != nullptr && setter != nullptr);
+    auto *allocator = body.ctx->Allocator();
+    ArenaVector<tir::Value const *> args(allocator->Adapter());
+    if (input != nullptr) {
+        auto *initializer = ConvertForAssignment(body, input, binding->TsType());
+        if (initializer == nullptr) {
+            return false;
+        }
+        args.push_back(initializer);
+    } else if (plan.defaultArgument != nullptr) {
+        args.push_back(
+            allocator->New<tir::Value>(tir::Value {origin, tir::Constant {plan.defaultArgument, std::monostate {}}}));
+    }
+    auto *value = allocator->New<tir::Value>(tir::Value {
+        origin, tir::Call {{tir::CallSite::Kind::CONSTRUCT, origin, plan.type, plan.constructor}, std::move(args)}});
+    auto *slot = tir::NewLocal(body.ctx, scope, plan.type);
+    auto &locals = body.adaptation == nullptr ? body.calls->bindings[body.function] : body.adaptation->locals;
+    locals.insert_or_assign(binding, LocalBinding {slot, getter, nullptr, setter});
+    steps.emplace_back(tir::Evaluate {value, slot});
+    return true;
 }
 
 static bool BuildDestructuringDeclaration(BodyBuilder const &body, ArenaVector<tir::Statement> &steps,
@@ -3472,9 +3572,7 @@ static bool BuildDestructuringDeclaration(BodyBuilder const &body, ArenaVector<t
         if (stored == nullptr) {
             return false;
         }
-        auto *storage = DeclareStorage(body, scope, target->Variable()->AsLocalVariable());
-        steps.emplace_back(tir::Evaluate {stored, storage});
-        return true;
+        return DeclareLocal(body, steps, scope, target->Variable()->AsLocalVariable(), target, stored);
     });
 }
 
@@ -3520,6 +3618,7 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
                          ? adaptation->Lookup(init->Variable())
                          : LocalBinding {};
         auto *type = slot->TsType();
+        bool const shared = calls != nullptr && calls->shared.count(slot) != 0;
         tir::Value const *value;
         if (init == nullptr) {
             // An uninhabited local has no default value and no reachable read.
@@ -3529,7 +3628,7 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
             if (type->IsVoidType()) {
                 return false;
             }
-            value = ctx->Allocator()->New<tir::Value>(tir::Value {decl, tir::DefaultValue {type}});
+            value = shared ? nullptr : ctx->Allocator()->New<tir::Value>(tir::Value {decl, tir::DefaultValue {type}});
         } else if (input.projected == nullptr) {
             value = Operand(init, type);
         } else {
@@ -3543,11 +3642,10 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
             }
             value = input.Read({ctx, init});
         }
-        if (value == nullptr) {
+        if ((value == nullptr && init != nullptr) ||
+            !DeclareLocal(*this, steps, scope, slot->AsLocalVariable(), decl, value, input.projected)) {
             return false;
         }
-        auto *binding = DeclareStorage(*this, scope, slot->AsLocalVariable(), input.projected);
-        steps.emplace_back(tir::Evaluate {value, binding});
     }
     return true;
 }
@@ -3728,6 +3826,22 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
     }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};
     BodyBuilder builder {context, function, code, calls};
+    if (calls != nullptr) {
+        auto shared = FindSharedLocals(context->Allocator(), function);
+        calls->shared.insert(shared.begin(), shared.end());
+        for (auto *param : function->Scope()->ParamScope()->Params()) {
+            if (calls->shared.count(param) == 0) {
+                if (!shared.empty()) {
+                    calls->bindings[function].emplace(param, LocalBinding {param});
+                }
+                continue;
+            }
+            if (function->IsConstructor() || !DeclareLocal(builder, code.statements, code.scope, param, function,
+                                                           tir::ValueBuilder(context, function).Read(param))) {
+                return std::nullopt;
+            }
+        }
+    }
     bool built;
     if (function->IsConstructor()) {
         built = BuildConstructor(context, function, code);
@@ -3891,6 +4005,13 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
         LocalBinding input {slot, nullptr, projected};
         if (!adaptation.locals.emplace(formal, input).second) {
             return false;
+        }
+        if (calls.shared.count(formal) != 0) {
+            if (!DeclareLocal(builder, code.statements, code.scope, formal, source,
+                              tir::ValueBuilder(ctx, source).Read(slot), projected)) {
+                return false;
+            }
+            input = adaptation.Lookup(formal);
         }
         bindings.push_back({formal, input});
         if (!InitializeParameter(builder, source->Params()[i]->AsParameterExpression(), statements, bindings.back())) {

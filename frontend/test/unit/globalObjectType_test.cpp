@@ -4511,12 +4511,23 @@ TEST_F(GlobalObjectTypeTest, TypedCapturedWriteKeepsTheCheckedResultType)
         if (result == nullptr || !result->Type()->IsIntType()) {
             continue;
         }
-        auto const &unbox = std::get<tir::Call>(result->operation);
-        ASSERT_EQ(unbox.inputs.size(), 1U);
-        auto const &write = std::get<tir::Call>(unbox.inputs.front()->operation);
-        EXPECT_TRUE(write.site.target->ReturnType()->IsUnionType());
-        EXPECT_TRUE(Checker()->MaybeUnboxType(write.site.result)->IsIntType());
-        EXPECT_NE(write.site.unchecked, nullptr);
+        auto const *assignment = std::get_if<tir::Sequence>(&result->operation);
+        ASSERT_NE(assignment, nullptr);
+        ASSERT_EQ(assignment->code.statements.size(), 2U);
+        auto const *saved = std::get_if<tir::Evaluate>(&assignment->code.statements.front());
+        auto const *stored = std::get_if<tir::Evaluate>(&assignment->code.statements.back());
+        ASSERT_NE(saved, nullptr);
+        ASSERT_NE(stored, nullptr);
+        auto const *slot = std::get_if<varbinder::LocalVariable *>(&saved->destination);
+        ASSERT_NE(slot, nullptr);
+        auto const *read = std::get_if<tir::LocalRead>(&assignment->result->operation);
+        ASSERT_NE(read, nullptr);
+        EXPECT_EQ(read->variable, *slot);
+        auto const *write = std::get_if<tir::Call>(&stored->value->operation);
+        ASSERT_NE(write, nullptr);
+        EXPECT_TRUE(write->site.target->ReturnType()->IsUnionType());
+        ASSERT_NE(write->site.target->OwnerVar(), nullptr);
+        EXPECT_TRUE(write->site.target->OwnerVar()->Name().Is("set"));
         EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         return;
     }

@@ -20,6 +20,16 @@
 
 namespace ark::es2panda::compiler {
 
+ArenaSet<varbinder::Variable *> FindSharedLocals(ArenaAllocator *allocator, ir::ScriptFunction const *function);
+
+struct CaptureBox {
+    checker::ObjectType *type;
+    checker::Signature const *constructor;
+    checker::Type *defaultArgument;
+};
+
+CaptureBox PlanCaptureBox(checker::Checker *checker, checker::Type *type, bool initialized);
+
 class BoxingForLocals final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override

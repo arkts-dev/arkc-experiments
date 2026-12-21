@@ -229,6 +229,9 @@ static bool CompileTry(CodeGen *etsg, tir::Try const &region, JumpLabels const *
             auto const &handler = region.handlers[i];
             etsg->SetLabel(handler.origin, handlers[i]->LabelSet().CatchBegin());
             LocalRegScope params(etsg, handler.binding->GetScope());
+            if (handler.binding->Declaration() == nullptr) {
+                etsg->AllocateLocal(handler.binding);
+            }
             etsg->SetAccumulatorType(handler.type);
             etsg->StoreAccumulator(handler.origin, etsg->RegisterFor(handler.binding));
             if (CompileBlock(etsg, handler.body, &inside)) {

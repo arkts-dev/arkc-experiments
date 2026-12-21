@@ -53,6 +53,7 @@ struct PlannedCalls {
     std::unordered_map<ir::CallExpression const *, PlannedCall> sites;
     std::vector<PlannedCall *> ready;
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
+    std::unordered_set<varbinder::Variable const *> shared;
     std::vector<DeferredClosure> closures;
     std::unordered_set<ir::ScriptFunction const *> capturesInputs;
 
