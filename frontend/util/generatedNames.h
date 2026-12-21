@@ -39,12 +39,6 @@ public:
         return lambda_.fetch_add(1U, std::memory_order_relaxed);
     }
 
-    // Used only at the existing lambda-phase boundary before its traversal.
-    void ResetLambda()
-    {
-        lambda_.store(0U, std::memory_order_relaxed);
-    }
-
 private:
     std::atomic<std::size_t> temporary_ {0U};
     std::atomic<std::size_t> lambda_ {0U};

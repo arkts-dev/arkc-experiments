@@ -5646,10 +5646,9 @@ TEST_F(GlobalObjectTypeTest, CompilationNamesAreIsolated)
     auto firstName = compiler::GenNameString(&first);
     EXPECT_NE(compiler::GenNameString(&first), firstName);
     EXPECT_EQ(compiler::GenNameString(&second), firstName);
-    EXPECT_EQ(first.Names().NextLambda(), second.Names().NextLambda());
-    first.Names().ResetLambda();
     EXPECT_EQ(first.Names().NextLambda(), 0U);
-    EXPECT_EQ(second.Names().NextLambda(), 1U);
+    EXPECT_EQ(first.Names().NextLambda(), 1U);
+    EXPECT_EQ(second.Names().NextLambda(), 0U);
     auto *firstIdent = compiler::Gensym(&first);
     auto *secondIdent = compiler::Gensym(&second);
     EXPECT_NE(firstIdent->Name(), secondIdent->Name());

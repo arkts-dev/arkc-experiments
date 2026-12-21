@@ -1293,9 +1293,7 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
     info.calleeClass = const_cast<ir::ClassDeclaration *>(
         util::Helpers::GetContainingClassDefinition(source)->Parent()->AsClassDeclaration());
     info.captures = {prepared.captures.data(), prepared.captures.size()};
-    // The ordinary lambda sequence resets at its phase boundary. Use the
-    // compilation's reserved temporary namespace for pre-lowering adapters.
-    info.name = GenName(ctx).View();
+    info.name = CreateCalleeName(ctx);
     CalleeMethodInfo method;
     method.calleeName = info.name;
     auto *scope = function->Scope()->ParamScope()->Parent();
@@ -1566,13 +1564,6 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
 {
     auto *varBinder = Context()->GetChecker()->Binder();
     varbinder::GlobalScopeContext global(varBinder, program);
-
-    // For reproducibility of results when several compilation sessions are executed during
-    // the same process's lifetime.
-    if (program == Context()->parserProgram &&
-        (Context()->config->options->GetCompilationMode() < CompilationMode::SIMULTANEOUS)) {
-        Context()->Names().ResetLambda();
-    }
 
     program->Ast()->TransformChildrenRecursivelyPostorder(
         [ctx = Context()](ir::AstNode *node) { return BuildLambdaClassWhenNeeded(ctx, node); });
