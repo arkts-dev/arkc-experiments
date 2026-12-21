@@ -591,13 +591,12 @@ static pandasm::ScalarValue CreateScalarValue(ir::Literal const *literal, checke
     }
 }
 
-void Emitter::EmitDefaultFieldValue(pandasm::Field &classField, const ir::Expression *init)
+void Emitter::EmitDefaultFieldValue(pandasm::Field &classField, ir::Expression const *init, checker::Type const *type)
 {
     if (init == nullptr || !init->IsLiteral()) {
         return;
     }
 
-    const auto *type = init->TsType();
     auto typeKind = checker::Checker::TypeKind(type);
     classField.metadata->SetFieldType(classField.type);
     classField.metadata->SetValue(CreateScalarValue(init->AsLiteral(), typeKind));
@@ -624,7 +623,7 @@ void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir:
     if (external || prop->HasAnyModifier(ir::ModifierFlags::DECLARE)) {  // #28197
         field.metadata->SetAttribute(Signatures::EXTERNAL);
     } else if (type->IsPrimitiveType() || type->IsStringType()) {
-        EmitDefaultFieldValue(field, prop->Value());
+        EmitDefaultFieldValue(field, prop->Value(), type);
     }
 
     classRecord.fieldList.emplace_back(std::move(field));
@@ -885,7 +884,7 @@ void Emitter::GenCustomAnnotationProp(detail::EmitterDependencies *dependencies,
     } else if (type->IsEnumType()) {
         CreateEnumProp(prop, field);
     } else if (type->IsPrimitiveType() || type->IsStringType()) {
-        EmitDefaultFieldValue(field, prop->Value());
+        EmitDefaultFieldValue(field, prop->Value(), type);
     } else if (type->IsArrayType()) {
         AddDependence(dependencies, field.type.GetName());
         if (prop->Value() != nullptr) {
@@ -983,8 +982,13 @@ pandasm::AnnotationElement Emitter::GenCustomAnnotationElement(const ir::ClassPr
         return ProcessEnumType(prop, init, type);
     }
     if (init->IsLiteral()) {
-        auto typeKind = checker::Checker::TypeKind(type);
         ES2PANDA_ASSERT(prop->Id() != nullptr);
+        auto *slot = prop->TsType();
+        if (slot == nullptr && prop->Id()->Variable() != nullptr) {
+            slot = prop->Id()->Variable()->TsType();
+        }
+        auto *valueType = Context()->GetChecker()->MaybeUnboxType(slot == nullptr ? type : slot);
+        auto typeKind = checker::Checker::TypeKind(valueType);
         auto propName = prop->Id()->Name().Mutf8();
         return pandasm::AnnotationElement {
             propName, std::make_unique<pandasm::ScalarValue>(CreateScalarValue(init->AsLiteral(), typeKind))};

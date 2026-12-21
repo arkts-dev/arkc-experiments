@@ -146,7 +146,6 @@ struct Context final {
     // same source arrow type need not have the same invocation interface.
     std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *> entryLayouts;
     // Source checking records completion facts for typed construction.
-    // AST emission recomputes them after its remaining source rewrites.
     // An unreachable exit is a body, finalizer, or entered return with
     // no normal continuation.
     std::unordered_set<ir::AstNode const *> unreachableStatements;

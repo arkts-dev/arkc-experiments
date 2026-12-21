@@ -169,7 +169,7 @@ private:
     void GenCustomAnnotationRecord(detail::EmitterDependencies *dependencies, const ir::AnnotationDeclaration *annoDecl, std::string &baseName, bool external);
     void GenEnumRecord(const ir::TSEnumDeclaration *enumDecl, bool external);
     void GenInterfaceRecord(detail::EmitterDependencies *dependencies, const ir::TSInterfaceDeclaration *interfaceDecl, bool external);
-    void EmitDefaultFieldValue(pandasm::Field &classField, const ir::Expression *init);
+    void EmitDefaultFieldValue(pandasm::Field &classField, ir::Expression const *init, checker::Type const *type);
     void GenClassField(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external);
 
     void GenMethodDefinition(detail::EmitterDependencies *dependencies, ir::MethodDefinition const *method, bool external);

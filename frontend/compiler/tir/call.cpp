@@ -25,6 +25,7 @@
 #include "compiler/base/memberAccess.h"
 #include "compiler/tir/call.h"
 #include "compiler/tir/value.h"
+#include "generated/diagnostic.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/newClassInstanceExpression.h"
@@ -138,6 +139,7 @@ checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallEx
     // call can still await closure conversion when first building its body.
     auto const &layout = *it->second;
     if (!layout.leading.empty()) {
+        ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"projected source call"}, call->Start());
         return nullptr;
     }
     for (auto [index, slot] : layout.callbacks) {
