@@ -253,14 +253,14 @@ static bool HasMoreSpecificClassCarrier(checker::Checker *checker, checker::Type
 // actual guard. The final operation needs no check when the remaining input
 // already belongs to its facet. This finite elimination constructs no overlap
 // approximation and never treats erased generic applications as source types.
-std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker *checker,
-                                                               ir::MemberExpression const *member, bool store)
+std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker *checker, checker::Type const *source,
+                                                               ir::MemberExpression::ComponentAccessorView bindings,
+                                                               bool store)
 {
     ES2PANDA_PERF_SCOPE("@union dispatch planning");
-    auto bindings = member->GetComponentTypeMemberAccessors();
     auto *relation = checker->Relation();
     checker::EffectiveTypeQuery effective(checker);
-    auto *remaining = const_cast<checker::Type *>(member->Object()->TsType());
+    auto *remaining = const_cast<checker::Type *>(source);
     std::vector<UnionDispatchArm> plan;
     std::vector<size_t> candidates;
     for (size_t i = 0; i < bindings.size(); ++i) {
@@ -393,7 +393,8 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
     auto *allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker();
     auto bindings = member->GetComponentTypeMemberAccessors();
-    auto plan = PlanUnionDispatch(checker, member, assignment != nullptr);
+    auto plan = PlanUnionDispatch(checker, member->Object()->TsType(), member->GetComponentTypeMemberAccessors(),
+                                  assignment != nullptr);
     if (!plan.has_value()) {
         auto name = member->IsComputed() ? util::StringView {"index"} : member->Property()->AsIdentifier()->Name();
         checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER, {name, member->Object()->TsType()}, member->Start());

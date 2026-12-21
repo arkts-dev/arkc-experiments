@@ -16,6 +16,8 @@
 #ifndef ES2PANDA_CHECKER_ITERATION_H
 #define ES2PANDA_CHECKER_ITERATION_H
 
+#include "libarkbase/utils/span.h"
+
 namespace ark::es2panda::ir {
 class Expression;
 }
@@ -30,6 +32,11 @@ class Checker;
 class Signature;
 class Type;
 
+struct IteratorEntry {
+    Type *receiver;
+    Signature const *open;
+};
+
 // The selections used to check an iterator also determine the runtime calls.
 struct IteratorProtocol {
     Type *element {};
@@ -37,12 +44,15 @@ struct IteratorProtocol {
     Signature const *next {};
     varbinder::LocalVariable const *done {};
     varbinder::LocalVariable const *value {};
-    Type *receiverView {};  // An Iterable view shared by several receiver types.
+    Type *receiverView {};
+    Span<IteratorEntry const> entries {};  // Structural sources with no shared open operation.
 };
 
 // Use the common Iterable entry when its applied contract covers every
 // receiver. This has the same virtual dispatch as reading through Iterable.
 IteratorProtocol SelectCommonIterator(Checker *checker, Type *receiver, Type *element, ir::Expression const *use);
+IteratorProtocol SelectUnionIterator(Checker *checker, Type *receiver, Type *element, Span<IteratorEntry const> entries,
+                                     ir::Expression const *use);
 
 struct SpreadInfo {
     Type *element;

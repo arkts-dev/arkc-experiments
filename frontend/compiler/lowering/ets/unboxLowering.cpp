@@ -1016,7 +1016,6 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
     program->Ast()->PreTransformChildrenRecursively(
         [this](ir::AstNode *node) { return NormalizeNodeType(&uctx_, node); },
         [&declarations](ir::AstNode *node) {
-            ES2PANDA_ASSERT(!node->IsForOfStatement());
             if (node->IsClassProperty() || node->IsScriptFunction() || node->IsVariableDeclarator()) {
                 declarations.push_back(node);
             } else if (node->IsClassDefinition()) {

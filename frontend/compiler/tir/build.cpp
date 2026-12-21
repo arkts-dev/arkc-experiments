@@ -763,27 +763,15 @@ static bool AppendIndexedSpread(BodyBuilder const &body, tir::Block &block, ir::
     return true;
 }
 
-static tir::Value const *BuildIteratorLoop(BodyBuilder const &body, tir::Block &entry, tir::Loop &loop,
-                                           checker::IteratorProtocol const &protocol, tir::Value const *input)
+static tir::Value const *IteratorElement(BodyBuilder const &body, tir::Block &step, tir::Loop &loop,
+                                         checker::IteratorProtocol const &protocol, tir::Value const *iterator)
 {
     tir::ValueBuilder values {body.ctx, loop.origin};
-    if (protocol.receiverView != nullptr && input != nullptr) {
-        auto *relation = body.ctx->GetChecker()->Relation();
-        if (!relation->IsSubtypeOf(input->Type(), protocol.receiverView)) {
-            return nullptr;
-        }
-        input = ForwardAs(body.ctx, input, protocol.receiverView);
-    }
-    auto *open = values.VirtualCall(protocol.open, input);
-    if (open == nullptr) {
-        return nullptr;
-    }
-    auto *iterator = values.Read(values.Bind(entry, open));
     auto *next = values.VirtualCall(protocol.next, iterator);
     if (next == nullptr) {
         return nullptr;
     }
-    auto *item = values.Read(values.Bind(loop.body, next));
+    auto *item = values.Read(values.Bind(step, next));
     auto *allocator = body.ctx->Allocator();
     auto read = [&](varbinder::LocalVariable const *field) -> tir::Value const * {
         return allocator->New<tir::Value>(tir::Value {loop.origin, tir::Field {item, field, field->TsType()}});
@@ -795,10 +783,29 @@ static tir::Value const *BuildIteratorLoop(BodyBuilder const &body, tir::Block &
     auto finish = empty();
     finish.statements.emplace_back(tir::Jump {loop.origin, loop.origin, tir::Jump::Kind::BREAK});
     tir::Condition test {loop.origin, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, done}};
-    loop.body.statements.emplace_back(allocator->New<tir::If>(tir::If {test, std::move(finish), empty()}));
+    step.statements.emplace_back(allocator->New<tir::If>(tir::If {test, std::move(finish), empty()}));
     loop.hasBreak = true;
     return allocator->New<tir::Value>(tir::Value {
         loop.origin, tir::Cast {read(protocol.value), protocol.element, tir::Cast::Mode::SOURCE_ASSERTION}});
+}
+
+static tir::Value const *OpenIterator(BodyBuilder const &body, ir::AstNode const *origin,
+                                      checker::IteratorProtocol const &protocol, tir::Value const *input);
+
+static tir::Value const *BuildIteratorLoop(BodyBuilder const &body, tir::Block &entry, tir::Loop &loop,
+                                           checker::IteratorProtocol const &protocol, tir::Value const *input)
+{
+    tir::ValueBuilder values {body.ctx, loop.origin};
+    if (protocol.receiverView != nullptr && input != nullptr) {
+        auto *relation = body.ctx->GetChecker()->Relation();
+        if (!relation->IsSubtypeOf(input->Type(), protocol.receiverView)) {
+            return nullptr;
+        }
+        input = ForwardAs(body.ctx, input, protocol.receiverView);
+    }
+    auto *open = OpenIterator(body, loop.origin, protocol, input);
+    return open == nullptr ? nullptr
+                           : IteratorElement(body, loop.body, loop, protocol, values.Read(values.Bind(entry, open)));
 }
 
 static tir::Value const *BuildIndexedLoop(BodyBuilder const &body, tir::Block &entry, tir::Loop &loop,
@@ -824,14 +831,14 @@ static tir::Value const *BuildIndexedLoop(BodyBuilder const &body, tir::Block &e
                                               tir::ArrayAccess::Element {index, nullptr}}});
 }
 
-struct SpreadArrayView {
+struct ArrayView {
     checker::Type *arrayType;
     checker::Type *guardType;
 };
 
-static std::vector<SpreadArrayView> SpreadArrayViews(checker::Checker *checker, checker::UnionType const *source)
+static std::vector<ArrayView> ArrayViews(checker::Checker *checker, checker::UnionType const *source)
 {
-    std::vector<SpreadArrayView> views;
+    std::vector<ArrayView> views;
     std::vector<checker::Type *> elements;
     for (auto *member : source->ConstituentTypes()) {
         if (member->IsArrayType()) {
@@ -850,6 +857,126 @@ static std::vector<SpreadArrayView> SpreadArrayViews(checker::Checker *checker, 
                          checker->CreateArrayType(checker->GlobalAnyType(), false, true)});
     }
     return views;
+}
+
+static tir::Condition TestArray(BodyBuilder const &body, ir::AstNode const *origin, tir::Value const *input,
+                                checker::Type const *guard)
+{
+    auto *type = body.ctx->GetChecker()->GlobalBooleanType();
+    auto *test = body.ctx->Allocator()->New<tir::Value>(tir::Value {origin, tir::InstanceOf {input, guard, type}});
+    return {origin, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, test}};
+}
+
+static tir::Value const *ReadArrayUnion(BodyBuilder const &body, tir::Loop const &loop, tir::Value const *input,
+                                        Span<ArrayView const> views, checker::Type const *type, tir::Value const *index)
+{
+    auto *allocator = body.ctx->Allocator();
+    auto *checker = body.ctx->GetChecker();
+    tir::ValueBuilder values {body.ctx, loop.origin};
+    tir::Value const *selected = nullptr;
+    for (auto it = views.rbegin(); it != views.rend(); ++it) {
+        auto *receiver = values.Cast(input, it->arrayType);
+        auto access = index == nullptr
+                          ? tir::ArrayAccess {receiver, it->arrayType, type, tir::ArrayAccess::Length {}}
+                          : tir::ArrayAccess {receiver, it->arrayType, tir::ArrayElementType(checker, it->arrayType),
+                                              tir::ArrayAccess::Element {index, nullptr}};
+        auto *operation = allocator->New<tir::Value>(tir::Value {loop.origin, access});
+        auto *value = ForwardAs(body.ctx, operation, type);
+        if (selected == nullptr) {
+            selected = value;
+            continue;
+        }
+        auto guard = TestArray(body, loop.origin, input, it->guardType);
+        selected =
+            allocator->New<tir::Value>(tir::Value {loop.origin, tir::Conditional {guard, value, selected, type}});
+    }
+    return selected;
+}
+
+static tir::Value const *BuildUnionLoop(BodyBuilder const &body, tir::Block &entry, tir::Loop &loop,
+                                        tir::Value const *input, checker::UnionType const *source,
+                                        checker::IteratorProtocol const *protocol)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *allocator = body.ctx->Allocator();
+    auto views = ArrayViews(checker, source);
+    if (views.empty()) {
+        return protocol == nullptr ? nullptr : BuildIteratorLoop(body, entry, loop, *protocol, input);
+    }
+    bool const mixed = source->AnyOfConstituentTypes([](auto *type) { return !type->IsArrayType(); });
+    if (mixed && (protocol == nullptr || protocol->receiverView == nullptr)) {
+        return nullptr;
+    }
+
+    auto *origin = loop.origin;
+    tir::ValueBuilder values {body.ctx, origin};
+    auto *receiver = values.Read(values.Bind(entry, input));
+    auto *cursor = values.Bind(entry, values.Int32(0));
+    auto *index = values.Read(cursor);
+    auto *integer = checker->GlobalIntType();
+    auto *length = ReadArrayUnion(body, loop, receiver, {views.data(), views.size()}, integer, nullptr);
+    std::vector<checker::Type *> elements;
+    std::vector<checker::Type *> guards;
+    for (auto view : views) {
+        elements.push_back(view.arrayType->AsArrayType()->ElementType());
+        guards.push_back(view.guardType);
+    }
+    if (!mixed) {
+        auto *end = values.Read(values.Bind(entry, length));
+        loop.condition =
+            tir::Condition {origin, tir::Comparison {lexer::TokenType::PUNCTUATOR_LESS_THAN, index, end, integer}};
+        auto *advance = values.Binary(lexer::TokenType::PUNCTUATOR_PLUS, index, values.Int32(1), integer);
+        loop.update = allocator->New<tir::Value>(tir::Value {origin, tir::LocalWrite {cursor, advance}});
+        auto *element = checker::CreateUnionType(checker, std::move(elements));
+        return ReadArrayUnion(body, loop, receiver, {views.data(), views.size()}, element, index);
+    }
+
+    auto guard = TestArray(body, origin, receiver, checker::CreateUnionType(checker, std::move(guards)));
+    auto *onArray = values.Read(values.Bind(entry, std::get<tir::Condition::Predicate>(guard.operation).operand));
+    tir::Condition indexed {origin, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, onArray}};
+    auto *open = OpenIterator(body, origin, *protocol, values.Cast(receiver, protocol->receiverView));
+    if (open == nullptr) {
+        return nullptr;
+    }
+    auto *undefined = checker->GlobalUndefinedType();
+    auto *missing = allocator->New<tir::Value>(tir::Value {origin, tir::Constant {undefined, std::monostate {}}});
+    auto *iteratorType = checker::CreateUnionType(checker, {const_cast<checker::Type *>(open->Type()), undefined});
+    auto *iterator = values.Read(
+        values.Bind(entry, allocator->New<tir::Value>(tir::Value {
+                               origin, tir::Conditional {indexed, ForwardAs(body.ctx, missing, iteratorType),
+                                                         ForwardAs(body.ctx, open, iteratorType), iteratorType}})));
+    auto *end = values.Read(values.Bind(
+        entry,
+        allocator->New<tir::Value>(tir::Value {origin, tir::Conditional {indexed, length, values.Int32(0), integer}})));
+    elements.push_back(protocol->element);
+    auto *elementType = checker::CreateUnionType(checker, std::move(elements));
+    auto *element = tir::NewLocal(body.ctx, loop.body.scope, elementType);
+    auto *initial = allocator->New<tir::Value>(tir::Value {origin, tir::DefaultValue {elementType}});
+    loop.body.statements.emplace_back(tir::Evaluate {initial, element});
+    auto arrays = body.NewBlock(loop.body.scope);
+    auto done = body.NewBlock(loop.body.scope);
+    done.statements.emplace_back(tir::Jump {origin, origin, tir::Jump::Kind::BREAK});
+    tir::Condition finished {origin,
+                             tir::Comparison {lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL, index, end, integer}};
+    arrays.statements.emplace_back(
+        allocator->New<tir::If>(tir::If {finished, std::move(done), body.NewBlock(loop.body.scope)}));
+    auto *arrayElement = ReadArrayUnion(body, loop, receiver, {views.data(), views.size()}, elementType, index);
+    arrays.statements.emplace_back(
+        tir::Evaluate {allocator->New<tir::Value>(tir::Value {origin, tir::LocalWrite {element, arrayElement}})});
+    auto *advance = values.Binary(lexer::TokenType::PUNCTUATOR_PLUS, index, values.Int32(1), integer);
+    arrays.statements.emplace_back(
+        tir::Evaluate {allocator->New<tir::Value>(tir::Value {origin, tir::LocalWrite {cursor, advance}})});
+    auto objects = body.NewBlock(loop.body.scope);
+    auto *value = IteratorElement(body, objects, loop, *protocol,
+                                  values.Cast(iterator, const_cast<checker::Type *>(open->Type())));
+    if (value == nullptr) {
+        return nullptr;
+    }
+    objects.statements.emplace_back(tir::Evaluate {allocator->New<tir::Value>(
+        tir::Value {origin, tir::LocalWrite {element, ForwardAs(body.ctx, value, elementType)}})});
+    loop.body.statements.emplace_back(
+        allocator->New<tir::If>(tir::If {indexed, std::move(arrays), std::move(objects)}));
+    return values.Read(element);
 }
 
 template <class Append>
@@ -884,7 +1011,7 @@ static bool AppendIterableSpread(BodyBuilder const &body, tir::Block &block, ir:
     if (!source->IsUnionType()) {
         return iterate(block, input);
     }
-    auto views = SpreadArrayViews(checker, source->AsUnionType());
+    auto views = ArrayViews(checker, source->AsUnionType());
     if (views.empty()) {
         return iterate(block, input);
     }
@@ -2396,11 +2523,10 @@ static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberEx
 }
 
 template <class Build>
-static tir::Value const *BuildUnionDispatch(BodyBuilder const &body, ir::Expression const *origin,
-                                            std::vector<UnionDispatchArm> const &plan, tir::Value const *object,
-                                            tir::Sequence sequence, Build build)
+static tir::Value const *BuildUnionDispatch(BodyBuilder const &body, ir::AstNode const *origin,
+                                            checker::Type const *type, std::vector<UnionDispatchArm> const &plan,
+                                            tir::Value const *object, tir::Sequence sequence, Build build)
 {
-    auto *type = origin->TsType();
     auto *checker = body.ctx->GetChecker();
     auto *allocator = body.ctx->Allocator();
     auto convert = [&](tir::Value const *input) -> tir::Value const * {
@@ -2430,13 +2556,45 @@ static tir::Value const *BuildUnionDispatch(BodyBuilder const &body, ir::Express
     return allocator->New<tir::Value>(tir::Value {origin, std::move(sequence)});
 }
 
+static tir::Value const *OpenIterator(BodyBuilder const &body, ir::AstNode const *origin,
+                                      checker::IteratorProtocol const &protocol, tir::Value const *input)
+{
+    tir::ValueBuilder values {body.ctx, origin};
+    if (protocol.entries.Empty()) {
+        return values.VirtualCall(protocol.open, input);
+    }
+    auto *checker = body.ctx->GetChecker();
+    auto *allocator = body.ctx->Allocator();
+    ir::MemberExpression::ComponentTypeMemberAccessors bindings(allocator->Adapter());
+    ArenaVector<checker::SignatureMatch> methods(allocator->Adapter());
+    methods.reserve(protocol.entries.Size());
+    for (auto const &entry : protocol.entries) {
+        methods.push_back({entry.open->Function()->Signature(), entry.open});
+        bindings.emplace_back(entry.receiver, &methods.back());
+    }
+    auto plan = PlanUnionDispatch(checker, protocol.receiverView, {bindings.data(), bindings.size()}, false);
+    if (!plan) {
+        checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER, {Signatures::ITERATOR_METHOD, protocol.receiverView},
+                          origin->Start());
+        return nullptr;
+    }
+    tir::Sequence sequence {allocator};
+    input = values.Read(values.Bind(sequence.code, input));
+    return BuildUnionDispatch(
+        body, origin, protocol.next->Owner(), *plan, input, std::move(sequence), [&](auto const &arm) {
+            auto *method = arm.projectedMethod ? arm.projectedMethod->applied : protocol.entries[arm.binding].open;
+            return values.VirtualCall(method, values.Cast(input, arm.receiver));
+        });
+}
+
 static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpression const *member)
 {
     if (member->IsOptional()) {
         return nullptr;
     }
     auto *checker = body.ctx->GetChecker();
-    auto plan = PlanUnionDispatch(checker, member, false);
+    auto plan =
+        PlanUnionDispatch(checker, member->Object()->TsType(), member->GetComponentTypeMemberAccessors(), false);
     if (!plan) {
         return nullptr;  // Remaining AST clients still report the dispatch diagnostic.
     }
@@ -2462,7 +2620,7 @@ static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpre
         }
         index = BindSequenceValue(body, sequence, index);
     }
-    return BuildUnionDispatch(body, member, *plan, object, std::move(sequence),
+    return BuildUnionDispatch(body, member, member->TsType(), *plan, object, std::move(sequence),
                               [&](auto const &arm) { return BuildUnionReadArm(body, member, arm, object, index); });
 }
 
@@ -2520,7 +2678,8 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
         return nullptr;
     }
     auto *checker = body.ctx->GetChecker();
-    auto plan = PlanUnionDispatch(checker, member, false);
+    auto plan =
+        PlanUnionDispatch(checker, member->Object()->TsType(), member->GetComponentTypeMemberAccessors(), false);
     if (!plan) {
         return nullptr;  // Remaining AST clients still report the dispatch diagnostic.
     }
@@ -2566,7 +2725,7 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
         }
         arguments.push_back(BindSequenceValue(body, sequence, input));
     }
-    return BuildUnionDispatch(body, call, *plan, object, std::move(sequence), [&](auto const &arm) {
+    return BuildUnionDispatch(body, call, call->TsType(), *plan, object, std::move(sequence), [&](auto const &arm) {
         return BuildUnionCallArm(body, call, member, arm, object, {arguments.data(), arguments.size()});
     });
 }
@@ -2905,8 +3064,8 @@ static bool Destructure(BodyBuilder const &body, ir::Destructuring const *patter
     return true;
 }
 
-static tir::Value const *DestructureAccessor(BodyBuilder const &body, ir::Expression const *target,
-                                             checker::Signature const *setter, tir::Value const *element)
+static tir::Value const *StoreAccessorValue(BodyBuilder const &body, ir::Expression const *target,
+                                            checker::Signature const *setter, tir::Value const *element)
 {
     if (!CanBuildAccessor(target, setter)) {
         return nullptr;
@@ -2934,18 +3093,18 @@ static tir::Value const *DestructureAccessor(BodyBuilder const &body, ir::Expres
     return allocator->New<tir::Value>(tir::Value {target, tir::Call {site, std::move(inputs)}});
 }
 
-static bool StoreDestructuredValue(BodyBuilder const &body, tir::Block &block, ir::Expression const *target,
-                                   tir::Value const *element)
+static bool StoreValue(BodyBuilder const &body, tir::Block &block, ir::Expression const *target,
+                       checker::Type const *type, tir::Value const *element)
 {
     if (auto *accessors = Accessors(target)) {
-        auto *call = DestructureAccessor(body, target, accessors->Setter(), element);
+        auto *call = StoreAccessorValue(body, target, accessors->Setter(), element);
         if (call == nullptr) {
             return false;
         }
         block.statements.emplace_back(tir::Evaluate {call});
         return true;
     }
-    auto *stored = CopyAssignmentInput(body.ctx, ConvertForAssignment(body, element, target->TsType()));
+    auto *stored = CopyAssignmentInput(body.ctx, ConvertForAssignment(body, element, type));
     if (stored == nullptr) {
         return false;
     }
@@ -2954,7 +3113,7 @@ static bool StoreDestructuredValue(BodyBuilder const &body, tir::Block &block, i
         return true;
     }
     if (target->IsMemberExpression() && IsWritableArrayElement(target->AsMemberExpression())) {
-        auto *write = BuildArrayStore(body, target->AsMemberExpression(), target, target->TsType(), stored);
+        auto *write = BuildArrayStore(body, target->AsMemberExpression(), target, type, stored);
         if (write == nullptr) {
             return false;
         }
@@ -2983,7 +3142,7 @@ static tir::Value const *BuildDestructuringAssignment(BodyBuilder const &body, i
     // address evaluation and any preceding stores.
     auto *saved = BindSequenceValue(body, sequence, ForwardAs(body.ctx, input, source->TsType()));
     if (!Destructure(body, expr->Left()->AsDestructuring(), saved, [&](auto *target, auto *element) {
-            return StoreDestructuredValue(body, sequence.code, target, element);
+            return StoreValue(body, sequence.code, target, target->TsType(), element);
         })) {
         return nullptr;
     }
@@ -3320,7 +3479,7 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
     auto *bound = checker->GetMemberLookupType(source->TsType());
     auto *protocol = statement->Iterator();
     auto *decls = statement->Scope()->DeclScope();
-    if (decls->NeedLexEnv() || (!bound->IsArrayType() && protocol == nullptr)) {
+    if (decls->NeedLexEnv() || (!bound->IsArrayType() && !bound->IsUnionType() && protocol == nullptr)) {
         return false;
     }
     auto *input = Operand(source, bound);
@@ -3336,12 +3495,7 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
         return false;
     }
     auto *variable = lhs->Variable();
-    if (variable == nullptr || !variable->IsLocalVariable() || checker::Checker::IsVariableStatic(variable) ||
-        (declares && variable->LexicalBound())) {
-        return false;
-    }
-    LocalBinding target = declares ? LocalBinding {} : Binding(lhs->AsExpression());
-    if (!declares && (target.slot == nullptr || target.projected != nullptr)) {
+    if (variable == nullptr || !variable->IsLocalVariable() || (declares && variable->LexicalBound())) {
         return false;
     }
 
@@ -3349,29 +3503,20 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
     auto *region = allocator->New<tir::Block>(NewBlock(decls));
     auto iteration = NewBlock(declares ? variable->GetScope() : statement->Scope());
     tir::Loop loop {statement, tir::Loop::Test::BEFORE_BODY, std::nullopt, std::move(iteration), nullptr};
-    auto *element = protocol == nullptr ? BuildIndexedLoop(*this, *region, loop, input, bound)
-                                        : BuildIteratorLoop(*this, *region, loop, *protocol, input);
-    if (element == nullptr) {
-        return false;
-    }
-    auto conversion = checker->Relation()->CheckAssignment(element->Type(), variable->TsType());
-    if (conversion.result != checker::AssignmentResult::ACCEPTED) {
-        return false;
-    }
-    element = ConvertAssignedValue(*this, element, element->Type(), conversion.destination);
+    auto *element = bound->IsUnionType()  ? BuildUnionLoop(*this, *region, loop, input, bound->AsUnionType(), protocol)
+                    : protocol == nullptr ? BuildIndexedLoop(*this, *region, loop, input, bound)
+                                          : BuildIteratorLoop(*this, *region, loop, *protocol, input);
     if (element == nullptr) {
         return false;
     }
     if (declares) {
-        if (!DeclareLocal(*this, loop.body.statements, loop.body.scope, variable->AsLocalVariable(), lhs, element)) {
+        auto *value = ConvertForAssignment(*this, element, variable->TsType());
+        if (value == nullptr ||
+            !DeclareLocal(*this, loop.body.statements, loop.body.scope, variable->AsLocalVariable(), lhs, value)) {
             return false;
         }
-    } else {
-        auto *write = StoreLocal(*this, statement, target, CopyAssignmentInput(ctx, element));
-        if (write == nullptr) {
-            return false;
-        }
-        loop.body.statements.emplace_back(tir::Evaluate {write});
+    } else if (!StoreValue(*this, loop.body, lhs->AsExpression(), variable->TsType(), element)) {
+        return false;
     }
     JumpScope scope {statement, targets, loop.hasBreak};
     if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.Statement(loop.body, statement->Body())) {

@@ -51,17 +51,20 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 
 ## Phase: Core AST Transformation Mechanism
 
-- **Phase**: Each phase is an **AST transformer**: input AST → (transform) → output AST. An ordered sequence of phases lowers high-level AST to a lower-level form.
+- Bind and check source syntax before constructing typed bodies. Executable
+  bodies reach the instruction emitter through typed IR.
 - **Execution**: Precondition → Perform → Postcondition. Ensures the phase can run and its output is valid for the next phase or compiler/core.
 - **Timing**: **Pre-checker phases** (scope/identifier setup, some desugaring) and **post-checker phases** (code injection and restructuring using type info).
-- **By role**: Core (TopLevelStatements, ScopesInitPhase, ResolveIdentifiers, CheckerPhase); desugaring (DefaultParametersLowering, OptionalLowering, SpreadConstructionPhase, …); code injection (ObjectLiteralLowering, UnboxPhase, UnionLowering, …); restructuring (LambdaConversionPhase, AsyncMethodLowering, GenericBridgesPhase, …).
+- **By role**: Core (TopLevelStatements, ScopesInitPhase, ResolveIdentifiers, CheckerPhase); desugaring (DefaultParametersLowering, OptionalLowering); code injection (ObjectLiteralLowering, UnboxPhase, UnionLowering, …); restructuring (LambdaConversionPhase, AsyncMethodLowering, GenericBridgesPhase, …).
 - **Plugins**: plugins-after-parse, plugins-after-bind, plugins-after-check, plugins-after-lowering.
 - **Debug helper**: `--dump-ets-src-before-phases=PhaseId`, `--dump-ets-src-after-phases=PhaseId`;
 
 ## Placement and Execution Rules
 
 - **Before checker**: limit to syntax desugaring and structural simplification that does not require inferred types.
-- **After checker**: use for type-dependent transforms; re-bind/re-check created or rewritten subtrees.
+- **After checking**: preserve selected types, bindings, calls and evaluation
+  order. Prefer generating typed operations directly. Keep repair paths limited
+  to users that still require them.
 - **Program coverage**:
   - If a lowering only rewrites function bodies and does not change externally visible declarations, prefer body-only execution strategy (`PhaseForBodies`) except stdlib-special flows.
   - If a lowering changes externally visible declarations, run it for main program and dependencies (`PhaseForDeclarations`).
@@ -70,11 +73,11 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 ### Phase Quick Reference
 
 **1. Core**: TopLevelStatements, ScopesInitPhase, ResolveIdentifiers, CheckerPhase.
-**2. Desugaring**: DefaultParametersLowering, OptionalLowering, OpAssignmentLowering, SpreadConstructionPhase, RestArgsLowering.
+**2. Desugaring**: DefaultParametersLowering, OptionalLowering, OpAssignmentLowering.
 **3. Code injection**: UnboxPhase, BoxingForLocals, ObjectLiteralLowering, InterfaceObjectLiteralLowering, UnionLowering.
 **4. Restructuring**: LambdaConversionPhase, AsyncMethodLowering, EnumLoweringPhase, GenericBridgesPhase.
 **5. Special/optimization**: ConstantExpressionLowering, ResizableArrayConvert, StringConstantsLowering.
-**6. Language features**: ObjectIteratorLowering.
+**6. Typed bodies**: BuildTypedBodies, MethodBridgesPhase, UnboxPhase.
 
 ## Responsibilities
 

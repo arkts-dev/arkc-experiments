@@ -18,10 +18,6 @@
 
 #include "compiler/lowering/phase.h"
 
-namespace ark::es2panda::ir {
-class LoopStatement;
-}
-
 namespace ark::es2panda::compiler {
 
 class SetJumpTargetPhase final : public PhaseForProgramsToBeEmitted {
@@ -37,7 +33,6 @@ public:
 };
 
 void ValidateJumpTarget(varbinder::Binder *binder, ir::AstNode const *node);
-void RetargetLabelledLoop(ir::LoopStatement *source, ir::LoopStatement const *replacement);
 
 }  // namespace ark::es2panda::compiler
 

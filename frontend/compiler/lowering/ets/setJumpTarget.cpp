@@ -19,7 +19,6 @@
 #include "ir/statements/breakStatement.h"
 #include "ir/statements/continueStatement.h"
 #include "ir/statements/labelledStatement.h"
-#include "ir/statements/loopStatement.h"
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
@@ -58,15 +57,6 @@ static void ForEachJump(ir::AstNode *root, Callback const &callback)
     };
     root->IterateRecursivelyPostorder(visit);
     visit(root);
-}
-
-void RetargetLabelledLoop(ir::LoopStatement *source, ir::LoopStatement const *replacement)
-{
-    auto *parent = source->Parent();
-    if (parent != nullptr && parent->IsLabelledStatement()) {
-        ES2PANDA_ASSERT(parent->AsLabelledStatement()->ContinueTarget() == source);
-        parent->AsLabelledStatement()->SetContinueTarget(replacement);
-    }
 }
 
 bool SetJumpTargetPhase::PerformForProgram(parser::Program *program)

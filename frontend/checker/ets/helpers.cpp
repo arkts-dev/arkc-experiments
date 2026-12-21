@@ -1064,11 +1064,10 @@ static Signature const *GetIteratorMethodSignature(Checker *checker, Type *metho
     return signature;
 }
 
-static IteratorProtocol ResolveIteratorNext(Checker *checker, Signature const *signature,
-                                            PropertySearchFlags searchFlags, ObjectType const *owner,
-                                            const lexer::SourcePosition &position, bool reportDiagnostics)
+static IteratorProtocol ResolveIteratorNext(Checker *checker, Type *returnType, PropertySearchFlags searchFlags,
+                                            ObjectType const *owner, const lexer::SourcePosition &position,
+                                            bool reportDiagnostics)
 {
-    auto *const returnType = signature->ReturnType();
     if (returnType == nullptr || !returnType->IsObjectType()) {
         if (reportDiagnostics) {
             checker->LogError(diagnostic::ITERATOR_DOESNT_RETURN_ITERABLE, {}, position);
@@ -1096,7 +1095,7 @@ static IteratorProtocol ResolveIteratorNext(Checker *checker, Signature const *s
             auto *done = resultType->GetOwnProperty(checker, PropertyType::INSTANCE_FIELD, "done");
             auto *value = resultType->GetOwnProperty(checker, PropertyType::INSTANCE_FIELD, "value");
             if (done != nullptr && value != nullptr) {
-                return {resultType->TypeArguments()[0], signature, nextSignature, done, value};
+                return {resultType->TypeArguments()[0], nullptr, nextSignature, done, value};
             }
         }
     }
@@ -1156,7 +1155,9 @@ IteratorProtocol Checker::ResolveIterator(ObjectType *sourceType, const ir::Expr
         return {GlobalTypeError()};
     }
 
-    return ResolveIteratorNext(this, signature, searchFlags, owner, position, reportDiagnostics);
+    auto protocol = ResolveIteratorNext(this, signature->ReturnType(), searchFlags, owner, position, reportDiagnostics);
+    protocol.open = protocol.next == nullptr ? nullptr : signature;
+    return protocol;
 }
 
 IteratorProtocol SelectCommonIterator(Checker *checker, Type *receiver, Type *element, ir::Expression const *use)
@@ -1183,6 +1184,32 @@ IteratorProtocol SelectCommonIterator(Checker *checker, Type *receiver, Type *el
         return {element};
     }
     protocol.receiverView = iterable;
+    return protocol;
+}
+
+IteratorProtocol SelectUnionIterator(Checker *checker, Type *receiver, Type *element, Span<IteratorEntry const> entries,
+                                     ir::Expression const *use)
+{
+    if (entries.Empty()) {
+        return {element};
+    }
+    auto common = SelectCommonIterator(checker, receiver, element, use);
+    if (common.open != nullptr) {
+        return common;
+    }
+    auto *iterator = checker->GlobalBuiltinIteratorType()->SubstituteArguments(
+        checker->Relation(), ArenaVector<Type *>({element}, checker->Allocator()->Adapter()));
+    auto protocol =
+        ResolveIteratorNext(checker, iterator, BuildIteratorMethodSearchFlags(iterator), nullptr, use->Start(), false);
+    std::vector<Type *> objects;
+    objects.reserve(entries.Size());
+    for (auto const &entry : entries) {
+        objects.push_back(entry.receiver);
+    }
+    protocol.receiverView = CreateUnionType(checker, std::move(objects));
+    auto *saved = checker->Allocator()->New<ArenaVector<IteratorEntry>>(entries.begin(), entries.end(),
+                                                                        checker->Allocator()->Adapter());
+    protocol.entries = {saved->data(), saved->size()};
     return protocol;
 }
 

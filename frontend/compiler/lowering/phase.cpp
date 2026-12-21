@@ -18,7 +18,6 @@
 #include "compiler/lowering/ets/ambientLowering.h"
 #include "compiler/lowering/ets/annotationCopyLowering.h"
 #include "compiler/lowering/ets/arrayConversionLowering.h"
-#include "compiler/lowering/ets/arrayForOfLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
@@ -35,7 +34,6 @@
 #include "compiler/lowering/ets/internalAPICheck.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
-#include "compiler/lowering/ets/objectIterator.h"
 #include "compiler/lowering/ets/opAssignment.h"
 #include "compiler/lowering/ets/optionalLowering.h"
 #include "compiler/lowering/ets/resizableArrayLowering.h"
@@ -118,13 +116,8 @@ std::vector<Phase *> GetPhaseList()
         new OpAssignmentLowering,
         new AsyncMethodLowering,
         new ImplicitConversionLowering,
-        new ObjectIteratorLowering,
-        new ArrayForOfLowering,
-        // The remaining AST iterator lowering exposes its stores before capture boxing.
         new BoxingForLocals,
         new InterfaceObjectLiteralLowering(true),
-        // Iterator lowering creates union operations. Dispatch them before
-        // accessor, arrow and primitive representation lowerings.
         new UnionLowering,
         new LambdaConversionPhase,
         new InterfaceObjectLiteralLowering,

@@ -5527,19 +5527,34 @@ static IteratorProtocol SelectIteration(Checker *checker, Type *type, ir::Expres
         return checker->ResolveIterator(type->AsObjectType(), source, true);
     }
     if (type->IsTupleType()) {
-        // LEGACY: the tuple iterator currently exposes Any for every position.
-        return {checker->GlobalAnyType()};
+        // Tuple's standard iterator exposes Any for every position.
+        auto *wrapper = type->AsTupleType()->GetWrapperType();
+        auto protocol = checker->ResolveIterator(wrapper, source, true);
+        protocol.receiverView = wrapper;
+        return protocol;
     }
     if (type->IsUnionType()) {
         std::vector<Type *> elements;
+        std::vector<IteratorEntry> entries;
+        IteratorProtocol single;
         for (auto *member : type->AsUnionType()->ConstituentTypes()) {
-            auto *element = SelectIteration(checker, member, source).element;
-            if (element->IsTypeError()) {
-                return {element};
+            auto protocol = SelectIteration(checker, member, source);
+            if (protocol.element->IsTypeError()) {
+                return {protocol.element};
             }
-            elements.push_back(element);
+            elements.push_back(protocol.element);
+            if (protocol.open != nullptr) {
+                single = protocol;
+                entries.push_back({protocol.receiverView != nullptr ? protocol.receiverView : member, protocol.open});
+            }
         }
-        return {CreateUnionType(checker, std::move(elements))};
+        auto *element = CreateUnionType(checker, std::move(elements));
+        if (entries.size() == 1) {
+            single.receiverView = entries.front().receiver;
+            single.element = element;
+            return single;
+        }
+        return SelectUnionIterator(checker, type, element, {entries.data(), entries.size()}, source);
     }
     return {checker->GlobalTypeError()};
 }
@@ -5551,11 +5566,6 @@ static IteratorProtocol CheckIterationSource(Checker *checker, Type *receiver, i
         checker->LogError(diagnostic::FOROF_SOURCE_NONITERABLE, {}, source->Start());
     }
     return selection;
-}
-
-Type *GetForOfElementType(Checker *checker, Type *sourceType, ir::Expression const *source)
-{
-    return CheckIterationSource(checker, checker->GetMemberLookupType(sourceType), source).element;
 }
 
 Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
@@ -5571,10 +5581,7 @@ Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
     if (element->IsTypeError()) {
         return element;
     }
-    if (receiver->IsUnionType()) {
-        selection = SelectCommonIterator(checker_, receiver, element, loop->Right());
-    }
-    loop->SetIterator(selection.open == nullptr ? nullptr : checker_->Allocator()->New<IteratorProtocol>(selection));
+    loop->SetIterator(selection.next == nullptr ? nullptr : checker_->Allocator()->New<IteratorProtocol>(selection));
     // This is the ordinary iteration-binding operation, not an estimate of an
     // unchecked declaration's default value. The surrounding loop owns zero
     // iterations and executes the source expression only once.

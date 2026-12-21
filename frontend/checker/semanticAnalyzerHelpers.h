@@ -59,7 +59,6 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
 void SetTsTypeForUnaryExpression(Checker *checker, ir::UnaryExpression *expr, checker::Type *operandType);
 checker::Type *GetIteratorType(Checker *checker, checker::Type *elemType, ir::AstNode *left);
 // Shared by ordinary for-of checking and its generated iterator protocol.
-Type *GetForOfElementType(Checker *checker, Type *sourceType, ir::Expression const *source);
 void CheckMainFunctionReturnType(Type *type, Checker *checker, ir::ScriptFunction *function,
                                  lexer::SourcePosition const &position);
 bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::Type *argumentType,

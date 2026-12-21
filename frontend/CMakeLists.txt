@@ -291,7 +291,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/checkerPhase.cpp
   compiler/lowering/scopesInit/savedBindingsCtx.cpp
   compiler/lowering/scopesInit/scopesInitPhase.cpp
-  compiler/lowering/loopBody.cpp
   compiler/lowering/phase.cpp
   compiler/lowering/plugin_phase.cpp
   compiler/lowering/resolveIdentifiers.cpp
@@ -310,14 +309,12 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/exportAnonymousConst.cpp
   compiler/lowering/ets/lambdaLowering.cpp
   compiler/lowering/ets/semanticLint.cpp
-  compiler/lowering/ets/objectIterator.cpp
   compiler/lowering/ets/initModuleLowering.cpp
   compiler/lowering/ets/interfacePropertyDeclarations.cpp
   compiler/lowering/ets/opAssignment.cpp
   compiler/lowering/ets/ambientLowering.cpp
   compiler/lowering/ets/annotationCopyLowering.cpp
   compiler/lowering/ets/arrayConversionLowering.cpp
-  compiler/lowering/ets/arrayForOfLowering.cpp
   compiler/lowering/ets/asyncMethodLowering.cpp
   compiler/lowering/ets/unionLowering.cpp
   compiler/lowering/ets/optionalLowering.cpp

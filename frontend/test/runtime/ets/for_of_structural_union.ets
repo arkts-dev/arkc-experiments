@@ -43,7 +43,26 @@ function join(values: A | Numbers | Array<string> | Array<int>): string {
     return result;
 }
 
+function total(values: A | ValueArray<int>): int {
+    let result = 0;
+    outer: for (const value of values) {
+        try {
+            if (value instanceof string) {
+                result += value.length;
+                continue outer;
+            }
+            result += value;
+        } finally {
+            result++;
+        }
+    }
+    return result;
+}
+
 function main(): void {
+    arktest.assertEQ(total(new A()), 2);
+    const numbers: ValueArray<int> = [2, 3];
+    arktest.assertEQ(total(numbers), 7);
     arktest.assertEQ(count(new A()), 1);
     arktest.assertEQ(count(new B()), 2);
     arktest.assertEQ(join(new A()), "a");

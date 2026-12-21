@@ -32,8 +32,9 @@ struct UnionDispatchArm {
     std::optional<checker::SignatureMatch> projectedMethod {};
 };
 
-std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker *checker,
-                                                               ir::MemberExpression const *member, bool store);
+std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker *checker, checker::Type const *source,
+                                                               ir::MemberExpression::ComponentAccessorView bindings,
+                                                               bool store);
 
 class UnionLowering final : public PhaseForProgramsToBeEmitted {
 public:

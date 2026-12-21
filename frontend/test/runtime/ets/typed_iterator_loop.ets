@@ -70,7 +70,11 @@ function compareLoopCaptures(): void {
     arktest.assertEQ(iteration[1](), 3);
 }
 
+let last: int = 0;
+
 function main(): void {
+    for (last of [1, 2, 3]) {}
+    arktest.assertEQ(last, 3);
     compareLoopCaptures();
     const complete = new Source();
     arktest.assertEQ(collect(complete, false), 35);

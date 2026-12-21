@@ -288,11 +288,10 @@ final class %%lambda-lambda_invoke-0 implements arkruntime.Function0<Any> {
 
 Calls keep the checked arrow signature. Code generation invokes the matching functional interface directly and packs arguments for `FunctionN` after evaluating them in order.
 
-- The checker selects the constructor and `Map.set` for ordinary map literals.
-  A typed sequence binds the new map once, evaluates each key before its value
-  and returns the same map. Bodies still using syntax share those call targets.
-  `MapLiteralLowering` handles literals with spreads. A spread invokes the source
-  map's virtual `forEach` with a callback that writes to the destination.
+- The checker selects the map constructor, setter and traversal methods. A
+  typed sequence allocates the map once and visits its entries in source order.
+  A spread invokes the source map's virtual `forEach` with a callback that
+  writes to the destination, including when an override retains that callback.
 
 In
 ```
@@ -318,7 +317,10 @@ the last line converts to
   c.$_set(1, c.$_get(2));
 ```
 
-- `ObjectIteratorLowering`: replace `for of` construction involving iterators into explicit iterator calls.
+- Typed `for ... of` binds the receiver once. Native arrays use indexed
+  loads. Object iterables invoke the checked iterator methods and test `done`
+  before reading a value. A union selects its traversal without duplicating
+  the loop body.
 ```
 class A {
     data: string[] = ['a', 'b', 'c'];
@@ -482,10 +484,10 @@ String construction evaluates the operand once. Code generation reuses strings d
 
 Ordered string comparisons remain binary expressions through lowering. Code generation calls `String.compareTo` once and compares its result with zero. String equality still uses the equality instruction.
 
-- `AnnotationCopyLowering` and `AnnotationCopyPostLowering` handle copying of annotation properties. These phases ensure that annotation properties are properly copied and processed during the lowering phase. The phases work together to:
-  1. Copy annotation properties from annotation declarations to their usages
-  2. Process and validate annotation properties
-  3. Ensure proper handling of annotation metadata in the generated code
+- `AnnotationCopyLowering` attaches parameter annotations for source checking.
+  Emission reads explicit arguments and omitted defaults from their checked
+  declarations. `DeclGenPhase` supplies the source declaration text for the
+  module's binary annotation.
 
 - `plugins-after-lowering` permits inspection only. Complete all AST edits by the checked hook.
   Mutating the tree or requesting a recheck at this stage puts the context in the error state.
