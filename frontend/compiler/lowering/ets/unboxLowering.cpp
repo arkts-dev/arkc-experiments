@@ -977,6 +977,13 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         auto *type = LowerReadType(ctx, read->type, slot->TsType());
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::FieldRead {receiver, read->field, type}});
     }
+    if (auto *binary = std::get_if<tir::Arithmetic>(&value->operation)) {
+        auto *type = ctx->checker->MaybeUnboxType(binary->type);
+        auto *left = ConvertValue(ctx, LowerValue(ctx, binary->left), type);
+        auto *right = ConvertValue(ctx, LowerValue(ctx, binary->right), type);
+        tir::Arithmetic result {binary->op, left, right, type};
+        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, result});
+    }
     if (auto *constant = std::get_if<tir::Constant>(&value->operation)) {
         auto *type = ctx->checker->MaybeUnboxType(constant->type);
         if (type == constant->type) {

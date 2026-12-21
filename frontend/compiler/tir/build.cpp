@@ -233,12 +233,34 @@ static tir::Value const *BuildConditional(public_lib::Context *context, varbinde
     return context->Allocator()->New<tir::Value>(tir::Value {expr, conditional});
 }
 
+static tir::Value const *BuildArithmetic(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                         ir::BinaryExpression const *expr)
+{
+    auto *checker = context->GetChecker();
+    auto *type = checker->MaybeUnboxType(expr->TsType());
+    auto op = expr->OperatorType();
+    // Mixed operands still need the promotion chosen by the source checker.
+    if (!tir::Arithmetic::Supports(op, type) || expr->OperationType() == nullptr ||
+        checker->MaybeUnboxType(expr->OperationType()) != type ||
+        checker->MaybeUnboxType(expr->Left()->TsType()) != type ||
+        checker->MaybeUnboxType(expr->Right()->TsType()) != type) {
+        return nullptr;
+    }
+    auto *left = BuildValue(context, scope, expr->Left(), expr->TsType());
+    if (left == nullptr) {
+        return nullptr;
+    }
+    auto *right = BuildValue(context, scope, expr->Right(), expr->TsType());
+    if (right == nullptr) {
+        return nullptr;
+    }
+    return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::Arithmetic {op, left, right, expr->TsType()}});
+}
+
 static tir::Value const *BuildValue(public_lib::Context *context, varbinder::FunctionScope *scope,
                                     ir::Expression const *expr, checker::Type const *expected)
 {
-    if (expr == nullptr || expr->TsType() == nullptr ||
-        (!expr->IsIdentifier() && !expr->IsCallExpression() && !expr->IsThisExpression() && !expr->IsLiteral() &&
-         !expr->IsConditionalExpression() && !expr->IsMemberExpression())) {
+    if (expr == nullptr || expr->TsType() == nullptr) {
         return nullptr;
     }
     auto *relation = context->GetChecker()->Relation();
@@ -260,6 +282,12 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
     }
     if (expr->IsConditionalExpression()) {
         return BuildConditional(context, scope, expr->AsConditionalExpression());
+    }
+    if (expr->IsBinaryExpression()) {
+        return BuildArithmetic(context, scope, expr->AsBinaryExpression());
+    }
+    if (!expr->IsIdentifier()) {
+        return nullptr;
     }
     auto *variable = expr->Variable();
     // Fields and imported constants can also be represented by LocalVariable.

@@ -28,6 +28,7 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <type_traits>
 #include <unordered_set>
 #include <utility>
 
@@ -58,24 +59,44 @@ ir::ClassProperty const *FieldStorage(varbinder::Variable const *field)
     return property;
 }
 
+bool Arithmetic::Supports(lexer::TokenType op, checker::Type const *type)
+{
+    using lexer::TokenType;
+    switch (op) {
+        case TokenType::PUNCTUATOR_PLUS:
+        case TokenType::PUNCTUATOR_MINUS:
+        case TokenType::PUNCTUATOR_MULTIPLY:
+        case TokenType::PUNCTUATOR_DIVIDE:
+        case TokenType::PUNCTUATOR_MOD:
+            return type->IsIntType() || type->IsLongType() || type->IsFloatType() || type->IsDoubleType();
+        case TokenType::PUNCTUATOR_EXPONENTIATION:
+            return type->IsDoubleType();
+        case TokenType::PUNCTUATOR_BITWISE_AND:
+        case TokenType::PUNCTUATOR_BITWISE_OR:
+        case TokenType::PUNCTUATOR_BITWISE_XOR:
+        case TokenType::PUNCTUATOR_LEFT_SHIFT:
+        case TokenType::PUNCTUATOR_RIGHT_SHIFT:
+        case TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT:
+            return type->IsIntType() || type->IsLongType();
+        default:
+            return false;
+    }
+}
+
 checker::Type const *Value::Type() const
 {
-    if (auto *constant = std::get_if<Constant>(&operation)) {
-        return constant->type;
-    }
-    if (auto *read = std::get_if<LocalRead>(&operation)) {
-        return read->refinement != nullptr ? read->refinement : read->variable->TsType();
-    }
-    if (auto *read = std::get_if<FieldRead>(&operation)) {
-        return read->type;
-    }
-    if (auto *cast = std::get_if<Cast>(&operation)) {
-        return cast->type;
-    }
-    if (auto *conditional = std::get_if<Conditional>(&operation)) {
-        return conditional->type;
-    }
-    return std::get<Call>(operation).site.result;
+    return std::visit(
+        [](auto const &op) -> checker::Type const * {
+            using Op = std::decay_t<decltype(op)>;
+            if constexpr (std::is_same_v<Op, LocalRead>) {
+                return op.refinement != nullptr ? op.refinement : op.variable->TsType();
+            } else if constexpr (std::is_same_v<Op, Call>) {
+                return op.site.result;
+            } else {
+                return op.type;
+            }
+        },
+        operation);
 }
 
 // Verify physical operands after representation lowering. Source-level
@@ -217,6 +238,14 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         return type != nullptr &&
                Fits(relation, read->receiver->Type(), util::Helpers::GetContainingObjectType(slot)) &&
                (type->IsReferenceType() ? read->type->IsReferenceType() : relation->IsIdenticalTo(type, read->type));
+    }
+    if (auto *binary = std::get_if<Arithmetic>(&value.operation)) {
+        auto valid = [&](Value const *input) {
+            return input != nullptr && VerifyValue(relation, function, locals, *input) &&
+                   input->Type() == binary->type;
+        };
+        return binary->type != nullptr && Arithmetic::Supports(binary->op, binary->type) && valid(binary->left) &&
+               valid(binary->right);
     }
     if (auto *conditional = std::get_if<Conditional>(&value.operation)) {
         return VerifyConditional(relation, function, locals, *conditional);

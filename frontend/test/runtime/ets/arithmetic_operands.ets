@@ -43,7 +43,34 @@ function wide(x: long, y: long, a: double, b: double): void {
     arktest.assertEQ(a - b, 3.0);
 }
 
+let order: int = 0;
+
+function mark(value: int): int {
+    order = order * 10 + value;
+    return value;
+}
+
+function difference(): int { return mark(2) - mark(1); }
+function shifted(value: long, count: long, mask: long): long { return (value << count) ^ mask; }
+function ratio(x: double, y: double): double { return (x - y) / (x + y); }
+function discard(x: int): void { mark(3) / x; }
+function keep<T>(x: T): T { return x; }
+function offset(x: int): int { return keep<int>(x) + 1; }
+
 function main(): void {
+    arktest.assertEQ(difference(), 1);
+    arktest.assertEQ(order, 21);
+    arktest.assertEQ(shifted(4294967296, 1, 3), 8589934595);
+    arktest.assertEQ(ratio(3.0, 1.0), 0.5);
+    arktest.assertEQ(offset(8), 9);
+    try {
+        discard(0);
+        arktest.assertTrue(false);
+    } catch (e) {
+        arktest.assertTrue(e instanceof ArithmeticError);
+    }
+    arktest.assertEQ(order, 213);
+
     narrow(20);
     ordered(20, 3);
     wide(4294967296, 3, 5.0, 2.0);

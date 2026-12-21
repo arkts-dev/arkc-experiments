@@ -43,6 +43,7 @@ struct ReferenceCastCheck;
 }
 
 namespace ark::es2panda::tir {
+struct Arithmetic;
 struct Constant;
 struct SourceCall;
 struct CallSite;
@@ -599,7 +600,10 @@ private:
         Sa().Emit<Cond>(node, ifFalse);
     }
 
-    bool TryBinaryImmediate(const ir::BinaryExpression *node);
+    void EmitArithmetic(ir::AstNode const *origin, tir::Arithmetic const &binary);
+    void EmitArithmetic(ir::AstNode const *origin, lexer::TokenType op, checker::Type const *type,
+                        checker::Type const *result, VReg lhs);
+    void EmitImmediate(ir::AstNode const *origin, lexer::TokenType op, int32_t value);
 
     template <typename Equality, typename Branch>
     void BinaryEqualityCondition(const ir::AstNode *node, VReg lhs, Label *ifFalse);
@@ -620,10 +624,10 @@ private:
     }
 
     template <typename IntOp, typename LongOp, typename FloatOp, typename DoubleOp>
-    void BinaryArithmetic(const ir::BinaryExpression *node, VReg reg);
+    void BinaryArithmetic(ir::AstNode const *node, VReg reg, checker::Type const *type);
 
     template <typename IntOp, typename LongOp>
-    void BinaryBitwiseArithmetic(const ir::BinaryExpression *node, VReg reg);
+    void BinaryBitwiseArithmetic(ir::AstNode const *node, VReg reg, checker::Type const *type);
 
     void PackFunctionArguments(ir::AstNode const *origin, VReg first, size_t count, checker::Type const *arrayType);
     void EmitInvocation(tir::CallSite const &call, VReg first, size_t argc);

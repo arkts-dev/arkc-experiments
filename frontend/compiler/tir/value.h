@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_TIR_VALUE_H
 
 #include "compiler/tir/call.h"
+#include "generated/tokenType.h"
 #include "util/eheap.h"
 #include "util/ustring.h"
 
@@ -85,6 +86,15 @@ struct FieldRead {
     checker::Type const *type;
 };
 
+struct Arithmetic {
+    lexer::TokenType op;
+    Value const *left;
+    Value const *right;
+    checker::Type const *type;
+
+    static bool Supports(lexer::TokenType op, checker::Type const *type);
+};
+
 struct Cast {
     Value const *operand;
     checker::Type const *type;
@@ -114,7 +124,7 @@ struct Conditional {
 
 struct Value {
     ir::AstNode const *origin;
-    std::variant<LocalRead, FieldRead, Constant, Cast, Call, Conditional> operation;
+    std::variant<LocalRead, FieldRead, Constant, Arithmetic, Cast, Call, Conditional> operation;
 
     checker::Type const *Type() const;
 };

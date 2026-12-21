@@ -2314,6 +2314,31 @@ TEST_F(GlobalObjectTypeTest, TypedStatementsRespectBindingOrderAndDiscardedResul
     FAIL() << "Missing typed body for discard";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedArithmeticUsesTheCheckedOperandWidth)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("arithmetic.ets", R"(
+        function increment(id: int): int { return id + 1; }
+        function scale(x: double, y: double): double { return x * y; }
+    )", [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto name = function->Id()->Name();
+        if (name != "increment" && name != "scale") {
+            continue;
+        }
+        ++seen;
+        ASSERT_NE(body->result, nullptr);
+        auto const *binary = std::get_if<tir::Arithmetic>(&body->result->operation);
+        ASSERT_NE(binary, nullptr);
+        EXPECT_TRUE(name == "increment" ? binary->type->IsIntType() : binary->type->IsDoubleType());
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedMemberReadsPreserveStorageAndDispatch)
 {
     public_lib::Context *context = nullptr;
