@@ -954,8 +954,10 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
                                                              ir::ClassDeclaration *lambdaClass, const LambdaInfo *info)
 {
     auto *allocator = ctx->allocator;
-    auto *varBinder = ctx->GetChecker()->Binder();
     auto *checker = ctx->GetChecker();
+    if (checker->IsAnyError()) {
+        return nullptr;
+    }
 
     auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
     if (info->callReceiver != nullptr) {
@@ -964,10 +966,12 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
     for (auto captured : *info->capturedVars) {
         auto *id = allocator->New<ir::Identifier>(captured->Name(), allocator);
         id->SetRange(captured->Declaration()->Node()->Range());
+        id->SetVariable(captured);
+        id->SetTsType(captured->TsType());
         args.push_back(id);
     }
 
-    checker::ObjectType *constructedType = lambdaClass->Definition()->TsType()->AsObjectType();
+    auto *constructedType = lambdaClass->Definition()->TsType()->AsObjectType();
     if (info->enclosingFunction != nullptr) {
         constructedType = constructedType->SubstituteArguments(
             checker->Relation(),
@@ -975,27 +979,30 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
                 ? info->calleeClass->Definition()->TsType()->AsObjectType()->TypeArguments()
                 : info->enclosingFunction->Signature()->TypeParams());
     }
+    auto const &constructors = constructedType->ConstructSignatures(checker);
+    // The generated class has exactly one field constructor. Substitution
+    // determines its parameter types without another overload resolution.
+    if (constructors.size() != 1U || constructors.front()->HasRestParameter() ||
+        constructors.front()->ArgCount() != args.size() ||
+        !std::equal(args.begin(), args.end(), constructors.front()->Params().begin(),
+                    [&](auto *argument, auto *parameter) {
+                        return checker->Relation()->IsSubtypeOf(argument->TsType(), parameter->TsType());
+                    })) {
+        checker->LogError(diagnostic::POSTCOND_FAILED, {"closure constructor operands"}, lambdaOrFuncRef->Start());
+        return nullptr;
+    }
+    checker->ValidateSignatureAccessibility(constructedType, constructors.front(), lambdaOrFuncRef);
+
     auto *newExpr = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(constructedType, allocator), std::move(args));
-    auto *lambdaOrFuncRefParent = lambdaOrFuncRef->Parent();
-    ES2PANDA_ASSERT(newExpr);
-    newExpr->SetParent(lambdaOrFuncRefParent);
-    // NOTE(dslynko, #19869): Required for correct debug-info generation
-    ES2PANDA_ASSERT(newExpr);
-    newExpr->SetRange(lambdaOrFuncRefParent != nullptr ? lambdaOrFuncRefParent->Range() : lambdaOrFuncRef->Range());
-
-    auto *nearestScope = NearestScope(lambdaOrFuncRef);
-    auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
-    varBinder->ResolveReferencesForScopeWithContext(newExpr, nearestScope);
-
-    checker::FlowScope flow(checker->Analyzer());
-    auto scopeCtx = checker::ScopeContext(ctx->GetChecker(), nearestScope);
-    checker->Analyzer().CheckNode(newExpr);
-
-    // NOTE: We need to set back the TsType, which is ArrowType, to ensure to insert correct invoke calls.
+    auto *parent = lambdaOrFuncRef->Parent();
+    newExpr->SetParent(parent);
+    newExpr->SetRange(parent != nullptr ? parent->Range() : lambdaOrFuncRef->Range());
+    newExpr->SetSignature(constructors.front());
+    // The source value still has its checked arrow view. The type reference
+    // records the distinct class allocated for it when Unbox lowers the call.
     ES2PANDA_ASSERT(lambdaOrFuncRef->TsType()->IsArrowType());
     newExpr->SetTsType(lambdaOrFuncRef->TsType());
-
     return newExpr;
 }
 
@@ -1005,7 +1012,9 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker();
 
-    checker->Analyzer().CheckNode(lambda);
+    if (lambda->TsType() == nullptr) {
+        checker->Analyzer().CheckNode(lambda);
+    }
     ES2PANDA_ASSERT(lambda->TsType()->IsArrowType());
 
     LambdaInfo info;
@@ -1020,11 +1029,17 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
 
     auto capturedVars = varbinder::FindCaptured(allocator, lambda);
     info.capturedVars = &capturedVars;
-    if (auto *thisOrSuper = FindIfNeedThis(lambda, checker); thisOrSuper != nullptr) {
-        info.callReceiver = allocator->New<ir::ThisExpression>();
-        info.callReceiver->SetRange(lambda->Parent()->Range());
-    } else if (info.calleeInterface != nullptr) {
-        info.callReceiver = allocator->New<ir::ThisExpression>();
+    auto *thisOrSuper = FindIfNeedThis(lambda, checker);
+    if (thisOrSuper != nullptr || info.calleeInterface != nullptr) {
+        auto *receiver = allocator->New<ir::ThisExpression>();
+        // A super use still captures the current instance. Extension receivers
+        // have already become ordinary bound identifiers in CallTargetPhase.
+        auto *type = thisOrSuper != nullptr && thisOrSuper->IsThisExpression()
+                         ? const_cast<checker::Type *>(thisOrSuper->AsThisExpression()->TsType())
+                         : util::Helpers::GetContainingObjectType(lambda);
+        receiver->SetTsType(type);
+        receiver->SetRange(thisOrSuper != nullptr ? lambda->Parent()->Range() : lambda->Range());
+        info.callReceiver = receiver;
     }
     if (superMethod != nullptr) {
         // The wrapper implements the call. Equality refers to the original
@@ -1035,8 +1050,9 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
 
     auto *callee = CreateCallee(ctx, lambda, &info);
     auto *lambdaType = lambda->TsType()->AsArrowType();
-    auto *lambdaClass = CreateLambdaClass(ctx, lambdaType, callee, &info, lambda->Range());
-    return CreateConstructorCall(ctx, lambda, lambdaClass, &info);
+    auto *closure = CreateLambdaClass(ctx, lambdaType, callee, &info, lambda->Range());
+    auto *construction = CreateConstructorCall(ctx, lambda, closure, &info);
+    return construction == nullptr ? static_cast<ir::AstNode *>(lambda) : construction;
 }
 
 static checker::ArrowType *MethodReferenceValueType(ir::Expression *reference)
@@ -1146,10 +1162,8 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
 
     if (method->Parent()->Parent()->IsClassDeclaration()) {
         info.calleeClass = method->Parent()->Parent()->AsClassDeclaration();
-        ctx->GetChecker()->Analyzer().CheckNode(info.calleeClass);
     } else if (method->Parent()->Parent()->IsTSInterfaceDeclaration()) {
         info.calleeInterface = method->Parent()->Parent()->AsTSInterfaceDeclaration();
-        ctx->GetChecker()->Analyzer().CheckNode(info.calleeInterface);
     } else {
         ES2PANDA_UNREACHABLE();
     }
@@ -1209,11 +1223,9 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     const LambdaInfo info = GenerateLambdaInfoForFunctionReference(ctx, funcRef, method);
 
     auto *funcRefType = MethodReferenceValueType(funcRef);
-    auto *lambdaClass = CreateLambdaClass(ctx, funcRefType, method, &info, funcRef->Range());
-    auto *constructorCall = CreateConstructorCall(ctx, funcRef, lambdaClass, &info);
-    ES2PANDA_ASSERT(constructorCall);
-
-    return constructorCall;
+    auto *closure = CreateLambdaClass(ctx, funcRefType, method, &info, funcRef->Range());
+    auto *construction = CreateConstructorCall(ctx, funcRef, closure, &info);
+    return construction == nullptr ? funcRef : construction;
 }
 
 static bool IsInCalleePosition(const ir::Expression *expr)

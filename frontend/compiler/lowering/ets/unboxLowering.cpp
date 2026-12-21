@@ -1285,6 +1285,8 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->GetArguments());
         }
 
+        // Closure allocations keep the checked arrow view until its uses
+        // have recorded invocation metadata. The bytecode result is the class.
         call->SetTsType(call->GetTypeRef()->TsType());
     }
 
