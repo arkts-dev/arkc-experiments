@@ -40,6 +40,10 @@ namespace ark::es2panda::varbinder {
 class LocalVariable;
 }
 
+namespace ark::es2panda::public_lib {
+struct Context;
+}
+
 namespace ark::es2panda::tir {
 
 struct Invocation;
@@ -92,6 +96,9 @@ checker::Signature const *InvocationEntry(checker::Checker *checker, size_t arit
 // A boxed primitive can expose a static operation on its unboxed value.
 // Only a matching complete prototype can replace the selected instance entry.
 checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpression const *call);
+
+// Returns null until all physical callback arguments are available.
+checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallExpression const *call);
 
 // LEGACY operands still borrow lowered expressions until their bodies use typed
 // operations. Consume this view before any further mutation of the arguments.

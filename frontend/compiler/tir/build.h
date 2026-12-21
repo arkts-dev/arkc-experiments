@@ -117,6 +117,14 @@ struct CallAdaptation {
 
 bool AdaptExternalCalls(public_lib::Context *context, Span<CallAdaptation const> calls);
 
+struct ReferenceArgument {
+    ir::CallExpression const *call;
+    size_t index;
+    std::vector<checker::Type *> leading;
+};
+
+bool AdaptExternalReferences(public_lib::Context *context, Span<ReferenceArgument const> references);
+
 class BuildTypedBodies final : public Phase {
 public:
     std::string_view Name() const override

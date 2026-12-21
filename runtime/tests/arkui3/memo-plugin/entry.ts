@@ -105,9 +105,9 @@ function checkedTransform(context: arkts.PluginContext): boolean {
     arkts.debugDump(context.getProjectConfig()?.cachePath, state, name, false, program);
     let timeTransformation = - Date.now()
     const installed = native._ApplyMemoEntryCalls !== undefined &&
-        tryRewriteTypedEntries(context, visits, native._ApplyMemoEntryCalls.bind(native))
+        tryRewriteTypedEntries(context, visits, native)
     if (installed && options.verbose) {
-        arkts.traceGlobal(() => "Emitted typed memo calls", true)
+        arkts.traceGlobal(() => "Completed memo processing without recheck", true)
     }
     if (!installed) {
         arkts.runTransformer(program, state, checkedRewriteTransformer(), context, true)

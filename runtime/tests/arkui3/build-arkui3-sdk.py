@@ -120,6 +120,7 @@ def adapt_compiler_api(sdk, build):
         lines.append(f'    instance._Type{method}Const = (_context, type) => getCompilerAdapter().render(type, {mode});')
     lines += ['    instance._TypeRankConst = (_context, type) => getCompilerAdapter().rank(type);',
               '    instance._ApplyMemoEntryCalls = (context, calls) => getCompilerAdapter().applyMemoEntryCalls(context, calls);',
+              '    instance._ApplyMemoReferences = (context, imports) => getCompilerAdapter().applyMemoReferences(context, imports);',
               end_marker]
     adapter = '\n'.join(lines) + '\n'
     patched = []

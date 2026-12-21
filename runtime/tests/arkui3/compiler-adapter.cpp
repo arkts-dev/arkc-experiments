@@ -13,20 +13,36 @@
  * limitations under the License.
  */
 
+#include "checker/accessorResolution.h"
 #include "checker/checker.h"
+#include "checker/scopeContext.h"
 #include "checker/typeErasure.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/typeAliasType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/tir/build.h"
+#include "ir/base/classDefinition.h"
+#include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/module.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/ts/tsInterfaceBody.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/typeNode.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "varbinder/binder.h"
@@ -40,6 +56,7 @@
 #include <cmath>
 #include <limits>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 using namespace ark::es2panda;
@@ -290,6 +307,323 @@ static napi_value ApplyMemoEntryCalls(napi_env env, napi_callback_info info)
     return result;
 }
 
+// Declaration identities from the checked plugin. Only dereference a node
+// reached through the current compilation, never a peer supplied by JS.
+struct ImportedSignatures {
+    std::unordered_set<void const *> changed;
+    std::unordered_set<void const *> references;
+    std::unordered_map<void const *, std::vector<uint32_t>> consumers;
+
+    bool ChangesType(ir::AstNode const *root) const
+    {
+        std::unordered_set<ir::AstNode const *> seen;
+        auto visit = [&](auto &self, ir::AstNode const *node) -> bool {
+            if (node == nullptr || !seen.insert(node).second) {
+                return false;
+            }
+            if (changed.count(node)) {
+                return true;
+            }
+            if (node->IsIdentifier()) {
+                auto *var = node->AsIdentifier()->Variable();
+                auto *decl = var != nullptr && var->Declaration() != nullptr ? var->Declaration()->Node() : nullptr;
+                if (decl != nullptr && decl->IsTSTypeAliasDeclaration()) {
+                    return self(self, decl->AsTSTypeAliasDeclaration()->TypeAnnotation());
+                }
+            }
+            bool found = false;
+            node->Iterate([&](auto *child) { found = found || self(self, child); });
+            return found;
+        };
+        return visit(visit, root);
+    }
+
+    bool Changes(ir::ScriptFunction const *fn) const
+    {
+        return changed.count(fn) || ChangesType(fn->ReturnTypeAnnotation()) ||
+               std::any_of(fn->Params().begin(), fn->Params().end(),
+                           [&](auto *param) { return ChangesType(param->AsParameterExpression()->TypeAnnotation()); });
+    }
+
+    bool Changes(checker::Signature const *signature) const
+    {
+        if (signature == nullptr || !signature->HasFunction()) {
+            return false;
+        }
+        auto *fn = signature->Function();
+        // An inferred function value need not have an annotated arrow in
+        // its header. Its representation can depend on a provider body.
+        return Changes(fn) || (fn->ReturnTypeAnnotation() == nullptr &&
+                               signature->HasSignatureFlag(checker::SignatureFlags::INFERRED_RETURN_TYPE) &&
+                               signature->ReturnType()->IsArrowType());
+    }
+
+    bool Changes(checker::AccessorResolution const *accessors) const
+    {
+        return accessors != nullptr && (Changes(accessors->Getter()) || Changes(accessors->Setter()));
+    }
+
+    bool Changes(ir::MethodDefinition const *method) const
+    {
+        auto const &overloads = method->Overloads();
+        return Changes(method->Function()) || std::any_of(overloads.begin(), overloads.end(), [&](auto *overload) {
+                   return Changes(overload->Function());
+               });
+    }
+
+    bool Changes(varbinder::Variable const *var) const
+    {
+        auto *decl = var != nullptr && var->Declaration() != nullptr ? var->Declaration()->Node() : nullptr;
+        if (decl == nullptr) {
+            return false;
+        }
+        if (decl->IsMethodDefinition()) {
+            return Changes(decl->AsMethodDefinition());
+        }
+        if (decl->IsClassProperty()) {
+            auto *type = decl->AsClassProperty()->TypeAnnotation();
+            return type == nullptr ? var->TsType() != nullptr && var->TsType()->IsArrowType() : ChangesType(type);
+        }
+        return decl->IsTSTypeAliasDeclaration() && ChangesType(decl);
+    }
+};
+
+template <typename F>
+static bool ReadArray(napi_env env, napi_value array, F read)
+{
+    uint32_t length;
+    if (napi_get_array_length(env, array, &length) != napi_ok) {
+        return false;
+    }
+    for (uint32_t i = 0; i < length; ++i) {
+        napi_value item;
+        if (napi_get_element(env, array, i, &item) != napi_ok || !read(item)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool ReadImports(napi_env env, napi_value value, ImportedSignatures &imports)
+{
+    auto read = [&](char const *name, auto &set) {
+        napi_value items;
+        return napi_get_named_property(env, value, name, &items) == napi_ok && ReadArray(env, items, [&](auto item) {
+                   auto *peer = ReadPeer(env, item);
+                   return peer != nullptr && set.insert(peer).second;
+               });
+    };
+    napi_value consumers;
+    return read("changed", imports.changed) && read("references", imports.references) &&
+           napi_get_named_property(env, value, "consumers", &consumers) == napi_ok &&
+           ReadArray(env, consumers, [&](auto pair) {
+               napi_value fn;
+               napi_value slots;
+               if (napi_get_element(env, pair, 0, &fn) != napi_ok ||
+                   napi_get_element(env, pair, 1, &slots) != napi_ok) {
+                   return false;
+               }
+               auto *peer = ReadPeer(env, fn);
+               return imports.changed.count(peer) && ReadArray(env, slots, [&](auto item) {
+                          uint32_t slot;
+                          if (napi_get_value_uint32(env, item, &slot) != napi_ok) {
+                              return false;
+                          }
+                          imports.consumers[peer].push_back(slot);
+                          return true;
+                      });
+           });
+}
+
+static Type *MemoContext(public_lib::Context *ctx, ir::ScriptFunction const *fn)
+{
+    auto *checker = ctx->GetChecker();
+    auto *program = fn->Scope()->DeclaringProgram();
+    varbinder::GlobalScopeContext global(checker->Binder(), program);
+    checker::ScopeContext scope(checker, program->GlobalScope());
+    auto getType = [&](util::StringView name) -> Type * {
+        auto *binding = program->GlobalScope()->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
+        if (binding == nullptr) {
+            return nullptr;
+        }
+        auto *type = checker->GetTypeOfVariable(binding);
+        return type != nullptr && type->IsTypeAliasType() ? type->AsTypeAliasType()->GetTargetType() : type;
+    };
+    auto *key = getType("__memo_id_type");
+    auto *context = getType("__memo_context_type");
+    return key != nullptr && checker->MaybeUnboxType(key) == checker->GlobalIntType() && context != nullptr &&
+                   context->IsReferenceType()
+               ? context
+               : nullptr;
+}
+
+class ReferencePlan {
+public:
+    ReferencePlan(public_lib::Context *ctx, ImportedSignatures const &imports) : ctx_(ctx), imports_(imports) {}
+
+    bool Apply()
+    {
+        auto valid = compiler::ProgramsToBeEmittedSelector::Apply(ctx_, [&](parser::Program *program) {
+            return !program->Ast()->IsAnyChild([&](auto *node) { return !Accept(node); });
+        });
+        // An unaffected client needs neither an edit nor a second source check.
+        return valid && (references_.empty() ||
+                         compiler::AdaptExternalReferences(ctx_, {references_.data(), references_.size()}));
+    }
+
+private:
+    // A client may implement a changed method without ever invoking it.
+    // Follow actual bases, including non-exported ancestors of re-exports.
+    bool AcceptBase(checker::ObjectType const *base)
+    {
+        if (base == nullptr || !bases_.insert(base).second) {
+            return true;
+        }
+        if (!base->IsHeaderComplete()) {
+            return false;
+        }
+        auto *decl = base->GetDeclNode();
+        auto changed = [&](auto *member) {
+            if (member->IsClassProperty()) {
+                return imports_.ChangesType(member->AsClassProperty()->TypeAnnotation());
+            }
+            return member->IsMethodDefinition() && imports_.Changes(member->AsMethodDefinition());
+        };
+        if (decl->IsClassDefinition()) {
+            auto const &body = decl->AsClassDefinition()->Body();
+            if (std::any_of(body.begin(), body.end(), changed)) {
+                return false;
+            }
+        } else if (decl->IsTSInterfaceDeclaration()) {
+            auto const &body = decl->AsTSInterfaceDeclaration()->Body()->Body();
+            if (std::any_of(body.begin(), body.end(), changed)) {
+                return false;
+            }
+        }
+        return AcceptBases(base);
+    }
+
+    bool AcceptBases(checker::ObjectType const *type)
+    {
+        return AcceptBase(type->SuperType()) && std::all_of(type->Interfaces().begin(), type->Interfaces().end(),
+                                                            [&](auto *interface) { return AcceptBase(interface); });
+    }
+
+    bool AcceptCall(ir::CallExpression const *call)
+    {
+        if (call->ArrowView() != nullptr) {
+            // Its callee is checked as a value below, including its storage
+            // declaration. A memo invocation is itself an owned edit.
+            return true;
+        }
+        auto *signature = call->Signature();
+        if (signature == nullptr || !signature->HasFunction()) {
+            return false;
+        }
+        auto *consumer = signature->Function();
+        auto it = imports_.consumers.find(consumer);
+        if (it == imports_.consumers.end()) {
+            return !imports_.Changes(signature);
+        }
+        if (!call->Callee()->IsIdentifier() || consumer->Scope() == nullptr) {
+            return false;
+        }
+        auto *context = MemoContext(ctx_, consumer);
+        if (context == nullptr) {
+            return false;
+        }
+        accepted_.insert(call->Callee());
+        for (auto index : it->second) {
+            auto *arg = index < call->Arguments().size() ? call->Arguments()[index] : nullptr;
+            if (arg == nullptr || !arg->IsIdentifier() || arg->TsType() == nullptr || !arg->TsType()->IsArrowType()) {
+                return false;
+            }
+            auto *binding = arg->TsType()->AsArrowType()->ArrowSignature()->OwnerVar();
+            auto *decl =
+                binding != nullptr && binding->Declaration() != nullptr ? binding->Declaration()->Node() : nullptr;
+            if (decl == nullptr || !decl->IsMethodDefinition()) {
+                return false;
+            }
+            auto *target = decl->AsMethodDefinition()->Function();
+            if (!imports_.references.count(target) || target->Scope() == nullptr) {
+                return false;
+            }
+            auto *actual = MemoContext(ctx_, target);
+            if (actual == nullptr || !ctx_->GetChecker()->Relation()->IsIdenticalTo(actual, context)) {
+                return false;
+            }
+            accepted_.insert(arg);
+            references_.push_back({call, index, {context, ctx_->GetChecker()->GlobalIntType()}});
+        }
+        return true;
+    }
+
+    bool Accept(ir::AstNode const *node)
+    {
+        if ((node->IsClassDefinition() && !node->AsClassDefinition()->IsGlobal()) || node->IsTSInterfaceDeclaration()) {
+            auto *type = node->AsTyped()->TsType();
+            return type != nullptr && type->IsObjectType() && AcceptBases(type->AsObjectType());
+        }
+        if (node->IsCallExpression()) {
+            return AcceptCall(node->AsCallExpression());
+        }
+        if (node->IsIdentifier() && node->AsIdentifier()->IsReference()) {
+            auto *id = node->AsIdentifier();
+            return node->Parent()->IsImportSpecifier() || accepted_.count(node) ||
+                   (!imports_.Changes(id->Variable()) && !imports_.Changes(id->Accessors()));
+        }
+        if (node->IsMemberExpression()) {
+            auto *member = node->AsMemberExpression();
+            return member->GetComponentTypeMemberAccessors().empty() && !imports_.Changes(member->PropVar()) &&
+                   !imports_.Changes(member->Accessors());
+        }
+        if (node->IsNewClassInstanceExpression()) {
+            auto *signature = node->AsNewClassInstanceExpression()->Signature();
+            return signature != nullptr && signature->HasFunction() && !imports_.Changes(signature);
+        }
+        if (node->IsProperty()) {
+            auto const &target = node->AsProperty()->InitTarget();
+            if (auto *setter = std::get_if<checker::Signature const *>(&target)) {
+                return *setter != nullptr && (*setter)->HasFunction() && !imports_.Changes(*setter);
+            }
+            auto *field = std::get_if<varbinder::LocalVariable *>(&target);
+            return field == nullptr || !imports_.Changes(*field);
+        }
+        return true;
+    }
+
+    public_lib::Context *ctx_;
+    ImportedSignatures const &imports_;
+    std::unordered_set<checker::ObjectType const *> bases_;
+    std::unordered_set<ir::AstNode const *> accepted_;
+    std::vector<compiler::ReferenceArgument> references_;
+};
+
+static napi_value ApplyMemoReferences(napi_env env, napi_callback_info info)
+{
+    size_t argc = 2;
+    napi_value args[2];
+    ImportedSignatures imports;
+    if (napi_get_cb_info(env, info, &argc, args, nullptr, nullptr) != napi_ok || argc != 2 ||
+        !ReadImports(env, args[1], imports)) {
+        napi_throw_type_error(env, nullptr, "Expected compiler context and imported signatures");
+        return nullptr;
+    }
+    auto *ctx = static_cast<public_lib::Context *>(ReadPeer(env, args[0]));
+    if (ctx == nullptr || ctx->state != ES2PANDA_STATE_CHECKED) {
+        napi_throw_type_error(env, nullptr, "Expected a checked compiler context");
+        return nullptr;
+    }
+    bool installed = ReferencePlan(ctx, imports).Apply();
+    if (ctx->GetChecker()->IsAnyError()) {
+        napi_throw_error(env, nullptr, "Failed to resolve imported callback types");
+        return nullptr;
+    }
+    napi_value result;
+    napi_get_boolean(env, installed, &result);
+    return result;
+}
+
 static napi_value Render(napi_env env, napi_callback_info info)
 {
     size_t argc = 2;
@@ -343,6 +677,7 @@ static napi_value Rank(napi_env env, napi_callback_info info)
 static napi_value Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor properties[] = {
+        {"applyMemoReferences", nullptr, ApplyMemoReferences, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"applyMemoEntryCalls", nullptr, ApplyMemoEntryCalls, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"render", nullptr, Render, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"rank", nullptr, Rank, nullptr, nullptr, nullptr, napi_default, nullptr}};

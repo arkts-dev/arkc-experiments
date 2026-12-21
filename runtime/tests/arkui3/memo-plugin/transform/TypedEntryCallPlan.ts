@@ -16,8 +16,10 @@
 import * as arkts from '@koalaui/libarkts'
 import * as path from 'node:path'
 import {
+    functionIsEntry,
     globalMemoPluginContextFromContext,
     MemoFunctionDescriptor,
+    MemoInferenceInfo,
     MemoFunctionKind,
     memoPluginOptionsFromContext,
     RuntimeNames,
@@ -42,7 +44,14 @@ export interface MemoEntryCallRecipe {
     readonly position: number
 }
 
+interface ImportedSignatures {
+    readonly changed: arkts.KNativePointer[]
+    readonly references: arkts.KNativePointer[]
+    readonly consumers: [arkts.KNativePointer, number[]][]
+}
+
 export interface MemoEntryCallAdapter {
+    _ApplyMemoReferences?(context: arkts.KNativePointer, imports: ImportedSignatures): boolean
     // False means no checked syntax or compiler-owned body was changed.
     _ApplyMemoEntryCalls?(context: arkts.KNativePointer, recipes: readonly MemoEntryCallRecipe[]): boolean
 }
@@ -93,10 +102,6 @@ function entryForCall(entries: ReadonlyMap<arkts.KNativePointer, Entry>, call: a
 }
 
 function planTypedEntries(context: arkts.PluginContext, visits: readonly CheckedProgramVisit[]): ProgramPlan[] | undefined {
-    const opts = memoPluginOptionsFromContext(context)
-    if (opts.stableForTests || opts.addLogging || opts.keepTransformed || opts.skipDiagnostics) {
-        return undefined
-    }
     const contexts = globalMemoPluginContextFromContext(context).PerProgramContexts
     const plans: ProgramPlan[] = []
     const visited = new Set<arkts.KNativePointer>()
@@ -186,13 +191,66 @@ function planTypedEntries(context: arkts.PluginContext, visits: readonly Checked
     return plans.length > 0 && [...contexts.keys()].every(peer => visited.has(peer)) ? plans : undefined
 }
 
+// A source-only dependency can describe a callback differently from its
+// runtime entry. Even a client with no memo annotations can pass a method
+// reference to that entry. Supply declaration identities, never method names.
+function importedSignatures(context: arkts.PluginContext, visits: readonly CheckedProgramVisit[]): ImportedSignatures | undefined {
+    const contexts = globalMemoPluginContextFromContext(context).PerProgramContexts
+    const external = new Set(visits.filter(it => !it.owned).map(it => it.program.peer))
+    if (visits.some(it => it.owned && external.has(it.program.peer))) return undefined
+    const types = new Set<arkts.KNativePointer>()
+    for (const [peer, info] of contexts) {
+        if (!external.has(peer) &&
+            (info.ScriptFunctionDescriptors?.size || info.ETSFunctionTypeDescriptors?.size ||
+             info.CallExpressionDescriptors?.size || info.ParamRewrites?.size ||
+             info.NonMemoScriptFunctionDescriptors?.size || info.NonMemoETSFunctionTypeDescriptors?.size)) {
+            return undefined
+        }
+        for (const [type, desc] of info.ETSFunctionTypeDescriptors ?? []) {
+            if (!functionIsEntry(desc.kind)) types.add(type)
+        }
+    }
+    const result: ImportedSignatures = {changed: [...types], references: [], consumers: []}
+    function consumer(fn: arkts.KNativePointer, parameters: MemoInferenceInfo) {
+        const slots = parameters.flatMap((type, i) => type && types.has(type.peer) ? [i] : [])
+        if (slots.length) {
+            result.changed.push(fn)
+            result.consumers.push([fn, slots])
+        }
+    }
+    for (const info of contexts.values()) {
+        for (const [fn, desc] of info.ScriptFunctionDescriptors ?? []) {
+            if (functionIsEntry(desc.kind)) {
+                consumer(fn, desc.memoInferenceInfo ?? [])
+            } else {
+                result.changed.push(fn)
+                if (desc.kind === MemoFunctionKind.MEMO && !desc.memoInferenceInfo?.some(Boolean)) {
+                    result.references.push(fn)
+                }
+            }
+        }
+        for (const [fn, parameters] of info.NonMemoScriptFunctionDescriptors ?? []) {
+            consumer(fn, parameters)
+        }
+    }
+    return result
+}
+
 export function tryRewriteTypedEntries(
     context: arkts.PluginContext,
     visits: readonly CheckedProgramVisit[],
-    install: NonNullable<MemoEntryCallAdapter['_ApplyMemoEntryCalls']>,
+    adapter: MemoEntryCallAdapter,
 ): boolean {
+    const opts = memoPluginOptionsFromContext(context)
+    if (opts.stableForTests || opts.addLogging || opts.keepTransformed || opts.skipDiagnostics) {
+        return false
+    }
     const plans = planTypedEntries(context, visits)
-    if (!plans) {
+    if (!plans && adapter._ApplyMemoReferences) {
+        const imports = importedSignatures(context, visits)
+        return imports !== undefined && adapter._ApplyMemoReferences(arkts.global.context, imports)
+    }
+    if (!plans || !adapter._ApplyMemoEntryCalls) {
         return false
     }
 
@@ -205,7 +263,7 @@ export function tryRewriteTypedEntries(
             const tracker = new PositionalIdTracker(filename)
             return calls.map(call => ({...call, position: tracker.numericId()}))
         })
-        installed = install(arkts.global.context, recipes)
+        installed = adapter._ApplyMemoEntryCalls(arkts.global.context, recipes)
         return installed
     } finally {
         if (!installed) {

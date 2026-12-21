@@ -22,6 +22,13 @@ import { memoEntry1 } from 'arkui.incremental.runtime';
 @memo
 export function action(value: int): int { return value + 1; }
 
+@memo
+export function wider(value: Object): int {
+    const current = value;
+    if (current instanceof Int) { return current + 1; }
+    throw new Error("Expected an int");
+}
+
 export function run(context: StateContext, @memo fn: (value: int) => int): int {
     return memoEntry1<int, int>(context, 37, fn, 41);
 }

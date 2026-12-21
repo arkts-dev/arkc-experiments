@@ -16,10 +16,18 @@
 #ifndef ES2PANDA_CHECKER_SIGNATURE_RELATIONS_H
 #define ES2PANDA_CHECKER_SIGNATURE_RELATIONS_H
 
+#include <cstddef>
+
 namespace ark::es2panda::checker {
 class Checker;
 class Signature;
+class Type;
 class TypeRelation;
+
+// One slot per declared parameter, including a tuple or open rest.
+// A projected signature can have slots that its source declaration lacks.
+[[nodiscard]] size_t RuntimeParameterCount(Signature const *signature);
+[[nodiscard]] Type const *RuntimeParameterType(Signature const *signature, size_t index);
 
 // Borrow a header and its declaration's slot conventions. The explicit form
 // keeps a supplied projection instead of recovering its function's declaration.

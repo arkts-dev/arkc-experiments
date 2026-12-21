@@ -36,7 +36,7 @@ def memo_paths(package_config):
     return paths
 
 
-def compile_module(driver, directory, source, options, support, emit_declaration=False, *, expect_typed=False):
+def compile_module(driver, directory, source, options, support, emit_declaration=False, *, expect_no_recheck=None):
     directory.mkdir()
     copied = directory / source.name
     shutil.copyfile(source, copied)
@@ -50,12 +50,14 @@ def compile_module(driver, directory, source, options, support, emit_declaration
     if emit_declaration:
         command.append('--emit-declaration')
     command.append('@' + str(inputs))
-    if expect_typed:
-        result = subprocess.run(command, cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        if result.returncode or 'Emitted typed memo calls' not in result.stdout:
-            raise RuntimeError(f'Typed memo call transformation failed\n{result.stdout}')
-    else:
+    if expect_no_recheck is None:
         run(command, directory)
+    else:
+        result = subprocess.run(command, cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        skipped = 'Completed memo processing without recheck' in result.stdout
+        if result.returncode or 'Memo plugin analysis info:' not in result.stdout or skipped != expect_no_recheck:
+            expected = 'no recheck' if expect_no_recheck else 'full memo transformation'
+            raise RuntimeError(f'{directory.name}: expected {expected}\n{result.stdout}')
     return output
 
 
@@ -102,19 +104,38 @@ def main(package_config, ark_build):
             options = {'baseUrl': '.', 'dependencies': dependencies, 'paths': client_paths}
             if binary_runtime:
                 compile_module(driver, directory / 'lazy', fixture / 'lazy.ets', options, ())
+                # Neither use has an explicit memo argument. Only the second
+                # calls a provider whose omitted parameter changes its entry.
+                compile_module(driver, directory / 'plain', fixture / 'plain.ets', options, (), expect_no_recheck=True)
+                omitted = compile_module(driver, directory / 'omitted', fixture / 'mixed.ets', options, (),
+                                         expect_no_recheck=False)
+                run_modules(ark_build, stdlib, directory / 'omitted', 'memo_mixed', producer, omitted)
                 entries = compile_module(driver, directory / 'entries', fixture / 'entries.ets', options, (),
-                                         emit_declaration=True, expect_typed=True)
+                                         emit_declaration=True, expect_no_recheck=True)
                 entries.with_suffix('.ets').unlink()
                 callbacks = compile_module(driver, directory / 'callbacks', fixture / 'inferred-entry.ets', options, (),
-                                           emit_declaration=True, expect_typed=True)
+                                           emit_declaration=True, expect_no_recheck=True)
                 callbacks.with_suffix('.ets').unlink()
                 # This client has no memo rewrite of its own. Its reference and
                 # callback slot still depend on the imported source signatures.
                 reference_paths = {**client_paths, 'memo_method_reference_provider':
                                    [str(fixture / 'method-reference-provider.ets')]}
-                reference = compile_module(driver, directory / 'method-reference', fixture / 'method-reference.ets',
-                                           {**options, 'paths': reference_paths}, (), emit_declaration=True)
+                reference_options = {**options, 'paths': reference_paths}
+                reference_source = fixture / 'method-reference.ets'
+                reference = compile_module(driver, directory / 'method-reference', reference_source,
+                                           reference_options, (), emit_declaration=True, expect_no_recheck=True)
                 reference.with_suffix('.ets').unlink()
+                # The same eligible calls must fall back when a companion module needs a different adaptation.
+                compile_module(driver, directory / 'stored-reference', reference_source, reference_options,
+                               (fixture / 'stored-reference.ets',), expect_no_recheck=False)
+                inherited_options = {
+                    **reference_options,
+                    'dependencies': {key: value for key, value in dependencies.items()
+                                     if key != 'memo_inferred_producer'},
+                    'paths': {**reference_paths, 'memo_inferred_producer': [str(inferred)]},
+                }
+                compile_module(driver, directory / 'inherited-reference', reference_source, inherited_options,
+                               (fixture / 'inherited-reference.ets',), expect_no_recheck=False)
                 harness_dependencies = {
                     **dependencies,
                     'memo_entries': {'path': str(entries)},

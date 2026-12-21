@@ -1277,10 +1277,18 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
                     binding->Declaration()->Node()->IsMethodDefinition());
     auto *method = binding->Declaration()->Node()->AsMethodDefinition();
 
+    auto *physical = funcRefType;
+    if (auto it = ctx->externalEntries.find(method->Function()); it != ctx->externalEntries.end()) {
+        // The adapter and its invoke body must agree with the selected
+        // declaration even though the source arrow has no hidden parameters.
+        physical = ctx->GetChecker()->CreateArrowType(it->second->Apply(selected));
+    }
     const LambdaInfo info = GenerateLambdaInfoForFunctionReference(ctx, funcRef, method);
 
-    auto *closure = CreateLambdaClass(ctx, funcRefType, method, &info, funcRef->Range());
-    auto *construction = CreateConstructorCall(ctx, funcRef, funcRefType, closure, &info);
+    auto *closure = CreateLambdaClass(ctx, physical, method, &info, funcRef->Range());
+    // Only the generated operand has the projected arrow. The checked
+    // method reference and its source slot retain their original types.
+    auto *construction = CreateConstructorCall(ctx, funcRef, physical, closure, &info);
     return construction == nullptr ? funcRef : construction;
 }
 

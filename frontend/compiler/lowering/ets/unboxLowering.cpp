@@ -1256,10 +1256,14 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             return;
         }
 
-        auto *func = call->Signature()->Function();
-
+        auto *source = tir::ProjectSourceCall(context_, call);
+        if (source == nullptr) {
+            uctx_->checker->LogError(diagnostic::POSTCOND_FAILED, {"projected source call"}, call->Start());
+            return;
+        }
+        auto *func = source->Function();
         HandleDeclarationNode(uctx_, func);
-        call->SetSignature(LowerCallSignature(uctx_, call->Signature(), func));
+        call->SetSignature(LowerCallSignature(uctx_, source, func));
         AdjustCallArgsForCallee(uctx_, func, call->Signature(), call->Arguments());
 
         if (call->Signature()->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE)) {

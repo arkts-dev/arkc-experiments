@@ -3304,6 +3304,111 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     EXPECT_EQ(forwarding->inputs.size(), 2U);
 }
 
+static tir::EntryLayout *TestEntryLayout(public_lib::Context *ctx)
+{
+    auto *allocator = ctx->Allocator();
+    return allocator->New<tir::EntryLayout>(
+        tir::EntryLayout {ArenaVector<varbinder::LocalVariable *>(allocator->Adapter()),
+                          ArenaVector<std::pair<size_t, checker::Type *>>(allocator->Adapter())});
+}
+
+static tir::EntryLayout *TestPrefixEntry(public_lib::Context *ctx, ir::ScriptFunction *target)
+{
+    auto *layout = TestEntryLayout(ctx);
+    auto *checker = ctx->GetChecker();
+    auto *allocator = ctx->Allocator();
+    for (auto *type : std::array<checker::Type *, 2U> {checker->GlobalBuiltinStringType(), checker->GlobalIntType()}) {
+        auto *decl = allocator->New<varbinder::ParameterDecl>(util::StringView {});
+        auto *slot = allocator->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
+        slot->SetScope(target->Scope()->ParamScope());
+        slot->SetTsType(type);
+        layout->leading.push_back(slot);
+    }
+    ctx->externalEntries.emplace(target, layout);
+    return layout;
+}
+
+TEST_F(GlobalObjectTypeTest, TypedStaticReferenceSuppliesTheProjectedCallbackSlot)
+{
+    public_lib::Context *context = nullptr;
+    ir::ScriptFunction const *owner = nullptr;
+    ir::ScriptFunction *forwarded = nullptr;
+    ir::ScriptFunction *consumer = nullptr;
+    ir::Expression *source = nullptr;
+    checker::Type *logical = nullptr;
+    checker::Type *slot = nullptr;
+    InitializeChecker("projected_reference.ets", R"(
+        function action(value: int): int { return value; }
+        function accept(callback: (value: int) => int, omitted: int = 0): int { return omitted; }
+        class Tools { static prepare(): void {} }
+        function caller(): int { Tools.prepare(); return accept(action); }
+    )",
+                      [&](public_lib::Context *ctx) {
+                          context = ctx;
+                          auto *node = Program()->Ast()->FindChild([](auto *node) {
+                              return node->IsCallExpression() && node->AsCallExpression()->Callee()->IsIdentifier() &&
+                                     node->AsCallExpression()->Callee()->AsIdentifier()->Name() == "accept";
+                          });
+                          ASSERT_NE(node, nullptr);
+                          auto *call = node->AsCallExpression();
+                          owner = util::Helpers::GetContainingFunction(call);
+                          source = call->Arguments().front();
+                          logical = source->TsType();
+                          forwarded = logical->AsArrowType()
+                                          ->ArrowSignature()
+                                          ->OwnerVar()
+                                          ->Declaration()
+                                          ->Node()
+                                          ->AsMethodDefinition()
+                                          ->Function();
+                          consumer = call->Signature()->Function();
+                          auto *reference = TestPrefixEntry(ctx, forwarded);
+                          auto *entry = TestEntryLayout(ctx);
+                          auto *formal = call->Signature()->Params()[0]->TsType()->AsArrowType()->ArrowSignature();
+                          slot = Checker()->CreateArrowType(
+                              tir::PrependParameters(formal, {reference->leading.data(), reference->leading.size()}));
+                          entry->callbacks.emplace_back(0U, slot);
+                          ctx->externalEntries.emplace(consumer, entry);
+                      });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    EXPECT_EQ(source->TsType(), logical);
+    ASSERT_EQ(context->bodies.count(owner), 1U);
+    auto const &body = *context->bodies.at(owner);
+    ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), owner, body));
+    auto *result = ReturnedValue(body);
+    ASSERT_NE(result, nullptr);
+    auto const *call = std::get_if<tir::Call>(&result->operation);
+    ASSERT_NE(call, nullptr);
+    EXPECT_EQ(call->site.target->Function(), consumer);
+    EXPECT_EQ(call->site.target->Params()[0]->TsType(), slot);
+    EXPECT_EQ(slot->AsArrowType()->ArrowSignature()->InvocationArity(), 3U);
+    ASSERT_EQ(call->inputs.size(), 1U);
+    auto const *allocation = std::get_if<tir::Call>(&call->inputs.front()->operation);
+    ASSERT_NE(allocation, nullptr);
+    EXPECT_EQ(allocation->site.kind, tir::CallSite::Kind::CONSTRUCT);
+    EXPECT_TRUE(Checker()->Relation()->IsRuntimeSubtypeOf(allocation->site.result, slot));
+    auto *generated = allocation->site.result->AsObjectType()->GetDeclNode()->AsClassDefinition();
+    EXPECT_EQ(generated->ReferencedMethod().method->Function(), forwarded);
+}
+
+TEST_F(GlobalObjectTypeTest, SourceCallRejectsAnUnprojectedEntryWithLeadingOperands)
+{
+    InitializeChecker("unprojected_call.ets", R"(
+        function action(value: int): int { return value; }
+        function caller(): int { return action(7); }
+    )",
+                      [&](public_lib::Context *ctx) {
+                          auto *node = Program()->Ast()->FindChild([](auto *node) {
+                              return node->IsCallExpression() && node->AsCallExpression()->Callee()->IsIdentifier() &&
+                                     node->AsCallExpression()->Callee()->AsIdentifier()->Name() == "action";
+                          });
+                          ASSERT_NE(node, nullptr);
+                          TestPrefixEntry(ctx, node->AsCallExpression()->Signature()->Function());
+                      });
+    ASSERT_TRUE(Checker()->IsAnyError());
+    EXPECT_NE(GetAnyError().Message().find("projected source call"), std::string::npos);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

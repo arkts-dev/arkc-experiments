@@ -16,12 +16,14 @@
 #include "checker/checker.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/core/runtimeTypeEncoding.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/tir/transform.h"
 #include "ir/base/classDefinition.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
 #include "ir/expressions/arrowFunctionExpression.h"
@@ -71,9 +73,19 @@ struct DeferredClosure {
     size_t index;
 };
 
+static bool BindCallback(checker::TypeRelation *relation, tir::EntryLayout &layout, size_t index, checker::Type *type)
+{
+    for (auto [argument, slot] : layout.callbacks) {
+        if (index == argument) {
+            return relation->IsIdenticalTo(type, slot);
+        }
+    }
+    layout.callbacks.emplace_back(index, type);
+    return true;
+}
+
 static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &arg, ir::Expression *expr,
-                            tir::Call &call, tir::EntryLayout &layout, bool first,
-                            std::vector<DeferredClosure> &pending)
+                            tir::Call &call, tir::EntryLayout &layout, std::vector<DeferredClosure> &pending)
 {
     if (!arg.transform || !expr->IsArrowFunctionExpression() || arg.leading.empty()) {
         return false;
@@ -85,11 +97,7 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
     }
     auto *invoke = prepared->physical->ArrowSignature();
     auto *slot = tir::InvocationInterface(ctx->GetChecker(), invoke->InvocationArity());
-    if (first) {
-        layout.callbacks.emplace_back(arg.index, slot);
-    } else if (std::none_of(layout.callbacks.begin(), layout.callbacks.end(), [&](auto const &entry) {
-                   return entry.first == arg.index && ctx->GetChecker()->Relation()->IsIdenticalTo(entry.second, slot);
-               })) {
+    if (!BindCallback(ctx->GetChecker()->Relation(), layout, arg.index, slot)) {
         return false;
     }
 
@@ -102,6 +110,116 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
 }
 
 using EntryParameters = decltype(public_lib::Context::externalEntries);
+
+static tir::EntryLayout &LayoutFor(public_lib::Context *ctx, EntryParameters &entries, ir::ScriptFunction const *target)
+{
+    auto *&layout = entries[target];
+    if (layout == nullptr) {
+        auto *allocator = ctx->Allocator();
+        layout = allocator->New<tir::EntryLayout>(
+            tir::EntryLayout {ArenaVector<varbinder::LocalVariable *>(allocator->Adapter()),
+                              ArenaVector<std::pair<size_t, checker::Type *>>(allocator->Adapter())});
+    }
+    return *layout;
+}
+
+static bool BindLeading(public_lib::Context *ctx, tir::EntryLayout &layout, ir::ScriptFunction const *target,
+                        Span<checker::Type *const> types)
+{
+    if (!layout.leading.empty() && layout.leading.size() != types.Size()) {
+        return false;
+    }
+    auto *allocator = ctx->Allocator();
+    for (size_t i = 0; i < types.Size(); ++i) {
+        auto *type = types[i];
+        if (type == nullptr || type->IsVoidType()) {
+            return false;
+        }
+        if (i < layout.leading.size()) {
+            if (!ctx->GetChecker()->Relation()->IsIdenticalTo(type, layout.leading[i]->TsType())) {
+                return false;
+            }
+            continue;
+        }
+        auto *decl = allocator->New<varbinder::ParameterDecl>(util::StringView {});
+        auto *slot = allocator->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
+        slot->SetScope(target->Scope()->ParamScope());
+        slot->SetTsType(type);
+        layout.leading.push_back(slot);
+    }
+    return true;
+}
+
+static bool IsExternalStatic(public_lib::Context *ctx, ir::ScriptFunction const *function)
+{
+    auto *owner = function->Scope() == nullptr ? nullptr : function->Scope()->DeclaringProgram();
+    auto *signature = function->Signature();
+    return owner != nullptr && !ctx->IsCompilationInput(owner) && !owner->GetImportInfo().ReferencesABC() &&
+           signature != nullptr && signature->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
+           !signature->HasRestParameter() && signature->TypeParams().empty() && !function->IsDeclaredAsync() &&
+           function->ReturnTypeAnnotation() != nullptr;
+}
+
+static bool PrepareReference(public_lib::Context *ctx, EntryParameters &entries, ReferenceArgument const &arg)
+{
+    auto *call = arg.call;
+    auto *signature = call->Signature();
+    if (signature == nullptr || !signature->HasFunction() || !IsExternalStatic(ctx, signature->Function()) ||
+        arg.leading.empty() || arg.index >= signature->ArgCount() || arg.index >= call->Arguments().size()) {
+        return false;
+    }
+    auto *formal = signature->Params()[arg.index]->TsType();
+    auto *argument = call->Arguments()[arg.index];
+    auto *actual = argument == nullptr ? nullptr : argument->TsType();
+    auto *checker = ctx->GetChecker();
+    if (actual == nullptr || !actual->IsArrowType() || !formal->IsArrowType() ||
+        !checker->Relation()->IsSubtypeOf(actual, formal)) {
+        return false;
+    }
+
+    auto *selected = actual->AsArrowType()->ArrowSignature();
+    auto *expected = formal->AsArrowType()->ArrowSignature();
+    auto *binding = selected->OwnerVar();
+    if (binding == nullptr || binding->Declaration() == nullptr ||
+        !binding->Declaration()->Node()->IsMethodDefinition() ||
+        selected->InvocationArity() != expected->InvocationArity() ||
+        expected->InvocationArity() + arg.leading.size() >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
+        return false;
+    }
+    auto *target = binding->Declaration()->Node()->AsMethodDefinition()->Function();
+    if (!IsExternalStatic(ctx, target) || target == signature->Function()) {
+        return false;
+    }
+    auto &ref = LayoutFor(ctx, entries, target);
+    if (!ref.callbacks.empty() || !BindLeading(ctx, ref, target, {arg.leading.data(), arg.leading.size()})) {
+        return false;
+    }
+
+    // The consumer keeps its own parameter types. Copying the actual
+    // reference's arrow would specialize the public entry to its first caller.
+    auto &consumer = LayoutFor(ctx, entries, signature->Function());
+    if (!consumer.leading.empty()) {
+        return false;
+    }
+    auto *physical = checker->CreateArrowType(ref.Apply(expected));
+    return checker->Relation()->IsSubtypeOf(checker->CreateArrowType(ref.Apply(selected)), physical) &&
+           BindCallback(checker->Relation(), consumer, arg.index, physical);
+}
+
+bool AdaptExternalReferences(public_lib::Context *context, Span<ReferenceArgument const> references)
+{
+    if (context->state != ES2PANDA_STATE_CHECKED || references.Empty() || !context->externalEntries.empty()) {
+        return false;
+    }
+    EntryParameters entries;
+    for (auto const &arg : references) {
+        if (arg.call == nullptr || !PrepareReference(context, entries, arg)) {
+            return false;
+        }
+    }
+    context->externalEntries = std::move(entries);
+    return true;
+}
 
 static bool PrepareCall(public_lib::Context *ctx, CallAdaptation const &edit, tir::Call &call, EntryParameters &entries,
                         std::vector<DeferredClosure> &pending)
@@ -117,34 +235,22 @@ static bool PrepareCall(public_lib::Context *ctx, CallAdaptation const &edit, ti
         ctx->IsCompilationInput(program) || !program->GetImportInfo().ReferencesABC()) {
         return false;
     }
-    auto *allocator = ctx->Allocator();
-    auto *&layout = entries[target];
-    bool first = layout == nullptr;
-    if (first) {
-        layout = allocator->New<tir::EntryLayout>(
-            tir::EntryLayout {ArenaVector<varbinder::LocalVariable *>(allocator->Adapter()),
-                              ArenaVector<std::pair<size_t, checker::Type *>>(allocator->Adapter())});
-    } else if (layout->leading.size() != edit.inputs.size() || layout->callbacks.size() != edit.callbacks.size()) {
+    bool first = entries.count(target) == 0;
+    auto &layout = LayoutFor(ctx, entries, target);
+    if (!first && (layout.leading.size() != edit.inputs.size() || layout.callbacks.size() != edit.callbacks.size())) {
         return false;
     }
-    auto *relation = ctx->GetChecker()->Relation();
+    std::vector<checker::Type *> leading;
     call.inputs.insert(call.inputs.begin(), edit.inputs.size(), nullptr);
-    size_t index = 0;
     for (auto const &[type, input] : edit.inputs) {
-        if (input == nullptr || type == nullptr || type->IsVoidType() ||
-            !relation->IsIdenticalTo(input->Type(), type)) {
+        if (input == nullptr || type == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(input->Type(), type)) {
             return false;
         }
-        if (first) {
-            auto *decl = allocator->New<varbinder::ParameterDecl>(util::StringView {});
-            auto *slot = allocator->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
-            slot->SetScope(target->Scope()->ParamScope());
-            slot->SetTsType(type);
-            layout->leading.push_back(slot);
-        } else if (!relation->IsIdenticalTo(type, layout->leading[index]->TsType())) {
-            return false;
-        }
-        call.inputs[index++] = input;
+        call.inputs[leading.size()] = input;
+        leading.push_back(type);
+    }
+    if (!BindLeading(ctx, layout, target, {leading.data(), leading.size()})) {
+        return false;
     }
 
     std::unordered_set<size_t> seen;
@@ -152,11 +258,14 @@ static bool PrepareCall(public_lib::Context *ctx, CallAdaptation const &edit, ti
         if (arg.index >= expr->Arguments().size() || arg.index >= signature->ArgCount() ||
             arg.index >= target->Signature()->ArgCount() || !seen.insert(arg.index).second ||
             !target->Signature()->Params()[arg.index]->TsType()->IsArrowType() ||
-            !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], call, *layout, first, pending)) {
+            !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], call, layout, pending)) {
             return false;
         }
     }
-    call.site.target = layout->Apply(signature);
+    if (layout.callbacks.size() != edit.callbacks.size()) {
+        return false;
+    }
+    call.site.target = layout.Apply(signature);
     return true;
 }
 

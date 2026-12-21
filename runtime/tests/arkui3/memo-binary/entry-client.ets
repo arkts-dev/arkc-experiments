@@ -39,7 +39,7 @@ function main(): void {
         arktest.assertEQ(conditional(context, 61, renders >= 2, renders), renders >= 2 ? renders : 0);
         perform(context, 71, renders < 2);
         arktest.assertEQ(effectCount(), renders < 2 ? 1 : 3);
-        arktest.assertEQ(invokeReference(context), 42);
+        arktest.assertEQ(invokeReference(context, renders >= 2), 42);
         renders++;
     });
     testTick(root);

@@ -28,15 +28,14 @@ RuntimeSignature::RuntimeSignature(Signature const *signature)
 {
 }
 
-// A source rest parameter occupies one emitted slot, including a tuple rest.
-// Its source argument positions and varargs metadata are not VM prototype slots.
-static size_t RuntimeParameterCount(Signature const *signature)
+size_t RuntimeParameterCount(Signature const *signature)
 {
     return signature->ArgCount() + (signature->HasRestParameter() ? 1U : 0U);
 }
 
-static Type const *RuntimeParameterType(Signature const *signature, size_t index)
+Type const *RuntimeParameterType(Signature const *signature, size_t index)
 {
+    ES2PANDA_ASSERT(index < RuntimeParameterCount(signature));
     return index < signature->ArgCount() ? signature->Params()[index]->TsType() : signature->RestVar()->TsType();
 }
 

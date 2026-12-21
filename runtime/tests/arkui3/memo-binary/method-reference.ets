@@ -16,8 +16,11 @@
 module memo_method_reference
 
 import { StateContext } from 'arkui.incremental.runtime.state';
-import { action, run } from 'memo_method_reference_provider';
+import { action, run, wider } from 'memo_method_reference_provider';
 
-export function invokeReference(context: StateContext): int {
+export function invokeReference(context: StateContext, alternate: boolean): int {
+    if (alternate) {
+        return run(context, wider);
+    }
     return run(context, action);
 }

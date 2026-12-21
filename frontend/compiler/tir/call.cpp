@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/signatureMatch.h"
+#include "checker/signatureRelations.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
@@ -27,11 +28,13 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/intrinsicNode.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsAsExpression.h"
+#include "public/public.h"
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::tir {
@@ -46,8 +49,9 @@ checker::Signature const *PrependParameters(checker::Signature const *source,
     for (size_t i = 0; i < parameters.Size(); ++i) {
         info->params[i] = allocator->New<checker::SignatureParameter>(parameters[i]);
     }
-    return allocator->New<checker::Signature>(info, source->ReturnType(), source->Function(), source->Flags(),
-                                              source->Owner(), source->OwnerVar());
+    auto *function = source->HasFunction() ? source->Function() : nullptr;
+    return allocator->New<checker::Signature>(info, source->ReturnType(), function, source->Flags(), source->Owner(),
+                                              source->OwnerVar());
 }
 
 checker::Signature const *EntryLayout::Apply(checker::Signature const *signature) const
@@ -114,6 +118,38 @@ checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpr
         }
     }
     return nullptr;
+}
+
+checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallExpression const *call)
+{
+    auto *source = call->Signature();
+    if (source == nullptr || ctx->externalEntries.empty() || !source->HasFunction()) {
+        return source;
+    }
+    auto it = ctx->externalEntries.find(source->Function());
+    if (it == ctx->externalEntries.end()) {
+        return source;
+    }
+    // Calls requiring additional operands must already be typed. A checked
+    // call can still await closure conversion when first building its body.
+    auto const &layout = *it->second;
+    if (!layout.leading.empty()) {
+        return nullptr;
+    }
+    for (auto [index, slot] : layout.callbacks) {
+        if (index >= call->Arguments().size()) {
+            return nullptr;
+        }
+        auto *arg = call->Arguments()[index];
+        if (arg == nullptr || !arg->IsNewClassInstanceExpression()) {
+            return nullptr;
+        }
+        auto *type = arg->AsNewClassInstanceExpression()->GetTypeRef()->TsType();
+        if (type == nullptr || !ctx->GetChecker()->Relation()->IsRuntimeSubtypeOf(type, slot)) {
+            return nullptr;
+        }
+    }
+    return layout.Apply(source);
 }
 
 AccessorCall::AccessorCall(ir::MemberExpression const *member, checker::Signature const *target,
@@ -186,20 +222,13 @@ SourceCall SourceCall::From(ir::CallExpression const *expr)
 
 size_t CallSite::ParameterCount() const
 {
-    return target->ArgCount() + static_cast<size_t>(target->HasRestParameter());
+    return checker::RuntimeParameterCount(target);
 }
 
 Parameter CallSite::ParameterAt(size_t index) const
 {
-    ES2PANDA_ASSERT(index < ParameterCount());
-    auto parameterAt = [index](checker::Signature const *signature) {
-        return index < signature->ArgCount() ? signature->Params()[index] : signature->RestVar();
-    };
     auto *declaration = target->HasFunction() ? target->Function()->Signature() : target;
-    auto *parameter = parameterAt(target);
-    auto *slot = parameterAt(declaration);
-    ES2PANDA_ASSERT(parameter != nullptr && slot != nullptr);
-    return {parameter->TsType(), slot->TsType()};
+    return {checker::RuntimeParameterType(target, index), checker::RuntimeParameterType(declaration, index)};
 }
 
 Argument SourceCall::ArgumentAt(size_t index) const

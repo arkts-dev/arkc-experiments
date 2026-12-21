@@ -17,6 +17,7 @@
 #include "checker/checker.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
+#include "checker/signatureRelations.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/objectType.h"
@@ -262,7 +263,7 @@ static void AddInvokeArguments(public_lib::Context *ctx, ir::ScriptFunction *fun
     auto *target = call.site.target;
     size_t index = 0;
     for (size_t i = call.inputs.size() - call.site.HasReceiver(); i < target->ArgCount(); ++i) {
-        call.inputs.push_back(ForwardAs(ctx, input(index++), call.site.ParameterAt(i).type));
+        call.inputs.push_back(ForwardAs(ctx, input(index++), checker::RuntimeParameterType(target, i)));
     }
     if (auto *rest = target->RestContainer()) {
         if (rest->IsTupleType()) {
@@ -307,7 +308,8 @@ void BuildBridgeBody(public_lib::Context *ctx, ir::ScriptFunction *function, che
     call.inputs.reserve(site.ParameterCount() + 1U);
     call.inputs.push_back(ReadThis(ctx, scope, function));
     for (size_t i = 0; i < function->Params().size(); ++i) {
-        call.inputs.push_back(ForwardAs(ctx, ReadParameter(ctx, function, i), site.ParameterAt(i).type));
+        call.inputs.push_back(
+            ForwardAs(ctx, ReadParameter(ctx, function, i), checker::RuntimeParameterType(target, i)));
     }
     InstallForwarder(ctx, function, {scope, ArenaVector<tir::Statement>(allocator->Adapter())}, std::move(call));
 }
@@ -609,7 +611,7 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
     if (auto type = tir::Constant::ReflectedType(body.ctx->GetChecker(), call)) {
         return body.ctx->Allocator()->New<tir::Value>(tir::Value {call, *type});
     }
-    auto *target = call->Signature();
+    auto *target = tir::ProjectSourceCall(body.ctx, call);
     auto *callee = call->Callee();
     if (!HasTypedCallLayout(target, call->Arguments().size()) || callee->TsType() == nullptr) {
         return nullptr;
@@ -631,7 +633,9 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
             return nullptr;
         }
     }
-    return BuildSourceCall(body, tir::SourceCall::From(call));
+    auto source = tir::SourceCall::From(call);
+    source.site.target = target;
+    return BuildSourceCall(body, source);
 }
 
 static std::optional<tir::Field> BuildField(BodyBuilder const &body, ir::MemberExpression const *member)
