@@ -30,7 +30,8 @@ function main(): void {
         arktest.assertEQ(pulse.value, renders);
         arktest.assertTrue(selected(context, 23) === node);
         arktest.assertTrue(again(context, -7) === node);
-        arktest.assertEQ(invokeInferred(context, 31), 41);
+        arktest.assertTrue(again(context, 7) === undefined);
+        arktest.assertEQ(invokeInferred(context, 31), 42);
         arktest.assertEQ(invokeText(context, 31), "text");
         arktest.assertEQ(invokeReference(context), 42);
         renders++;

@@ -24,12 +24,15 @@
 
 namespace ark::es2panda::compiler {
 
-using CallReplacements = std::unordered_map<ir::CallExpression const *, tir::Value const *>;
+struct PlannedCall {
+    CallAdaptation const *edit;
+    tir::Call *call {};
+};
+using PlannedCalls = std::unordered_map<ir::CallExpression const *, PlannedCall>;
 
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
-                                       CallReplacements *calls = nullptr);
+                                       PlannedCalls *calls = nullptr);
 bool BuildClosureCode(public_lib::Context *ctx, ir::ScriptFunction *source, tir::Block &code);
-tir::Value *BuildExternalCall(public_lib::Context *ctx, CallAdaptation const &edit);
 
 }  // namespace ark::es2panda::compiler
 

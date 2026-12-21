@@ -128,17 +128,40 @@ Value const *ValueBuilder::Binary(lexer::TokenType op, Value const *left, Value 
 
 namespace ark::es2panda::compiler {
 
-static tir::Value const *BuildValue(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                    ir::Expression const *expr, checker::Type const *expected);
+struct BodyBuilder {
+    public_lib::Context *ctx;
+    ir::ScriptFunction *function;
+    PlannedCalls *calls {};
 
-static tir::Value const *BuildPrimitiveOperand(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                               ir::Expression const *expr, checker::Type const *primitive)
+    struct LoopScope {
+        tir::Loop *loop;
+        LoopScope const *parent;
+    };
+    LoopScope const *loops {};
+
+    tir::Value const *Operand(ir::Expression const *expr, checker::Type const *expected) const;
+    tir::Block NewBlock(varbinder::Scope *scope) const
+    {
+        return {scope, ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
+    }
+
+    bool FillBlock(tir::Block &block, ir::Statement *source) const;
+    bool Statement(tir::Block &block, ir::Statement *statement) const;
+    bool Branch(tir::Block &block, ir::IfStatement *statement) const;
+    bool Loop(tir::Block &block, ir::LoopStatement *source, ir::Expression *test, ir::Statement *body,
+              tir::Loop::Test position, ir::Expression *update = nullptr) const;
+    bool For(tir::Block &block, ir::ForUpdateStatement *statement) const;
+    bool Jump(tir::Block &block, ir::Statement *statement) const;
+};
+
+static tir::Value const *BuildPrimitiveOperand(BodyBuilder const &body, ir::Expression const *expr,
+                                               checker::Type const *primitive)
 {
-    auto *input = BuildValue(context, scope, expr, expr->TsType());
+    auto *input = body.Operand(expr, expr->TsType());
     if (input == nullptr || input->Type() == primitive) {
         return input;
     }
-    return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {input, primitive}});
+    return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {input, primitive}});
 }
 
 static tir::Value const *ReadThis(public_lib::Context *context, varbinder::FunctionScope *scope, ir::AstNode const *origin)
@@ -362,15 +385,14 @@ static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expressi
     return nullptr;
 }
 
-static tir::Value const *BuildArray(public_lib::Context *ctx, varbinder::FunctionScope *scope,
-                                    ir::AstNode const *origin, checker::Type const *type, tir::Operands elements,
-                                    checker::Type const *storage = nullptr)
+static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *origin, checker::Type const *type,
+                                    tir::Operands elements, checker::Type const *storage = nullptr)
 {
     if (!type->IsArrayType() && !type->IsResizableArrayType()) {
         return nullptr;
     }
-    auto *allocator = ctx->Allocator();
-    auto *elementType = ctx->GetChecker()->GetElementTypeOfArray(type);
+    auto *allocator = body.ctx->Allocator();
+    auto *elementType = body.ctx->GetChecker()->GetElementTypeOfArray(type);
     ArenaVector<tir::Value const *> values(allocator->Adapter());
     values.reserve(elements.Size());
     for (auto *element : elements) {
@@ -378,7 +400,7 @@ static tir::Value const *BuildArray(public_lib::Context *ctx, varbinder::Functio
         if (element == nullptr || element->IsSpreadElement()) {
             return nullptr;
         }
-        auto *value = BuildValue(ctx, scope, element, elementType);
+        auto *value = body.Operand(element, elementType);
         if (value == nullptr) {
             return nullptr;
         }
@@ -396,13 +418,12 @@ static bool HasTypedCallLayout(checker::Signature const *target, size_t supplied
     return target->HasRestParameter() ? target->HasOpenRest() : supplied <= target->ArgCount();
 }
 
-static tir::Value *BuildCallOperands(public_lib::Context *ctx, varbinder::FunctionScope *scope, tir::CallSite site,
-                                     tir::Operands arguments, tir::Value const *receiver = nullptr,
-                                     checker::Signature const *arrow = nullptr,
+static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site, tir::Operands arguments,
+                                     tir::Value const *receiver = nullptr, checker::Signature const *arrow = nullptr,
                                      Span<CallbackArgument const> deferred = {})
 {
-    auto *allocator = ctx->Allocator();
-    auto *checker = ctx->GetChecker();
+    auto *allocator = body.ctx->Allocator();
+    auto *checker = body.ctx->GetChecker();
     auto *source = arrow != nullptr ? arrow : site.target;
     auto fixed = source->FixedParameterCount();
     ArenaVector<tir::Value const *> inputs(allocator->Adapter());
@@ -433,7 +454,7 @@ static tir::Value *BuildCallOperands(public_lib::Context *ctx, varbinder::Functi
             inputs.push_back(nullptr);
             continue;
         }
-        auto *input = BuildValue(ctx, scope, argument, type);
+        auto *input = body.Operand(argument, type);
         if (input == nullptr) {
             return nullptr;
         }
@@ -444,7 +465,7 @@ static tir::Value *BuildCallOperands(public_lib::Context *ctx, varbinder::Functi
         // An arrow receives a single erased array. Validate each expression
         // against the source element type before choosing its storage.
         auto *storage = arrow != nullptr ? checker->CreateArrayType(checker->GlobalAnyType()) : nullptr;
-        auto *rest = BuildArray(ctx, scope, site.origin, source->RestContainer(), elements, storage);
+        auto *rest = BuildArray(body, site.origin, source->RestContainer(), elements, storage);
         if (rest == nullptr) {
             return nullptr;
         }
@@ -455,18 +476,16 @@ static tir::Value *BuildCallOperands(public_lib::Context *ctx, varbinder::Functi
     return allocator->New<tir::Value>(tir::Value {site.origin, tir::Call {site, std::move(inputs)}});
 }
 
-static tir::Value const *BuildArrayIndex(public_lib::Context *ctx, varbinder::FunctionScope *scope,
-                                         ir::Expression const *expr)
+static tir::Value const *BuildArrayIndex(BodyBuilder const &body, ir::Expression const *expr)
 {
     if (expr == nullptr || expr->TsType() == nullptr) {
         return nullptr;
     }
-    auto *primitive = ctx->GetChecker()->MaybeUnboxType(expr->TsType());
-    return tir::ArrayAccess::IsIndexType(primitive) ? BuildPrimitiveOperand(ctx, scope, expr, primitive) : nullptr;
+    auto *primitive = body.ctx->GetChecker()->MaybeUnboxType(expr->TsType());
+    return tir::ArrayAccess::IsIndexType(primitive) ? BuildPrimitiveOperand(body, expr, primitive) : nullptr;
 }
 
-static tir::Value const *BuildConstruction(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                           ir::NewClassInstanceExpression const *expr)
+static tir::Value const *BuildConstruction(BodyBuilder const &body, ir::NewClassInstanceExpression const *expr)
 {
     // BuildValue checked assignability with the source arrow. The
     // constructor must name the actual class allocated at this point.
@@ -478,14 +497,12 @@ static tir::Value const *BuildConstruction(public_lib::Context *context, varbind
         if (arguments.Empty() || arguments.Size() > 2U) {
             return nullptr;
         }
-        auto *length = BuildArrayIndex(context, scope, arguments[0]);
-        auto *fill = arguments.Size() == 1U
-                         ? nullptr
-                         : BuildValue(context, scope, arguments[1], type->AsArrayType()->ElementType());
+        auto *length = BuildArrayIndex(body, arguments[0]);
+        auto *fill = arguments.Size() == 1U ? nullptr : body.Operand(arguments[1], type->AsArrayType()->ElementType());
         if (length == nullptr || (arguments.Size() == 2U && fill == nullptr)) {
             return nullptr;
         }
-        return context->Allocator()->New<tir::Value>(tir::Value {expr, tir::ArrayAllocation {type, length, fill}});
+        return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::ArrayAllocation {type, length, fill}});
     }
     // String and primitive construction have their own lowering.
     if (!type->IsObjectType() || type->IsStringType() || type->IsResizableArrayType() ||
@@ -493,35 +510,51 @@ static tir::Value const *BuildConstruction(public_lib::Context *context, varbind
         !target->Function()->IsConstructor()) {
         return nullptr;
     }
-    if (view->IsArrowType() && !context->GetChecker()->Relation()->IsRuntimeSubtypeOf(type, view)) {
+    if (view->IsArrowType() && !body.ctx->GetChecker()->Relation()->IsRuntimeSubtypeOf(type, view)) {
         return nullptr;
     }
-    return BuildCallOperands(context, scope, {tir::CallSite::Kind::CONSTRUCT, expr, type, target}, arguments);
+    return BuildCallOperands(body, {tir::CallSite::Kind::CONSTRUCT, expr, type, target}, arguments);
 }
 
-static tir::Value const *BuildSourceCall(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                         tir::SourceCall source)
+static tir::Value const *BuildSourceCall(BodyBuilder const &body, tir::SourceCall source)
 {
     tir::Value const *receiver = nullptr;
     if (source.site.HasReceiver()) {
         auto *object = source.receiver;
-        receiver = object == nullptr ? ReadThis(context, scope, source.site.origin)
-                                     : BuildValue(context, scope, object, source.receiverType);
+        receiver = object == nullptr ? ReadThis(body.ctx, body.function->Scope(), source.site.origin)
+                                     : body.Operand(object, source.receiverType);
         if (receiver == nullptr) {
             return nullptr;
         }
         if (source.site.origin->IsCallExpression()) {
             auto *call = source.site.origin->AsCallExpression();
-            if (auto *entry = tir::PrimitiveEntry(context->GetChecker(), call)) {
+            if (auto *entry = tir::PrimitiveEntry(body.ctx->GetChecker(), call)) {
                 source.site = {tir::CallSite::Kind::STATIC, call, call->TsType(), entry};
             }
         }
     }
-    return BuildCallOperands(context, scope, source.site, source.arguments, receiver);
+    PlannedCall *plan = nullptr;
+    Span<CallbackArgument const> deferred {};
+    if (body.calls != nullptr && source.site.origin->IsCallExpression()) {
+        auto it = body.calls->find(source.site.origin->AsCallExpression());
+        if (it != body.calls->end()) {
+            plan = &it->second;
+            if (plan->edit->caller != body.function || plan->call != nullptr ||
+                source.site.kind != tir::CallSite::Kind::STATIC || !plan->edit->call->Callee()->IsIdentifier()) {
+                return nullptr;
+            }
+            auto const &callbacks = plan->edit->callbacks;
+            deferred = {callbacks.data(), callbacks.size()};
+        }
+    }
+    auto *value = BuildCallOperands(body, source.site, source.arguments, receiver, nullptr, deferred);
+    if (value != nullptr && plan != nullptr) {
+        plan->call = &std::get<tir::Call>(value->operation);
+    }
+    return value;
 }
 
-static tir::Value const *BuildInvocation(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                         ir::CallExpression const *expr)
+static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpression const *expr)
 {
     auto *arrow = expr->ArrowView();
     auto *signature = arrow->ArrowSignature();
@@ -529,22 +562,22 @@ static tir::Value const *BuildInvocation(public_lib::Context *context, varbinder
     if (arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY || !expr->TsType()->IsReferenceType()) {
         return nullptr;
     }
-    auto *receiver = BuildValue(context, scope, expr->Callee(), arrow);
+    auto *receiver = body.Operand(expr->Callee(), arrow);
     if (receiver == nullptr) {
         return nullptr;
     }
-    auto *entry = tir::InvocationEntry(context->GetChecker(), arity);
+    auto *entry = tir::InvocationEntry(body.ctx->GetChecker(), arity);
     tir::CallSite site {tir::CallSite::Kind::VIRTUAL, expr, entry->ReturnType(), entry};
-    auto *call = BuildCallOperands(context, scope, site, tir::Operands(expr->Arguments()), receiver, signature);
-    return call == nullptr ? nullptr
-                           : context->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {call, expr->TsType()}});
+    auto *call = BuildCallOperands(body, site, tir::Operands(expr->Arguments()), receiver, signature);
+    return call == nullptr
+               ? nullptr
+               : body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::Cast {call, expr->TsType()}});
 }
 
-static tir::Value const *BuildCall(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                   ir::CallExpression const *call)
+static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression const *call)
 {
     if (call->ArrowView() != nullptr) {
-        return BuildInvocation(context, scope, call);
+        return BuildInvocation(body, call);
     }
     auto *target = call->Signature();
     auto *callee = call->Callee();
@@ -552,10 +585,10 @@ static tir::Value const *BuildCall(public_lib::Context *context, varbinder::Func
         return nullptr;
     }
     if (call->IsConstructorCall()) {
-        return BuildSourceCall(context, scope, tir::SourceCall::From(call));
+        return BuildSourceCall(body, tir::SourceCall::From(call));
     }
     if (!callee->TsType()->IsMethodType() ||
-        !context->GetChecker()->Relation()->IsIdenticalTo(call->TsType(), target->ReturnType())) {
+        !body.ctx->GetChecker()->Relation()->IsIdenticalTo(call->TsType(), target->ReturnType())) {
         return nullptr;
     }
     if (!callee->IsIdentifier()) {
@@ -567,16 +600,15 @@ static tir::Value const *BuildCall(public_lib::Context *context, varbinder::Func
             return nullptr;
         }
     }
-    return BuildSourceCall(context, scope, tir::SourceCall::From(call));
+    return BuildSourceCall(body, tir::SourceCall::From(call));
 }
 
-static std::optional<tir::Field> BuildField(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                            ir::MemberExpression const *member)
+static std::optional<tir::Field> BuildField(BodyBuilder const &body, ir::MemberExpression const *member)
 {
     if (member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
         return std::nullopt;
     }
-    auto *field = member->IsComputed() ? GetTupleField(context->GetChecker(), member) : member->PropVar();
+    auto *field = member->IsComputed() ? GetTupleField(body.ctx->GetChecker(), member) : member->PropVar();
     if (field == nullptr || checker::Checker::IsVariableStatic(field)) {
         return std::nullopt;
     }
@@ -585,7 +617,7 @@ static std::optional<tir::Field> BuildField(public_lib::Context *context, varbin
     if (slot == nullptr) {
         return std::nullopt;
     }
-    auto *receiver = BuildValue(context, scope, member->Object(), GetMemberReceiverType(member));
+    auto *receiver = body.Operand(member->Object(), GetMemberReceiverType(member));
     if (receiver == nullptr) {
         return std::nullopt;
     }
@@ -593,8 +625,7 @@ static std::optional<tir::Field> BuildField(public_lib::Context *context, varbin
     return tir::Field {receiver, field, type == slot->Id()->Variable()->TsType() ? nullptr : type};
 }
 
-static tir::Value const *BuildAccessor(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                       ir::MemberExpression const *member,
+static tir::Value const *BuildAccessor(BodyBuilder const &body, ir::MemberExpression const *member,
                                        ir::AssignmentExpression const *assignment = nullptr)
 {
     auto *accessors = member->Accessors();
@@ -607,52 +638,51 @@ static tir::Value const *BuildAccessor(public_lib::Context *context, varbinder::
         return nullptr;
     }
     if (assignment == nullptr &&
-        !context->GetChecker()->Relation()->IsIdenticalTo(target->ReturnType(), member->TsType())) {
+        !body.ctx->GetChecker()->Relation()->IsIdenticalTo(target->ReturnType(), member->TsType())) {
         return nullptr;
     }
     tir::AccessorCall operation(member, target, assignment);
-    return BuildSourceCall(context, scope, operation.View());
+    return BuildSourceCall(body, operation.View());
 }
 
-static tir::Value const *BuildArrayAccess(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                          ir::MemberExpression const *member, checker::Type const *arrayType)
+static tir::Value const *BuildArrayAccess(BodyBuilder const &body, ir::MemberExpression const *member,
+                                          checker::Type const *arrayType)
 {
     if (member->IsOptional()) {
         return nullptr;
     }
-    auto *receiver = BuildValue(context, scope, member->Object(), arrayType);
+    auto *receiver = body.Operand(member->Object(), arrayType);
     if (receiver == nullptr) {
         return nullptr;
     }
     tir::ArrayAccess access {receiver, arrayType, member->TsType(), tir::ArrayAccess::Length {}};
     if (member->IsComputed()) {
-        auto *input = BuildArrayIndex(context, scope, member->Property());
+        auto *input = BuildArrayIndex(body, member->Property());
         if (input == nullptr) {
             return nullptr;
         }
         access.operation = tir::ArrayAccess::Element {input, member->UncheckedType()};
     }
-    return context->Allocator()->New<tir::Value>(tir::Value {member, access});
+    return body.ctx->Allocator()->New<tir::Value>(tir::Value {member, access});
 }
 
-static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                         ir::MemberExpression const *member)
+static tir::Value const *BuildMemberRead(BodyBuilder const &body, ir::MemberExpression const *member)
 {
     auto *array = member->ReceiverType();
     auto *property = member->Property();
     if (array != nullptr && array->IsArrayType() &&
         (member->IsComputed() || (property->IsIdentifier() && property->AsIdentifier()->Name() == "length"))) {
-        return BuildArrayAccess(context, scope, member, array);
+        return BuildArrayAccess(body, member, array);
     }
     if (member->Accessors() != nullptr) {
-        return BuildAccessor(context, scope, member);
+        return BuildAccessor(body, member);
     }
-    auto field = BuildField(context, scope, member);
+    auto field = BuildField(body, member);
     if (!field) {
         return nullptr;
     }
     auto *origin = member->IsComputed() ? property : static_cast<ir::Expression const *>(member);
-    return context->Allocator()->New<tir::Value>(tir::Value {origin, *field});
+    return body.ctx->Allocator()->New<tir::Value>(tir::Value {origin, *field});
 }
 
 static tir::Value const *CopyAssignmentInput(public_lib::Context *context, tir::Value const *value)
@@ -676,8 +706,7 @@ static tir::Value const *CopyAssignmentInput(public_lib::Context *context, tir::
     return allocator->New<tir::Value>(tir::Value {value->origin, tir::Call {site, std::move(inputs)}});
 }
 
-static std::optional<tir::Statement> BuildStore(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                                 ir::AssignmentExpression const *assignment)
+static std::optional<tir::Statement> BuildStore(BodyBuilder const &body, ir::AssignmentExpression const *assignment)
 {
     if (assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION ||
         !assignment->Left()->IsMemberExpression()) {
@@ -689,47 +718,44 @@ static std::optional<tir::Statement> BuildStore(public_lib::Context *context, va
         if (assignment->Right()->TsType()->IsBigIntType()) {
             return std::nullopt;
         }
-        auto *call = BuildAccessor(context, scope, member, assignment);
+        auto *call = BuildAccessor(body, member, assignment);
         return call != nullptr ? std::optional<tir::Statement> {tir::Evaluate {call}} : std::nullopt;
     }
-    auto field = BuildField(context, scope, member);
+    auto field = BuildField(body, member);
     if (!field) {
         return std::nullopt;
     }
-    auto *value = CopyAssignmentInput(context, BuildValue(context, scope, assignment->Right(), member->TsType()));
+    auto *value = CopyAssignmentInput(body.ctx, body.Operand(assignment->Right(), member->TsType()));
     if (value == nullptr) {
         return std::nullopt;
     }
     return tir::Evaluate {value, *field};
 }
 
-static std::optional<tir::Condition> BuildNumericComparison(public_lib::Context *context,
-                                                            varbinder::FunctionScope *scope,
-                                                            ir::BinaryExpression const *test)
+static std::optional<tir::Condition> BuildNumericComparison(BodyBuilder const &body, ir::BinaryExpression const *test)
 {
-    auto *checker = context->GetChecker();
+    auto *checker = body.ctx->GetChecker();
     auto *lhs = checker->MaybeUnboxInRelation(test->Left()->TsType());
     auto *rhs = checker->MaybeUnboxInRelation(test->Right()->TsType());
     if (checker::PrimitiveNumericComparisonType(checker, lhs, rhs) != test->OperationType()) {
         return std::nullopt;
     }
     // Convert each operand to its own primitive width before comparison promotion.
-    auto *left = BuildPrimitiveOperand(context, scope, test->Left(), lhs);
+    auto *left = BuildPrimitiveOperand(body, test->Left(), lhs);
     if (left == nullptr) {
         return std::nullopt;
     }
-    auto *right = BuildPrimitiveOperand(context, scope, test->Right(), rhs);
+    auto *right = BuildPrimitiveOperand(body, test->Right(), rhs);
     if (right == nullptr) {
         return std::nullopt;
     }
     return tir::Condition {test, tir::NumericComparison {test->OperatorType(), left, right, test->OperationType()}};
 }
 
-static std::optional<tir::Condition> BuildCondition(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                                    ir::Expression const *test)
+static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir::Expression const *test)
 {
     using Kind = tir::Condition::Kind;
-    auto *checker = context->GetChecker();
+    auto *checker = body.ctx->GetChecker();
     auto const *operand = test;
     auto kind = Kind::BOOLEAN;
     if (test->IsBinaryExpression()) {
@@ -738,7 +764,7 @@ static std::optional<tir::Condition> BuildCondition(public_lib::Context *context
         auto *type = binary->OperationType();
         if (tir::NumericComparison::Supports(op) && type != nullptr &&
             type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR)) {
-            return BuildNumericComparison(context, scope, binary);
+            return BuildNumericComparison(body, binary);
         }
         if (op != lexer::TokenType::PUNCTUATOR_STRICT_EQUAL && op != lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL) {
             return std::nullopt;
@@ -760,39 +786,37 @@ static std::optional<tir::Condition> BuildCondition(public_lib::Context *context
         return std::nullopt;
     }
 
-    auto *value = BuildValue(context, scope, operand, operand->TsType());
+    auto *value = body.Operand(operand, operand->TsType());
     if (value == nullptr) {
         return std::nullopt;
     }
     return tir::Condition {test, tir::Condition::Predicate {kind, value}};
 }
 
-static tir::Value const *BuildConditional(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                          ir::ConditionalExpression const *expr)
+static tir::Value const *BuildConditional(BodyBuilder const &body, ir::ConditionalExpression const *expr)
 {
-    auto condition = BuildCondition(context, scope, expr->Test());
+    auto condition = BuildCondition(body, expr->Test());
     // LEGACY conditional simplification can leave a statically skipped arm
     // unbound. Keep its treatment of type-known nullish tests on one path.
-    if (!condition || checker::TryResolveConditionalTestValue(context->GetChecker(), expr->Test()).has_value()) {
+    if (!condition || checker::TryResolveConditionalTestValue(body.ctx->GetChecker(), expr->Test()).has_value()) {
         return nullptr;
     }
     auto *type = expr->TsType();
-    auto *consequent = BuildValue(context, scope, expr->Consequent(), type);
+    auto *consequent = body.Operand(expr->Consequent(), type);
     if (consequent == nullptr) {
         return nullptr;
     }
-    auto *alternate = BuildValue(context, scope, expr->Alternate(), type);
+    auto *alternate = body.Operand(expr->Alternate(), type);
     if (alternate == nullptr) {
         return nullptr;
     }
     tir::Conditional conditional {*condition, consequent, alternate, type};
-    return context->Allocator()->New<tir::Value>(tir::Value {expr, conditional});
+    return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, conditional});
 }
 
-static tir::Value const *BuildArithmetic(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                         ir::BinaryExpression const *expr)
+static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpression const *expr)
 {
-    auto *checker = context->GetChecker();
+    auto *checker = body.ctx->GetChecker();
     auto *type = checker->MaybeUnboxType(expr->TsType());
     auto op = expr->OperatorType();
     // Mixed operands still need the promotion chosen by the source checker.
@@ -802,15 +826,15 @@ static tir::Value const *BuildArithmetic(public_lib::Context *context, varbinder
         checker->MaybeUnboxType(expr->Right()->TsType()) != type) {
         return nullptr;
     }
-    auto *left = BuildValue(context, scope, expr->Left(), expr->TsType());
+    auto *left = body.Operand(expr->Left(), expr->TsType());
     if (left == nullptr) {
         return nullptr;
     }
-    auto *right = BuildValue(context, scope, expr->Right(), expr->TsType());
+    auto *right = body.Operand(expr->Right(), expr->TsType());
     if (right == nullptr) {
         return nullptr;
     }
-    return tir::ValueBuilder(context, expr).Binary(op, left, right, expr->TsType());
+    return tir::ValueBuilder(body.ctx, expr).Binary(op, left, right, expr->TsType());
 }
 
 static varbinder::LocalVariable const *LocalSlot(varbinder::FunctionScope *scope, ir::Expression const *expr)
@@ -828,27 +852,26 @@ static varbinder::LocalVariable const *LocalSlot(varbinder::FunctionScope *scope
     return variable->AsLocalVariable();
 }
 
-static tir::Value const *BuildLocalWrite(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                          ir::Expression const *expr)
+static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression const *expr)
 {
     auto *update = expr->IsUpdateExpression() ? expr->AsUpdateExpression() : nullptr;
     auto *assignment = update == nullptr ? expr->AsAssignmentExpression() : nullptr;
     auto *target = update != nullptr ? update->Argument() : assignment->Left();
-    auto *slot = LocalSlot(scope, target);
+    auto *slot = LocalSlot(body.function->Scope(), target);
     auto *type = target->TsType();
     // A refinement can have a different representation from its storage.
     if (slot == nullptr || type == nullptr || type != slot->TsType() || expr->TsType() != type || type->IsBigIntType()) {
         return nullptr;
     }
-    auto *allocator = context->Allocator();
-    auto *width = context->GetChecker()->MaybeUnboxType(type);
+    auto *allocator = body.ctx->Allocator();
+    auto *width = body.ctx->GetChecker()->MaybeUnboxType(type);
     auto op = update != nullptr ? update->OperatorType() : assignment->OperatorType();
     tir::Value const *input = nullptr;
     if (assignment != nullptr) {
         if (assignment->Right()->TsType() != type) {
             return nullptr;
         }
-        input = BuildValue(context, scope, assignment->Right(), type);
+        input = body.Operand(assignment->Right(), type);
         if (input == nullptr) {
             return nullptr;
         }
@@ -865,106 +888,63 @@ static tir::Value const *BuildLocalWrite(public_lib::Context *context, varbinder
             }
             input = allocator->New<tir::Value>(tir::Value {expr, one});
         }
-        auto *left = tir::ValueBuilder(context, target).Read(slot);
-        input = tir::ValueBuilder(context, expr).Binary(op, left, input, type);
+        auto *left = tir::ValueBuilder(body.ctx, target).Read(slot);
+        input = tir::ValueBuilder(body.ctx, expr).Binary(op, left, input, type);
     }
     bool const postfix = update != nullptr && !update->IsPrefix() && !expr->Parent()->IsExpressionStatement();
     return allocator->New<tir::Value>(tir::Value {expr, tir::LocalWrite {slot, input, postfix}});
 }
 
-static tir::Value const *BuildValue(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                    ir::Expression const *expr, checker::Type const *expected)
+tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type const *expected) const
 {
     if (expr == nullptr || expr->TsType() == nullptr) {
         return nullptr;
     }
-    auto *relation = context->GetChecker()->Relation();
+    auto *relation = ctx->GetChecker()->Relation();
     if (!relation->IsSubtypeOf(expr->TsType(), expected)) {
         // Numeric promotions and enum conversions still require their source lowering.
         return nullptr;
     }
     if (expr->IsAssignmentExpression() || expr->IsUpdateExpression()) {
-        return BuildLocalWrite(context, scope, expr);
+        return BuildLocalWrite(*this, expr);
     }
     if (expr->IsArrayExpression()) {
-        return BuildArray(context, scope, expr, expr->TsType(), tir::Operands(expr->AsArrayExpression()->Elements()));
+        return BuildArray(*this, expr, expr->TsType(), tir::Operands(expr->AsArrayExpression()->Elements()));
     }
     if (expr->IsLiteral()) {
-        return BuildLiteral(context, expr);
+        return BuildLiteral(ctx, expr);
     }
     if (expr->IsCallExpression()) {
-        return BuildCall(context, scope, expr->AsCallExpression());
+        return BuildCall(*this, expr->AsCallExpression());
     }
     if (expr->IsNewClassInstanceExpression()) {
-        return BuildConstruction(context, scope, expr->AsNewClassInstanceExpression());
+        return BuildConstruction(*this, expr->AsNewClassInstanceExpression());
     }
     if (expr->IsMemberExpression()) {
-        return BuildMemberRead(context, scope, expr->AsMemberExpression());
+        return BuildMemberRead(*this, expr->AsMemberExpression());
     }
     // A bound super method captures this. Its invoke entry is responsible
     // for direct dispatch to the selected base method.
     if (expr->IsThisExpression() || expr->IsSuperExpression()) {
-        return ReadThis(context, scope, expr);
+        return ReadThis(ctx, function->Scope(), expr);
     }
     if (expr->IsConditionalExpression()) {
-        return BuildConditional(context, scope, expr->AsConditionalExpression());
+        return BuildConditional(*this, expr->AsConditionalExpression());
     }
     if (expr->IsBinaryExpression()) {
-        return BuildArithmetic(context, scope, expr->AsBinaryExpression());
+        return BuildArithmetic(*this, expr->AsBinaryExpression());
     }
-    auto *slot = LocalSlot(scope, expr);
+    auto *slot = LocalSlot(function->Scope(), expr);
     if (slot == nullptr || !relation->IsSubtypeOf(expr->TsType(), slot->TsType())) {
         return nullptr;
     }
     auto *refinement = expr->TsType() == slot->TsType() ? nullptr : expr->TsType();
-    return tir::ValueBuilder(context, expr).Read(slot, refinement);
-}
-
-struct BodyBuilder {
-    public_lib::Context *ctx;
-    ir::ScriptFunction *function;
-    CallReplacements *calls;
-
-    struct LoopScope {
-        tir::Loop *loop;
-        LoopScope const *parent;
-    };
-    LoopScope const *loops {};
-
-    tir::Value const *Operand(ir::Expression const *expr, checker::Type const *expected) const;
-    tir::Block NewBlock(varbinder::Scope *scope) const
-    {
-        return {scope, ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    }
-
-    bool FillBlock(tir::Block &block, ir::Statement *source) const;
-    bool Statement(tir::Block &block, ir::Statement *statement) const;
-    bool Branch(tir::Block &block, ir::IfStatement *statement) const;
-    bool Loop(tir::Block &block, ir::LoopStatement *source, ir::Expression *test, ir::Statement *body,
-              tir::Loop::Test position, ir::Expression *update = nullptr) const;
-    bool For(tir::Block &block, ir::ForUpdateStatement *statement) const;
-    bool Jump(tir::Block &block, ir::Statement *statement) const;
-};
-
-tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type const *expected) const
-{
-    if (calls != nullptr && expr != nullptr && expr->IsCallExpression()) {
-        auto it = calls->find(expr->AsCallExpression());
-        if (it != calls->end()) {
-            auto *value = it->second;
-            if (!ctx->GetChecker()->Relation()->IsSubtypeOf(value->Type(), expected)) {
-                return nullptr;
-            }
-            calls->erase(it);
-            return value;
-        }
-    }
-    return BuildValue(ctx, function->Scope(), expr, expected);
+    return tir::ValueBuilder(ctx, expr).Read(slot, refinement);
 }
 
 bool BodyBuilder::Branch(tir::Block &block, ir::IfStatement *statement) const
 {
-    auto condition = BuildCondition(ctx, function->Scope(), statement->Test());
+    auto condition = BuildCondition(*this, statement->Test());
     if (!condition || condition->NeverCompletes()) {
         return false;
     }
@@ -985,7 +965,7 @@ bool BodyBuilder::Loop(tir::Block &block, ir::LoopStatement *source, ir::Express
 {
     std::optional<tir::Condition> condition;
     if (test != nullptr) {
-        condition = BuildCondition(ctx, function->Scope(), test);
+        condition = BuildCondition(*this, test);
         if (!condition || condition->NeverCompletes()) {
             return false;
         }
@@ -1120,7 +1100,7 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
     if (statement->IsExpressionStatement()) {
         auto *expr = statement->AsExpressionStatement()->GetExpression();
         if (expr->IsAssignmentExpression() && expr->AsAssignmentExpression()->Left()->IsMemberExpression()) {
-            auto store = BuildStore(ctx, function->Scope(), expr->AsAssignmentExpression());
+            auto store = BuildStore(*this, expr->AsAssignmentExpression());
             if (!store) {
                 return false;
             }
@@ -1163,7 +1143,7 @@ static bool BuildInitializers(public_lib::Context *ctx, ir::ScriptFunction *func
         if (field->TsType() == nullptr) {
             return false;
         }
-        auto *value = BuildValue(ctx, function->Scope(), field->Value(), field->TsType());
+        auto *value = BodyBuilder {ctx, function}.Operand(field->Value(), field->TsType());
         if (field->Value() != nullptr && value == nullptr) {
             return false;
         }
@@ -1181,7 +1161,7 @@ static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *funct
         if (!HasTypedCallLayout(base, 0) || self == nullptr) {
             return false;
         }
-        auto *call = BuildCallOperands(ctx, function->Scope(),
+        auto *call = BuildCallOperands({ctx, function},
                                        {tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base}, {}, self);
         if (call == nullptr) {
             return false;
@@ -1193,7 +1173,7 @@ static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *funct
         if (plan.fieldIndex == i && !BuildInitializers(ctx, function, code)) {
             return false;
         }
-        if (i < statements.size() && !BodyBuilder {ctx, function, nullptr}.Statement(code, statements[i])) {
+        if (i < statements.size() && !BodyBuilder {ctx, function}.Statement(code, statements[i])) {
             return false;
         }
     }
@@ -1293,8 +1273,7 @@ bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *fun
 
 // Convert only complete bodies before any lowering can rewrite their operands.
 // A body with unsupported operations stays with the AST pipeline as a whole.
-std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
-                                       CallReplacements *calls)
+std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function, PlannedCalls *calls)
 {
     auto *block = function->Body();
     if (block == nullptr || !block->IsBlockStatement() || function->IsStaticBlock() || function->IsArrow() ||
@@ -1335,23 +1314,7 @@ bool BuildClosureCode(public_lib::Context *ctx, ir::ScriptFunction *source, tir:
         })) {
         return false;
     }
-    return BodyBuilder {ctx, source, nullptr}.FillBlock(code, source->Body()->AsBlockStatement()) &&
-           !code.FallsThrough();
-}
-
-tir::Value *BuildExternalCall(public_lib::Context *ctx, CallAdaptation const &edit)
-{
-    auto *expr = edit.call;
-    auto *target = expr->Signature();
-    if (!HasTypedCallLayout(target, expr->Arguments().size()) ||
-        !target->HasSignatureFlag(checker::SignatureFlags::STATIC) || !expr->Callee()->IsIdentifier() ||
-        expr->ArrowView() != nullptr || !expr->TsType() ||
-        !ctx->GetChecker()->Relation()->IsIdenticalTo(expr->TsType(), target->ReturnType())) {
-        return nullptr;
-    }
-    auto source = tir::SourceCall::From(expr);
-    return BuildCallOperands(ctx, edit.caller->Scope(), source.site, source.arguments, nullptr, nullptr,
-                             {edit.callbacks.data(), edit.callbacks.size()});
+    return BodyBuilder {ctx, source}.FillBlock(code, source->Body()->AsBlockStatement()) && !code.FallsThrough();
 }
 
 bool BuildTypedBodies::Perform()

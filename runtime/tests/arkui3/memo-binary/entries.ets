@@ -27,7 +27,9 @@ export function selected(__memo_context: StateContext, __memo_id: int): TestNode
     return node;
 }
 
+function identity(value: TestNode): TestNode { return value; }
+
 @memo_entry
-export function again(__memo_context: StateContext, __memo_id: int): TestNode {
-    return contextNode<TestNode>(1);
+export function again(__memo_context: StateContext, __memo_id: int): TestNode | undefined {
+    return __memo_id < 0 ? identity(contextNode<TestNode>(1)) : undefined;
 }

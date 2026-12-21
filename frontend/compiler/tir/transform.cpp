@@ -126,27 +126,21 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
 }
 
 using EntryParameters = decltype(public_lib::Context::externalEntries);
-using RequestedCalls = std::unordered_set<ir::CallExpression const *>;
 
-static tir::Value *PrepareCall(public_lib::Context *ctx, CallAdaptation const &edit, EntryParameters &entries,
-                               std::vector<DeferredClosure> &pending)
+static bool PrepareCall(public_lib::Context *ctx, CallAdaptation const &edit, tir::Call &call, EntryParameters &entries,
+                        std::vector<DeferredClosure> &pending)
 {
     auto *expr = edit.call;
     auto *signature = expr->Signature();
     if (signature == nullptr || !signature->HasFunction() || (edit.inputs.empty() && edit.callbacks.empty())) {
-        return nullptr;
+        return false;
     }
     auto *target = signature->Function();
     auto *program = target->Scope() == nullptr ? nullptr : target->Scope()->DeclaringProgram();
     if (program == nullptr || target->Signature() == nullptr || target->Body() != nullptr ||
         ctx->IsCompilationInput(program) || !program->GetImportInfo().ReferencesABC()) {
-        return nullptr;
+        return false;
     }
-    auto *value = BuildExternalCall(ctx, edit);
-    if (value == nullptr) {
-        return nullptr;
-    }
-    auto &call = std::get<tir::Call>(value->operation);
     auto *allocator = ctx->Allocator();
     auto *&layout = entries[target];
     bool first = layout == nullptr;
@@ -155,7 +149,7 @@ static tir::Value *PrepareCall(public_lib::Context *ctx, CallAdaptation const &e
             tir::EntryLayout {ArenaVector<varbinder::LocalVariable *>(allocator->Adapter()),
                               ArenaVector<std::pair<size_t, checker::Type *>>(allocator->Adapter())});
     } else if (layout->leading.size() != edit.inputs.size() || layout->callbacks.size() != edit.callbacks.size()) {
-        return nullptr;
+        return false;
     }
     auto *relation = ctx->GetChecker()->Relation();
     call.inputs.insert(call.inputs.begin(), edit.inputs.size(), nullptr);
@@ -163,7 +157,7 @@ static tir::Value *PrepareCall(public_lib::Context *ctx, CallAdaptation const &e
     for (auto const &[type, input] : edit.inputs) {
         if (input == nullptr || type == nullptr || type->IsVoidType() ||
             !relation->IsIdenticalTo(input->Type(), type)) {
-            return nullptr;
+            return false;
         }
         if (first) {
             auto *decl = allocator->New<varbinder::ParameterDecl>(util::StringView {});
@@ -172,7 +166,7 @@ static tir::Value *PrepareCall(public_lib::Context *ctx, CallAdaptation const &e
             slot->SetTsType(type);
             layout->leading.push_back(slot);
         } else if (!relation->IsIdenticalTo(type, layout->leading[index]->TsType())) {
-            return nullptr;
+            return false;
         }
         call.inputs[index++] = input;
     }
@@ -183,15 +177,15 @@ static tir::Value *PrepareCall(public_lib::Context *ctx, CallAdaptation const &e
             arg.index >= target->Signature()->ArgCount() || !seen.insert(arg.index).second ||
             !target->Signature()->Params()[arg.index]->TsType()->IsArrowType() ||
             !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], call, *layout, first, pending)) {
-            return nullptr;
+            return false;
         }
     }
     call.site.target = layout->Apply(signature);
-    return value;
+    return true;
 }
 
 static bool CheckImportedCalls(public_lib::Context *context, EntryParameters const &entries,
-                               RequestedCalls const &requested, std::vector<DeferredClosure> const &pending)
+                               PlannedCalls const &requested, std::vector<DeferredClosure> const &pending)
 {
     // A plugin can change a slot even on a call with no supplied operands.
     // For example, an omitted callback can occupy Function2 in the binary
@@ -258,27 +252,29 @@ bool AdaptExternalCalls(public_lib::Context *context, Span<CallAdaptation const>
     }
 
     EntryParameters entries;
-    RequestedCalls requested;
+    PlannedCalls requested;
     std::vector<DeferredClosure> pending;
-    std::unordered_map<ir::ScriptFunction *, CallReplacements> replacements;
+    std::unordered_map<ir::ScriptFunction *, tir::Block> bodies;
     for (auto const &edit : calls) {
         if (edit.caller == nullptr || context->bodies.count(edit.caller) != 0 || edit.call == nullptr ||
-            !requested.emplace(edit.call).second) {
+            !requested.emplace(edit.call, PlannedCall {&edit}).second) {
             return false;
         }
-        auto *value = PrepareCall(context, edit, entries, pending);
-        if (value == nullptr) {
-            return false;
-        }
-        replacements[edit.caller].emplace(edit.call, value);
     }
-    std::unordered_map<ir::ScriptFunction *, tir::Block> bodies;
-    for (auto &[function, edits] : replacements) {
-        auto body = TryBuildBody(context, function, &edits);
-        if (!body || !edits.empty()) {
+    // Locate the actual operands during ordinary body construction. Nested
+    // calls must work independently of the order in which the plugin lists them.
+    for (auto const &edit : calls) {
+        if (bodies.count(edit.caller) == 0) {
+            auto body = TryBuildBody(context, edit.caller, &requested);
+            if (!body) {
+                return false;
+            }
+            bodies.emplace(edit.caller, std::move(*body));
+        }
+        auto *call = requested.at(edit.call).call;
+        if (call == nullptr || !PrepareCall(context, edit, *call, entries, pending)) {
             return false;
         }
-        bodies.emplace(function, std::move(*body));
     }
     if (!CheckImportedCalls(context, entries, requested, pending)) {
         return false;

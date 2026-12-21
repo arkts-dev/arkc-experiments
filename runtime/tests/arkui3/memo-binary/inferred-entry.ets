@@ -25,7 +25,7 @@ export function callbackRuns(): int { return runs; }
 
 @memo_entry
 export function invokeInferred(__memo_context: StateContext, __memo_id: int): int {
-    return memoEntry<int>(__memo_context, __memo_id, (): int => complete());
+    return memoEntry<int>(__memo_context, __memo_id, (): int => complete()) + 1;
 }
 
 let reads = 0;
