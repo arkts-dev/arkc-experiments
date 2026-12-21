@@ -304,7 +304,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/extensionAccessorLowering.cpp
   compiler/lowering/ets/methodBridgesLowering.cpp
   compiler/lowering/ets/boxingForLocals.cpp
-  compiler/lowering/ets/destructuringPhase.cpp
   compiler/lowering/ets/constantExpressionLowering.cpp
   compiler/lowering/ets/declGenPhase.cpp
   compiler/lowering/ets/defaultParametersLowering.cpp

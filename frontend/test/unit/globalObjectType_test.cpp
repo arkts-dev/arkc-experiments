@@ -46,7 +46,6 @@
 #include "compiler/core/programElement.h"
 #include "compiler/core/regSpiller.h"
 #include "compiler/core/runtimeTypeEncoding.h"
-#include "compiler/lowering/ets/destructuringPhase.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/ets/unboxLowering.h"
@@ -201,88 +200,7 @@ TEST_F(GlobalObjectTypeTest, AbstractMethodImplementsInterfaceWithAbstractBridge
     EXPECT_TRUE(checked);
 }
 
-TEST_F(GlobalObjectTypeTest, DestructuringKeepsCheckedInitializer)
-{
-    bool lowered = false;
-    InitializeChecker("_.ets", R"(
-        function main() {
-            let [callback] = [() => 42];
-            callback();
-        }
-    )", [&](public_lib::Context *context) {
-        auto *node = context->parserProgram->Ast()->FindChild([](ir::AstNode *candidate) {
-            return candidate->IsVariableDeclarator() && candidate->AsVariableDeclarator()->Id()->IsDestructuring();
-        });
-        ASSERT_NE(node, nullptr);
-        auto *initializer = node->AsVariableDeclarator()->Init();
-        auto *type = initializer->TsType();
-        auto *functionNode = initializer->FindChild([](ir::AstNode *candidate) {
-            return candidate->IsScriptFunction();
-        });
-        ASSERT_NE(functionNode, nullptr);
-        auto *function = functionNode->AsScriptFunction();
-        auto *scope = function->Scope();
-        auto *signature = function->Signature();
-        ASSERT_NE(scope, nullptr);
-        ASSERT_NE(signature, nullptr);
-        compiler::DestructuringPhase phase;
-        ASSERT_TRUE(phase.Apply(context));
-        ExpectValidParents(context->parserProgram->Ast());
-        EXPECT_EQ(initializer->TsType(), type);
-        EXPECT_EQ(function->Scope(), scope);
-        EXPECT_EQ(function->Signature(), signature);
-        auto *temporary = initializer->Parent()->AsVariableDeclarator();
-        EXPECT_EQ(temporary->Init(), initializer);
-        EXPECT_EQ(temporary->TsType(), type);
-        EXPECT_EQ(temporary->Id()->AsIdentifier()->Variable()->TsType(), type);
-        lowered = true;
-    });
-    EXPECT_TRUE(lowered);
-    EXPECT_FALSE(Checker()->IsAnyError());
-}
-
-TEST_F(GlobalObjectTypeTest, DestructuringAssignmentKeepsCheckedInitializer)
-{
-    bool lowered = false;
-    InitializeChecker("_.ets", R"(
-        function main() {
-            let callback = () => 0;
-            [callback] = [() => 42];
-            callback();
-        }
-    )", [&](public_lib::Context *context) {
-        auto *node = context->parserProgram->Ast()->FindChild([](ir::AstNode *candidate) {
-            return candidate->IsAssignmentExpression() && candidate->AsAssignmentExpression()->Left()->IsDestructuring();
-        });
-        ASSERT_NE(node, nullptr);
-        auto *initializer = node->AsAssignmentExpression()->Right();
-        auto *type = initializer->TsType();
-        auto *functionNode = initializer->FindChild([](ir::AstNode *candidate) {
-            return candidate->IsScriptFunction();
-        });
-        ASSERT_NE(functionNode, nullptr);
-        auto *function = functionNode->AsScriptFunction();
-        auto *scope = function->Scope();
-        auto *signature = function->Signature();
-        ASSERT_NE(scope, nullptr);
-        ASSERT_NE(signature, nullptr);
-        compiler::DestructuringPhase phase;
-        ASSERT_TRUE(phase.Apply(context));
-        ExpectValidParents(context->parserProgram->Ast());
-        EXPECT_EQ(initializer->TsType(), type);
-        EXPECT_EQ(function->Scope(), scope);
-        EXPECT_EQ(function->Signature(), signature);
-        auto *temporary = initializer->Parent()->AsVariableDeclarator();
-        EXPECT_EQ(temporary->Init(), initializer);
-        EXPECT_EQ(temporary->TsType(), type);
-        EXPECT_EQ(temporary->Id()->AsIdentifier()->Variable()->TsType(), type);
-        lowered = true;
-    });
-    EXPECT_TRUE(lowered);
-    EXPECT_FALSE(Checker()->IsAnyError());
-}
-
-TEST_F(GlobalObjectTypeTest, TypedSpreadsKeepCheckedArrowInitializers)
+TEST_F(GlobalObjectTypeTest, TypedArrayOperationsKeepCheckedArrowInitializers)
 {
     struct Initializer {
         ir::ArrowFunctionExpression *node;
@@ -313,6 +231,15 @@ TEST_F(GlobalObjectTypeTest, TypedSpreadsKeepCheckedArrowInitializers)
         }
         function call() { accept(() => 42, ...tail()); }
         function construct() { new Receiver(() => 42, ...tail()); }
+        function destructureDeclaration() {
+            let [callback] = [() => 42];
+            callback();
+        }
+        function destructureAssignment() {
+            let callback = () => 0;
+            [callback] = [() => 42];
+            callback();
+        }
     )",
                       [&](public_lib::Context *ctx) {
                           context = ctx;
@@ -325,7 +252,7 @@ TEST_F(GlobalObjectTypeTest, TypedSpreadsKeepCheckedArrowInitializers)
                           });
                       });
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
-    ASSERT_EQ(initializers.size(), 5U);
+    ASSERT_EQ(initializers.size(), 8U);
     for (auto const &input : initializers) {
         ASSERT_NE(input.signature, nullptr);
         ASSERT_NE(input.scope, nullptr);
@@ -337,12 +264,13 @@ TEST_F(GlobalObjectTypeTest, TypedSpreadsKeepCheckedArrowInitializers)
     size_t seen = 0;
     for (auto const &[function, body] : context->bodies) {
         auto name = function->Id()->Name();
-        if (name == "tuple" || name == "array" || name == "iterable" || name == "call" || name == "construct") {
+        if (name == "tuple" || name == "array" || name == "iterable" || name == "call" || name == "construct" ||
+            name == "destructureDeclaration" || name == "destructureAssignment") {
             EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
             ++seen;
         }
     }
-    EXPECT_EQ(seen, 5U);
+    EXPECT_EQ(seen, 7U);
 }
 
 TEST_F(GlobalObjectTypeTest, RuntimeTupleErasureDoesNotChangeSourceVariance)

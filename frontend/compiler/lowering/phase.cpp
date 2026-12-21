@@ -25,7 +25,6 @@
 #include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/ets/declGenPhase.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
-#include "compiler/lowering/ets/destructuringPhase.h"
 #include "compiler/lowering/ets/enumLowering.h"
 #include "compiler/lowering/ets/exportAnonymousConst.h"
 #include "compiler/lowering/ets/expressionLambdaLowering.h"
@@ -123,10 +122,9 @@ std::vector<Phase *> GetPhaseList()
         new AsyncMethodLowering,
         new MapLiteralLowering,
         new ImplicitConversionLowering,
-        new DestructuringPhase,
         new ObjectIteratorLowering,
         new ArrayForOfLowering,
-        // Iteration and destructuring must expose their stores before capture boxing.
+        // The remaining AST iterator lowering exposes its stores before capture boxing.
         new BoxingForLocals,
         new InterfaceObjectLiteralLowering(true),
         // Iterator lowering creates union operations. Dispatch them before
