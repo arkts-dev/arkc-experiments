@@ -178,15 +178,4 @@ bool CallTargetPhase::PerformForProgram(parser::Program *program)
     return true;
 }
 
-bool ExtensionAccessorPhase::PerformForProgram(parser::Program *program)
-{
-    // Lowerings after the checked plugin hook can introduce new extension calls.
-    program->Ast()->IterateRecursively([context = Context()](ir::AstNode *node) {
-        if (node->IsCallExpression()) {
-            LowerExtensionCall(context, node->AsCallExpression());
-        }
-    });
-    return true;
-}
-
 }  // namespace ark::es2panda::compiler

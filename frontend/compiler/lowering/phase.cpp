@@ -132,7 +132,6 @@ std::vector<Phase *> GetPhaseList()
         // Iterator lowering creates union operations. Dispatch them before
         // accessor, arrow and primitive representation lowerings.
         new UnionLowering,
-        new ExtensionAccessorPhase,
         new LambdaConversionPhase,
         new InterfaceObjectLiteralLowering,
         // Pending bodies have concrete entries for closures, dispatch, and literal construction.

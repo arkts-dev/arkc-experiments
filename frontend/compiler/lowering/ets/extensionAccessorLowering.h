@@ -34,16 +34,6 @@ public:
     bool PerformForProgram(parser::Program *program) override;
 };
 
-class ExtensionAccessorPhase final : public PhaseForProgramsToBeEmitted {
-public:
-    std::string_view Name() const override
-    {
-        return "ExtentionAccessorPhase";
-    }
-
-    bool PerformForProgram(parser::Program *program) override;
-};
-
 }  // namespace ark::es2panda::compiler
 
 #endif
