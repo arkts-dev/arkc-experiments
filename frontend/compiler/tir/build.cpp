@@ -806,7 +806,11 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
     auto *allocator = body.ctx->Allocator();
     auto *checker = body.ctx->GetChecker();
     auto *source = arrow != nullptr ? arrow : site.target;
-    auto fixed = source->FixedParameterCount();
+    auto const fixed = source->FixedParameterCount();
+    bool const packed = arrow != nullptr && arrow->InvocationArity() >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
+    if (packed && plan != nullptr) {
+        return nullptr;
+    }
     ArenaVector<tir::Value const *> inputs(allocator->Adapter());
     inputs.reserve(site.ParameterCount() + static_cast<size_t>(site.HasReceiver()));
     if (receiver != nullptr) {
@@ -856,6 +860,17 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
         inputs.push_back(rest);
     } else if (supplied != arguments.Size()) {
         return nullptr;
+    }
+    if (packed) {
+        // FunctionN accepts one Any[] slot. This outer array is distinct from
+        // the container already built for an open rest argument.
+        ES2PANDA_ASSERT(receiver != nullptr && site.ParameterCount() == 1U &&
+                        inputs.size() == arrow->InvocationArity() + 1U);
+        auto *storage = site.ParameterAt(0).type;
+        ArenaVector<tir::Value const *> elements(inputs.begin() + 1, inputs.end(), allocator->Adapter());
+        inputs.resize(1U);
+        inputs.push_back(
+            allocator->New<tir::Value>(tir::Value {site.origin, tir::ArrayLiteral {storage, std::move(elements)}}));
     }
     if (discarded) {
         site.assignmentType = nullptr;
@@ -1067,7 +1082,7 @@ static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpres
     auto *arrow = expr->ArrowView();
     auto *signature = arrow->ArrowSignature();
     auto arity = signature->InvocationArity();
-    if (arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY || !expr->TsType()->IsReferenceType()) {
+    if (!expr->TsType()->IsReferenceType()) {
         return nullptr;
     }
     auto *plan = FindCallPlan(body, expr);
@@ -1090,6 +1105,9 @@ static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpres
             return nullptr;
         }
         arity = physical->ArrowSignature()->InvocationArity();
+        if (arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
+            return nullptr;
+        }
         tir::ValueBuilder values {body.ctx, callee};
         receiver = binding.Read(values);
         if (!relation->IsIdenticalTo(binding.Type(), physical)) {

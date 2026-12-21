@@ -4723,6 +4723,42 @@ TEST_F(GlobalObjectTypeTest, TypedLogicalExpressionCanYieldItsLeftValue)
     FAIL() << "Missing typed logical value";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedFunctionNPacksTheErasedArguments)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("packed_invoke.ets", R"(
+        type Callback = (a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, i: int, j: int, k: int,
+                         l: int, m: int, n: int, o: int, ...rest: FixedArray<int>) => int;
+        function run(callback: Callback): int {
+            return callback(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17);
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "run") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *unbox = std::get_if<tir::Call>(&result->operation);
+        ASSERT_NE(unbox, nullptr);
+        auto const *cast = std::get_if<tir::Cast>(&unbox->inputs.front()->operation);
+        ASSERT_NE(cast, nullptr);
+        auto const *call = std::get_if<tir::Call>(&cast->operand->operation);
+        ASSERT_NE(call, nullptr);
+        ASSERT_EQ(call->inputs.size(), 2U);
+        auto const &packed = std::get<tir::ArrayLiteral>(call->inputs[1]->operation);
+        ASSERT_EQ(packed.elements.size(), checker::GlobalTypesHolder::FUNCTION_N_ARITY);
+        EXPECT_TRUE(packed.type->AsArrayType()->ElementType()->IsAnyType());
+        auto const &rest = std::get<tir::ArrayLiteral>(packed.elements.back()->operation);
+        EXPECT_EQ(rest.elements.size(), 2U);
+        return;
+    }
+    FAIL() << "Missing typed FunctionN invocation";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;
