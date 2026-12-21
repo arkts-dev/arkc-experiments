@@ -16,9 +16,24 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_UNION_LOWERING_H
 #define ES2PANDA_COMPILER_LOWERING_UNION_LOWERING_H
 
+#include "checker/signatureMatch.h"
 #include "compiler/lowering/phase.h"
+#include "ir/expressions/memberExpression.h"
+
+#include <optional>
+#include <vector>
 
 namespace ark::es2panda::compiler {
+
+struct UnionDispatchArm {
+    size_t binding;
+    checker::Type *receiver;
+    checker::Type *test;  // Null for the unconditional final operation.
+    std::optional<checker::SignatureMatch> projectedMethod {};
+};
+
+std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker *checker,
+                                                               ir::MemberExpression const *member, bool store);
 
 class UnionLowering final : public PhaseForProgramsToBeEmitted {
 public:

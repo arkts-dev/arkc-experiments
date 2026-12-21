@@ -25,7 +25,7 @@ namespace ark::es2panda::compiler::ast_verifier {
 
 class IdentifierHasVariable::ExceptionsMatcher final {
 public:
-    ExceptionsMatcher(const IdentifierHasVariable *inv, const ir::Identifier *ast) : inv_(inv), ast_(ast) {}
+    explicit ExceptionsMatcher(ir::Identifier const *ast) : ast_(ast) {}
     bool Match()
     {
         auto res = IsLengthProp() || IsEmptyName() || IsInObjectExpr() || IsBuiltinType() ||
@@ -71,13 +71,18 @@ private:
 
     bool IsUnionMemberAccess()
     {
-        return ast_->Parent() != nullptr && ast_->Parent()->IsMemberExpression() &&
-               ast_->Parent()->AsMemberExpression()->Object()->TsType()->IsUnionType() &&
-               !inv_->UnionLoweringOccurred();
+        auto const *parent = ast_->Parent();
+        if (parent == nullptr || !parent->IsMemberExpression()) {
+            return false;
+        }
+        auto const *member = parent->AsMemberExpression();
+        // Checked union syntax retains one binding per alternative. Typed
+        // emission may preserve this source without picking one binding here.
+        return !member->IsComputed() && member->Property() == ast_ &&
+               !member->GetComponentTypeMemberAccessors().empty();
     }
 
 private:
-    const IdentifierHasVariable *inv_ {};
     const ir::Identifier *ast_ {};
 };
 
@@ -104,7 +109,7 @@ CheckResult IdentifierHasVariable::operator()(const ir::AstNode *ast)
     }
 
     const auto *id = ast->AsIdentifier();
-    if (ExceptionsMatcher {this, id}.Match()) {
+    if (ExceptionsMatcher {id}.Match()) {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 

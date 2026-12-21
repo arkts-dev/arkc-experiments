@@ -32,6 +32,7 @@
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
+#include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/stringConcat.h"
 #include "compiler/tir/transform.h"
@@ -1040,25 +1041,6 @@ static tir::Value const *BuildArrayAccess(BodyBuilder const &body, ir::MemberExp
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {member, access});
 }
 
-static tir::Value const *BuildMemberRead(BodyBuilder const &body, ir::MemberExpression const *member)
-{
-    auto *array = member->ReceiverType();
-    auto *property = member->Property();
-    if (array != nullptr && array->IsArrayType() &&
-        (member->IsComputed() || (property->IsIdentifier() && property->AsIdentifier()->Name() == "length"))) {
-        return BuildArrayAccess(body, member, array);
-    }
-    if (member->Accessors() != nullptr) {
-        return BuildAccessor(body, member);
-    }
-    auto field = BuildField(body, member);
-    if (!field) {
-        return nullptr;
-    }
-    auto *origin = member->IsComputed() ? property : static_cast<ir::Expression const *>(member);
-    return body.ctx->Allocator()->New<tir::Value>(tir::Value {origin, *field});
-}
-
 static bool IsWritableArrayElement(ir::MemberExpression const *member)
 {
     auto *array = member->ReceiverType();
@@ -1485,6 +1467,124 @@ static tir::Value const *BindSequenceValue(BodyBuilder const &body, tir::Sequenc
     auto *slot = tir::NewLocal(body.ctx, body.Scope(), input->Type());
     sequence.steps.push_back({input, slot});
     return tir::ValueBuilder(body.ctx, input->origin).Read(slot);
+}
+
+static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberExpression const *member,
+                                           UnionDispatchArm const &arm, tir::Value const *object,
+                                           tir::Value const *index)
+{
+    auto *allocator = body.ctx->Allocator();
+    auto *checker = body.ctx->GetChecker();
+    auto const &[facet, operation] = member->GetComponentTypeMemberAccessors()[arm.binding];
+    tir::ValueBuilder values {body.ctx, member};
+    auto *receiver = values.Cast(object, arm.receiver);
+    if (arm.receiver->IsArrayType()) {
+        auto *type = index == nullptr ? checker->GlobalIntType() : tir::ArrayElementType(checker, arm.receiver);
+        tir::ArrayAccess read {receiver, arm.receiver, type, tir::ArrayAccess::Length {}};
+        if (index != nullptr) {
+            read.operation = tir::ArrayAccess::Element {index, member->UncheckedType()};
+        }
+        return allocator->New<tir::Value>(tir::Value {member, read});
+    }
+    if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
+        auto *getter = (*accessors)->Getter();
+        if (getter == nullptr || getter->IsExtensionAccessor() || arm.receiver != facet) {
+            return nullptr;
+        }
+        return values.VirtualCall(getter, receiver);
+    }
+    auto *field = std::get_if<varbinder::LocalVariable *>(&operation);
+    varbinder::LocalVariable const *slot = field != nullptr ? *field : nullptr;
+    auto *type = slot != nullptr ? slot->TsType() : nullptr;
+    if (member->IsComputed() && facet->IsTupleType()) {
+        auto position = static_cast<size_t>(member->Property()->AsNumberLiteral()->Number().GetLong());
+        slot = GetTupleField(checker, facet->AsTupleType(), position);
+        type = facet->AsTupleType()->GetTypeAtIndex(position);
+    }
+    if (slot == nullptr || tir::FieldStorage(slot) == nullptr || checker::Checker::IsVariableStatic(slot)) {
+        return nullptr;
+    }
+    // A common receiver can cover several applications of one declaration.
+    // The first facet locates the field. Its instantiation cannot refine a
+    // value read through the common representation.
+    auto *result = arm.receiver == facet ? type : member->TsType();
+    return allocator->New<tir::Value>(tir::Value {member, tir::Field {receiver, slot, result}});
+}
+
+static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpression const *member)
+{
+    if (member->IsOptional()) {
+        return nullptr;
+    }
+    auto *checker = body.ctx->GetChecker();
+    auto plan = PlanUnionDispatch(checker, member, false);
+    if (!plan) {
+        return nullptr;  // Remaining AST clients still report the dispatch diagnostic.
+    }
+    auto *object = body.Operand(member->Object(), member->Object()->TsType());
+    if (object == nullptr || object->Type()->IsNeverType()) {
+        return object;
+    }
+    auto *allocator = body.ctx->Allocator();
+    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    object = BindSequenceValue(body, sequence, object);
+    tir::Value const *index = nullptr;
+    if (member->IsComputed() &&
+        std::any_of(plan->begin(), plan->end(), [](auto const &arm) { return arm.receiver->IsArrayType(); })) {
+        index = BuildArrayIndex(body, member->Property());
+        if (index == nullptr || index->Type()->IsNeverType()) {
+            return nullptr;
+        }
+        index = BindSequenceValue(body, sequence, index);
+    }
+    auto *type = member->TsType();
+    auto convert = [&](tir::Value const *input) -> tir::Value const * {
+        if (input == nullptr || input->Type()->IsNeverType() ||
+            checker->Relation()->IsIdenticalTo(input->Type(), type)) {
+            return input;
+        }
+        // Each alternative has already been checked and contributes to the
+        // merged result. A common erased array carrier loses that view.
+        return allocator->New<tir::Value>(tir::Value {member, tir::Cast {input, type}});
+    };
+    for (auto it = plan->rbegin(); it != plan->rend(); ++it) {
+        auto *branch = convert(BuildUnionReadArm(body, member, *it, object, index));
+        if (branch == nullptr) {
+            return nullptr;
+        }
+        if (sequence.result == nullptr) {
+            sequence.result = branch;
+            continue;
+        }
+        auto *boolean = checker->GlobalBooleanType();
+        auto *test = allocator->New<tir::Value>(tir::Value {member, tir::InstanceOf {object, it->test, boolean}});
+        tir::Condition guard {member, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, test}};
+        sequence.result =
+            allocator->New<tir::Value>(tir::Value {member, tir::Conditional {guard, branch, sequence.result, type}});
+    }
+    return allocator->New<tir::Value>(tir::Value {member, std::move(sequence)});
+}
+
+static tir::Value const *BuildMemberRead(BodyBuilder const &body, ir::MemberExpression const *member)
+{
+    if (!member->GetComponentTypeMemberAccessors().empty()) {
+        return BuildUnionRead(body, member);
+    }
+    auto *array = member->ReceiverType();
+    auto *property = member->Property();
+    if (array != nullptr && array->IsArrayType() &&
+        (member->IsComputed() || (property->IsIdentifier() && property->AsIdentifier()->Name() == "length"))) {
+        return BuildArrayAccess(body, member, array);
+    }
+    if (member->Accessors() != nullptr) {
+        return BuildAccessor(body, member);
+    }
+    auto field = BuildField(body, member);
+    if (!field) {
+        return nullptr;
+    }
+    auto *origin = member->IsComputed() ? property : static_cast<ir::Expression const *>(member);
+    return body.ctx->Allocator()->New<tir::Value>(tir::Value {origin, *field});
 }
 
 static tir::Value const *BuildArrayUpdate(BodyBuilder const &body, ir::Expression const *expr,

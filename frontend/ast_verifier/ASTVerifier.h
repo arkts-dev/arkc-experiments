@@ -138,9 +138,6 @@ public:
         if (occurredPhaseName == "Unbox") {
             Get<NoPrimitiveTypes>()->SetNumberLoweringOccured();
         }
-        if (occurredPhaseName == "UnionLowering") {
-            Get<IdentifierHasVariable>()->SetUnionLoweringOccurred();
-        }
     }
 
     void Suppress()

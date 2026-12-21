@@ -27,21 +27,6 @@ public:
     using Base::Base;
     class ExceptionsMatcher;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);
-
-private:
-    auto UnionLoweringOccurred() const
-    {
-        return unionLoweringOccurred_;
-    }
-
-public:
-    void SetUnionLoweringOccurred()
-    {
-        unionLoweringOccurred_ = true;
-    }
-
-private:
-    bool unionLoweringOccurred_ {false};
 };
 
 }  // namespace ark::es2panda::compiler::ast_verifier

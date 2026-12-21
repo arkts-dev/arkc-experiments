@@ -4515,6 +4515,33 @@ TEST_F(GlobalObjectTypeTest, TypedLiteralInputsConvertBeforeEnteringAnErasedFiel
     FAIL() << "Missing typed literal with converted inputs";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedUnionReadsUseCheckedDispatch)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("union_reads.ets", R"(
+        class A { value: int = 5; }
+        class B { get value(): int { return 9; } }
+        function read(value: A | B): int { return value.value; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "read") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &dispatch = std::get<tir::Sequence>(result->operation);
+        ASSERT_EQ(dispatch.steps.size(), 1U);
+        auto const &guarded = std::get<tir::Conditional>(dispatch.result->operation);
+        auto const &guard = std::get<tir::Condition::Predicate>(guarded.condition.operation);
+        EXPECT_TRUE(std::holds_alternative<tir::InstanceOf>(guard.operand->operation));
+        return;
+    }
+    FAIL() << "Missing typed union dispatch";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

@@ -69,13 +69,6 @@ static ir::MemberExpression *UnionMember(ir::AstNode *node)
                : nullptr;
 }
 
-struct UnionDispatchArm final {
-    size_t binding;
-    checker::Type *receiver;
-    checker::Type *test;  // Null only for the unconditional final operation.
-    std::optional<checker::SignatureMatch> projectedMethod {};
-};
-
 // Declaration identity is independent of the receiver application. A common
 // operation still needs its complete applied contract checked below; equal
 // erased owners or equal member names do not establish that contract.
@@ -260,14 +253,14 @@ static bool HasMoreSpecificClassCarrier(checker::Checker *checker, checker::Type
 // actual guard. The final operation needs no check when the remaining input
 // already belongs to its facet. This finite elimination constructs no overlap
 // approximation and never treats erased generic applications as source types.
-static std::optional<std::vector<UnionDispatchArm>> PlanDispatch(checker::Checker *checker, checker::Type *source,
-                                                                 ir::MemberExpression::ComponentAccessorView bindings,
-                                                                 bool store)
+std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker *checker,
+                                                               ir::MemberExpression const *member, bool store)
 {
     ES2PANDA_PERF_SCOPE("@union dispatch planning");
+    auto bindings = member->GetComponentTypeMemberAccessors();
     auto *relation = checker->Relation();
     checker::EffectiveTypeQuery effective(checker);
-    auto *remaining = source;
+    auto *remaining = const_cast<checker::Type *>(member->Object()->TsType());
     std::vector<UnionDispatchArm> plan;
     std::vector<size_t> candidates;
     for (size_t i = 0; i < bindings.size(); ++i) {
@@ -400,7 +393,7 @@ static ir::AstNode *LowerUnionOperation(public_lib::Context *ctx, ir::AstNode *o
     auto *allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker();
     auto bindings = member->GetComponentTypeMemberAccessors();
-    auto plan = PlanDispatch(checker, member->Object()->TsType(), bindings, assignment != nullptr);
+    auto plan = PlanUnionDispatch(checker, member, assignment != nullptr);
     if (!plan.has_value()) {
         auto name = member->IsComputed() ? util::StringView {"index"} : member->Property()->AsIdentifier()->Name();
         checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER, {name, member->Object()->TsType()}, member->Start());
