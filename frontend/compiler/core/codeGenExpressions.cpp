@@ -521,6 +521,9 @@ void CodeGen::EmitValue(tir::Value const &value)
     if (auto *array = std::get_if<tir::ArrayAccess>(&value.operation)) {
         return EmitArrayAccess(this, value.origin, *array);
     }
+    if (auto *rest = std::get_if<tir::RestArray>(&value.operation)) {
+        return EmitRestArray(value.origin, *rest);
+    }
     if (auto *binary = std::get_if<tir::Arithmetic>(&value.operation)) {
         return EmitArithmetic(value.origin, *binary);
     }
@@ -2568,6 +2571,30 @@ void CodeGen::NewObject(const ir::AstNode *const node, const util::StringView na
     SetVRegType(athis, Checker()->GlobalObjectType());
 }
 
+void CodeGen::AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg length, const checker::Type *type)
+{
+    if (type->IsArrayType()) {
+        NewArray(node, array, length, type);
+    } else {
+        RegScope temps(this);
+        LoadAccumulatorUndefined(node);
+        CallExact(node, Signatures::BUILTIN_ARRAY_CREATE, length, MoveAccToReg(node));
+        SetAccumulatorType(type);
+        StoreAccumulator(node, array);
+    }
+}
+
+void CodeGen::InitializeArrayElement(const ir::AstNode *node, VReg array, VReg index, const checker::Type *element)
+{
+    if (GetVRegType(array)->IsArrayType()) {
+        StoreArrayElement(node, array, index, element);
+    } else {
+        auto item = MoveAccToReg(node);
+        Ra().Emit<CallVirt, 3>(node, AssemblerSignatureReference(Signatures::BUILTIN_ARRAY_SET), array, index, item,
+                               dummyReg_);
+    }
+}
+
 void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir::Operands elements)
 {
     if (type->IsTupleType()) {
@@ -2584,15 +2611,7 @@ void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir:
     TargetTypeContext context(this, Checker()->GlobalIntType());
     LoadNumber(node, checker::TypeFlag::INT, static_cast<int32_t>(elements.Size()));
     StoreAccumulator(node, index);
-    if (type->IsArrayType()) {
-        NewArray(node, array, index, type);
-    } else {
-        RegScope temps(this);
-        LoadAccumulatorUndefined(node);
-        CallExact(node, Signatures::BUILTIN_ARRAY_CREATE, index, MoveAccToReg(node));
-        SetAccumulatorType(type);
-        StoreAccumulator(node, array);
-    }
+    AllocateArrayStorage(node, array, index, type);
 
     // Only the fresh container is written during initialization, including
     // when the consumer sees it through a readonly rest parameter.
@@ -2604,15 +2623,51 @@ void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir:
         TargetTypeContext target(this, elementType);
         Compile(value);
         ApplyConversion(value, elementType);
-        if (type->IsArrayType()) {
-            StoreArrayElement(node, array, index, value->TsType()->IsArrayType() ? value->TsType() : elementType);
-        } else {
-            auto item = MoveAccToReg(value);
-            Ra().Emit<CallVirt, 3>(value, AssemblerSignatureReference(Signatures::BUILTIN_ARRAY_SET), array, index,
-                                   item, dummyReg_);
-        }
+        InitializeArrayElement(value, array, index, value->TsType()->IsArrayType() ? value->TsType() : elementType);
     }
     LoadAccumulator(node, array);
+}
+
+void CodeGen::EmitRestArray(const ir::AstNode *node, tir::RestArray const &rest)
+{
+    RegScope scope(this);
+    EmitValue(*rest.input);
+    if (GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
+    auto source = MoveAccToReg(rest.input->origin);
+    LoadArrayLength(node, source);
+    auto length = MoveAccToReg(node);
+    auto result = AllocReg();
+    AllocateArrayStorage(node, result, length, rest.type);
+
+    auto index = AllocReg();
+    MoveImmediateToRegister(node, index, checker::TypeFlag::INT, int32_t {0});
+    auto *next = AllocLabel();
+    auto *end = AllocLabel();
+    SetLabel(node, next);
+    LoadAccumulator(node, index);
+    JumpCompareRegister<Jge>(node, length, end);
+    {
+        RegScope temps(this);
+        auto *element = tir::ArrayElementType(Checker(), rest.type);
+        LoadArrayElement(node, source, Checker()->GlobalAnyType(), nullptr);
+        if (rest.unbox != nullptr) {
+            CheckedReferenceNarrowing(node, rest.unbox->Owner());
+            tir::CallSite read {tir::CallSite::Kind::VIRTUAL, node, element, rest.unbox};
+            EmitInvocation(read, MoveAccToReg(node), 1U);
+        } else {
+            CheckedReferenceNarrowing(node, element);
+        }
+        InitializeArrayElement(node, result, index, element);
+    }
+    LoadAccumulator(node, index);
+    EmitImmediate(node, lexer::TokenType::PUNCTUATOR_PLUS, 1);
+    StoreAccumulator(node, index);
+    JumpTo(node, next);
+    SetLabel(node, end);
+    LoadAccumulator(node, result);
+    SetAccumulatorType(rest.type);
 }
 
 void CodeGen::NewArray(const ir::AstNode *const node, const VReg arr, const VReg dim,

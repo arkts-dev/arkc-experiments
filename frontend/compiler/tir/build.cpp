@@ -16,7 +16,11 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/ets/resizableArrayType.h"
+#include "checker/types/ets/tupleType.h"
+#include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/base/lreference.h"
@@ -76,45 +80,149 @@ static tir::Value const *ReadThis(public_lib::Context *context, varbinder::Funct
     return context->Allocator()->New<tir::Value>(tir::Value {origin, tir::LocalRead {receiver}});
 }
 
-// A bridge forwards its own receiver. A closure stores the bound receiver
-// (if any) before its other captures, in constructor argument order.
-void BuildForwardingBody(public_lib::Context *context, ir::ScriptFunction *function, checker::Signature const *target,
-                         std::vector<ir::ClassProperty *> const &captures)
+// Only FunctionN has a packed outer array. Check it before any argument
+// conversion so that a bad count wins over a bad value in an earlier slot.
+static void CheckInvocationArity(public_lib::Context *ctx, tir::Block &code, tir::Value const *array, size_t arity)
 {
-    auto *allocator = context->Allocator();
+    auto *allocator = ctx->Allocator();
+    auto *checker = ctx->GetChecker();
+    auto *origin = array->origin;
+    auto *integer = checker->GlobalIntType();
+    auto *length = allocator->New<tir::Value>(
+        tir::Value {origin, tir::ArrayAccess {array, array->Type(), integer, tir::ArrayAccess::Length {}}});
+    auto *expected =
+        allocator->New<tir::Value>(tir::Value {origin, tir::Constant {integer, static_cast<int64_t>(arity)}});
+    tir::Condition test {origin,
+                         tir::NumericComparison {lexer::TokenType::PUNCTUATOR_NOT_EQUAL, length, expected, integer}};
+
+    auto *error = checker->GetGlobalTypesHolder()->GlobalRangeErrorBuiltinType()->AsObjectType();
+    auto const &constructors = error->ConstructSignatures(checker);
+    ES2PANDA_ASSERT(constructors.size() == 1U);
+    ArenaVector<tir::Value const *> args(allocator->Adapter());
+    args.push_back(allocator->New<tir::Value>(tir::Value {
+        origin, tir::Constant {checker->GlobalBuiltinStringType(), util::StringView("Wrong argument count")}}));
+    tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, origin, error, constructors.front()};
+    auto *failure = allocator->New<tir::Value>(tir::Value {origin, tir::Call {site, std::move(args)}});
+    tir::Block consequent {code.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
+    consequent.statements.emplace_back(tir::Throw {origin, failure});
+    tir::Block alternate {code.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
+    code.statements.emplace_back(allocator->New<tir::If>(tir::If {test, std::move(consequent), std::move(alternate)}));
+}
+
+static tir::Value const *ForwardAs(public_lib::Context *ctx, tir::Value const *input, checker::Type const *type)
+{
+    if (ctx->GetChecker()->Relation()->IsIdenticalTo(input->Type(), type)) {
+        return input;
+    }
+    return ctx->Allocator()->New<tir::Value>(tir::Value {input->origin, tir::Cast {input, type}});
+}
+
+static tir::Value const *ReadParameter(public_lib::Context *ctx, ir::ScriptFunction *function, size_t index)
+{
+    auto *parameter = function->Params()[index];
+    auto *local = function->Scope()->ParamScope()->Params()[index + 1U];
+    return ctx->Allocator()->New<tir::Value>(tir::Value {parameter, tir::LocalRead {local}});
+}
+
+static tir::Value const *ReadArgument(public_lib::Context *ctx, tir::Value const *array, size_t index)
+{
+    auto *checker = ctx->GetChecker();
+    auto *allocator = ctx->Allocator();
+    auto *key = allocator->New<tir::Value>(
+        tir::Value {array->origin, tir::Constant {checker->GlobalIntType(), static_cast<int64_t>(index)}});
+    tir::ArrayAccess access {array, array->Type(), checker->GlobalAnyType(), tir::ArrayAccess::Element {key, nullptr}};
+    return allocator->New<tir::Value>(tir::Value {array->origin, access});
+}
+
+static void AddInvokeArguments(public_lib::Context *ctx, ir::ScriptFunction *function, size_t arity, tir::Block &code,
+                               tir::Call &call)
+{
+    auto *checker = ctx->GetChecker();
+    auto *allocator = ctx->Allocator();
+    auto *packed = arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY ? ReadParameter(ctx, function, 0) : nullptr;
+    if (packed != nullptr) {
+        CheckInvocationArity(ctx, code, packed, arity);
+    }
+    auto input = [&](size_t index) {
+        return packed == nullptr ? ReadParameter(ctx, function, index) : ReadArgument(ctx, packed, index);
+    };
+
+    auto *target = call.site.target;
+    size_t index = 0;
+    for (size_t i = call.inputs.size() - call.site.HasReceiver(); i < target->ArgCount(); ++i) {
+        call.inputs.push_back(ForwardAs(ctx, input(index++), call.site.ParameterAt(i).type));
+    }
+    if (auto *rest = target->RestContainer()) {
+        if (rest->IsTupleType()) {
+            auto *tuple = rest->AsTupleType();
+            auto *wrapper = tuple->GetWrapperType();
+            auto *constructor = wrapper->ConstructSignatures(checker).front();
+            ArenaVector<tir::Value const *> elements(allocator->Adapter());
+            for (auto *element : tuple->GetTupleTypesList()) {
+                elements.push_back(ForwardAs(ctx, input(index++), element));
+            }
+            tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, function, wrapper, constructor};
+            call.inputs.push_back(
+                allocator->New<tir::Value>(tir::Value {function, tir::Call {site, std::move(elements)}}));
+        } else {
+            auto *source = ForwardAs(ctx, input(index++), checker->CreateArrayType(checker->GlobalAnyType()));
+            // The body sees the declared view. Only the fresh mutable storage is written here.
+            auto *storage = rest->IsReadonlyArrayType()
+                                ? checker->CreateResizableArrayType(checker->GetElementTypeOfArray(rest))
+                                : rest;
+            call.inputs.push_back(
+                allocator->New<tir::Value>(tir::Value {source->origin, tir::RestArray {source, storage}}));
+        }
+    }
+    ES2PANDA_ASSERT(index == arity);
+}
+
+static void InstallForwarder(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &&code,
+                             tir::Call &&call)
+{
+    ES2PANDA_ASSERT(call.inputs.size() == call.site.ParameterCount() + call.site.HasReceiver());
+    auto *result = ctx->Allocator()->New<tir::Value>(tir::Value {function, std::move(call)});
+    code.statements.emplace_back(tir::Return {function, result});
+    tir::InstallBody(ctx, function, std::move(code));
+}
+
+void BuildBridgeBody(public_lib::Context *ctx, ir::ScriptFunction *function, checker::Signature const *target)
+{
+    auto *allocator = ctx->Allocator();
     auto *scope = function->Scope();
-    auto const &parameters = scope->ParamScope()->Params();
+    tir::CallSite site {tir::CallSite::Kind::VIRTUAL, function, target->ReturnType(), target};
+    tir::Call call {site, ArenaVector<tir::Value const *>(allocator->Adapter())};
+    call.inputs.reserve(site.ParameterCount() + 1U);
+    call.inputs.push_back(ReadThis(ctx, scope, function));
+    for (size_t i = 0; i < function->Params().size(); ++i) {
+        call.inputs.push_back(ForwardAs(ctx, ReadParameter(ctx, function, i), site.ParameterAt(i).type));
+    }
+    InstallForwarder(ctx, function, {scope, ArenaVector<tir::Statement>(allocator->Adapter())}, std::move(call));
+}
+
+void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, checker::Signature const *target,
+                     std::vector<ir::ClassProperty *> const &captures, size_t arity)
+{
+    auto *allocator = ctx->Allocator();
+    auto *scope = function->Scope();
     using Kind = tir::CallSite::Kind;
     auto kind = target->HasSignatureFlag(checker::SignatureFlags::STATIC) ? Kind::STATIC : Kind::VIRTUAL;
     tir::CallSite site {kind, function, target->ReturnType(), target};
-    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
-    inputs.reserve(site.ParameterCount() + site.HasReceiver());
-    if (site.HasReceiver() || !captures.empty()) {
-        auto *self = ReadThis(context, scope, function);
-        ES2PANDA_ASSERT(self != nullptr);
-        if (captures.empty()) {
-            inputs.push_back(self);
-        }
+    tir::Call call {site, ArenaVector<tir::Value const *>(allocator->Adapter())};
+    call.inputs.reserve(site.ParameterCount() + site.HasReceiver());
+    // A closure stores the bound receiver, if present, before the other captures.
+    // These are also the leading inputs to the implementation.
+    if (!captures.empty()) {
+        auto *self = ReadThis(ctx, scope, function);
         for (auto *field : captures) {
             auto *slot = field->Id()->Variable()->AsLocalVariable();
-            inputs.push_back(allocator->New<tir::Value>(tir::Value {field, tir::Field {self, slot}}));
+            call.inputs.push_back(allocator->New<tir::Value>(tir::Value {field, tir::Field {self, slot}}));
         }
     }
-    ES2PANDA_ASSERT(inputs.size() + parameters.size() - 1 == site.ParameterCount() + site.HasReceiver());
-    for (size_t i = 1; i < parameters.size(); ++i) {
-        auto *parameter = function->Params()[i - 1];
-        auto *local = allocator->New<tir::Value>(tir::Value {parameter, tir::LocalRead {parameters[i]}});
-        auto *type = site.ParameterAt(inputs.size() - site.HasReceiver()).type;
-        if (context->GetChecker()->Relation()->IsIdenticalTo(local->Type(), type)) {
-            inputs.push_back(local);
-        } else {
-            inputs.push_back(allocator->New<tir::Value>(tir::Value {parameter, tir::Cast {local, type}}));
-        }
-    }
-    auto *result = allocator->New<tir::Value>(tir::Value {function, tir::Call {site, std::move(inputs)}});
+    ES2PANDA_ASSERT(!call.site.HasReceiver() || !call.inputs.empty());
     tir::Block code {scope, ArenaVector<tir::Statement>(allocator->Adapter())};
-    code.statements.emplace_back(tir::Return {function, result});
-    tir::InstallBody(context, function, std::move(code));
+    AddInvokeArguments(ctx, function, arity, code, call);
+    InstallForwarder(ctx, function, std::move(code), std::move(call));
 }
 
 static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expression const *expr)

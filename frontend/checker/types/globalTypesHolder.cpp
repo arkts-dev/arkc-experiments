@@ -74,6 +74,7 @@ void GlobalTypesHolder::AddEtsSpecificBuiltinTypes()
     builtinNameMappings_.emplace(compiler::Signatures::STD_CORE_READONLYARRAY, GlobalTypeId::READONLY_ARRAY);
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_ERROR, GlobalTypeId::ERROR_BUILTIN);
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_THROWABLE, GlobalTypeId::THROWABLE_BUILTIN);
+    builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_RANGE_ERROR, GlobalTypeId::RANGE_ERROR_BUILTIN);
     // Nullish assertions emit this constructor without a source call to resolve.
     builtinNameMappings_.emplace(compiler::Signatures::BUILTIN_NULLPOINTER_ERROR,
                                  GlobalTypeId::NULL_POINTER_ERROR_BUILTIN);
@@ -249,6 +250,11 @@ Type *GlobalTypesHolder::GlobalNumericBuiltinType()
 Type *GlobalTypesHolder::GlobalMapBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::MAP_BUILTIN));
+}
+
+Type *GlobalTypesHolder::GlobalRangeErrorBuiltinType()
+{
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::RANGE_ERROR_BUILTIN));
 }
 
 Type *GlobalTypesHolder::GlobalThrowableBuiltinType()

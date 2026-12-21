@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/typeErasure.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
@@ -64,9 +65,8 @@ ir::ClassProperty const *FieldStorage(varbinder::Variable const *field)
 
 checker::Type const *ArrayElementType(checker::Checker const *checker, checker::Type const *array)
 {
-    auto *view = array->AsArrayType();
-    auto *element = view->ElementType();
-    return view->IsValueArray() ? checker->MaybeUnboxType(element) : element;
+    auto *element = checker->GetElementTypeOfArray(array);
+    return array->IsArrayType() && array->AsArrayType()->IsValueArray() ? checker->MaybeUnboxType(element) : element;
 }
 
 bool ArrayAccess::IsIndexType(checker::Type const *type)
@@ -277,6 +277,37 @@ static bool VerifyArrayAccess(checker::TypeRelation *relation, ir::ScriptFunctio
            ((receiverStops || indexStops) ? array.type->IsNeverType() : relation->IsIdenticalTo(array.type, element));
 }
 
+static bool VerifyRestArray(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                            std::unordered_set<varbinder::Variable const *> const &locals, RestArray const &rest)
+{
+    if (rest.input == nullptr || rest.type == nullptr || !VerifyValue(relation, function, locals, *rest.input)) {
+        return false;
+    }
+    auto *input = rest.input->Type();
+    if (!input->IsArrayType() || input->AsArrayType()->IsValueArray() ||
+        !input->AsArrayType()->ElementType()->IsAnyType()) {
+        return false;
+    }
+    auto *checker = relation->GetChecker();
+    if (rest.type->IsArrayType()) {
+        if (!checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(rest.type->AsArrayType())) {
+            return false;
+        }
+    } else if (!rest.type->IsResizableArrayType()) {
+        return false;
+    }
+    auto *element = ArrayElementType(checker, rest.type);
+    if (element->IsReferenceType()) {
+        return rest.unbox == nullptr;
+    }
+    auto *unbox = rest.unbox;
+    return rest.type->IsArrayType() && rest.type->AsArrayType()->IsValueArray() && unbox != nullptr &&
+           unbox->HasFunction() && !unbox->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
+           unbox->ArgCount() == 0 && !unbox->HasRestParameter() &&
+           relation->IsIdenticalTo(element, unbox->ReturnType()) &&
+           relation->IsIdenticalTo(checker->MaybeBoxType(element), unbox->Owner());
+}
+
 bool NumericComparison::Supports(lexer::TokenType op)
 {
     using lexer::TokenType;
@@ -390,6 +421,9 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     }
     if (auto *array = std::get_if<ArrayAccess>(&value.operation)) {
         return VerifyArrayAccess(relation, function, locals, *array);
+    }
+    if (auto *rest = std::get_if<RestArray>(&value.operation)) {
+        return VerifyRestArray(relation, function, locals, *rest);
     }
     if (auto *binary = std::get_if<Arithmetic>(&value.operation)) {
         auto valid = [&](Value const *input) {

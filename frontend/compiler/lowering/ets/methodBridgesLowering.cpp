@@ -516,7 +516,7 @@ static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition,
     if (hasBody) {
         auto *target = implementation->ApplyTypeArguments(checker->Relation(), &substitution);
         ES2PANDA_ASSERT(IsInstanceEntry(target));
-        BuildForwardingBody(context, method->Function(), target, {});
+        BuildBridgeBody(context, method->Function(), target);
     }
     ES2PANDA_ASSERT(checker->IsAnyError() || checker::RuntimeSignatureIsIdenticalTo(method->BridgeDeclaration(),
                                                                                 method->Function()->Signature()));

@@ -114,6 +114,13 @@ struct ArrayAccess {
     static bool IsIndexType(checker::Type const *type);
 };
 
+// Copy the erased open-rest slot into fresh storage for the checked callee.
+struct RestArray {
+    Value const *input;
+    checker::Type const *type;
+    checker::Signature const *unbox {};
+};
+
 struct Arithmetic {
     lexer::TokenType op;
     Value const *left;
@@ -168,7 +175,8 @@ struct Conditional {
 
 struct Value {
     ir::AstNode const *origin;
-    std::variant<LocalRead, LocalWrite, Field, ArrayAccess, Constant, Arithmetic, Cast, Call, Conditional> operation;
+    std::variant<LocalRead, LocalWrite, Field, ArrayAccess, RestArray, Constant, Arithmetic, Cast, Call, Conditional>
+        operation;
 
     checker::Type const *Type() const;
 };

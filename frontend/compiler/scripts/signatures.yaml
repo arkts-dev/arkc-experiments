@@ -207,6 +207,9 @@ builtins:
   - name: Throwable
     package: PKG_STD_CORE
     ref: BUILTIN_THROWABLE
+  - name: RangeError
+    package: PKG_STD_CORE
+    ref: BUILTIN_RANGE_ERROR
   - name: NullPointerError
     package: PKG_STD_CORE
     ref: BUILTIN_NULLPOINTER_ERROR

@@ -16,12 +16,10 @@
 #include "checker/checker.h"
 #include "checker/objectMembers.h"
 #include "checker/scopeContext.h"
-#include "checker/signatureMatch.h"
 #include "checker/typeErasure.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
-#include "checker/types/ets/resizableArrayType.h"
-#include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
@@ -46,7 +44,6 @@
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
-#include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/blockExpression.h"
@@ -54,7 +51,6 @@
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/thisExpression.h"
 #include "ir/opaqueTypeNode.h"
@@ -116,12 +112,6 @@ struct LambdaClassInvokeInfo final {
     ir::MethodDefinition *callee = nullptr;
     ir::ClassDefinition *classDefinition = nullptr;
     checker::Substitution *substitution = nullptr;
-
-    bool NeedsPacking() const
-    {
-        return lambdaSignature->HasRestParameter() ||
-               lambdaSignature->InvocationArity() >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
-    }
 };
 
 static std::pair<ir::AstNode *, ir::ScriptFunction *> FindEnclosingClassAndFunction(ir::AstNode *ast)
@@ -751,134 +741,6 @@ static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context 
     return fields;
 }
 
-// An open rest occupies one invocation argument. The body needs storage for
-// its declared element type: an Object rest accessed through a string rest can
-// store an arbitrary Object, and a ValueArray needs primitive slots.
-static ir::Expression *UnpackRest(public_lib::Context *ctx, checker::Type *rest, ir::Expression *input)
-{
-    auto *checker = ctx->GetChecker();
-    auto *element = checker->GetElementTypeOfArray(rest);
-    auto *parser = ctx->parser;
-    auto source = GenName(ctx).View();
-    auto result = GenName(ctx).View();
-    auto *length = parser->CreateFormattedExpression("@@I1.length", source);
-    auto *storage = rest->IsArrayType()
-                        ? CreateUninitializedFixedArray(ctx, length, rest)
-                        : CreateUninitializedResizableArray(ctx, length, checker->CreateResizableArrayType(element));
-    auto store = rest->IsArrayType() ? "@@I6[i] = @@I7[i] as @@T8;" : "@@I6.$_set(i, @@I7[i] as @@T8);";
-    return parser->CreateFormattedExpression(
-        std::string(
-            "let @@I1 = @@E2 as FixedArray<Any>; let @@I3 = @@E4; for (let i: int = 0; i < @@I5.length; i = i + 1) {") +
-            store + "} @@I9",
-        source, input, result, storage, source, result, source, element, result);
-}
-
-static void AddCapturedVarsToCallArguments(public_lib::Context *ctx, LambdaInfo const *info,
-                                           ArenaVector<ir::Expression *> &callArguments)
-{
-    auto *parser = ctx->parser;
-    for (const auto *const captured : *info->capturedVars) {
-        auto *arg = parser->CreateFormattedExpression("this.@@I1", AvoidMandatoryThis(captured->Name()));
-        callArguments.push_back(arg);
-    }
-}
-
-static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *ctx, LambdaInfo const *info,
-                                                          LambdaClassInvokeInfo const *lciInfo,
-                                                          ArenaVector<ir::Expression *> callArguments)
-{
-    auto *allocator = ctx->allocator;
-    auto *parser = ctx->parser;
-    ir::Expression *const calleeReceiver =
-        info->callReceiver != nullptr
-            ? parser->CreateFormattedExpression("this.@@I1", "$this")
-            : lciInfo->callee->Parent()->AsClassDefinition()->Ident()->Clone(allocator, nullptr);
-
-    auto *calleeMemberExpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
-        allocator, calleeReceiver, lciInfo->callee->Key()->Clone(allocator, nullptr)->AsExpression(),
-        ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-
-    auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, calleeMemberExpr,
-                                                                         std::move(callArguments), nullptr, false);
-
-    ArenaVector<ir::TypeNode *> arguments(allocator->Adapter());
-    if (auto *params = lciInfo->classDefinition->TypeParams(); params != nullptr) {
-        for (auto *param : params->Params()) {
-            auto *type = param->Name()->AsIdentifier()->Variable()->TsType();
-            arguments.push_back(ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator));
-        }
-    } else {
-        auto append = [&](checker::Type *type) {
-            auto *applied = type->Substitute(ctx->GetChecker()->Relation(), lciInfo->substitution);
-            arguments.push_back(ctx->AllocNode<ir::OpaqueTypeNode>(applied, allocator));
-        };
-        if (info->funcRefTypeParams != nullptr) {
-            for (auto *argument : info->funcRefTypeParams->Params()) {
-                append(argument->TsType());
-            }
-        } else if (lciInfo->callee->Function()->TypeParams() != nullptr) {
-            for (auto *param : lciInfo->lambdaSignature->TypeParams()) {
-                append(param);
-            }
-        }
-    }
-    if (!arguments.empty()) {
-        auto *typeArgs =
-            util::NodeAllocator::ForceSetParent<ir::TSTypeParameterInstantiation>(allocator, std::move(arguments));
-        call->SetTypeParams(typeArgs);
-        typeArgs->SetParent(call);
-    }
-    return call;
-}
-
-// LEGACY Packed calls still require an arity guard and rest calls can
-// require allocating and filling a container. Their bodies use the source
-// checker until these operations are represented in typed bodies.
-static void BuildPackedOrRestInvoke(public_lib::Context *ctx, LambdaInfo const *info, LambdaClassInvokeInfo *lciInfo,
-                                    ArenaVector<ir::Statement *> &body, ArenaVector<ir::Expression *> const &params)
-{
-    auto *allocator = ctx->Allocator();
-    auto *checker = ctx->GetChecker();
-    auto *parser = ctx->parser;
-    auto *signature = lciInfo->lambdaSignature;
-    auto arity = signature->InvocationArity();
-    bool packed = arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
-    ArenaVector<ir::Expression *> arguments(allocator->Adapter());
-    AddCapturedVarsToCallArguments(ctx, info, arguments);
-    util::StringView array;
-    if (packed) {
-        array = params.front()->AsParameterExpression()->Ident()->Name();
-        body.push_back(parser->CreateFormattedStatement("if (@@I1.length != " + std::to_string(arity) +
-                                                            ") { throw new RangeError(\"Wrong argument count\"); }",
-                                                        array));
-    }
-    auto input = [&](size_t index) -> ir::Expression * {
-        return packed
-                   ? parser->CreateFormattedExpression("@@I1[" + std::to_string(index) + "]", array)
-                   : ctx->AllocNode<ir::Identifier>(params[index]->AsParameterExpression()->Ident()->Name(), allocator);
-    };
-    ArenaVector<ir::Expression *> suffix(allocator->Adapter());
-    for (size_t i = 0; i < signature->FixedParameterCount(); ++i) {
-        auto *type = checker::GetCallParameterType(checker, signature, i, false);
-        type = type->Substitute(checker->Relation(), lciInfo->substitution);
-        auto *value = parser->CreateFormattedExpression("@@E1 as @@T2", input(i), type);
-        (i < signature->ArgCount() ? arguments : suffix).push_back(value);
-    }
-    if (auto *rest = signature->RestContainer()) {
-        auto *type = rest->Substitute(checker->Relation(), lciInfo->substitution);
-        auto *value = signature->HasOpenRest() ? UnpackRest(ctx, type, input(signature->ArgCount()))
-                                               : ctx->AllocNode<ir::ArrayExpression>(std::move(suffix), allocator);
-        arguments.push_back(ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, allocator, value));
-    }
-    auto *call = CreateCallForLambdaClassInvoke(ctx, info, lciInfo, std::move(arguments));
-    ir::Expression *result = call;
-    if (signature->ReturnType()->IsUndefinedType()) {
-        body.push_back(util::NodeAllocator::ForceSetParent<ir::ExpressionStatement>(allocator, call));
-        result = ctx->AllocNode<ir::UndefinedLiteral>();
-    }
-    body.push_back(util::NodeAllocator::ForceSetParent<ir::ReturnStatement>(allocator, result));
-}
-
 static ir::ScriptFunction *CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo const *info,
                                                          LambdaClassInvokeInfo *lciInfo)
 {
@@ -902,9 +764,6 @@ static ir::ScriptFunction *CreateLambdaClassInvokeMethod(public_lib::Context *ct
         for (size_t i = 0; i < arity; ++i) {
             parameter(anyType);
         }
-    }
-    if (lciInfo->NeedsPacking()) {
-        BuildPackedOrRestInvoke(ctx, info, lciInfo, body, params);
     }
 
     // An extension receiver is one ordinary argument here. Only the source
@@ -1050,9 +909,9 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     ScopesInitPhase::RunExternalNode(classDeclaration, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(classDeclaration, varBinder->TopScope());
     checker->Analyzer().CheckNode(classDeclaration);
-    if (!checker->IsAnyError() && !invoke.NeedsPacking()) {
+    if (!checker->IsAnyError()) {
         auto *target = InvokeTarget(checker, invoke);
-        BuildForwardingBody(ctx, invokeFunction, target, captures);
+        BuildInvokeBody(ctx, invokeFunction, target, captures, signature->InvocationArity());
     }
     return classDeclaration;
 }

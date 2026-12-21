@@ -31,8 +31,9 @@ class ClassProperty;
 
 namespace ark::es2panda::compiler {
 
-void BuildForwardingBody(public_lib::Context *context, ir::ScriptFunction *function, checker::Signature const *target,
-                         std::vector<ir::ClassProperty *> const &captures);
+void BuildBridgeBody(public_lib::Context *ctx, ir::ScriptFunction *function, checker::Signature const *target);
+void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, checker::Signature const *target,
+                     std::vector<ir::ClassProperty *> const &captures, size_t arity);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 
 class BuildTypedBodies final : public Phase {

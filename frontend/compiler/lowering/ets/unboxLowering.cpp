@@ -1002,6 +1002,17 @@ static tir::Value const *LowerArrayAccess(UnboxContext *ctx, ir::AstNode const *
     return ctx->allocator->New<tir::Value>(tir::Value {origin, access});
 }
 
+static tir::Value const *LowerRestArray(UnboxContext *ctx, ir::AstNode const *origin, tir::RestArray rest)
+{
+    rest.input = LowerValue(ctx, rest.input);
+    if (rest.input->Type()->IsNeverType()) {
+        return rest.input;
+    }
+    auto *element = tir::ArrayElementType(ctx->checker, rest.type);
+    rest.unbox = element->IsPrimitiveType() ? UnboxMethod(ctx, element).second : nullptr;
+    return ctx->allocator->New<tir::Value>(tir::Value {origin, rest});
+}
+
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
 {
     if (auto *read = std::get_if<tir::LocalRead>(&value->operation)) {
@@ -1024,6 +1035,9 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     }
     if (auto *array = std::get_if<tir::ArrayAccess>(&value->operation)) {
         return LowerArrayAccess(ctx, value->origin, *array);
+    }
+    if (auto *rest = std::get_if<tir::RestArray>(&value->operation)) {
+        return LowerRestArray(ctx, value->origin, *rest);
     }
     if (auto *binary = std::get_if<tir::Arithmetic>(&value->operation)) {
         auto *type = ctx->checker->MaybeUnboxType(binary->type);

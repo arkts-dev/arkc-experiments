@@ -2631,6 +2631,44 @@ TEST_F(GlobalObjectTypeTest, TypedArraysKeepPhysicalReadSlots)
     EXPECT_EQ(seen, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedRestArrayRequiresErasedInputAndConcreteStorage)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("rest_array.ets", R"(
+        function keep(...values: FixedArray<string>): FixedArray<string> { return values; }
+        function reference(): (...values: FixedArray<string>) => FixedArray<string> { return keep; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "invoke") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto *target = std::get_if<tir::Call>(&result->operation);
+        ASSERT_NE(target, nullptr);
+        ASSERT_EQ(target->inputs.size(), 1U);
+        auto value = *target->inputs[0];
+        auto *rest = std::get_if<tir::RestArray>(&value.operation);
+        ASSERT_NE(rest, nullptr);
+        auto copy = *body;
+        auto ret = *result;
+        std::get<tir::Call>(ret.operation).inputs[0] = &value;
+        std::get<tir::Return>(copy.code.statements.back()).value = &ret;
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, copy));
+        auto *input = rest->input;
+        rest->input = target->inputs[0];
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, copy));
+        rest->input = input;
+        rest->type = Checker()->GlobalObjectType();
+        EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, copy));
+        return;
+    }
+    FAIL() << "Missing typed invoke body for keep";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
 {
     public_lib::Context *context = nullptr;
