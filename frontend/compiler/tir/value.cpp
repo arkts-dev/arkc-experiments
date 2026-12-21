@@ -258,7 +258,9 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
     }
     auto const supplied = call.inputs.size() - offset;
     auto const count = site.ParameterCount();
-    if (supplied < target->MinArgCount() || supplied > count || (target->HasRestParameter() && supplied != count)) {
+    bool const abrupt = !call.inputs.empty() && call.inputs.back()->Type()->IsNeverType();
+    if (supplied > count ||
+        (!abrupt && (supplied < target->MinArgCount() || (target->HasRestParameter() && supplied != count)))) {
         return false;
     }
     if (target->HasSignatureFlag(checker::SignatureFlags::STATIC) != (site.kind == CallSite::Kind::STATIC)) {
@@ -295,7 +297,7 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
             return false;
         }
     }
-    for (size_t i = supplied; i < count; ++i) {
+    for (size_t i = supplied; !abrupt && i < count; ++i) {
         // The VM receives an undefined reference without an argument conversion.
         if (!site.ParameterAt(i).storage->IsReferenceType()) {
             return false;
@@ -816,7 +818,7 @@ bool Try::FallsThrough() const
                                               [](auto const &handler) { return handler.body.FallsThrough(); });
 }
 
-static bool FallsThrough(Statement const &last)
+bool FallsThrough(Statement const &last)
 {
     if (auto *block = std::get_if<Block *>(&last)) {
         return (*block)->FallsThrough();

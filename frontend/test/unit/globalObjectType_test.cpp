@@ -4889,6 +4889,41 @@ TEST_F(GlobalObjectTypeTest, TypedLocalAssignmentYieldsTheCheckedValue)
     FAIL() << "Missing typed assignment result";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedCallsEndBeforeArgumentsWithoutAnEvaluationPath)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("nonreturning_argument.ets", R"(
+        function stop<T extends never>(): T { throw new Error("stop"); }
+        function consume(arg: Any, action: () => void): void {}
+        function run(): never { consume(stop<never>(), () => {}); }
+        function choose(): string { if (false) { return 7; } return "selected"; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() == "run") {
+            ASSERT_EQ(body->code.statements.size(), 1U);
+            auto const &statement = std::get<tir::Evaluate>(body->code.statements.front());
+            auto const &exit = std::get<tir::Sequence>(statement.value->operation);
+            ASSERT_EQ(exit.code.statements.size(), 1U);
+            auto const &prefix = std::get<tir::Evaluate>(exit.code.statements.front());
+            auto const &call = std::get<tir::Call>(prefix.value->operation);
+            ASSERT_EQ(call.inputs.size(), 1U);
+            EXPECT_TRUE(call.inputs[0]->Type()->IsNeverType());
+            EXPECT_TRUE(exit.result->Type()->IsNeverType());
+        } else if (function->Id()->Name() == "choose") {
+            ASSERT_EQ(body->code.statements.size(), 1U);
+            EXPECT_TRUE(std::holds_alternative<tir::Return>(body->code.statements.front()));
+        } else {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

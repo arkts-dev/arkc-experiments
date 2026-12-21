@@ -17,6 +17,7 @@
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
 #include "checker/declarations.h"
+#include "checker/literalValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
@@ -262,6 +263,7 @@ struct BodyBuilder {
     }
 
     bool FillBlock(tir::Block &block, ir::Statement *source) const;
+    bool Statements(tir::Block &block, ArenaVector<ir::Statement *> const &statements) const;
     bool Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope *scope, ir::Statement *statement) const;
     bool Statement(tir::Block &block, ir::Statement *statement) const;
     bool Branch(tir::Block &block, ir::IfStatement *statement) const;
@@ -893,6 +895,16 @@ static tir::Value const *BuildStoredValue(BodyBuilder const &body, ir::Expressio
     return CopyAssignmentInput(body.ctx, body.Operand(source, result));
 }
 
+static tir::Value *TrapAfter(public_lib::Context *ctx, tir::Value const *value)
+{
+    auto *allocator = ctx->Allocator();
+    auto *origin = value->origin;
+    tir::Sequence sequence {allocator};
+    sequence.code.statements.emplace_back(tir::Evaluate {value});
+    sequence.result = allocator->New<tir::Value>(tir::Value {origin, tir::Trap {ctx->GetChecker()->GlobalNeverType()}});
+    return allocator->New<tir::Value>(tir::Value {origin, std::move(sequence)});
+}
+
 static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site, tir::Operands arguments,
                                      tir::Value const *receiver = nullptr, checker::Signature const *arrow = nullptr,
                                      PlannedCall *plan = nullptr, bool discarded = false)
@@ -957,6 +969,14 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
             return nullptr;
         }
         append(input);
+        if (input->Type()->IsNeverType() && !packed && !spreadsTuple && plan == nullptr) {
+            // Any missing slots are unreachable. Keep the receiver's and
+            // preceding arguments' conversions in the call's checked layout.
+            site.assignmentType = nullptr;
+            auto *evaluation =
+                allocator->New<tir::Value>(tir::Value {site.origin, tir::Call {site, std::move(inputs)}});
+            return TrapAfter(body.ctx, evaluation);
+        }
     }
     if (spreadsTuple) {
         auto *spread = arguments[supplied]->AsSpreadElement();
@@ -1180,8 +1200,8 @@ static tir::Value const *BuildSourceCall(BodyBuilder const &body, tir::SourceCal
         auto *object = source.receiver;
         receiver = object == nullptr ? ReadThis(body.ctx, body.function->Scope(), source.site.origin)
                                      : body.Operand(object, source.receiverType);
-        if (receiver == nullptr) {
-            return nullptr;
+        if (receiver == nullptr || receiver->Type()->IsNeverType()) {
+            return receiver;
         }
         if (source.site.origin->IsCallExpression()) {
             auto *call = source.site.origin->AsCallExpression();
@@ -1247,8 +1267,8 @@ static tir::Value const *BuildInvocation(BodyBuilder const &body, ir::CallExpres
             receiver = values.Cast(receiver, physical);
         }
     }
-    if (receiver == nullptr) {
-        return nullptr;
+    if (receiver == nullptr || receiver->Type()->IsNeverType()) {
+        return receiver;
     }
     auto *entry = tir::InvocationEntry(body.ctx->GetChecker(), arity);
     tir::CallSite site {tir::CallSite::Kind::VIRTUAL, expr, entry->ReturnType(), entry};
@@ -2461,7 +2481,15 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), adaptation->locals, adaptation->leading);
     }
     if (expr->IsCallExpression()) {
-        return BuildCall(*this, expr->AsCallExpression());
+        auto *value = BuildCall(*this, expr->AsCallExpression());
+        auto *checker = ctx->GetChecker();
+        if (value == nullptr || value->Type()->IsNeverType() ||
+            checker::CanCompleteNormally(checker, expr, expr->TsType())) {
+            return value;
+        }
+        // An applied result may be empty even when the declaration returns a
+        // type parameter. End execution if that entry unexpectedly returns.
+        return TrapAfter(ctx, value);
     }
     if (expr->IsNewClassInstanceExpression()) {
         return BuildConstruction(*this, expr->AsNewClassInstanceExpression());
@@ -2586,15 +2614,30 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
 
 bool BodyBuilder::Branch(tir::Block &block, ir::IfStatement *statement) const
 {
-    auto condition = BuildCondition(*this, statement->Test());
-    if (!condition || condition->NeverCompletes()) {
+    auto *test = statement->Test();
+    auto *allocator = ctx->Allocator();
+    auto const known = test->IsBigIntLiteral() ? std::nullopt : checker::GetLiteralTruthiness(test);
+    if (known) {
+        auto *arm = *known ? statement->Consequent() : statement->Alternate();
+        if (arm == nullptr) {
+            return true;
+        }
+        auto *selected = allocator->New<tir::Block>(NewBlock(block.scope));
+        if (!FillBlock(*selected, arm)) {
+            return false;
+        }
+        block.statements.emplace_back(selected);
+        return true;
+    }
+    auto condition = BuildCondition(*this, test);
+    if (!condition) {
         return false;
     }
-    auto *allocator = ctx->Allocator();
     auto consequent = NewBlock(block.scope);
     auto alternate = NewBlock(block.scope);
-    if (!FillBlock(consequent, statement->Consequent()) ||
-        (statement->Alternate() != nullptr && !FillBlock(alternate, statement->Alternate()))) {
+    if (!condition->NeverCompletes() &&
+        (!FillBlock(consequent, statement->Consequent()) ||
+         (statement->Alternate() != nullptr && !FillBlock(alternate, statement->Alternate())))) {
         return false;
     }
     block.statements.emplace_back(
@@ -2779,10 +2822,8 @@ bool BodyBuilder::Switch(tir::Block &block, ir::SwitchStatement *statement) cons
             entry.miss =
                 tir::Condition {test, tir::Comparison {lexer::TokenType::PUNCTUATOR_NOT_EQUAL, lhs, rhs, type}};
         }
-        for (auto *child : clause->Consequent()) {
-            if (!builder.Statement(entry.body, child)) {
-                return false;
-            }
+        if (!builder.Statements(entry.body, clause->Consequent())) {
+            return false;
         }
     }
     block.statements.emplace_back(selection);
@@ -2854,8 +2895,21 @@ bool BodyBuilder::FillBlock(tir::Block &block, ir::Statement *source) const
     if (body != function->Body() && adaptation == nullptr) {
         block.scope = body->Scope();
     }
-    return block.scope != nullptr && std::all_of(body->Statements().begin(), body->Statements().end(),
-                                                 [&](auto *child) { return Statement(block, child); });
+    return block.scope != nullptr && Statements(block, body->Statements());
+}
+
+bool BodyBuilder::Statements(tir::Block &block, ArenaVector<ir::Statement *> const &statements) const
+{
+    for (auto *statement : statements) {
+        auto const first = block.statements.size();
+        if (!Statement(block, statement)) {
+            return false;
+        }
+        if (!std::all_of(block.statements.begin() + first, block.statements.end(), tir::FallsThrough)) {
+            break;
+        }
+    }
+    return true;
 }
 
 bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const

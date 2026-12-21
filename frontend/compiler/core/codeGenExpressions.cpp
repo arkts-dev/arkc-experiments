@@ -577,7 +577,8 @@ void CodeGen::EmitValue(tir::Value const &value)
     if (auto *constant = std::get_if<tir::Constant>(&value.operation)) {
         return EmitConstant(value.origin, *constant);
     }
-    if (std::holds_alternative<tir::Trap>(value.operation)) {
+    if (auto *trap = std::get_if<tir::Trap>(&value.operation)) {
+        SetAccumulatorType(trap->type);
         return EmitNeverError(value.origin);
     }
     if (auto *initial = std::get_if<tir::DefaultValue>(&value.operation)) {

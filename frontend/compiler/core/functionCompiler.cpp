@@ -437,7 +437,9 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
         if (auto *thrown = std::get_if<tir::Throw>(&statement)) {
             RegScope temps(etsg);
             etsg->EmitValue(*thrown->value);
-            etsg->ThrowAccumulator(thrown->value->origin);
+            if (!etsg->GetAccumulatorType()->IsNeverType()) {
+                etsg->ThrowAccumulator(thrown->value->origin);
+            }
             return false;
         }
         auto const &ret = std::get<tir::Return>(statement);

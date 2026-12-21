@@ -338,6 +338,8 @@ struct Jump {
 
 using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Loop *, Switch *, Try *, Jump>;
 
+bool FallsThrough(Statement const &statement);
+
 struct Block {
     // Generated regions can introduce temporaries without entering a source scope.
     varbinder::Scope *scope;
