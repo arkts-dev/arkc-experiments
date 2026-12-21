@@ -2009,22 +2009,43 @@ bool BodyBuilder::Evaluate(ArenaVector<T> &steps, varbinder::Scope *scope, ir::S
     return true;
 }
 
+static bool BuildInitializer(BodyBuilder const &builder, tir::Block &code, ir::ClassProperty *field)
+{
+    auto *type = field->TsType();
+    if (type == nullptr) {
+        return false;
+    }
+    auto *value = builder.Operand(field->Value(), type);
+    if (field->Value() != nullptr && value == nullptr) {
+        return false;
+    }
+    code.statements.emplace_back(tir::InitializeField {field, value});
+    return true;
+}
+
+static bool BuildStaticInitializer(BodyBuilder const &builder, tir::Block &code, ir::BlockStatement *source)
+{
+    auto plan = tir::PlanStaticInitializer(builder.function);
+    for (size_t i = 0; i <= plan.fields.size(); ++i) {
+        if (plan.blockIndex == i && !builder.FillBlock(code, source)) {
+            return false;
+        }
+        if (i < plan.fields.size() && !BuildInitializer(builder, code, plan.fields[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static bool BuildInitializers(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &code)
 {
     auto *owner = function->Signature()->Owner()->GetDeclNode()->AsClassDefinition();
+    BodyBuilder builder {ctx, function, code};
     for (auto *node : owner->Body()) {
-        if (!node->IsClassProperty() || node->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-            continue;
-        }
-        auto *field = node->AsClassProperty();
-        if (field->TsType() == nullptr) {
+        if (node->IsClassProperty() && !node->HasAnyModifier(ir::ModifierFlags::STATIC) &&
+            !BuildInitializer(builder, code, node->AsClassProperty())) {
             return false;
         }
-        auto *value = BodyBuilder {ctx, function, code}.Operand(field->Value(), field->TsType());
-        if (field->Value() != nullptr && value == nullptr) {
-            return false;
-        }
-        code.statements.emplace_back(tir::InitializeField {field, value});
     }
     return true;
 }
@@ -2153,7 +2174,7 @@ bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *fun
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function, PlannedCalls *calls)
 {
     auto *block = function->Body();
-    if (block == nullptr || !block->IsBlockStatement() || function->IsStaticBlock() || function->IsArrow() ||
+    if (block == nullptr || !block->IsBlockStatement() || function->IsArrow() ||
         function->IsDeclaredAsync() || function->Signature() == nullptr || !context->ShouldEmit(function)) {
         return std::nullopt;
     }
@@ -2162,9 +2183,15 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
         return std::nullopt;
     }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};
-    bool built = function->IsConstructor()
-                     ? BuildConstructor(context, function, code)
-                     : BodyBuilder {context, function, code, calls}.FillBlock(code, block->AsBlockStatement());
+    BodyBuilder builder {context, function, code, calls};
+    bool built;
+    if (function->IsConstructor()) {
+        built = BuildConstructor(context, function, code);
+    } else if (function->IsStaticBlock()) {
+        built = BuildStaticInitializer(builder, code, block->AsBlockStatement());
+    } else {
+        built = builder.FillBlock(code, block->AsBlockStatement());
+    }
     if (!built) {
         return std::nullopt;
     }

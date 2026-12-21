@@ -24,6 +24,7 @@
 #include <cstdint>
 #include <optional>
 #include <variant>
+#include <vector>
 
 namespace ark::es2panda::checker {
 class Checker;
@@ -317,6 +318,14 @@ struct ConstructorPlan {
 
 ConstructorPlan PlanConstructor(checker::Checker const *checker, ir::ScriptFunction const *function,
                                 ir::BlockStatement const *body);
+
+// Source order shared by typed construction and the remaining AST initializer path.
+struct StaticInitializerPlan {
+    std::vector<ir::ClassProperty *> fields;
+    size_t blockIndex;
+};
+
+StaticInitializerPlan PlanStaticInitializer(ir::ScriptFunction const *function);
 
 struct InitializeField {
     ir::ClassProperty *field;

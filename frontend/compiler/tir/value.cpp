@@ -24,6 +24,7 @@
 #include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/classStaticBlock.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
@@ -488,9 +489,12 @@ static bool VerifyEvaluation(checker::TypeRelation *relation, ir::ScriptFunction
             return false;
         }
         auto *slot = FieldStorage(field->variable);
-        // Checked static initializers still use the class initialization path.
-        if ((field->receiver == nullptr && slot->HasAnyModifier(ir::ModifierFlags::READONLY)) ||
-            !Fits(relation, statement.value->Type(), slot->TsType())) {
+        // An explicit write to a readonly static slot is permitted during
+        // initialization of its declaring class, including module storage.
+        bool const readonlyStatic = field->receiver == nullptr && slot->HasAnyModifier(ir::ModifierFlags::READONLY);
+        bool const ownsInitialization =
+            function->IsStaticBlock() && slot->Parent() == function->Signature()->Owner()->GetDeclNode();
+        if ((readonlyStatic && !ownsInitialization) || !Fits(relation, statement.value->Type(), slot->TsType())) {
             return false;
         }
     } else if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
@@ -639,6 +643,26 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         }
     }
     return VerifyCall(relation, call);
+}
+
+StaticInitializerPlan PlanStaticInitializer(ir::ScriptFunction const *function)
+{
+    auto *owner = function->Signature()->Owner()->GetDeclNode()->AsClassDefinition();
+    StaticInitializerPlan plan {};
+    bool const fieldsInBody = owner->IsGlobal() && owner->IsInitInCctor();
+    std::optional<size_t> blockIndex;
+    for (auto *member : owner->Body()) {
+        if (!owner->IsGlobal() && member->IsClassStaticBlock() &&
+            member->AsClassStaticBlock()->Function() == function) {
+            blockIndex = plan.fields.size();
+        }
+        if (!fieldsInBody && member->IsClassProperty() && member->HasAnyModifier(ir::ModifierFlags::STATIC) &&
+            member->AsClassProperty()->Value() != nullptr) {
+            plan.fields.push_back(member->AsClassProperty());
+        }
+    }
+    plan.blockIndex = blockIndex.value_or(plan.fields.size());
+    return plan;
 }
 
 ConstructorPlan PlanConstructor(checker::Checker const *checker, ir::ScriptFunction const *function,
@@ -821,8 +845,10 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             continue;
         }
         if (auto *init = std::get_if<InitializeField>(&operation)) {
-            if (!function->IsConstructor() || init->field == nullptr ||
-                init->field->HasAnyModifier(ir::ModifierFlags::STATIC) ||
+            bool const isStatic = function->IsStaticBlock();
+            if ((!isStatic && !function->IsConstructor()) || init->field == nullptr ||
+                init->field->HasAnyModifier(ir::ModifierFlags::STATIC) != isStatic ||
+                (isStatic && init->value == nullptr) ||
                 init->field->Parent() != function->Signature()->Owner()->GetDeclNode() ||
                 (init->value == nullptr) != (init->field->Value() == nullptr) ||
                 (init->value != nullptr && (!VerifyValue(relation, function, locals, *init->value) ||

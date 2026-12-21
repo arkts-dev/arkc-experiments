@@ -24,7 +24,6 @@
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
-#include "ir/base/classStaticBlock.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
@@ -113,23 +112,14 @@ void FunctionCompiler::ExtendWithDefaultReturn(CodeGen *etsg, const ir::AstNode 
 
 void FunctionCompiler::CompileAsStaticBlock(CodeGen *etsg, const ir::BlockStatement *block)
 {
-    const auto *classDef = etsg->ContainingObjectType()->GetDeclNode()->AsClassDefinition();
-
-    const bool fieldsInBody = classDef->IsGlobal() && classDef->IsInitInCctor();
-    bool compiledBlock = false;
-    for (const auto *prop : classDef->Body()) {
-        if (!classDef->IsGlobal() && prop->IsClassStaticBlock() &&
-            prop->AsClassStaticBlock()->Function()->Body() == block) {
+    auto plan = tir::PlanStaticInitializer(etsg->RootNode()->AsScriptFunction());
+    for (size_t i = 0; i <= plan.fields.size(); ++i) {
+        if (plan.blockIndex == i) {
             etsg->CompileStatements(block->Statements());
-            compiledBlock = true;
         }
-        if (!fieldsInBody && prop->IsClassProperty() && prop->HasAnyModifier(ir::ModifierFlags::STATIC) &&
-            prop->AsClassProperty()->Value() != nullptr) {
-            etsg->Compile(prop->AsClassProperty());
+        if (i < plan.fields.size()) {
+            etsg->Compile(plan.fields[i]);
         }
-    }
-    if (!compiledBlock) {
-        etsg->CompileStatements(block->Statements());
     }
 }
 
@@ -299,7 +289,9 @@ static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &
                 if (etsg->GetAccumulatorType()->IsNeverType()) {
                     return false;
                 }
-                etsg->StoreField(init->field, init->field->Key()->Variable(), etsg->GetThisReg());
+                auto receiver =
+                    init->field->HasAnyModifier(ir::ModifierFlags::STATIC) ? VReg::Invalid() : etsg->GetThisReg();
+                etsg->StoreField(init->field, init->field->Key()->Variable(), receiver);
             }
             continue;
         }

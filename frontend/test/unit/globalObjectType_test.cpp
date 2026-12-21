@@ -4071,6 +4071,34 @@ TEST_F(GlobalObjectTypeTest, TypedTypeOperatorsRetainSelectedRuntimeOperations)
     EXPECT_EQ(seen, 3U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedStaticInitializerKeepsFieldAndBlockOrder)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("static_initialization.ets", R"(
+        function mark(n: int): int { return n; }
+        class Order {
+            static readonly first: int = mark(1);
+            static { mark(2); }
+            static readonly last: int = mark(3);
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (!function->IsStaticBlock() || function->Signature()->Owner()->Name() != "Order") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto const &code = body->code.statements;
+        ASSERT_EQ(code.size(), 3U);
+        EXPECT_TRUE(std::holds_alternative<tir::Evaluate>(code[1]));
+        EXPECT_EQ(std::get<tir::InitializeField>(code.front()).field->Id()->Name(), "first");
+        EXPECT_EQ(std::get<tir::InitializeField>(code.back()).field->Id()->Name(), "last");
+        return;
+    }
+    FAIL() << "Missing typed static initializer";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;
