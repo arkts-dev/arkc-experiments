@@ -123,20 +123,14 @@ void AstCompiler::Compile(const ir::CatchClause *st) const
 void AstCompiler::Compile(const ir::ClassProperty *st) const
 {
     CodeGen *etsg = GetCodeGen();
-    if (st->Value() == nullptr && (st->TsType()->IsPrimitiveType() || st->HasAnyModifier(ir::ModifierFlags::OVERRIDE))) {
-        return;
-    }
-
     auto ttctx = compiler::TargetTypeContext(etsg, st->TsType());
     compiler::RegScope rs(etsg);
-
     if (st->Value() == nullptr) {
-        etsg->LoadDefaultValue(st, st->TsType());
-    } else {
-        etsg->Compile(st->Value());
-        if (st->Value()->TsType()->IsNeverType()) {
-            return;
-        }
+        return etsg->InitializeDefaultField(st);
+    }
+    etsg->Compile(st->Value());
+    if (st->Value()->TsType()->IsNeverType()) {
+        return;
     }
     auto receiver = st->HasAnyModifier(ir::ModifierFlags::STATIC) ? VReg::Invalid() : etsg->GetThisReg();
     etsg->StoreField(st, st->Key()->Variable(), receiver);

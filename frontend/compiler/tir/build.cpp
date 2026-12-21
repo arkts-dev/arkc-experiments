@@ -377,8 +377,13 @@ static tir::Value const *BuildCall(public_lib::Context *context, varbinder::Func
 {
     auto *target = call->Signature();
     auto *callee = call->Callee();
-    if (!HasTypedCallLayout(target, call->Arguments().size()) || callee->TsType() == nullptr ||
-        !callee->TsType()->IsMethodType() ||
+    if (!HasTypedCallLayout(target, call->Arguments().size()) || callee->TsType() == nullptr) {
+        return nullptr;
+    }
+    if (call->IsConstructorCall()) {
+        return BuildSourceCall(context, scope, tir::SourceCall::From(call));
+    }
+    if (!callee->TsType()->IsMethodType() ||
         !context->GetChecker()->Relation()->IsIdenticalTo(call->TsType(), target->ReturnType())) {
         return nullptr;
     }
@@ -826,14 +831,59 @@ static bool BuildStatement(public_lib::Context *ctx, ir::ScriptFunction *functio
     return true;
 }
 
+static bool BuildInitializers(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &code)
+{
+    auto *owner = function->Signature()->Owner()->GetDeclNode()->AsClassDefinition();
+    for (auto *node : owner->Body()) {
+        if (!node->IsClassProperty() || node->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+            continue;
+        }
+        auto *field = node->AsClassProperty();
+        if (field->TsType() == nullptr || field->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+            return false;
+        }
+        auto *value = BuildValue(ctx, function->Scope(), field->Value(), field->TsType());
+        if (field->Value() != nullptr && value == nullptr) {
+            return false;
+        }
+        code.statements.emplace_back(tir::InitializeField {field, value});
+    }
+    return true;
+}
+
+static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &code)
+{
+    auto *body = function->Body()->AsBlockStatement();
+    auto plan = tir::PlanConstructor(ctx->GetChecker(), function, body);
+    if (auto *base = plan.implicitBase) {
+        auto *self = ReadThis(ctx, function->Scope(), function);
+        if (!HasTypedCallLayout(base, 0) || self == nullptr) {
+            return false;
+        }
+        auto *call = BuildFixedCall(ctx, function->Scope(),
+                                    {tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base}, {}, self);
+        code.statements.emplace_back(tir::Evaluate {call});
+    }
+    auto const &statements = body->Statements();
+    for (size_t i = 0; i <= statements.size(); ++i) {
+        if (plan.fieldIndex == i && !BuildInitializers(ctx, function, code)) {
+            return false;
+        }
+        if (i < statements.size() &&
+            (statements[i]->IsBlockStatement() || !BuildStatement(ctx, function, code, statements[i]))) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // Convert only complete bodies before any lowering can rewrite their operands.
 // A body with unsupported operations stays with the AST pipeline as a whole.
 static std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function)
 {
     auto *block = function->Body();
-    if (block == nullptr || !block->IsBlockStatement() || function->IsConstructor() || function->IsStaticBlock() ||
-        function->IsArrow() || function->IsDeclaredAsync() || function->Signature() == nullptr ||
-        !context->ShouldEmit(function)) {
+    if (block == nullptr || !block->IsBlockStatement() || function->IsStaticBlock() || function->IsArrow() ||
+        function->IsDeclaredAsync() || function->Signature() == nullptr || !context->ShouldEmit(function)) {
         return std::nullopt;
     }
     auto *owner = function->Signature()->Owner()->GetDeclNode();
@@ -841,7 +891,9 @@ static std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::
         return std::nullopt;
     }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};
-    if (!BuildStatement(context, function, code, block->AsBlockStatement())) {
+    bool built = function->IsConstructor() ? BuildConstructor(context, function, code)
+                                           : BuildStatement(context, function, code, block->AsBlockStatement());
+    if (!built) {
         return std::nullopt;
     }
     auto *resultType = function->Signature()->ReturnType();

@@ -90,6 +90,8 @@ public:
 
     using CheckHook = std::function<void(plib_alias::Context *)>;
 
+    bool CheckSource(std::string_view fileName, std::string_view src, const CheckHook &beforeCheck = {});
+
     void InitializeChecker(std::string_view fileName, std::string_view src, const CheckHook &afterCheck = {},
                            const CheckHook &beforeCheck = {})
     {

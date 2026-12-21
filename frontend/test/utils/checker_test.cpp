@@ -32,8 +32,7 @@ void CheckerTest::SetUpTestCase()
     }
 }
 
-bool CheckerTest::RunPhases(std::string_view fileName, std::string_view src, const CheckHook &afterCheck,
-                            const CheckHook &beforeCheck)
+bool CheckerTest::CheckSource(std::string_view fileName, std::string_view src, const CheckHook &beforeCheck)
 {
     const char *const path = es2pandaPath_.c_str();
     options_ = std::make_unique<util_alias::Options>(path, diagnosticEngine_);
@@ -73,8 +72,25 @@ bool CheckerTest::RunPhases(std::string_view fileName, std::string_view src, con
         if (!phase->Apply(ctx)) {
             return false;
         }
-        if (afterCheck && phase->Name() == "CheckerPhase") {
-            afterCheck(ctx);
+        if (phase->Name() == "CheckerPhase") {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool CheckerTest::RunPhases(std::string_view fileName, std::string_view src, const CheckHook &afterCheck,
+                            const CheckHook &beforeCheck)
+{
+    if (!CheckSource(fileName, src, beforeCheck)) {
+        return false;
+    }
+    if (afterCheck) {
+        afterCheck(publicContext_.get());
+    }
+    while (auto phase = phaseManager_->NextPhase()) {
+        if (!phase->Apply(publicContext_.get())) {
+            return false;
         }
     }
     return true;

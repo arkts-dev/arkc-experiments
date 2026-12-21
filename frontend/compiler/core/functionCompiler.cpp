@@ -49,37 +49,21 @@ static void CompileInstanceFieldInitializers(CodeGen *etsg)
     }
 }
 
-static void CompileConstructor(CodeGen *etsg, ir::ScriptFunction const *function,
-                               ArenaVector<ir::Statement *> const &statements)
+static void CompileConstructor(CodeGen *etsg, ir::ScriptFunction const *function, ir::BlockStatement const *body)
 {
-    // An implicit super call precedes the body, including parameter defaults.
-    // An explicit call executes at its written position. A delegated this()
-    // leaves field initialization to the constructor it invokes.
-    auto *base = etsg->Checker()->ImplicitSuperConstructor(function);
-    if (base != nullptr) {
+    auto plan = tir::PlanConstructor(etsg->Checker(), function, body);
+    if (auto *base = plan.implicitBase) {
         etsg->EmitCall({{tir::CallSite::Kind::DIRECT, function, base->ReturnType(), base}, {}});
     }
-    if (base != nullptr || etsg->ContainingObjectType()->SuperType() == nullptr) {
-        CompileInstanceFieldInitializers(etsg);
-        etsg->CompileStatements(statements);
-        return;
-    }
-    [[maybe_unused]] bool delegated = false;
-    for (auto *statement : statements) {
-        etsg->Compile(statement);
-        if (!statement->IsExpressionStatement()) {
-            continue;
+    auto const &statements = body->Statements();
+    for (size_t i = 0; i <= statements.size(); ++i) {
+        if (plan.fieldIndex == i) {
+            CompileInstanceFieldInitializers(etsg);
         }
-        auto *expr = statement->AsExpressionStatement()->GetExpression();
-        if (expr->IsCallExpression() && expr->AsCallExpression()->IsConstructorCall()) {
-            ES2PANDA_ASSERT(!delegated);
-            delegated = true;
-            if (expr->AsCallExpression()->Callee()->IsSuperExpression()) {
-                CompileInstanceFieldInitializers(etsg);
-            }
+        if (i < statements.size()) {
+            etsg->Compile(statements[i]);
         }
     }
-    ES2PANDA_ASSERT(delegated);
 }
 
 void FunctionCompiler::CompileSourceBlock(CodeGen *etsg, const ir::BlockStatement *block)
@@ -91,7 +75,7 @@ void FunctionCompiler::CompileSourceBlock(CodeGen *etsg, const ir::BlockStatemen
     if (scriptFunc->IsStaticBlock()) {
         CompileAsStaticBlock(etsg, block);
     } else if (scriptFunc->IsConstructor()) {
-        CompileConstructor(etsg, scriptFunc, statements);
+        CompileConstructor(etsg, scriptFunc, block);
     } else {
         etsg->CompileStatements(statements);
     }
@@ -203,6 +187,19 @@ static bool CompileBlock(CodeGen *etsg, tir::Block const &block)
         if (auto *branch = std::get_if<tir::If *>(&statement)) {
             if (!CompileBranch(etsg, **branch)) {
                 return false;
+            }
+            continue;
+        }
+        if (auto *init = std::get_if<tir::InitializeField>(&statement)) {
+            RegScope temps(etsg);
+            if (init->value == nullptr) {
+                etsg->InitializeDefaultField(init->field);
+            } else {
+                etsg->EmitValue(*init->value);
+                if (etsg->GetAccumulatorType()->IsNeverType()) {
+                    return false;
+                }
+                etsg->StoreField(init->field, init->field->Key()->Variable(), etsg->GetThisReg());
             }
             continue;
         }

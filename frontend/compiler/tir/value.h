@@ -22,9 +22,11 @@
 #include "util/ustring.h"
 
 #include <cstdint>
+#include <optional>
 #include <variant>
 
 namespace ark::es2panda::checker {
+class Checker;
 class TypeRelation;
 }
 
@@ -198,8 +200,23 @@ struct Throw {
     Value const *value;
 };
 
+// A delegated this() initializes the fields in its target constructor.
+// An explicit super() initializes them at the next statement boundary.
+struct ConstructorPlan {
+    checker::Signature const *implicitBase;
+    std::optional<size_t> fieldIndex;
+};
+
+ConstructorPlan PlanConstructor(checker::Checker const *checker, ir::ScriptFunction const *function,
+                                ir::BlockStatement const *body);
+
+struct InitializeField {
+    ir::ClassProperty *field;
+    Value const *value;  // A missing initializer uses the field's storage default.
+};
+
 struct If;
-using Statement = std::variant<Evaluate, Return, Throw, If *>;
+using Statement = std::variant<Evaluate, Return, Throw, InitializeField, If *>;
 
 struct Block {
     varbinder::Scope *scope;

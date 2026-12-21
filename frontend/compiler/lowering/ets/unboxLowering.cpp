@@ -1907,6 +1907,13 @@ static void LowerBlock(UnboxContext *ctx, tir::Block &block, checker::Type const
             thrown->value = ConvertValue(ctx, LowerValue(ctx, thrown->value), type);
             continue;
         }
+        if (auto *init = std::get_if<tir::InitializeField>(&operation)) {
+            HandleDeclarationNode(ctx, init->field);
+            if (init->value != nullptr) {
+                init->value = ConvertValue(ctx, LowerValue(ctx, init->value), init->field->TsType());
+            }
+            continue;
+        }
         auto &statement = std::get<tir::Evaluate>(operation);
         statement.value = LowerValue(ctx, statement.value);
         if (auto *decl = std::get_if<ir::VariableDeclarator *>(&statement.destination)) {

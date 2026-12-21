@@ -992,6 +992,7 @@ static ir::NewClassInstanceExpression *CreateConstructorCall(public_lib::Context
         return nullptr;
     }
     checker->ValidateSignatureAccessibility(constructedType, constructors.front(), lambdaOrFuncRef);
+    BuildTypedBody(ctx, constructors.front()->Function());
 
     auto *newExpr = util::NodeAllocator::ForceSetParent<ir::NewClassInstanceExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(constructedType, allocator), std::move(args));

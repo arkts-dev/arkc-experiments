@@ -42,6 +42,10 @@ class Checker;
 struct ReferenceCastCheck;
 }
 
+namespace ark::es2panda::ir {
+class ClassProperty;
+}
+
 namespace ark::es2panda::tir {
 struct Arithmetic;
 struct Condition;
@@ -278,6 +282,7 @@ public:
     void StoreVar(const ir::Identifier *node);
 
     void LoadField(const ir::AstNode *node, const varbinder::Variable *field, VReg receiver = VReg::Invalid());
+    void InitializeDefaultField(ir::ClassProperty const *field);
     void StoreField(const ir::AstNode *node, const varbinder::Variable *field, VReg receiver = VReg::Invalid());
 
     void LoadThis(const ir::AstNode *node);

@@ -2669,6 +2669,47 @@ TEST_F(GlobalObjectTypeTest, TypedRestArrayRequiresErasedInputAndConcreteStorage
     FAIL() << "Missing typed invoke body for keep";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedConstructorsInitializeFieldsAfterSuperExactlyOnce)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("constructors.ets", R"(
+        class Parent { constructor(n: int) {} }
+        class Child extends Parent {
+            x: int = 1;
+            y: string | undefined;
+            constructor(n: int) { super(n); this.x = n; }
+            constructor() { this(3); }
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        if (!function->IsConstructor() || function->Signature()->Owner()->Name() != "Child") {
+            continue;
+        }
+        ++seen;
+        auto *relation = Checker()->Relation();
+        ASSERT_TRUE(tir::VerifyBody(relation, function, *body));
+        auto copy = *body;
+        auto &steps = copy.code.statements;
+        if (function->Signature()->ArgCount() == 0U) {
+            ASSERT_EQ(steps.size(), 1U);
+            steps.clear();
+        } else {
+            ASSERT_EQ(steps.size(), 4U);
+            ASSERT_NE(std::get<tir::InitializeField>(steps[1]).value, nullptr);
+            ASSERT_EQ(std::get<tir::InitializeField>(steps[2]).value, nullptr);
+            std::swap(steps[1], steps[2]);
+            EXPECT_FALSE(tir::VerifyBody(relation, function, copy));
+            std::swap(steps[1], steps[2]);
+            steps.erase(steps.begin() + 1);
+        }
+        EXPECT_FALSE(tir::VerifyBody(relation, function, copy));
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedConstructionAndThrowKeepPhysicalContracts)
 {
     public_lib::Context *context = nullptr;
@@ -4542,20 +4583,17 @@ TEST_F(GlobalObjectTypeTest, SubstitutionPreservesTheVarianceExemptionOnAParamet
 
 TEST_F(GlobalObjectTypeTest, AbstractValidationOwnsParentQueriesAfterRecheck)
 {
-    bool checked = false;
-    InitializeChecker("abstract_query_recheck.ets", R"(
+    ASSERT_TRUE(CheckSource("abstract_query_recheck.ets", R"(
 abstract class AbstractQueryParent { abstract read(): int; }
 abstract class AbstractQueryChild extends AbstractQueryParent { read(): int { return 7; } }
-)", [&](public_lib::Context *) {
-        auto *checker = Checker();
-        auto *child = FindClassType(checker->Binder(), "AbstractQueryChild")->AsObjectType();
-        // This is a source judgment, queried before primitive/runtime lowering.
-        checker->ResetForRecheck();
-        EXPECT_TRUE(checker->ValidateOverriding(child, child->GetDeclNode()->Start()).empty());
-        EXPECT_TRUE(checker->ValidateOverriding(child, child->GetDeclNode()->Start()).empty());
-        checked = true;
-    });
-    EXPECT_TRUE(checked);
+)"));
+    auto *checker = Checker();
+    auto *child = FindClassType(checker->Binder(), "AbstractQueryChild")->AsObjectType();
+    // Reset invalidates constructor selection as well as override queries.
+    // The invalidated program cannot be lowered until it has been checked again.
+    checker->ResetForRecheck();
+    EXPECT_TRUE(checker->ValidateOverriding(child, child->GetDeclNode()->Start()).empty());
+    EXPECT_TRUE(checker->ValidateOverriding(child, child->GetDeclNode()->Start()).empty());
 }
 
 class ReadonlyCollectionMetadataTest : public test::utils::MetadataTest {};

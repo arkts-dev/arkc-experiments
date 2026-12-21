@@ -21,9 +21,12 @@
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/tir/value.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/expressionStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "lexer/token/number.h"
 #include "public/public.h"
@@ -454,6 +457,28 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     return VerifyCall(relation, call);
 }
 
+ConstructorPlan PlanConstructor(checker::Checker const *checker, ir::ScriptFunction const *function,
+                                ir::BlockStatement const *body)
+{
+    // An implicit super call precedes even parameter defaults. An explicit
+    // call executes at its written position, after any preceding effects.
+    auto *base = checker->ImplicitSuperConstructor(function);
+    if (base != nullptr || function->Signature()->Owner()->SuperType() == nullptr) {
+        return {base, 0U};
+    }
+    auto const &statements = body->Statements();
+    for (size_t i = 0; i < statements.size(); ++i) {
+        if (statements[i]->IsExpressionStatement()) {
+            auto *expr = statements[i]->AsExpressionStatement()->GetExpression();
+            if (expr->IsCallExpression() && expr->AsCallExpression()->IsConstructorCall()) {
+                return {nullptr, expr->AsCallExpression()->Callee()->IsSuperExpression() ? std::optional {i + 1U}
+                                                                                         : std::nullopt};
+            }
+        }
+    }
+    ES2PANDA_UNREACHABLE();
+}
+
 bool Block::FallsThrough() const
 {
     if (statements.empty()) {
@@ -511,6 +536,17 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
             }
             continue;
         }
+        if (auto *init = std::get_if<InitializeField>(&operation)) {
+            if (!function->IsConstructor() || init->field == nullptr ||
+                init->field->HasAnyModifier(ir::ModifierFlags::STATIC) ||
+                init->field->Parent() != function->Signature()->Owner()->GetDeclNode() ||
+                (init->value == nullptr) != (init->field->Value() == nullptr) ||
+                (init->value != nullptr && (!VerifyValue(relation, function, locals, *init->value) ||
+                                            !Fits(relation, init->value->Type(), init->field->TsType())))) {
+                return false;
+            }
+            continue;
+        }
         auto const &statement = std::get<Evaluate>(operation);
         if (statement.value == nullptr || !VerifyValue(relation, function, locals, *statement.value)) {
             return false;
@@ -543,10 +579,56 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
     return true;
 }
 
+static bool VerifyConstructor(ir::ScriptFunction const *function, Block const &code)
+{
+    auto *owner = function->Signature()->Owner();
+    auto const &members = owner->GetDeclNode()->AsClassDefinition()->Body();
+    auto next = members.begin();
+    auto skipOtherMembers = [&] {
+        while (next != members.end() &&
+               (!(*next)->IsClassProperty() || (*next)->HasAnyModifier(ir::ModifierFlags::STATIC))) {
+            ++next;
+        }
+    };
+    skipOtherMembers();
+    bool initialized = owner->SuperType() == nullptr;
+    for (auto const &statement : code.statements) {
+        if (auto *init = std::get_if<InitializeField>(&statement)) {
+            if (!initialized || next == members.end() || *next != init->field) {
+                return false;
+            }
+            ++next;
+            skipOtherMembers();
+            continue;
+        }
+        if (initialized && next != members.end()) {
+            return false;
+        }
+        auto *eval = std::get_if<Evaluate>(&statement);
+        auto *call = eval == nullptr ? nullptr : std::get_if<Call>(&eval->value->operation);
+        if (call == nullptr || call->site.kind != CallSite::Kind::DIRECT ||
+            !call->site.target->Function()->IsConstructor()) {
+            continue;
+        }
+        if (initialized) {
+            return false;
+        }
+        auto *target = call->site.target->Owner()->GetConstOriginalBaseType();
+        if (target == owner->GetConstOriginalBaseType()) {
+            next = members.end();  // this() initializes the same instance.
+        } else if (target != owner->SuperType()->GetConstOriginalBaseType()) {
+            return false;
+        }
+        initialized = true;
+    }
+    return initialized && next == members.end();
+}
+
 bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body)
 {
     std::unordered_set<varbinder::Variable const *> locals;
     return body.code.scope == function->Scope() && VerifyBlock(relation, function, body.code, locals) &&
+           (!function->IsConstructor() || VerifyConstructor(function, body.code)) &&
            (function->Signature()->ReturnType()->IsVoidType() || !body.code.FallsThrough());
 }
 

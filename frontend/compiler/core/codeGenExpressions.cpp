@@ -913,6 +913,16 @@ VReg CodeGen::GetThisReg() const
     return RegisterFor(params.front());
 }
 
+void CodeGen::InitializeDefaultField(ir::ClassProperty const *field)
+{
+    if (field->TsType()->IsPrimitiveType() || field->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
+        return;
+    }
+    LoadDefaultValue(field, field->TsType());
+    StoreField(field, field->Key()->Variable(),
+               field->HasAnyModifier(ir::ModifierFlags::STATIC) ? VReg::Invalid() : GetThisReg());
+}
+
 const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const checker::Type *type)
 {
     auto const checker = const_cast<checker::Checker *>(Checker());
