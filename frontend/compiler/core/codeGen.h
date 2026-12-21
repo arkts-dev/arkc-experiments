@@ -559,6 +559,7 @@ public:
     }
 
     void EmitEtsAsyncAwait(const ir::AstNode *node, const VReg promise);
+    void EmitAwait(ir::AstNode const *origin, checker::Type const *result);
     void EmitEtsAsyncDispatch(const ir::AstNode *node);
     void EmitEtsAsyncUnpack(const ir::AstNode *node, const VReg promise);
     void EmitEtsAsyncResolve(const ir::AstNode *node, const VReg value);

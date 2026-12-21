@@ -646,6 +646,12 @@ void CodeGen::EmitValue(tir::Value const &value)
         SetAccumulatorType(unary->type);
         return;
     }
+    if (auto *await = std::get_if<tir::Await>(&value.operation)) {
+        RegScope scope(this);
+        EmitValue(*await->operand);
+        EmitAwait(value.origin, await->type);
+        return;
+    }
     if (auto *test = std::get_if<tir::InstanceOf>(&value.operation)) {
         RegScope scope(this);
         EmitValue(*test->operand);
@@ -1027,6 +1033,34 @@ void CodeGen::CreateBigIntObject(const ir::AstNode *node, VReg arg0, std::string
 {
     Ra().Emit<InitobjShort>(node, AssemblerSignatureReference(signature), arg0, dummyReg_);
     SetAccumulatorType(Checker()->GlobalBigIntType());
+}
+
+void CodeGen::EmitAwait(ir::AstNode const *origin, checker::Type const *result)
+{
+    RegScope scope(this);
+    auto *type = GetAccumulatorType();
+    if (type->IsNeverType()) {
+        return;
+    }
+    if (type->IsVoidType()) {
+        LoadAccumulatorUndefined(origin);
+    }
+    auto argument = MoveAccToReg(origin);
+    auto *promise = Checker()->GlobalBuiltinPromiseType();
+    // Resolve preserves an existing promise, including one hidden by a wider type.
+    if (!type->IsObjectType() || type->AsObjectType()->GetConstOriginalBaseType() != promise) {
+        CallExact(origin, Signatures::BUILTIN_PROMISE_RESOLVE, argument);
+        SetAccumulatorType(promise);
+        StoreAccumulator(origin, argument);
+    }
+    if (Context()->config->options->IsStacklessCoros()) {
+        EmitEtsAsyncAwait(origin, argument);
+        EmitEtsAsyncUnpack(origin, argument);
+    } else {
+        CallVirtual(origin, Signatures::BUILTIN_PROMISE_AWAIT_RESOLUTION, argument);
+    }
+    SetAccumulatorType(Checker()->GlobalAnyType());
+    CheckedReferenceNarrowing(origin, result);
 }
 
 void CodeGen::EmitEtsAsyncAwait([[maybe_unused]] const ir::AstNode *node, [[maybe_unused]] const VReg promise)

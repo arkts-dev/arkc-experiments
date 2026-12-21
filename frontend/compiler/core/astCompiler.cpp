@@ -292,37 +292,10 @@ void AstCompiler::Compile(const ir::AssignmentExpression *expr) const
 
 void AstCompiler::Compile(const ir::AwaitExpression *expr) const
 {
-    CodeGen *etsg = GetCodeGen();
-    compiler::RegScope rs(etsg);
-    compiler::VReg argumentReg = etsg->AllocReg();
-    auto *argument = expr->Argument();
-    etsg->Compile(argument);
-    auto *type = etsg->GetAccumulatorType();
-    if (type->IsNeverType()) {
-        return;
-    }
-    if (type->IsVoidType()) {
-        etsg->LoadAccumulatorUndefined(argument);
-    }
-    etsg->StoreAccumulator(argument, argumentReg);
-
-    // Promise.resolve preserves an existing promise, including one hidden by a wider type.
-    auto *promise = etsg->Checker()->GlobalBuiltinPromiseType();
-    if (!type->IsObjectType() || type->AsObjectType()->GetConstOriginalBaseType() != promise) {
-        etsg->CallExact(expr, Signatures::BUILTIN_PROMISE_RESOLVE, argumentReg);
-        etsg->SetAccumulatorType(promise);
-        etsg->StoreAccumulator(expr, argumentReg);
-    }
-
-    if (etsg->Context()->config->options->IsStacklessCoros()) {
-        etsg->EmitEtsAsyncAwait(expr, argumentReg);
-        etsg->EmitEtsAsyncUnpack(expr, argumentReg);
-    } else {
-        etsg->CallVirtual(expr->Argument(), compiler::Signatures::BUILTIN_PROMISE_AWAIT_RESOLUTION, argumentReg);
-    }
-
-    etsg->SetAccumulatorType(etsg->Checker()->GlobalAnyType());
-    etsg->CheckedReferenceNarrowing(expr, expr->TsType());
+    auto *etsg = GetCodeGen();
+    RegScope scope(etsg);
+    etsg->Compile(expr->Argument());
+    etsg->EmitAwait(expr, expr->TsType());
 }
 
 static void CompileNullishCoalescing(compiler::CodeGen *etsg, ir::BinaryExpression const *const node)

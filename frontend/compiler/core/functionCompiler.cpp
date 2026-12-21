@@ -437,6 +437,9 @@ static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &
                 return false;
             }
         }
+        if (ret.value == nullptr && etsg->IsAsync()) {
+            etsg->LoadAccumulatorUndefined(ret.origin);
+        }
         auto *result = etsg->ReturnType()->IsVoidType() ? nullptr : etsg->GetAccumulatorType();
         CompileExit(etsg, {ret.origin, nullptr, result, nullptr}, targets);
         return false;
@@ -449,8 +452,14 @@ static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)
     auto const &statements = body.source->Statements();
     etsg->SetFirstStmt(statements.empty() ? body.source : statements.front());
     if (CompileBlock(etsg, body.code, nullptr)) {
-        ES2PANDA_ASSERT(etsg->ReturnType()->IsVoidType());
-        etsg->EmitReturnVoid(statements.empty() ? body.source : statements.back());
+        auto *origin = statements.empty() ? body.source : statements.back();
+        if (etsg->IsAsync()) {
+            etsg->LoadAccumulatorUndefined(origin);
+            etsg->ReturnAcc(origin);
+        } else {
+            ES2PANDA_ASSERT(etsg->ReturnType()->IsVoidType());
+            etsg->EmitReturnVoid(origin);
+        }
     }
 }
 
@@ -470,26 +479,35 @@ void FunctionCompiler::CompileFunction(CodeGen *etsg)
         }
     }
     auto const &bodies = etsg->Context()->bodies;
-    if (auto it = bodies.find(decl); it != bodies.end()) {
-        CompileTypedBody(etsg, *it->second);
+    auto it = bodies.find(decl);
+    auto *source = decl->Body();
+    auto const *body = it != bodies.end()
+                           ? it->second->source
+                           : (source != nullptr && source->IsBlockStatement() ? source->AsBlockStatement() : nullptr);
+    if (body == nullptr) {
         return;
     }
-    if (auto *const body = decl->Body(); body != nullptr && body->IsBlockStatement()) {
-        if (!decl->IsAsyncFunc() || !etsg->Context()->config->options->IsStacklessCoros()) {
-            CompileSourceBlock(etsg, body->AsBlockStatement());
-            return;
+    auto emit = [&] {
+        if (it != bodies.end()) {
+            CompileTypedBody(etsg, *it->second);
+        } else {
+            CompileSourceBlock(etsg, body);
         }
-
-        // Source handlers have priority over the outer promise rejection handler.
-        const auto &labels = etsg->CreateCatchTable()->LabelSet();
-        etsg->SetLabel(body, labels.TryBegin());
-        etsg->EmitEtsAsyncDispatch(body);
-        CompileSourceBlock(etsg, body->AsBlockStatement());
-        etsg->SetLabel(body, labels.TryEnd());
-        etsg->SetLabel(body, labels.CatchBegin());
-        etsg->EmitEtsAsyncReject(body, etsg->StoreError(body));
-        etsg->SetLabel(body, labels.CatchEnd());
+    };
+    if (!decl->IsAsyncFunc() || !etsg->Context()->config->options->IsStacklessCoros()) {
+        emit();
+        return;
     }
+
+    // Source handlers have priority over the outer promise rejection handler.
+    auto const &labels = etsg->CreateCatchTable()->LabelSet();
+    etsg->SetLabel(body, labels.TryBegin());
+    etsg->EmitEtsAsyncDispatch(body);
+    emit();
+    etsg->SetLabel(body, labels.TryEnd());
+    etsg->SetLabel(body, labels.CatchBegin());
+    etsg->EmitEtsAsyncReject(body, etsg->StoreError(body));
+    etsg->SetLabel(body, labels.CatchEnd());
 }
 
 void FunctionCompiler::Compile(CodeGen *etsg)

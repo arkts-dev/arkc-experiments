@@ -1157,6 +1157,9 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     if (auto *unary = std::get_if<tir::Unary>(&value->operation)) {
         return lowerOperand(*unary, unary->type, unary->type);
     }
+    if (auto *await = std::get_if<tir::Await>(&value->operation)) {
+        return lowerOperand(*await, ctx->checker->GlobalAnyType(), await->type);
+    }
     if (auto *test = std::get_if<tir::InstanceOf>(&value->operation)) {
         auto *boolean = ctx->checker->GlobalBooleanType();
         return lowerOperand(*test, ctx->checker->GlobalAnyType(), boolean);
@@ -2151,7 +2154,9 @@ bool UnboxPhase::PerformForProgram(parser::Program *program)
         if (auto it = bodies.find(function); it != bodies.end()) {
             auto &body = *it->second;
             sources.emplace_back(function, body.source);
-            LowerBlock(&uctx_, body.code, function->Signature()->ReturnType());
+            auto *result =
+                function->IsDeclaredAsync() ? uctx_.checker->GlobalAnyType() : function->Signature()->ReturnType();
+            LowerBlock(&uctx_, body.code, result);
             if (!tir::VerifyBody(uctx_.checker->Relation(), function, body)) {
                 uctx_.checker->LogError(diagnostic::POSTCOND_FAILED, {"typed function body"}, function->Start());
                 return false;

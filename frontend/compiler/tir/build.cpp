@@ -46,6 +46,7 @@
 #include "ir/ets/parameterExpression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -80,6 +81,7 @@
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
+#include "util/options.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -1682,6 +1684,17 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (expr->IsUnaryExpression()) {
         return IsLogicalNot(expr) ? BuildBoolean(*this, expr) : BuildUnary(*this, expr->AsUnaryExpression());
     }
+    if (expr->IsAwaitExpression()) {
+        if (!function->IsDeclaredAsync()) {
+            return nullptr;
+        }
+        auto *arg = expr->AsAwaitExpression()->Argument();
+        auto *input = Operand(arg, arg->TsType());
+        if (input == nullptr || input->Type()->IsNeverType()) {
+            return input;
+        }
+        return ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::Await {input, expr->TsType()}});
+    }
     if (expr->IsTypeofExpression()) {
         auto *arg = expr->AsTypeofExpression()->Argument();
         auto *input = Operand(arg, arg->TsType());
@@ -1968,10 +1981,12 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
         return Branch(block, statement->AsIfStatement());
     }
     if (statement->IsReturnStatement()) {
-        auto *argument = statement->AsReturnStatement()->Argument();
-        auto *type = function->Signature()->ReturnType();
+        auto *ret = statement->AsReturnStatement();
+        auto *argument = ret->Argument();
+        auto *type = function->IsDeclaredAsync() ? ret->ReturnType() : function->Signature()->ReturnType();
         auto *result = Operand(argument, type);
-        if (result == nullptr && (argument != nullptr || (!type->IsVoidType() && !type->IsUndefinedType()))) {
+        if (result == nullptr && (argument != nullptr ||
+                                  (!function->IsDeclaredAsync() && !type->IsVoidType() && !type->IsUndefinedType()))) {
             return false;
         }
         if (adaptation != nullptr && adaptation->map) {
@@ -2223,7 +2238,8 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
 {
     auto *block = function->Body();
     if (block == nullptr || !block->IsBlockStatement() || function->IsArrow() ||
-        function->IsDeclaredAsync() || function->Signature() == nullptr || !context->ShouldEmit(function)) {
+        (function->IsDeclaredAsync() && (!function->IsAsyncFunc() || !context->config->options->IsStacklessCoros())) ||
+        function->Signature() == nullptr || !context->ShouldEmit(function)) {
         return std::nullopt;
     }
     auto *owner = function->Signature()->Owner()->GetDeclNode();
@@ -2244,7 +2260,8 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
         return std::nullopt;
     }
     auto *resultType = function->Signature()->ReturnType();
-    if (!code.FallsThrough() || resultType->IsVoidType() || resultType->IsUndefinedType()) {
+    if (!code.FallsThrough() || function->IsDeclaredAsync() || resultType->IsVoidType() ||
+        resultType->IsUndefinedType()) {
         return code;
     }
     return std::nullopt;

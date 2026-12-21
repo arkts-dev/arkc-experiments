@@ -601,6 +601,10 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         return tag->type != nullptr && tag->type->IsStringType() && validOperand(tag->operand) &&
                (tag->operand->Type()->IsPrimitiveType() || tag->operand->Type()->IsReferenceType());
     }
+    if (auto *await = std::get_if<Await>(&value.operation)) {
+        return function->IsDeclaredAsync() && await->type != nullptr && validOperand(await->operand) &&
+               await->operand->Type()->IsReferenceType();
+    }
     if (auto *conversion = std::get_if<StringConversion>(&value.operation)) {
         auto *parameter = conversion->parameter;
         return conversion->type != nullptr && conversion->type->IsStringType() && parameter != nullptr &&
@@ -872,8 +876,9 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             continue;
         }
         if (auto *ret = std::get_if<Return>(&operation)) {
-            auto *type = function->Signature()->ReturnType();
-            if (ret->origin == nullptr || (ret->value == nullptr && !type->IsVoidType()) ||
+            bool const isAsync = function->IsDeclaredAsync();
+            auto *type = isAsync ? relation->GetChecker()->GlobalAnyType() : function->Signature()->ReturnType();
+            if (ret->origin == nullptr || (ret->value == nullptr && !isAsync && !type->IsVoidType()) ||
                 (ret->value != nullptr && (!VerifyValue(relation, function, locals, *ret->value) ||
                                            (!type->IsVoidType() && !Fits(relation, ret->value->Type(), type))))) {
                 return false;
@@ -960,7 +965,8 @@ bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *funct
     JumpTargets targets;
     return body.code.scope == function->Scope() && VerifyBlock(relation, function, body.code, locals, targets) &&
            (!function->IsConstructor() || VerifyConstructor(function, body.code)) &&
-           (function->Signature()->ReturnType()->IsVoidType() || !body.code.FallsThrough());
+           (function->IsDeclaredAsync() || function->Signature()->ReturnType()->IsVoidType() ||
+            !body.code.FallsThrough());
 }
 
 }  // namespace ark::es2panda::tir

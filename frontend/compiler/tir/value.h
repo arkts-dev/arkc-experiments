@@ -199,6 +199,11 @@ struct StringConversion {
     checker::Type const *type;
 };
 
+struct Await {
+    Value const *operand;
+    checker::Type const *type;
+};
+
 struct NonNull {
     Value const *operand;
     checker::Type const *type;
@@ -298,8 +303,8 @@ struct ClosureAllocation {
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
-                 Arithmetic, Unary, InstanceOf, TypeOf, StringConversion, NonNull, Cast, Call, Conditional, Sequence,
-                 ObjectLiteral, ClosureAllocation, StringConcat>
+                 Arithmetic, Unary, InstanceOf, TypeOf, StringConversion, Await, NonNull, Cast, Call, Conditional,
+                 Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
         operation;
 
     checker::Type const *Type() const;

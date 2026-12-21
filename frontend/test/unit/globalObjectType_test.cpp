@@ -4164,6 +4164,30 @@ TEST_F(GlobalObjectTypeTest, TypedTryRetainsHandlersAndFinalizer)
     FAIL() << "Missing typed exception region";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedAwaitUsesReferenceOperandsAndRetainsTheResult)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("suspension.ets", R"(
+        async function wait(value: Promise<int>): Promise<int> { return await value; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "wait") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *operation = std::get_if<tir::Await>(&result->operation);
+        ASSERT_NE(operation, nullptr);
+        EXPECT_TRUE(operation->operand->Type()->IsObjectType());
+        EXPECT_TRUE(operation->type->IsReferenceType());
+        return;
+    }
+    FAIL() << "Missing typed async body";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;
