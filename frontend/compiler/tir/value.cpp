@@ -48,7 +48,7 @@ checker::Type const *Value::Type() const
         return constant->type;
     }
     if (auto *read = std::get_if<LocalRead>(&operation)) {
-        return read->type;
+        return read->refinement != nullptr ? read->refinement : read->variable->TsType();
     }
     if (auto *cast = std::get_if<Cast>(&operation)) {
         return cast->type;
@@ -173,14 +173,15 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         return VerifyConstant(*constant);
     }
     if (auto *read = std::get_if<LocalRead>(&value.operation)) {
-        if (read->variable == nullptr || read->type == nullptr || read->variable->TsType() == nullptr) {
+        if (read->variable == nullptr || read->variable->TsType() == nullptr) {
             return false;
         }
         auto const &params = function->Scope()->ParamScope()->Params();
         auto *slot = read->variable->TsType();
+        auto *type = value.Type();
         bool const sameStorage = slot->IsReferenceType()
-                                     ? read->type->IsReferenceType() && relation->IsRuntimeSubtypeOf(read->type, slot)
-                                     : relation->IsIdenticalTo(slot, read->type);
+                                     ? type->IsReferenceType() && relation->IsRuntimeSubtypeOf(type, slot)
+                                     : relation->IsIdenticalTo(slot, type);
         return sameStorage && (std::find(params.begin(), params.end(), read->variable) != params.end() ||
                                locals.count(read->variable) != 0);
     }

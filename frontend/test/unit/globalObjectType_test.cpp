@@ -2411,8 +2411,9 @@ TEST_F(GlobalObjectTypeTest, TypedConditionalVerifiesPredicatesAndResultSlots)
             ASSERT_EQ(unbox->inputs.size(), 1U);
             auto const *refined = std::get_if<tir::LocalRead>(&unbox->inputs.front()->operation);
             ASSERT_NE(refined, nullptr);
-            EXPECT_TRUE(refined->type->IsObjectType());
-            EXPECT_NE(refined->type, refined->variable->TsType());
+            ASSERT_NE(refined->refinement, nullptr);
+            EXPECT_TRUE(refined->refinement->IsObjectType());
+            EXPECT_NE(refined->refinement, refined->variable->TsType());
             continue;
         }
 

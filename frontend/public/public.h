@@ -43,12 +43,14 @@ class Program;
 }  // namespace ark::es2panda::parser
 namespace ark::es2panda::checker {
 class Checker;
+class ArrowType;
 class GlobalTypeContext;
 class ObjectType;
 class MethodType;
 }  // namespace ark::es2panda::checker
 namespace ark::es2panda::tir {
 struct Body;
+struct Invocation;
 }
 namespace ark::es2panda::ir {
 class AstNode;
@@ -137,6 +139,7 @@ struct Context final {
     std::vector<util::Plugin> const *plugins = nullptr;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body *> bodies;
+    std::unordered_map<checker::ArrowType const *, tir::Invocation *> invocations;
     // A dead return is never entered. An entered return can still lose
     // its continuation when a finally block replaces the pending exit.
     std::unordered_set<ir::AstNode const *> deadReturns;

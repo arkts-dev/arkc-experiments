@@ -29,6 +29,7 @@
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
+#include "compiler/tir/call.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
@@ -799,14 +800,6 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
     ctor->SetParent(classDefinition);
 }
 
-static checker::ObjectType *InvocationInterface(checker::Checker *checker, size_t arity)
-{
-    auto *type = checker->GetGlobalTypesHolder()->GlobalFunctionBuiltinType(arity)->AsObjectType();
-    ArenaVector<checker::Type *> arguments(type->TypeArguments().size(), checker->GlobalAnyType(),
-                                           checker->Allocator()->Adapter());
-    return type->SubstituteArguments(checker->Relation(), arguments);
-}
-
 // An open rest occupies one invocation argument. The body needs storage for
 // its declared element type: an Object rest accessed through a string rest can
 // store an arbitrary Object, and a ValueArray needs primitive slots.
@@ -1039,7 +1032,7 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     auto [newTypeParams, substitution] = CloneTypeParameters(ctx, info, varBinder->Program()->GlobalClassScope());
 
     auto signature = fntype->ArrowSignature();
-    auto *fnInterface = InvocationInterface(checker, signature->InvocationArity());
+    auto *fnInterface = tir::InvocationInterface(checker, signature->InvocationArity());
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, varBinder->Program()->GlobalClassScope());
     auto *classDeclaration = CreateEmptyLambdaClassDeclaration(ctx, info, newTypeParams, fnInterface);
     auto classDefinition = classDeclaration->Definition();
@@ -1325,86 +1318,6 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     return constructorCall;
 }
 
-static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpression *call,
-                                     checker::ArrowType const *arrow)
-{
-    auto *allocator = ctx->allocator;
-    auto *checker = ctx->GetChecker();
-    // Captured inputs can be rebound by later lowerings (for example an indexed
-    // store). Their generated block must inherit the source call's lexical scope
-    // so class/method type parameters remain resolvable on every ordinary bind.
-    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), NearestScope(call->Parent()));
-    ArenaVector<ir::Statement *> statements(allocator->Adapter());
-    CheckedInitializers initializers;
-    auto *signature = arrow->ArrowSignature();
-    auto arity = signature->InvocationArity();
-    auto *callee = CaptureLoweredInput(ctx, call->Callee(), statements, initializers);
-    ArenaVector<ir::Expression *> arguments(allocator->Adapter());
-    ArenaVector<ir::Expression *> tail(allocator->Adapter());
-    ir::Expression *rest = nullptr;
-    for (auto *argument : call->Arguments()) {
-        auto spread = argument->IsSpreadElement();
-        auto *input = spread ? argument->AsSpreadElement()->Argument() : argument;
-        auto *captured = CaptureLoweredInput(ctx, input, statements, initializers);
-        if (!spread) {
-            auto index = arguments.size() + tail.size();
-            auto *type = checker::GetCallParameterType(checker, signature, index, false);
-            ir::Expression *value = captured->CloneReference(allocator, nullptr);
-            if (!checker->Relation()->IsSubtypeOf(input->TsType(), type)) {
-                // Perform the source conversion before erasing the invocation arguments.
-                auto name = GenName(ctx).View();
-                statements.push_back(
-                    ctx->parser->CreateFormattedStatement("let @@I1: @@T2 = @@E3;", name, type, value));
-                value = ctx->AllocNode<ir::Identifier>(name, allocator);
-            }
-            (index < signature->FixedParameterCount() ? arguments : tail).push_back(value);
-        } else if (signature->HasOpenRest()) {
-            // Rest lowering has already copied and converted the spread.
-            rest = captured->CloneReference(allocator, nullptr);
-        } else {
-            auto *tuple = signature->RestContainer()->AsTupleType();
-            for (size_t i = 0; i < tuple->GetTupleSize(); ++i) {
-                auto *index = ctx->AllocNode<ir::NumberLiteral>(lexer::Number(static_cast<uint64_t>(i)));
-                arguments.push_back(ctx->AllocNode<ir::MemberExpression>(
-                    captured->CloneReference(allocator, nullptr), index, ir::MemberExpressionKind::ELEMENT_ACCESS,
-                    true, false));
-            }
-        }
-    }
-    while (arguments.size() < signature->FixedParameterCount()) {
-        arguments.push_back(ctx->AllocNode<ir::UndefinedLiteral>());
-    }
-    auto pack = [&](ArenaVector<ir::Expression *> values) {
-        auto *literal = ctx->AllocNode<ir::ArrayExpression>(std::move(values), allocator);
-        auto *type = ctx->AllocNode<ir::OpaqueTypeNode>(checker->CreateArrayType(checker->GlobalAnyType()), allocator);
-        return ctx->AllocNode<ir::TSAsExpression>(literal, type, false);
-    };
-    if (signature->HasOpenRest()) {
-        arguments.push_back(rest != nullptr ? rest : pack(std::move(tail)));
-    }
-    ES2PANDA_ASSERT(arguments.size() == arity);
-    if (arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
-        auto *array = pack(std::move(arguments));
-        arguments = ArenaVector<ir::Expression *>(allocator->Adapter());
-        arguments.push_back(array);
-    }
-    auto *member = ctx->parser->CreateFormattedExpression(
-        "(@@I1 as @@T2).invoke", callee->CloneReference(allocator, nullptr), InvocationInterface(checker, arity));
-    auto *invocation = ctx->AllocNode<ir::CallExpression>(member, std::move(arguments), nullptr, false);
-    ir::Expression *resultExpression = invocation;
-    if (!call->TsType()->IsAnyType()) {
-        resultExpression = ctx->parser->CreateFormattedExpression("(@@E1) as @@T2", invocation, call->TsType());
-    }
-    statements.push_back(ctx->parser->CreateFormattedStatement("@@E1;", resultExpression));
-    auto *result = ctx->AllocNode<ir::BlockExpression>(std::move(statements));
-    result->SetParent(call->Parent());
-    result->SetRange(call->Range());
-    // The ordinary checker resolves the interface member and checks real
-    // operands. No fabricated member binding or signature bypasses that check.
-    CheckLoweredNode(checker->Binder(), checker, result, initializers);
-    return result;
-}
-
 static bool IsInCalleePosition(const ir::Expression *expr)
 {
     return expr->Parent()->IsCallExpression() && expr->Parent()->AsCallExpression()->Callee() == expr;
@@ -1496,30 +1409,6 @@ bool LambdaConversionPhase::PerformForProgram(parser::Program *program)
 
     program->Ast()->TransformChildrenRecursivelyPostorder(
         [ctx = Context()](ir::AstNode *node) { return BuildLambdaClassWhenNeeded(ctx, node); });
-
-    // Arrow annotations and their checked bindings keep their semantic shape.
-    // RuntimeTypeQuery supplies the functional-interface representation; changing
-    // only annotations here would leave immutable declaration signatures stale.
-
-    auto insertInvokeIfNeeded = [ctx = Context()](ir::AstNode *node) {
-        if (node->IsCallExpression()) {
-            auto *call = node->AsCallExpression();
-            auto *arrow = call->ArrowView();
-            if (arrow == nullptr && call->Callee()->TsType() != nullptr) {
-                // LEGACY manually bound plugin/lowering calls can lack checked
-                // provenance. Ordinary calls retain their exact selected view.
-                auto *type = call->Callee()->TsType();
-                arrow = type->IsArrowType() ? type->AsArrowType() : nullptr;
-            }
-            if (arrow != nullptr) {
-                return InsertInvokeCall(ctx, call, arrow);
-            }
-        }
-        return node;
-    };
-
-    // at this moment, the AST in subexpressions is not consistent, so the preorder is chosen
-    program->Ast()->TransformChildrenRecursivelyPreorder(insertInvokeIfNeeded);
 
     return true;
 }

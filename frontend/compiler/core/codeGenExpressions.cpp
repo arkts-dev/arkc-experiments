@@ -38,6 +38,7 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/base/spreadElement.h"
 #include "ir/base/templateElement.h"
 #include "ir/ets/module.h"
 #include "ir/expression.h"
@@ -259,8 +260,10 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
     auto *node = site.origin;
     RegScope scope(this);
     auto first = NextReg();
-    ES2PANDA_ASSERT(call.arguments.Size() >= site.target->MinArgCount());
-    ES2PANDA_ASSERT(site.target->HasRestParameter() || call.arguments.Size() <= site.target->ArgCount());
+    auto *invoke = call.invocation;
+    auto *source = invoke != nullptr ? invoke->source : site.target;
+    ES2PANDA_ASSERT(call.arguments.Size() >= source->MinArgCount());
+    ES2PANDA_ASSERT(source->HasRestParameter() || call.arguments.Size() <= source->ArgCount());
     bool const hasReceiver = site.HasReceiver();
     if (hasReceiver) {
         auto dest = AllocReg();
@@ -280,8 +283,13 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
 
     // Only the argument registers survive each operand. Range calls require
     // contiguous registers even when computing an argument allocates temporaries.
-    const auto count = site.ParameterCount();
-    for (size_t i = 0; i < count; ++i) {
+    auto inputs = NextReg();
+    const auto count = invoke != nullptr ? source->InvocationArity() : site.ParameterCount();
+    bool const spreadTuple = invoke != nullptr && !source->HasOpenRest() && source->HasRestParameter() &&
+                             call.arguments.Size() > source->ArgCount() &&
+                             call.arguments[source->ArgCount()]->IsSpreadElement();
+    const auto direct = spreadTuple ? source->ArgCount() : count;
+    for (size_t i = 0; i < direct; ++i) {
         auto dest = AllocReg();
         RegScope temps(this);
         auto arg = call.ArgumentAt(i);
@@ -298,6 +306,9 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
         } else {
             auto *value = std::get<ir::Expression const *>(arg.value);
             Compile(value);
+            if (GetAccumulatorType()->IsNeverType()) {
+                return;
+            }
             ApplyConversion(value, arg.parameter);
             origin = value;
         }
@@ -309,7 +320,47 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
         StoreAccumulator(origin, dest);
     }
 
-    EmitInvocation(site, first, count + static_cast<size_t>(hasReceiver));
+    if (spreadTuple) {
+        auto *tuple = call.arguments[direct]->AsSpreadElement()->Argument();
+        // Allocate consecutive range slots, then evaluate the spread once,
+        // including a spread of the empty tuple.
+        for (size_t i = direct; i < count; ++i) {
+            static_cast<void>(AllocReg());
+        }
+        RegScope temps(this);
+        Compile(tuple);
+        if (GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        auto receiver = MoveAccToReg(tuple);
+        size_t index = direct;
+        for (auto *field : invoke->tupleFields) {
+            LoadField(tuple, field, receiver);
+            ApplyReadType(tuple, GetAccumulatorType(), field->TsType());
+            StoreAccumulator(tuple, inputs - index++);
+        }
+    }
+    if (invoke != nullptr && count >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
+        PackFunctionArguments(node, inputs, count, invoke->array);
+    }
+    EmitInvocation(site, first, site.ParameterCount() + static_cast<size_t>(hasReceiver));
+}
+
+void CodeGen::PackFunctionArguments(ir::AstNode const *origin, VReg first, size_t count, checker::Type const *arrayType)
+{
+    auto array = AllocReg();
+    auto offset = AllocReg();
+    LoadNumber(origin, checker::TypeFlag::INT, static_cast<int32_t>(count));
+    StoreAccumulator(origin, offset);
+    NewArray(origin, array, offset, arrayType);
+    for (size_t i = 0; i < count; ++i) {
+        LoadNumber(origin, checker::TypeFlag::INT, static_cast<int32_t>(i));
+        StoreAccumulator(origin, offset);
+        LoadAccumulator(origin, first - i);
+        StoreArrayElement(origin, array, offset, Checker()->GlobalAnyType());
+    }
+    LoadAccumulator(origin, array);
+    StoreAccumulator(origin, first);
 }
 
 void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constant)
@@ -377,7 +428,7 @@ void CodeGen::EmitValue(tir::Value const &value)
     }
     if (auto *read = std::get_if<tir::LocalRead>(&value.operation)) {
         LoadAccumulator(value.origin, RegisterFor(read->variable));
-        ApplyReadType(value.origin, read->variable->TsType(), read->type);
+        ApplyReadType(value.origin, read->variable->TsType(), value.Type());
         return;
     }
     if (auto *conditional = std::get_if<tir::Conditional>(&value.operation)) {

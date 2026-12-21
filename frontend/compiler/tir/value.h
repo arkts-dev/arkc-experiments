@@ -49,6 +49,15 @@ namespace ark::es2panda::tir {
 
 struct Value;
 
+// All calls checked against an arrow share one invocation layout. An open
+// rest occupies one array slot. A finite tuple rest occupies positional slots.
+struct Invocation {
+    checker::Signature const *source;
+    checker::Signature const *entry;
+    checker::Type const *array;
+    ArenaVector<varbinder::LocalVariable const *> tupleFields;
+};
+
 struct Constant {
     checker::Type const *type;
     // The type distinguishes null from undefined and selects numeric width.
@@ -59,7 +68,9 @@ struct Constant {
 
 struct LocalRead {
     varbinder::LocalVariable const *variable;
-    checker::Type const *type;
+    // A plain read follows the local's storage when the declaration is
+    // lowered. Only a flow refinement has a distinct use-site type.
+    checker::Type const *refinement {};
 };
 
 struct Cast {

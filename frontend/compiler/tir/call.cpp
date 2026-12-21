@@ -14,12 +14,15 @@
  */
 
 #include "checker/checker.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/base/lreference.h"
 #include "compiler/tir/call.h"
+#include "compiler/tir/value.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/intrinsicNode.h"
@@ -30,6 +33,14 @@
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::tir {
+
+checker::ObjectType *InvocationInterface(checker::Checker *checker, size_t arity)
+{
+    auto *type = checker->GetGlobalTypesHolder()->GlobalFunctionBuiltinType(arity)->AsObjectType();
+    ArenaVector<checker::Type *> arguments(type->TypeArguments().size(), checker->GlobalAnyType(),
+                                           checker->Allocator()->Adapter());
+    return type->SubstituteArguments(checker->Relation(), arguments);
+}
 
 checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpression const *call)
 {
@@ -114,9 +125,15 @@ Parameter CallSite::ParameterAt(size_t index) const
 
 Argument SourceCall::ArgumentAt(size_t index) const
 {
-    auto *target = site.target;
-    auto [type, storage] = site.ParameterAt(index);
-    if (index < target->ArgCount()) {
+    auto *target = invocation != nullptr ? invocation->source : site.target;
+    // The logical slots of a function call are erased before FunctionN
+    // packs them. An ordinary method retains its applied parameter types.
+    auto *element = invocation != nullptr && invocation->array != nullptr
+                        ? invocation->array->AsArrayType()->ElementType()
+                        : nullptr;
+    auto [type, storage] = element != nullptr ? Parameter {element, element} : site.ParameterAt(index);
+    auto fixed = invocation != nullptr ? target->FixedParameterCount() : target->ArgCount();
+    if (index < fixed) {
         if (index >= arguments.Size() || arguments[index] == nullptr) {
             return {Argument::Omitted {}, type, storage};
         }
@@ -134,7 +151,7 @@ Argument SourceCall::ArgumentAt(size_t index) const
             return {first->AsSpreadElement()->Argument(), type, storage};
         }
     }
-    return {rest, target->RestContainer(), storage};
+    return {rest, invocation != nullptr ? invocation->array : target->RestContainer(), storage};
 }
 
 }  // namespace ark::es2panda::tir

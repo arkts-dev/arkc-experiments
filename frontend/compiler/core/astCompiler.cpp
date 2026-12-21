@@ -526,7 +526,14 @@ void AstCompiler::Compile(const ir::BlockExpression *expr) const
 
 void AstCompiler::Compile(const ir::CallExpression *expr) const
 {
-    GetCodeGen()->EmitCall(tir::SourceCall::From(expr));
+    auto *codegen = GetCodeGen();
+    if (auto *arrow = expr->ArrowView()) {
+        auto *layout = codegen->Context()->invocations.at(arrow);
+        tir::CallSite site {tir::CallSite::Kind::VIRTUAL, expr, expr->TsType(), layout->entry,
+                            codegen->Checker()->GlobalAnyType()};
+        return codegen->EmitCall({site, tir::Operands(expr->Arguments()), expr->Callee(), layout->entry->Owner(), layout});
+    }
+    codegen->EmitCall(tir::SourceCall::From(expr));
 }
 
 void AstCompiler::Compile(const ir::ConditionalExpression *expr) const

@@ -55,7 +55,7 @@ static tir::Value const *ReadThis(public_lib::Context *context, varbinder::Funct
         return nullptr;
     }
     auto *receiver = parameters.front();
-    return context->Allocator()->New<tir::Value>(tir::Value {origin, tir::LocalRead {receiver, receiver->TsType()}});
+    return context->Allocator()->New<tir::Value>(tir::Value {origin, tir::LocalRead {receiver}});
 }
 
 static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expression const *expr)
@@ -220,8 +220,9 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
         !relation->IsSubtypeOf(expr->TsType(), variable->TsType())) {
         return nullptr;
     }
+    auto *refinement = expr->TsType() == variable->TsType() ? nullptr : expr->TsType();
     return context->Allocator()->New<tir::Value>(
-        tir::Value {expr, tir::LocalRead {variable->AsLocalVariable(), expr->TsType()}});
+        tir::Value {expr, tir::LocalRead {variable->AsLocalVariable(), refinement}});
 }
 
 // Convert only complete bodies before any lowering can rewrite their operands.

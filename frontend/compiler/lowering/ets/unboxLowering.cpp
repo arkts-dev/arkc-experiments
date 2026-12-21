@@ -20,12 +20,14 @@
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
+#include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
+#include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "checker/types/typeFlag.h"
 #include "checker/types/typeRelation.h"
@@ -81,6 +83,7 @@
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -831,6 +834,34 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     return expr;
 }
 
+static tir::Invocation *BindInvocation(UnboxContext *ctx, checker::Signature const *signature)
+{
+    auto *checker = ctx->checker;
+    auto arity = signature->InvocationArity();
+    auto *owner = tir::InvocationInterface(checker, arity);
+    auto *method = owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "invoke");
+    auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
+    ES2PANDA_ASSERT(entries.size() == 1U);
+    auto *entry = entries.front();
+    ES2PANDA_ASSERT(entry->ReturnType()->IsAnyType());
+    HandleDeclarationNode(ctx, entry->Function());
+    bool const packed = arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
+    ES2PANDA_ASSERT(entry->ArgCount() == (packed ? 1U : arity));
+    auto *array = packed || signature->HasOpenRest() ? checker->CreateArrayType(checker->GlobalAnyType()) : nullptr;
+    ArenaVector<varbinder::LocalVariable const *> fields(ctx->allocator->Adapter());
+    if (auto *rest = signature->RestContainer(); rest != nullptr && rest->IsTupleType()) {
+        auto *tuple = rest->AsTupleType();
+        for (size_t i = 0; i < tuple->GetTupleSize(); ++i) {
+            auto *field = tuple->GetWrapperType()->GetOwnProperty(checker, checker::PropertyType::INSTANCE_FIELD,
+                                                                  util::StringView("$" + std::to_string(i)));
+            ES2PANDA_ASSERT(field != nullptr);
+            HandleDeclarationNode(ctx, field->Declaration()->Node());
+            fields.push_back(field);
+        }
+    }
+    return ctx->allocator->New<tir::Invocation>(tir::Invocation {signature, entry, array, std::move(fields)});
+}
+
 static void AdjustCallArgsForCallee(UnboxContext *uctx, ir::ScriptFunction *func, checker::Signature const *callSig,
                                     ArenaVector<ir::Expression *> &arguments)
 {
@@ -929,8 +960,11 @@ static Type *LowerReadType(UnboxContext *ctx, Type *checked, checker::Type *slot
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
 {
     if (auto *read = std::get_if<tir::LocalRead>(&value->operation)) {
-        auto *type = LowerReadType(ctx, read->type, read->variable->TsType());
-        if (type == read->type) {
+        if (read->refinement == nullptr) {
+            return value;
+        }
+        auto *type = LowerReadType(ctx, read->refinement, read->variable->TsType());
+        if (type == read->refinement) {
             return value;
         }
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::LocalRead {read->variable, type}});
@@ -1016,7 +1050,7 @@ static void ReplaceInParent(ir::AstNode *from, ir::AstNode *to)
 
 namespace {
 struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
-    UnboxVisitor(UnboxContext *uctx, public_lib::Context const *context) : uctx_(uctx), context_(context) {}
+    UnboxVisitor(UnboxContext *uctx, public_lib::Context *context) : uctx_(uctx), context_(context) {}
 
     inline checker::Type *GetArrayElementType(checker::Type *arrType)
     {
@@ -1077,6 +1111,29 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
     {
         if (call->Signature() == nullptr) {
             uctx_->checker->LogError(diagnostic::IMPROPER_NESTING_INTERFACE, {}, call->Start());
+            return;
+        }
+        auto *arrow = call->ArrowView();
+        if (arrow == nullptr && call->Callee()->TsType() != nullptr && call->Callee()->TsType()->IsArrowType()) {
+            // LEGACY manually bound calls lack the checked view. Recover the
+            // protocol only for an unambiguous arrow-valued callee.
+            arrow = call->Callee()->TsType()->AsArrowType();
+            call->SetArrowView(arrow);
+        }
+        if (arrow != nullptr) {
+            auto *source = arrow->ArrowSignature();
+            auto [it, inserted] = context_->invocations.try_emplace(arrow);
+            if (inserted) {
+                it->second = BindInvocation(uctx_, source);
+            }
+            // Source parameter conversion precedes erasure to the invoke slot.
+            auto &args = call->Arguments();
+            for (size_t i = 0; i < args.size(); ++i) {
+                if (!args[i]->IsSpreadElement()) {
+                    auto *type = checker::GetCallParameterType(uctx_->checker, source, i, false);
+                    args[i] = AdjustType(uctx_, args[i], uctx_->checker->MaybeBoxType(type));
+                }
+            }
             return;
         }
         if (!call->Signature()->HasFunction()) {
@@ -1641,7 +1698,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
 
 private:
     UnboxContext *uctx_;
-    public_lib::Context const *context_;
+    public_lib::Context *context_;
 };
 }  // namespace
 

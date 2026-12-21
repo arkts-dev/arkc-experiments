@@ -498,11 +498,11 @@ static tir::Value const *BuildAdapterBody(public_lib::Context *context, ir::Scri
     ArenaVector<tir::Value const *> inputs(allocator->Adapter());
     inputs.reserve(parameters.size());
     auto *receiver = parameters.front();
-    inputs.push_back(allocator->New<tir::Value>(tir::Value {function, tir::LocalRead {receiver, receiver->TsType()}}));
+    inputs.push_back(allocator->New<tir::Value>(tir::Value {function, tir::LocalRead {receiver}}));
     for (size_t i = 0; i < site.ParameterCount(); ++i) {
         auto *parameter = function->Params()[i];
         auto *variable = parameters[i + 1];
-        auto *local = allocator->New<tir::Value>(tir::Value {parameter, tir::LocalRead {variable, variable->TsType()}});
+        auto *local = allocator->New<tir::Value>(tir::Value {parameter, tir::LocalRead {variable}});
         auto *type = site.ParameterAt(i).type;
         if (context->GetChecker()->Relation()->IsIdenticalTo(local->Type(), type)) {
             inputs.push_back(local);

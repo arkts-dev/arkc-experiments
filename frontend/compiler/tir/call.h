@@ -22,6 +22,7 @@
 
 namespace ark::es2panda::checker {
 class Checker;
+class ObjectType;
 class Signature;
 class Type;
 }  // namespace ark::es2panda::checker
@@ -33,6 +34,8 @@ class Expression;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::tir {
+
+struct Invocation;
 
 using Operands = Span<ir::Expression const *const>;
 
@@ -72,6 +75,9 @@ struct CallSite {
     Parameter ParameterAt(size_t index) const;
 };
 
+// Function objects implement the same erased interface that callers invoke.
+checker::ObjectType *InvocationInterface(checker::Checker *checker, size_t arity);
+
 // A boxed primitive can expose a static operation on its unboxed value.
 // Only a matching complete prototype can replace the selected instance entry.
 checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpression const *call);
@@ -83,6 +89,7 @@ struct SourceCall {
     Operands arguments;
     ir::Expression const *receiver {};
     checker::Type const *receiverType {};
+    Invocation const *invocation {};
 
     static SourceCall From(ir::CallExpression const *expr);
     Argument ArgumentAt(size_t index) const;

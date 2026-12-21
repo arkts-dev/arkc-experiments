@@ -625,6 +625,7 @@ private:
     template <typename IntOp, typename LongOp>
     void BinaryBitwiseArithmetic(const ir::BinaryExpression *node, VReg reg);
 
+    void PackFunctionArguments(ir::AstNode const *origin, VReg first, size_t count, checker::Type const *arrayType);
     void EmitInvocation(tir::CallSite const &call, VReg first, size_t argc);
     template <typename Short, typename General, typename Range>
     IRNode *EmitCallInstruction(const ir::AstNode *node, util::StringView name, VReg first, size_t count);

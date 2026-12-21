@@ -275,7 +275,7 @@ class C {
   public f(): int {
     let ll = 2;
     let lam = new %%lambda-lambda_invoke-0(this, ll);
-    return lam.invoke();
+    return lam();
   }
 
   public lambda_invoke-0(ll: int): int {
@@ -299,6 +299,8 @@ final class %%lambda-lambda_invoke-0 implements arkruntime.Function0<Any> {
   }
 }
 ```
+
+Calls keep the checked arrow signature. Code generation invokes the matching functional interface directly and packs arguments for `FunctionN` after evaluating them in order.
 
 - `MapLiteralLowering`: lower map literals to construction and ordered calls to `Map.set`
 ```
