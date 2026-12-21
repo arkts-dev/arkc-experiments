@@ -134,10 +134,23 @@ def main(package_config, ark_build):
                 # Callback frames and named declarations share one checked plan.
                 owned = compile_module(driver, directory / 'owned', fixture / 'owned-declaration.ets', options,
                                        (fixture / 'inferred-entry.ets', fixture / 'cached-declaration.ets',
-                                        fixture / 'computed-declaration.ets'),
+                                        fixture / 'computed-declaration.ets', fixture / 'callable-provider.ets'),
                                        emit_declaration=True, expect_no_recheck=True)
                 owned.with_suffix('.ets').unlink()
                 # Import the memo function through the published declaration only.
+                # The same client must call the same entry whether it sees
+                # the checked source or only the provider's binary declaration.
+                callable_source = {**options, 'paths': {
+                    **client_paths, 'memo_callable_provider': [str(fixture / 'callable-provider.ets')],
+                }}
+                callable_binary = {**options, 'dependencies': {
+                    **dependencies, 'memo_callable_provider': {'path': str(owned)},
+                }}
+                for name, config in (('source', callable_source), ('binary', callable_binary)):
+                    work = directory / ('callable-' + name)
+                    client = compile_module(driver, work, fixture / 'callable-client.ets', config, (),
+                                            expect_no_recheck=True)
+                    run_modules(ark_build, stdlib, work, 'memo_callable_client', producer, owned, client)
                 with_owned = {**options, 'dependencies': {
                     **dependencies, 'memo_owned_declaration': {'path': str(owned)},
                 }}

@@ -59,6 +59,7 @@ struct EntryLayout {
     ArenaVector<varbinder::LocalVariable *> leading;
     ArenaVector<std::pair<size_t, checker::Type *>> callbacks;
 
+    checker::Type *CallbackSlot(size_t index) const;
     checker::Signature const *Apply(checker::Signature const *signature) const;
 };
 

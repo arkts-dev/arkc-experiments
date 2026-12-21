@@ -237,17 +237,16 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
     // value and contributes neither a dependency nor a slot.
     int32_t index = 0;
     for (auto const &parameter : body.parameters) {
-        auto *slot = parameter.value;
         if (!cache.tracked[reads.size()]) {
-            reads.push_back({slot});
+            reads.push_back(parameter.input);
             continue;
         }
-        auto *method = ApplyMethod(checker, owner, "param", slot->TsType());
+        auto *method = ApplyMethod(checker, owner, "param", parameter.input.Type());
         if (method == nullptr) {
             return false;
         }
         auto *getter = InstanceMethod(checker, method->ReturnType(), "value", true);
-        std::array inputs {values.Int32(index++), values.Read(slot)};
+        std::array inputs {values.Int32(index++), parameter.input.Read(values)};
         auto *state = values.VirtualCall(method, frame, {inputs.data(), inputs.size()});
         if (getter == nullptr || state == nullptr) {
             return false;
@@ -515,9 +514,9 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
 
 // Declaration identities from the checked plugin. Only dereference a node
 // reached through the current compilation, never a peer supplied by JS.
-struct ImportedSignatures {
+struct MemoSignatures {
     struct Consumer {
-        std::vector<uint32_t> slots;
+        std::vector<size_t> slots;
         bool hasMemoPrefix {};
     };
 
@@ -604,7 +603,7 @@ struct ImportedSignatures {
     }
 };
 
-static bool ReadImports(napi_env env, napi_value value, ImportedSignatures &imports)
+static bool ReadSignatures(napi_env env, napi_value value, MemoSignatures &signatures)
 {
     auto read = [&](char const *name, auto &set) {
         napi_value items;
@@ -614,7 +613,7 @@ static bool ReadImports(napi_env env, napi_value value, ImportedSignatures &impo
                });
     };
     napi_value consumers;
-    return read("changed", imports.changed) && read("references", imports.references) &&
+    return read("changed", signatures.changed) && read("references", signatures.references) &&
            napi_get_named_property(env, value, "consumers", &consumers) == napi_ok &&
            ReadArray(env, consumers, [&](auto pair) {
                napi_value fn;
@@ -626,10 +625,10 @@ static bool ReadImports(napi_env env, napi_value value, ImportedSignatures &impo
                    return false;
                }
                auto *peer = ReadPeer(env, fn);
-               if (!imports.changed.count(peer)) {
+               if (!signatures.changed.count(peer)) {
                    return false;
                }
-               auto [it, inserted] = imports.consumers.try_emplace(peer);
+               auto [it, inserted] = signatures.consumers.try_emplace(peer);
                auto &entry = it->second;
                return inserted && napi_get_value_bool(env, prefix, &entry.hasMemoPrefix) == napi_ok &&
                       ReadArray(env, slots, [&](auto item) {
@@ -637,7 +636,7 @@ static bool ReadImports(napi_env env, napi_value value, ImportedSignatures &impo
                           if (!ReadInt(env, item, slot) || slot < 0) {
                               return false;
                           }
-                          entry.slots.push_back(static_cast<uint32_t>(slot));
+                          entry.slots.push_back(static_cast<size_t>(slot));
                           return true;
                       });
            });
@@ -667,8 +666,8 @@ static Type *MemoContext(public_lib::Context *ctx, ir::ScriptFunction const *fn)
 
 class MemoPlan {
 public:
-    MemoPlan(public_lib::Context *ctx, ImportedSignatures const &imports, MemoEdits &edits)
-        : ctx_(ctx), imports_(imports), edits_(edits)
+    MemoPlan(public_lib::Context *ctx, MemoSignatures const &signatures, MemoEdits &edits)
+        : ctx_(ctx), signatures_(signatures), edits_(edits)
     {
     }
 
@@ -714,9 +713,9 @@ private:
         auto *decl = base->GetDeclNode();
         auto changed = [&](auto *member) {
             if (member->IsClassProperty()) {
-                return imports_.ChangesType(member->AsClassProperty()->TypeAnnotation());
+                return signatures_.ChangesType(member->AsClassProperty()->TypeAnnotation());
             }
-            return member->IsMethodDefinition() && imports_.Changes(member->AsMethodDefinition());
+            return member->IsMethodDefinition() && signatures_.Changes(member->AsMethodDefinition());
         };
         if (decl->IsClassDefinition()) {
             auto const &body = decl->AsClassDefinition()->Body();
@@ -739,7 +738,7 @@ private:
     }
 
     bool ProjectMemoCallbacks(compiler::CallAdaptation &edit, ir::ScriptFunction const *consumer,
-                              parser::Program const *owner, std::vector<uint32_t> const &indices)
+                              parser::Program const *owner, std::vector<size_t> const &indices)
     {
         auto *call = edit.call;
         auto *context = MemoContext(ctx_, consumer);
@@ -778,10 +777,9 @@ private:
         auto *consumer = signature->Function();
         auto planned = planned_.find(call);
         auto *owner = consumer->Scope() == nullptr ? nullptr : consumer->Scope()->DeclaringProgram();
-        auto it = imports_.consumers.find(consumer);
-        if (it != imports_.consumers.end() && it->second.hasMemoPrefix) {
+        auto it = signatures_.consumers.find(consumer);
+        if (it != signatures_.consumers.end() && it->second.hasMemoPrefix) {
             return planned != planned_.end() && planned->second->inputs && owner != nullptr &&
-                   !ctx_->IsCompilationInput(owner) &&
                    ProjectMemoCallbacks(*planned->second, consumer, owner, it->second.slots);
         }
         if (planned != planned_.end() && owner != nullptr &&
@@ -791,12 +789,12 @@ private:
             accepted_.insert(call->Callee());
             return true;
         }
-        if (it == imports_.consumers.end()) {
-            if (!imports_.Changes(signature)) {
+        if (it == signatures_.consumers.end()) {
+            if (!signatures_.Changes(signature)) {
                 return true;
             }
-            if (planned == planned_.end() || !imports_.references.count(consumer) || !call->Callee()->IsIdentifier() ||
-                consumer->Scope() == nullptr) {
+            if (planned == planned_.end() || !signatures_.references.count(consumer) ||
+                !call->Callee()->IsIdentifier() || consumer->Scope() == nullptr) {
                 return false;
             }
             auto frame = edits_.frames.find(planned->second->caller);
@@ -834,7 +832,7 @@ private:
             }
             auto *target = decl->AsMethodDefinition()->Function();
             auto frame = edits_.frames.find(target);
-            if (frame == edits_.frames.end() && (!imports_.references.count(target) || target->Scope() == nullptr)) {
+            if (frame == edits_.frames.end() && (!signatures_.references.count(target) || target->Scope() == nullptr)) {
                 return false;
             }
             auto *actual = frame != edits_.frames.end() ? frame->second.contextType : MemoContext(ctx_, target);
@@ -859,39 +857,39 @@ private:
         if (node->IsIdentifier() && node->AsIdentifier()->IsReference()) {
             auto *id = node->AsIdentifier();
             return node->Parent()->IsImportSpecifier() || accepted_.count(node) ||
-                   (!imports_.Changes(id->Variable()) && !imports_.Changes(id->Accessors()));
+                   (!signatures_.Changes(id->Variable()) && !signatures_.Changes(id->Accessors()));
         }
         if (node->IsMemberExpression()) {
             auto *member = node->AsMemberExpression();
             for (auto const &[receiver, binding] : member->GetComponentTypeMemberAccessors()) {
-                if (std::visit([&](auto *selected) { return imports_.Changes(selected); }, binding)) {
+                if (std::visit([&](auto *selected) { return signatures_.Changes(selected); }, binding)) {
                     return false;
                 }
             }
-            return !imports_.Changes(member->PropVar()) && !imports_.Changes(member->Accessors());
+            return !signatures_.Changes(member->PropVar()) && !signatures_.Changes(member->Accessors());
         }
         if (node->IsNewClassInstanceExpression()) {
             auto *allocation = node->AsNewClassInstanceExpression();
             if (allocation->TsType() != nullptr && allocation->TsType()->IsArrayType()) {
                 // Array allocation has no constructor entry to project.
-                return !imports_.ChangesType(allocation->GetTypeRef());
+                return !signatures_.ChangesType(allocation->GetTypeRef());
             }
             auto *signature = allocation->Signature();
-            return signature != nullptr && signature->HasFunction() && !imports_.Changes(signature);
+            return signature != nullptr && signature->HasFunction() && !signatures_.Changes(signature);
         }
         if (node->IsProperty()) {
             auto const &target = node->AsProperty()->InitTarget();
             if (auto *setter = std::get_if<checker::Signature const *>(&target)) {
-                return *setter != nullptr && (*setter)->HasFunction() && !imports_.Changes(*setter);
+                return *setter != nullptr && (*setter)->HasFunction() && !signatures_.Changes(*setter);
             }
             auto *field = std::get_if<varbinder::LocalVariable *>(&target);
-            return field == nullptr || !imports_.Changes(*field);
+            return field == nullptr || !signatures_.Changes(*field);
         }
         return true;
     }
 
     public_lib::Context *ctx_;
-    ImportedSignatures const &imports_;
+    MemoSignatures const &signatures_;
     MemoEdits &edits_;
     std::unordered_map<ir::CallExpression const *, compiler::CallAdaptation *> planned_;
     std::unordered_set<checker::ObjectType const *> bases_;
@@ -903,11 +901,11 @@ static napi_value ApplyMemoPlan(napi_env env, napi_callback_info info)
 {
     size_t argc = 3;
     napi_value args[3];
-    ImportedSignatures imports;
+    MemoSignatures signatures;
     uint32_t count;
     if (napi_get_cb_info(env, info, &argc, args, nullptr, nullptr) != napi_ok || argc != 3 ||
-        napi_get_array_length(env, args[1], &count) != napi_ok || !ReadImports(env, args[2], imports)) {
-        napi_throw_type_error(env, nullptr, "Expected compiler context, edits and imported signatures");
+        napi_get_array_length(env, args[1], &count) != napi_ok || !ReadSignatures(env, args[2], signatures)) {
+        napi_throw_type_error(env, nullptr, "Expected compiler context, edits and memo signatures");
         return nullptr;
     }
     auto *ctx = static_cast<public_lib::Context *>(ReadPeer(env, args[0]));
@@ -935,10 +933,14 @@ static napi_value ApplyMemoPlan(napi_env env, napi_callback_info info)
             break;
         }
     }
-    for (auto const &edit : edits.functions) {
-        imports.changed.insert(edit.function);
+    for (auto &edit : edits.functions) {
+        signatures.changed.insert(edit.function);
+        if (auto it = signatures.consumers.find(edit.function); it != signatures.consumers.end()) {
+            auto const &slots = it->second.slots;
+            edit.callbackSlots = {slots.data(), slots.size()};
+        }
     }
-    bool installed = i == count && MemoPlan(ctx, imports, edits).Apply();
+    bool installed = i == count && MemoPlan(ctx, signatures, edits).Apply();
     if (ctx->GetChecker()->IsAnyError()) {
         napi_throw_error(env, nullptr, "Failed to generate a memo implementation");
         return nullptr;

@@ -1,0 +1,52 @@
+/**
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+module memo_callable_client
+
+import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
+import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
+import { StateContext } from 'arkui.incremental.runtime.state';
+import { apply, callbackRuns, render } from 'memo_callable_provider';
+
+function join(value: string, suffix: string): string { return value + suffix; }
+
+@memo
+function draw(value: string): string {
+    return apply(value, (text: string): string => { return join(text, "?"); });
+}
+
+@memo_entry
+function renderImported(__memo_context: StateContext, __memo_id: int, value: string): string {
+    return draw(value);
+}
+
+function main(): void {
+    initCurrentStateManager(true);
+    const pulse = mutableState<int>(0);
+    let renders = 0;
+    const root = getCurrentStateManager().updatableNode<TestNode>(new TestNode(), (context: StateContext): void => {
+        const value = pulse.value < 2 ? "a" : "b";
+        arktest.assertEQ(render(context, 211, value), value + "!!");
+        arktest.assertEQ(renderImported(context, 223, value), value + "?");
+        arktest.assertEQ(callbackRuns(), pulse.value < 2 ? 2 : 4);
+        ++renders;
+    });
+    testTick(root);
+    pulse.value = 1;
+    testTick(root);
+    pulse.value = 2;
+    testTick(root);
+    arktest.assertEQ(renders, 3);
+}

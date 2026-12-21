@@ -42,6 +42,7 @@ class Statement;
 namespace ark::es2panda::tir {
 struct CallSite;
 struct Block;
+struct EntryLayout;
 struct Value;
 
 varbinder::LocalVariable *NewLocal(public_lib::Context *ctx, varbinder::Scope *scope, checker::Type const *type);
@@ -89,6 +90,11 @@ void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 struct LocalBinding {
     varbinder::LocalVariable const *slot;
     checker::Signature const *getter {};
+    // The source binding keeps its checked type until layouts are committed.
+    checker::ArrowType *projected {};
+
+    checker::Type *Type() const;
+    tir::Value const *Read(tir::ValueBuilder const &values) const;
 };
 using LocalBindings = std::unordered_map<varbinder::Variable const *, LocalBinding>;
 
@@ -102,7 +108,7 @@ public:
     using Transform = std::function<bool(FunctionBody const &)>;
     struct Parameter {
         varbinder::LocalVariable const *source;
-        varbinder::LocalVariable const *value;
+        LocalBinding input;
     };
 
     FunctionBody(BodyBuilder const &builder, Span<Parameter const> params, Span<ir::Statement *const> statements);
@@ -168,6 +174,7 @@ struct FunctionAdaptation {
     ir::ScriptFunction *function;
     std::vector<checker::Type *> leading;
     FunctionBody::Transform transform;
+    Span<size_t const> callbackSlots {};
 };
 
 // A direct callback argument of an ordinary call. A named reference

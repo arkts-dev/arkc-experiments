@@ -67,7 +67,7 @@ type RecipeSite = MemoCall | MemoEntryCall | (FrameSite & FrameParameters)
 type PendingRecipe = RecipeSite & {readonly wrapped?: PendingArgument[]}
 export type MemoEntryCallRecipe = RecipeSite & {readonly wrapped: ArgumentWrap[], readonly position: number}
 
-interface ImportedSignatures {
+interface MemoSignatures {
     readonly changed: arkts.KNativePointer[]
     readonly references: arkts.KNativePointer[]
     readonly consumers: [declaration: arkts.KNativePointer, slots: number[], hasMemoPrefix: boolean][]
@@ -76,7 +76,7 @@ interface ImportedSignatures {
 export interface MemoEntryCallAdapter {
     // False means no checked syntax or compiler-owned body was changed.
     _ApplyMemoPlan?(
-        context: arkts.KNativePointer, recipes: readonly MemoEntryCallRecipe[], imports: ImportedSignatures,
+        context: arkts.KNativePointer, recipes: readonly MemoEntryCallRecipe[], signatures: MemoSignatures,
     ): boolean
 }
 
@@ -208,8 +208,7 @@ function planTypedEntries(
         if (!owned || !info) {
             continue
         }
-        if (info.ETSFunctionTypeDescriptors?.size ||
-            info.NonMemoScriptFunctionDescriptors?.size || info.NonMemoETSFunctionTypeDescriptors?.size) {
+        if (info.NonMemoScriptFunctionDescriptors?.size || info.NonMemoETSFunctionTypeDescriptors?.size) {
             return undefined
         }
         const entries = new Map<arkts.KNativePointer, Entry>()
@@ -217,9 +216,9 @@ function planTypedEntries(
         // Explicit entry calls supply their callback's site in the call pass.
         const scopes = new Map<arkts.KNativePointer, FramePlan>()
         const parameters = new Set(info.ParamRewrites?.keys())
+        const projectedTypes = new Set<arkts.KNativePointer>()
         for (const [peer, descriptor] of info.ScriptFunctionDescriptors ?? []) {
-            if (descriptor.kind === MemoFunctionKind.MEMO && !descriptor.paramsInfo.implicitThis &&
-                !descriptor.memoInferenceInfo?.some(Boolean)) {
+            if (descriptor.kind === MemoFunctionKind.MEMO && !descriptor.paramsInfo.implicitThis) {
                 const tracked = new Set(selectTrackableParams(descriptor.paramsInfo).map(p => p.originalPeer))
                 for (const parameter of tracked) {
                     if (!parameters.delete(parameter)) {
@@ -228,6 +227,16 @@ function planTypedEntries(
                 }
                 const fn = new arkts.ScriptFunction(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_SCRIPT_FUNCTION)
                 const arrow = fn.parent
+                for (const [i, type] of (descriptor.memoInferenceInfo ?? []).entries()) {
+                    if (!type) continue
+                    const param = descriptor.paramsInfo.params[i]
+                    // Changing a shared alias would also require adapting its other uses.
+                    if (arkts.isArrowFunctionExpression(arrow) || param?.typeAnnotation?.peer !== type.peer ||
+                        info.ETSFunctionTypeDescriptors?.get(type.peer)?.kind !== MemoFunctionKind.MEMO) {
+                        return undefined
+                    }
+                    projectedTypes.add(type.peer)
+                }
                 let site: FrameSite | undefined
                 if (arkts.isArrowFunctionExpression(arrow)) {
                     if (!arkts.isBlockStatement(fn.body) || needsMemoBodyRewrite(fn.body)) {
@@ -297,7 +306,7 @@ function planTypedEntries(
             }
             callbackFrame.site = {...recipe, callback: callback.peer}
         }
-        if (parameters.size) {
+        if (parameters.size || [...info.ETSFunctionTypeDescriptors?.keys() ?? []].some(peer => !projectedTypes.has(peer))) {
             return undefined
         }
         const frames: PendingRecipe[] = []
@@ -317,19 +326,18 @@ function planTypedEntries(
 // A source-only dependency can describe a callback differently from its
 // runtime entry. Even a client with no memo annotations can pass a method
 // reference to that entry. Supply declaration identities, never method names.
-function importedSignatures(
-    contexts: ReadonlyMap<arkts.KNativePointer, MemoPluginContext>, owned: ReadonlyMap<arkts.KNativePointer, boolean>,
-): ImportedSignatures {
+function memoSignatures(
+    contexts: ReadonlyMap<arkts.KNativePointer, MemoPluginContext>,
+): MemoSignatures {
     const types = new Set<arkts.KNativePointer>()
-    for (const [peer, info] of contexts) {
-        if (owned.get(peer)) continue
+    for (const info of contexts.values()) {
         for (const [type, desc] of info.ETSFunctionTypeDescriptors ?? []) {
             if (!functionIsEntry(desc.kind)) types.add(type)
         }
     }
     const changed = new Set(types)
     const references: arkts.KNativePointer[] = []
-    const consumers: ImportedSignatures['consumers'] = []
+    const consumers: MemoSignatures['consumers'] = []
     function consumer(fn: arkts.KNativePointer, parameters: MemoInferenceInfo, hasMemoPrefix = false) {
         const slots = parameters.flatMap((type, i) => type && types.has(type.peer) ? [i] : [])
         if (slots.length) {
@@ -337,8 +345,7 @@ function importedSignatures(
             consumers.push([fn, slots, hasMemoPrefix])
         }
     }
-    for (const [peer, info] of contexts) {
-        if (owned.get(peer)) continue
+    for (const info of contexts.values()) {
         for (const [fn, desc] of info.ScriptFunctionDescriptors ?? []) {
             if (functionIsEntry(desc.kind)) {
                 consumer(fn, desc.memoInferenceInfo ?? [])
@@ -391,7 +398,7 @@ export function tryRewriteTypedEntries(
         return false
     }
 
-    const imports = importedSignatures(contexts, owned)
+    const signatures = memoSignatures(contexts)
     // The body pass allocates scope IDs first. The call pass allocates each
     // compute ID in source argument order, before its enclosing call ID.
     const firstId = PositionalIdTracker.callCount
@@ -406,7 +413,7 @@ export function tryRewriteTypedEntries(
                 position: tracker.numericId(),
             }))
         })
-        installed = adapter._ApplyMemoPlan(arkts.global.context, recipes, imports)
+        installed = adapter._ApplyMemoPlan(arkts.global.context, recipes, signatures)
         return installed
     } finally {
         if (!installed) {

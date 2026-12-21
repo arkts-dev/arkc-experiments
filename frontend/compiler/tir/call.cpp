@@ -54,17 +54,23 @@ checker::Signature const *PrependParameters(checker::Signature const *source,
                                               source->OwnerVar());
 }
 
+checker::Type *EntryLayout::CallbackSlot(size_t index) const
+{
+    for (auto [argument, physical] : callbacks) {
+        if (index == argument) {
+            return physical;
+        }
+    }
+    return nullptr;
+}
+
 checker::Signature const *EntryLayout::Apply(checker::Signature const *signature) const
 {
     if (!callbacks.empty()) {
         signature = signature->MapTypes(
             [&](checker::Type *type, size_t index) {
-                for (auto [argument, physical] : callbacks) {
-                    if (index == argument) {
-                        return physical;
-                    }
-                }
-                return type;
+                auto *physical = CallbackSlot(index);
+                return physical != nullptr ? physical : type;
             },
             [](checker::Type *type) { return type; });
     }

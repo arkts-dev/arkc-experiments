@@ -38,6 +38,7 @@
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
+#include <algorithm>
 #include <unordered_set>
 #include <variant>
 
@@ -91,13 +92,17 @@ struct DeferredClosure {
 
 static bool BindCallback(checker::TypeRelation *relation, tir::EntryLayout &layout, size_t index, checker::Type *type)
 {
-    for (auto [argument, slot] : layout.callbacks) {
-        if (index == argument) {
-            return relation->IsIdenticalTo(type, slot);
-        }
+    if (auto *slot = layout.CallbackSlot(index)) {
+        return relation->IsIdenticalTo(type, slot);
     }
     layout.callbacks.emplace_back(index, type);
     return true;
+}
+
+static bool CanProjectCallback(checker::Signature const *signature, size_t leading)
+{
+    return !signature->IsExtensionFunction() && !signature->HasRestParameter() && signature->TypeParams().empty() &&
+           signature->InvocationArity() + leading < checker::GlobalTypesHolder::FUNCTION_N_ARITY;
 }
 
 static checker::Type *ProjectCallbackSlot(checker::Checker *checker, checker::Type *type, size_t leading)
@@ -109,12 +114,10 @@ static checker::Type *ProjectCallbackSlot(checker::Checker *checker, checker::Ty
         return nullptr;
     }
     auto *signature = arrow->AsArrowType()->ArrowSignature();
-    auto const arity = signature->InvocationArity() + leading;
-    if (signature->IsExtensionFunction() || signature->HasRestParameter() || !signature->TypeParams().empty() ||
-        arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
+    if (!CanProjectCallback(signature, leading)) {
         return nullptr;
     }
-    auto *slot = tir::InvocationInterface(checker, arity);
+    auto *slot = tir::InvocationInterface(checker, signature->InvocationArity() + leading);
     return optional ? checker::CreateUnionType(checker, {slot, undefined}) : slot;
 }
 
@@ -156,9 +159,15 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
         prepared =
             PrepareClosure(ctx, expr->AsArrowFunctionExpression(), {arg.leading.data(), arg.leading.size()}, outer);
     }
-    if (!prepared ||
-        (slot != nullptr && !ctx->GetChecker()->Relation()->IsRuntimeSubtypeOf(prepared->physical, slot))) {
+    if (!prepared) {
         return false;
+    }
+    if (slot != nullptr) {
+        auto *relation = ctx->GetChecker()->Relation();
+        if (!relation->IsRuntimeSubtypeOf(prepared->physical, slot) ||
+            (slot->IsArrowType() && !relation->IsSubtypeOf(prepared->physical, slot))) {
+            return false;
+        }
     }
 
     return QueueClosure(ctx, std::move(*prepared), arg, calls, pending, plan.call, inputIndex);
@@ -178,23 +187,27 @@ static tir::EntryLayout &LayoutFor(public_lib::Context *ctx, EntryParameters &en
     return *layout;
 }
 
+template <class Parameters>
+static bool MatchesPrefix(checker::TypeRelation *relation, Parameters const &parameters,
+                          Span<checker::Type *const> types)
+{
+    return types.Size() <= parameters.size() &&
+           std::equal(types.begin(), types.end(), parameters.begin(), [relation](auto *type, auto *param) {
+               return type != nullptr && relation->IsIdenticalTo(type, param->TsType());
+           });
+}
+
 static bool BindLeading(public_lib::Context *ctx, tir::EntryLayout &layout, ir::ScriptFunction const *target,
                         Span<checker::Type *const> types)
 {
-    if (!layout.leading.empty() && layout.leading.size() != types.Size()) {
-        return false;
+    if (!layout.leading.empty()) {
+        return layout.leading.size() == types.Size() &&
+               MatchesPrefix(ctx->GetChecker()->Relation(), layout.leading, types);
     }
     auto *allocator = ctx->Allocator();
-    for (size_t i = 0; i < types.Size(); ++i) {
-        auto *type = types[i];
+    for (auto *type : types) {
         if (type == nullptr || type->IsVoidType()) {
             return false;
-        }
-        if (i < layout.leading.size()) {
-            if (!ctx->GetChecker()->Relation()->IsIdenticalTo(type, layout.leading[i]->TsType())) {
-                return false;
-            }
-            continue;
         }
         auto *decl = allocator->New<varbinder::ParameterDecl>(util::StringView {});
         auto *slot = allocator->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
@@ -252,8 +265,23 @@ static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &
     if (!BindLeading(ctx, layout, function, {edit.leading.data(), edit.leading.size()})) {
         return false;
     }
+    auto *checker = ctx->GetChecker();
+    for (auto index : edit.callbackSlots) {
+        if (index >= signature->ArgCount() || index >= function->Params().size() ||
+            function->Params()[index]->AsParameterExpression()->IsOptional() || layout.CallbackSlot(index) != nullptr) {
+            return false;
+        }
+        auto *type = signature->Params()[index]->TsType();
+        if (!type->IsArrowType() || !CanProjectCallback(type->AsArrowType()->ArrowSignature(), layout.leading.size())) {
+            return false;
+        }
+        auto *physical = tir::PrependParameters(type->AsArrowType()->ArrowSignature(),
+                                                {layout.leading.data(), layout.leading.size()});
+        layout.callbacks.emplace_back(index, checker->CreateArrowType(physical));
+    }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    if (!BuildAdaptedBody(ctx, function, code, calls, {layout.leading.data(), layout.leading.size()}, edit.transform) ||
+    if (!BuildAdaptedBody(ctx, function, code, calls, {layout.leading.data(), layout.leading.size()}, edit.transform,
+                          nullptr, &layout) ||
         code.FallsThrough()) {
         return false;
     }
@@ -321,6 +349,25 @@ static bool PrepareReference(public_lib::Context *ctx, EntryParameters &entries,
                 Span<varbinder::LocalVariable *const> {ref.leading.data(), ref.leading.size()});
 }
 
+static checker::Type *ResolveCallbackSlot(checker::Checker *checker, tir::EntryLayout &layout,
+                                          checker::Signature const *signature, CallbackArgument const &arg, bool owned)
+{
+    auto *declaration = signature->Function()->Signature()->Params()[arg.index]->TsType();
+    auto *relation = checker->Relation();
+    if (!owned) {
+        auto *slot = ProjectCallbackSlot(checker, declaration, arg.leading.size());
+        return slot != nullptr && BindCallback(relation, layout, arg.index, slot) ? slot : nullptr;
+    }
+    // A caller cannot change the callback prefix chosen by the implementation.
+    auto *slot = layout.CallbackSlot(arg.index);
+    if (slot == nullptr || !slot->IsArrowType() || arg.leading.size() != layout.leading.size() ||
+        !relation->IsIdenticalTo(declaration, signature->Params()[arg.index]->TsType()) ||
+        !MatchesPrefix(relation, layout.leading, Span<checker::Type *const>(arg.leading))) {
+        return nullptr;
+    }
+    return slot;
+}
+
 static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, EntryParameters &entries,
                         PlannedCalls &calls, std::vector<DeferredClosure> &pending)
 {
@@ -328,6 +375,29 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
     auto &call = *plan.call;
     auto inputs = edit.inputs ? edit.inputs(plan.leading) : CallAdaptation::Inputs {};
     auto *expr = edit.call;
+    // A closure receives the same leading arguments as a static entry,
+    // immediately after its receiver. Convert visible arguments against
+    // the source signature, then validate the added ones against the entry.
+    auto *arrow = expr->ArrowView();
+    auto offset = arrow == nullptr ? 0U : 1U;
+    std::vector<checker::Type *> leading;
+    call.inputs.insert(call.inputs.begin() + offset, inputs.size(), nullptr);
+    for (auto const &[type, input] : inputs) {
+        if (input == nullptr || type == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(input->Type(), type)) {
+            return false;
+        }
+        call.inputs[offset + leading.size()] = input;
+        leading.push_back(type);
+    }
+    if (arrow != nullptr) {
+        auto *receiver = call.inputs.front()->Type();
+        if (inputs.empty() || !receiver->IsArrowType()) {
+            return false;
+        }
+        auto *physical = receiver->AsArrowType()->ArrowSignature();
+        return physical->InvocationArity() == arrow->ArrowSignature()->InvocationArity() + leading.size() &&
+               MatchesPrefix(ctx->GetChecker()->Relation(), physical->Params(), Span<checker::Type *const>(leading));
+    }
     auto *signature = expr->Signature();
     if (signature == nullptr || !signature->HasFunction() || (inputs.empty() && edit.callbacks.empty())) {
         return false;
@@ -340,7 +410,8 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
     // Owned implementations must be in this batch. Source imports are
     // projected from declarations. Binary imports are checked against the ABC.
     bool first = entries.count(target) == 0;
-    if (ctx->IsCompilationInput(program)) {
+    bool const owned = ctx->IsCompilationInput(program);
+    if (owned) {
         if (first) {
             return false;
         }
@@ -352,15 +423,6 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
                                      [](auto const &arg) { return !arg.leading.empty(); });
     if (!first && (layout.leading.size() != inputs.size() || layout.callbacks.size() != projected)) {
         return false;
-    }
-    std::vector<checker::Type *> leading;
-    call.inputs.insert(call.inputs.begin(), inputs.size(), nullptr);
-    for (auto const &[type, input] : inputs) {
-        if (input == nullptr || type == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(input->Type(), type)) {
-            return false;
-        }
-        call.inputs[leading.size()] = input;
-        leading.push_back(type);
     }
     if (!BindLeading(ctx, layout, target, {leading.data(), leading.size()})) {
         return false;
@@ -377,8 +439,8 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
         auto *declaration = target->Signature()->Params()[arg.index]->TsType();
         checker::Type *slot = nullptr;
         if (!arg.leading.empty()) {
-            slot = ProjectCallbackSlot(checker, declaration, arg.leading.size());
-            if (slot == nullptr || !BindCallback(relation, layout, arg.index, slot)) {
+            slot = ResolveCallbackSlot(checker, layout, signature, arg, owned);
+            if (slot == nullptr) {
                 return false;
             }
         } else if (arg.thunk == nullptr && !declaration->IsArrowType()) {
@@ -459,6 +521,9 @@ static bool ValidateEntries(public_lib::Context *context, EntryParameters const 
             }
             if (node->IsCallExpression()) {
                 auto *call = node->AsCallExpression();
+                if (auto it = requested.sites.find(call); call->ArrowView() != nullptr && it != requested.sites.end()) {
+                    return it->second.call == nullptr;
+                }
                 return !supported(call->Signature(), requested.sites.count(call) || consumers.count(call));
             }
             return false;

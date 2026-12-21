@@ -1120,7 +1120,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
     if (outer != nullptr) {
         for (auto &capture : captures) {
             auto it = outer->find(capture.source);
-            if (it == outer->end()) {
+            if (it == outer->end() || it->second.projected != nullptr) {
                 return std::nullopt;
             }
             capture.binding = it->second;

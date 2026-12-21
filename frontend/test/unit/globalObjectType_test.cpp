@@ -3566,7 +3566,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
     ASSERT_TRUE(compiler::BuildAdaptedBody(
         context, arrows.back()->Function(), defaults, calls, defaulted->leading,
         [&](auto const &body) {
-            EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(body.parameters[1].value->TsType(),
+            EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(body.parameters[1].input.Type(),
                                                              Checker()->GlobalBuiltinStringType()));
             return body.EmitSource();
         },
