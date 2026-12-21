@@ -15,11 +15,31 @@
 
 module memo_omitted_provider
 
-import { memo } from 'arkui.incremental.runtime.annotations';
+import { memo, memo_wrap } from 'arkui.incremental.runtime.annotations';
+
+export enum Policy { Stretched, Fixed }
+
+export class Theme {
+    readonly value: int;
+    constructor(value: int) { this.value = value; }
+}
 
 @memo
 export function view(value: int, style?: string, @memo content?: () => void): int {
     arktest.assertTrue(style === undefined);
     arktest.assertTrue(content === undefined);
     return value * 10 + 3;
+}
+
+@memo
+export function column(style: int, policy: Policy, @memo content: () => int): int {
+    arktest.assertTrue(policy === Policy.Stretched);
+    return 100 * style + content();
+}
+
+@memo
+export function measured(@memo_wrap theme: Theme, callbacks?: string, @memo content?: () => void): int {
+    arktest.assertTrue(callbacks === undefined);
+    arktest.assertTrue(content === undefined);
+    return theme.value;
 }

@@ -24,7 +24,7 @@ import { renderComputed, checkComputed } from 'memo_computed_declaration';
 import { renderPadded, renderExplicit, optionalRuns, invokeBinary, invokeNestedBinary, selected, again } from 'memo_entries';
 import { invokeInferred, invokeText, callbackRuns, tracked, trackedRuns, conditional, conditionalRuns, perform, effectCount } from 'memo_inferred_entry';
 import { invokeReference } from 'memo_method_reference';
-import { invokeOmitted, invokeOwned, ownedRuns, setOwnedOffset, twiceRuns } from 'memo_owned_declaration';
+import { invokeColumn, invokeOmitted, invokeOwned, measurementRuns, ownedRuns, setOwnedOffset, twiceRuns } from 'memo_owned_declaration';
 
 function main(): void {
     initCurrentStateManager(true);
@@ -48,6 +48,8 @@ function main(): void {
         arktest.assertEQ(invokeNestedBinary(context, 111, n), n + 15);
         arktest.assertEQ(invokeOwned(context, 91, n), 2 * (n + (renders >= 3 ? 5 : 0)));
         arktest.assertEQ(invokeOmitted(context, 201, n), 2 * (n * 10 + 3));
+        arktest.assertEQ(invokeColumn(context, 211, n), n * 100 + 8);
+        arktest.assertEQ(measurementRuns(), 1);
         // The pair is first called on the second render. The provider checks
         // that all three callbacks keep their identity on later renders.
         arktest.assertEQ(renderCached(context, 151, renders), renders == 0 ? 7 : 49 + 3 * renders);

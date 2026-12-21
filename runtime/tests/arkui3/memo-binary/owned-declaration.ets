@@ -16,8 +16,8 @@
 module memo_owned_declaration
 
 import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
-import { StateContext, mutableState } from 'arkui.incremental.runtime';
-import { view } from 'memo_omitted_provider';
+import { StateContext, mutableState, remember } from 'arkui.incremental.runtime';
+import { Policy, Theme, column, measured, view } from 'memo_omitted_provider';
 
 const offset = mutableState<int>(0);
 let executions = 0;
@@ -79,4 +79,26 @@ function omitted(value: int): int {
 @memo_entry
 export function invokeOmitted(__memo_context: StateContext, __memo_id: int, value: int): int {
     return omitted(value);
+}
+
+let measurements = 0;
+export function measurementRuns(): int { return measurements; }
+
+function measure(theme: Theme): Theme {
+    ++measurements;
+    return new Theme(theme.value + 1);
+}
+
+@memo
+function compose(value: int): int {
+    const theme = remember(() => new Theme(7));
+    return column(value, Policy.Stretched, () => {
+        const current = remember(() => theme);
+        return measured(measure(current));
+    });
+}
+
+@memo_entry
+export function invokeColumn(__memo_context: StateContext, __memo_id: int, value: int): int {
+    return compose(value);
 }

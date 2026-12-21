@@ -139,18 +139,24 @@ function callerOf(call: arkts.CallExpression): arkts.KNativePointer | undefined 
     return undefined
 }
 
-function ordinaryCallback(
+function directCallback(
     program: arkts.KNativePointer, arrow: arkts.ArrowFunctionExpression, info: MemoPluginContext,
 ): MemoCallbackCall | undefined {
     const call = arrow.parent
-    if (!arkts.isCallExpression(call) || info.CallExpressionDescriptors?.has(call.peer)) {
+    if (!arkts.isCallExpression(call)) {
+        return undefined
+    }
+    const descriptor = info.CallExpressionDescriptors?.get(call.peer)
+    if (descriptor && descriptor.kind !== MemoFunctionKind.MEMO && descriptor.kind !== MemoFunctionKind.INTRINSIC) {
+        return undefined
+    }
+    const index = call.arguments.findIndex(arg => arg.peer === arrow.peer)
+    if (index < 0 || descriptor?.argumentsInfo[index]) {
         return undefined
     }
     const caller = callerOf(call)
     // The adapter checks the selected overload and its callback slot against imports.
-    return caller !== undefined && call.arguments.some(arg => arg.peer === arrow.peer)
-        ? {program, caller, call: call.peer, callback: arrow.peer}
-        : undefined
+    return caller === undefined ? undefined : {program, caller, call: call.peer, callback: arrow.peer}
 }
 
 function mayAllocateIds(info: MemoPluginContext): boolean {
@@ -207,7 +213,7 @@ function planTypedEntries(
         }
         const entries = new Map<arkts.KNativePointer, Entry>()
         // The function pass allocates every memo scope in declaration descriptor order.
-        // A callback's call recipe fills its slot once we reach the call pass.
+        // Explicit entry calls supply their callback's site in the call pass.
         const scopes = new Map<arkts.KNativePointer, FramePlan>()
         const parameters = new Set(info.ParamRewrites?.keys())
         for (const [peer, descriptor] of info.ScriptFunctionDescriptors ?? []) {
@@ -222,11 +228,10 @@ function planTypedEntries(
                 const arrow = fn.parent
                 let site: FrameSite | undefined
                 if (arkts.isArrowFunctionExpression(arrow)) {
-                    if (descriptor.lambdaCount !== 0 || !arkts.isBlockStatement(fn.body) ||
-                        needsMemoBodyRewrite(fn.body)) {
+                    if (!arkts.isBlockStatement(fn.body) || needsMemoBodyRewrite(fn.body)) {
                         return undefined
                     }
-                    site = ordinaryCallback(program.peer, arrow, info)
+                    site = directCallback(program.peer, arrow, info)
                 } else if (canPlanDeclaration(fn)) {
                     site = {program: program.peer, caller: peer}
                 } else {

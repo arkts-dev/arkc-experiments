@@ -1052,16 +1052,24 @@ static std::vector<Capture> CaptureSlots(ArenaSet<varbinder::Variable *> const &
     return captures;
 }
 
-static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, ir::ScriptFunction const *enclosing)
+static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, ir::ScriptFunction const *enclosing,
+                              LocalBindings const *outer)
 {
     bool checkParameterWrites = false;
     auto *scope = enclosing->Scope();
     for (auto *capture : captures) {
         auto *declaration = capture->Declaration();
         if (scope == nullptr || !capture->IsLocalVariable() || capture->TsType() == nullptr || declaration == nullptr ||
-            capture->LexicalBound() || capture->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) ||
-            varbinder::EnclosingCaptureScope(capture->GetScope()) != scope) {
+            capture->LexicalBound() || capture->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
             return false;
+        }
+        if (varbinder::EnclosingCaptureScope(capture->GetScope()) != scope) {
+            // A lifted parent has already checked and captured this binding.
+            // A nested closure can only forward its parent's physical slot.
+            if (outer == nullptr || outer->count(capture) == 0) {
+                return false;
+            }
+            continue;
         }
         if (declaration->IsConstDecl()) {
             continue;
@@ -1105,7 +1113,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
 
     auto *allocator = ctx->Allocator();
     auto variables = varbinder::FindCaptured(allocator, source);
-    if (!CanCaptureByValue(variables, enclosing)) {
+    if (!CanCaptureByValue(variables, enclosing, outer)) {
         return std::nullopt;
     }
 

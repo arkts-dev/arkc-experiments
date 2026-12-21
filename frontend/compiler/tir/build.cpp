@@ -867,9 +867,10 @@ static std::optional<tir::Field> BuildField(BodyBuilder const &body, ir::MemberE
     }
     auto *type = member->TsType();
     if (checker::Checker::IsVariableStatic(field)) {
-        // A class or namespace qualifier names the slot and has no runtime value.
+        // Imported fields can have a checked binding before their declaration
+        // is lowered to a storage type. The qualifier has no runtime value.
         if (member->IsComputed() || member->UncheckedType() != nullptr ||
-            !body.ctx->GetChecker()->Relation()->IsIdenticalTo(type, slot->TsType())) {
+            !body.ctx->GetChecker()->Relation()->IsIdenticalTo(type, slot->Id()->Variable()->TsType())) {
             return std::nullopt;
         }
         return tir::Field {nullptr, field};

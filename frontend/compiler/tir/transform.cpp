@@ -228,18 +228,19 @@ static bool BindLeading(public_lib::Context *ctx, tir::EntryLayout &layout, ir::
     return true;
 }
 
-static bool IsFixedStatic(ir::ScriptFunction const *function)
+static bool IsStaticEntry(ir::ScriptFunction const *function)
 {
     auto *signature = function->Signature();
     return signature != nullptr && signature->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
-           !signature->HasRestParameter() && signature->TypeParams().empty() && !function->IsDeclaredAsync() &&
+           !signature->HasRestParameter() && !function->IsDeclaredAsync() &&
            function->ReturnTypeAnnotation() != nullptr;
 }
 
 static bool IsExternalStatic(public_lib::Context *ctx, ir::ScriptFunction const *function)
 {
     auto *owner = function->Scope() == nullptr ? nullptr : function->Scope()->DeclaringProgram();
-    return owner != nullptr && !ctx->IsCompilationInput(owner) && IsFixedStatic(function);
+    return owner != nullptr && !ctx->IsCompilationInput(owner) && IsStaticEntry(function) &&
+           function->Signature()->TypeParams().empty();
 }
 
 using Bodies = std::unordered_map<ir::ScriptFunction *, tir::Block>;
@@ -248,10 +249,10 @@ static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &
                             Bodies &bodies, PlannedCalls &calls)
 {
     auto *function = edit.function;
-    if (function == nullptr || !edit.transform || edit.leading.empty() || !IsFixedStatic(function) ||
-        function->Body() == nullptr || !function->Body()->IsBlockStatement() || function->IsArrow() ||
-        function->IsConstructor() || function->IsOverload() || ctx->bodies.count(function) != 0 ||
-        entries.count(function) != 0) {
+    if (function == nullptr || !edit.transform || edit.leading.empty() || !IsStaticEntry(function) ||
+        !function->Signature()->TypeParams().empty() || function->Body() == nullptr ||
+        !function->Body()->IsBlockStatement() || function->IsArrow() || function->IsConstructor() ||
+        function->IsOverload() || ctx->bodies.count(function) != 0 || entries.count(function) != 0) {
         return false;
     }
     auto *signature = function->Signature();
@@ -370,7 +371,7 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
         if (first) {
             return false;
         }
-    } else if (program->GetImportInfo().ReferencesABC() ? target->Body() != nullptr : !IsFixedStatic(target)) {
+    } else if (program->GetImportInfo().ReferencesABC() ? target->Body() != nullptr : !IsStaticEntry(target)) {
         return false;
     }
     auto &layout = LayoutFor(ctx, entries, target);

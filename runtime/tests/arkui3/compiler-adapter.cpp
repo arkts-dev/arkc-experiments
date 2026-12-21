@@ -162,11 +162,12 @@ static checker::Signature const *ApplyMethod(checker::Checker *checker, Type *ow
 // it on the first execution of that argument, even in a conditional branch.
 struct MemoFrame {
     Type *contextType {};
+    int32_t position {};
     varbinder::LocalVariable *context {};
     varbinder::LocalVariable *id {};
     int32_t count {};
     std::unordered_set<int32_t> slots;
-    tir::Value const *array {};
+    varbinder::LocalVariable const *array {};
     Type *element {};
 
     bool Open(compiler::FunctionBody const &body, Type *owner, tir::Value const *frame)
@@ -189,21 +190,21 @@ struct MemoFrame {
             return false;
         }
         element = checker->GetNonNullishType(slot);
-        array = body.values.Read(body.Bind(value));
+        array = body.Bind(value);
         return true;
     }
 
-    tir::Value const *Load(tir::ValueBuilder const &values, varbinder::Scope *scope, int32_t slot,
-                           tir::Value const *create, Type *type) const
+    tir::Value const *Load(tir::ValueBuilder const &values, int32_t slot, tir::Value const *create, Type *type) const
     {
+        auto *slots = values.Read(array);
         auto *index = values.Int32(slot);
-        auto *hit = values.Element(array, index);
-        auto *miss = values.Element(array, index, create);
-        return values.Cast(values.Coalesce(scope, hit, miss, element), type);
+        auto *hit = values.Element(slots, index);
+        auto *miss = values.Element(slots, index, create);
+        return values.Cast(values.Coalesce(array->GetScope(), hit, miss, element), type);
     }
 };
 
-static bool Memoize(compiler::FunctionBody const &body, int32_t position, MemoFrame *cache = nullptr)
+static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
 {
     auto *checker = body.ctx->GetChecker();
     auto *context = body.leading[0];
@@ -219,9 +220,8 @@ static bool Memoize(compiler::FunctionBody const &body, int32_t position, MemoFr
         return false;
     }
     auto const &values = body.values;
-    auto *id = AddPosition(values, body.leading[1], position, checker->GlobalIntType());
-    std::array args {id, values.Int32(static_cast<int32_t>(body.parameters.Size())),
-                     values.Int32(cache == nullptr ? 0 : cache->count)};
+    auto *id = AddPosition(values, body.leading[1], cache.position, checker->GlobalIntType());
+    std::array args {id, values.Int32(static_cast<int32_t>(body.parameters.Size())), values.Int32(cache.count)};
     auto *open = values.VirtualCall(scope, values.Read(context), {args.data(), args.size()});
     if (open == nullptr) {
         return false;
@@ -241,7 +241,7 @@ static bool Memoize(compiler::FunctionBody const &body, int32_t position, MemoFr
         }
         reads.push_back({body.Bind(state), getter});
     }
-    if (cache != nullptr && cache->count != 0 && !cache->Open(body, owner, frame)) {
+    if (cache.count != 0 && !cache.Open(body, owner, frame)) {
         return false;
     }
     return body.ReturnIf(values.VirtualCall(unchanged, frame), values.VirtualCall(cached, frame)) &&
@@ -256,10 +256,10 @@ using Sites = std::unordered_map<void const *, ir::AstNode *>;
 static Type *MemoContext(public_lib::Context *ctx, ir::ScriptFunction const *fn);
 
 struct MemoEdits {
-    std::unordered_map<ir::ScriptFunction *, MemoFrame> caches;
+    std::unordered_map<ir::ScriptFunction const *, MemoFrame> frames;
     std::vector<compiler::CallAdaptation> calls;
     std::vector<compiler::FunctionAdaptation> functions;
-    std::unordered_map<ir::Expression const *, int32_t> callbacks;
+    std::unordered_map<ir::Expression const *, compiler::CallbackArgument> callbacks;
 };
 
 template <typename F>
@@ -325,14 +325,14 @@ static bool ReadWrapped(napi_env env, public_lib::Context *ctx, napi_value recip
     if (napi_get_named_property(env, recipe, "wrapped", &wrapped) != napi_ok) {
         return false;
     }
-    auto it = edits.caches.find(edit.caller);
+    auto it = edits.frames.find(edit.caller);
     return ReadArray(env, wrapped, [&](napi_value entry) {
         napi_value item;
         uint32_t length;
         int32_t index;
         int32_t slot;
         auto const &args = edit.call->Arguments();
-        if (it == edits.caches.end() || napi_get_array_length(env, entry, &length) != napi_ok ||
+        if (it == edits.frames.end() || napi_get_array_length(env, entry, &length) != napi_ok ||
             napi_get_element(env, entry, 0, &item) != napi_ok || !ReadInt(env, item, index) || index < 0 ||
             static_cast<size_t>(index) >= args.size() || napi_get_element(env, entry, 1, &item) != napi_ok ||
             !ReadInt(env, item, slot)) {
@@ -350,8 +350,7 @@ static bool ReadWrapped(napi_env env, public_lib::Context *ctx, napi_value recip
             return length == 3 && napi_get_element(env, entry, 2, &item) == napi_ok && ReadInt(env, item, position) &&
                    WrapCompute(ctx, edit, frame, static_cast<size_t>(index), position);
         }
-        auto *scope = edit.caller->Scope();
-        auto wrap = [=](auto *create) { return frame->Load({ctx, source}, scope, slot, create, source->TsType()); };
+        auto wrap = [=](auto *create) { return frame->Load({ctx, source}, slot, create, source->TsType()); };
         edit.callbacks.emplace_back(static_cast<size_t>(index), std::move(wrap));
         return length == 2;
     });
@@ -384,19 +383,24 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
     if (napi_has_named_property(env, recipe, "call", &hasCall) != napi_ok) {
         return false;
     }
-    if (!hasCall) {
-        auto *type = MemoContext(ctx, function);
-        if (type == nullptr) {
-            return false;
+    auto readFrame = [&](ir::ScriptFunction const *fn, Type *type) -> MemoFrame * {
+        auto [it, inserted] = edits.frames.try_emplace(fn);
+        auto &frame = it->second;
+        if (!inserted || type == nullptr || napi_get_named_property(env, recipe, "lambdaCount", &number) != napi_ok ||
+            !ReadInt(env, number, frame.count) || frame.count < 0) {
+            return nullptr;
         }
-        auto *cache = &edits.caches[function];
-        cache->contextType = type;
-        if (napi_get_named_property(env, recipe, "lambdaCount", &number) != napi_ok ||
-            !ReadInt(env, number, cache->count) || cache->count < 0) {
+        frame.contextType = type;
+        frame.position = offset;
+        return &frame;
+    };
+    if (!hasCall) {
+        auto *frame = readFrame(function, MemoContext(ctx, function));
+        if (frame == nullptr) {
             return false;
         }
         edits.functions.push_back(
-            {function, {type, intType}, [offset, cache](auto const &body) { return Memoize(body, offset, cache); }});
+            {function, {frame->contextType, intType}, [frame](auto const &body) { return Memoize(body, *frame); }});
         return true;
     }
     auto site = sites.find(peer("call"));
@@ -423,23 +427,34 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
         if (it == args.end() || !(*it)->IsArrowFunctionExpression()) {
             return false;
         }
-        if (context == nullptr) {
-            return edits.callbacks.emplace(*it, offset).second;
-        }
-        // The callback receives the provider's context. A more specific
-        // context visible to the caller cannot narrow that input contract.
+        // A callback receives the context of the selected declaration. A
+        // more specific caller context cannot narrow that input contract.
         auto *target = call->Signature();
-        if (target == nullptr || !target->HasFunction() || target->Function()->Signature() == nullptr) {
+        if (target == nullptr || !target->HasFunction() || target->Function()->Signature() == nullptr ||
+            target->Function()->Scope() == nullptr) {
             return false;
         }
-        auto const &params = target->Function()->Signature()->Params();
-        if (params.size() < 2 || params[0]->Name() != "__memo_context" || params[1]->Name() != "__memo_id" ||
-            ctx->GetChecker()->MaybeUnboxType(params[1]->TsType()) != intType) {
+        Type *type;
+        if (context == nullptr) {
+            type = MemoContext(ctx, target->Function());
+        } else {
+            auto const &params = target->Function()->Signature()->Params();
+            if (params.size() < 2 || params[0]->Name() != "__memo_context" || params[1]->Name() != "__memo_id" ||
+                ctx->GetChecker()->MaybeUnboxType(params[1]->TsType()) != intType) {
+                return false;
+            }
+            type = params[0]->TsType();
+        }
+        auto *frame = readFrame((*it)->AsArrowFunctionExpression()->Function(), type);
+        if (frame == nullptr) {
             return false;
         }
         compiler::CallbackArgument adaptation {static_cast<size_t>(it - args.begin()),
-                                               {params[0]->TsType(), intType},
-                                               [offset](auto const &body) { return Memoize(body, offset); }};
+                                               {type, intType},
+                                               [frame](auto const &body) { return Memoize(body, *frame); }};
+        if (context == nullptr) {
+            return edits.callbacks.emplace(*it, std::move(adaptation)).second;
+        }
         edits.calls.push_back({function, call, {}, {std::move(adaptation)}});
     } else {
         auto inputs = [=](auto leading) -> compiler::CallAdaptation::Inputs {
@@ -626,12 +641,8 @@ public:
 
     bool Apply()
     {
-        // A nested call can only use the inputs of its own projected
-        // callback. Verify the selected overload at both ends.
-        for (auto const &edit : edits_.functions) {
-            auto const &cache = edits_.caches.at(edit.function);
-            if (cache.slots.size() != static_cast<size_t>(cache.count) ||
-                !frames_.emplace(edit.function, edit.leading.front()).second) {
+        for (auto const &[function, frame] : edits_.frames) {
+            if (frame.slots.size() != static_cast<size_t>(frame.count)) {
                 return false;
             }
         }
@@ -700,14 +711,21 @@ private:
         auto *call = edit.call;
         auto *context = MemoContext(ctx_, consumer);
         auto *checker = ctx_->GetChecker();
-        auto frame = frames_.find(edit.caller);
+        auto frame = edits_.frames.find(edit.caller);
         if (!call->Callee()->IsIdentifier() || context == nullptr ||
             (!owner->GetImportInfo().ReferencesABC() &&
-             (frame == frames_.end() || !checker->Relation()->IsIdenticalTo(context, frame->second)))) {
+             (frame == edits_.frames.end() ||
+              !checker->Relation()->IsIdenticalTo(context, frame->second.contextType)))) {
             return false;
         }
         for (auto index : indices) {
-            edit.callbacks.emplace_back(index, std::vector<Type *> {context, checker->GlobalIntType()}, nullptr);
+            auto *arg = index < call->Arguments().size() ? call->Arguments()[index] : nullptr;
+            auto callback = edits_.callbacks.extract(arg);
+            if (callback.empty()) {
+                edit.callbacks.emplace_back(index, std::vector<Type *> {context, checker->GlobalIntType()}, nullptr);
+            } else {
+                edit.callbacks.push_back(std::move(callback.mapped()));
+            }
         }
         accepted_.insert(call->Callee());
         return true;
@@ -748,10 +766,10 @@ private:
                 consumer->Scope() == nullptr) {
                 return false;
             }
-            auto frame = frames_.find(planned->second->caller);
+            auto frame = edits_.frames.find(planned->second->caller);
             auto *context = MemoContext(ctx_, consumer);
-            if (frame == frames_.end() || context == nullptr ||
-                !ctx_->GetChecker()->Relation()->IsIdenticalTo(context, frame->second)) {
+            if (frame == edits_.frames.end() || context == nullptr ||
+                !ctx_->GetChecker()->Relation()->IsIdenticalTo(context, frame->second.contextType)) {
                 return false;
             }
             accepted_.insert(call->Callee());
@@ -767,18 +785,9 @@ private:
         accepted_.insert(call->Callee());
         for (auto index : it->second.slots) {
             auto *arg = index < call->Arguments().size() ? call->Arguments()[index] : nullptr;
-            auto callback = edits_.callbacks.find(arg);
-            if (callback != edits_.callbacks.end()) {
-                auto *function = arg->AsArrowFunctionExpression()->Function();
-                if (!frames_.emplace(function, context).second) {
-                    return false;
-                }
-                auto offset = callback->second;
-                references_.push_back(
-                    {call, {index, {context, ctx_->GetChecker()->GlobalIntType()}, [offset](auto const &body) {
-                                return Memoize(body, offset);
-                            }}});
-                edits_.callbacks.erase(callback);
+            auto callback = edits_.callbacks.extract(arg);
+            if (!callback.empty()) {
+                references_.push_back({call, std::move(callback.mapped())});
                 continue;
             }
             if (arg == nullptr || !arg->IsIdentifier() || arg->TsType() == nullptr || !arg->TsType()->IsArrowType()) {
@@ -791,11 +800,11 @@ private:
                 return false;
             }
             auto *target = decl->AsMethodDefinition()->Function();
-            auto frame = frames_.find(target);
-            if (frame == frames_.end() && (!imports_.references.count(target) || target->Scope() == nullptr)) {
+            auto frame = edits_.frames.find(target);
+            if (frame == edits_.frames.end() && (!imports_.references.count(target) || target->Scope() == nullptr)) {
                 return false;
             }
-            auto *actual = frame != frames_.end() ? frame->second : MemoContext(ctx_, target);
+            auto *actual = frame != edits_.frames.end() ? frame->second.contextType : MemoContext(ctx_, target);
             if (actual == nullptr || !ctx_->GetChecker()->Relation()->IsIdenticalTo(actual, context)) {
                 return false;
             }
@@ -847,7 +856,6 @@ private:
     ImportedSignatures const &imports_;
     MemoEdits &edits_;
     std::unordered_map<ir::CallExpression const *, compiler::CallAdaptation *> planned_;
-    std::unordered_map<ir::ScriptFunction const *, Type *> frames_;
     std::unordered_set<checker::ObjectType const *> bases_;
     std::unordered_set<ir::AstNode const *> accepted_;
     std::vector<compiler::ReferenceArgument> references_;
