@@ -560,21 +560,7 @@ static tir::Value const *CopyAssignmentInput(public_lib::Context *context, tir::
 static tir::Value const *BuildStoredValue(BodyBuilder const &body, ir::Expression const *source,
                                           checker::Type const *result)
 {
-    auto *checker = body.ctx->GetChecker();
-    if (checker->Relation()->IsSubtypeOf(source->TsType(), result)) {
-        return CopyAssignmentInput(body.ctx, body.Operand(source, result));
-    }
-    // The checked result determines the conversion before storing into
-    // an erased parameter or a wider reference slot. Unbox at source width.
-    auto *from = checker->MaybeUnboxInRelation(source->TsType());
-    auto *to = checker->MaybeUnboxType(result);
-    if (from == nullptr || !from->HasTypeFlag(checker::TypeFlag::NUMERIC) ||
-        !to->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
-        return nullptr;
-    }
-    auto *input = PrimitiveOperand(body, body.Operand(source, source->TsType()), from);
-    return input == nullptr ? nullptr
-                            : body.ctx->Allocator()->New<tir::Value>(tir::Value {source, tir::Cast {input, to}});
+    return CopyAssignmentInput(body.ctx, body.Operand(source, result));
 }
 
 static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site, tir::Operands arguments,
@@ -1362,6 +1348,18 @@ static varbinder::LocalVariable const *LocalSlot(varbinder::FunctionScope *scope
     return variable->AsLocalVariable();
 }
 
+static tir::Value const *ReadEnumValue(BodyBuilder const &body, ir::Expression const *expr, tir::Value const *value)
+{
+    if (value == nullptr || value->Type()->IsNeverType()) {
+        return value;
+    }
+    auto *checker = body.ctx->GetChecker();
+    auto *method = EnumValueMethod(checker, expr->TsType());
+    auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
+    ES2PANDA_ASSERT(entries.size() == 1U);
+    return tir::ValueBuilder(body.ctx, expr).VirtualCall(entries.front(), value);
+}
+
 static tir::Value const *BuildStringConcat(BodyBuilder const &body, ir::Expression const *expr,
                                            tir::Value const *previous = nullptr)
 {
@@ -1378,11 +1376,7 @@ static tir::Value const *BuildStringConcat(BodyBuilder const &body, ir::Expressi
                                 tir::Value {item, tir::Constant {item->TsType(), item->AsTemplateElement()->Cooked()}})
                           : body.Operand(item, item->TsType());
         if (op == tir::StringOperation::ADDITION && item->TsType()->IsStringEnumType()) {
-            auto *checker = body.ctx->GetChecker();
-            auto *method = EnumValueMethod(checker, item->TsType());
-            auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
-            ES2PANDA_ASSERT(entries.size() == 1U);
-            value = tir::ValueBuilder(body.ctx, item).VirtualCall(entries.front(), value, {});
+            value = ReadEnumValue(body, item, value);
         }
         if (value == nullptr) {
             return false;
@@ -1717,6 +1711,40 @@ static tir::Value const *BuildUnary(BodyBuilder const &body, ir::UnaryExpression
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::Unary {op, input, type}});
 }
 
+static tir::Value const *BuildConvertedOperand(BodyBuilder const &body, ir::Expression const *expr,
+                                               checker::Type const *expected, bool discarded)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *relation = checker->Relation();
+    auto const conversion = relation->CheckAssignment(expr->TsType(), expected);
+    if (conversion.result != checker::AssignmentResult::ACCEPTED) {
+        return nullptr;
+    }
+    auto *value = body.Operand(expr, expr->TsType(), discarded);
+    if (value == nullptr || value->Type()->IsNeverType() || conversion.destination == nullptr) {
+        return value;
+    }
+    auto *bound = relation->GetConversionBound(expr->TsType());
+    if (bound != nullptr && bound->IsEnumType()) {
+        value = ReadEnumValue(body, expr, value);
+        if (value == nullptr || value->Type()->IsNeverType()) {
+            return value;
+        }
+    }
+    auto *destination = conversion.destination;
+    if (relation->IsSubtypeOf(checker->MaybeBoxType(value->Type()), destination)) {
+        return value;
+    }
+    auto *from = checker->MaybeUnboxInRelation(value->Type());
+    auto *to = checker->MaybeUnboxType(destination);
+    if (from == nullptr || !from->IsPrimitiveType() || !to->IsPrimitiveType()) {
+        return nullptr;
+    }
+    // Unbox at the input width before widening. The selected constituent
+    // supplies that width even when the storage type is a reference union.
+    return PrimitiveOperand(body, PrimitiveOperand(body, value, from), to);
+}
+
 tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type const *expected, bool discarded) const
 {
     if (expr == nullptr || expr->TsType() == nullptr) {
@@ -1724,21 +1752,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     }
     auto *relation = ctx->GetChecker()->Relation();
     if (!relation->IsSubtypeOf(expr->TsType(), expected)) {
-        auto conversion = relation->CheckAssignment(expr->TsType(), expected);
-        if (conversion.result != checker::AssignmentResult::ACCEPTED || conversion.destination == nullptr) {
-            return nullptr;
-        }
-        auto *checker = ctx->GetChecker();
-        auto *from = checker->MaybeUnboxInRelation(expr->TsType());
-        auto *to = checker->MaybeUnboxType(conversion.destination);
-        if (from == nullptr || !from->HasTypeFlag(checker::TypeFlag::NUMERIC) ||
-            !to->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
-            return nullptr;
-        }
-        // Unbox an erased argument at its source width before applying the
-        // conversion admitted for the selected parameter or destination.
-        auto *value = PrimitiveOperand(*this, Operand(expr, expr->TsType(), discarded), from);
-        return PrimitiveOperand(*this, value, to);
+        return BuildConvertedOperand(*this, expr, expected, discarded);
     }
     if (expr->IsAssignmentExpression() || expr->IsUpdateExpression()) {
         auto *assignment = expr->IsAssignmentExpression() ? expr->AsAssignmentExpression() : nullptr;

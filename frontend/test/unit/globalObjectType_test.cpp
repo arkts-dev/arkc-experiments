@@ -4486,6 +4486,35 @@ TEST_F(GlobalObjectTypeTest, TypedLabelledBreaksAndInfiniteLoopsKeepTheirExitEdg
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedLiteralInputsConvertBeforeEnteringAnErasedField)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("converted_inputs.ets", R"(
+        enum Label { Name = "name" }
+        interface Layout { gap: double | undefined; title: string | undefined; }
+        function layout(space: int, label: Label): Layout { return { gap: space, title: label }; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "layout") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &init = std::get<tir::Sequence>(result->operation);
+        ASSERT_EQ(init.steps.size(), 3U);
+        auto const &gap = std::get<tir::Field>(init.steps[1].destination);
+        ASSERT_TRUE(gap.type->IsUnionType());
+        auto *title = std::get_if<tir::Call>(&init.steps[2].value->operation);
+        ASSERT_NE(title, nullptr);
+        EXPECT_TRUE(title->site.target->ReturnType()->IsStringType());
+        return;
+    }
+    FAIL() << "Missing typed literal with converted inputs";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;
