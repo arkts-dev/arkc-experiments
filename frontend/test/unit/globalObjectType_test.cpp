@@ -2314,6 +2314,59 @@ TEST_F(GlobalObjectTypeTest, TypedStatementsRespectBindingOrderAndDiscardedResul
     FAIL() << "Missing typed body for discard";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedCallsDistinguishOmittedAndExplicitUndefined)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("omitted.ets", R"(
+        function keep<T>(value: T): T { return value; }
+        class Base {
+            read(value: int, callback: (value: int) => int = (value: int): int => value): int {
+                return callback(value);
+            }
+        }
+        class Child extends Base {
+            throughSuper(value: int): int { return super.read(value); }
+        }
+        function throughVirtual(receiver: Base, value: int): int { return receiver.read(value); }
+        function throughLiteral(receiver: Base): int { return receiver.read(1, undefined); }
+        function throughExplicit(receiver: Base, value: int, absent: undefined): int {
+            return receiver.read(value, keep<undefined>(absent));
+        }
+    )", [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    size_t calls = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto const name = function->Id()->Name();
+        if (name != "throughSuper" && name != "throughVirtual" && name != "throughExplicit" && name != "throughLiteral") {
+            continue;
+        }
+        ++calls;
+        ASSERT_NE(body->result, nullptr);
+        auto const *call = std::get_if<tir::Call>(&body->result->operation);
+        ASSERT_NE(call, nullptr);
+        auto const kind = name == "throughSuper" ? tir::CallSite::Kind::DIRECT : tir::CallSite::Kind::VIRTUAL;
+        EXPECT_EQ(call->site.kind, kind);
+        EXPECT_EQ(call->site.ParameterCount(), 2U);
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+
+        bool const explicitArgument = name == "throughExplicit" || name == "throughLiteral";
+        EXPECT_EQ(body->result->origin->AsCallExpression()->Arguments().size(), explicitArgument ? 2U : 1U);
+        ASSERT_EQ(call->inputs.size(), explicitArgument ? 3U : 2U);
+        if (explicitArgument) {
+            auto const &input = *call->inputs.back();
+            if (name == "throughLiteral") {
+                ASSERT_TRUE(std::holds_alternative<tir::Constant>(input.operation));
+                EXPECT_TRUE(std::holds_alternative<tir::Constant>(call->inputs[1]->operation));
+            } else {
+                EXPECT_TRUE(std::holds_alternative<tir::Call>(input.operation));
+            }
+            EXPECT_TRUE(input.Type()->IsUndefinedType());
+        }
+    }
+    EXPECT_EQ(calls, 4U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedCallsKeepReceiverAndDispatch)
 {
     public_lib::Context *context = nullptr;

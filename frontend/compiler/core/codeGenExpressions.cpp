@@ -108,15 +108,6 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
     FunctionCompiler::Compile(this);
 }
 
-static bool IsNegativeZeroNumberLiteral(const ir::AstNode *node)
-{
-    if (node == nullptr || !node->IsNumberLiteral()) {
-        return false;
-    }
-
-    return node->AsNumberLiteral()->Number().IsNegativeZero();
-}
-
 static bool IsNegativeZeroUnaryLiteral(const ir::AstNode *node)
 {
     if (node == nullptr || !node->IsUnaryExpression()) {
@@ -251,6 +242,12 @@ static void EmitPrimitiveCast(CodeGen *codegen, ir::AstNode const *origin, check
     }
 }
 
+static void StoreOmittedArgument(CodeGen *codegen, ir::AstNode const *origin, VReg destination)
+{
+    codegen->LoadAccumulatorUndefined(origin);
+    codegen->StoreAccumulator(origin, destination);
+}
+
 void CodeGen::EmitCall(tir::SourceCall const &call)
 {
     if (IsPrimitiveCast(call.site)) {
@@ -289,8 +286,7 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
         RegScope temps(this);
         auto arg = call.ArgumentAt(i);
         if (std::holds_alternative<tir::Argument::Omitted>(arg.value)) {
-            LoadAccumulatorUndefined(node);
-            StoreAccumulator(node, dest);
+            StoreOmittedArgument(this, node, dest);
             continue;
         }
         TargetTypeContext context(this, arg.parameter);
@@ -314,8 +310,32 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
     EmitInvocation(site, first, count + static_cast<size_t>(hasReceiver));
 }
 
+void CodeGen::EmitConstant(const ir::AstNode *node, tir::Constant const &constant)
+{
+    auto const &data = constant.data;
+    if (auto *integer = std::get_if<int64_t>(&data)) {
+        LoadNumber(node, checker::Checker::TypeKind(constant.type), *integer);
+    } else if (auto *real = std::get_if<double>(&data)) {
+        LoadNumber(node, checker::Checker::TypeKind(constant.type), *real);
+    } else if (auto *text = std::get_if<util::StringView>(&data)) {
+        LoadAccumulatorString(node, *text);
+    } else if (auto *character = std::get_if<char16_t>(&data)) {
+        LoadAccumulatorChar(node, *character);
+    } else if (auto *boolean = std::get_if<bool>(&data)) {
+        LoadAccumulatorBoolean(node, *boolean);
+    } else if (constant.type->IsNullType()) {
+        LoadAccumulatorNull(node);
+    } else {
+        ES2PANDA_ASSERT(constant.type->IsUndefinedType());
+        LoadAccumulatorUndefined(node);
+    }
+}
+
 void CodeGen::EmitValue(tir::Value const &value)
 {
+    if (auto *constant = std::get_if<tir::Constant>(&value.operation)) {
+        return EmitConstant(value.origin, *constant);
+    }
     if (auto *local = std::get_if<varbinder::LocalVariable const *>(&value.operation)) {
         LoadAccumulator(value.origin, RegisterFor(*local));
         ApplyReadType(value.origin, (*local)->TsType(), value.Type());
@@ -352,7 +372,11 @@ void CodeGen::EmitValue(tir::Value const &value)
         }
         StoreAccumulator(input->origin, dest);
     }
-    EmitInvocation(call.site, first, call.inputs.size());
+    auto const count = call.site.ParameterCount() + static_cast<size_t>(call.site.HasReceiver());
+    for (size_t i = call.inputs.size(); i < count; ++i) {
+        StoreOmittedArgument(this, call.site.origin, AllocReg());
+    }
+    EmitInvocation(call.site, first, count);
 }
 
 void CodeGen::EmitInvocation(tir::CallSite const &call, VReg first, size_t argc)
@@ -719,8 +743,7 @@ const checker::Type *CodeGen::LoadDefaultValue(const ir::AstNode *node, const ch
     if (type->IsBooleanType()) {
         LoadAccumulatorBoolean(node, false);
     } else {
-        const auto ttctx = TargetTypeContext(this, type);
-        LoadAccumulatorInt(node, 0);
+        LoadNumber(node, checker::Checker::TypeKind(type), 0);
     }
     return type;
 }
@@ -824,7 +847,7 @@ void CodeGen::CheckFunctionArity(const ir::AstNode *node, const checker::Referen
     SetAccumulatorType(Checker()->GlobalIntType());
     auto actual = MoveAccToReg(node);
     for (auto expected : check.functionArities) {
-        LoadAccumulatorInt(node, static_cast<int32_t>(expected));
+        LoadNumber(node, checker::TypeFlag::INT, static_cast<int32_t>(expected));
         JumpCompareRegister<Jeq>(node, actual, success);
     }
     CallExact(node, Signatures::BUILTIN_RUNTIME_THROW_FUNCTION_ARITY_ERROR);
@@ -1783,7 +1806,7 @@ void CodeGen::CompareLongAndDouble(const ir::AstNode *node, VReg lhs, bool nanGr
     // A tie is integral. The only possible tie outside the signed range
     // is +2^63, which exceeds every long, including Long.MAX_VALUE.
     auto *inRange = AllocLabel();
-    LoadAccumulatorDouble(node, 0x1p63);
+    LoadNumber(node, checker::TypeFlag::DOUBLE, 0x1p63);
     Ra().Emit<FcmplWide>(node, real);
     Sa().Emit<Jnez>(node, inRange);
     Sa().Emit<Ldai>(node, -1);
@@ -1812,7 +1835,7 @@ void CodeGen::BinaryRelationCondition(const ir::AstNode *node, VReg lhs, Label *
         CallExactDevirtual(node, Signatures::BUILTIN_STRING_COMPARE_TO, lhs, rhs);
         SetAccumulatorType(Checker()->GlobalIntType());
         StoreAccumulator(node, lhs);
-        LoadAccumulatorInt(node, 0);
+        LoadNumber(node, checker::TypeFlag::INT, 0);
         typeKind = checker::TypeFlag::INT;
     }
 
@@ -1919,36 +1942,6 @@ void CodeGen::LogicalNot(const ir::AstNode *node)
     ResolveConditionalResultIfFalse<true, false>(node);
     Sa().Emit<Xori>(node, 1);
     SetAccumulatorType(Checker()->GlobalBooleanType());
-}
-
-void CodeGen::LoadAccumulatorByte(const ir::AstNode *node, int8_t number)
-{
-    LoadAccumulatorNumber<int8_t>(node, number, checker::TypeFlag::BYTE);
-}
-
-void CodeGen::LoadAccumulatorShort(const ir::AstNode *node, int16_t number)
-{
-    LoadAccumulatorNumber<int16_t>(node, number, checker::TypeFlag::SHORT);
-}
-
-void CodeGen::LoadAccumulatorInt(const ir::AstNode *node, int32_t number)
-{
-    LoadAccumulatorNumber<int32_t>(node, number, checker::TypeFlag::INT);
-}
-
-void CodeGen::LoadAccumulatorWideInt(const ir::AstNode *node, int64_t number)
-{
-    LoadAccumulatorNumber<int64_t>(node, number, checker::TypeFlag::LONG);
-}
-
-void CodeGen::LoadAccumulatorFloat(const ir::AstNode *node, float number)
-{
-    LoadAccumulatorNumber<float>(node, number, checker::TypeFlag::FLOAT);
-}
-
-void CodeGen::LoadAccumulatorDouble(const ir::AstNode *node, double number)
-{
-    LoadAccumulatorNumber<double>(node, number, checker::TypeFlag::DOUBLE);
 }
 
 void CodeGen::LoadAccumulatorBoolean(const ir::AstNode *node, bool value)
@@ -2389,7 +2382,7 @@ void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir:
     auto index = AllocReg();
     auto *elementType = Checker()->GetElementTypeOfArray(type);
     TargetTypeContext context(this, Checker()->GlobalIntType());
-    LoadAccumulatorInt(node, static_cast<int32_t>(elements.Size()));
+    LoadNumber(node, checker::TypeFlag::INT, static_cast<int32_t>(elements.Size()));
     StoreAccumulator(node, index);
     if (type->IsArrayType()) {
         NewArray(node, array, index, type);
@@ -2406,7 +2399,7 @@ void CodeGen::EmitArray(const ir::AstNode *node, const checker::Type *type, tir:
     for (uint32_t i = 0; i < elements.Size(); ++i) {
         RegScope temps(this);
         auto *value = elements[i];
-        LoadAccumulatorInt(node, i);
+        LoadNumber(node, checker::TypeFlag::INT, i);
         StoreAccumulator(node, index);
         TargetTypeContext target(this, elementType);
         Compile(value);
@@ -2637,45 +2630,17 @@ util::StringView CodeGen::ToAssemblerType(const es2panda::checker::Type *type) c
 }
 
 template <typename T>
-bool CodeGen::EmitFloatingAccumulatorTargetType(const ir::AstNode *node, checker::TypeFlag typeKind, T number)
+void CodeGen::LoadNumber(const ir::AstNode *node, checker::TypeFlag typeKind, T number)
 {
-    if (node == nullptr) {
-        return false;
-    }
-
-    const bool preserveNegativeZero = IsNegativeZeroNumberLiteral(node);
-    if (typeKind == checker::TypeFlag::FLOAT) {
-        if (preserveNegativeZero) {
-            Sa().Emit<Fldai>(node, -0.0F);
-        } else {
-            Sa().Emit<Fldai>(node, static_cast<checker::FloatType::UType>(number));
-        }
-        SetAccumulatorType(Checker()->GlobalFloatType());
-        return true;
-    }
-
-    if (typeKind == checker::TypeFlag::DOUBLE) {
-        if (preserveNegativeZero) {
-            Sa().Emit<FldaiWide>(node, -0.0);
-        } else {
-            Sa().Emit<FldaiWide>(node, static_cast<checker::DoubleType::UType>(number));
-        }
-        SetAccumulatorType(Checker()->GlobalDoubleType());
-        return true;
-    }
-
-    return false;
-}
-
-template <typename T>
-void CodeGen::SetAccumulatorTargetType(const ir::AstNode *node, checker::TypeFlag typeKind, T number)
-{
-    if (EmitFloatingAccumulatorTargetType(node, typeKind, number)) {
-        return;
-    }
-
     switch (typeKind) {
-        case checker::TypeFlag::BOOLEAN:
+        case checker::TypeFlag::FLOAT:
+            Sa().Emit<Fldai>(node, static_cast<float>(number));
+            SetAccumulatorType(Checker()->GlobalFloatType());
+            break;
+        case checker::TypeFlag::DOUBLE:
+            Sa().Emit<FldaiWide>(node, static_cast<double>(number));
+            SetAccumulatorType(Checker()->GlobalDoubleType());
+            break;
         case checker::TypeFlag::BYTE: {
             Sa().Emit<Ldai>(node, static_cast<checker::ByteType::UType>(number));
             SetAccumulatorType(Checker()->GlobalByteType());
@@ -2704,24 +2669,6 @@ void CodeGen::SetAccumulatorTargetType(const ir::AstNode *node, checker::TypeFla
         default: {
             ES2PANDA_UNREACHABLE();
         }
-    }
-}
-
-template <typename T>
-void CodeGen::LoadAccumulatorNumber(const ir::AstNode *node, T number, checker::TypeFlag targetType)
-{
-    // NOTE (smartin): refactor this to do at a more appropriate place
-    const bool isContextTargetTypeValid =
-        targetType_ != nullptr &&
-        (!targetType_->IsObjectType() && !targetType_->IsUnionType() && !targetType_->IsArrayType() &&
-         !targetType_->IsTupleType() && !targetType_->IsTypeParameter());
-
-    auto typeKind = isContextTargetTypeValid ? checker::Checker::TypeKind(targetType_) : targetType;
-
-    SetAccumulatorTargetType(node, typeKind, number);
-
-    if (targetType_ && (targetType_->IsObjectType() || targetType_->IsUnionType())) {
-        ApplyConversion(node, targetType_);
     }
 }
 

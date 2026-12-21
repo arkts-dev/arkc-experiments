@@ -20,6 +20,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/variableDeclarator.h"
+#include "lexer/token/number.h"
 #include "public/public.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -30,8 +31,22 @@
 
 namespace ark::es2panda::tir {
 
+Constant Constant::Number(checker::Type const *type, lexer::Number const &number)
+{
+    if (number.IsNegativeZero()) {
+        return {type, -0.0};
+    }
+    if (number.IsInteger()) {
+        return {type, number.GetLong()};
+    }
+    return {type, number.GetDouble()};
+}
+
 checker::Type const *Value::Type() const
 {
+    if (auto *constant = std::get_if<Constant>(&operation)) {
+        return constant->type;
+    }
     if (auto *local = std::get_if<varbinder::LocalVariable const *>(&operation)) {
         return (*local)->TsType();
     }
@@ -53,8 +68,13 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
 {
     auto const &site = call.site;
     auto *target = site.target;
-    if (site.origin == nullptr || target == nullptr || !target->HasFunction() ||
-        call.inputs.size() != site.ParameterCount() + static_cast<size_t>(site.HasReceiver())) {
+    auto const offset = static_cast<size_t>(site.HasReceiver());
+    if (site.origin == nullptr || target == nullptr || !target->HasFunction() || call.inputs.size() < offset) {
+        return false;
+    }
+    auto const supplied = call.inputs.size() - offset;
+    auto const count = site.ParameterCount();
+    if (supplied < target->MinArgCount() || supplied > count || (target->HasRestParameter() && supplied != count)) {
         return false;
     }
     if (target->HasSignatureFlag(checker::SignatureFlags::STATIC) != (site.kind == CallSite::Kind::STATIC)) {
@@ -67,16 +87,39 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
     } else if (site.result != target->ReturnType()) {
         return false;
     }
-    size_t index = 0;
-    if (site.HasReceiver() && !Fits(relation, call.inputs[index++]->Type(), target->Owner())) {
+    if (site.HasReceiver() && !Fits(relation, call.inputs.front()->Type(), target->Owner())) {
         return false;
     }
-    for (size_t i = 0; i < site.ParameterCount(); ++i) {
-        if (!Fits(relation, call.inputs[index++]->Type(), site.ParameterAt(i).storage)) {
+    for (size_t i = 0; i < supplied; ++i) {
+        if (!Fits(relation, call.inputs[i + offset]->Type(), site.ParameterAt(i).storage)) {
+            return false;
+        }
+    }
+    for (size_t i = supplied; i < count; ++i) {
+        // The VM receives an undefined reference without an argument conversion.
+        if (!site.ParameterAt(i).storage->IsReferenceType()) {
             return false;
         }
     }
     return true;
+}
+
+static bool VerifyConstant(Constant const &constant)
+{
+    auto *type = constant.type;
+    if (std::holds_alternative<std::monostate>(constant.data)) {
+        return type->IsNullType() || type->IsUndefinedType();
+    }
+    if (std::holds_alternative<bool>(constant.data)) {
+        return type->IsBooleanType();
+    }
+    if (std::holds_alternative<char16_t>(constant.data)) {
+        return type->IsCharType();
+    }
+    if (std::holds_alternative<util::StringView>(constant.data)) {
+        return type->IsStringType();
+    }
+    return type->IsPrimitiveType() && type->HasTypeFlag(checker::TypeFlag::NUMERIC);
 }
 
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
@@ -84,6 +127,9 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
 {
     if (value.origin == nullptr) {
         return false;
+    }
+    if (auto *constant = std::get_if<Constant>(&value.operation)) {
+        return VerifyConstant(*constant);
     }
     if (auto *local = std::get_if<varbinder::LocalVariable const *>(&value.operation)) {
         auto const &params = function->Scope()->ParamScope()->Params();

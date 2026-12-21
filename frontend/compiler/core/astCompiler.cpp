@@ -19,11 +19,8 @@
 #include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
 #include "checker/types/ets/arrayType.h"
-#include "checker/types/ets/byteType.h"
-#include "checker/types/ets/intType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/shortType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
 #include "checker/types/signature.h"
@@ -36,6 +33,7 @@
 #include "compiler/core/targetTypeContext.h"
 #include "compiler/core/vReg.h"
 #include "compiler/tir/call.h"
+#include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/catchClause.h"
@@ -800,26 +798,7 @@ void AstCompiler::Compile(const ir::NullLiteral *expr) const
 void AstCompiler::Compile(const ir::NumberLiteral *expr) const
 {
     CodeGen *etsg = GetCodeGen();
-    auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
-
-    if (expr->Number().IsInt()) {
-        if (util::Helpers::IsTargetFitInSourceRange<checker::ByteType::UType, checker::IntType::UType>(
-                expr->Number().GetInt())) {  // CC-OFF(G.FMT.06-CPP) project code style
-            etsg->LoadAccumulatorByte(expr, static_cast<int8_t>(expr->Number().GetInt()));
-        } else if (util::Helpers::IsTargetFitInSourceRange<checker::ShortType::UType, checker::IntType::UType>(
-                       expr->Number().GetInt())) {  // CC-OFF(G.FMT.06-CPP) project code style
-            etsg->LoadAccumulatorShort(expr, static_cast<int16_t>(expr->Number().GetInt()));
-        } else {
-            etsg->LoadAccumulatorInt(expr, static_cast<int32_t>(expr->Number().GetInt()));
-        }
-    } else if (expr->Number().IsLong()) {
-        etsg->LoadAccumulatorWideInt(expr, expr->Number().GetLong());
-    } else if (expr->Number().IsFloat()) {
-        etsg->LoadAccumulatorFloat(expr, expr->Number().GetFloat());
-    } else {
-        etsg->LoadAccumulatorDouble(expr, expr->Number().GetDouble());
-    }
-
+    etsg->EmitConstant(expr, tir::Constant::Number(expr->TsType(), expr->Number()));
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }
 

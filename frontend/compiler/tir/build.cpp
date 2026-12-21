@@ -23,6 +23,10 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/booleanLiteral.h"
+#include "ir/expressions/literals/charLiteral.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/expressionStatement.h"
@@ -49,14 +53,39 @@ static tir::Value const *ReadThis(public_lib::Context *context, varbinder::Funct
     return context->Allocator()->New<tir::Value>(tir::Value {origin, parameters.front()});
 }
 
+static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expression const *expr)
+{
+    auto *type = expr->TsType();
+    auto make = [&](tir::Constant constant) {
+        return context->Allocator()->New<tir::Value>(tir::Value {expr, constant});
+    };
+    if (expr->IsNumberLiteral()) {
+        return make(tir::Constant::Number(type, expr->AsNumberLiteral()->Number()));
+    }
+    if (expr->IsBooleanLiteral()) {
+        return make({type, expr->AsBooleanLiteral()->Value()});
+    }
+    if (expr->IsCharLiteral()) {
+        return make({type, expr->AsCharLiteral()->Char()});
+    }
+    if (expr->IsStringLiteral()) {
+        return make({type, expr->AsStringLiteral()->Str()});
+    }
+    if (expr->IsNullLiteral() || expr->IsUndefinedLiteral()) {
+        return make({type, std::monostate {}});
+    }
+    return nullptr;
+}
+
 static tir::Value const *BuildCall(public_lib::Context *context, varbinder::FunctionScope *scope,
                                    ir::CallExpression const *call)
 {
     auto *target = call->Signature();
     auto *callee = call->Callee();
+    auto const supplied = call->Arguments().size();
     if (target == nullptr || !target->HasFunction() || callee->TsType() == nullptr ||
         !callee->TsType()->IsMethodType() || target->HasRestParameter() ||
-        call->Arguments().size() != target->ArgCount() ||
+        supplied < target->MinArgCount() || supplied > target->ArgCount() ||
         !context->GetChecker()->Relation()->IsIdenticalTo(call->TsType(), target->ReturnType())) {
         return nullptr;
     }
@@ -85,7 +114,7 @@ static tir::Value const *BuildCall(public_lib::Context *context, varbinder::Func
             source.site = {tir::CallSite::Kind::STATIC, call, call->TsType(), entry};
         }
     }
-    for (size_t i = 0; i < call->Arguments().size(); ++i) {
+    for (size_t i = 0; i < supplied; ++i) {
         auto *input = BuildValue(context, scope, call->Arguments()[i], source.site.ParameterAt(i).type);
         if (input == nullptr) {
             return nullptr;
@@ -99,13 +128,16 @@ static tir::Value const *BuildValue(public_lib::Context *context, varbinder::Fun
                                     ir::Expression const *expr, checker::Type const *expected)
 {
     if (expr == nullptr || expr->TsType() == nullptr ||
-        (!expr->IsIdentifier() && !expr->IsCallExpression() && !expr->IsThisExpression())) {
+        (!expr->IsIdentifier() && !expr->IsCallExpression() && !expr->IsThisExpression() && !expr->IsLiteral())) {
         return nullptr;
     }
     auto *relation = context->GetChecker()->Relation();
     if (!relation->IsSubtypeOf(expr->TsType(), expected)) {
         // Numeric promotions and enum conversions still require their source lowering.
         return nullptr;
+    }
+    if (expr->IsLiteral()) {
+        return BuildLiteral(context, expr);
     }
     if (expr->IsCallExpression()) {
         return BuildCall(context, scope, expr->AsCallExpression());

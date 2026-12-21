@@ -177,6 +177,9 @@ becomes
 
 - `BuildTypedBodies` translates complete straight-line functions with local reads, initializers, calls and returns.
   A statement may discard its result. Checks on an erased result still run before the next statement.
+  A typed call evaluates each supplied argument, including an explicit `undefined`, then fills any omitted
+  trailing slots with `undefined`. Integer constants keep their integer value up to emission. The checked
+  numeric type determines the instruction width independently of the surrounding expression.
   Virtual calls evaluate their receiver before any arguments. Calls through `super` retain the selected direct target.
   For built-in primitive wrappers, a parameterless instance operation can have a matching static implementation
   taking its receiver as the only argument. Both lowering paths use the full signature to select that implementation.

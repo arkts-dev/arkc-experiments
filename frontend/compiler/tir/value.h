@@ -18,7 +18,9 @@
 
 #include "compiler/tir/call.h"
 #include "util/eheap.h"
+#include "util/ustring.h"
 
+#include <cstdint>
 #include <variant>
 
 namespace ark::es2panda::checker {
@@ -29,6 +31,10 @@ namespace ark::es2panda::ir {
 class BlockStatement;
 class ScriptFunction;
 class VariableDeclarator;
+}
+
+namespace ark::es2panda::lexer {
+class Number;
 }
 
 namespace ark::es2panda::public_lib {
@@ -43,13 +49,21 @@ namespace ark::es2panda::tir {
 
 struct Value;
 
+struct Constant {
+    checker::Type const *type;
+    // The type distinguishes null from undefined and selects numeric width.
+    std::variant<std::monostate, bool, char16_t, int64_t, double, util::StringView> data;
+
+    static Constant Number(checker::Type const *type, lexer::Number const &number);
+};
+
 struct Cast {
     Value const *operand;
     checker::Type const *type;
 };
 
-// The receiver, if any, is the first input. Rest parameters already have
-// their container. Inputs are evaluated once in order.
+// The receiver, if any, is the first input. Inputs are evaluated once in order.
+// Absent trailing optional slots supply undefined. A rest slot already has its container.
 struct Call {
     CallSite site;
     ArenaVector<Value const *> inputs;
@@ -57,7 +71,7 @@ struct Call {
 
 struct Value {
     ir::AstNode const *origin;
-    std::variant<varbinder::LocalVariable const *, Cast, Call> operation;
+    std::variant<varbinder::LocalVariable const *, Constant, Cast, Call> operation;
 
     checker::Type const *Type() const;
 };

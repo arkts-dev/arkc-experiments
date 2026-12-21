@@ -921,6 +921,13 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     if (std::holds_alternative<varbinder::LocalVariable const *>(value->operation)) {
         return value;
     }
+    if (auto *constant = std::get_if<tir::Constant>(&value->operation)) {
+        auto *type = ctx->checker->MaybeUnboxType(constant->type);
+        if (type == constant->type) {
+            return value;
+        }
+        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Constant {type, constant->data}});
+    }
     if (auto *cast = std::get_if<tir::Cast>(&value->operation)) {
         auto *operand = LowerValue(ctx, cast->operand);
         // A source cast can check undefined or function arity even when
@@ -942,16 +949,16 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
                                                                      site.target->ReturnType());
     }
     size_t const offset = site.HasReceiver() ? 1U : 0U;
-    ES2PANDA_ASSERT(call.inputs.size() == site.ParameterCount() + offset);
+    ES2PANDA_ASSERT(call.inputs.size() >= offset && call.inputs.size() <= site.ParameterCount() + offset);
     ArenaVector<tir::Value const *> inputs(ctx->allocator->Adapter());
     inputs.reserve(call.inputs.size());
     if (site.HasReceiver()) {
         auto *receiver = LowerValue(ctx, call.inputs.front());
         inputs.push_back(ConvertValue(ctx, receiver, site.target->Owner()));
     }
-    for (size_t i = 0; i < site.ParameterCount(); ++i) {
-        auto [type, storage] = site.ParameterAt(i);
-        auto *input = LowerValue(ctx, call.inputs[i + offset]);
+    for (size_t i = offset; i < call.inputs.size(); ++i) {
+        auto [type, storage] = site.ParameterAt(i - offset);
+        auto *input = LowerValue(ctx, call.inputs[i]);
         auto *argument = ConvertValue(ctx, input, type);
         inputs.push_back(ConvertValue(ctx, argument, storage));
     }

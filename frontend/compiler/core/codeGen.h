@@ -43,6 +43,7 @@ struct ReferenceCastCheck;
 }
 
 namespace ark::es2panda::tir {
+struct Constant;
 struct SourceCall;
 struct CallSite;
 struct Value;
@@ -373,17 +374,7 @@ public:
 
     void LogicalNot(const ir::AstNode *node);
 
-    void LoadAccumulatorByte(const ir::AstNode *node, int8_t number);
-
-    void LoadAccumulatorShort(const ir::AstNode *node, int16_t number);
-
-    void LoadAccumulatorInt(const ir::AstNode *node, int32_t number);
-
-    void LoadAccumulatorWideInt(const ir::AstNode *node, int64_t number);
-
-    void LoadAccumulatorFloat(const ir::AstNode *node, float number);
-
-    void LoadAccumulatorDouble(const ir::AstNode *node, double number);
+    void EmitConstant(const ir::AstNode *node, tir::Constant const &constant);
 
     void LoadAccumulatorBoolean(const ir::AstNode *node, bool value);
 
@@ -641,11 +632,7 @@ private:
     void ToBinaryResult(const ir::AstNode *node, Label *ifFalse);
 
     template <typename T>
-    void LoadAccumulatorNumber(const ir::AstNode *node, T number, checker::TypeFlag targetType);
-    template <typename T>
-    void SetAccumulatorTargetType(const ir::AstNode *node, checker::TypeFlag typeKind, T number);
-    template <typename T>
-    bool EmitFloatingAccumulatorTargetType(const ir::AstNode *node, checker::TypeFlag typeKind, T number);
+    void LoadNumber(const ir::AstNode *node, checker::TypeFlag typeKind, T number);
     void InitializeContainingClass();
 
     friend class TargetTypeContext;
