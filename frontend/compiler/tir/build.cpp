@@ -68,6 +68,7 @@
 #include "ir/statements/continueStatement.h"
 #include "ir/statements/doWhileStatement.h"
 #include "ir/statements/expressionStatement.h"
+#include "ir/statements/forOfStatement.h"
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/ifStatement.h"
 #include "ir/statements/labelledStatement.h"
@@ -259,6 +260,7 @@ struct BodyBuilder {
     bool Loop(tir::Block &block, ir::LoopStatement *source, ir::Expression *test, ir::Statement *body,
               tir::Loop::Test position, ir::Expression *update = nullptr) const;
     bool For(tir::Block &block, ir::ForUpdateStatement *statement) const;
+    bool ForOf(tir::Block &block, ir::ForOfStatement *statement) const;
     bool Switch(tir::Block &block, ir::SwitchStatement *statement) const;
     bool Try(tir::Block &block, ir::TryStatement *statement) const;
     bool Jump(tir::Block &block, ir::Statement *statement) const;
@@ -1857,6 +1859,86 @@ bool BodyBuilder::For(tir::Block &block, ir::ForUpdateStatement *statement) cons
     return true;
 }
 
+bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
+{
+    auto *checker = ctx->GetChecker();
+    auto *source = statement->Right();
+    auto *array = checker->GetMemberLookupType(source->TsType());
+    if (adaptation != nullptr || statement->IsAwait() || !array->IsArrayType()) {
+        return false;
+    }
+    auto *input = Operand(source, array);
+    if (input == nullptr || input->Type()->IsNeverType()) {
+        return false;
+    }
+
+    auto *decls = statement->Scope()->DeclScope();
+    if (decls->NeedLexEnv()) {
+        return false;
+    }
+    auto *lhs = statement->Left();
+    bool const declares = lhs->IsVariableDeclaration();
+    if (declares) {
+        lhs = lhs->AsVariableDeclaration()->Declarators().front()->Id();
+    }
+    if (!lhs->IsIdentifier()) {
+        return false;
+    }
+    auto *binding = LocalSlot(function->Scope(), lhs->AsIdentifier());
+    auto *elementType = tir::ArrayElementType(checker, array);
+    if (binding == nullptr) {
+        return false;
+    }
+    auto conversion = checker->Relation()->CheckAssignment(elementType, binding->TsType());
+    if (conversion.result != checker::AssignmentResult::ACCEPTED) {
+        return false;
+    }
+
+    auto *allocator = ctx->Allocator();
+    auto *region = allocator->New<tir::Block>(NewBlock(decls));
+    tir::ValueBuilder values {ctx, statement};
+    auto *receiver = values.Read(values.Bind(*region, input));
+    auto *width = checker->GlobalIntType();
+    auto *length = allocator->New<tir::Value>(
+        tir::Value {statement, tir::ArrayAccess {receiver, array, width, tir::ArrayAccess::Length {}}});
+    auto *end = values.Read(values.Bind(*region, length));
+    auto *cursor = values.Bind(*region, values.Int32(0));
+    auto *index = values.Read(cursor);
+    using lexer::TokenType;
+    tir::Condition test {statement, tir::Comparison {TokenType::PUNCTUATOR_LESS_THAN, index, end, width}};
+    auto *advance = values.Binary(TokenType::PUNCTUATOR_PLUS, index, values.Int32(1), width);
+    auto *update = allocator->New<tir::Value>(tir::Value {statement, tir::LocalWrite {cursor, advance}});
+    auto iteration = NewBlock(declares ? binding->GetScope() : statement->Scope());
+    tir::Value const *element = allocator->New<tir::Value>(tir::Value {
+        statement, tir::ArrayAccess {receiver, array, elementType, tir::ArrayAccess::Element {index, nullptr}}});
+    if (conversion.destination != nullptr) {
+        auto *from = checker->MaybeUnboxInRelation(elementType);
+        auto *to = checker->MaybeUnboxType(conversion.destination);
+        if (from == nullptr || !to->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
+            return false;
+        }
+        element = PrimitiveOperand(*this, PrimitiveOperand(*this, element, from), to);
+    }
+    if (declares) {
+        iteration.statements.emplace_back(tir::Evaluate {element, lhs->Variable()->AsLocalVariable()});
+    } else {
+        auto *inputValue = CopyAssignmentInput(ctx, element);
+        if (inputValue == nullptr) {
+            return false;
+        }
+        auto *write = allocator->New<tir::Value>(tir::Value {statement, tir::LocalWrite {binding, inputValue}});
+        iteration.statements.emplace_back(tir::Evaluate {write});
+    }
+    JumpScope scope {statement, targets};
+    if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.Statement(iteration, statement->Body())) {
+        return false;
+    }
+    region->statements.emplace_back(allocator->New<tir::Loop>(
+        tir::Loop {statement, tir::Loop::Test::BEFORE_BODY, test, std::move(iteration), update}));
+    block.statements.emplace_back(region);
+    return true;
+}
+
 bool BodyBuilder::Switch(tir::Block &block, ir::SwitchStatement *statement) const
 {
     auto *source = statement->Discriminant();
@@ -1979,7 +2061,7 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
     if (statement->IsLabelledStatement()) {
         statement = statement->AsLabelledStatement()->Body();
         if (!statement->IsWhileStatement() && !statement->IsDoWhileStatement() && !statement->IsForUpdateStatement() &&
-            !statement->IsSwitchStatement()) {
+            !statement->IsSwitchStatement() && !statement->IsForOfStatement()) {
             return false;
         }
     }
@@ -1991,6 +2073,9 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
     }
     if (statement->IsForUpdateStatement()) {
         return For(block, statement->AsForUpdateStatement());
+    }
+    if (statement->IsForOfStatement()) {
+        return ForOf(block, statement->AsForOfStatement());
     }
     if (statement->IsWhileStatement()) {
         auto *loop = statement->AsWhileStatement();

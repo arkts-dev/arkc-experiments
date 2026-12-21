@@ -4188,7 +4188,7 @@ TEST_F(GlobalObjectTypeTest, TypedAwaitUsesReferenceOperandsAndRetainsTheResult)
     FAIL() << "Missing typed async body";
 }
 
-TEST_F(GlobalObjectTypeTest, LoweredIterationUsesTheVerifiedBackend)
+TEST_F(GlobalObjectTypeTest, FixedArrayIterationBuildsATypedLoop)
 {
     public_lib::Context *context = nullptr;
     InitializeChecker("typed_iteration.ets", R"(
@@ -4205,6 +4205,15 @@ TEST_F(GlobalObjectTypeTest, LoweredIterationUsesTheVerifiedBackend)
     for (auto const &[function, body] : context->bodies) {
         if (function->Id()->Name() == "sum") {
             EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+            ASSERT_GT(body->code.statements.size(), 1U);
+            auto const *region = std::get_if<tir::Block *>(&body->code.statements[1]);
+            ASSERT_NE(region, nullptr);
+            ASSERT_FALSE((*region)->statements.empty());
+            auto const *operation = std::get_if<tir::Loop *>(&(*region)->statements.back());
+            ASSERT_NE(operation, nullptr);
+            auto *loop = *operation;
+            EXPECT_TRUE(loop->origin->IsForOfStatement());
+            EXPECT_NE(loop->update, nullptr);
             return;
         }
     }
