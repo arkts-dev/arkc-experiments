@@ -163,6 +163,16 @@ struct Arithmetic {
     static bool Supports(lexer::TokenType op, checker::Type const *type);
 };
 
+// Interpolation converts each part immediately. In a chain of additions
+// the first pair is evaluated before either operand is converted.
+enum class StringOperation : uint8_t { INTERPOLATION, ADDITION };
+
+struct StringConcat {
+    ArenaVector<Value const *> parts;
+    checker::Type const *type;
+    StringOperation operation;
+};
+
 struct NonNull {
     Value const *operand;
     checker::Type const *type;
@@ -261,7 +271,7 @@ struct ClosureAllocation {
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
-                 Arithmetic, NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation>
+                 Arithmetic, NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
         operation;
 
     checker::Type const *Type() const;

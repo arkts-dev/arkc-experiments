@@ -49,10 +49,9 @@
 
 namespace ark::es2panda::compiler {
 
-static ir::Expression *ExtractValue(public_lib::Context *ctx, ir::Expression *expression)
+varbinder::LocalVariable *EnumValueMethod(checker::Checker *checker, checker::Type const *type)
 {
-    auto *checker = ctx->GetChecker();
-    auto *bound = checker->Relation()->GetConversionBound(expression->TsType());
+    auto *bound = checker->Relation()->GetConversionBound(type);
     ES2PANDA_ASSERT(bound->IsEnumType());
     auto *owner = bound->AsEnumType();
     // The enum's own instance binding supplies the payload. Its same-named
@@ -60,6 +59,12 @@ static ir::Expression *ExtractValue(public_lib::Context *ctx, ir::Expression *ex
     auto *method =
         owner->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, checker::EnumType::VALUE_OF_METHOD_NAME);
     ES2PANDA_ASSERT(method != nullptr);
+    return method;
+}
+
+static ir::Expression *ExtractValue(public_lib::Context *ctx, ir::Expression *expression)
+{
+    auto *method = EnumValueMethod(ctx->GetChecker(), expression->TsType());
     return CreateBoundInstanceCall(ctx, expression, expression, method,
                                    ArenaVector<ir::Expression *> {ctx->Allocator()->Adapter()});
 }

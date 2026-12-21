@@ -56,6 +56,7 @@ struct SourceCall;
 struct CallSite;
 struct RestArray;
 struct Value;
+enum class StringOperation : uint8_t;
 }
 
 namespace ark::es2panda::compiler {
@@ -451,12 +452,10 @@ public:
     void EmitArray(const ir::AstNode *node, const checker::Type *type, Span<ir::Expression const *const> elements);
     void NewArray(const ir::AstNode *node, VReg arr, VReg dim, const checker::Type *arrType);
     void NewObject(const ir::AstNode *node, util::StringView name, VReg athis);
-    void BuildString(const ir::BinaryExpression *node, VReg lhs);
-    void ConcatStrings(const ir::BinaryExpression *node, VReg lhs);
+    void BuildString(const ir::Expression *node);
     void EmitStringConversion(const ir::Expression *argument, const checker::Type *parameter);
-    void ToString(const ir::Expression *node, VReg arg);
+    void ToString(const ir::AstNode *node, VReg arg);
     bool EmitBigIntBinary(ir::BinaryExpression const *node, Label *ifFalse = nullptr);
-    void BuildTemplateString(const ir::TemplateLiteral *node);
     void EmitCall(tir::SourceCall const &call, std::optional<VReg> receiver = std::nullopt);
     void EmitEvaluation(tir::Evaluate const &statement);
     void CopyAssignedBigInt(ir::AstNode const *origin, ir::Expression const *value);
@@ -578,10 +577,10 @@ private:
 
     util::StringView AssemblerReference(checker::Signature const *sig);
 
-    void CreateStringBuilder(const ir::BinaryExpression *node, VReg lhs, VReg builder);
-    void StringBuilderAppend(const ir::AstNode *node, VReg builder);
-    void AppendTemplateString(const ir::TemplateLiteral *node);
-    void ConcatTemplateString(const ir::TemplateLiteral *node);
+    void AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg builder);
+    template <class Element>
+    void EmitStringParts(ir::AstNode const *node, checker::Type const *type, tir::StringOperation operation,
+                         Span<Element const *const> parts);
     void UnaryMinus(const ir::AstNode *node);
     void UnaryTilde(const ir::AstNode *node);
 

@@ -21,6 +21,7 @@
 #include "checker/signatureRelations.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/tupleType.h"
@@ -29,8 +30,10 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/base/lreference.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
+#include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/tir/build.h"
+#include "compiler/tir/stringConcat.h"
 #include "compiler/tir/transform.h"
 #include "compiler/tir/value.h"
 #include "ir/base/classDefinition.h"
@@ -54,6 +57,7 @@
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
+#include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/updateExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
@@ -1324,6 +1328,42 @@ static tir::Value const *BuildReferenceAssertion(BodyBuilder const &body, ir::TS
         tir::Value {expr, tir::Cast {input, type, tir::Cast::Mode::SOURCE_ASSERTION}});
 }
 
+static tir::Value const *BuildStringConcat(BodyBuilder const &body, ir::Expression const *expr)
+{
+    auto *allocator = body.ctx->Allocator();
+    ArenaVector<tir::Value const *> parts(allocator->Adapter());
+    auto const *type = expr->TsType();
+    auto const op = expr->IsTemplateLiteral() ? tir::StringOperation::INTERPOLATION : tir::StringOperation::ADDITION;
+    auto add = [&](ir::Expression const *item) {
+        if (item->TsType() == nullptr) {
+            return false;
+        }
+        auto *value = item->IsTemplateElement()
+                          ? allocator->New<tir::Value>(
+                                tir::Value {item, tir::Constant {item->TsType(), item->AsTemplateElement()->Cooked()}})
+                          : body.Operand(item, item->TsType());
+        if (op == tir::StringOperation::ADDITION && item->TsType()->IsStringEnumType()) {
+            auto *checker = body.ctx->GetChecker();
+            auto *method = EnumValueMethod(checker, item->TsType());
+            auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
+            ES2PANDA_ASSERT(entries.size() == 1U);
+            value = tir::ValueBuilder(body.ctx, item).VirtualCall(entries.front(), value, {});
+        }
+        if (value == nullptr) {
+            return false;
+        }
+        parts.push_back(value);
+        if (value->Type()->IsNeverType()) {
+            type = value->Type();
+        }
+        return true;
+    };
+    if (!tir::VisitStringParts(expr, add)) {
+        return nullptr;
+    }
+    return allocator->New<tir::Value>(tir::Value {expr, tir::StringConcat {std::move(parts), type, op}});
+}
+
 tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type const *expected) const
 {
     if (expr == nullptr || expr->TsType() == nullptr) {
@@ -1393,6 +1433,9 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         auto *result =
             checker::CanCompleteNormally(checker, expr, expr->TsType()) ? expr->TsType() : checker->GlobalNeverType();
         return ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::NonNull {input, result}});
+    }
+    if (expr->IsTemplateLiteral() || (expr->IsBinaryExpression() && tir::IsStringAddition(expr->AsBinaryExpression()))) {
+        return BuildStringConcat(*this, expr);
     }
     if (expr->IsConditionalExpression()) {
         return BuildConditional(*this, expr->AsConditionalExpression());

@@ -1159,6 +1159,18 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         }
         return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Constant {type, constant->data}});
     }
+    if (auto *text = std::get_if<tir::StringConcat>(&value->operation)) {
+        auto parts = text->parts;
+        auto *type = text->type;
+        for (auto *&part : parts) {
+            part = LowerValue(ctx, part);
+            if (part->Type()->IsNeverType()) {
+                type = part->Type();
+            }
+        }
+        return ctx->allocator->New<tir::Value>(
+            tir::Value {value->origin, tir::StringConcat {std::move(parts), type, text->operation}});
+    }
     if (auto *check = std::get_if<tir::NonNull>(&value->operation)) {
         auto *operand = LowerValue(ctx, check->operand);
         if (operand->Type()->IsNeverType()) {

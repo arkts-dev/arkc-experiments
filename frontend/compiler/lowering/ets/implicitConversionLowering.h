@@ -22,6 +22,8 @@
 
 namespace ark::es2panda::compiler {
 
+varbinder::LocalVariable *EnumValueMethod(checker::Checker *checker, checker::Type const *type);
+
 class ImplicitConversionLowering final : public PhaseForProgramsToBeEmitted {
 public:
     ImplicitConversionLowering() noexcept = default;

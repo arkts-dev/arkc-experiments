@@ -570,6 +570,19 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         return binary->type != nullptr && Arithmetic::Supports(binary->op, binary->type) && valid(binary->left) &&
                valid(binary->right);
     }
+    if (auto *text = std::get_if<StringConcat>(&value.operation)) {
+        if (text->operation == StringOperation::ADDITION && text->parts.size() < 2U) {
+            return false;
+        }
+        bool abrupt = false;
+        for (auto *part : text->parts) {
+            if (part == nullptr || !VerifyValue(relation, function, locals, *part)) {
+                return false;
+            }
+            abrupt |= part->Type()->IsNeverType();
+        }
+        return text->type != nullptr && (abrupt ? text->type->IsNeverType() : text->type->IsStringType());
+    }
     if (auto *conditional = std::get_if<Conditional>(&value.operation)) {
         return VerifyConditional(relation, function, locals, *conditional);
     }

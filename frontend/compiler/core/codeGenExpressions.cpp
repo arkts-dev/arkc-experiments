@@ -31,6 +31,7 @@
 #include "compiler/core/emitter.h"
 #include "compiler/core/regScope.h"
 #include "compiler/tir/call.h"
+#include "compiler/tir/stringConcat.h"
 #include "compiler/tir/value.h"
 #include "generated/isa.h"
 #include "generated/signatures.h"
@@ -63,8 +64,10 @@
 #include "varbinder/variable.h"
 
 #include <cmath>
+#include <string_view>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 namespace ark::es2panda::compiler {
 
@@ -624,6 +627,9 @@ void CodeGen::EmitValue(tir::Value const &value)
     }
     if (auto *binary = std::get_if<tir::Arithmetic>(&value.operation)) {
         return EmitArithmetic(value.origin, *binary);
+    }
+    if (auto *text = std::get_if<tir::StringConcat>(&value.operation)) {
+        return EmitStringParts(value.origin, text->type, text->operation, Span<tir::Value const *const>(text->parts));
     }
     if (auto *conditional = std::get_if<tir::Conditional>(&value.operation)) {
         return EmitConditional(this, value.origin, *conditional);
@@ -2427,26 +2433,6 @@ void CodeGen::UnaryTilde(const ir::AstNode *node)
     }
 }
 
-void CodeGen::ConcatStrings(const ir::BinaryExpression *node, VReg lhs)
-{
-    ES2PANDA_ASSERT(node->OperationType()->IsStringType());
-    node->CompileOperands(this, lhs);
-    RegScope rs(this);
-    auto rhs = AllocReg();
-    StoreAccumulator(node->Right(), rhs);
-
-    ToString(node->Left(), lhs);
-    StoreAccumulator(node->Left(), lhs);
-
-    ToString(node->Right(), rhs);
-    StoreAccumulator(node->Right(), rhs);
-
-    ES2PANDA_ASSERT(GetVRegType(lhs)->IsStringType());
-    ES2PANDA_ASSERT(GetVRegType(rhs)->IsStringType());
-    CallExact(node, Signatures::BUILTIN_STRING_BUILDER_CONCAT_STRING, lhs, rhs);
-    SetAccumulatorType(node->TsType());
-}
-
 void CodeGen::EmitStringConversion(const ir::Expression *argument, const checker::Type *parameter)
 {
     RegScope scope(this);
@@ -2474,7 +2460,38 @@ void CodeGen::EmitStringConversion(const ir::Expression *argument, const checker
     SetAccumulatorType(Checker()->GlobalBuiltinStringType());
 }
 
-void CodeGen::ToString(const ir::Expression *node, VReg arg)
+struct PrimitiveStringMethods {
+    std::string_view format;
+    std::string_view append;
+};
+
+static PrimitiveStringMethods StringMethods(checker::Type const *type)
+{
+    using checker::TypeFlag;
+    switch (checker::Checker::TypeKind(type)) {
+        case TypeFlag::BOOLEAN:
+            return {Signatures::BUILTIN_STRING_BUILDER_TO_STRING_BOOLEAN,
+                    Signatures::BUILTIN_STRING_BUILDER_APPEND_BOOLEAN};
+        case TypeFlag::CHAR:
+            return {Signatures::BUILTIN_STRING_BUILDER_TO_STRING_CHAR, Signatures::BUILTIN_STRING_BUILDER_APPEND_CHAR};
+        case TypeFlag::BYTE:
+        case TypeFlag::SHORT:
+        case TypeFlag::INT:
+            return {Signatures::BUILTIN_STRING_BUILDER_TO_STRING_INT, Signatures::BUILTIN_STRING_BUILDER_APPEND_INT};
+        case TypeFlag::LONG:
+            return {Signatures::BUILTIN_STRING_BUILDER_TO_STRING_LONG, Signatures::BUILTIN_STRING_BUILDER_APPEND_LONG};
+        case TypeFlag::FLOAT:
+            return {Signatures::BUILTIN_STRING_BUILDER_TO_STRING_FLOAT,
+                    Signatures::BUILTIN_STRING_BUILDER_APPEND_FLOAT};
+        case TypeFlag::DOUBLE:
+            return {Signatures::BUILTIN_STRING_BUILDER_TO_STRING_DOUBLE,
+                    Signatures::BUILTIN_STRING_BUILDER_APPEND_DOUBLE};
+        default:
+            ES2PANDA_UNREACHABLE();
+    }
+}
+
+void CodeGen::ToString(const ir::AstNode *node, VReg arg)
 {
     const auto regType = GetVRegType(arg);
     if (regType->IsReferenceType()) {
@@ -2497,115 +2514,23 @@ void CodeGen::ToString(const ir::Expression *node, VReg arg)
         return;
     }
 
-    using TSign = std::pair<checker::TypeFlag, std::string_view>;
-    constexpr std::array TO_STRING_METHODS {
-        TSign {checker::TypeFlag::BOOLEAN, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_BOOLEAN},
-        TSign {checker::TypeFlag::CHAR, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_CHAR},
-        TSign {checker::TypeFlag::SHORT, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_INT},
-        TSign {checker::TypeFlag::BYTE, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_INT},
-        TSign {checker::TypeFlag::INT, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_INT},
-        TSign {checker::TypeFlag::LONG, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_LONG},
-        TSign {checker::TypeFlag::FLOAT, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_FLOAT},
-        TSign {checker::TypeFlag::DOUBLE, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_DOUBLE},
-    };
-
-    const auto typeFlag = checker::Checker::TypeKind(regType);
-    const auto iter = std::find_if(TO_STRING_METHODS.begin(), TO_STRING_METHODS.end(),
-                                   [typeFlag](TSign p) { return p.first == typeFlag; });
-    if (iter != TO_STRING_METHODS.end()) {
-        CallExact(node, iter->second, arg);
-        SetAccumulatorType(Checker()->GlobalBuiltinStringType());
-        return;
-    }
-    ES2PANDA_UNREACHABLE();
+    CallExact(node, StringMethods(regType).format, arg);
+    SetAccumulatorType(Checker()->GlobalBuiltinStringType());
 }
 
-void CodeGen::StringBuilderAppend(const ir::AstNode *node, VReg builder)
+void CodeGen::AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg builder)
 {
-    RegScope rs(this);
-    util::StringView signature {};
-
-    Compile(node);
-
-    std::unordered_map<checker::TypeFlag, std::string_view> typeFlagToSignaturesMap {
-        {checker::TypeFlag::BOOLEAN, Signatures::BUILTIN_STRING_BUILDER_APPEND_BOOLEAN},
-        {checker::TypeFlag::CHAR, Signatures::BUILTIN_STRING_BUILDER_APPEND_CHAR},
-        {checker::TypeFlag::SHORT, Signatures::BUILTIN_STRING_BUILDER_APPEND_INT},
-        {checker::TypeFlag::BYTE, Signatures::BUILTIN_STRING_BUILDER_APPEND_INT},
-        {checker::TypeFlag::INT, Signatures::BUILTIN_STRING_BUILDER_APPEND_INT},
-        {checker::TypeFlag::LONG, Signatures::BUILTIN_STRING_BUILDER_APPEND_LONG},
-        {checker::TypeFlag::FLOAT, Signatures::BUILTIN_STRING_BUILDER_APPEND_FLOAT},
-        {checker::TypeFlag::DOUBLE, Signatures::BUILTIN_STRING_BUILDER_APPEND_DOUBLE},
-    };
-
-    auto search = typeFlagToSignaturesMap.find(checker::Checker::TypeKind(GetAccumulatorType()));
-    if (search != typeFlagToSignaturesMap.end()) {
-        signature = search->second;
-    } else {
-        signature = Signatures::BUILTIN_STRING_BUILDER_APPEND_BUILTIN_STRING;
-    }
-
-    ES2PANDA_ASSERT(GetAccumulatorType() != nullptr);
     if (GetAccumulatorType()->IsReferenceType() && !GetAccumulatorType()->IsStringType()) {
-        ES2PANDA_ASSERT(checker::RuntimeTypeQuery(GetAccumulatorType()->Domain()).Get(GetAccumulatorType()).kind !=
-                        checker::RuntimeType::Kind::ANY);
-        if (!Checker()->Relation()->IsDisjointFromUndefined(GetAccumulatorType())) {
-            Label *ifUndefined = AllocLabel();
-            Label *end = AllocLabel();
-            BranchIfUndefined(node, ifUndefined);
-            Ra().Emit<CallVirtAccShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_OBJECT_TO_STRING),
-                                           dummyReg_, 0);
-            JumpTo(node, end);
-
-            SetLabel(node, ifUndefined);
-            LoadAccumulatorString(node, "undefined");
-
-            SetLabel(node, end);
-        } else {
-            Ra().Emit<CallVirtAccShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_OBJECT_TO_STRING),
-                                           dummyReg_, 0);
-        }
+        ToString(node, MoveAccToReg(node));
     }
 
+    auto signature = GetAccumulatorType()->IsStringType() ? Signatures::BUILTIN_STRING_BUILDER_APPEND_BUILTIN_STRING
+                                                          : StringMethods(GetAccumulatorType()).append;
     VReg arg0 = AllocReg();
     StoreAccumulator(node, arg0);
 
     CallExactDevirtual(node, signature, builder, arg0);
     SetAccumulatorType(Checker()->GetGlobalTypesHolder()->GlobalStringBuilderBuiltinType());
-}
-
-void CodeGen::BuildString(const ir::BinaryExpression *node, VReg lhs)
-{
-    // #26986 use concat instead of append
-    if (Context()->config->options->IsEtsStringsConcat()) {
-        ConcatStrings(node, lhs);
-        return;
-    }
-    auto builder = AllocReg();
-    CreateStringBuilder(node, lhs, builder);
-    CallExact(node, Signatures::BUILTIN_STRING_BUILDER_TO_STRING, builder);
-    SetAccumulatorType(node->TsType());
-}
-
-void CodeGen::CreateStringBuilder(const ir::BinaryExpression *node, VReg lhs, VReg builder)
-{
-    ES2PANDA_ASSERT(node->OperationType()->IsStringType());
-
-    if (node->Left()->IsBinaryExpression()) {
-        CreateStringBuilder(node->Left()->AsBinaryExpression(), lhs, builder);
-        StringBuilderAppend(node->Right(), builder);
-    } else {
-        Compile(node->Left());
-        ApplyConversionAndStoreAccumulator(node->Left(), lhs, node->OperationType());
-        ES2PANDA_ASSERT(GetVRegType(lhs)->IsStringType());
-
-        RegScope rs(this);
-        Ra().Emit<InitobjShort>(node, AssemblerSignatureReference(Signatures::BUILTIN_STRING_BUILDER_CTOR_STRING), lhs,
-                                dummyReg_);
-        SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
-        StoreAccumulator(node, builder);
-        StringBuilderAppend(node->Right(), builder);
-    }
 }
 
 static std::string_view BigIntOperator(lexer::TokenType op)
@@ -2701,100 +2626,101 @@ bool CodeGen::EmitBigIntBinary(ir::BinaryExpression const *node, Label *ifFalse)
     return true;
 }
 
-void CodeGen::BuildTemplateString(const ir::TemplateLiteral *node)
+void CodeGen::BuildString(const ir::Expression *node)
 {
-    // #26986 use concat instead of append
-    if (Context()->config->options->IsEtsStringsConcat()) {
-        ConcatTemplateString(node);
-    } else {
-        AppendTemplateString(node);
-    }
-}
-
-void CodeGen::AppendTemplateString(const ir::TemplateLiteral *node)
-{
-    RegScope rs(this);
-
-    Ra().Emit<InitobjShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_STRING_BUILDER_CTOR), dummyReg_,
-                               dummyReg_);
-    SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
-
-    auto builder = AllocReg();
-    StoreAccumulator(node, builder);
-    // Just to reduce extra nested level(s):
-    auto const appendExpressions = [this, &builder](ArenaVector<ir::Expression *> const &expressions,
-                                                    ArenaVector<ir::TemplateElement *> const &quasis) -> void {
-        ES2PANDA_ASSERT(quasis.size() == expressions.size() + 1);
-        for (size_t i = 0; i < expressions.size();) {
-            StringBuilderAppend(expressions[i], builder);
-            if (!quasis[++i]->Raw().Empty()) {
-                StringBuilderAppend(quasis[i], builder);
-            }
-        }
+    std::vector<ir::Expression const *> parts;
+    auto add = [&](ir::Expression const *item) {
+        parts.push_back(item);
+        return true;
     };
-    if (auto const &quasis = node->Quasis(); !quasis.empty()) {
-        if (!quasis[0]->Raw().Empty()) {
-            StringBuilderAppend(quasis[0], builder);
-        }
-
-        if (auto const &expressions = node->Expressions(); !expressions.empty()) {
-            appendExpressions(expressions, quasis);
-        }
-    }
-    CallExact(node, Signatures::BUILTIN_STRING_BUILDER_TO_STRING, builder);
-    SetAccumulatorType(node->TsType());
+    auto const op = node->IsTemplateLiteral() ? tir::StringOperation::INTERPOLATION : tir::StringOperation::ADDITION;
+    tir::VisitStringParts(node, add);
+    EmitStringParts(node, node->TsType(), op, Span<ir::Expression const *const>(parts));
 }
 
-void CodeGen::ConcatTemplateString(const ir::TemplateLiteral *node)
+template <class Element>
+void CodeGen::EmitStringParts(ir::AstNode const *node, checker::Type const *type, tir::StringOperation operation,
+                              Span<Element const *const> parts)
 {
-    const auto &quasis = node->Quasis();
-    const auto &expressions = node->Expressions();
-    if (quasis.empty()) {
+    auto const concat = Context()->config->options->IsEtsStringsConcat();
+    if (parts.Empty()) {
         LoadAccumulatorString(node, "");
         return;
     }
-    ES2PANDA_ASSERT(quasis.size() == expressions.size() + 1);
-    const RegScope rs {this};
-    const auto result = AllocReg();
-    const auto reg = AllocReg();
-    // collect expressions
-    std::vector<const ir::Expression *> buffer {};
-    buffer.reserve(quasis.size() + expressions.size());
-    if (!quasis[0]->Raw().Empty()) {
-        buffer.push_back(quasis[0]);
-    }
-    for (size_t i = 0; i < expressions.size(); ++i) {
-        buffer.push_back(expressions[i]);
-        if (!quasis[i + 1]->Raw().Empty()) {
-            buffer.push_back(quasis[i + 1]);
-        }
-    }
-    // concat buffered expressions
-    if (buffer.empty()) {
-        LoadAccumulatorString(node, "");
-        return;
-    }
-    const auto node2str = [this, reg](const ir::Expression *expr) {
-        Compile(expr);
-        if (GetAccumulatorType()->IsVoidType()) {
-            LoadAccumulatorUndefined(expr);
-        }
-        StoreAccumulator(expr, reg);
-        ToString(expr, reg);
-        ES2PANDA_ASSERT(GetAccumulatorType()->IsStringType());
-    };
-    auto iter = buffer.begin();
-    node2str(*iter);
-    StoreAccumulator(node, result);
-    for (++iter; iter != buffer.end(); ++iter) {
-        node2str(*iter);
-        StoreAccumulator(*iter, reg);
-        CallExact(node, Signatures::BUILTIN_STRING_BUILDER_CONCAT_STRING, result, reg);
-        SetAccumulatorType(Checker()->GlobalBuiltinStringType());
+    RegScope scope(this);
+    auto const result = AllocReg();
+    auto const argument = AllocReg();
+    if (!concat && operation == tir::StringOperation::INTERPOLATION) {
+        Ra().Emit<InitobjShort, 0>(node, AssemblerSignatureReference(Signatures::BUILTIN_STRING_BUILDER_CTOR),
+                                   dummyReg_, dummyReg_);
+        SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
         StoreAccumulator(node, result);
     }
-    LoadAccumulator(node, result);
-    SetAccumulatorType(node->TsType());
+    auto evaluate = [&](Element const *part) -> ir::AstNode const * {
+        ir::AstNode const *origin;
+        if constexpr (std::is_same_v<Element, tir::Value>) {
+            EmitValue(*part);
+            origin = part->origin;
+        } else {
+            Compile(part);
+            origin = part;
+        }
+        if (GetAccumulatorType()->IsVoidType()) {
+            LoadAccumulatorUndefined(origin);
+        }
+        return origin;
+    };
+    bool first = true;
+    auto append = [&](ir::AstNode const *origin) {
+        if (!concat && (!first || operation == tir::StringOperation::INTERPOLATION)) {
+            AppendAccumulatorToStringBuilder(origin, result);
+            return;
+        }
+        if (!GetAccumulatorType()->IsStringType()) {
+            StoreAccumulator(origin, argument);
+            ToString(origin, argument);
+        }
+        if (!concat) {
+            StoreAccumulator(origin, argument);
+            Ra().Emit<InitobjShort>(node, AssemblerSignatureReference(Signatures::BUILTIN_STRING_BUILDER_CTOR_STRING),
+                                    argument, dummyReg_);
+            SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
+        } else if (!first) {
+            StoreAccumulator(origin, argument);
+            CallExact(node, Signatures::BUILTIN_STRING_BUILDER_CONCAT_STRING, result, argument);
+            SetAccumulatorType(Checker()->GlobalBuiltinStringType());
+        }
+        StoreAccumulator(node, result);
+        first = false;
+    };
+    for (size_t i = 0; i < parts.Size(); ++i) {
+        RegScope temps(this);
+        auto *origin = evaluate(parts[i]);
+        if (GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        // A left operand's toString() may run user code. The right operand
+        // must have completed before that conversion begins.
+        if (i == 0 && operation == tir::StringOperation::ADDITION && !GetAccumulatorType()->IsStringType()) {
+            auto lhs = MoveAccToReg(origin);
+            auto *right = evaluate(parts[++i]);
+            if (GetAccumulatorType()->IsNeverType()) {
+                return;
+            }
+            auto rhs = MoveAccToReg(right);
+            LoadAccumulator(origin, lhs);
+            append(origin);
+            LoadAccumulator(right, rhs);
+            origin = right;
+        }
+        append(origin);
+    }
+    if (concat) {
+        LoadAccumulator(node, result);
+    } else {
+        CallExact(node, Signatures::BUILTIN_STRING_BUILDER_TO_STRING, result);
+    }
+    SetAccumulatorType(type);
 }
 
 void CodeGen::NewObject(const ir::AstNode *const node, const util::StringView name, VReg athis)

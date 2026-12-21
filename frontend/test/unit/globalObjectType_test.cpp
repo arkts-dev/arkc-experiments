@@ -2453,6 +2453,60 @@ TEST_F(GlobalObjectTypeTest, TypedAssertionsPreserveTheOperandAndCheckDiscardedR
     FAIL() << "Missing typed body for select";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedTemplateInterleavesTextAndValues)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("template.ets", R"(
+        function format(value: Any, index: int): string { return `[${value}]${index}`; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "format") {
+            continue;
+        }
+        ASSERT_NE(ReturnedValue(*body), nullptr);
+        auto *text = std::get_if<tir::StringConcat>(&ReturnedValue(*body)->operation);
+        ASSERT_NE(text, nullptr);
+        EXPECT_EQ(text->operation, tir::StringOperation::INTERPOLATION);
+        ASSERT_EQ(text->parts.size(), 4U);
+        EXPECT_TRUE(text->parts[0]->Type()->IsStringType());
+        EXPECT_TRUE(text->parts[1]->Type()->IsAnyType());
+        EXPECT_TRUE(text->parts[2]->Type()->IsStringType());
+        EXPECT_TRUE(text->parts[3]->Type()->IsIntType());
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        return;
+    }
+    FAIL() << "Missing typed body for format";
+}
+
+TEST_F(GlobalObjectTypeTest, TypedStringAdditionPreservesNumericAndNestedOperands)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("concat.ets", R"(
+        function format(i: int, j: int, text: string): string { return i + j + text + (text + i); }
+    )", [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "format") {
+            continue;
+        }
+        ASSERT_NE(ReturnedValue(*body), nullptr);
+        auto *text = std::get_if<tir::StringConcat>(&ReturnedValue(*body)->operation);
+        ASSERT_NE(text, nullptr);
+        EXPECT_EQ(text->operation, tir::StringOperation::ADDITION);
+        ASSERT_EQ(text->parts.size(), 3U);
+        EXPECT_TRUE(std::holds_alternative<tir::Arithmetic>(text->parts[0]->operation));
+        EXPECT_TRUE(text->parts[1]->Type()->IsStringType());
+        EXPECT_TRUE(std::holds_alternative<tir::StringConcat>(text->parts[2]->operation));
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        return;
+    }
+    FAIL() << "Missing typed body for format";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
 {
     public_lib::Context *context = nullptr;

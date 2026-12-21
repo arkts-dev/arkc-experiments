@@ -33,6 +33,7 @@
 #include "compiler/core/targetTypeContext.h"
 #include "compiler/core/vReg.h"
 #include "compiler/tir/call.h"
+#include "compiler/tir/stringConcat.h"
 #include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -446,8 +447,8 @@ void AstCompiler::Compile(const ir::BinaryExpression *expr) const
 
     auto ttctx = compiler::TargetTypeContext(etsg, expr->OperationType());
     compiler::RegScope rs(etsg);
-    if (expr->OperatorType() == lexer::TokenType::PUNCTUATOR_PLUS && expr->OperationType()->IsStringType()) {
-        etsg->BuildString(expr, etsg->AllocReg());
+    if (tir::IsStringAddition(expr)) {
+        etsg->BuildString(expr);
         return;
     }
 
@@ -703,8 +704,9 @@ void AstCompiler::Compile(const ir::SuperExpression *expr) const
 void AstCompiler::Compile(const ir::TemplateLiteral *expr) const
 {
     CodeGen *etsg = GetCodeGen();
-    etsg->BuildTemplateString(expr);
-    ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
+    etsg->BuildString(expr);
+    ES2PANDA_ASSERT(etsg->GetAccumulatorType()->IsNeverType() ||
+                    etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }
 
 void AstCompiler::Compile(const ir::ThisExpression *expr) const
