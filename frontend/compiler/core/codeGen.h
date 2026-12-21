@@ -54,7 +54,7 @@ struct Evaluate;
 struct Constant;
 struct SourceCall;
 struct CallSite;
-struct RestArray;
+struct ArrayCopy;
 struct Value;
 enum class StringOperation : uint8_t;
 }
@@ -667,7 +667,7 @@ private:
     void EmitArrayElements(ir::AstNode const *node, checker::Type const *type, Span<Element const *const> elements);
     void AllocateArrayStorage(const ir::AstNode *node, VReg array, VReg length, const checker::Type *type);
     void InitializeArrayElement(const ir::AstNode *node, VReg array, VReg index, const checker::Type *element);
-    void EmitRestArray(const ir::AstNode *node, tir::RestArray const &rest);
+    void EmitArrayCopy(const ir::AstNode *node, tir::ArrayCopy const &copy);
 
     friend class TargetTypeContext;
 

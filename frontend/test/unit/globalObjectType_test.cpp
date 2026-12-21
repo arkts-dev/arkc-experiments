@@ -3050,7 +3050,7 @@ TEST_F(GlobalObjectTypeTest, TypedArraysKeepPhysicalReadSlots)
     EXPECT_EQ(seen, 4U);
 }
 
-TEST_F(GlobalObjectTypeTest, TypedRestArrayRequiresErasedInputAndConcreteStorage)
+TEST_F(GlobalObjectTypeTest, TypedArrayCopyVerifiesTheInputElementAndDestinationStorage)
 {
     public_lib::Context *context = nullptr;
     InitializeChecker("rest_array.ets", R"(
@@ -3070,8 +3070,9 @@ TEST_F(GlobalObjectTypeTest, TypedRestArrayRequiresErasedInputAndConcreteStorage
         ASSERT_NE(target, nullptr);
         ASSERT_EQ(target->inputs.size(), 1U);
         auto value = *target->inputs[0];
-        auto *rest = std::get_if<tir::RestArray>(&value.operation);
+        auto *rest = std::get_if<tir::ArrayCopy>(&value.operation);
         ASSERT_NE(rest, nullptr);
+        EXPECT_TRUE(rest->element->TsType()->IsAnyType());
         auto copy = *body;
         auto ret = *result;
         std::get<tir::Call>(ret.operation).inputs[0] = &value;
@@ -4540,6 +4541,33 @@ TEST_F(GlobalObjectTypeTest, TypedUnionReadsUseCheckedDispatch)
         return;
     }
     FAIL() << "Missing typed union dispatch";
+}
+
+TEST_F(GlobalObjectTypeTest, TypedIndexedSpreadUsesTheCheckedDestinationArray)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("indexed_spread.ets", R"(
+        function collect(...values: ValueArray<double>): ValueArray<double> { return values; }
+        function copy(source: ValueArray<int>): ValueArray<double> { return collect(...source); }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "copy") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &call = std::get<tir::Call>(result->operation);
+        ASSERT_EQ(call.inputs.size(), 1U);
+        auto const &copy = std::get<tir::ArrayCopy>(call.inputs[0]->operation);
+        EXPECT_TRUE(copy.element->TsType()->IsIntType());
+        EXPECT_TRUE(copy.converted->Type()->IsDoubleType());
+        EXPECT_TRUE(copy.type->AsArrayType()->IsValueArray());
+        return;
+    }
+    FAIL() << "Missing typed indexed spread";
 }
 
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)

@@ -152,11 +152,13 @@ struct ArrayAccess {
     static bool IsIndexType(checker::Type const *type);
 };
 
-// Copy the erased open-rest slot into fresh storage for the checked callee.
-struct RestArray {
+// Evaluate the source once and construct fresh storage. The element binding
+// is local to the conversion executed after each checked read.
+struct ArrayCopy {
     Value const *input;
     checker::Type const *type;
-    checker::Signature const *unbox {};
+    varbinder::LocalVariable *element;
+    Value const *converted;
 };
 
 struct Arithmetic {
@@ -315,7 +317,7 @@ struct ClosureAllocation {
 
 struct Value {
     ir::AstNode const *origin;
-    std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
+    std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, ArrayCopy, Constant,
                  DefaultValue, Arithmetic, Unary, BigIntToDouble, InstanceOf, TypeOf, StringConversion, Await, NonNull,
                  Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
         operation;

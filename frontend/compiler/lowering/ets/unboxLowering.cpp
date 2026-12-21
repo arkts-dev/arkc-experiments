@@ -1059,15 +1059,17 @@ static tir::Value const *LowerArrayAccess(UnboxContext *ctx, ir::AstNode const *
     return ctx->allocator->New<tir::Value>(tir::Value {origin, access});
 }
 
-static tir::Value const *LowerRestArray(UnboxContext *ctx, ir::AstNode const *origin, tir::RestArray rest)
+static tir::Value const *LowerArrayCopy(UnboxContext *ctx, ir::AstNode const *origin, tir::ArrayCopy copy)
 {
-    rest.input = LowerValue(ctx, rest.input);
-    if (rest.input->Type()->IsNeverType()) {
-        return rest.input;
+    copy.input = LowerValue(ctx, copy.input);
+    if (copy.input->Type()->IsNeverType()) {
+        return copy.input;
     }
-    auto *element = tir::ArrayElementType(ctx->checker, rest.type);
-    rest.unbox = element->IsPrimitiveType() ? UnboxMethod(ctx, element).second : nullptr;
-    return ctx->allocator->New<tir::Value>(tir::Value {origin, rest});
+    auto *element = tir::ArrayElementType(ctx->checker, copy.input->Type());
+    copy.element->SetTsType(const_cast<checker::Type *>(element));
+    auto *result = tir::ArrayElementType(ctx->checker, copy.type);
+    copy.converted = ConvertValue(ctx, LowerValue(ctx, copy.converted), result);
+    return ctx->allocator->New<tir::Value>(tir::Value {origin, copy});
 }
 
 static void LowerEvaluation(UnboxContext *ctx, tir::Evaluate &statement)
@@ -1149,8 +1151,8 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     if (auto *array = std::get_if<tir::ArrayAccess>(&value->operation)) {
         return LowerArrayAccess(ctx, value->origin, *array);
     }
-    if (auto *rest = std::get_if<tir::RestArray>(&value->operation)) {
-        return LowerRestArray(ctx, value->origin, *rest);
+    if (auto *copy = std::get_if<tir::ArrayCopy>(&value->operation)) {
+        return LowerArrayCopy(ctx, value->origin, *copy);
     }
     auto lowerOperand = [&](auto operation, auto *storage, auto *result) -> tir::Value const * {
         auto *input = LowerValue(ctx, operation.operand);

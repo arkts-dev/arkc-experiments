@@ -19,6 +19,7 @@
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
+#include "checker/typeErasure.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
@@ -42,6 +43,7 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/base/spreadElement.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
@@ -320,6 +322,21 @@ static tir::Value const *ForwardAs(public_lib::Context *ctx, tir::Value const *i
     return ctx->Allocator()->New<tir::Value>(tir::Value {input->origin, tir::Cast {input, type}});
 }
 
+template <class Convert>
+static tir::Value const *BuildArrayCopy(public_lib::Context *ctx, varbinder::Scope *scope, ir::AstNode const *origin,
+                                        tir::Value const *input, checker::Type const *type, Convert convert)
+{
+    if (input == nullptr || input->Type()->IsNeverType()) {
+        return input;
+    }
+    auto *element = tir::NewLocal(ctx, scope, tir::ArrayElementType(ctx->GetChecker(), input->Type()));
+    auto *read = tir::ValueBuilder(ctx, origin).Read(element);
+    auto *value = convert(read);
+    return value == nullptr
+               ? nullptr
+               : ctx->Allocator()->New<tir::Value>(tir::Value {origin, tir::ArrayCopy {input, type, element, value}});
+}
+
 static tir::Value const *ReadParameter(public_lib::Context *ctx, ir::ScriptFunction *function, size_t index)
 {
     auto *parameter = function->Params()[index];
@@ -369,8 +386,9 @@ static void AddInvokeArguments(public_lib::Context *ctx, ir::ScriptFunction *fun
             auto *storage = rest->IsReadonlyArrayType()
                                 ? checker->CreateResizableArrayType(checker->GetElementTypeOfArray(rest))
                                 : rest;
-            call.inputs.push_back(
-                allocator->New<tir::Value>(tir::Value {source->origin, tir::RestArray {source, storage}}));
+            auto *element = tir::ArrayElementType(checker, storage);
+            call.inputs.push_back(BuildArrayCopy(ctx, code.scope, source->origin, source, storage,
+                                                 [&](auto *value) { return ForwardAs(ctx, value, element); }));
         }
     }
     ES2PANDA_ASSERT(index == arity);
@@ -517,6 +535,41 @@ static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expressi
     return nullptr;
 }
 
+static tir::Value const *ConvertAssignedValue(BodyBuilder const &body, tir::Value const *value,
+                                              checker::Type const *source, checker::Type const *destination);
+
+static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadElement const *spread,
+                                            checker::Type const *element, checker::Type const *storage)
+{
+    if (spread->GetResolvedSpreadKind() != ir::SpreadElement::ResolvedSpreadKind::INDEXABLE) {
+        return nullptr;
+    }
+    auto *source = spread->GetResolvedSpreadSourceType();
+    auto *checker = body.ctx->GetChecker();
+    if (source == nullptr || !source->IsArrayType() ||
+        (storage->IsArrayType() &&
+         !checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(storage->AsArrayType()))) {
+        return nullptr;
+    }
+    auto *sourceElement = spread->GetResolvedSpreadElementType();
+    if (sourceElement == nullptr) {
+        return nullptr;
+    }
+    auto const conversion = checker->Relation()->CheckAssignment(sourceElement, element);
+    if (conversion.result != checker::AssignmentResult::ACCEPTED) {
+        return nullptr;
+    }
+    auto *input = body.Operand(spread->Argument(), source);
+    if (input == nullptr || input->Type()->IsNeverType()) {
+        return input;
+    }
+    input = ForwardAs(body.ctx, input, source);
+    auto convert = [&](tir::Value const *value) {
+        return ConvertAssignedValue(body, value, sourceElement, conversion.destination);
+    };
+    return BuildArrayCopy(body.ctx, body.Scope(), spread, input, storage, convert);
+}
+
 static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *origin, checker::Type const *type,
                                     tir::Operands elements, checker::Type const *storage = nullptr)
 {
@@ -525,10 +578,14 @@ static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *
     }
     auto *allocator = body.ctx->Allocator();
     auto *elementType = body.ctx->GetChecker()->GetElementTypeOfArray(type);
+    auto *layout = storage != nullptr ? storage : type;
+    if (elements.Size() == 1U && elements[0] != nullptr && elements[0]->IsSpreadElement()) {
+        return BuildIndexedSpread(body, elements[0]->AsSpreadElement(), elementType, layout);
+    }
     ArenaVector<tir::Value const *> values(allocator->Adapter());
     values.reserve(elements.Size());
     for (auto *element : elements) {
-        // A spread needs iteration or a copy, even if it is the only argument.
+        // The general spread path also handles tuples and iterators.
         if (element == nullptr || element->IsSpreadElement()) {
             return nullptr;
         }
@@ -538,8 +595,7 @@ static tir::Value const *BuildArray(BodyBuilder const &body, ir::AstNode const *
         }
         values.push_back(value);
     }
-    return allocator->New<tir::Value>(
-        tir::Value {origin, tir::ArrayLiteral {storage != nullptr ? storage : type, std::move(values)}});
+    return allocator->New<tir::Value>(tir::Value {origin, tir::ArrayLiteral {layout, std::move(values)}});
 }
 
 static bool HasTypedCallLayout(checker::Signature const *target, size_t supplied)
@@ -1330,16 +1386,16 @@ static varbinder::LocalVariable const *LocalSlot(varbinder::FunctionScope *scope
     return variable->AsLocalVariable();
 }
 
-static tir::Value const *ReadEnumValue(BodyBuilder const &body, ir::Expression const *expr, tir::Value const *value)
+static tir::Value const *ReadEnumValue(BodyBuilder const &body, checker::Type const *source, tir::Value const *value)
 {
     if (value == nullptr || value->Type()->IsNeverType()) {
         return value;
     }
     auto *checker = body.ctx->GetChecker();
-    auto *method = EnumValueMethod(checker, expr->TsType());
+    auto *method = EnumValueMethod(checker, source);
     auto const &entries = checker->GetTypeOfVariable(method)->AsMethodType()->CallSignatures();
     ES2PANDA_ASSERT(entries.size() == 1U);
-    return tir::ValueBuilder(body.ctx, expr).VirtualCall(entries.front(), value);
+    return tir::ValueBuilder(body.ctx, value->origin).VirtualCall(entries.front(), value);
 }
 
 static tir::Value const *BuildStringConcat(BodyBuilder const &body, ir::Expression const *expr,
@@ -1358,7 +1414,7 @@ static tir::Value const *BuildStringConcat(BodyBuilder const &body, ir::Expressi
                                 tir::Value {item, tir::Constant {item->TsType(), item->AsTemplateElement()->Cooked()}})
                           : body.Operand(item, item->TsType());
         if (op == tir::StringOperation::ADDITION && item->TsType()->IsStringEnumType()) {
-            value = ReadEnumValue(body, item, value);
+            value = ReadEnumValue(body, item->TsType(), value);
         }
         if (value == nullptr) {
             return false;
@@ -1811,27 +1867,21 @@ static tir::Value const *BuildUnary(BodyBuilder const &body, ir::UnaryExpression
     return body.ctx->Allocator()->New<tir::Value>(tir::Value {expr, tir::Unary {op, input, type}});
 }
 
-static tir::Value const *BuildConvertedOperand(BodyBuilder const &body, ir::Expression const *expr,
-                                               checker::Type const *expected, bool discarded)
+static tir::Value const *ConvertAssignedValue(BodyBuilder const &body, tir::Value const *value,
+                                              checker::Type const *source, checker::Type const *destination)
 {
-    auto *checker = body.ctx->GetChecker();
-    auto *relation = checker->Relation();
-    auto const conversion = relation->CheckAssignment(expr->TsType(), expected);
-    if (conversion.result != checker::AssignmentResult::ACCEPTED) {
-        return nullptr;
-    }
-    auto *value = body.Operand(expr, expr->TsType(), discarded);
-    if (value == nullptr || value->Type()->IsNeverType() || conversion.destination == nullptr) {
+    if (value == nullptr || value->Type()->IsNeverType() || destination == nullptr) {
         return value;
     }
-    auto *bound = relation->GetConversionBound(expr->TsType());
+    auto *checker = body.ctx->GetChecker();
+    auto *relation = checker->Relation();
+    auto *bound = relation->GetConversionBound(source);
     if (bound != nullptr && bound->IsEnumType()) {
-        value = ReadEnumValue(body, expr, value);
+        value = ReadEnumValue(body, source, value);
         if (value == nullptr || value->Type()->IsNeverType()) {
             return value;
         }
     }
-    auto *destination = conversion.destination;
     if (relation->IsSubtypeOf(checker->MaybeBoxType(value->Type()), destination)) {
         return value;
     }
@@ -1852,7 +1902,12 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     }
     auto *relation = ctx->GetChecker()->Relation();
     if (!relation->IsSubtypeOf(expr->TsType(), expected)) {
-        return BuildConvertedOperand(*this, expr, expected, discarded);
+        auto const conversion = relation->CheckAssignment(expr->TsType(), expected);
+        if (conversion.result != checker::AssignmentResult::ACCEPTED) {
+            return nullptr;
+        }
+        auto *input = Operand(expr, expr->TsType(), discarded);
+        return ConvertAssignedValue(*this, input, expr->TsType(), conversion.destination);
     }
     if (expr->IsAssignmentExpression() || expr->IsUpdateExpression()) {
         auto *assignment = expr->IsAssignmentExpression() ? expr->AsAssignmentExpression() : nullptr;

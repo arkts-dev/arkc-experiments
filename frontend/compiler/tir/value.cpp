@@ -388,35 +388,28 @@ static bool VerifyArrayAccess(checker::TypeRelation *relation, ir::ScriptFunctio
            (stops ? array.type->IsNeverType() : relation->IsIdenticalTo(array.type, element));
 }
 
-static bool VerifyRestArray(checker::TypeRelation *relation, ir::ScriptFunction const *function,
-                            std::unordered_set<varbinder::Variable const *> const &locals, RestArray const &rest)
+static bool VerifyArrayCopy(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                            std::unordered_set<varbinder::Variable const *> const &locals, ArrayCopy const &copy)
 {
-    if (rest.input == nullptr || rest.type == nullptr || !VerifyValue(relation, function, locals, *rest.input)) {
-        return false;
-    }
-    auto *input = rest.input->Type();
-    if (!input->IsArrayType() || input->AsArrayType()->IsValueArray() ||
-        !input->AsArrayType()->ElementType()->IsAnyType()) {
+    if (copy.input == nullptr || copy.type == nullptr || copy.element == nullptr || copy.converted == nullptr ||
+        !VerifyValue(relation, function, locals, *copy.input) || !copy.input->Type()->IsArrayType()) {
         return false;
     }
     auto *checker = relation->GetChecker();
-    if (rest.type->IsArrayType()) {
-        if (!checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(rest.type->AsArrayType())) {
+    if (copy.type->IsArrayType()) {
+        if (!checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(copy.type->AsArrayType())) {
             return false;
         }
-    } else if (!rest.type->IsResizableArrayType()) {
+    } else if (!copy.type->IsResizableArrayType()) {
         return false;
     }
-    auto *element = ArrayElementType(checker, rest.type);
-    if (element->IsReferenceType()) {
-        return rest.unbox == nullptr;
+    auto *source = ArrayElementType(checker, copy.input->Type());
+    if (!relation->IsIdenticalTo(copy.element->TsType(), source)) {
+        return false;
     }
-    auto *unbox = rest.unbox;
-    return rest.type->IsArrayType() && rest.type->AsArrayType()->IsValueArray() && unbox != nullptr &&
-           unbox->HasFunction() && !unbox->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
-           unbox->ArgCount() == 0 && !unbox->HasRestParameter() &&
-           relation->IsIdenticalTo(element, unbox->ReturnType()) &&
-           relation->IsIdenticalTo(checker->MaybeBoxType(element), unbox->Owner());
+    auto inner = locals;
+    return inner.insert(copy.element).second && VerifyValue(relation, function, inner, *copy.converted) &&
+           Fits(relation, copy.converted->Type(), ArrayElementType(checker, copy.type));
 }
 
 bool Comparison::IsOrdered(lexer::TokenType op)
@@ -631,8 +624,8 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *array = std::get_if<ArrayAccess>(&value.operation)) {
         return VerifyArrayAccess(relation, function, locals, *array);
     }
-    if (auto *rest = std::get_if<RestArray>(&value.operation)) {
-        return VerifyRestArray(relation, function, locals, *rest);
+    if (auto *copy = std::get_if<ArrayCopy>(&value.operation)) {
+        return VerifyArrayCopy(relation, function, locals, *copy);
     }
     if (auto *binary = std::get_if<Arithmetic>(&value.operation)) {
         auto valid = [&](Value const *input) {

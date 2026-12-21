@@ -638,8 +638,8 @@ void CodeGen::EmitValue(tir::Value const &value)
     if (auto *array = std::get_if<tir::ArrayAccess>(&value.operation)) {
         return EmitArrayAccess(this, value.origin, *array);
     }
-    if (auto *rest = std::get_if<tir::RestArray>(&value.operation)) {
-        return EmitRestArray(value.origin, *rest);
+    if (auto *copy = std::get_if<tir::ArrayCopy>(&value.operation)) {
+        return EmitArrayCopy(value.origin, *copy);
     }
     if (auto *binary = std::get_if<tir::Arithmetic>(&value.operation)) {
         return EmitArithmetic(value.origin, *binary);
@@ -2908,29 +2908,24 @@ void CodeGen::EmitArrayElements(ir::AstNode const *node, checker::Type const *ty
     LoadAccumulator(node, array);
 }
 
-void CodeGen::EmitRestArray(const ir::AstNode *node, tir::RestArray const &rest)
+void CodeGen::EmitArrayCopy(ir::AstNode const *node, tir::ArrayCopy const &copy)
 {
     RegScope scope(this);
-    EmitValue(*rest.input);
+    EmitValue(*copy.input);
     if (GetAccumulatorType()->IsNeverType()) {
         return;
     }
-    auto source = MoveAccToReg(rest.input->origin);
+    auto source = MoveAccToReg(copy.input->origin);
     LoadArrayLength(node, source);
     auto length = MoveAccToReg(node);
     auto result = AllocReg();
-    AllocateArrayStorage(node, result, length, rest.type);
+    AllocateArrayStorage(node, result, length, copy.type);
+    AllocateLocal(copy.element);
 
-    InitializeArray(node, rest.type, result, length, [&]() {
-        auto *element = tir::ArrayElementType(Checker(), rest.type);
-        LoadArrayElement(node, source, Checker()->GlobalAnyType(), nullptr);
-        if (rest.unbox != nullptr) {
-            CheckedReferenceNarrowing(node, rest.unbox->Owner());
-            tir::CallSite read {tir::CallSite::Kind::VIRTUAL, node, element, rest.unbox};
-            EmitInvocation(read, MoveAccToReg(node), 1U);
-        } else {
-            CheckedReferenceNarrowing(node, element);
-        }
+    InitializeArray(node, copy.type, result, length, [&]() {
+        LoadArrayElement(node, source, copy.element->TsType(), nullptr);
+        StoreAccumulator(node, RegisterFor(copy.element));
+        EmitValue(*copy.converted);
     });
 }
 
