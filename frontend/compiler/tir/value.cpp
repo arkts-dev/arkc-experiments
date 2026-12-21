@@ -363,19 +363,24 @@ static bool VerifyRestArray(checker::TypeRelation *relation, ir::ScriptFunction 
            relation->IsIdenticalTo(checker->MaybeBoxType(element), unbox->Owner());
 }
 
-bool NumericComparison::Supports(lexer::TokenType op)
+bool Comparison::Supports(lexer::TokenType op, checker::Type const *type)
 {
+    if (type == nullptr) {
+        return false;
+    }
     using lexer::TokenType;
     switch (op) {
         case TokenType::PUNCTUATOR_EQUAL:
         case TokenType::PUNCTUATOR_NOT_EQUAL:
         case TokenType::PUNCTUATOR_STRICT_EQUAL:
         case TokenType::PUNCTUATOR_NOT_STRICT_EQUAL:
+            return type->IsBooleanType() || type->IsReferenceType() ||
+                   type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR);
         case TokenType::PUNCTUATOR_LESS_THAN:
         case TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
         case TokenType::PUNCTUATOR_GREATER_THAN:
         case TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-            return true;
+            return type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR);
         default:
             return false;
     }
@@ -390,7 +395,7 @@ bool Condition::NeverCompletes() const
     if (auto *predicate = std::get_if<Predicate>(&operation)) {
         return predicate->operand->Type()->IsNeverType();
     }
-    auto const &comparison = std::get<NumericComparison>(operation);
+    auto const &comparison = std::get<Comparison>(operation);
     return comparison.left->Type()->IsNeverType() || comparison.right->Type()->IsNeverType();
 }
 
@@ -408,10 +413,14 @@ static bool VerifyCondition(checker::TypeRelation *relation, ir::ScriptFunction 
                VerifyCondition(relation, function, locals, *logical->left) &&
                VerifyCondition(relation, function, locals, *logical->right);
     }
-    if (auto *comparison = std::get_if<NumericComparison>(&condition.operation)) {
-        if (!NumericComparison::Supports(comparison->op) || comparison->type == nullptr || !valid(comparison->left) ||
+    if (auto *comparison = std::get_if<Comparison>(&condition.operation)) {
+        if (!Comparison::Supports(comparison->op, comparison->type) || !valid(comparison->left) ||
             !valid(comparison->right)) {
             return false;
+        }
+        if (comparison->type->IsReferenceType() || comparison->type->IsBooleanType()) {
+            return Fits(relation, comparison->left->Type(), comparison->type) &&
+                   Fits(relation, comparison->right->Type(), comparison->type);
         }
         // A nonreturning operand has no physical width. Use the checked
         // comparison width in its place to validate the other operand.
@@ -430,8 +439,6 @@ static bool VerifyCondition(checker::TypeRelation *relation, ir::ScriptFunction 
     switch (predicate.kind) {
         case Condition::Kind::BOOLEAN:
             return test->IsBooleanType() || test->IsNeverType();
-        case Condition::Kind::IS_UNDEFINED:
-        case Condition::Kind::IS_NOT_UNDEFINED:
         case Condition::Kind::IS_NOT_NULLISH:
             return test->IsReferenceType();
     }
@@ -495,7 +502,7 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *sequence = std::get_if<Sequence>(&value.operation)) {
         auto inner = locals;
         for (auto const &step : sequence->steps) {
-            if (!VerifyEvaluation(relation, function, inner, step, nullptr)) {
+            if (!VerifyEvaluation(relation, function, inner, step, sequence->scope)) {
                 return false;
             }
         }

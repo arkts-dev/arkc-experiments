@@ -997,9 +997,18 @@ static tir::Condition LowerCondition(UnboxContext *ctx, tir::Condition condition
         logical->right = ctx->allocator->New<tir::Condition>(LowerCondition(ctx, *logical->right));
         return condition;
     }
-    if (auto *comparison = std::get_if<tir::NumericComparison>(&condition.operation)) {
-        comparison->left = LowerValue(ctx, comparison->left);
-        comparison->right = LowerValue(ctx, comparison->right);
+    if (auto *comparison = std::get_if<tir::Comparison>(&condition.operation)) {
+        if (comparison->type->IsReferenceType()) {
+            // Reference equality accepts any two references. Each argument
+            // keeps its own runtime type, including a projected callable.
+            comparison->type = ctx->checker->GlobalAnyType();
+        }
+        auto lower = [&](tir::Value const *input) {
+            auto *value = LowerValue(ctx, input);
+            return comparison->type->IsReferenceType() ? ConvertValue(ctx, value, comparison->type) : value;
+        };
+        comparison->left = lower(comparison->left);
+        comparison->right = lower(comparison->right);
         return condition;
     }
     auto &predicate = std::get<tir::Condition::Predicate>(condition.operation);
@@ -1080,7 +1089,8 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
             LowerEvaluation(ctx, step);
         }
         auto *result = LowerValue(ctx, sequence->result);
-        return ctx->allocator->New<tir::Value>(tir::Value {value->origin, tir::Sequence {std::move(steps), result}});
+        return ctx->allocator->New<tir::Value>(
+            tir::Value {value->origin, tir::Sequence {std::move(steps), result, sequence->scope}});
     }
     if (auto *read = std::get_if<tir::LocalRead>(&value->operation)) {
         if (read->refinement == nullptr) {

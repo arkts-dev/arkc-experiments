@@ -423,7 +423,7 @@ bool CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
         }
         return true;
     }
-    if (auto *comparison = std::get_if<tir::NumericComparison>(&condition.operation)) {
+    if (auto *comparison = std::get_if<tir::Comparison>(&condition.operation)) {
         auto emit = [&](tir::Value const &operand) {
             EmitValue(operand);
             auto *type = GetAccumulatorType();
@@ -431,7 +431,8 @@ bool CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
                 return false;
             }
             // The mixed Long/Double comparator needs the unrounded integer.
-            if (type != comparison->type && !(type->IsLongType() && comparison->type->IsDoubleType())) {
+            if (!comparison->type->IsReferenceType() && type != comparison->type &&
+                !(type->IsLongType() && comparison->type->IsDoubleType())) {
                 ApplyCast(operand.origin, comparison->type);
             }
             return true;
@@ -456,12 +457,6 @@ bool CodeGen::EmitCondition(tir::Condition const &condition, Label *ifFalse)
     switch (predicate.kind) {
         case Kind::BOOLEAN:
             BranchIfFalse(condition.origin, ifFalse);
-            break;
-        case Kind::IS_UNDEFINED:
-            BranchIfNotUndefined(condition.origin, ifFalse);
-            break;
-        case Kind::IS_NOT_UNDEFINED:
-            BranchIfUndefined(condition.origin, ifFalse);
             break;
         case Kind::IS_NOT_NULLISH:
             BranchIfNullish(condition.origin, ifFalse);
@@ -559,7 +554,7 @@ void CodeGen::EmitEvaluation(tir::Evaluate const &statement)
 void CodeGen::EmitValue(tir::Value const &value)
 {
     if (auto *sequence = std::get_if<tir::Sequence>(&value.operation)) {
-        RegScope scope(this);
+        LocalRegScope scope(this, sequence->scope != nullptr ? sequence->scope : scope_);
         for (auto const &step : sequence->steps) {
             EmitEvaluation(step);
             if (GetAccumulatorType()->IsNeverType()) {

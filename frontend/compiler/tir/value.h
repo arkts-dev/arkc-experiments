@@ -180,17 +180,17 @@ struct Call {
     ArenaVector<Value const *> inputs;
 };
 
-struct NumericComparison {
+struct Comparison {
     lexer::TokenType op;
     Value const *left;
     Value const *right;
     checker::Type const *type;
 
-    static bool Supports(lexer::TokenType op);
+    static bool Supports(lexer::TokenType op, checker::Type const *type);
 };
 
 struct Condition {
-    enum class Kind { BOOLEAN, IS_UNDEFINED, IS_NOT_UNDEFINED, IS_NOT_NULLISH };
+    enum class Kind { BOOLEAN, IS_NOT_NULLISH };
 
     struct Predicate {
         Kind kind;
@@ -205,7 +205,7 @@ struct Condition {
     };
 
     ir::AstNode const *origin;
-    std::variant<Predicate, NumericComparison, Logical> operation;
+    std::variant<Predicate, Comparison, Logical> operation;
 
     bool NeverCompletes() const;
 };
@@ -231,6 +231,7 @@ struct Evaluate {
 struct Sequence {
     ArenaVector<Evaluate> steps;
     Value const *result;
+    varbinder::Scope *scope {};
 };
 
 // Shared implementation classes are emitted after closure conversion. Until

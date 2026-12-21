@@ -42,6 +42,7 @@
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
@@ -236,6 +237,8 @@ struct BodyBuilder {
     }
 
     bool FillBlock(tir::Block &block, ir::Statement *source) const;
+    template <class T>
+    bool Evaluate(ArenaVector<T> &steps, varbinder::Scope *scope, ir::Statement *statement) const;
     bool Statement(tir::Block &block, ir::Statement *statement) const;
     bool Branch(tir::Block &block, ir::IfStatement *statement) const;
     bool Loop(tir::Block &block, ir::LoopStatement *source, ir::Expression *test, ir::Statement *body,
@@ -274,8 +277,7 @@ static void CheckInvocationArity(public_lib::Context *ctx, tir::Block &code, tir
     auto *length = allocator->New<tir::Value>(
         tir::Value {origin, tir::ArrayAccess {array, array->Type(), integer, tir::ArrayAccess::Length {}}});
     auto *expected = tir::ValueBuilder(ctx, origin).Int32(static_cast<int32_t>(arity));
-    tir::Condition test {origin,
-                         tir::NumericComparison {lexer::TokenType::PUNCTUATOR_NOT_EQUAL, length, expected, integer}};
+    tir::Condition test {origin, tir::Comparison {lexer::TokenType::PUNCTUATOR_NOT_EQUAL, length, expected, integer}};
 
     auto *error = checker->GetGlobalTypesHolder()->GlobalRangeErrorBuiltinType()->AsObjectType();
     auto const &constructors = error->ConstructSignatures(checker);
@@ -1029,8 +1031,7 @@ static tir::Value const *BuildArrayStore(BodyBuilder const &body, ir::Assignment
         assignment, tir::ArrayAccess {receiver, array, assignment->TsType(), tir::ArrayAccess::Store {index, input}}});
 }
 
-static std::optional<tir::Statement> BuildFieldStore(BodyBuilder const &body,
-                                                     ir::AssignmentExpression const *assignment)
+static std::optional<tir::Evaluate> BuildFieldStore(BodyBuilder const &body, ir::AssignmentExpression const *assignment)
 {
     if (assignment->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION ||
         !assignment->Left()->IsMemberExpression()) {
@@ -1052,24 +1053,29 @@ static std::optional<tir::Statement> BuildFieldStore(BodyBuilder const &body,
     return tir::Evaluate {value, *field};
 }
 
-static std::optional<tir::Condition> BuildNumericComparison(BodyBuilder const &body, ir::BinaryExpression const *test)
+static std::optional<tir::Condition> BuildComparison(BodyBuilder const &body, ir::BinaryExpression const *test)
 {
-    auto *checker = body.ctx->GetChecker();
-    auto *lhs = checker->MaybeUnboxInRelation(test->Left()->TsType());
-    auto *rhs = checker->MaybeUnboxInRelation(test->Right()->TsType());
-    if (checker::PrimitiveNumericComparisonType(checker, lhs, rhs) != test->OperationType()) {
+    auto *type = test->OperationType();
+    if (!tir::Comparison::Supports(test->OperatorType(), type)) {
         return std::nullopt;
     }
-    // Convert each operand to its own primitive width before comparison promotion.
-    auto *left = BuildPrimitiveOperand(body, test->Left(), lhs);
+    auto operand = [&](ir::Expression const *expr) {
+        if (type->IsReferenceType()) {
+            return body.Operand(expr, expr->TsType());
+        }
+        // Primitive promotion happens after each operand is unboxed at its own width.
+        auto *primitive = body.ctx->GetChecker()->MaybeUnboxInRelation(expr->TsType());
+        return primitive == nullptr ? nullptr : BuildPrimitiveOperand(body, expr, primitive);
+    };
+    auto *left = operand(test->Left());
     if (left == nullptr) {
         return std::nullopt;
     }
-    auto *right = BuildPrimitiveOperand(body, test->Right(), rhs);
+    auto *right = operand(test->Right());
     if (right == nullptr) {
         return std::nullopt;
     }
-    return tir::Condition {test, tir::NumericComparison {test->OperatorType(), left, right, test->OperationType()}};
+    return tir::Condition {test, tir::Comparison {test->OperatorType(), left, right, test->OperationType()}};
 }
 
 static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir::Expression const *test)
@@ -1079,12 +1085,9 @@ static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir:
     if (test->TsType() == nullptr) {
         return std::nullopt;
     }
-    auto const *operand = test;
-    auto kind = Kind::BOOLEAN;
     if (test->IsBinaryExpression()) {
         auto const *binary = test->AsBinaryExpression();
         auto const op = binary->OperatorType();
-        auto *type = binary->OperationType();
         if (op == lexer::TokenType::PUNCTUATOR_LOGICAL_AND || op == lexer::TokenType::PUNCTUATOR_LOGICAL_OR) {
             auto left = BuildCondition(body, binary->Left());
             if (!left) {
@@ -1100,34 +1103,16 @@ static std::optional<tir::Condition> BuildCondition(BodyBuilder const &body, ir:
             return tir::Condition {
                 test, Logical {logical, allocator->New<tir::Condition>(*left), allocator->New<tir::Condition>(*right)}};
         }
-        if (tir::NumericComparison::Supports(op) && type != nullptr &&
-            type->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR)) {
-            return BuildNumericComparison(body, binary);
-        }
-        if (op != lexer::TokenType::PUNCTUATOR_STRICT_EQUAL && op != lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL) {
-            return std::nullopt;
-        }
-        if (binary->Left()->IsUndefinedLiteral()) {
-            operand = binary->Right();
-        } else if (binary->Right()->IsUndefinedLiteral()) {
-            operand = binary->Left();
-        } else {
-            return std::nullopt;
-        }
-        if (operand->TsType() == nullptr || !operand->TsType()->IsReferenceType() ||
-            binary->OperationType() == nullptr || !binary->OperationType()->IsReferenceType()) {
-            return std::nullopt;
-        }
-        kind = op == lexer::TokenType::PUNCTUATOR_STRICT_EQUAL ? Kind::IS_UNDEFINED : Kind::IS_NOT_UNDEFINED;
-    } else if (!checker->MaybeUnboxType(test->TsType())->IsBooleanType() && !test->TsType()->IsNeverType()) {
+        return BuildComparison(body, binary);
+    }
+    if (!checker->MaybeUnboxType(test->TsType())->IsBooleanType() && !test->TsType()->IsNeverType()) {
         return std::nullopt;
     }
-
-    auto *value = body.Operand(operand, operand->TsType());
+    auto *value = body.Operand(test, test->TsType());
     if (value == nullptr) {
         return std::nullopt;
     }
-    return tir::Condition {test, tir::Condition::Predicate {kind, value}};
+    return tir::Condition {test, tir::Condition::Predicate {Kind::BOOLEAN, value}};
 }
 
 static tir::Value const *BuildBoolean(BodyBuilder const &body, ir::BinaryExpression const *expr)
@@ -1267,6 +1252,27 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
     return allocator->New<tir::Value>(tir::Value {expr, tir::LocalWrite {slot, input, postfix}});
 }
 
+static tir::Value const *BuildSequence(BodyBuilder const &body, ir::BlockExpression const *expr)
+{
+    auto const &statements = expr->Statements();
+    if (statements.empty() || !statements.back()->IsExpressionStatement()) {
+        return nullptr;
+    }
+    auto *scope = body.adaptation == nullptr ? expr->Scope() : nullptr;
+    auto *allocator = body.ctx->Allocator();
+    ArenaVector<tir::Evaluate> steps(allocator->Adapter());
+    for (size_t i = 0; i + 1 < statements.size(); ++i) {
+        if (!body.Evaluate(steps, scope != nullptr ? scope : body.Scope(), statements[i])) {
+            return nullptr;
+        }
+    }
+    auto *result = body.Operand(statements.back()->AsExpressionStatement()->GetExpression(), expr->TsType());
+    if (result == nullptr) {
+        return nullptr;
+    }
+    return allocator->New<tir::Value>(tir::Value {expr, tir::Sequence {std::move(steps), result, scope}});
+}
+
 tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type const *expected) const
 {
     if (expr == nullptr || expr->TsType() == nullptr) {
@@ -1317,6 +1323,9 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     // for direct dispatch to the selected base method.
     if (expr->IsThisExpression() || expr->IsSuperExpression()) {
         return ReadThis(ctx, function->Scope(), expr);
+    }
+    if (expr->IsBlockExpression()) {
+        return BuildSequence(*this, expr->AsBlockExpression());
     }
     if (expr->IsTSNonNullExpression()) {
         auto *source = expr->AsTSNonNullExpression()->Expr();
@@ -1536,10 +1545,16 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
         block.statements.emplace_back(tir::Throw {statement, thrown});
         return true;
     }
+    return Evaluate(block.statements, block.scope, statement);
+}
+
+template <class T>
+bool BodyBuilder::Evaluate(ArenaVector<T> &steps, varbinder::Scope *scope, ir::Statement *statement) const
+{
     if (statement->IsExpressionStatement()) {
         auto *expr = statement->AsExpressionStatement()->GetExpression();
         if (auto *value = Operand(expr, expr->TsType()); value != nullptr) {
-            block.statements.emplace_back(tir::Evaluate {value});
+            steps.emplace_back(tir::Evaluate {value});
             return true;
         }
         if (expr->IsAssignmentExpression() && expr->AsAssignmentExpression()->Left()->IsMemberExpression()) {
@@ -1547,7 +1562,7 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
             if (!store) {
                 return false;
             }
-            block.statements.push_back(*store);
+            steps.push_back(*store);
             return true;
         }
         return false;
@@ -1558,7 +1573,7 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
     for (auto *decl : statement->AsVariableDeclaration()->Declarators()) {
         auto *slot = decl->Id()->Variable();
         if (!decl->Id()->IsIdentifier() || slot == nullptr || !slot->IsLocalVariable() ||
-            (adaptation == nullptr && slot->GetScope() != block.scope)) {
+            (adaptation == nullptr && slot->GetScope() != scope)) {
             return false;
         }
         auto *value = Operand(decl->Init(), slot->TsType());
@@ -1569,10 +1584,10 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
         if (adaptation != nullptr) {
             // The transformed body may live in a different function. Keep
             // its storage independent of the source scope.
-            binding = tir::NewLocal(ctx, block.scope, slot->TsType());
+            binding = tir::NewLocal(ctx, scope, slot->TsType());
             adaptation->locals.emplace(slot, LocalBinding {binding});
         }
-        block.statements.emplace_back(tir::Evaluate {value, binding});
+        steps.emplace_back(tir::Evaluate {value, binding});
     }
     return true;
 }
