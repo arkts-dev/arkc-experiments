@@ -15,19 +15,30 @@
 
 module memo_entry_client
 
-import { initCurrentStateManager, getCurrentStateManager, TestNode, testTick } from 'arkui.incremental.runtime';
+import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { selected, again } from 'memo_entries';
+import { invokeInferred, callbackRuns } from 'memo_inferred_entry';
+import { invokeReference } from 'memo_method_reference';
 
 function main(): void {
     initCurrentStateManager(true);
     let renders = 0;
+    const pulse = mutableState<int>(0);
     const node = new TestNode();
     const root = getCurrentStateManager().updatableNode<TestNode>(node, (context: StateContext): void => {
+        arktest.assertEQ(pulse.value, renders);
         arktest.assertTrue(selected(context, 23) === node);
         arktest.assertTrue(again(context, -7) === node);
+        arktest.assertEQ(invokeInferred(context, 31), 41);
+        arktest.assertEQ(invokeReference(context), 42);
         renders++;
     });
     testTick(root);
     arktest.assertEQ(renders, 1);
+    arktest.assertEQ(callbackRuns(), 1);
+    pulse.value = 1;
+    testTick(root);
+    arktest.assertEQ(renders, 2);
+    arktest.assertEQ(callbackRuns(), 1);
 }

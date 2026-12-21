@@ -36,12 +36,12 @@ def memo_paths(package_config):
     return paths
 
 
-def compile_module(driver, directory, source, options, support, emit_declaration=False, *, memo=True, expect_typed=False):
+def compile_module(driver, directory, source, options, support, emit_declaration=False, *, expect_typed=False):
     directory.mkdir()
     copied = directory / source.name
     shutil.copyfile(source, copied)
     config = directory / 'arktsconfig.json'
-    plugins = {'memo': '@koalaui/memo-plugin-ng'} if memo else {}
+    plugins = {'memo': '@koalaui/memo-plugin-ng'}
     config.write_text(json.dumps({'compilerOptions': options, 'plugins': plugins, 'memoPluginOptions': {'verbose': True}}))
     inputs = directory / 'inputs.rsp'
     inputs.write_text(' '.join(map(str, (copied, *support))))
@@ -81,6 +81,7 @@ def main(package_config, ark_build):
             directory = Path(tmp)
             producer_support = [inferred]
             if binary_runtime:
+                producer_support.append(fixture / 'method-reference-provider.ets')
                 producer_support.extend(modules.values())
             producer = compile_module(driver, directory / 'producer', fixture / 'producer.ets', source_options,
                                       producer_support, emit_declaration=True)
@@ -104,10 +105,23 @@ def main(package_config, ark_build):
                 entries = compile_module(driver, directory / 'entries', fixture / 'entries.ets', options, (),
                                          emit_declaration=True, expect_typed=True)
                 entries.with_suffix('.ets').unlink()
-                client = {**options, 'dependencies': {**dependencies, 'memo_entries': {'path': str(entries)}}}
-                harness = compile_module(driver, directory / 'entry-client', fixture / 'entry-client.ets', client, (),
-                                         memo=False)
-                run_modules(ark_build, stdlib, directory, 'memo_entry_client', producer, entries, harness)
+                # This client has no memo rewrite of its own. Its reference and
+                # callback slot still depend on the imported source signatures.
+                reference_paths = {**client_paths, 'memo_method_reference_provider':
+                                   [str(fixture / 'method-reference-provider.ets')]}
+                reference = compile_module(driver, directory / 'method-reference', fixture / 'method-reference.ets',
+                                           {**options, 'paths': reference_paths}, (), emit_declaration=True)
+                reference.with_suffix('.ets').unlink()
+                harness_dependencies = {
+                    **dependencies,
+                    'memo_entries': {'path': str(entries)},
+                    'memo_method_reference': {'path': str(reference)},
+                    'memo_method_reference_provider': binary,
+                }
+                client = {**options, 'dependencies': harness_dependencies}
+                harness = compile_module(driver, directory / 'entry-client', fixture / 'entry-client.ets', client,
+                                         [fixture / 'inferred-entry.ets'])
+                run_modules(ark_build, stdlib, directory, 'memo_entry_client', producer, entries, reference, harness)
                 mixed = compile_module(driver, directory / 'mixed', fixture / 'mixed.ets', options,
                                        [fixture / 'entries.ets'])
                 run_modules(ark_build, stdlib, directory, 'memo_mixed', producer, mixed)
