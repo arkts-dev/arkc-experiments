@@ -14,7 +14,6 @@
  */
 
 #include "extensionAccessorLowering.h"
-#include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
@@ -49,11 +48,8 @@ static void SetStaticCallee(public_lib::Context *context, ir::CallExpression *ca
     callee->SetVariable(binding);
     auto *source = call->Callee();
     callee->SetRange(source->IsMemberExpression() ? source->AsMemberExpression()->Property()->Range() : source->Range());
+    callee->SetTsType(binding->TsType());
     call->SetCallee(callee);
-
-    auto *checker = context->GetChecker();
-    checker::ScopeContext scope(checker, ir::EnclosingScope(call));
-    checker->Analyzer().CheckNode(callee);
 }
 
 static void LowerExtensionCall(public_lib::Context *context, ir::CallExpression *call)
@@ -182,58 +178,13 @@ bool CallTargetPhase::PerformForProgram(parser::Program *program)
     return true;
 }
 
-static ir::CallExpression *CreateGetterCall(public_lib::Context *context, ir::MemberExpression *member,
-                                            checker::Signature const *signature)
-{
-    ES2PANDA_ASSERT(signature != nullptr && signature->IsExtensionAccessor());
-    auto *binding = signature->OwnerVar();
-    ES2PANDA_ASSERT(binding != nullptr && binding->TsType()->IsMethodType());
-    auto *allocator = context->Allocator();
-    // This is a reference to the declaration selected by source checking. A
-    // property-name clone has the property's value type and can bypass normal
-    // identifier checking without ever acquiring a declaration binding.
-    auto *callee = allocator->New<ir::Identifier>(binding->Name(), allocator);
-    callee->SetVariable(binding);
-    callee->SetRange(member->Property()->Range());
-    callee->SetAccessors(allocator->New<checker::AccessorResolution>(signature, nullptr));
-    ArenaVector<ir::Expression *> arguments(allocator->Adapter());
-    arguments.push_back(member->Object());
-    auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, callee, std::move(arguments), nullptr,
-                                                                       false, false);
-    call->SetRange(member->Range());
-    call->SetParent(member->Parent());
-    CheckLoweredNode(context->GetChecker()->Binder(), context->GetChecker(), call);
-    return call;
-}
-
 bool ExtensionAccessorPhase::PerformForProgram(parser::Program *program)
 {
-    auto *context = Context();
-    program->Ast()->TransformChildrenRecursively([context](ir::AstNode *node) -> ir::AstNode * {
+    // Lowerings after the checked plugin hook can introduce new extension calls.
+    program->Ast()->IterateRecursively([context = Context()](ir::AstNode *node) {
         if (node->IsCallExpression()) {
             LowerExtensionCall(context, node->AsCallExpression());
-            return node;
         }
-        if (!node->IsMemberExpression()) {
-            return node;
-        }
-        auto *member = node->AsMemberExpression();
-        auto *parent = member->Parent();
-        auto *accessors = member->Accessors();
-        if (accessors == nullptr) {
-            return node;
-        }
-        if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == member) {
-            auto *setter = accessors->Setter();
-            if (setter != nullptr && setter->IsExtensionAccessor()) {
-                member->Property()->SetVariable(setter->OwnerVar());
-            }
-            return node;
-        }
-        if (accessors->Getter() != nullptr && accessors->Getter()->IsExtensionAccessor()) {
-            return CreateGetterCall(context, member, accessors->Getter());
-        }
-        return node;
     });
     return true;
 }

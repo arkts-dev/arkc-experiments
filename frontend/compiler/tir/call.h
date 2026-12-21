@@ -18,6 +18,7 @@
 
 #include "libarkbase/utils/span.h"
 
+#include <array>
 #include <variant>
 
 namespace ark::es2panda::checker {
@@ -28,6 +29,7 @@ class Type;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
+class AssignmentExpression;
 class AstNode;
 class CallExpression;
 class MemberExpression;
@@ -90,9 +92,6 @@ checker::ObjectType *InvocationInterface(checker::Checker *checker, size_t arity
 // Only a matching complete prototype can replace the selected instance entry.
 checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpression const *call);
 
-// Only a single selected index method can be called without union dispatch.
-checker::Signature const *IndexMethod(ir::MemberExpression const *member);
-
 // LEGACY operands still borrow lowered expressions until their bodies use typed
 // operations. Consume this view before any further mutation of the arguments.
 struct SourceCall {
@@ -107,6 +106,23 @@ struct SourceCall {
     static SourceCall From(ir::CallExpression const *expr);
     Argument ArgumentAt(size_t index) const;
 };
+// Own the ordered operands of a checked getter or setter while the normal
+// call builder or emitter borrows its view.
+class AccessorCall {
+public:
+    AccessorCall(ir::MemberExpression const *member, checker::Signature const *target,
+                 ir::AssignmentExpression const *assignment = nullptr);
+
+    SourceCall View() const;
+
+private:
+    CallSite site_;
+    std::array<ir::Expression const *, 2U> arguments_ {};
+    size_t count_ {};
+    ir::MemberExpression const *member_;
+    ir::AssignmentExpression const *assignment_;
+};
+
 }  // namespace ark::es2panda::tir
 
 #endif

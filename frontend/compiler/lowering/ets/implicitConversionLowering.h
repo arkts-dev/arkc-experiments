@@ -20,14 +20,7 @@
 
 #include <string_view>
 
-namespace ark::es2panda::ir {
-class CallExpression;
-}  // namespace ark::es2panda::ir
-
 namespace ark::es2panda::compiler {
-
-// Index lowering creates calls after the normal argument conversion pass.
-void LowerArgumentConversions(public_lib::Context *ctx, ir::CallExpression *call);
 
 class ImplicitConversionLowering final : public PhaseForProgramsToBeEmitted {
 public:

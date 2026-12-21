@@ -31,8 +31,10 @@ namespace ark::es2panda::checker {
 AccessorResolution::AccessorResolution(Signature const *getter, Signature const *setter)
     : getter_(getter), setter_(setter)
 {
-    ES2PANDA_ASSERT(getter == nullptr || getter->HasSignatureFlag(SignatureFlags::GETTER));
-    ES2PANDA_ASSERT(setter == nullptr || setter->HasSignatureFlag(SignatureFlags::SETTER));
+    ES2PANDA_ASSERT(getter == nullptr ||
+                    (getter->ArgCount() <= 1U && !getter->HasSignatureFlag(SignatureFlags::SETTER)));
+    ES2PANDA_ASSERT(setter == nullptr || ((setter->ArgCount() == 1U || setter->ArgCount() == 2U) &&
+                                          !setter->HasSignatureFlag(SignatureFlags::GETTER)));
 }
 
 StoreOperand GetStoreOperand(ir::Expression *target, Type *extracted)

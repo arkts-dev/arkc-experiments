@@ -2404,6 +2404,11 @@ bool Checker::CheckSuperMemberBeforeCtorCall(const ir::MemberExpression *expr)
         return true;
     }
 
+    // Computed superclass members use the selected index method.
+    if (expr->IsComputed()) {
+        return CheckReferenceBeforeCtorCall(expr, "super", this);
+    }
+
     auto *propType = expr->PropVar() != nullptr
                          ? GetTypeOfVariable(const_cast<varbinder::LocalVariable *>(expr->PropVar()))
                          : expr->TsType();

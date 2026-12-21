@@ -1526,6 +1526,40 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
         }
     }
 
+    bool LowerMemberCall(ir::MemberExpression *member)
+    {
+        auto *accessors = member->Accessors();
+        if (accessors == nullptr) {
+            return false;
+        }
+        auto *parent = member->Parent();
+        bool writes = parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == member;
+        auto *signature = writes ? accessors->Setter() : accessors->Getter();
+        if (signature == nullptr || (!signature->IsExtensionAccessor() && !member->IsComputed())) {
+            return false;
+        }
+
+        auto *function = signature->Function();
+        HandleDeclarationNode(uctx_, function);
+        if (!writes && signature->ReturnType() != member->TsType()) {
+            signature = signature->WithReturnType(member->TsType());
+        }
+        auto *target = LowerCallSignature(uctx_, signature, function);
+        auto *first = target->Params().front()->TsType();
+        if (member->IsComputed()) {
+            member->SetProperty(AdjustType(uctx_, member->Property(), first));
+        } else {
+            member->SetObject(AdjustType(uctx_, member->Object(), first));
+        }
+        if (writes) {
+            member->SetTsType(target->Params()[1]->TsType());
+        } else {
+            member->SetAccessors(uctx_->allocator->New<checker::AccessorResolution>(target, accessors->Setter()));
+            member->SetTsType(target->ReturnType());
+        }
+        return true;
+    }
+
     // CC-OFFNXT(C_RULE_ID_FUNCTION_NESTING_LEVEL, huge_method[C++], huge_cca_cyclomatic_complexity[C++]) solid logic
     // CC-OFFNXT(huge_cyclomatic_complexity, huge_depth[C++], huge_depth, huge_method, G.FUN.01-CPP, G.FUN.05) solid
     void VisitMemberExpression(ir::MemberExpression *mexpr) override
@@ -1542,23 +1576,8 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             receiver = uctx_->checker->GetMemberLookupType(mexpr->Object()->TsType());
             mexpr->SetReceiverType(receiver);
         }
-        auto *parent = mexpr->Parent();
-        if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == mexpr) {
-            auto *accessors = mexpr->Accessors();
-            auto *setter = accessors != nullptr ? accessors->Setter() : tir::IndexMethod(mexpr);
-            if (setter != nullptr && (setter->IsExtensionAccessor() || mexpr->IsComputed())) {
-                auto *function = setter->Function();
-                HandleDeclarationNode(uctx_, function);
-                auto *target = LowerCallSignature(uctx_, setter, function);
-                auto *first = target->Params()[0]->TsType();
-                if (mexpr->IsComputed()) {
-                    mexpr->SetProperty(AdjustType(uctx_, mexpr->Property(), first));
-                } else {
-                    mexpr->SetObject(AdjustType(uctx_, mexpr->Object(), first));
-                }
-                mexpr->SetTsType(target->Params()[1]->TsType());
-                return;
-            }
+        if (LowerMemberCall(mexpr)) {
+            return;
         }
         if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS ||
             /* Workaround for memo plugin */
@@ -1585,7 +1604,7 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
                 mexpr->SetObject(InsertBoxing(uctx_, mexpr->Object()));
             }
         } else if (mexpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS) {
-            /* Getters are already handled in a lowering, we need a primtive as an index */
+            // Array and tuple indexing consume a primitive index.
             if (TypeIsBoxedPrimitive(mexpr->Property()->TsType())) {
                 mexpr->SetProperty(InsertUnboxing(uctx_, mexpr->Property()));
             }

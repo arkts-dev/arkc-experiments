@@ -246,37 +246,12 @@ static bool EmitSetter(CodeGen *codegen, ir::AssignmentExpression const *assignm
     auto *member = left->IsMemberExpression() ? left->AsMemberExpression() : nullptr;
     auto *accessors = member != nullptr ? member->Accessors() : left->AsIdentifier()->Accessors();
     auto *selected = accessors == nullptr ? nullptr : accessors->Setter();
-    if (member != nullptr && member->IsComputed()) {
-        selected = tir::IndexMethod(member);
-    }
     if (selected == nullptr) {
         return false;
     }
 
-    auto *target = selected->Function()->Signature();
-    using Kind = tir::CallSite::Kind;
-    bool isStatic = target->HasSignatureFlag(checker::SignatureFlags::STATIC);
-    auto *object = member == nullptr ? nullptr : member->Object();
-    ES2PANDA_ASSERT(isStatic || object != nullptr);
-    auto kind = Kind::STATIC;
-    if (!isStatic) {
-        kind = object->IsSuperExpression() ? Kind::DIRECT : Kind::VIRTUAL;
-    }
-    tir::CallSite site {kind, assignment, target->ReturnType(), target};
-    // An extension receives its object as a regular argument. An indexer
-    // receives the key before the value. Both evaluate the object first.
-    ir::Expression const *args[2];
-    size_t count = 0;
-    if (selected->IsExtensionAccessor()) {
-        args[count++] = object;
-    } else if (member != nullptr && member->IsComputed()) {
-        args[count++] = member->Property();
-    }
-    args[count++] = assignment->Right();
-    ES2PANDA_ASSERT(count == site.ParameterCount());
-    auto *receiver = site.HasReceiver() ? object : nullptr;
-    auto *receiverType = site.HasReceiver() ? GetMemberReceiverType(member) : nullptr;
-    codegen->EmitCall({site, {args, count}, receiver, receiverType, nullptr, assignment->TsType()});
+    tir::AccessorCall operation(member, selected->Function()->Signature(), assignment);
+    codegen->EmitCall(operation.View());
     return true;
 }
 
@@ -658,6 +633,13 @@ static void LoadArrayElement(CodeGen *etsg, const ir::MemberExpression *expr, VR
 void AstCompiler::Compile(const ir::MemberExpression *expr) const
 {
     auto *etsg = GetCodeGen();
+    auto *accessors = expr->Accessors();
+    auto *getter = accessors == nullptr ? nullptr : accessors->Getter();
+    if (getter != nullptr && (getter->IsExtensionAccessor() || expr->IsComputed())) {
+        tir::AccessorCall operation(expr, getter);
+        return etsg->EmitCall(operation.View());
+    }
+
     RegScope rs(etsg);
     auto const *objectType = GetMemberReceiverType(expr);
     ES2PANDA_ASSERT(objectType != nullptr);

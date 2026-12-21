@@ -14,67 +14,17 @@
  */
 
 #include "checker/checker.h"
-#include "checker/declarations.h"
-#include "checker/signatureMatch.h"
-#include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/util.h"
-#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/callExpression.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/expressions/thisExpression.h"
-#include "ir/opaqueTypeNode.h"
 #include "objectIndexAccess.h"
 
 #include <cstddef>
 #include <string>
-#include <utility>
 
 namespace ark::es2panda::compiler {
-static ir::CallExpression *CreateIndexCall(public_lib::Context *ctx, ir::MemberExpression *member)
-{
-    auto bindings = member->GetComponentTypeMemberAccessors();
-    if (bindings.empty()) {
-        // Enum type names use a generated static index operation.
-        static const std::string source =
-            std::string {"@@E1."} + std::string {Signatures::GET_INDEX_METHOD} + "(@@E2)";
-        return ctx->parser->CreateFormattedExpression(source, member->Object(), member->Property())->AsCallExpression();
-    }
-    ES2PANDA_ASSERT(bindings.Size() == 1);
-    auto *match = std::get<checker::SignatureMatch const *>(bindings[0].second);
-    auto selected = checker::FindSelectedMethod(ctx->GetChecker(), member->ObjType(), *match);
-    auto *receiver = member->Object();
-    auto invocation = MethodInvocation::VIRTUAL;
-    if (receiver->IsSuperExpression()) {
-        invocation = MethodInvocation::DIRECT;
-        // A super invocation passes this to the selected base declaration.
-        receiver = ctx->AllocNode<ir::ThisExpression>();
-        receiver->SetRange(member->Object()->Range());
-    }
-    auto *allocator = ctx->Allocator();
-    auto *callee = CreateMethodReference(ctx, invocation, selected.owner, selected.signature, receiver);
-    ArenaVector<ir::Expression *> arguments(allocator->Adapter());
-    arguments.push_back(member->Property());
-    return CreateCallExpression(ctx, callee, std::move(arguments), match->typeArguments);
-}
-
-static ir::CallExpression *LowerIndexAccess(public_lib::Context *ctx, ir::MemberExpression *member)
-{
-    auto *checker = ctx->GetChecker();
-    auto *call = CreateIndexCall(ctx, member);
-    call->SetParent(member->Parent());
-    call->SetRange(member->Range());
-    call->AddModifiers(ir::ModifierFlags::GETTER);
-    auto *binder = checker->Binder();
-    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, NearestScope(member->Parent()));
-    CheckLoweredNode(binder, checker, call);
-    LowerArgumentConversions(ctx, call);
-    return call;
-}
-
 ir::Expression *CreateTupleAccess(public_lib::Context *ctx, ir::Expression *receiver, size_t index)
 {
     return ctx->parser->CreateFormattedExpression("@@E1.$" + std::to_string(index), receiver);
@@ -98,10 +48,6 @@ static ir::AstNode *LowerTupleAccess(public_lib::Context *ctx, ir::MemberExpress
 
 bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
 {
-    const auto isGetSetExpression = [](const ir::MemberExpression *const memberExpr) {
-        return memberExpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS && memberExpr->ObjType() != nullptr;
-    };
-
     auto isTupleAccess = [checker = Context()->GetChecker()](ir::MemberExpression *member) {
         if (member->Kind() != ir::MemberExpressionKind::ELEMENT_ACCESS) {
             return false;
@@ -114,31 +60,14 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
         return type->IsTupleType();
     };
 
-    program->Ast()->TransformChildrenRecursivelyPostorder([ctx = Context(), &isGetSetExpression,
-                                                           &isTupleAccess](ir::AstNode *ast) -> ir::AstNode * {
-        if (!ast->IsMemberExpression()) {
-            return ast;
-        }
-        auto *member = ast->AsMemberExpression();
-        auto *parent = member->Parent();
-        bool const writes = parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == member;
-        if (isGetSetExpression(member)) {
-            return writes ? ast : LowerIndexAccess(ctx, member);
-        }
-        return isTupleAccess(member) ? LowerTupleAccess(ctx, member) : ast;
-    });
-
+    program->Ast()->TransformChildrenRecursivelyPostorder(
+        [ctx = Context(), &isTupleAccess](ir::AstNode *node) -> ir::AstNode * {
+            if (node->IsMemberExpression() && isTupleAccess(node->AsMemberExpression())) {
+                return LowerTupleAccess(ctx, node->AsMemberExpression());
+            }
+            return node;
+        });
     return true;
-}
-
-bool ObjectIndexLowering::PostconditionForProgram(const parser::Program *program)
-{
-    return !program->Ast()->IsAnyChild([](const ir::AstNode *ast) {
-        return ast->IsMemberExpression() &&
-               ast->AsMemberExpression()->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS &&
-               ast->AsMemberExpression()->ObjType() != nullptr &&
-               !(ast->Parent()->IsAssignmentExpression() && ast->Parent()->AsAssignmentExpression()->Left() == ast);
-    });
 }
 
 }  // namespace ark::es2panda::compiler

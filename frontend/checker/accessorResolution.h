@@ -41,7 +41,8 @@ StoreOperand GetStoreOperand(ir::Expression *target, Type *extracted = nullptr);
 
 // A checked access records both operations independently. A compound access can
 // read through one declaration and write through another, including a mix of
-// ordinary and extension accessors. Later phases consume these exact choices.
+// ordinary and extension accessors. A single computed access records the
+// selected index method in the corresponding slot.
 class AccessorResolution final {
 public:
     AccessorResolution(Signature const *getter, Signature const *setter);

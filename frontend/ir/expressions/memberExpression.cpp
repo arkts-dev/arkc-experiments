@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/accessorResolution.h"
 #include "checker/signatureMatch.h"
 #include "checker/typeContext.h"
 #include "checker/types/ets/objectType.h"
@@ -52,11 +53,21 @@ void MemberExpression::SubstituteAccessTypes(checker::TypeRelation *relation, ch
     if (uncheckedType_ != nullptr) {
         uncheckedType_ = uncheckedType_->Substitute(relation, &substitution);
     }
+    if (accessors_ != nullptr) {
+        auto substitute = [&](checker::Signature const *signature) {
+            return signature != nullptr ? signature->Substitute(relation, &substitution) : nullptr;
+        };
+        auto *getter = substitute(accessors_->Getter());
+        auto *setter = substitute(accessors_->Setter());
+        if (getter != accessors_->Getter() || setter != accessors_->Setter()) {
+            accessors_ = receiverType_->Domain().Allocator()->New<checker::AccessorResolution>(getter, setter);
+        }
+    }
     if (!componentTypeMemberAccessors_.has_value()) {
         return;
     }
-    // Checked calls in the moved body use the new binders, including the
-    // receiver application and the arguments of a selected generic indexer.
+    // Checked calls in a moved union operation keep the type arguments of
+    // each selected generic alternative.
     for (auto &[type, binding] : *componentTypeMemberAccessors_) {
         type = type->Substitute(relation, &substitution);
         auto *selected = std::get_if<checker::SignatureMatch const *>(&binding);

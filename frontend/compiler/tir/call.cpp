@@ -27,6 +27,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/intrinsicNode.h"
+#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
@@ -87,14 +88,39 @@ checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpr
     return nullptr;
 }
 
-checker::Signature const *IndexMethod(ir::MemberExpression const *member)
+AccessorCall::AccessorCall(ir::MemberExpression const *member, checker::Signature const *target,
+                           ir::AssignmentExpression const *assignment)
+    : site_ {CallSite::Kind::STATIC, assignment != nullptr ? static_cast<ir::AstNode const *>(assignment) : member,
+             assignment == nullptr ? member->TsType() : target->ReturnType(), target,
+             assignment == nullptr ? member->UncheckedType() : nullptr},
+      member_(member),
+      assignment_(assignment)
 {
-    auto entries = member->GetComponentTypeMemberAccessors();
-    if (!member->IsComputed() || entries.Size() != 1U) {
-        return nullptr;
+    auto *object = member != nullptr ? member->Object() : nullptr;
+    if (!target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
+        ES2PANDA_ASSERT(object != nullptr);
+        site_.kind = object->IsSuperExpression() ? CallSite::Kind::DIRECT : CallSite::Kind::VIRTUAL;
     }
-    auto *match = std::get_if<checker::SignatureMatch const *>(&entries[0].second);
-    return match != nullptr ? (*match)->applied : nullptr;
+    // Extensions receive the object as an argument. An indexer receives
+    // the key before a stored value. A static enum indexer has no receiver.
+    if (target->IsExtensionAccessor()) {
+        arguments_[count_++] = object;
+    } else if (member != nullptr && member->IsComputed()) {
+        arguments_[count_++] = member->Property();
+    }
+    if (assignment != nullptr) {
+        arguments_[count_++] = assignment->Right();
+    }
+    ES2PANDA_ASSERT(count_ == site_.ParameterCount());
+}
+
+SourceCall AccessorCall::View() const
+{
+    auto *receiver = site_.HasReceiver() ? member_->Object() : nullptr;
+    auto *receiverType = site_.HasReceiver() ? compiler::GetMemberReceiverType(member_) : nullptr;
+    return {site_,    {arguments_.data(), count_},
+            receiver, receiverType,
+            nullptr,  assignment_ != nullptr ? assignment_->TsType() : nullptr};
 }
 
 SourceCall SourceCall::From(ir::CallExpression const *expr)

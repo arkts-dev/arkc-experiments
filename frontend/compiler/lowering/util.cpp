@@ -404,7 +404,7 @@ ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node)
     }
     auto const *callee = static_cast<ir::AstNode const *>(node);
     auto const *parent = callee->Parent();
-    while (parent != nullptr && parent->IsMemberExpression() &&
+    while (parent != nullptr && parent->IsMemberExpression() && !parent->AsMemberExpression()->IsComputed() &&
            parent->AsMemberExpression()->Property() == callee) {
         callee = parent;
         parent = callee->Parent();

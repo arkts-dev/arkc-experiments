@@ -350,6 +350,28 @@ static tir::Value const *BuildConstruction(public_lib::Context *context, varbind
     return BuildFixedCall(context, scope, {tir::CallSite::Kind::CONSTRUCT, expr, type, target}, arguments);
 }
 
+static tir::Value const *BuildSourceCall(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                         tir::SourceCall source)
+{
+    tir::Value const *receiver = nullptr;
+    if (source.site.HasReceiver()) {
+        auto *object = source.receiver;
+        receiver = object == nullptr || object->IsSuperExpression()
+                       ? ReadThis(context, scope, source.site.origin)
+                       : BuildValue(context, scope, object, source.receiverType);
+        if (receiver == nullptr) {
+            return nullptr;
+        }
+        if (source.site.origin->IsCallExpression()) {
+            auto *call = source.site.origin->AsCallExpression();
+            if (auto *entry = tir::PrimitiveEntry(context->GetChecker(), call)) {
+                source.site = {tir::CallSite::Kind::STATIC, call, call->TsType(), entry};
+            }
+        }
+    }
+    return BuildFixedCall(context, scope, source.site, source.arguments, receiver);
+}
+
 static tir::Value const *BuildCall(public_lib::Context *context, varbinder::FunctionScope *scope,
                                    ir::CallExpression const *call)
 {
@@ -369,25 +391,11 @@ static tir::Value const *BuildCall(public_lib::Context *context, varbinder::Func
             return nullptr;
         }
     }
-    auto source = tir::SourceCall::From(call);
-    tir::Value const *receiver = nullptr;
-    if (source.site.HasReceiver()) {
-        auto *object = source.receiver;
-        receiver = object == nullptr || object->IsSuperExpression()
-                       ? ReadThis(context, scope, callee)
-                       : BuildValue(context, scope, object, source.receiverType);
-        if (receiver == nullptr) {
-            return nullptr;
-        }
-        if (auto *entry = tir::PrimitiveEntry(context->GetChecker(), call)) {
-            source.site = {tir::CallSite::Kind::STATIC, call, call->TsType(), entry};
-        }
-    }
-    return BuildFixedCall(context, scope, source.site, source.arguments, receiver);
+    return BuildSourceCall(context, scope, tir::SourceCall::From(call));
 }
 
-static tir::Value const *BuildMemberReceiver(public_lib::Context *context, varbinder::FunctionScope *scope,
-                                             ir::MemberExpression const *member)
+static tir::Value const *BuildFieldReceiver(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                            ir::MemberExpression const *member)
 {
     if (member->IsComputed() || member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
         return nullptr;
@@ -398,33 +406,34 @@ static tir::Value const *BuildMemberReceiver(public_lib::Context *context, varbi
     }
     // Bound method groups are values, but have no storage declaration.
     // Definite assignment fields still acquire a guard in late initialization.
-    auto *accessors = member->Accessors();
-    if (accessors == nullptr) {
-        auto *slot = tir::FieldStorage(field);
-        if (slot == nullptr || slot->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
-            return nullptr;
-        }
+    auto *slot = tir::FieldStorage(field);
+    if (slot == nullptr || slot->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+        return nullptr;
     }
     auto *object = member->Object();
     return object->IsSuperExpression() ? ReadThis(context, scope, object)
                                         : BuildValue(context, scope, object, GetMemberReceiverType(member));
 }
 
-static tir::Value const *BuildAccessor(public_lib::Context *context, ir::MemberExpression const *member,
-                                       checker::Signature const *target, tir::Value const *receiver,
-                                       tir::Value const *argument = nullptr)
+static tir::Value const *BuildAccessor(public_lib::Context *context, varbinder::FunctionScope *scope,
+                                       ir::MemberExpression const *member,
+                                       ir::AssignmentExpression const *assignment = nullptr)
 {
-    using Kind = tir::CallSite::Kind;
-    auto kind = member->Object()->IsSuperExpression() ? Kind::DIRECT : Kind::VIRTUAL;
-    tir::CallSite site {kind, member, target->ReturnType(), target};
-    auto *allocator = context->Allocator();
-    ArenaVector<tir::Value const *> inputs({receiver}, allocator->Adapter());
-    if (argument != nullptr) {
-        inputs.push_back(argument);
-    } else {
-        site.unchecked = member->UncheckedType();
+    auto *accessors = member->Accessors();
+    auto *target = assignment != nullptr ? accessors->Setter() : accessors->Getter();
+    if (target == nullptr || member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
+        return nullptr;
     }
-    return allocator->New<tir::Value>(tir::Value {member, tir::Call {site, std::move(inputs)}});
+    if (!member->IsComputed() && !target->IsExtensionAccessor() &&
+        target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
+        return nullptr;
+    }
+    if (assignment == nullptr &&
+        !context->GetChecker()->Relation()->IsIdenticalTo(target->ReturnType(), member->TsType())) {
+        return nullptr;
+    }
+    tir::AccessorCall operation(member, target, assignment);
+    return BuildSourceCall(context, scope, operation.View());
 }
 
 static tir::Field MemberField(ir::MemberExpression const *member, tir::Value const *receiver)
@@ -475,17 +484,12 @@ static tir::Value const *BuildMemberRead(public_lib::Context *context, varbinder
         (member->IsComputed() || (property->IsIdentifier() && property->AsIdentifier()->Name() == "length"))) {
         return BuildArrayAccess(context, scope, member, array);
     }
-    auto *receiver = BuildMemberReceiver(context, scope, member);
+    if (member->Accessors() != nullptr) {
+        return BuildAccessor(context, scope, member);
+    }
+    auto *receiver = BuildFieldReceiver(context, scope, member);
     if (receiver == nullptr) {
         return nullptr;
-    }
-    if (auto *accessors = member->Accessors()) {
-        auto *getter = accessors->Getter();
-        if (getter == nullptr || getter->IsExtensionAccessor() || getter->ArgCount() != 0 ||
-            !context->GetChecker()->Relation()->IsIdenticalTo(member->TsType(), getter->ReturnType())) {
-            return nullptr;
-        }
-        return BuildAccessor(context, member, getter, receiver);
     }
     return context->Allocator()->New<tir::Value>(tir::Value {member, MemberField(member, receiver)});
 }
@@ -499,20 +503,13 @@ static std::optional<tir::Statement> BuildStore(public_lib::Context *context, va
         return std::nullopt;
     }
     auto *member = assignment->Left()->AsMemberExpression();
-    auto *receiver = BuildMemberReceiver(context, scope, member);
+    if (member->Accessors() != nullptr) {
+        auto *call = BuildAccessor(context, scope, member, assignment);
+        return call != nullptr ? std::optional<tir::Statement> {tir::Evaluate {call}} : std::nullopt;
+    }
+    auto *receiver = BuildFieldReceiver(context, scope, member);
     if (receiver == nullptr) {
         return std::nullopt;
-    }
-    if (auto *accessors = member->Accessors()) {
-        auto *setter = accessors->Setter();
-        if (setter == nullptr || setter->IsExtensionAccessor() || setter->ArgCount() != 1) {
-            return std::nullopt;
-        }
-        auto *input = BuildValue(context, scope, assignment->Right(), setter->Params().front()->TsType());
-        if (input == nullptr) {
-            return std::nullopt;
-        }
-        return tir::Evaluate {BuildAccessor(context, member, setter, receiver, input)};
     }
     auto *value = BuildValue(context, scope, assignment->Right(), member->TsType());
     if (value == nullptr) {

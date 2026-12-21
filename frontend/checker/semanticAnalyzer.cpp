@@ -4071,7 +4071,9 @@ static std::pair<checker::Type *, varbinder::LocalVariable *> ResolveObjectMembe
                 ES2PANDA_ASSERT(accessors != nullptr);
                 auto *getter = accessors->Getter();
                 auto *setter = accessors->Setter();
-                return {getter != nullptr ? getter->ReturnType() : setter->Params().back()->TsType(), nullptr};
+                auto *operation = setter != nullptr ? setter : getter;
+                return {getter != nullptr ? getter->ReturnType() : setter->Params().back()->TsType(),
+                        operation->OwnerVar()->AsLocalVariable()};
             }
 
             return {checker->GetTypeOfVariable(resolveRes[0].variable), nullptr};
@@ -4380,7 +4382,8 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
 
     auto *signature = match->applied;
     checker->ValidateSignatureAccessibility(expr->ObjType(), signature, expr);
-    if (!CheckSuperCall(checker, expr->Object(), signature, expr->Start())) {
+    if (!CheckSuperCall(checker, expr->Object(), signature, expr->Start()) ||
+        !checker->CheckSuperMemberBeforeCtorCall(expr)) {
         return nullptr;
     }
     ES2PANDA_ASSERT(signature->Function() != nullptr);
@@ -4391,12 +4394,17 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
             return nullptr;
         }
     }
-    if (!signature->HasSignatureFlag(SignatureFlags::STATIC)) {
-        expr->AddComponentTypeMemberAccessor(checker->Allocator(), expr->ObjType(),
-                                             checker->Allocator()->New<SignatureMatch>(*match));
+    if (writes) {
+        expr->SetAccessors(checker->Allocator()->New<AccessorResolution>(nullptr, signature));
+        return GetCallParameterType(checker, signature, 1, false);
     }
-    return writes ? GetCallParameterType(checker, signature, 1, false)
-                  : MethodResultType(MethodReceiverType(expr), signature);
+    // A computed read has already selected its method, including the static
+    // operation on an enum type name. Bind the read result to the receiver
+    // before recording the same call contract used by named accessors.
+    signature = BindMethodResult(signature, MethodReceiverType(expr));
+    signature = signature->WithReturnType(WildcardReadType(signature->ReturnType()));
+    expr->SetAccessors(checker->Allocator()->New<AccessorResolution>(signature, nullptr));
+    return signature->ReturnType();
 }
 
 static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, UnionType *receivers)

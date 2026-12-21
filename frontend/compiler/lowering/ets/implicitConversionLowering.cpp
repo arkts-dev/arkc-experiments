@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/semanticAnalyzerHelpers.h"
@@ -23,7 +24,6 @@
 #include "checker/types/type.h"
 #include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/util.h"
-#include "compiler/tir/call.h"
 #include "ir/astNode.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/property.h"
@@ -138,11 +138,6 @@ static void AdjustArguments(public_lib::Context *ctx, ArenaVector<ir::Expression
     }
 }
 
-void LowerArgumentConversions(public_lib::Context *ctx, ir::CallExpression *call)
-{
-    AdjustArguments(ctx, call->Arguments(), call->Signature());
-}
-
 static void AdjustArrayElements(public_lib::Context *ctx, ir::ArrayExpression *array)
 {
     auto *type = array->TsType();
@@ -223,9 +218,11 @@ static void LowerImplicitConversions(public_lib::Context *ctx, ir::AstNode *node
         case ir::AstNodeType::BINARY_EXPRESSION:
             AdjustBinaryOperands(ctx, node->AsBinaryExpression());
             break;
-        case ir::AstNodeType::CALL_EXPRESSION:
-            LowerArgumentConversions(ctx, node->AsCallExpression());
+        case ir::AstNodeType::CALL_EXPRESSION: {
+            auto *call = node->AsCallExpression();
+            AdjustArguments(ctx, call->Arguments(), call->Signature());
             break;
+        }
         case ir::AstNodeType::CLASS_PROPERTY: {
             auto *property = node->AsClassProperty();
             property->SetValue(AdjustAssignedValue(ctx, property->Value(), property->TsType()));
@@ -236,20 +233,30 @@ static void LowerImplicitConversions(public_lib::Context *ctx, ir::AstNode *node
             break;
         case ir::AstNodeType::MEMBER_EXPRESSION: {
             auto *member = node->AsMemberExpression();
-            if (!member->IsComputed() || member->ReceiverType() == nullptr) {
+            auto *receiverType = member->ReceiverType();
+            if (receiverType == nullptr) {
+                break;
+            }
+            if (auto *accessors = member->Accessors(); accessors != nullptr && !receiverType->IsUnionType()) {
+                bool writes = member->Parent()->IsAssignmentExpression() &&
+                              member->Parent()->AsAssignmentExpression()->Left() == member;
+                auto *signature = writes ? accessors->Setter() : accessors->Getter();
+                if (signature != nullptr && member->IsComputed()) {
+                    auto *target = signature->Params().front()->TsType();
+                    member->SetProperty(AdjustAssignedValue(ctx, member->Property(), target));
+                } else if (signature != nullptr && signature->IsExtensionAccessor()) {
+                    auto *target = signature->Params().front()->TsType();
+                    member->SetObject(AdjustAssignedValue(ctx, member->Object(), target));
+                }
+                break;
+            }
+            if (!member->IsComputed()) {
                 break;
             }
             auto bindings = member->GetComponentTypeMemberAccessors();
-            if (member->ReceiverType()->IsArrayType() && IsNumericEnumObject(member->Property()->TsType())) {
+            if (receiverType->IsArrayType() && IsNumericEnumObject(member->Property()->TsType())) {
                 member->SetProperty(ExtractValue(ctx, member->Property()));
-            } else if (member->Parent()->IsAssignmentExpression() &&
-                       member->Parent()->AsAssignmentExpression()->Left() == member &&
-                       !member->ReceiverType()->IsUnionType()) {
-                if (auto *setter = tir::IndexMethod(member)) {
-                    member->SetProperty(
-                        AdjustAssignedValue(ctx, member->Property(), setter->Params().front()->TsType()));
-                }
-            } else if (member->ReceiverType()->IsUnionType() && !bindings.empty()) {
+            } else if (receiverType->IsUnionType() && !bindings.empty()) {
                 // Every receiver admits the same index conversion. Apply it
                 // to the source operand before dispatch captures its value.
                 for (auto const &[receiver, binding] : bindings) {

@@ -204,7 +204,7 @@ public:
     void Dump(ir::SrcDumper *dumper) const override;
 
     void AddComponentTypeMemberAccessor(ArenaAllocator *allocator, checker::Type *type, MemberAccessor accessor);
-    // Union access records each alternative. An object indexer records its selected method.
+    // Union access records each alternative. Single accessors use Accessors().
     ComponentAccessorView GetComponentTypeMemberAccessors() const;
 
     std::string ToString() const override;
