@@ -221,7 +221,7 @@ struct BodyBuilder {
     struct JumpScope {
         ir::AstNode const *target;
         JumpScope const *parent;
-        tir::Switch *selection {};
+        bool &hasBreak;
     };
     JumpScope const *targets {};
 
@@ -1927,7 +1927,7 @@ bool BodyBuilder::Loop(tir::Block &block, ir::LoopStatement *source, ir::Express
                        tir::Loop::Test position, ir::Expression *update) const
 {
     std::optional<tir::Condition> condition;
-    if (test != nullptr) {
+    if (test != nullptr && !(test->IsBooleanLiteral() && test->AsBooleanLiteral()->Value())) {
         condition = BuildCondition(*this, test);
         if (!condition || condition->NeverCompletes()) {
             return false;
@@ -1939,7 +1939,7 @@ bool BodyBuilder::Loop(tir::Block &block, ir::LoopStatement *source, ir::Express
     }
     auto *allocator = ctx->Allocator();
     auto *loop = allocator->New<tir::Loop>(tir::Loop {source, position, condition, NewBlock(source->Scope()), step});
-    JumpScope scope {source, targets};
+    JumpScope scope {source, targets, loop->hasBreak};
     if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.FillBlock(loop->body, body)) {
         return false;
     }
@@ -2046,12 +2046,13 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
         auto *write = allocator->New<tir::Value>(tir::Value {statement, tir::LocalWrite {binding, inputValue}});
         iteration.statements.emplace_back(tir::Evaluate {write});
     }
-    JumpScope scope {statement, targets};
-    if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.Statement(iteration, statement->Body())) {
+    auto *loop = allocator->New<tir::Loop>(
+        tir::Loop {statement, tir::Loop::Test::BEFORE_BODY, test, std::move(iteration), update});
+    JumpScope scope {statement, targets, loop->hasBreak};
+    if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.Statement(loop->body, statement->Body())) {
         return false;
     }
-    region->statements.emplace_back(allocator->New<tir::Loop>(
-        tir::Loop {statement, tir::Loop::Test::BEFORE_BODY, test, std::move(iteration), update}));
+    region->statements.emplace_back(loop);
     block.statements.emplace_back(region);
     return true;
 }
@@ -2072,7 +2073,7 @@ bool BodyBuilder::Switch(tir::Block &block, ir::SwitchStatement *statement) cons
                                                                {tag, slot},
                                                                ArenaVector<tir::Switch::Case>(allocator->Adapter()),
                                                                statement->IsExhaustive()});
-    JumpScope region {statement, targets, selection};
+    JumpScope region {statement, targets, selection->hasBreak};
     BodyBuilder builder {ctx, function, root, calls, &region, adaptation};
     auto *checker = ctx->GetChecker();
     auto *saved = tir::ValueBuilder(ctx, source).Read(slot);
@@ -2141,16 +2142,13 @@ bool BodyBuilder::Jump(tir::Block &block, ir::Statement *statement) const
 {
     auto isBreak = statement->IsBreakStatement();
     auto *target = isBreak ? statement->AsBreakStatement()->Target() : statement->AsContinueStatement()->Target();
-    // A break can name the labelled region around a loop. A continue
-    // already denotes the loop whose test must execute next.
     if (target != nullptr && target->IsLabelledStatement()) {
-        target = target->AsLabelledStatement()->Body();
+        target = target->AsLabelledStatement()->ContinueTarget();
     }
     for (auto *scope = targets; scope != nullptr; scope = scope->parent) {
         if (scope->target == target) {
-            if (scope->selection != nullptr) {
-                ES2PANDA_ASSERT(isBreak);
-                scope->selection->hasBreak = true;
+            if (isBreak) {
+                scope->hasBreak = true;
             }
             block.statements.emplace_back(
                 tir::Jump {statement, target, isBreak ? tir::Jump::Kind::BREAK : tir::Jump::Kind::CONTINUE});
@@ -2176,11 +2174,9 @@ bool BodyBuilder::FillBlock(tir::Block &block, ir::Statement *source) const
 bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
 {
     if (statement->IsLabelledStatement()) {
+        // Source labels name loops. Both forms of jump use the checked loop
+        // destination even when the binder named the enclosing label.
         statement = statement->AsLabelledStatement()->Body();
-        if (!statement->IsWhileStatement() && !statement->IsDoWhileStatement() && !statement->IsForUpdateStatement() &&
-            !statement->IsSwitchStatement() && !statement->IsForOfStatement()) {
-            return false;
-        }
     }
     if (statement->IsSwitchStatement()) {
         return Switch(block, statement->AsSwitchStatement());
@@ -2250,6 +2246,9 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
 template <class T>
 bool BodyBuilder::Evaluate(ArenaVector<T> &steps, varbinder::Scope *scope, ir::Statement *statement) const
 {
+    if (statement->IsEmptyStatement()) {
+        return true;
+    }
     if (statement->IsExpressionStatement()) {
         auto *expr = statement->AsExpressionStatement()->GetExpression();
         if (expr->IsAssignmentExpression()) {

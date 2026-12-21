@@ -148,7 +148,7 @@ static bool CompileBlock(CodeGen *etsg, tir::Block const &block, JumpLabels cons
     return CompileStatements(etsg, block.statements, targets);
 }
 
-static void CompileLoop(CodeGen *etsg, tir::Loop const &loop, JumpLabels const *parent)
+static bool CompileLoop(CodeGen *etsg, tir::Loop const &loop, JumpLabels const *parent)
 {
     JumpLabels current {loop.origin, LabelTarget(etsg), parent};
     auto *next = current.labels.ContinueTarget();
@@ -163,7 +163,9 @@ static void CompileLoop(CodeGen *etsg, tir::Loop const &loop, JumpLabels const *
     if (next != start) {
         etsg->SetLabel(loop.origin, next);
         if (postTest) {
-            etsg->EmitCondition(*loop.condition, exit);
+            if (loop.condition) {
+                etsg->EmitCondition(*loop.condition, exit);
+            }
         } else {
             RegScope temps(etsg);
             etsg->EmitValue(*loop.update);
@@ -173,6 +175,7 @@ static void CompileLoop(CodeGen *etsg, tir::Loop const &loop, JumpLabels const *
         etsg->Branch(loop.origin, start);
     }
     etsg->SetLabel(loop.origin, exit);
+    return loop.FallsThrough();
 }
 
 static bool CompileSwitch(CodeGen *etsg, tir::Switch const &sw, JumpLabels const *parent)
@@ -377,7 +380,9 @@ static bool CompileStatements(CodeGen *etsg, ArenaVector<tir::Statement> const &
             continue;
         }
         if (auto *loop = std::get_if<tir::Loop *>(&statement)) {
-            CompileLoop(etsg, **loop, targets);
+            if (!CompileLoop(etsg, **loop, targets)) {
+                return false;
+            }
             continue;
         }
         if (auto *sw = std::get_if<tir::Switch *>(&statement)) {

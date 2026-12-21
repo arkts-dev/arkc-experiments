@@ -775,14 +775,13 @@ bool Try::FallsThrough() const
                                               [](auto const &handler) { return handler.body.FallsThrough(); });
 }
 
-bool Block::FallsThrough() const
+static bool FallsThrough(Statement const &last)
 {
-    if (statements.empty()) {
-        return true;
-    }
-    auto const &last = statements.back();
     if (auto *block = std::get_if<Block *>(&last)) {
         return (*block)->FallsThrough();
+    }
+    if (auto *loop = std::get_if<Loop *>(&last)) {
+        return (*loop)->FallsThrough();
     }
     if (auto *selection = std::get_if<Switch *>(&last)) {
         return (*selection)->FallsThrough();
@@ -798,6 +797,11 @@ bool Block::FallsThrough() const
            !std::holds_alternative<Jump>(last);
 }
 
+bool Block::FallsThrough() const
+{
+    return std::all_of(statements.begin(), statements.end(), tir::FallsThrough);
+}
+
 void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
 {
     auto *source = function->Body()->AsBlockStatement();
@@ -808,7 +812,12 @@ void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Blo
 }
 
 using Locals = std::unordered_set<varbinder::Variable const *>;
-using JumpTargets = std::unordered_map<ir::AstNode const *, Switch const *>;
+struct JumpTarget {
+    bool hasBreak;
+    bool canContinue;
+};
+
+using JumpTargets = std::unordered_map<ir::AstNode const *, JumpTarget>;
 
 static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
                              Locals &locals, JumpTargets &targets);
@@ -819,7 +828,7 @@ static bool VerifySwitch(checker::TypeRelation *relation, ir::ScriptFunction con
     if (selection.origin == nullptr || selection.scope == nullptr ||
         !std::holds_alternative<varbinder::LocalVariable *>(selection.discriminant.destination) ||
         !VerifyEvaluation(relation, function, locals, selection.discriminant, selection.scope) ||
-        !targets.emplace(selection.origin, &selection).second) {
+        !targets.emplace(selection.origin, JumpTarget {selection.hasBreak, false}).second) {
         return false;
     }
     bool hasDefault = false;
@@ -897,8 +906,9 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             continue;
         }
         if (auto *loop = std::get_if<Loop *>(&operation)) {
-            if (*loop == nullptr || (*loop)->origin == nullptr || !targets.emplace((*loop)->origin, nullptr).second ||
-                ((*loop)->test == Loop::Test::AFTER_BODY && (!(*loop)->condition || (*loop)->update != nullptr)) ||
+            if (*loop == nullptr || (*loop)->origin == nullptr ||
+                !targets.emplace((*loop)->origin, JumpTarget {(*loop)->hasBreak, true}).second ||
+                ((*loop)->test == Loop::Test::AFTER_BODY && (*loop)->update != nullptr) ||
                 ((*loop)->condition && !VerifyCondition(relation, function, locals, *(*loop)->condition)) ||
                 ((*loop)->update != nullptr && !VerifyValue(relation, function, locals, *(*loop)->update)) ||
                 !VerifyBlock(relation, function, (*loop)->body, locals, targets)) {
@@ -922,7 +932,7 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
         if (auto *jump = std::get_if<Jump>(&operation)) {
             auto target = targets.find(jump->target);
             if (jump->origin == nullptr || target == targets.end() ||
-                (target->second != nullptr && (jump->kind != Jump::Kind::BREAK || !target->second->hasBreak))) {
+                !(jump->kind == Jump::Kind::BREAK ? target->second.hasBreak : target->second.canContinue)) {
                 return false;
             }
             continue;

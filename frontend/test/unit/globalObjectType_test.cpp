@@ -4452,6 +4452,40 @@ TEST_F(GlobalObjectTypeTest, TypedIndexedUpdateRetainsOneAddress)
     FAIL() << "Missing typed indexed update";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedLabelledBreaksAndInfiniteLoopsKeepTheirExitEdges)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("labelled_exits.ets", R"(
+        function choose(x: boolean): int {
+            done: while (true) { if (x) { break done; } return 3; }
+            return 7;
+        }
+        function forever(x: int): int { while (true) { if (x != 0) { return x; } } }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto name = function->Id()->Name();
+        if (name != "choose" && name != "forever") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        if (name == "choose") {
+            auto *loop = std::get<tir::Loop *>(body->code.statements.front());
+            EXPECT_TRUE(loop->hasBreak);
+            EXPECT_TRUE(loop->FallsThrough());
+        } else {
+            auto *loop = std::get<tir::Loop *>(body->code.statements.back());
+            EXPECT_FALSE(loop->condition.has_value());
+            EXPECT_FALSE(loop->FallsThrough());
+        }
+        EXPECT_FALSE(body->code.FallsThrough());
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

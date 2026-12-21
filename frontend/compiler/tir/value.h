@@ -428,6 +428,12 @@ struct Loop {
     std::optional<Condition> condition;
     Block body;
     Value const *update;
+    bool hasBreak {};
+
+    bool FallsThrough() const
+    {
+        return hasBreak || condition.has_value();
+    }
 };
 
 // The source stays outside AST lowering while its operations are lowered here.
