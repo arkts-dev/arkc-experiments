@@ -41,10 +41,12 @@
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace ark::es2panda::checker {
@@ -119,16 +121,11 @@ static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, Object
     }
 }
 
-// Helper to check for parameterless constructor
-static bool HasParameterlessConstructor(checker::ObjectType *objType, Checker *checker, const ir::ObjectExpression *use)
+static bool HasParameterlessConstructor(ObjectType *objType, Checker *checker)
 {
-    for (checker::Signature const *sig : objType->ConstructSignatures(checker)) {
-        if (sig->MinArgCount() == 0) {
-            checker->ValidateSignatureAccessibility(objType, sig, use);
-            return true;
-        }
-    }
-    return false;
+    auto const &constructors = objType->ConstructSignatures(checker);
+    return std::any_of(constructors.begin(), constructors.end(),
+                       [](Signature const *sig) { return sig->MinArgCount() == 0; });
 }
 
 // Helper to resolve property name from key expression
@@ -215,7 +212,7 @@ static bool IsObjectTypeCompatibleWithLiteral(Checker *checker, ir::ObjectExpres
                 return false;
             }
         }
-    } else if (!HasParameterlessConstructor(potentialObjType, checker, expr)) {
+    } else if (!HasParameterlessConstructor(potentialObjType, checker)) {
         return false;
     }
     return CheckObjectLiteralCompatibility(checker, expr, potentialObjType);
@@ -270,11 +267,19 @@ static checker::Type *CheckObjectExprBaseOnObjectType(Checker *checker, ir::Obje
     }
 
     // If we reach here, objType is a class. It must have a parameterless constructor
-    if (!HasParameterlessConstructor(objType, checker, expr)) {
+    if (!HasParameterlessConstructor(objType, checker)) {
         expr->SetTsType(checker->TypeError(expr, diagnostic::NO_PARAMLESS_CTOR, {objType->Name()}, expr->Start()));
         return expr->TsType();
     }
 
+    auto const &constructors = objType->ConstructSignatures(checker);
+    ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
+    auto selected = checker->MatchOrderSignatures(Span<Signature const *const>(constructors), arguments, expr, "construct");
+    if (!selected || !CheckRestArrayClass(checker, selected->applied, expr)) {
+        return checker->GlobalTypeError();
+    }
+    checker->ValidateSignatureAccessibility(objType, selected->applied, expr);
+    expr->SetConstructorSignature(selected->applied);
     CheckObjectExprProps(checker, expr, objType,
                          checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
                              checker::PropertySearchFlags::SEARCH_IN_BASE |
@@ -554,7 +559,7 @@ static bool ReportObjectLiteralMethodRedefinitionIfNeeded(Checker *const checker
 
 static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const propExpr,
                                  varbinder::LocalVariable *const lv, const util::StringView &pname,
-                                 ObjectType const *const objectType)
+                                 ObjectType *const objectType)
 {
     if (ReportInterfaceAccessorMismatchIfNeeded(checker, propExpr, lv, pname, objectType)) {
         return false;
@@ -565,11 +570,19 @@ static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const p
     }
 
     auto *propType = checker->GetTypeOfVariable(lv);
-
+    ir::Property::Initializer target {lv};
     if (Checker::IsVariableGetterSetter(lv)) {
+        auto *method = lv->TsType()->AsMethodType();
+        if (!method->HasSetter() && !objectType->HasObjectFlag(ObjectFlags::INTERFACE)) {
+            checker->LogError(diagnostic::FIELD_ASSIGN_TO_READONLY, {pname}, propExpr->Start());
+            propExpr->SetTsType(checker->GlobalTypeError());
+            return false;
+        }
         auto *value = propExpr->AsProperty()->Value();
-        auto *setter = ResolveOrdinarySetter(checker, lv->TsType()->AsMethodType(), value, propExpr);
+        auto *setter = ResolveOrdinarySetter(checker, method, value, propExpr);
         if (setter != nullptr && setter->Params().size() == 1U) {
+            checker->ValidateSignatureAccessibility(objectType, setter, propExpr->AsProperty()->Key());
+            target = setter;
             propType = setter->Params()[0]->TsType();
         }
     }
@@ -602,6 +615,9 @@ static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const p
         return false;
     }
 
+    if (!objectType->HasObjectFlag(ObjectFlags::INTERFACE) && !propType->IsMethodType()) {
+        propExpr->AsProperty()->SetInitTarget(target);
+    }
     return true;
 }
 
@@ -609,6 +625,7 @@ static void CheckObjectExprPropsHelper(Checker *const checker, const ir::ObjectE
                                        checker::ObjectType *objType, checker::PropertySearchFlags const searchFlags,
                                        std::unordered_map<util::StringView, ObjectType *> &properties)
 {
+    std::unordered_set<util::StringView> initialized;
     for (ir::Expression *propExpr : expr->Properties()) {
         if (!propExpr->IsProperty()) {
             checker->LogError(diagnostic::OBJECT_LITERAL_NOT_KV, {}, expr->Start());
@@ -626,6 +643,12 @@ static void CheckObjectExprPropsHelper(Checker *const checker, const ir::ObjectE
             checker->LogError(diagnostic::UNDEFINED_PROPERTY, {objType->Name(), *propertyName}, propExpr->Start());
             propExpr->SetTsType(checker->GlobalTypeError());
             continue;
+        }
+        // A method can have several overloads. A field, including a callback
+        // field, has only one initializer.
+        if (!initialized.insert(*propertyName).second &&
+            (!checker->GetTypeOfVariable(lv)->IsMethodType() || lv->TsType()->AsMethodType()->IsAccessor())) {
+            checker->LogError(diagnostic::OBJ_LIT_PROPERTY_REDECLARATION, {}, propExpr->Start());
         }
         // The property is present in the literal, so it must not be reported as "missing required" later.
         properties.erase(*propertyName);

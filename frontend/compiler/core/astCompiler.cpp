@@ -37,7 +37,9 @@
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/base/catchClause.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/property.h"
 #include "ir/base/templateElement.h"
 #include "ir/ets/classLiteral.h"
 #include "ir/ets/functionType.h"
@@ -104,6 +106,8 @@
 #include "util/options.h"
 
 #include <type_traits>
+#include <variant>
+#include <vector>
 
 namespace ark::es2panda::compiler {
 
@@ -237,6 +241,14 @@ void AstCompiler::Compile(const ir::ArrayExpression *expr) const
     GetCodeGen()->EmitArray(expr, expr->TsType(), tir::Operands(expr->Elements()));
 }
 
+static void CopyAssignedBigInt(CodeGen *codegen, ir::AstNode const *origin, ir::Expression const *value)
+{
+    if (value->TsType()->IsBigIntType()) {
+        auto source = codegen->MoveAccToReg(origin);
+        codegen->CreateBigIntObject(origin, source, Signatures::BUILTIN_BIGINT_CTOR_BIGINT);
+    }
+}
+
 void AstCompiler::Compile(const ir::AssignmentExpression *expr) const
 {
     CodeGen *etsg = GetCodeGen();
@@ -256,12 +268,7 @@ void AstCompiler::Compile(const ir::AssignmentExpression *expr) const
         return;
     }
 
-    if (expr->Right()->TsType()->IsBigIntType()) {
-        // For bigints we have to copy the bigint object when performing an assignment operation
-        const VReg value = etsg->AllocReg();
-        etsg->StoreAccumulator(expr, value);
-        etsg->CreateBigIntObject(expr, value, Signatures::BUILTIN_BIGINT_CTOR_BIGINT);
-    }
+    CopyAssignedBigInt(etsg, expr, expr->Right());
 
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), exprType));
     lref.SetValue();
@@ -698,9 +705,61 @@ bool AstCompiler::HandleStaticProperties(const ir::MemberExpression *expr, CodeG
     return false;
 }
 
-void AstCompiler::Compile([[maybe_unused]] const ir::ObjectExpression *expr) const
+void AstCompiler::Compile(const ir::ObjectExpression *expr) const
 {
-    ES2PANDA_UNREACHABLE();
+    auto *etsg = GetCodeGen();
+    auto *ctor = expr->ConstructorSignature();
+    ES2PANDA_ASSERT(ctor != nullptr);
+    RegScope scope(etsg);
+    std::vector<ir::Expression const *> arguments;
+    if (ctor->Owner()->GetDeclNode()->AsClassDefinition()->IsAnonymous() && ctor->ArgCount() != 0) {
+        // LEGACY: readonly inputs are evaluated in constructor order before
+        // mutable initializers, even when their source order is different.
+        arguments.resize(ctor->ArgCount());
+        for (auto *element : expr->Properties()) {
+            auto *property = element->AsProperty();
+            if (auto *index = std::get_if<size_t>(&property->InitTarget())) {
+                arguments[*index] = property->Value();
+            }
+        }
+    }
+
+    etsg->EmitCall({{tir::CallSite::Kind::CONSTRUCT, expr, expr->TsType(), ctor}, tir::Operands(arguments)});
+    if (expr->Properties().empty() || etsg->GetAccumulatorType()->IsNeverType()) {
+        return;
+    }
+    auto receiver = etsg->MoveAccToReg(expr);
+    for (auto *element : expr->Properties()) {
+        auto *property = element->AsProperty();
+        auto const &destination = property->InitTarget();
+        if (std::holds_alternative<size_t>(destination)) {
+            continue;
+        }
+        RegScope temps(etsg);
+        auto *value = property->Value();
+        auto *setter = std::get_if<checker::Signature const *>(&destination);
+        auto parameter = setter == nullptr
+                             ? tir::Parameter {value->TsType(), nullptr}
+                             : tir::CallSite {tir::CallSite::Kind::VIRTUAL, element, (*setter)->ReturnType(), *setter}
+                                   .ParameterAt(0);
+        TargetTypeContext target(etsg, parameter.type);
+        etsg->Compile(value);
+        if (etsg->GetAccumulatorType()->IsNeverType()) {
+            return;
+        }
+        CopyAssignedBigInt(etsg, element, value);
+        if (setter != nullptr) {
+            etsg->ApplyConversion(value, parameter.type);
+            if (parameter.storage != parameter.type && parameter.storage->IsReferenceType()) {
+                etsg->ApplyConversion(value, parameter.storage);
+            }
+            auto argument = etsg->MoveAccToReg(value);
+            etsg->CallVirtual(element, (*setter)->Function()->Signature(), receiver, argument);
+        } else {
+            etsg->StoreField(element, std::get<varbinder::LocalVariable *>(destination), receiver);
+        }
+    }
+    etsg->LoadAccumulator(expr, receiver);
 }
 
 void AstCompiler::Compile(const ir::SequenceExpression *expr) const

@@ -117,7 +117,7 @@ Argument SourceCall::ArgumentAt(size_t index) const
     auto *target = site.target;
     auto [type, storage] = site.ParameterAt(index);
     if (index < target->ArgCount()) {
-        if (index >= arguments.Size()) {
+        if (index >= arguments.Size() || arguments[index] == nullptr) {
             return {Argument::Omitted {}, type, storage};
         }
         return {arguments[index], type, storage};

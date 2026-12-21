@@ -264,7 +264,6 @@ public:
     Type *GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *prop);
 
     // Object
-    void CheckObjectLiteralKeys(const ArenaVector<ir::Expression *> &properties);
     Type *BuildBasicClassProperties(ir::ClassDefinition *classDef);
     Type *BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfaceDecl);
     ObjectType *GetSuperType(ObjectType *type);
@@ -505,10 +504,6 @@ public:
 
     std::vector<ConstraintCheckRecord> &PendingConstraintCheckRecords();
     size_t &ConstraintCheckScopesCount();
-
-    using ClassBuilder = std::function<void(ArenaVector<ir::AstNode *> &)>;
-    using ClassInitializerBuilder =
-        std::function<void(ArenaVector<ir::Statement *> *, ArenaVector<ir::Expression *> *)>;
 
     void WrongContextErrorClassifyByType(ir::Identifier *ident);
 

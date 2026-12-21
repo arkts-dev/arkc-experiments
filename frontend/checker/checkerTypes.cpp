@@ -29,7 +29,6 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
@@ -48,39 +47,6 @@
 namespace ark::es2panda::checker {
 
 static void CheckWarnings(Checker *checker, parser::Program *program, const util::Options &options);
-
-void Checker::CheckObjectLiteralKeys(const ArenaVector<ir::Expression *> &properties)
-{
-    std::set<util::StringView> fieldNames {};
-    std::set<util::StringView> methodNames {};
-
-    for (auto property : properties) {
-        if (!property->IsProperty()) {
-            continue;
-        }
-        auto propertyDecl = property->AsProperty();
-        auto propKey = propertyDecl->Key();
-        if (!propKey->IsIdentifier() && !propKey->IsStringLiteral()) {
-            continue;
-        }
-
-        // number kind only used here
-        auto propName = propKey->IsIdentifier() ? propKey->AsIdentifier()->Name() : propKey->AsStringLiteral()->Str();
-        if (fieldNames.find(propName) != fieldNames.end()) {
-            LogError(diagnostic::OBJ_LIT_PROPERTY_REDECLARATION, {}, property->Start());
-        }
-
-        // Method names can duplicate because of possible overloading
-        if (!propertyDecl->Value()->IsArrowFunctionExpression()) {
-            if (methodNames.find(propName) != methodNames.end()) {
-                LogError(diagnostic::OBJ_LIT_PROPERTY_REDECLARATION, {}, property->Start());
-            }
-            fieldNames.insert(propName);
-        } else {
-            methodNames.insert(propName);
-        }
-    }
-}
 
 void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
 {

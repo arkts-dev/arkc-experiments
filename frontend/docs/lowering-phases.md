@@ -498,23 +498,7 @@ class $anonymous_class$I implements I {
 }
 ```
 
-- `ObjectLiteralLowering` transforms object literals. In
-```
-class C {
-  n: int
-  s: string
-}
-
-let o: C = {n: 33, s: "ouch"}
-```
-initializer is converted to
-```
-let o: C = ({let gensym$_2: C = new C();
-  gensym$_2.n = 33
-  gensym$_2.s = "ouch"
-  gensym$_2});
-}
-```
+The checker selects the constructor and each field or setter for a class literal. For a generated implementation, the lowering binds the remaining properties to constructor parameters or backing fields. Code generation constructs the object once and emits the selected stores and calls directly.
 
 String construction evaluates the operand once. Code generation reuses strings directly, converts a fixed array of boxed characters to a value array for the native constructor, and uses the ordinary string conversion for the `Any` overload.
 

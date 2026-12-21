@@ -19,6 +19,17 @@
 #include "ir/expression.h"
 #include "ir/validationInfo.h"
 
+#include <cstddef>
+#include <variant>
+
+namespace ark::es2panda::checker {
+class Signature;
+}
+
+namespace ark::es2panda::varbinder {
+class LocalVariable;
+}
+
 namespace ark::es2panda::ir {
 enum class PropertyKind { INIT, GET, SET, PROTO };
 
@@ -27,6 +38,26 @@ private:
     struct Tag final {};
 
 public:
+    // A literal initializes a field, calls a selected setter, or supplies
+    // a readonly parameter of a generated implementation constructor.
+    using Initializer = std::variant<std::monostate, varbinder::LocalVariable *, checker::Signature const *, size_t>;
+
+    Initializer const &InitTarget() const noexcept
+    {
+        return target_;
+    }
+
+    void SetInitTarget(Initializer target) noexcept
+    {
+        target_ = target;
+    }
+
+    void CleanUp() override
+    {
+        AstNode::CleanUp();
+        target_ = {};
+    }
+
     Property() = delete;
     ~Property() override = default;
 
@@ -145,6 +176,7 @@ public:
 protected:
     Property(Property const &other) : Expression(static_cast<Expression const &>(other))
     {
+        target_ = other.target_;
         kind_ = other.kind_;
         isMethod_ = other.isMethod_;
         isShorthand_ = other.isShorthand_;
@@ -152,6 +184,7 @@ protected:
     }
 
 private:
+    Initializer target_ {};
     PropertyKind kind_;
     Expression *key_ = nullptr;
     Expression *value_ = nullptr;

@@ -40,6 +40,7 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/intrinsicNode.h"
@@ -60,6 +61,7 @@
 #include "ir/expressions/literals/charLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/expressions/objectExpression.h"
 #include "ir/expressions/sequenceExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/opaqueTypeNode.h"
@@ -1064,6 +1066,38 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             call->SetTsType(call->Signature()->ReturnType());
         } else if (auto *returnType = call->Signature()->ReturnType(); returnType->IsPrimitiveType()) {
             call->SetTsType(returnType);
+        }
+    }
+
+    void VisitObjectExpression(ir::ObjectExpression *expr) override
+    {
+        auto *signature = expr->ConstructorSignature();
+        if (signature == nullptr) {
+            return;
+        }
+        auto *constructor = signature->Function();
+        HandleDeclarationNode(uctx_, constructor);
+        expr->SetConstructorSignature(LowerCallSignature(uctx_, signature, constructor));
+        for (auto *element : expr->Properties()) {
+            auto *property = element->AsProperty();
+            auto const &target = property->InitTarget();
+            checker::Type *type;
+            if (auto *index = std::get_if<size_t>(&target)) {
+                type = expr->ConstructorSignature()->Params()[*index]->TsType();
+            } else if (auto *setter = std::get_if<checker::Signature const *>(&target)) {
+                auto *function = (*setter)->Function();
+                HandleDeclarationNode(uctx_, function);
+                auto *applied = LowerCallSignature(uctx_, *setter, function);
+                property->SetInitTarget(applied);
+                type = applied->Params().front()->TsType();
+            } else {
+                auto *field = std::get<varbinder::LocalVariable *>(target);
+                ES2PANDA_ASSERT(field != nullptr && field->Declaration()->Node()->IsClassProperty());
+                auto *decl = field->Declaration()->Node()->AsClassProperty();
+                HandleDeclarationNode(uctx_, decl);
+                type = decl->TsType()->IsPrimitiveType() ? decl->TsType() : field->TsType();
+            }
+            property->SetValue(AdjustType(uctx_, property->Value(), type));
         }
     }
 

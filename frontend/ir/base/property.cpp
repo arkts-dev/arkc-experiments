@@ -22,6 +22,7 @@
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/srcDump.h"
 
@@ -161,6 +162,10 @@ void Property::Dump(ir::SrcDumper *dumper) const
         return;
     }
     key_->Dump(dumper);
+    if (IsShorthand() && key_->IsIdentifier() && value_->IsIdentifier() &&
+        key_->AsIdentifier()->Name() == value_->AsIdentifier()->Name()) {
+        return;
+    }
     dumper->Add(": ");
     value_->Dump(dumper);
 }

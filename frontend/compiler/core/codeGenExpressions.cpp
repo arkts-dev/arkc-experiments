@@ -286,6 +286,8 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
         RegScope temps(this);
         auto arg = call.ArgumentAt(i);
         if (std::holds_alternative<tir::Argument::Omitted>(arg.value)) {
+            ES2PANDA_ASSERT(arg.slot->IsReferenceType() &&
+                            Checker()->Relation()->IsSubtypeOf(Checker()->GlobalUndefinedType(), arg.parameter));
             StoreOmittedArgument(this, node, dest);
             continue;
         }

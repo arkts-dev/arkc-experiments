@@ -16,9 +16,13 @@
 #ifndef ES2PANDA_IR_EXPRESSION_OBJECT_EXPRESSION_H
 #define ES2PANDA_IR_EXPRESSION_OBJECT_EXPRESSION_H
 
-#include "varbinder/variable.h"
 #include "ir/expression.h"
 #include "ir/validationInfo.h"
+#include "varbinder/variable.h"
+
+namespace ark::es2panda::checker {
+class Signature;
+}
 
 namespace ark::es2panda::ir {
 class ObjectExpression final : public AnnotatedExpression {
@@ -39,7 +43,15 @@ public:
     }
     explicit ObjectExpression(Tag tag, ObjectExpression const &other, ArenaAllocator *allocator);
 
-    // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
+    [[nodiscard]] checker::Signature const *ConstructorSignature() const noexcept
+    {
+        return constructor_;
+    }
+
+    void SetConstructorSignature(checker::Signature const *signature) noexcept
+    {
+        constructor_ = signature;
+    }
 
     [[nodiscard]] const ArenaVector<Expression *> &Properties() const noexcept
     {
@@ -91,12 +103,14 @@ public:
     {
         AstNode::CleanUp();
         SetPreferredType(nullptr);
+        constructor_ = nullptr;
     }
 
     void CleanCheckInformation() override;
 
 private:
     ArenaVector<Expression *> properties_;
+    checker::Signature const *constructor_ {};
     bool isDeclaration_ {};
     bool trailingComma_ {};
     bool optional_ {};

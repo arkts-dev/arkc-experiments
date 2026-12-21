@@ -529,16 +529,6 @@ void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, i
     checker->Analyzer().CheckNode(node);
 }
 
-bool IsAnonymousClassType(const checker::Type *type)
-{
-    if (type == nullptr || !type->IsObjectType()) {
-        return false;
-    }
-
-    auto declNode = type->AsObjectType()->GetDeclNode();
-    return declNode != nullptr && declNode->IsClassDefinition() && declNode->AsClassDefinition()->IsAnonymous();
-}
-
 ir::Expression *CreateUninitializedFixedArray(public_lib::Context *ctx, ir::Expression *arraySize,
                                               checker::Type *arrayType)
 {

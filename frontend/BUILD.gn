@@ -168,7 +168,6 @@ libes2panda_sources = [
   "compiler/lowering/ets/lateInitialization.cpp",
   "compiler/lowering/ets/objectIndexAccess.cpp",
   "compiler/lowering/ets/objectIterator.cpp",
-  "compiler/lowering/ets/objectLiteralLowering.cpp",
   "compiler/lowering/ets/opAssignment.cpp",
   "compiler/lowering/ets/optionalLowering.cpp",
   "compiler/lowering/ets/overrideBridgesLowering.cpp",

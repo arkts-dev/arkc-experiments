@@ -39,6 +39,7 @@
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
 #include "ir/expression.h"
@@ -535,6 +536,11 @@ static void ClearTrialTypes(ir::AstNode *node)
 {
     if (node->IsOpaqueTypeNode()) {
         return;
+    }
+    if (node->IsObjectExpression()) {
+        node->AsObjectExpression()->SetConstructorSignature(nullptr);
+    } else if (node->IsProperty()) {
+        node->AsProperty()->SetInitTarget({});
     }
     if (node->IsArrowFunctionExpression()) {
         node->CleanCheckInformation();

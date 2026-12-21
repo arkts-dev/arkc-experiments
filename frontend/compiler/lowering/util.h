@@ -79,7 +79,6 @@ void BindLoweredNode(varbinder::Binder *varBinder, ir::AstNode *node,
 void CheckLoweredNode(varbinder::Binder *varBinder, checker::Checker *checker, ir::AstNode *node,
                       const CheckedInitializers &initializers = {});
 
-bool IsAnonymousClassType(const checker::Type *type);
 ir::Expression *CreateUninitializedFixedArray(public_lib::Context *ctx, ir::Expression *arraySize,
                                               checker::Type *arrayType);
 

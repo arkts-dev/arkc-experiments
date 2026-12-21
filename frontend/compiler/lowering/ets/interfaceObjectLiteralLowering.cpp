@@ -39,10 +39,11 @@
 #include "ir/ets/module.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
-#include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/thisExpression.h"
@@ -51,6 +52,7 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
+#include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsInterfaceBody.h"
@@ -59,59 +61,15 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
 
+#include <functional>
+#include <unordered_map>
 #include <unordered_set>
+#include <variant>
 #include <vector>
 
 namespace ark::es2panda::compiler {
 
-static ir::ParameterExpression *AddParam(public_lib::Context *ctx, util::StringView name, ir::TypeNode *type)
-{
-    auto *paramIdent = ctx->AllocNode<ir::Identifier>(name, ctx->Allocator());
-    if (type != nullptr) {
-        paramIdent->SetTypeAnnotation(type);
-    }
-    return ctx->AllocNode<ir::ParameterExpression>(paramIdent, false, ctx->Allocator());
-}
-
-using ClassInitializerBuilder = std::function<void(ArenaVector<ir::Statement *> *, ArenaVector<ir::Expression *> *)>;
 using ClassBuilder = std::function<void(ArenaVector<ir::AstNode *> &)>;
-
-static std::pair<ir::ScriptFunction *, ir::Identifier *> CreateScriptFunction(public_lib::Context *ctx,
-                                                                              ClassInitializerBuilder const &builder)
-{
-    ArenaVector<ir::Statement *> statements(ctx->Allocator()->Adapter());
-    ArenaVector<ir::Expression *> params(ctx->Allocator()->Adapter());
-
-    ir::ScriptFunction *func;
-    ir::Identifier *id;
-
-    builder(&statements, &params);
-    auto *body = ctx->AllocNode<ir::BlockStatement>(ctx->Allocator(), std::move(statements));
-    id = ctx->AllocNode<ir::Identifier>(compiler::Signatures::CTOR, ctx->Allocator());
-    auto funcSignature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
-    func = ctx->AllocNode<ir::ScriptFunction>(
-        ctx->Allocator(), ir::ScriptFunction::ScriptFunctionData {body, std::move(funcSignature),
-                                                                  ir::ScriptFunctionFlags::CONSTRUCTOR |
-                                                                      ir::ScriptFunctionFlags::EXPRESSION,
-                                                                  ir::ModifierFlags::PUBLIC});
-    ES2PANDA_ASSERT(func != nullptr);
-    func->SetIdent(id);
-
-    return std::make_pair(func, id);
-}
-
-static ir::MethodDefinition *CreateClassInstanceInitializer(public_lib::Context *ctx,
-                                                            const ClassInitializerBuilder &builder)
-{
-    auto [func, id] = CreateScriptFunction(ctx, builder);
-
-    auto *funcExpr = ctx->AllocNode<ir::FunctionExpression>(func);
-
-    auto *ctor = ctx->AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR,
-                                                      id->Clone(ctx->Allocator(), nullptr), funcExpr,
-                                                      ir::ModifierFlags::NONE, ctx->Allocator(), false);
-    return ctor;
-}
 
 static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringView name, const ClassBuilder &builder,
                                         checker::Type *interfaceType, checker::Type *superType,
@@ -194,10 +152,7 @@ static ir::ClassDeclaration *BuildClass(checker::Checker *checker, util::StringV
 
 static constexpr std::string_view OBJECT_LITERAL_SUFFIX = "$ObjectLiteral";
 
-using ReadonlyFieldHolder =
-    std::tuple<util::UString, util::StringView, checker::Type *>;  // anonClassFieldName, paramName, fieldType
-
-using ReadonlyFields = std::vector<ReadonlyFieldHolder>;
+using ReadonlyFields = std::vector<std::pair<util::StringView, checker::Type *>>;
 
 using CapturedVariable = std::tuple<varbinder::Variable const *, util::StringView const, ir::Identifier *>;
 
@@ -221,54 +176,39 @@ static bool NeedsObjectLiteralClass(ir::AstNode *node)
            type->AsObjectType()->HasObjectFlag(checker::ObjectFlags::INTERFACE | checker::ObjectFlags::ABSTRACT);
 }
 
-static ir::AstNode *CreateAnonClassImplCtor(public_lib::Context *ctx, ReadonlyFields &readonlyFields)
+static ir::MethodDefinition *CreateAnonClassImplCtor(public_lib::Context *ctx, ReadonlyFields const &fields)
 {
-    auto *const parser = ctx->parser;
-    checker::Checker::ClassInitializerBuilder initBuilder =
-        [ctx, parser, readonlyFields](ArenaVector<ir::Statement *> *statements, ArenaVector<ir::Expression *> *params) {
-            for (auto [anonClassFieldName, paramName, retType] : readonlyFields) {
-                ir::ParameterExpression *param =
-                    AddParam(ctx, paramName, ctx->AllocNode<ir::OpaqueTypeNode>(retType, ctx->Allocator()));
-                params->push_back(param);
-                auto *paramIdent = ctx->AllocNode<ir::Identifier>(paramName, ctx->Allocator());
-                statements->push_back(
-                    parser->CreateFormattedStatement("this.@@I1 = @@I2;", anonClassFieldName, paramIdent));
-            }
-            AddParam(ctx, varbinder::Binder::MANDATORY_PARAM_THIS, nullptr);
-        };
+    auto *allocator = ctx->Allocator();
+    ArenaVector<ir::Statement *> statements(allocator->Adapter());
+    ArenaVector<ir::Expression *> params(allocator->Adapter());
+    for (auto [name, type] : fields) {
+        auto *parameter = ctx->AllocNode<ir::Identifier>(name, allocator);
+        parameter->SetTypeAnnotation(ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator));
+        params.push_back(ctx->AllocNode<ir::ParameterExpression>(parameter, false, allocator));
 
-    return CreateClassInstanceInitializer(ctx, initBuilder);
-}
-
-static ir::ClassProperty *CreateAnonClassField(public_lib::Context *ctx, ir::MethodDefinition *ifaceMethod,
-                                               checker::Type *fieldType, bool isSetter,
-                                               util::UString anonClassFieldName)
-{
-    auto *const parser = ctx->parser;
-    // Field type annotation
-    std::stringstream sourceCode;
-    // Field modifiers flags
-    sourceCode << "public ";
-    // No overloads and the method is not setter, means no setter function with the same name so the field is readonly
-    if (ifaceMethod->Overloads().empty() && !isSetter) {
-        sourceCode << "readonly ";
+        auto *field = ctx->AllocNode<ir::MemberExpression>(
+            ctx->AllocNode<ir::ThisExpression>(), ctx->AllocNode<ir::Identifier>(name, allocator),
+            ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+        auto *write = ctx->AllocNode<ir::AssignmentExpression>(field, ctx->AllocNode<ir::Identifier>(name, allocator),
+                                                              lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+        statements.push_back(ctx->AllocNode<ir::ExpressionStatement>(write));
     }
-    sourceCode << "@@I1";
-    if (ifaceMethod->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
-        sourceCode << "?";
-    }
-    sourceCode << " : @@T2;" << std::endl;
-
-    auto field = parser->CreateFormattedClassFieldDefinition(sourceCode.str(), anonClassFieldName, fieldType);
-    field->SetRange(ifaceMethod->Range());
-
-    return field->AsClassProperty();
+    auto *body = ctx->AllocNode<ir::BlockStatement>(allocator, std::move(statements));
+    auto *id = ctx->AllocNode<ir::Identifier>(Signatures::CTOR, allocator);
+    auto signature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
+    auto flags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::EXPRESSION;
+    auto *func = ctx->AllocNode<ir::ScriptFunction>(
+        allocator, ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), flags, ir::ModifierFlags::PUBLIC});
+    func->SetIdent(id);
+    return ctx->AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, id->Clone(allocator, nullptr),
+                                                ctx->AllocNode<ir::FunctionExpression>(func), ir::ModifierFlags::NONE,
+                                                allocator, false);
 }
 
 static ir::MethodDefinition *CreateAnonClassFieldGetterSetter(public_lib::Context *ctx,
                                                               ir::MethodDefinition *ifaceMethod,
                                                               checker::Type *fieldType, bool isSetter,
-                                                              util::UString anonClassFieldName)
+                                                              util::StringView anonClassFieldName)
 {
     auto *const parser = ctx->parser;
     // Field type annotation
@@ -308,25 +248,29 @@ static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<
     auto *fieldType = isSetter ? copyIfaceMethod->Function()->Signature()->Params()[0]->TsType()
                                : copyIfaceMethod->Function()->Signature()->ReturnType();
 
-    util::UString anonClassFieldName(ifaceMethod->Id()->Name(), ctx->allocator);
-
-    auto *field = CreateAnonClassField(ctx, copyIfaceMethod, fieldType, isSetter, anonClassFieldName);
-    if (field->HasAnyModifier(ir::ModifierFlags::READONLY)) {
-        readonlyFields.emplace_back(
-            std::make_tuple(anonClassFieldName, ifaceMethod->Id()->Name(), fieldType));
+    auto name = ifaceMethod->Id()->Name();
+    auto flags = ir::ModifierFlags::PUBLIC | ir::ModifierFlags::GETTER_SETTER;
+    if (copyIfaceMethod->Overloads().empty() && !isSetter) {
+        flags |= ir::ModifierFlags::READONLY;
+        readonlyFields.emplace_back(name, fieldType);
     }
-    field->AddModifiers(ir::ModifierFlags::GETTER_SETTER);
+    if (copyIfaceMethod->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
+        flags |= ir::ModifierFlags::OPTIONAL;
+    }
+    auto *id = ctx->AllocNode<ir::Identifier>(name, ctx->Allocator());
+    auto *annotation = ctx->AllocNode<ir::OpaqueTypeNode>(fieldType, ctx->Allocator());
+    auto *field = ctx->AllocNode<ir::ClassProperty>(id, nullptr, annotation, flags, ctx->Allocator(), false);
     classBody.emplace_back(field);
     SetSourceRangesRecursively(field, ifaceMethod->Range());
 
-    auto *accessor = CreateAnonClassFieldGetterSetter(ctx, copyIfaceMethod, fieldType, isSetter, anonClassFieldName);
+    auto *accessor = CreateAnonClassFieldGetterSetter(ctx, copyIfaceMethod, fieldType, isSetter, name);
     accessor->SetOriginalNode(field);
     classBody.emplace_back(accessor);
     SetSourceRangesRecursively(accessor, ifaceMethod->Range());
 
     if (copyIfaceMethod->Overloads().size() == 1) {
         auto *anotherAccessor =
-            CreateAnonClassFieldGetterSetter(ctx, copyIfaceMethod, fieldType, !isSetter, anonClassFieldName);
+            CreateAnonClassFieldGetterSetter(ctx, copyIfaceMethod, fieldType, !isSetter, name);
         anotherAccessor->SetOriginalNode(field);
         classBody.emplace_back(anotherAccessor);
         SetSourceRangesRecursively(anotherAccessor, ifaceMethod->Range());
@@ -427,7 +371,7 @@ static void AnnotateGeneratedAnonClass(checker::Checker *checker, ir::ClassDefin
 
 static ir::ClassDeclaration *GenerateAnonClass(public_lib::Context *ctx, util::StringView const className,
                                                ir::AstNode const *const decl,
-                                               const checker::Checker::ClassBuilder &bodyBuilder,
+                                               const ClassBuilder &bodyBuilder,
                                                checker::Type *declTsType, varbinder::Scope *useSiteScope,
                                                ir::ObjectExpression *literal = nullptr)
 {
@@ -489,14 +433,7 @@ static void GenerateAnonClassFromAbstractClass(public_lib::Context *ctx, ir::Cla
     }
 
     auto classBodyBuilder = [ctx](ArenaVector<ir::AstNode *> &classBody) -> void {
-        checker::Checker::ClassInitializerBuilder initBuilder =
-            [ctx]([[maybe_unused]] ArenaVector<ir::Statement *> *statements,
-                  [[maybe_unused]] ArenaVector<ir::Expression *> *params) {
-                AddParam(ctx, varbinder::Binder::MANDATORY_PARAM_THIS, nullptr);
-            };
-
-        auto *ctor = CreateClassInstanceInitializer(ctx, initBuilder);
-        classBody.emplace_back(ctor);
+        classBody.push_back(CreateAnonClassImplCtor(ctx, {}));
     };
 
     auto anonClassName =
@@ -608,19 +545,22 @@ static ir::AstNode *TransformIdentifier(public_lib::Context *ctx, ir::Identifier
 }
 
 static void AddCapturedVariables(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &classBody,
-                                 ArenaVector<ir::Expression *> &properties,
-                                 std::vector<CapturedVariable> &capturedVariables)
+                                 ir::ObjectExpression *literal, std::vector<CapturedVariable> const &capturedVariables)
 {
     for (auto const &[variable, fieldName, ident] : capturedVariables) {
-        constexpr auto const FIELD_DECLARATION = "public @@I1 : @@T2;";
-
-        auto *const field =
-            ctx->parser->CreateFormattedClassFieldDefinition(FIELD_DECLARATION, fieldName, variable->TsType());
-        classBody.emplace_back(field);
+        auto *name = ctx->AllocNode<ir::Identifier>(fieldName, ctx->Allocator());
+        auto *type = ctx->AllocNode<ir::OpaqueTypeNode>(variable->TsType(), ctx->Allocator());
+        auto *field = ctx->AllocNode<ir::ClassProperty>(name, nullptr, type, ir::ModifierFlags::PUBLIC,
+                                                       ctx->Allocator(), false);
+        SetSourceRangesRecursively(field, ident->Range());
+        classBody.push_back(field);
 
         auto *const property = ctx->AllocNode<ir::Property>(
             ir::PropertyKind::INIT, ctx->AllocNode<ir::Identifier>(fieldName, ctx->Allocator()), ident, false, false);
-        properties.emplace_back(property);
+        property->SetRange(ident->Range());
+        property->Key()->SetRange(ident->Range());
+        property->SetParent(literal);
+        literal->Properties().push_back(property);
     }
 }
 
@@ -696,7 +636,7 @@ static void AddMethodsFromLiteral(public_lib::Context *ctx, ArenaVector<ir::AstN
     }
 
     // Add auxiliary class fields for captured variables and initialize them in literal object
-    AddCapturedVariables(ctx, classBody, properties, capturedVariables);
+    AddCapturedVariables(ctx, classBody, objectExpr, capturedVariables);
 }
 
 static checker::Type *GenerateAnonClassFromInterfaceWithMethods(public_lib::Context *ctx,
@@ -759,14 +699,7 @@ static checker::Type *GenerateAnonClassFromAbstractClassWithMethods(public_lib::
     auto classBodyBuilder = [ctx, objectExpr](ArenaVector<ir::AstNode *> &classBody) -> void {
         AddMethodsFromLiteral(ctx, classBody, objectExpr);
 
-        checker::Checker::ClassInitializerBuilder initBuilder =
-            [ctx]([[maybe_unused]] ArenaVector<ir::Statement *> *statements,
-                  [[maybe_unused]] ArenaVector<ir::Expression *> *params) {
-                AddParam(ctx, varbinder::Binder::MANDATORY_PARAM_THIS, nullptr);
-            };
-
-        auto *ctor = CreateClassInstanceInitializer(ctx, initBuilder);
-        classBody.emplace_back(ctor);
+        classBody.push_back(CreateAnonClassImplCtor(ctx, {}));
     };
 
     auto anonClassName =
@@ -816,7 +749,6 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
 {
     auto *checker = ctx->GetChecker();
     auto *targetType = objExpr->TsType()->AsObjectType();
-    checker->CheckObjectLiteralKeys(objExpr->Properties());
 
     checker::Type *resultType = ProcessDeclNode(ctx, targetType, objExpr);
 
@@ -831,13 +763,40 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
             checker::InstantiateType(checker, resultType->AsObjectType(), std::move(typeArgTypes), objExpr->Start());
     }
 
-    if (const auto *const parent = objExpr->Parent();
-        parent->IsArrayExpression() && !parent->AsArrayExpression()->TsType()->IsTupleType()) {
-        for (auto *elem : parent->AsArrayExpression()->Elements()) {
-            if (elem->IsObjectExpression()) {
-                elem->AsObjectExpression()->SetTsType(resultType);
-            }
+    auto *implementation = resultType->AsObjectType();
+    auto const &constructors = implementation->ConstructSignatures(checker);
+    ES2PANDA_ASSERT(constructors.size() == 1U);
+    objExpr->SetConstructorSignature(constructors.front());
+    // Each literal has its own selected target. In particular, different
+    // elements of a union array can implement different interfaces.
+    std::unordered_map<util::StringView, size_t> parameters;
+    for (auto *parameter : constructors.front()->Params()) {
+        parameters.emplace(parameter->Declaration()->Name(), parameters.size());
+    }
+    for (auto *element : objExpr->Properties()) {
+        // An inherited class member already has a checked assignment target.
+        // Only the generated implementation's own members need binding here.
+        if (!std::holds_alternative<std::monostate>(element->AsProperty()->InitTarget())) {
+            continue;
         }
+        auto *key = element->AsProperty()->Key();
+        auto name = key->IsIdentifier() ? key->AsIdentifier()->Name() : key->AsStringLiteral()->Str();
+        if (auto it = parameters.find(name); it != parameters.end()) {
+            element->AsProperty()->SetInitTarget(it->second);
+            continue;
+        }
+        auto *field = implementation->GetProperty(checker, name, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
+                                                                 checker::PropertySearchFlags::SEARCH_IN_BASE);
+        if (field == nullptr) {
+            checker->LogError(diagnostic::UNDEFINED_PROPERTY, {implementation->Name(), name}, key->Start());
+            continue;
+        }
+        if (key->IsIdentifier() && key->Variable() == nullptr) {
+            key->SetVariable(field);
+            key->SetTsType(field->TsType());
+            element->SetTsType(field->TsType());
+        }
+        element->AsProperty()->SetInitTarget(field);
     }
     objExpr->SetTsType(resultType);
 }
