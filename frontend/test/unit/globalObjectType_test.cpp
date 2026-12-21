@@ -4211,6 +4211,32 @@ TEST_F(GlobalObjectTypeTest, LoweredIterationUsesTheVerifiedBackend)
     FAIL() << "Missing typed body for the array loop";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedLocalsInitializeTheirStorageBeforeWrites)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("local_storage.ets", R"(
+        function choose(input: string | undefined): string | undefined {
+            let result: string | undefined;
+            if (input !== undefined) { result = input; }
+            return result;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "choose") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto const &init = std::get<tir::Evaluate>(body->code.statements.front());
+        auto *slot = std::get<varbinder::LocalVariable *>(init.destination);
+        EXPECT_TRUE(std::holds_alternative<tir::DefaultValue>(init.value->operation));
+        EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(init.value->Type(), slot->TsType()));
+        return;
+    }
+    FAIL() << "Missing typed body with default local storage";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;

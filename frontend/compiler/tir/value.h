@@ -82,6 +82,10 @@ struct Constant {
     static Constant Number(checker::Type const *type, lexer::Number const &number);
 };
 
+struct DefaultValue {
+    checker::Type const *type;
+};
+
 struct LocalRead {
     varbinder::LocalVariable const *variable;
     // A plain read follows the local's storage when the declaration is
@@ -303,8 +307,8 @@ struct ClosureAllocation {
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
-                 Arithmetic, Unary, InstanceOf, TypeOf, StringConversion, Await, NonNull, Cast, Call, Conditional,
-                 Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
+                 DefaultValue, Arithmetic, Unary, InstanceOf, TypeOf, StringConversion, Await, NonNull, Cast, Call,
+                 Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>
         operation;
 
     checker::Type const *Type() const;

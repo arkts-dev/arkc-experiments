@@ -526,6 +526,11 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     if (auto *constant = std::get_if<Constant>(&value.operation)) {
         return VerifyConstant(relation->GetChecker(), *constant);
     }
+    if (auto *initial = std::get_if<DefaultValue>(&value.operation)) {
+        auto *type = initial->type;
+        return type != nullptr && !type->IsVoidType() && !type->IsNeverType() &&
+               (type->IsPrimitiveType() || type->IsReferenceType());
+    }
     if (auto *read = std::get_if<LocalRead>(&value.operation)) {
         if (!IsLocal(function, locals, read->variable)) {
             return false;

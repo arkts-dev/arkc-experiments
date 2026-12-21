@@ -1389,20 +1389,22 @@ static tir::Value const *BuildLocalWrite(BodyBuilder const &body, ir::Expression
         slot = binding.getter == nullptr && binding.projected == nullptr ? binding.slot : nullptr;
     }
     auto *type = target->TsType();
-    // A refinement can have a different representation from its storage.
-    if (slot == nullptr || type == nullptr || type != slot->TsType() || expr->TsType() != type ||
-        type->IsBigIntType()) {
+    if (slot == nullptr || type == nullptr) {
         return nullptr;
     }
     auto *assignment = expr->IsAssignmentExpression() ? expr->AsAssignmentExpression() : nullptr;
     tir::Value const *input;
-    if (assignment != nullptr && assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-        if (assignment->Right()->TsType() != type) {
+    bool const plain = assignment != nullptr && assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION;
+    if (plain) {
+        if (!discarded && !body.ctx->GetChecker()->Relation()->IsIdenticalTo(expr->TsType(), slot->TsType())) {
             return nullptr;
         }
-        input = body.Operand(assignment->Right(), type);
+        input = BuildStoredValue(body, assignment->Right(), expr->TsType());
     } else {
-        if (assignment != nullptr && assignment->OperationType() != type) {
+        // The operation still uses the checked read width, which may be
+        // narrower than the variable's storage type after flow analysis.
+        if (type != slot->TsType() || expr->TsType() != type || type->IsBigIntType() ||
+            (assignment != nullptr && assignment->OperationType() != type)) {
             return nullptr;
         }
         input = BuildUpdateValue(body, expr, tir::ValueBuilder(body.ctx, target).Read(slot));
@@ -2033,7 +2035,7 @@ bool BodyBuilder::Evaluate(ArenaVector<T> &steps, varbinder::Scope *scope, ir::S
     }
     for (auto *decl : statement->AsVariableDeclaration()->Declarators()) {
         auto *slot = decl->Id()->Variable();
-        if (!decl->Id()->IsIdentifier() || slot == nullptr || !slot->IsLocalVariable() ||
+        if (!decl->Id()->IsIdentifier() || slot == nullptr || !slot->IsLocalVariable() || slot->LexicalBound() ||
             (adaptation == nullptr && slot->GetScope() != scope)) {
             return false;
         }
@@ -2043,7 +2045,12 @@ bool BodyBuilder::Evaluate(ArenaVector<T> &steps, varbinder::Scope *scope, ir::S
                          : LocalBinding {};
         auto *type = slot->TsType();
         tir::Value const *value;
-        if (input.projected == nullptr) {
+        if (init == nullptr) {
+            if (type->IsVoidType() || type->IsNeverType()) {
+                return false;
+            }
+            value = ctx->Allocator()->New<tir::Value>(tir::Value {decl, tir::DefaultValue {type}});
+        } else if (input.projected == nullptr) {
             value = Operand(init, type);
         } else {
             // Preserve the storage type for a checked local copy. Evaluation

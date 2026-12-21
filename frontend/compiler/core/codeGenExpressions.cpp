@@ -581,6 +581,10 @@ void CodeGen::EmitValue(tir::Value const &value)
     if (auto *constant = std::get_if<tir::Constant>(&value.operation)) {
         return EmitConstant(value.origin, *constant);
     }
+    if (auto *initial = std::get_if<tir::DefaultValue>(&value.operation)) {
+        LoadDefaultValue(value.origin, initial->type);
+        return;
+    }
     if (auto *read = std::get_if<tir::LocalRead>(&value.operation)) {
         LoadAccumulator(value.origin, RegisterFor(read->variable));
         ApplyReadType(value.origin, read->variable->TsType(), value.Type());

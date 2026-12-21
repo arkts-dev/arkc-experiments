@@ -1072,12 +1072,19 @@ static tir::Value const *LowerRestArray(UnboxContext *ctx, ir::AstNode const *or
 
 static void LowerEvaluation(UnboxContext *ctx, tir::Evaluate &statement)
 {
-    statement.value = LowerValue(ctx, statement.value);
     if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
         auto *slot = *local;
         LowerLocalSlot(ctx, slot);
-        statement.value = ConvertValue(ctx, statement.value, slot->TsType());
-    } else if (auto *field = std::get_if<tir::Field>(&statement.destination)) {
+        if (std::holds_alternative<tir::DefaultValue>(statement.value->operation)) {
+            statement.value = ctx->allocator->New<tir::Value>(
+                tir::Value {statement.value->origin, tir::DefaultValue {slot->TsType()}});
+        } else {
+            statement.value = ConvertValue(ctx, LowerValue(ctx, statement.value), slot->TsType());
+        }
+        return;
+    }
+    statement.value = LowerValue(ctx, statement.value);
+    if (auto *field = std::get_if<tir::Field>(&statement.destination)) {
         *field = LowerField(ctx, *field);
         auto *slot = tir::FieldStorage(field->variable);
         statement.value = ConvertValue(ctx, statement.value, field->type);
