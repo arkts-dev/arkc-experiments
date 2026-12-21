@@ -91,7 +91,7 @@ function throws(fn: () => void): boolean {
     }
 }
 
-export async function testSelectors() {
+export async function testSelectors(): Promise<void> {
     await Async.suite("Selectors", async () => {
         await Async.test("flattenDump normalizes dump quirks", async () => {
             const nodes = flattenDump(FIXTURE)

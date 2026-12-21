@@ -16,7 +16,7 @@
 import { Assert, Async } from "@koalaui/harness"
 import { semantics } from "../../../../lib/accessibility/semantics"
 
-export async function testSemanticsBuilder() {
+export async function testSemanticsBuilder(): Promise<void> {
     await Async.suite("SemanticsBuilder", async () => {
         await Async.test("testId flows into built config, empty by default", async () => {
             const plain = semantics().contentDescription("hello").build()

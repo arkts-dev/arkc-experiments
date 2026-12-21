@@ -20,7 +20,7 @@ import { Assert, Async } from "@koalaui/harness"
 import { Color } from "../../../../lib/graphics/color"
 import { SemanticDrawer } from "../../../../lib/accessibility/semantic-drawer"
 
-export async function testComponentHierarchyVisibility() {
+export async function testComponentHierarchyVisibility(): Promise<void> {
     initCurrentStateManager(true)
     await Async.suite("ComponentHierarchyDumper visibility", async () => {
         // Test 1: Basic visible component inside root bounds
@@ -206,7 +206,7 @@ export async function testComponentHierarchyVisibility() {
     })
 }
 
-export async function testComponentHierarchyColors() {
+export async function testComponentHierarchyColors(): Promise<void> {
     await Async.suite("ComponentHierarchyDumper colors", async () => {
         await Async.test("Component with background color should include backgroundColor", async () => {
             const root = new ComponentNode(ComponentType.WindowNode)
@@ -236,7 +236,7 @@ export async function testComponentHierarchyColors() {
     })
 }
 
-export async function testComponentHierarchySchema() {
+export async function testComponentHierarchySchema(): Promise<void> {
     initCurrentStateManager(true)
     await Async.suite("ComponentHierarchyDumper dump schema", async () => {
         await Async.test("Heuristic dump (includeInvisible) carries schemaVersion on root", async () => {
@@ -287,7 +287,7 @@ export async function testComponentHierarchySchema() {
 }
 
 // Add to test suite
-export async function testComponentHierarchyDumper() {
+export async function testComponentHierarchyDumper(): Promise<void> {
     await testComponentHierarchyVisibility()
     await testComponentHierarchyColors()
     await testComponentHierarchySchema()

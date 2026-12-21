@@ -57,7 +57,7 @@ function LazyScrollTestApp(context: ApplicationContext) {
     }
 }
 
-export async function testLazyScrollE2E() {
+export async function testLazyScrollE2E(): Promise<void> {
     // E2E test runs as a headless application and verifies rendering of LazyScrollableList.
     // This test requires headless runtime support and may not complete in all environments.
     // The lazy scroll component is verified structurally through unit tests in lazy-scroll.test.

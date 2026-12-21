@@ -27,7 +27,7 @@ function makeNode(kind: int = ComponentType.ComponentNode): ComponentNode {
     return node
 }
 
-export async function testSemanticDrawer() {
+export async function testSemanticDrawer(): Promise<void> {
     await Async.suite("SemanticDrawer", async () => {
 
         // ---- collectSemantics with empty tree (no children) ----
