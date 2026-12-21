@@ -16,6 +16,10 @@
 #ifndef ES2PANDA_CHECKER_ITERATION_H
 #define ES2PANDA_CHECKER_ITERATION_H
 
+namespace ark::es2panda::varbinder {
+class LocalVariable;
+}
+
 namespace ark::es2panda::checker {
 
 class Signature;
@@ -26,6 +30,8 @@ struct IteratorProtocol {
     Type *element {};
     Signature const *open {};
     Signature const *next {};
+    varbinder::LocalVariable const *done {};
+    varbinder::LocalVariable const *value {};
 };
 
 struct SpreadInfo {

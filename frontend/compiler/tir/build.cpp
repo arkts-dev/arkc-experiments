@@ -727,6 +727,37 @@ static bool AppendIndexedSpread(BodyBuilder const &body, tir::Block &block, ir::
     return true;
 }
 
+static tir::Value const *BuildIteratorLoop(BodyBuilder const &body, tir::Block &entry, tir::Loop &loop,
+                                           checker::IteratorProtocol const &protocol, tir::Value const *input)
+{
+    tir::ValueBuilder values {body.ctx, loop.origin};
+    auto *open = values.VirtualCall(protocol.open, input);
+    if (open == nullptr) {
+        return nullptr;
+    }
+    auto *iterator = values.Read(values.Bind(entry, open));
+    auto *next = values.VirtualCall(protocol.next, iterator);
+    if (next == nullptr) {
+        return nullptr;
+    }
+    auto *item = values.Read(values.Bind(loop.body, next));
+    auto *allocator = body.ctx->Allocator();
+    auto read = [&](varbinder::LocalVariable const *field) -> tir::Value const * {
+        return allocator->New<tir::Value>(tir::Value {loop.origin, tir::Field {item, field, field->TsType()}});
+    };
+    auto *done = read(protocol.done);
+    // A yielded value can be undefined. Only done terminates iteration,
+    // before the value is read or converted.
+    auto empty = [&] { return tir::Block {nullptr, ArenaVector<tir::Statement>(allocator->Adapter())}; };
+    auto finish = empty();
+    finish.statements.emplace_back(tir::Jump {loop.origin, loop.origin, tir::Jump::Kind::BREAK});
+    tir::Condition test {loop.origin, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, done}};
+    loop.body.statements.emplace_back(allocator->New<tir::If>(tir::If {test, std::move(finish), empty()}));
+    loop.hasBreak = true;
+    return allocator->New<tir::Value>(tir::Value {
+        loop.origin, tir::Cast {read(protocol.value), protocol.element, tir::Cast::Mode::SOURCE_ASSERTION}});
+}
+
 template <class Append>
 static bool AppendIterableSpread(BodyBuilder const &body, tir::Block &block, ir::SpreadElement const *spread,
                                  Append append)
@@ -735,52 +766,20 @@ static bool AppendIterableSpread(BodyBuilder const &body, tir::Block &block, ir:
     if (protocol == nullptr) {
         return false;
     }
-    auto *checker = body.ctx->GetChecker();
-    auto *allocator = body.ctx->Allocator();
-    tir::ValueBuilder values {body.ctx, spread};
     auto *input = body.Operand(spread->Argument(), spread->GetResolvedSpreadSourceType());
-    auto *open = values.VirtualCall(protocol->open, input);
-    if (open == nullptr) {
+    if (input == nullptr) {
         return false;
     }
-    auto *iterator = values.Read(values.Bind(block, open));
-    auto *next = values.VirtualCall(protocol->next, iterator);
-    if (next == nullptr || !next->Type()->IsObjectType()) {
-        return false;
-    }
-
-    auto empty = [&] { return tir::Block {nullptr, ArenaVector<tir::Statement>(allocator->Adapter())}; };
-    auto iteration = empty();
-    auto *item = values.Read(values.Bind(iteration, next));
-    auto read = [&](util::StringView name) -> tir::Value const * {
-        auto *field =
-            item->Type()->AsObjectType()->GetOwnProperty(checker, checker::PropertyType::INSTANCE_FIELD, name);
-        if (field == nullptr || !field->IsLocalVariable() || tir::FieldStorage(field) == nullptr) {
-            return nullptr;
-        }
-        return allocator->New<tir::Value>(
-            tir::Value {spread, tir::Field {item, field->AsLocalVariable(), field->TsType()}});
-    };
-    auto *done = read("done");
-    auto *element = read("value");
-    if (done == nullptr || element == nullptr) {
-        return false;
-    }
-    // A yielded value can be undefined. Only the protocol's done field
-    // terminates the iteration, before the value is read or converted.
-    auto finish = empty();
-    finish.statements.emplace_back(tir::Jump {spread, spread, tir::Jump::Kind::BREAK});
-    tir::Condition test {spread, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, done}};
-    iteration.statements.emplace_back(allocator->New<tir::If>(tir::If {test, std::move(finish), empty()}));
-    auto *value = allocator->New<tir::Value>(
-        tir::Value {spread, tir::Cast {element, protocol->element, tir::Cast::Mode::SOURCE_ASSERTION}});
-    auto *insert = append(value);
+    auto *allocator = body.ctx->Allocator();
+    tir::Block iteration {nullptr, ArenaVector<tir::Statement>(allocator->Adapter())};
+    tir::Loop loop {spread, tir::Loop::Test::BEFORE_BODY, std::nullopt, std::move(iteration), nullptr};
+    auto *value = BuildIteratorLoop(body, block, loop, *protocol, input);
+    auto *insert = value == nullptr ? nullptr : append(value);
     if (insert == nullptr) {
         return false;
     }
-    iteration.statements.emplace_back(tir::Evaluate {insert});
-    block.statements.emplace_back(allocator->New<tir::Loop>(
-        tir::Loop {spread, tir::Loop::Test::BEFORE_BODY, std::nullopt, std::move(iteration), nullptr, true}));
+    loop.body.statements.emplace_back(tir::Evaluate {insert});
+    block.statements.emplace_back(body.ctx->Allocator()->New<tir::Loop>(std::move(loop)));
     return true;
 }
 
@@ -2918,21 +2917,42 @@ bool BodyBuilder::For(tir::Block &block, ir::ForUpdateStatement *statement) cons
     return true;
 }
 
+static tir::Value const *BuildIndexedLoop(BodyBuilder const &body, tir::Block &entry, tir::Loop &loop,
+                                          tir::Value const *input, checker::Type const *array)
+{
+    auto *allocator = body.ctx->Allocator();
+    auto *checker = body.ctx->GetChecker();
+    auto *origin = loop.origin;
+    tir::ValueBuilder values {body.ctx, origin};
+    auto *receiver = values.Read(values.Bind(entry, input));
+    auto *width = checker->GlobalIntType();
+    auto *length = allocator->New<tir::Value>(
+        tir::Value {origin, tir::ArrayAccess {receiver, array, width, tir::ArrayAccess::Length {}}});
+    auto *end = values.Read(values.Bind(entry, length));
+    auto *cursor = values.Bind(entry, values.Int32(0));
+    auto *index = values.Read(cursor);
+    using lexer::TokenType;
+    loop.condition = tir::Condition {origin, tir::Comparison {TokenType::PUNCTUATOR_LESS_THAN, index, end, width}};
+    auto *advance = values.Binary(TokenType::PUNCTUATOR_PLUS, index, values.Int32(1), width);
+    loop.update = allocator->New<tir::Value>(tir::Value {origin, tir::LocalWrite {cursor, advance}});
+    return allocator->New<tir::Value>(
+        tir::Value {origin, tir::ArrayAccess {receiver, array, tir::ArrayElementType(checker, array),
+                                              tir::ArrayAccess::Element {index, nullptr}}});
+}
+
 bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
 {
     auto *checker = ctx->GetChecker();
     auto *source = statement->Right();
-    auto *array = checker->GetMemberLookupType(source->TsType());
-    if (adaptation != nullptr || statement->IsAwait() || !array->IsArrayType()) {
-        return false;
-    }
-    auto *input = Operand(source, array);
-    if (input == nullptr || input->Type()->IsNeverType()) {
-        return false;
-    }
-
+    auto *bound = checker->GetMemberLookupType(source->TsType());
+    auto *protocol = statement->Iterator();
     auto *decls = statement->Scope()->DeclScope();
-    if (decls->NeedLexEnv()) {
+    if (adaptation != nullptr || statement->IsAwait() || decls->NeedLexEnv() ||
+        (!bound->IsArrayType() && protocol == nullptr)) {
+        return false;
+    }
+    auto *input = Operand(source, bound);
+    if (input == nullptr || input->Type()->IsNeverType()) {
         return false;
     }
     auto *lhs = statement->Left();
@@ -2944,57 +2964,42 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
         return false;
     }
     auto *binding = LocalSlot(function, lhs->AsIdentifier());
-    auto *elementType = tir::ArrayElementType(checker, array);
     if (binding == nullptr) {
-        return false;
-    }
-    auto conversion = checker->Relation()->CheckAssignment(elementType, binding->TsType());
-    if (conversion.result != checker::AssignmentResult::ACCEPTED) {
         return false;
     }
 
     auto *allocator = ctx->Allocator();
     auto *region = allocator->New<tir::Block>(NewBlock(decls));
-    tir::ValueBuilder values {ctx, statement};
-    auto *receiver = values.Read(values.Bind(*region, input));
-    auto *width = checker->GlobalIntType();
-    auto *length = allocator->New<tir::Value>(
-        tir::Value {statement, tir::ArrayAccess {receiver, array, width, tir::ArrayAccess::Length {}}});
-    auto *end = values.Read(values.Bind(*region, length));
-    auto *cursor = values.Bind(*region, values.Int32(0));
-    auto *index = values.Read(cursor);
-    using lexer::TokenType;
-    tir::Condition test {statement, tir::Comparison {TokenType::PUNCTUATOR_LESS_THAN, index, end, width}};
-    auto *advance = values.Binary(TokenType::PUNCTUATOR_PLUS, index, values.Int32(1), width);
-    auto *update = allocator->New<tir::Value>(tir::Value {statement, tir::LocalWrite {cursor, advance}});
     auto iteration = NewBlock(declares ? binding->GetScope() : statement->Scope());
-    tir::Value const *element = allocator->New<tir::Value>(tir::Value {
-        statement, tir::ArrayAccess {receiver, array, elementType, tir::ArrayAccess::Element {index, nullptr}}});
-    if (conversion.destination != nullptr) {
-        auto *from = checker->MaybeUnboxInRelation(elementType);
-        auto *to = checker->MaybeUnboxType(conversion.destination);
-        if (from == nullptr || !to->HasTypeFlag(checker::TypeFlag::NUMERIC)) {
-            return false;
-        }
-        element = PrimitiveOperand(*this, PrimitiveOperand(*this, element, from), to);
+    tir::Loop loop {statement, tir::Loop::Test::BEFORE_BODY, std::nullopt, std::move(iteration), nullptr};
+    auto *element = protocol == nullptr ? BuildIndexedLoop(*this, *region, loop, input, bound)
+                                        : BuildIteratorLoop(*this, *region, loop, *protocol, input);
+    if (element == nullptr) {
+        return false;
+    }
+    auto conversion = checker->Relation()->CheckAssignment(element->Type(), binding->TsType());
+    if (conversion.result != checker::AssignmentResult::ACCEPTED) {
+        return false;
+    }
+    element = ConvertAssignedValue(*this, element, element->Type(), conversion.destination);
+    if (element == nullptr) {
+        return false;
     }
     if (declares) {
-        iteration.statements.emplace_back(tir::Evaluate {element, lhs->Variable()->AsLocalVariable()});
+        loop.body.statements.emplace_back(tir::Evaluate {element, lhs->Variable()->AsLocalVariable()});
     } else {
         auto *inputValue = CopyAssignmentInput(ctx, element);
         if (inputValue == nullptr) {
             return false;
         }
         auto *write = allocator->New<tir::Value>(tir::Value {statement, tir::LocalWrite {binding, inputValue}});
-        iteration.statements.emplace_back(tir::Evaluate {write});
+        loop.body.statements.emplace_back(tir::Evaluate {write});
     }
-    auto *loop = allocator->New<tir::Loop>(
-        tir::Loop {statement, tir::Loop::Test::BEFORE_BODY, test, std::move(iteration), update});
-    JumpScope scope {statement, targets, loop->hasBreak};
-    if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.Statement(loop->body, statement->Body())) {
+    JumpScope scope {statement, targets, loop.hasBreak};
+    if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.Statement(loop.body, statement->Body())) {
         return false;
     }
-    region->statements.emplace_back(loop);
+    region->statements.emplace_back(allocator->New<tir::Loop>(std::move(loop)));
     block.statements.emplace_back(region);
     return true;
 }

@@ -5505,42 +5505,47 @@ static Type *CheckIteratorStore(Checker *checker, Type *elemType, ir::ForOfState
     return GetStoredValueType(checker, elemType, ident->Variable()->TsType());
 }
 
-static Type *IteratorElementType(Checker *checker, Type *type, ir::Expression const *source)
+static IteratorProtocol SelectIteration(Checker *checker, Type *type, ir::Expression const *source)
 {
     if (type->IsStringType()) {
-        return checker->GlobalBuiltinStringType();
+        return {checker->GlobalBuiltinStringType()};
     }
     if (type->IsArrayType()) {
-        return type->AsArrayType()->ElementType();
+        return {type->AsArrayType()->ElementType()};
     }
     if (type->IsObjectType()) {
-        return checker->ResolveIterator(type->AsObjectType(), source, true).element;
+        return checker->ResolveIterator(type->AsObjectType(), source, true);
     }
     if (type->IsTupleType()) {
         // LEGACY: the tuple iterator currently exposes Any for every position.
-        return checker->GlobalAnyType();
+        return {checker->GlobalAnyType()};
     }
     if (type->IsUnionType()) {
         std::vector<Type *> elements;
         for (auto *member : type->AsUnionType()->ConstituentTypes()) {
-            auto *element = IteratorElementType(checker, member, source);
+            auto *element = SelectIteration(checker, member, source).element;
             if (element->IsTypeError()) {
-                return element;
+                return {element};
             }
             elements.push_back(element);
         }
-        return CreateUnionType(checker, std::move(elements));
+        return {CreateUnionType(checker, std::move(elements))};
     }
-    return checker->GlobalTypeError();
+    return {checker->GlobalTypeError()};
+}
+
+static IteratorProtocol CheckIterationSource(Checker *checker, Type *sourceType, ir::Expression const *source)
+{
+    auto selection = SelectIteration(checker, checker->GetMemberLookupType(sourceType), source);
+    if (selection.element->IsTypeError()) {
+        checker->LogError(diagnostic::FOROF_SOURCE_NONITERABLE, {}, source->Start());
+    }
+    return selection;
 }
 
 Type *GetForOfElementType(Checker *checker, Type *sourceType, ir::Expression const *source)
 {
-    auto *element = IteratorElementType(checker, checker->GetMemberLookupType(sourceType), source);
-    if (element->IsTypeError()) {
-        checker->LogError(diagnostic::FOROF_SOURCE_NONITERABLE, {}, source->Start());
-    }
-    return element;
+    return CheckIterationSource(checker, sourceType, source).element;
 }
 
 Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
@@ -5550,7 +5555,9 @@ Type *SemanticAnalyzer::CheckIterationBinding(ir::ForOfStatement *loop)
             return *checked;
         }
     }
-    auto *element = GetForOfElementType(checker_, loop->Right()->TsType(), loop->Right());
+    auto selection = CheckIterationSource(checker_, loop->Right()->TsType(), loop->Right());
+    loop->SetIterator(selection.open == nullptr ? nullptr : checker_->Allocator()->New<IteratorProtocol>(selection));
+    auto *element = selection.element;
     if (element->IsTypeError()) {
         return element;
     }

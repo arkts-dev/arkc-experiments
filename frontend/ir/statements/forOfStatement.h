@@ -19,6 +19,10 @@
 #include "ir/expression.h"
 #include "ir/statements/loopStatement.h"
 
+namespace ark::es2panda::checker {
+struct IteratorProtocol;
+}
+
 namespace ark::es2panda::varbinder {
 class LoopScope;
 }  // namespace ark::es2panda::varbinder
@@ -107,6 +111,16 @@ public:
         return isAwait_;
     }
 
+    [[nodiscard]] checker::IteratorProtocol const *Iterator() const noexcept
+    {
+        return iterator_;
+    }
+
+    void SetIterator(checker::IteratorProtocol const *iterator) noexcept
+    {
+        iterator_ = iterator;
+    }
+
     [[nodiscard]] ForOfStatement *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -124,6 +138,7 @@ private:
     AstNode *left_;
     Expression *right_;
     Statement *body_;
+    checker::IteratorProtocol const *iterator_ {};
     bool isAwait_;
 };
 }  // namespace ark::es2panda::ir

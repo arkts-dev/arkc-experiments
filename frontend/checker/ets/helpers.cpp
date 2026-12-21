@@ -1093,7 +1093,11 @@ static IteratorProtocol ResolveIteratorNext(Checker *checker, Signature const *s
     if (nextSignature != nullptr && nextSignature->ReturnType()->IsObjectType()) {
         auto *const resultType = nextSignature->ReturnType()->AsObjectType();
         if (IsSameBuiltinObject(resultType, checker->GlobalBuiltinIteratorResultType())) {
-            return {resultType->TypeArguments()[0], signature, nextSignature};
+            auto *done = resultType->GetOwnProperty(checker, PropertyType::INSTANCE_FIELD, "done");
+            auto *value = resultType->GetOwnProperty(checker, PropertyType::INSTANCE_FIELD, "value");
+            if (done != nullptr && value != nullptr) {
+                return {resultType->TypeArguments()[0], signature, nextSignature, done, value};
+            }
         }
     }
 
