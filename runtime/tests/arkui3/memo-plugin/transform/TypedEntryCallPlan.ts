@@ -28,6 +28,7 @@ import {
     RuntimeNames,
     selectTrackableParams,
 } from '../common'
+import { closestMemo } from '../analysis/utils'
 import { PositionalIdTracker } from './utils'
 
 export interface CheckedProgramVisit {
@@ -292,7 +293,7 @@ function planTypedEntries(
                 arkts.isArrowFunctionExpression(arg) && scopes.has(arg.function.peer))) {
                 continue
             }
-            const caller = callerOf(call)
+            const caller = closestMemo(info, call)?.peer
             if (caller === undefined) {
                 return undefined
             }

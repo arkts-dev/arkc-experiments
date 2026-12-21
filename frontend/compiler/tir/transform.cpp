@@ -34,6 +34,7 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "parser/parser.h"
+#include "util/helpers.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -142,7 +143,7 @@ static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, P
         auto *source = prepared.source->AsArrowFunctionExpression()->Function();
         FunctionBody::Transform const identity;
         auto const &transform = argument != nullptr ? argument->edit.transform : identity;
-        if (!BuildAdaptedBody(ctx, source, code, calls, prepared.leading, transform, &prepared)) {
+        if (!BuildAdaptedBody(ctx, source, code, calls, prepared.bodyInputs, transform, &prepared)) {
             return false;
         }
     }
@@ -153,10 +154,24 @@ static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, P
     return true;
 }
 
-tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
-                                             LocalBindings const &outer)
+static std::optional<PreparedClosure> PrepareNestedClosure(public_lib::Context *ctx, PlannedCalls const &calls,
+                                                           ir::ArrowFunctionExpression const *source,
+                                                           Span<checker::Type *const> leadingTypes,
+                                                           LocalBindings const *outer,
+                                                           Span<varbinder::LocalVariable *const> inputs)
 {
-    auto prepared = PrepareClosure(ctx, source, {}, &outer);
+    if (calls.capturesInputs.count(source->Function()) == 0) {
+        inputs = {};
+    } else if (inputs.Empty()) {
+        return std::nullopt;
+    }
+    return PrepareClosure(ctx, source, leadingTypes, outer, inputs);
+}
+
+tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
+                                             LocalBindings const &outer, Span<varbinder::LocalVariable *const> inputs)
+{
+    auto prepared = PrepareNestedClosure(ctx, *this, source, {}, &outer, inputs);
     if (!prepared || !ctx->GetChecker()->Relation()->IsSubtypeOf(prepared->physical, source->TsType())) {
         return nullptr;
     }
@@ -167,7 +182,7 @@ tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::Arrow
 static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &arg, ir::Expression *expr,
                             PlannedCall const &plan, size_t inputIndex, checker::Type *slot, PlannedCalls &calls)
 {
-    auto bindings = calls.bindings.find(plan.edit->caller);
+    auto bindings = calls.bindings.find(plan.caller);
     auto *outer = bindings == calls.bindings.end() ? nullptr : &bindings->second;
     if (arg.leading.empty() ? !arg.wrap : !arg.transform) {
         return false;
@@ -176,8 +191,9 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
     if (arg.thunk != nullptr && outer != nullptr) {
         prepared = PrepareThunk(ctx, expr, arg.thunk, *outer);
     } else if (arg.thunk == nullptr && expr->IsArrowFunctionExpression()) {
+        auto *source = expr->AsArrowFunctionExpression();
         prepared =
-            PrepareClosure(ctx, expr->AsArrowFunctionExpression(), {arg.leading.data(), arg.leading.size()}, outer);
+            PrepareNestedClosure(ctx, calls, source, {arg.leading.data(), arg.leading.size()}, outer, plan.leading);
     }
     if (!prepared) {
         return false;
@@ -351,8 +367,8 @@ static bool PrepareReference(public_lib::Context *ctx, EntryParameters &entries,
         if (!argument->IsArrowFunctionExpression()) {
             return false;
         }
-        auto closure = PrepareClosure(ctx, argument->AsArrowFunctionExpression(), types);
-        return closure && bind(closure->physical, closure->leading) &&
+        auto closure = PrepareNestedClosure(ctx, calls, argument->AsArrowFunctionExpression(), types, nullptr, {});
+        return closure && bind(closure->physical, closure->bodyInputs) &&
                QueueClosure(ctx, std::move(*closure), calls, DeferredClosure::Argument {call, arg.index, arg});
     }
     auto *binding = selected->OwnerVar();
@@ -563,9 +579,20 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
     PlannedCalls requested;
     Bodies bodies;
     for (auto const &edit : calls) {
-        if (edit.caller == nullptr || context->bodies.count(edit.caller) != 0 || edit.call == nullptr ||
-            !requested.sites.emplace(edit.call, PlannedCall {&edit}).second) {
+        if (edit.inputOwner == nullptr || context->bodies.count(edit.inputOwner) != 0 || edit.call == nullptr) {
             return false;
+        }
+        auto *caller = util::Helpers::GetContainingFunction(edit.call);
+        if (!requested.sites.emplace(edit.call, PlannedCall {&edit, caller}).second) {
+            return false;
+        }
+        // Every intervening arrow must forward the inputs, even if only
+        // its child uses them. Never capture through a named declaration.
+        for (auto *fn = caller; fn != edit.inputOwner; fn = util::Helpers::GetContainingFunction(fn)) {
+            if (fn == nullptr || !fn->IsArrow() || !edit.inputs) {
+                return false;
+            }
+            requested.capturesInputs.insert(fn);
         }
     }
     for (auto const &edit : functions) {
@@ -581,12 +608,12 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
     // Locate the actual operands during ordinary body construction. Nested
     // calls must work independently of the order in which the plugin lists them.
     for (auto const &edit : calls) {
-        if (!edit.caller->IsArrow() && bodies.count(edit.caller) == 0) {
-            auto body = TryBuildBody(context, edit.caller, &requested);
+        if (!edit.inputOwner->IsArrow() && bodies.count(edit.inputOwner) == 0) {
+            auto body = TryBuildBody(context, edit.inputOwner, &requested);
             if (!body) {
                 return false;
             }
-            bodies.emplace(edit.caller, std::move(*body));
+            bodies.emplace(edit.inputOwner, std::move(*body));
         }
     }
     // Preparing a callback builds its body and can expose more calls.

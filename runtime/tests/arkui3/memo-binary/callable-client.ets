@@ -20,7 +20,7 @@ import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode
 import { StateContext } from 'arkui.incremental.runtime.state';
 import {
     allocationCount, apply, callbackRuns, capture, changeDefault, checkCaptureEffects, choose, missing, missingCount,
-    optionalArgumentCount, render, renderLocals, renderOptional
+    optionalArgumentCount, render, renderLocals, renderNested, renderOptional
 } from 'memo_callable_provider';
 
 function join(value: string, suffix: string): string { return value + suffix; }
@@ -71,6 +71,7 @@ function main(): void {
         arktest.assertEQ(renderLocals(context, 307, -1), -1);
         arktest.assertEQ(renderLocals(context, 311, localInput), pulse.value < 2 ? 711 : 812);
         arktest.assertEQ(allocationCount(), pulse.value < 2 ? 1 : 2);
+        arktest.assertEQ(renderNested(context, 337, localInput), localInput + 10);
         arktest.assertEQ(renderOptional(context, 401, localInput), localInput * 1034 + 11);
         arktest.assertEQ(renderOptionalImported(context, 411, localInput), localInput * 102 + 2);
         arktest.assertEQ(missingCount(), pulse.value < 2 ? 2 : 4);

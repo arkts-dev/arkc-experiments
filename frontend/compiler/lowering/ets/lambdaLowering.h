@@ -55,7 +55,9 @@ struct PreparedClosure {
     ir::Expression const *source;
     ir::ScriptFunction *implementation;
     checker::ArrowType *physical;
-    Span<varbinder::LocalVariable *const> leading;
+    // Hidden inputs used by the body. An adapted arrow receives these
+    // through invoke. An ordinary nested arrow captures them instead.
+    Span<varbinder::LocalVariable *const> bodyInputs;
     Span<varbinder::LocalVariable *const> parameters;
     // Capture fields, constructor operands and callee parameters use this order.
     std::vector<Capture> captures;
@@ -65,7 +67,8 @@ struct PreparedClosure {
 
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
                                               Span<checker::Type *const> leadingTypes,
-                                              LocalBindings const *outer = nullptr);
+                                              LocalBindings const *outer = nullptr,
+                                              Span<varbinder::LocalVariable *const> inherited = {});
 std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
                                             checker::ArrowType *type, LocalBindings const &outer);
 tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,

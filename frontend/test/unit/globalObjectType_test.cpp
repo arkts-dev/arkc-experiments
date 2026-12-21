@@ -3631,8 +3631,8 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     auto const &slots = reader->implementation->Scope()->ParamScope()->Params();
     ASSERT_EQ(slots.size(), 3U);
     EXPECT_EQ(slots[0]->TsType(), reader->captures.front().binding.slot->TsType());
-    EXPECT_EQ(slots[1], reader->leading[0]);
-    EXPECT_EQ(slots[2], reader->leading[1]);
+    EXPECT_EQ(slots[1], reader->bodyInputs[0]);
+    EXPECT_EQ(slots[2], reader->bodyInputs[1]);
     EXPECT_EQ(reader->physical->ArrowSignature()->InvocationArity(), 2U);
 
     tir::Block invalid {reader->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
@@ -3642,10 +3642,10 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     EXPECT_EQ(compiler::CommitClosure(context, *reader, std::move(invalid)), nullptr);
     auto prepared = compiler::PrepareClosure(context, source, {prefix.data(), prefix.size()});
     ASSERT_TRUE(prepared);
-    ASSERT_EQ(prepared->leading.Size(), 2U);
+    ASSERT_EQ(prepared->bodyInputs.Size(), 2U);
     EXPECT_EQ(prepared->physical->ArrowSignature()->InvocationArity(), 2U);
-    EXPECT_EQ(prepared->leading[0]->TsType(), prefix[0]);
-    EXPECT_EQ(prepared->leading[1]->TsType(), prefix[1]);
+    EXPECT_EQ(prepared->bodyInputs[0]->TsType(), prefix[0]);
+    EXPECT_EQ(prepared->bodyInputs[1]->TsType(), prefix[1]);
 
     tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
     EXPECT_EQ(compiler::CommitClosure(context, *prepared, std::move(code)), nullptr);
@@ -3654,7 +3654,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     EXPECT_EQ(Program()->GlobalClass()->Body().size(), members);
     EXPECT_TRUE(context->bodies.empty());
 
-    auto *id = tir::ValueBuilder(context, source).Read(prepared->leading[1]);
+    auto *id = tir::ValueBuilder(context, source).Read(prepared->bodyInputs[1]);
     code.statements.emplace_back(tir::Return {source, id});
     auto *closure = compiler::CommitClosure(context, *prepared, std::move(code));
     ASSERT_NE(closure, nullptr);
@@ -3708,7 +3708,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
     compiler::PlannedCalls calls;
     tir::Block defaults {defaulted->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
     ASSERT_TRUE(compiler::BuildAdaptedBody(
-        context, arrows.back()->Function(), defaults, calls, defaulted->leading,
+        context, arrows.back()->Function(), defaults, calls, defaulted->bodyInputs,
         [&](auto const &body) {
             EXPECT_TRUE(Checker()->Relation()->IsIdenticalTo(body.parameters[1].input.Type(),
                                                              Checker()->GlobalBuiltinStringType()));

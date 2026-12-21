@@ -146,6 +146,25 @@ function guarded(value: int, callback?: (arg: int) => int): int {
 }
 
 @memo
+function readNested(input: int): int {
+    return input + 7;
+}
+
+@memo
+function nested(value: int): int {
+    const outer = (x: int): int => {
+        const inner = (y: int): int => { return readNested(x + y + value); };
+        return inner(2);
+    };
+    return outer(1);
+}
+
+@memo_entry
+export function renderNested(__memo_context: StateContext, __memo_id: int, value: int): int {
+    return nested(value);
+}
+
+@memo
 function applyOptionalOwned(value: int): int {
     const present = chooseAlias(value, (arg: int): int => { return arg * 10; });
     const chained = chooseChained(value, (arg: int): int => { return arg * 10; });

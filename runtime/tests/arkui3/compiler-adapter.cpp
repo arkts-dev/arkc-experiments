@@ -357,7 +357,7 @@ static bool ReadWrapped(napi_env env, public_lib::Context *ctx, napi_value recip
     if (napi_get_named_property(env, recipe, "wrapped", &wrapped) != napi_ok) {
         return false;
     }
-    auto it = edits.frames.find(edit.caller);
+    auto it = edits.frames.find(edit.inputOwner);
     return ReadArray(env, wrapped, [&](napi_value entry) {
         napi_value item;
         uint32_t length;
@@ -508,7 +508,9 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
         return false;
     }
     auto *call = site->second->AsCallExpression();
-    if (util::Helpers::GetContainingFunction(call) != function) {
+    bool nested = util::Helpers::GetContainingFunction(call) != function;
+    if (nested &&
+        (edits.frames.count(function) == 0 || peer("callback") != nullptr || peer("contextParameter") != nullptr)) {
         return false;
     }
     auto *contextPeer = peer("contextParameter");
@@ -575,7 +577,10 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
             return {{receiver->TsType(), values.Read(receiver)}, {intType, AddPosition(values, base, offset, intType)}};
         };
         edits.calls.push_back({function, call, std::move(inputs), {}});
-        return ReadWrapped(env, ctx, recipe, edits.calls.back(), edits);
+        // A nested ordinary arrow can capture the hidden parameters.
+        // Cached arguments additionally require the enclosing cache array.
+        return ReadWrapped(env, ctx, recipe, edits.calls.back(), edits) &&
+               (!nested || edits.calls.back().callbacks.empty());
     }
     return true;
 }
@@ -811,7 +816,7 @@ private:
         auto *call = edit.call;
         auto *context = MemoContext(ctx_, consumer);
         auto *checker = ctx_->GetChecker();
-        auto frame = edits_.frames.find(edit.caller);
+        auto frame = edits_.frames.find(edit.inputOwner);
         if (!call->Callee()->IsIdentifier() || context == nullptr ||
             (!owner->GetImportInfo().ReferencesABC() &&
              (frame == edits_.frames.end() ||
@@ -865,7 +870,7 @@ private:
                 !call->Callee()->IsIdentifier() || consumer->Scope() == nullptr) {
                 return false;
             }
-            auto frame = edits_.frames.find(planned->second->caller);
+            auto frame = edits_.frames.find(planned->second->inputOwner);
             auto *context = MemoContext(ctx_, consumer);
             if (frame == edits_.frames.end() || context == nullptr ||
                 !ctx_->GetChecker()->Relation()->IsIdenticalTo(context, frame->second.contextType)) {

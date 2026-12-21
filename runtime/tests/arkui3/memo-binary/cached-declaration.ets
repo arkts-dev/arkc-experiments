@@ -15,12 +15,18 @@
 
 module memo_cached_declaration
 
-import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
+import { memo, memo_entry, memo_intrinsic } from 'arkui.incremental.runtime.annotations';
 import { remember, rememberMutableState } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { CachedValue, observeSingle, observePair } from 'memo_cached_provider';
 
 let creations = 0;
+
+// An intrinsic receives the captured context and ID without opening
+// a child scope inside remember.
+@memo_intrinsic
+function initialValue(): CachedValue { return create(); }
+
 function create(): CachedValue {
     ++creations;
     return new CachedValue(creations);
@@ -33,7 +39,7 @@ function checkKept(kept: CachedValue): void {
 
 @memo
 function cachePass(pass: int): int {
-    const kept = remember(() => create());
+    const kept = remember(() => initialValue());
     const state = rememberMutableState<CachedValue>((): CachedValue => kept);
     checkKept(state.value);
     // A cached closure reads the current parameter through its state handle.

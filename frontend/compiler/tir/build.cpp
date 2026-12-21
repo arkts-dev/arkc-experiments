@@ -566,8 +566,7 @@ static tir::Value *BuildCallOperands(BodyBuilder const &body, tir::CallSite site
 {
     Span<CallbackArgument const> deferred {};
     if (plan != nullptr) {
-        if (plan->edit->caller != body.function || plan->call != nullptr ||
-            !plan->edit->call->Callee()->IsIdentifier()) {
+        if (plan->caller != body.function || plan->call != nullptr || !plan->edit->call->Callee()->IsIdentifier()) {
             return nullptr;
         }
         auto const &callbacks = plan->edit->callbacks;
@@ -1357,7 +1356,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         return BuildLiteral(ctx, expr);
     }
     if (expr->IsArrowFunctionExpression() && adaptation != nullptr && calls != nullptr) {
-        return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), adaptation->locals);
+        return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), adaptation->locals, adaptation->leading);
     }
     if (expr->IsCallExpression()) {
         return BuildCall(*this, expr->AsCallExpression());

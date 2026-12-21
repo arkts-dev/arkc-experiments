@@ -22,6 +22,7 @@
 
 #include <optional>
 #include <unordered_map>
+#include <unordered_set>
 #include <variant>
 #include <vector>
 
@@ -29,6 +30,7 @@ namespace ark::es2panda::compiler {
 
 struct PlannedCall {
     CallAdaptation const *edit;
+    ir::ScriptFunction const *caller;
     tir::Call *call {};
     Span<varbinder::LocalVariable *const> leading {};
 };
@@ -52,9 +54,10 @@ struct PlannedCalls {
     std::vector<PlannedCall *> ready;
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
     std::vector<DeferredClosure> closures;
+    std::unordered_set<ir::ScriptFunction const *> capturesInputs;
 
     tir::Value const *BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
-                                   LocalBindings const &outer);
+                                   LocalBindings const &outer, Span<varbinder::LocalVariable *const> inputs);
 };
 
 bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source, tir::Block &code, PlannedCalls &calls,

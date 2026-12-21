@@ -1112,7 +1112,8 @@ static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, i
 static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context *ctx, ir::Expression const *source,
                                                             checker::Signature const *sourceSignature,
                                                             Span<checker::Type *const> leadingTypes,
-                                                            LocalBindings const *outer)
+                                                            LocalBindings const *outer,
+                                                            Span<varbinder::LocalVariable *const> inherited)
 {
     auto *checker = ctx->GetChecker();
     auto *enclosing = util::Helpers::GetContainingFunction(source);
@@ -1146,6 +1147,11 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
             capture.binding = it->second;
         }
     }
+    // These are compiler parameters, absent from the source free variables.
+    // Keep them out of the invocation signature and ahead of ordinary arguments.
+    for (auto *input : inherited) {
+        captures.push_back({input, {input}});
+    }
     auto *binder = checker->Binder();
     auto *parentScope = owner->Scope()->AsClassScope()->StaticMethodScope();
     auto *paramScope = allocator->New<varbinder::FunctionParamScope>(allocator, parentScope);
@@ -1155,7 +1161,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
     auto lexicalScope = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(binder, paramScope);
 
     ArenaVector<ir::Expression *> parameters(allocator->Adapter());
-    parameters.reserve(variables.size() + count);
+    parameters.reserve(captures.size() + count);
     auto addSlot = [&](checker::Type *type) {
         // This scope owns only physical parameters. Their names are positional
         // and preparing a rejected batch consumes no generated names.
@@ -1186,22 +1192,26 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
     SetSourceRangesRecursively(implementation, source->Range());
 
     auto const &slots = paramScope->Params();
-    auto first = slots.data() + variables.size();
+    auto first = slots.data() + captures.size();
     Span<varbinder::LocalVariable *const> leading {first, leadingTypes.Size()};
     auto *physical =
         checker->CreateArrowType(leading.Empty() ? sourceSignature : tir::PrependParameters(sourceSignature, leading));
-    ES2PANDA_ASSERT(slots.size() == variables.size() + count);
+    ES2PANDA_ASSERT(slots.size() == captures.size() + count);
     return PreparedClosure {source,
                             implementation,
                             physical,
-                            leading,
+                            {slots.data() + variables.size(), inherited.Size() + leading.Size()},
                             {first + leading.Size(), sourceSignature->ArgCount()},
                             std::move(captures)};
 }
 
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
-                                              Span<checker::Type *const> leadingTypes, LocalBindings const *outer)
+                                              Span<checker::Type *const> leadingTypes, LocalBindings const *outer,
+                                              Span<varbinder::LocalVariable *const> inherited)
 {
+    if (!inherited.Empty() && (!leadingTypes.Empty() || outer == nullptr)) {
+        return std::nullopt;
+    }
     if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->TsType() == nullptr ||
         !source->TsType()->IsArrowType()) {
         return std::nullopt;
@@ -1224,7 +1234,7 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
         return std::nullopt;
     }
 
-    return PrepareImplementation(ctx, source, declared, leadingTypes, outer);
+    return PrepareImplementation(ctx, source, declared, leadingTypes, outer, inherited);
 }
 
 std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
@@ -1239,7 +1249,7 @@ std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expres
         !ctx->GetChecker()->Relation()->IsIdenticalTo(signature->ReturnType(), source->TsType())) {
         return std::nullopt;
     }
-    return PrepareImplementation(ctx, source, signature, {}, &outer);
+    return PrepareImplementation(ctx, source, signature, {}, &outer, {});
 }
 
 void PreparedClosure::BindCaptures(LocalBindings &locals) const

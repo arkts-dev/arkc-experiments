@@ -171,7 +171,9 @@ struct CallbackArgument {
 };
 
 struct CallAdaptation {
-    ir::ScriptFunction *caller;
+    // The function supplying the added inputs. A call in a nested arrow
+    // still evaluates its source arguments in that arrow's lexical scope.
+    ir::ScriptFunction *inputOwner;
     ir::CallExpression const *call;
     // A lifted caller's physical parameters exist only during body construction.
     using Inputs = std::vector<std::pair<checker::Type *, tir::Value const *>>;
