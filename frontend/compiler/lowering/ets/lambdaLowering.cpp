@@ -1082,53 +1082,24 @@ static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, i
     });
 }
 
-static ir::ClassDefinition *CallbackOwner(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
-                                          ir::ScriptFunction const *enclosing)
+static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context *ctx, ir::Expression *source,
+                                                            checker::Signature const *sourceSignature,
+                                                            Span<checker::Type *const> leadingTypes,
+                                                            LocalBindings const *outer)
 {
-    if (source == nullptr || source->TsType() == nullptr || !source->TsType()->IsArrowType()) {
-        return nullptr;
-    }
-    auto *function = source->Function();
-    auto *scope = function->Scope();
-    auto *program = scope == nullptr ? nullptr : scope->DeclaringProgram();
-    auto *body = function->Body();
-    auto *signature = source->TsType()->AsArrowType()->ArrowSignature();
-    auto *declared = function->Signature();
-    auto *owner = program == nullptr ? nullptr : program->GlobalClass();
-    if (program == nullptr || !ctx->IsCompilationInput(program) || program->IsASTLowered() || owner == nullptr ||
-        owner != util::Helpers::GetContainingClassDefinition(source) || enclosing == nullptr || enclosing->IsArrow() ||
-        enclosing->TypeParams() != nullptr || function->IsDeclaredAsync() || function->TypeParams() != nullptr ||
-        function->Params().size() != signature->ArgCount() || signature->HasRestParameter() ||
-        signature->IsExtensionFunction() || body == nullptr || !body->IsBlockStatement() || declared == nullptr ||
-        !declared->HasFunction() || declared->ArgCount() != signature->ArgCount() || declared->HasRestParameter() ||
-        declared->MinArgCount() != signature->MinArgCount() || HasDefaultParameters(function) ||
-        signature->ReturnType()->IsTypeError() ||
-        !ctx->GetChecker()->Relation()->IsIdenticalTo(declared->ReturnType(), signature->ReturnType()) ||
-        FindIfNeedThis(source, ctx->GetChecker()) != nullptr) {
-        return nullptr;
-    }
-    return owner;
-}
-
-std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
-                                              Span<checker::Type *const> leadingTypes, LocalBindings const *outer)
-{
-    if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr) {
-        return std::nullopt;
-    }
     auto *checker = ctx->GetChecker();
-    auto const *enclosing = util::Helpers::GetContainingFunction(source);
-    auto *owner = CallbackOwner(ctx, source, enclosing);
-    if (owner == nullptr || std::any_of(leadingTypes.begin(), leadingTypes.end(), [checker](auto *type) {
-            return type == nullptr || &type->Domain() != &checker->Types() || type->IsTypeError() ||
-                   type->IsNeverType() || type->IsVoidType();
-        })) {
+    auto *enclosing = util::Helpers::GetContainingFunction(source);
+    if (enclosing == nullptr || enclosing->Scope() == nullptr || enclosing->TypeParams() != nullptr ||
+        (enclosing->IsArrow() && outer == nullptr)) {
         return std::nullopt;
     }
-
-    auto *sourceSignature = source->Function()->Signature();
+    auto *program = enclosing->Scope()->DeclaringProgram();
+    auto *owner = program == nullptr ? nullptr : program->GlobalClass();
     auto count = leadingTypes.Size() + sourceSignature->ArgCount();
-    if (count >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
+    if (owner == nullptr || !ctx->IsCompilationInput(program) || program->IsASTLowered() ||
+        owner != util::Helpers::GetContainingClassDefinition(source) || sourceSignature->HasRestParameter() ||
+        sourceSignature->IsExtensionFunction() || sourceSignature->ReturnType()->IsTypeError() ||
+        count >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
         return std::nullopt;
     }
 
@@ -1190,7 +1161,8 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
     auto const &slots = paramScope->Params();
     auto first = slots.data() + variables.size();
     Span<varbinder::LocalVariable *const> leading {first, leadingTypes.Size()};
-    auto *physical = checker->CreateArrowType(tir::PrependParameters(sourceSignature, leading));
+    auto *physical =
+        checker->CreateArrowType(leading.Empty() ? sourceSignature : tir::PrependParameters(sourceSignature, leading));
     ES2PANDA_ASSERT(slots.size() == variables.size() + count);
     return PreparedClosure {source,
                             implementation,
@@ -1198,6 +1170,59 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
                             leading,
                             {first + leading.Size(), sourceSignature->ArgCount()},
                             std::move(captures)};
+}
+
+std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
+                                              Span<checker::Type *const> leadingTypes, LocalBindings const *outer)
+{
+    if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->TsType() == nullptr ||
+        !source->TsType()->IsArrowType()) {
+        return std::nullopt;
+    }
+    auto *checker = ctx->GetChecker();
+    auto *function = source->Function();
+    auto *body = function->Body();
+    auto *signature = source->TsType()->AsArrowType()->ArrowSignature();
+    auto *declared = function->Signature();
+    if (function->Scope() == nullptr || function->IsDeclaredAsync() || function->TypeParams() != nullptr ||
+        function->Params().size() != signature->ArgCount() || body == nullptr || !body->IsBlockStatement() ||
+        declared == nullptr || !declared->HasFunction() || declared->ArgCount() != signature->ArgCount() ||
+        signature->HasRestParameter() || declared->MinArgCount() != signature->MinArgCount() ||
+        HasDefaultParameters(function) ||
+        !checker->Relation()->IsIdenticalTo(declared->ReturnType(), signature->ReturnType()) ||
+        FindIfNeedThis(source, checker) != nullptr ||
+        std::any_of(leadingTypes.begin(), leadingTypes.end(), [checker](auto *type) {
+            return type == nullptr || &type->Domain() != &checker->Types() || type->IsTypeError() ||
+                   type->IsNeverType() || type->IsVoidType();
+        })) {
+        return std::nullopt;
+    }
+
+    return PrepareImplementation(ctx, source, declared, leadingTypes, outer);
+}
+
+std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression *source, checker::ArrowType *type,
+                                            LocalBindings const &outer)
+{
+    if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->IsArrowFunctionExpression() ||
+        source->TsType() == nullptr || type == nullptr) {
+        return std::nullopt;
+    }
+    auto *signature = type->ArrowSignature();
+    if (signature->ArgCount() != 0 ||
+        !ctx->GetChecker()->Relation()->IsIdenticalTo(signature->ReturnType(), source->TsType())) {
+        return std::nullopt;
+    }
+    return PrepareImplementation(ctx, source, signature, {}, &outer);
+}
+
+void PreparedClosure::BindCaptures(LocalBindings &locals) const
+{
+    auto const &slots = implementation->Scope()->ParamScope()->Params();
+    size_t index = 0;
+    for (auto const &capture : captures) {
+        locals.emplace(capture.source, LocalBinding {slots[index++], capture.binding.getter});
+    }
 }
 
 static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &code,
@@ -1209,7 +1234,7 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
     if (code.scope != function->Scope() || code.FallsThrough() || !function->HasBody()) {
         return nullptr;
     }
-    auto *program = source->Function()->Scope()->DeclaringProgram();
+    auto *program = util::Helpers::GetContainingFunction(source)->Scope()->DeclaringProgram();
     checker::ScopeContext checking(checker, program->GlobalScope());
     varbinder::GlobalScopeContext global(checker->Binder(), program);
 

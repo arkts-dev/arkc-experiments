@@ -160,7 +160,10 @@ static checker::Signature const *ApplyMethod(checker::Checker *checker, Type *ow
 
 // Each frame owns a fixed set of slots. Reuse an existing lambda or create
 // it on the first execution of that argument, even in a conditional branch.
-struct LambdaCache {
+struct MemoFrame {
+    Type *contextType {};
+    varbinder::LocalVariable *context {};
+    varbinder::LocalVariable *id {};
     int32_t count {};
     std::unordered_set<int32_t> slots;
     tir::Value const *array {};
@@ -169,6 +172,8 @@ struct LambdaCache {
     bool Open(compiler::FunctionBody const &body, Type *owner, tir::Value const *frame)
     {
         auto *checker = body.ctx->GetChecker();
+        context = body.leading[0];
+        id = body.leading[1];
         auto *getter = InstanceMethod(checker, owner, "lambdas", true);
         if (getter == nullptr) {
             return false;
@@ -198,7 +203,7 @@ struct LambdaCache {
     }
 };
 
-static bool Memoize(compiler::FunctionBody const &body, int32_t position, LambdaCache *cache = nullptr)
+static bool Memoize(compiler::FunctionBody const &body, int32_t position, MemoFrame *cache = nullptr)
 {
     auto *checker = body.ctx->GetChecker();
     auto *context = body.leading[0];
@@ -251,7 +256,7 @@ using Sites = std::unordered_map<void const *, ir::AstNode *>;
 static Type *MemoContext(public_lib::Context *ctx, ir::ScriptFunction const *fn);
 
 struct MemoEdits {
-    std::unordered_map<ir::ScriptFunction *, LambdaCache> caches;
+    std::unordered_map<ir::ScriptFunction *, MemoFrame> caches;
     std::vector<compiler::CallAdaptation> calls;
     std::vector<compiler::FunctionAdaptation> functions;
     std::unordered_map<ir::Expression const *, int32_t> callbacks;
@@ -285,38 +290,70 @@ static bool ReadInt(napi_env env, napi_value value, int32_t &result)
     return true;
 }
 
-static bool ReadCached(napi_env env, public_lib::Context *ctx, napi_value recipe, compiler::CallAdaptation &edit,
-                       MemoEdits &edits)
+static bool WrapCompute(public_lib::Context *ctx, compiler::CallAdaptation &edit, MemoFrame const *frame, size_t index,
+                        int32_t position)
 {
-    bool present;
-    if (napi_has_named_property(env, recipe, "cached", &present) != napi_ok) {
+    auto *source = edit.call->Arguments()[index];
+    auto *type = source->TsType();
+    auto *target = edit.call->Signature();
+    auto *checker = ctx->GetChecker();
+    if (type == nullptr || !type->IsReferenceType() || target == nullptr || index >= target->ArgCount() ||
+        !checker->Relation()->IsSubtypeOf(type, target->Params()[index]->TsType())) {
         return false;
     }
-    if (!present) {
-        return true;
+    auto *compute = ApplyMethod(checker, frame->contextType, "compute", type);
+    if (compute == nullptr || compute->MinArgCount() > 2 || compute->ArgCount() < 2 ||
+        !compute->Params()[1]->TsType()->IsArrowType() ||
+        !checker->Relation()->IsIdenticalTo(type, compute->ReturnType())) {
+        return false;
+    }
+    auto *factory = compute->Params()[1]->TsType()->AsArrowType();
+    auto wrap = [=](auto *create) {
+        tir::ValueBuilder values(ctx, source);
+        auto *id = AddPosition(values, frame->id, position, checker->GlobalIntType());
+        std::array args {id, values.Cast(create, factory)};
+        return values.VirtualCall(compute, values.Read(frame->context), {args.data(), args.size()});
+    };
+    edit.callbacks.emplace_back(index, std::move(wrap), factory);
+    return true;
+}
+
+static bool ReadWrapped(napi_env env, public_lib::Context *ctx, napi_value recipe, compiler::CallAdaptation &edit,
+                        MemoEdits &edits)
+{
+    napi_value wrapped;
+    if (napi_get_named_property(env, recipe, "wrapped", &wrapped) != napi_ok) {
+        return false;
     }
     auto it = edits.caches.find(edit.caller);
-    napi_value cached;
-    if (it == edits.caches.end() || napi_get_named_property(env, recipe, "cached", &cached) != napi_ok) {
-        return false;
-    }
-    auto *cache = &it->second;
-    return ReadArray(env, cached, [&](napi_value pair) {
+    return ReadArray(env, wrapped, [&](napi_value entry) {
         napi_value item;
+        uint32_t length;
         int32_t index;
         int32_t slot;
         auto const &args = edit.call->Arguments();
-        if (napi_get_element(env, pair, 0, &item) != napi_ok || !ReadInt(env, item, index) || index < 0 ||
-            static_cast<size_t>(index) >= args.size() || !args[index]->IsArrowFunctionExpression() ||
-            napi_get_element(env, pair, 1, &item) != napi_ok || !ReadInt(env, item, slot) || slot < 0 ||
-            slot >= cache->count || !cache->slots.insert(slot).second) {
+        if (it == edits.caches.end() || napi_get_array_length(env, entry, &length) != napi_ok ||
+            napi_get_element(env, entry, 0, &item) != napi_ok || !ReadInt(env, item, index) || index < 0 ||
+            static_cast<size_t>(index) >= args.size() || napi_get_element(env, entry, 1, &item) != napi_ok ||
+            !ReadInt(env, item, slot)) {
+            return false;
+        }
+        // Both forms reserve a slot in the frame. Only an arrow stores its
+        // closure there. A deferred expression gets its own compute ID.
+        auto *frame = &it->second;
+        if (slot < 0 || slot >= frame->count || !frame->slots.insert(slot).second) {
             return false;
         }
         auto *source = args[index];
+        if (!source->IsArrowFunctionExpression()) {
+            int32_t position;
+            return length == 3 && napi_get_element(env, entry, 2, &item) == napi_ok && ReadInt(env, item, position) &&
+                   WrapCompute(ctx, edit, frame, static_cast<size_t>(index), position);
+        }
         auto *scope = edit.caller->Scope();
-        auto wrap = [=](auto *create) { return cache->Load({ctx, source}, scope, slot, create, source->TsType()); };
-        edit.callbacks.push_back({static_cast<size_t>(index), {}, {}, std::move(wrap)});
-        return true;
+        auto wrap = [=](auto *create) { return frame->Load({ctx, source}, scope, slot, create, source->TsType()); };
+        edit.callbacks.emplace_back(static_cast<size_t>(index), std::move(wrap));
+        return length == 2;
     });
 }
 
@@ -353,6 +390,7 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
             return false;
         }
         auto *cache = &edits.caches[function];
+        cache->contextType = type;
         if (napi_get_named_property(env, recipe, "lambdaCount", &number) != napi_ok ||
             !ReadInt(env, number, cache->count) || cache->count < 0) {
             return false;
@@ -422,7 +460,7 @@ static bool ReadAdaptation(napi_env env, public_lib::Context *ctx, Sites const &
             return {{receiver->TsType(), values.Read(receiver)}, {intType, AddPosition(values, base, offset, intType)}};
         };
         edits.calls.push_back({function, call, std::move(inputs), {}});
-        return ReadCached(env, ctx, recipe, edits.calls.back(), edits);
+        return ReadWrapped(env, ctx, recipe, edits.calls.back(), edits);
     }
     return true;
 }

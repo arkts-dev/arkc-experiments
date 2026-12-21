@@ -28,6 +28,7 @@
 #include <vector>
 
 namespace ark::es2panda::checker {
+class ArrowType;
 class Signature;
 class Type;
 }
@@ -123,12 +124,28 @@ private:
 };
 
 struct CallbackArgument {
+    using Wrapper = std::function<tir::Value const *(tir::Value const *)>;
+
+    CallbackArgument(size_t index, std::vector<checker::Type *> leading,
+                     std::function<bool(FunctionBody const &)> transform)
+        : index(index), leading(std::move(leading)), transform(std::move(transform))
+    {
+    }
+
+    CallbackArgument(size_t index, Wrapper wrap, checker::ArrowType *thunk = nullptr)
+        : index(index), wrap(std::move(wrap)), thunk(thunk)
+    {
+    }
+
     size_t index;
     std::vector<checker::Type *> leading;
     std::function<bool(FunctionBody const &)> transform;
     // Wrap the allocation at its original evaluation point, including inside
     // short-circuiting expressions. An empty prefix retains the source ABI.
-    std::function<tir::Value const *(tir::Value const *)> wrap {};
+    Wrapper wrap {};
+    // If present, lift the checked argument expression into this zero-argument
+    // function. The wrapper receives the closure instead of the eager result.
+    checker::ArrowType *thunk {};
 };
 
 struct CallAdaptation {

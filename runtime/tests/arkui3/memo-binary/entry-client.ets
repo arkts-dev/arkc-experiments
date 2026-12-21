@@ -20,6 +20,7 @@ import { StateContext } from 'arkui.incremental.runtime.state';
 import { renderCached } from 'memo_cached_declaration';
 import { cachedSingleRuns, cachedPairRuns } from 'memo_cached_provider';
 import { undefinedReads } from 'memo_callbacks_producer';
+import { renderComputed, checkComputed } from 'memo_computed_declaration';
 import { renderPadded, renderExplicit, optionalRuns, invokeBinary, invokeNestedBinary, selected, again } from 'memo_entries';
 import { invokeInferred, invokeText, callbackRuns, tracked, trackedRuns, conditional, conditionalRuns, perform, effectCount } from 'memo_inferred_entry';
 import { invokeReference } from 'memo_method_reference';
@@ -55,6 +56,7 @@ function main(): void {
         arktest.assertEQ(conditional(context, 61, renders >= 2, renders), renders >= 2 ? renders : 0);
         perform(context, 71, renders < 2);
         arktest.assertEQ(effectCount(), renders < 2 ? 1 : 3);
+        checkComputed(renderComputed(context, 191, renders < 3 ? 4 : 5, renders - 1), renders);
         arktest.assertEQ(invokeReference(context, renders >= 2), 42);
         renders++;
     });

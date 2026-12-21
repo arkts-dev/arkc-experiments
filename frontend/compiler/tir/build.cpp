@@ -1558,6 +1558,21 @@ void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
     }
 }
 
+bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code)
+{
+    LocalBindings locals;
+    closure.BindCaptures(locals);
+    FunctionBody::ReturnMapper const map;
+    BodyBuilder::Adaptation adaptation {locals, map, {}, code.scope};
+    BodyBuilder builder {ctx, closure.implementation, nullptr, nullptr, &adaptation};
+    auto *value = builder.Operand(closure.source, closure.physical->ArrowSignature()->ReturnType());
+    if (value == nullptr) {
+        return false;
+    }
+    code.statements.emplace_back(tir::Return {closure.source, value});
+    return true;
+}
+
 bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const &map) const
 {
     auto *body = source_->Body();
@@ -1570,11 +1585,7 @@ bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const
     }
     BodyBuilder::Adaptation adaptation {it->second, map, leading, code_.scope};
     if (closure_ != nullptr) {
-        auto const &slots = closure_->implementation->Scope()->ParamScope()->Params();
-        size_t index = 0;
-        for (auto const &capture : closure_->captures) {
-            adaptation.locals.emplace(capture.source, LocalBinding {slots[index++], capture.binding.getter});
-        }
+        closure_->BindCaptures(adaptation.locals);
     }
     for (size_t i = 0; i < parameters.Size(); ++i) {
         auto *param = source_->Signature()->Params()[i];

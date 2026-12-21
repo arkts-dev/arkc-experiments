@@ -43,7 +43,6 @@ interface RecipeOwner {
 // The native consumer resolves and validates the checked call and all its slots.
 interface MemoCall extends RecipeOwner {
     readonly call: arkts.KNativePointer
-    readonly cached?: readonly CachedArgument[]
 }
 
 interface MemoEntryCall extends MemoCall {
@@ -56,10 +55,17 @@ interface MemoCallbackCall extends MemoCall {
     readonly callback: arkts.KNativePointer
 }
 
-type CachedArgument = readonly [argument: number, slot: number]
+interface PendingArgument {
+    readonly index: number
+    readonly slot: number
+    readonly compute: boolean
+}
+
+type ArgumentWrap = readonly [index: number, slot: number, position?: number]
 type FrameSite = RecipeOwner | MemoEntryCall | MemoCallbackCall
-type PendingRecipe = MemoCall | MemoEntryCall | (FrameSite & {readonly lambdaCount: number})
-export type MemoEntryCallRecipe = PendingRecipe & {readonly position: number}
+type RecipeSite = MemoCall | MemoEntryCall | (FrameSite & {readonly lambdaCount: number})
+type PendingRecipe = RecipeSite & {readonly wrapped?: PendingArgument[]}
+export type MemoEntryCallRecipe = RecipeSite & {readonly wrapped: ArgumentWrap[], readonly position: number}
 
 interface ImportedSignatures {
     readonly changed: arkts.KNativePointer[]
@@ -156,18 +162,23 @@ function mayAllocateIds(info: MemoPluginContext): boolean {
         })
 }
 
-function cachedArguments(
+function argumentWraps(
     call: arkts.CallExpression, descriptor: MemoCallsiteDescriptor, info: MemoPluginContext, frame?: FramePlan,
-): CachedArgument[] | undefined {
-    const cached: CachedArgument[] = []
+): PendingArgument[] | undefined {
+    const wrapped: PendingArgument[] = []
     let slot = descriptor.lambdaRange
     const args = call.arguments
     for (const [index, wrap] of descriptor.argumentsInfo.entries()) {
         if (!wrap) continue
         const arg = args[index]
-        if (!frame || !arkts.isArrowFunctionExpression(arg)) {
-            // A compute wrapper allocates an extra position before the call.
+        if (!frame || arg === undefined) {
             return undefined
+        }
+        // The legacy rewrite reserves descending slots for all wraps.
+        --slot
+        if (!arkts.isArrowFunctionExpression(arg)) {
+            wrapped.push({index, slot, compute: true})
+            continue
         }
         const fn = arg.function
         // createLambdaCacheExpression also leaves an arrow in place when
@@ -176,10 +187,9 @@ function cachedArguments(
             (!fn.returnTypeAnnotation && !fn.getPreferredReturnTypePointer())) {
             return undefined
         }
-        // Match rewriteCallExpression. Arguments use descending slots within a call.
-        cached.push([index, --slot])
+        wrapped.push({index, slot, compute: false})
     }
-    return cached
+    return wrapped
 }
 
 function planTypedEntries(
@@ -231,7 +241,7 @@ function planTypedEntries(
             }
             entries.set(peer, entry)
         }
-        const calls: MemoCall[] = []
+        const calls: PendingRecipe[] = []
         for (const [peer, descriptor] of info.CallExpressionDescriptors ?? []) {
             const call = new arkts.CallExpression(peer, arkts.Es2pandaAstNodeType.AST_NODE_TYPE_CALL_EXPRESSION)
             const caller = callerOf(call)
@@ -247,12 +257,12 @@ function planTypedEntries(
             // A nested call reads the leading parameters of its physical entry.
             // At a source entry they belong to the explicit parameter list.
             if (descriptor.kind === MemoFunctionKind.INTRINSIC || descriptor.kind === MemoFunctionKind.MEMO) {
-                const cached = cachedArguments(call, descriptor, info, frame)
-                if (!cached) {
+                const wraps = argumentWraps(call, descriptor, info, frame)
+                if (!wraps) {
                     return undefined
                 }
                 const recipe = frame ? site : {...site, ...entry}
-                calls.push(cached.length ? {...recipe, cached} : recipe)
+                calls.push({...recipe, wrapped: wraps})
                 continue
             }
             if (!entry || descriptor.kind !== MemoFunctionKind.ENTRY || descriptor.argumentsInfo.some(Boolean)) {
@@ -360,14 +370,19 @@ export function tryRewriteTypedEntries(
     }
 
     const imports = importedSignatures(contexts, owned)
-    // The body pass allocates scope IDs before the normal and intrinsic call IDs
-    // within each program. Preflight excludes other work that can shift them.
+    // The body pass allocates scope IDs first. The call pass allocates each
+    // compute ID in source argument order, before its enclosing call ID.
     const firstId = PositionalIdTracker.callCount
     let installed = false
     try {
         const recipes = plans.flatMap(({filename, recipes}) => {
             const tracker = new PositionalIdTracker(filename)
-            return recipes.map(recipe => ({...recipe, position: tracker.numericId()}))
+            return recipes.map(({wrapped = [], ...site}) => ({
+                ...site,
+                wrapped: wrapped.map<ArgumentWrap>(({index, slot, compute}) =>
+                    compute ? [index, slot, tracker.numericId()] : [index, slot]),
+                position: tracker.numericId(),
+            }))
         })
         installed = adapter._ApplyMemoPlan(arkts.global.context, recipes, imports)
         return installed

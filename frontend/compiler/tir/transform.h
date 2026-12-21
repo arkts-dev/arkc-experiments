@@ -36,6 +36,7 @@ struct PlannedCalls {
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
 };
 
+bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code);
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
                                        PlannedCalls *calls = nullptr);
 

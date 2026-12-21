@@ -60,7 +60,8 @@ FunctionBody::FunctionBody(public_lib::Context *context, ir::ScriptFunction *sou
 
 FunctionBody::FunctionBody(public_lib::Context *context, PreparedClosure const &closure, tir::Block &code,
                            PlannedCalls &calls)
-    : FunctionBody(context, closure.source->Function(), code, calls, closure.leading, closure.parameters)
+    : FunctionBody(context, closure.source->AsArrowFunctionExpression()->Function(), code, calls, closure.leading,
+                   closure.parameters)
 {
     closure_ = &closure;
 }
@@ -127,9 +128,17 @@ static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, C
                          size_t index)
 {
     tir::Block code {prepared.implementation->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    FunctionBody body {ctx, prepared, code, calls};
-    bool built = arg.transform ? arg.transform(body) : body.EmitSource();
-    if (!built || code.FallsThrough()) {
+    if (arg.thunk != nullptr) {
+        if (!BuildThunkBody(ctx, prepared, code)) {
+            return false;
+        }
+    } else {
+        FunctionBody body {ctx, prepared, code, calls};
+        if (!(arg.transform ? arg.transform(body) : body.EmitSource())) {
+            return false;
+        }
+    }
+    if (code.FallsThrough()) {
         return false;
     }
     pending.push_back({std::move(prepared), std::move(code), call, index, &arg});
@@ -140,13 +149,18 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
                             PlannedCall const &plan, tir::EntryLayout &layout, PlannedCalls &calls,
                             std::vector<DeferredClosure> &pending)
 {
-    if (!expr->IsArrowFunctionExpression() || (arg.leading.empty() ? !arg.wrap : !arg.transform)) {
-        return false;
-    }
-    auto *lambda = expr->AsArrowFunctionExpression();
     auto bindings = calls.bindings.find(plan.edit->caller);
     auto *outer = bindings == calls.bindings.end() ? nullptr : &bindings->second;
-    auto prepared = PrepareClosure(ctx, lambda, {arg.leading.data(), arg.leading.size()}, outer);
+    if (arg.leading.empty() ? !arg.wrap : !arg.transform) {
+        return false;
+    }
+    std::optional<PreparedClosure> prepared;
+    if (arg.thunk != nullptr && outer != nullptr) {
+        prepared = PrepareThunk(ctx, expr, arg.thunk, *outer);
+    } else if (arg.thunk == nullptr && expr->IsArrowFunctionExpression()) {
+        prepared =
+            PrepareClosure(ctx, expr->AsArrowFunctionExpression(), {arg.leading.data(), arg.leading.size()}, outer);
+    }
     if (!prepared) {
         return false;
     }
@@ -368,7 +382,7 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
     for (auto const &arg : edit.callbacks) {
         if (arg.index >= expr->Arguments().size() || arg.index >= signature->ArgCount() ||
             arg.index >= target->Signature()->ArgCount() || !seen.insert(arg.index).second ||
-            !target->Signature()->Params()[arg.index]->TsType()->IsArrowType() ||
+            (arg.thunk == nullptr && !target->Signature()->Params()[arg.index]->TsType()->IsArrowType()) ||
             !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], plan, layout, calls, pending)) {
             return false;
         }
