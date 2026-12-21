@@ -51,7 +51,6 @@
 #include "compiler/lowering/ets/restArgsLowering.h"
 #include "compiler/lowering/ets/semanticLint.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
-#include "compiler/lowering/ets/setterLowering.h"
 #include "compiler/lowering/ets/spreadLowering.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
 #include "compiler/lowering/ets/switchLowering.h"
@@ -150,7 +149,6 @@ std::vector<Phase *> GetPhaseList()
         // Iterator lowering creates union operations. Dispatch them before
         // accessor, arrow and primitive representation lowerings.
         new UnionLowering,
-        new SetterLowering,  // must be put before ExtensionAccessorPhase and ObjectIndexLowering
         new ExtensionAccessorPhase,
         new LambdaConversionPhase,
         new InterfaceObjectLiteralLowering,

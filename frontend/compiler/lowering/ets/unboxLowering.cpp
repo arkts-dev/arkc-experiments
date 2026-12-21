@@ -1533,6 +1533,24 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
             receiver = uctx_->checker->GetMemberLookupType(mexpr->Object()->TsType());
             mexpr->SetReceiverType(receiver);
         }
+        auto *parent = mexpr->Parent();
+        if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == mexpr) {
+            auto *accessors = mexpr->Accessors();
+            auto *setter = accessors != nullptr ? accessors->Setter() : tir::IndexMethod(mexpr);
+            if (setter != nullptr && (setter->IsExtensionAccessor() || mexpr->IsComputed())) {
+                auto *function = setter->Function();
+                HandleDeclarationNode(uctx_, function);
+                auto *target = LowerCallSignature(uctx_, setter, function);
+                auto *first = target->Params()[0]->TsType();
+                if (mexpr->IsComputed()) {
+                    mexpr->SetProperty(AdjustType(uctx_, mexpr->Property(), first));
+                } else {
+                    mexpr->SetObject(AdjustType(uctx_, mexpr->Object(), first));
+                }
+                mexpr->SetTsType(target->Params()[1]->TsType());
+                return;
+            }
+        }
         if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS ||
             /* Workaround for memo plugin */
             mexpr->Kind() == ir::MemberExpressionKind::NONE || mexpr->Kind() == ir::MemberExpressionKind::GETTER ||

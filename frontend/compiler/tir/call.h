@@ -30,6 +30,7 @@ class Type;
 namespace ark::es2panda::ir {
 class AstNode;
 class CallExpression;
+class MemberExpression;
 class Expression;
 }  // namespace ark::es2panda::ir
 
@@ -82,6 +83,9 @@ checker::ObjectType *InvocationInterface(checker::Checker *checker, size_t arity
 // Only a matching complete prototype can replace the selected instance entry.
 checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpression const *call);
 
+// Only a single selected index method can be called without union dispatch.
+checker::Signature const *IndexMethod(ir::MemberExpression const *member);
+
 // LEGACY operands still borrow lowered expressions until their bodies use typed
 // operations. Consume this view before any further mutation of the arguments.
 struct SourceCall {
@@ -90,6 +94,8 @@ struct SourceCall {
     ir::Expression const *receiver {};
     checker::Type const *receiverType {};
     Invocation const *invocation {};
+    // Assignment returns the converted last argument, even when the setter returns void.
+    checker::Type const *assignmentType {};
 
     static SourceCall From(ir::CallExpression const *expr);
     Argument ArgumentAt(size_t index) const;

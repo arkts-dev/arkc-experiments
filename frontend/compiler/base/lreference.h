@@ -40,7 +40,6 @@ public:
 
 private:
     void SetValueComputed(const ir::MemberExpression *memberExpr) const;
-    void SetValueGetterSetter(const ir::MemberExpression *memberExpr) const;
 
     CodeGen *const etsg_;
     const ir::AstNode *const node_;

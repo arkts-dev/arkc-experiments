@@ -249,6 +249,14 @@ static void StoreOmittedArgument(CodeGen *codegen, ir::AstNode const *origin, VR
     codegen->StoreAccumulator(origin, destination);
 }
 
+void CodeGen::CopyAssignedBigInt(ir::AstNode const *origin, ir::Expression const *value)
+{
+    if (value->TsType()->IsBigIntType()) {
+        auto source = MoveAccToReg(origin);
+        CreateBigIntObject(origin, source, Signatures::BUILTIN_BIGINT_CTOR_BIGINT);
+    }
+}
+
 void CodeGen::EmitCall(tir::SourceCall const &call)
 {
     if (IsPrimitiveCast(call.site)) {
@@ -310,6 +318,9 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
                 return;
             }
             ApplyConversion(value, arg.parameter);
+            if (call.assignmentType != nullptr && i + 1U == count) {
+                CopyAssignedBigInt(node, value);
+            }
             origin = value;
         }
         // The verifier sees the declaration slot even when substitution
@@ -344,6 +355,10 @@ void CodeGen::EmitCall(tir::SourceCall const &call)
         PackFunctionArguments(node, inputs, count, invoke->array);
     }
     EmitInvocation(site, first, site.ParameterCount() + static_cast<size_t>(hasReceiver));
+    if (call.assignmentType != nullptr) {
+        LoadAccumulator(node, inputs - (count - 1U));
+        SetAccumulatorType(call.assignmentType);
+    }
 }
 
 void CodeGen::PackFunctionArguments(ir::AstNode const *origin, VReg first, size_t count, checker::Type const *arrayType)

@@ -450,6 +450,7 @@ public:
     void CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
     void BuildTemplateString(const ir::TemplateLiteral *node);
     void EmitCall(tir::SourceCall const &call);
+    void CopyAssignedBigInt(ir::AstNode const *origin, ir::Expression const *value);
     void EmitCondition(tir::Condition const &condition, Label *ifFalse);
     void EmitValue(tir::Value const &value);
 

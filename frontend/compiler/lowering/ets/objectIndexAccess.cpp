@@ -34,13 +34,11 @@
 #include <utility>
 
 namespace ark::es2panda::compiler {
-static ir::CallExpression *CreateIndexCall(public_lib::Context *ctx, ir::MemberExpression *member,
-                                           ir::Expression *value = nullptr)
+static ir::CallExpression *CreateIndexCall(public_lib::Context *ctx, ir::MemberExpression *member)
 {
     auto bindings = member->GetComponentTypeMemberAccessors();
     if (bindings.empty()) {
         // Enum type names use a generated static index operation.
-        ES2PANDA_ASSERT(value == nullptr);
         static const std::string source =
             std::string {"@@E1."} + std::string {Signatures::GET_INDEX_METHOD} + "(@@E2)";
         return ctx->parser->CreateFormattedExpression(source, member->Object(), member->Property())->AsCallExpression();
@@ -60,30 +58,20 @@ static ir::CallExpression *CreateIndexCall(public_lib::Context *ctx, ir::MemberE
     auto *callee = CreateMethodReference(ctx, invocation, selected.owner, selected.signature, receiver);
     ArenaVector<ir::Expression *> arguments(allocator->Adapter());
     arguments.push_back(member->Property());
-    if (value != nullptr) {
-        arguments.push_back(value);
-    }
     return CreateCallExpression(ctx, callee, std::move(arguments), match->typeArguments);
 }
 
-static ir::CallExpression *LowerIndexAccess(public_lib::Context *ctx, ir::MemberExpression *member,
-                                            ir::AssignmentExpression *assignment = nullptr)
+static ir::CallExpression *LowerIndexAccess(public_lib::Context *ctx, ir::MemberExpression *member)
 {
     auto *checker = ctx->GetChecker();
-    auto *original = assignment == nullptr ? static_cast<ir::Expression *>(member) : assignment;
-    auto *call = CreateIndexCall(ctx, member, assignment == nullptr ? nullptr : assignment->Right());
-    call->SetParent(original->Parent());
-    call->SetRange(original->Range());
-    if (assignment == nullptr) {
-        call->AddModifiers(ir::ModifierFlags::GETTER);
-    }
+    auto *call = CreateIndexCall(ctx, member);
+    call->SetParent(member->Parent());
+    call->SetRange(member->Range());
+    call->AddModifiers(ir::ModifierFlags::GETTER);
     auto *binder = checker->Binder();
-    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, NearestScope(original->Parent()));
+    auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(binder, NearestScope(member->Parent()));
     CheckLoweredNode(binder, checker, call);
     LowerArgumentConversions(ctx, call);
-    if (assignment != nullptr) {
-        call->AddModifiers(ir::ModifierFlags::SETTER);
-    }
     return call;
 }
 
@@ -128,13 +116,6 @@ bool ObjectIndexLowering::PerformForProgram(parser::Program *program)
 
     program->Ast()->TransformChildrenRecursivelyPostorder([ctx = Context(), &isGetSetExpression,
                                                            &isTupleAccess](ir::AstNode *ast) -> ir::AstNode * {
-        if (ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->Left()->IsMemberExpression()) {
-            auto *assignment = ast->AsAssignmentExpression();
-            auto *member = assignment->Left()->AsMemberExpression();
-            if (isGetSetExpression(member)) {
-                return LowerIndexAccess(ctx, member, assignment);
-            }
-        }
         if (!ast->IsMemberExpression()) {
             return ast;
         }
@@ -155,7 +136,8 @@ bool ObjectIndexLowering::PostconditionForProgram(const parser::Program *program
     return !program->Ast()->IsAnyChild([](const ir::AstNode *ast) {
         return ast->IsMemberExpression() &&
                ast->AsMemberExpression()->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS &&
-               ast->AsMemberExpression()->ObjType() != nullptr;
+               ast->AsMemberExpression()->ObjType() != nullptr &&
+               !(ast->Parent()->IsAssignmentExpression() && ast->Parent()->AsAssignmentExpression()->Left() == ast);
     });
 }
 

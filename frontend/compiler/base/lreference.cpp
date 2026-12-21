@@ -13,13 +13,11 @@
  * limitations under the License.
  */
 
-#include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/resizableArrayType.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/codeGen.h"
-#include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
@@ -36,16 +34,7 @@ checker::Type const *GetMemberReceiverType(ir::MemberExpression const *member)
     return member->Object()->TsType();
 }
 
-static const ir::AstNode *AssignmentTarget(const ir::AstNode *node)
-{
-    while (node->IsTSNonNullExpression()) {
-        node = node->AsTSNonNullExpression()->Expr();
-    }
-    ES2PANDA_ASSERT(node->IsIdentifier() || node->IsMemberExpression());
-    return node;
-}
-
-LReference::LReference(CodeGen *cg, const ir::AstNode *target) : etsg_(cg), node_(AssignmentTarget(target))
+LReference::LReference(CodeGen *cg, const ir::AstNode *target) : etsg_(cg), node_(target)
 {
     if (node_->IsIdentifier()) {
         return;
@@ -92,45 +81,10 @@ void LReference::SetValueComputed(const ir::MemberExpression *memberExpr) const
     ES2PANDA_ASSERT(objectType->IsNeverType());  // nothing to do, we're in dead code anyway
 }
 
-void LReference::SetValueGetterSetter(const ir::MemberExpression *memberExpr) const
-{
-    ES2PANDA_ASSERT(memberExpr->PropVar() != nullptr);
-    ES2PANDA_ASSERT(memberExpr->Accessors() != nullptr);
-    auto const *source = memberExpr->Accessors()->Setter();
-    ES2PANDA_ASSERT(source != nullptr);
-    auto const *sig = source->Function()->Signature();
-    ES2PANDA_ASSERT(sig != nullptr);
-    ES2PANDA_ASSERT(sig->Function() != nullptr);
-
-    auto argReg = etsg_->AllocReg();
-    etsg_->StoreAccumulator(node_, argReg);
-    if (sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        etsg_->CallExact(node_, sig->InternalName(), argReg);
-    } else if (memberExpr->Object()->IsSuperExpression()) {
-        etsg_->CallExact(node_, sig->InternalName(), baseReg_, argReg);
-    } else {
-        etsg_->CallVirtual(node_, sig, baseReg_, argReg);
-    }
-}
-
 void LReference::SetValue() const
 {
     if (node_->IsIdentifier()) {
-        auto ident = node_->AsIdentifier();
-        // Top-level accessor
-        if (checker::Checker::IsVariableGetterSetter(ident->Variable())) {
-            ES2PANDA_ASSERT(ident->Accessors() != nullptr);
-            auto const *source = ident->Accessors()->Setter();
-            ES2PANDA_ASSERT(source != nullptr);
-            auto const *sig = source->Function()->Signature();
-            ES2PANDA_ASSERT(sig != nullptr);
-            ES2PANDA_ASSERT(sig->Function() != nullptr);
-            auto argReg = etsg_->AllocReg();
-            etsg_->StoreAccumulator(node_, argReg);
-            etsg_->CallExact(node_, sig->InternalName(), argReg);
-        } else {
-            etsg_->StoreVar(ident);
-        }
+        etsg_->StoreVar(node_->AsIdentifier());
         return;
     }
 
@@ -144,11 +98,6 @@ void LReference::SetValue() const
     }
 
     ES2PANDA_ASSERT(memberExpr->PropVar() != nullptr);
-    if (checker::Checker::IsVariableGetterSetter(memberExpr->PropVar())) {
-        SetValueGetterSetter(memberExpr);
-        return;
-    }
-
     auto *field = memberExpr->PropVar();
     etsg_->StoreField(node_, field, checker::Checker::IsVariableStatic(field) ? VReg::Invalid() : baseReg_);
 }

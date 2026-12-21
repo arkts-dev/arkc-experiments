@@ -14,6 +14,7 @@
  */
 
 #include "checker/checker.h"
+#include "checker/signatureMatch.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
@@ -70,6 +71,16 @@ checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpr
         }
     }
     return nullptr;
+}
+
+checker::Signature const *IndexMethod(ir::MemberExpression const *member)
+{
+    auto entries = member->GetComponentTypeMemberAccessors();
+    if (!member->IsComputed() || entries.Size() != 1U) {
+        return nullptr;
+    }
+    auto *match = std::get_if<checker::SignatureMatch const *>(&entries[0].second);
+    return match != nullptr ? (*match)->applied : nullptr;
 }
 
 SourceCall SourceCall::From(ir::CallExpression const *expr)

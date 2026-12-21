@@ -23,6 +23,7 @@
 #include "checker/types/type.h"
 #include "compiler/lowering/ets/implicitConversionLowering.h"
 #include "compiler/lowering/util.h"
+#include "compiler/tir/call.h"
 #include "ir/astNode.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/property.h"
@@ -241,6 +242,13 @@ static void LowerImplicitConversions(public_lib::Context *ctx, ir::AstNode *node
             auto bindings = member->GetComponentTypeMemberAccessors();
             if (member->ReceiverType()->IsArrayType() && IsNumericEnumObject(member->Property()->TsType())) {
                 member->SetProperty(ExtractValue(ctx, member->Property()));
+            } else if (member->Parent()->IsAssignmentExpression() &&
+                       member->Parent()->AsAssignmentExpression()->Left() == member &&
+                       !member->ReceiverType()->IsUnionType()) {
+                if (auto *setter = tir::IndexMethod(member)) {
+                    member->SetProperty(
+                        AdjustAssignedValue(ctx, member->Property(), setter->Params().front()->TsType()));
+                }
             } else if (member->ReceiverType()->IsUnionType() && !bindings.empty()) {
                 // Every receiver admits the same index conversion. Apply it
                 // to the source operand before dispatch captures its value.

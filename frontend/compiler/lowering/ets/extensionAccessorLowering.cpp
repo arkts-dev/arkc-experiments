@@ -182,9 +182,8 @@ bool CallTargetPhase::PerformForProgram(parser::Program *program)
     return true;
 }
 
-static ir::CallExpression *CreateAccessorCall(public_lib::Context *context, ir::MemberExpression *member,
-                                             checker::Signature const *signature, ir::Expression *value,
-                                             ir::AstNode *replaced)
+static ir::CallExpression *CreateGetterCall(public_lib::Context *context, ir::MemberExpression *member,
+                                            checker::Signature const *signature)
 {
     ES2PANDA_ASSERT(signature != nullptr && signature->IsExtensionAccessor());
     auto *binding = signature->OwnerVar();
@@ -196,17 +195,13 @@ static ir::CallExpression *CreateAccessorCall(public_lib::Context *context, ir::
     auto *callee = allocator->New<ir::Identifier>(binding->Name(), allocator);
     callee->SetVariable(binding);
     callee->SetRange(member->Property()->Range());
-    callee->SetAccessors(allocator->New<checker::AccessorResolution>(value == nullptr ? signature : nullptr,
-                                                                  value != nullptr ? signature : nullptr));
+    callee->SetAccessors(allocator->New<checker::AccessorResolution>(signature, nullptr));
     ArenaVector<ir::Expression *> arguments(allocator->Adapter());
     arguments.push_back(member->Object());
-    if (value != nullptr) {
-        arguments.push_back(value);
-    }
     auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, callee, std::move(arguments), nullptr,
                                                                        false, false);
-    call->SetRange(replaced->Range());
-    call->SetParent(replaced->Parent());
+    call->SetRange(member->Range());
+    call->SetParent(member->Parent());
     CheckLoweredNode(context->GetChecker()->Binder(), context->GetChecker(), call);
     return call;
 }
@@ -219,32 +214,24 @@ bool ExtensionAccessorPhase::PerformForProgram(parser::Program *program)
             LowerExtensionCall(context, node->AsCallExpression());
             return node;
         }
-        if (node->IsAssignmentExpression()) {
-            auto *assignment = node->AsAssignmentExpression();
-            if (assignment->Left()->IsMemberExpression()) {
-                auto *member = assignment->Left()->AsMemberExpression();
-                auto *accessors = member->Accessors();
-                if (accessors != nullptr && accessors->Setter() != nullptr &&
-                    accessors->Setter()->IsExtensionAccessor()) {
-                    // OpAssignmentLowering already expanded compound operations,
-                    // preserving evaluation order and a single receiver evaluation.
-                    ES2PANDA_ASSERT(assignment->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-                    return CreateAccessorCall(context, member, accessors->Setter(), assignment->Right(), assignment);
-                }
-            }
-            return node;
-        }
         if (!node->IsMemberExpression()) {
             return node;
         }
         auto *member = node->AsMemberExpression();
         auto *parent = member->Parent();
-        if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == member) {
+        auto *accessors = member->Accessors();
+        if (accessors == nullptr) {
             return node;
         }
-        auto *accessors = member->Accessors();
-        if (accessors != nullptr && accessors->Getter() != nullptr && accessors->Getter()->IsExtensionAccessor()) {
-            return CreateAccessorCall(context, member, accessors->Getter(), nullptr, member);
+        if (parent->IsAssignmentExpression() && parent->AsAssignmentExpression()->Left() == member) {
+            auto *setter = accessors->Setter();
+            if (setter != nullptr && setter->IsExtensionAccessor()) {
+                member->Property()->SetVariable(setter->OwnerVar());
+            }
+            return node;
+        }
+        if (accessors->Getter() != nullptr && accessors->Getter()->IsExtensionAccessor()) {
+            return CreateGetterCall(context, member, accessors->Getter());
         }
         return node;
     });
