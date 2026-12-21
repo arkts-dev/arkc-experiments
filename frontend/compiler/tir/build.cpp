@@ -16,6 +16,7 @@
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/controlFlow.h"
+#include "checker/declarations.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
@@ -952,6 +953,9 @@ static bool IsStaticQualifier(ir::Expression const *expr)
                                (decl->Node() != nullptr && decl->Node()->IsImportNamespaceSpecifier()));
 }
 
+static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpression const *call,
+                                        ir::MemberExpression const *member);
+
 static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression const *call)
 {
     if (call->ArrowView() != nullptr) {
@@ -960,8 +964,11 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
     if (auto type = tir::Constant::ReflectedType(body.ctx->GetChecker(), call)) {
         return body.ctx->Allocator()->New<tir::Value>(tir::Value {call, *type});
     }
-    auto *target = tir::ProjectSourceCall(body.ctx, call);
     auto *callee = call->Callee();
+    if (callee->IsMemberExpression() && !callee->AsMemberExpression()->GetComponentTypeMemberAccessors().empty()) {
+        return BuildUnionCall(body, call, callee->AsMemberExpression());
+    }
+    auto *target = tir::ProjectSourceCall(body.ctx, call);
     if (!HasTypedCallLayout(target, call->Arguments().size()) || callee->TsType() == nullptr) {
         return nullptr;
     }
@@ -976,7 +983,6 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
         // A union member can have several selected targets. It still needs
         // dispatch lowering, even if they happen to have identical signatures.
         if (!callee->IsMemberExpression() || callee->AsMemberExpression()->IsComputed() ||
-            !callee->AsMemberExpression()->GetComponentTypeMemberAccessors().empty() ||
             (target->HasSignatureFlag(checker::SignatureFlags::STATIC) &&
              !IsStaticQualifier(callee->AsMemberExpression()->Object()))) {
             return nullptr;
@@ -1545,8 +1551,12 @@ static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberEx
     }
     if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
         auto *getter = (*accessors)->Getter();
-        if (getter == nullptr || getter->IsExtensionAccessor() || arm.receiver != facet) {
+        if (getter == nullptr || getter->IsExtensionAccessor()) {
             return nullptr;
+        }
+        if (arm.receiver != facet) {
+            auto application = checker::BuildApplicationSubstitution(arm.receiver->AsObjectType());
+            getter = getter->Function()->Signature()->Substitute(checker->Relation(), &application);
         }
         return values.VirtualCall(getter, receiver);
     }
@@ -1566,6 +1576,41 @@ static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberEx
     // value read through the common representation.
     auto *result = arm.receiver == facet ? type : member->TsType();
     return allocator->New<tir::Value>(tir::Value {member, tir::Field {receiver, slot, result}});
+}
+
+template <class Build>
+static tir::Value const *BuildUnionDispatch(BodyBuilder const &body, ir::Expression const *origin,
+                                            std::vector<UnionDispatchArm> const &plan, tir::Value const *object,
+                                            tir::Sequence sequence, Build build)
+{
+    auto *type = origin->TsType();
+    auto *checker = body.ctx->GetChecker();
+    auto *allocator = body.ctx->Allocator();
+    auto convert = [&](tir::Value const *input) -> tir::Value const * {
+        if (input == nullptr || input->Type()->IsNeverType() ||
+            checker->Relation()->IsIdenticalTo(input->Type(), type)) {
+            return input;
+        }
+        // Each alternative has already been checked and contributes to the
+        // merged result. A common erased array carrier loses that view.
+        return ForwardAs(body.ctx, input, type);
+    };
+    for (auto it = plan.rbegin(); it != plan.rend(); ++it) {
+        auto *branch = convert(build(*it));
+        if (branch == nullptr) {
+            return nullptr;
+        }
+        if (sequence.result == nullptr) {
+            sequence.result = branch;
+            continue;
+        }
+        auto *boolean = checker->GlobalBooleanType();
+        auto *test = allocator->New<tir::Value>(tir::Value {origin, tir::InstanceOf {object, it->test, boolean}});
+        tir::Condition guard {origin, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, test}};
+        sequence.result =
+            allocator->New<tir::Value>(tir::Value {origin, tir::Conditional {guard, branch, sequence.result, type}});
+    }
+    return allocator->New<tir::Value>(tir::Value {origin, std::move(sequence)});
 }
 
 static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpression const *member)
@@ -1594,32 +1639,113 @@ static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpre
         }
         index = BindSequenceValue(body, sequence, index);
     }
-    auto *type = member->TsType();
-    auto convert = [&](tir::Value const *input) -> tir::Value const * {
-        if (input == nullptr || input->Type()->IsNeverType() ||
-            checker->Relation()->IsIdenticalTo(input->Type(), type)) {
-            return input;
-        }
-        // Each alternative has already been checked and contributes to the
-        // merged result. A common erased array carrier loses that view.
-        return allocator->New<tir::Value>(tir::Value {member, tir::Cast {input, type}});
-    };
-    for (auto it = plan->rbegin(); it != plan->rend(); ++it) {
-        auto *branch = convert(BuildUnionReadArm(body, member, *it, object, index));
-        if (branch == nullptr) {
+    return BuildUnionDispatch(body, member, *plan, object, std::move(sequence),
+                              [&](auto const &arm) { return BuildUnionReadArm(body, member, arm, object, index); });
+}
+
+static tir::Value const *BuildUnionCallArm(BodyBuilder const &body, ir::CallExpression const *call,
+                                           ir::MemberExpression const *member, UnionDispatchArm const &arm,
+                                           tir::Value const *object, Span<tir::Value const *const> arguments)
+{
+    auto const &binding = member->GetComponentTypeMemberAccessors()[arm.binding].second;
+    auto *match = std::get_if<checker::SignatureMatch const *>(&binding);
+    if (match == nullptr) {
+        return nullptr;
+    }
+    auto const &selection = arm.projectedMethod ? *arm.projectedMethod : **match;
+    auto *target = selection.applied;
+    if (!HasTypedCallLayout(target, arguments.Size()) || target->HasRestParameter() ||
+        target->HasSignatureFlag(checker::SignatureFlags::STATIC | checker::SignatureFlags::THIS_RETURN_TYPE)) {
+        return nullptr;
+    }
+
+    auto *allocator = body.ctx->Allocator();
+    auto *checker = body.ctx->GetChecker();
+    ArenaVector<tir::Value const *> inputs(allocator->Adapter());
+    inputs.reserve(arguments.Size() + 1U);
+    auto *receiver = tir::ValueBuilder(body.ctx, call).Cast(object, arm.receiver);
+    if (receiver == nullptr) {
+        return nullptr;
+    }
+    inputs.push_back(receiver);
+    for (size_t i = 0; i < arguments.Size(); ++i) {
+        auto *argument = arguments[i];
+        auto *parameter = checker::GetCallParameterType(checker, target, i, false);
+        if (parameter == nullptr) {
             return nullptr;
         }
-        if (sequence.result == nullptr) {
-            sequence.result = branch;
-            continue;
+        auto const conversion = checker->Relation()->CheckAssignment(argument->Type(), parameter);
+        if (conversion.result != checker::AssignmentResult::ACCEPTED) {
+            return nullptr;
         }
-        auto *boolean = checker->GlobalBooleanType();
-        auto *test = allocator->New<tir::Value>(tir::Value {member, tir::InstanceOf {object, it->test, boolean}});
-        tir::Condition guard {member, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, test}};
-        sequence.result =
-            allocator->New<tir::Value>(tir::Value {member, tir::Conditional {guard, branch, sequence.result, type}});
+        auto *input = ConvertAssignedValue(body, argument, argument->Type(), conversion.destination);
+        if (input == nullptr) {
+            return nullptr;
+        }
+        inputs.push_back(input);
     }
-    return allocator->New<tir::Value>(tir::Value {member, std::move(sequence)});
+
+    tir::CallSite site {tir::CallSite::Kind::VIRTUAL, call, target->ReturnType(), target};
+    return allocator->New<tir::Value>(tir::Value {call, tir::Call {site, std::move(inputs)}});
+}
+
+static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpression const *call,
+                                        ir::MemberExpression const *member)
+{
+    if (member->IsComputed() || member->IsOptional() || FindCallPlan(body, call) != nullptr ||
+        call->Signature() == nullptr || call->Signature()->HasRestParameter()) {
+        return nullptr;
+    }
+    auto *checker = body.ctx->GetChecker();
+    auto plan = PlanUnionDispatch(checker, member, false);
+    if (!plan) {
+        return nullptr;  // Remaining AST clients still report the dispatch diagnostic.
+    }
+    auto *object = body.Operand(member->Object(), member->Object()->TsType());
+    if (object == nullptr || object->Type()->IsNeverType()) {
+        return object;
+    }
+
+    auto *allocator = body.ctx->Allocator();
+    tir::Sequence sequence {ArenaVector<tir::Evaluate>(allocator->Adapter()), nullptr};
+    object = BindSequenceValue(body, sequence, object);
+    ArenaVector<tir::Value const *> arguments(allocator->Adapter());
+    for (size_t i = 0; i < call->Arguments().size(); ++i) {
+        auto *argument = call->Arguments()[i];
+        if (argument->IsSpreadElement()) {
+            return nullptr;
+        }
+        auto *input = body.Operand(argument, argument->TsType());
+        if (input == nullptr) {
+            return nullptr;
+        }
+        if (input->Type()->IsNeverType()) {
+            sequence.result = input;
+            return allocator->New<tir::Value>(tir::Value {call, std::move(sequence)});
+        }
+
+        // Union checking has established a common argument conversion.
+        // Payload extraction precedes the following source argument. Keep
+        // width and representation conversions at the selected invocation.
+        auto *parameter = checker::GetCallParameterType(checker, call->Signature(), i, false);
+        if (parameter == nullptr) {
+            return nullptr;
+        }
+        auto *bound = checker->Relation()->GetConversionBound(argument->TsType());
+        if (bound != nullptr && bound->IsEnumType() && !checker->Relation()->IsSubtypeOf(bound, parameter)) {
+            input = ReadEnumValue(body, argument->TsType(), input);
+            if (input == nullptr) {
+                return nullptr;
+            }
+        }
+        if (input->Type()->IsVoidType()) {
+            input = ForwardAs(body.ctx, input, checker->GlobalUndefinedType());
+        }
+        arguments.push_back(BindSequenceValue(body, sequence, input));
+    }
+    return BuildUnionDispatch(body, call, *plan, object, std::move(sequence), [&](auto const &arm) {
+        return BuildUnionCallArm(body, call, member, arm, object, {arguments.data(), arguments.size()});
+    });
 }
 
 static tir::Value const *BuildMemberRead(BodyBuilder const &body, ir::MemberExpression const *member)

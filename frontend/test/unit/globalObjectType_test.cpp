@@ -4605,6 +4605,36 @@ TEST_F(GlobalObjectTypeTest, TypedCapturedWriteKeepsTheCheckedResultType)
     FAIL() << "Missing typed captured write";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedUnionCallsKeepTheCheckedAlternativesAndOneArgumentList)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("union_calls.ets", R"(
+        class A { call(x: string, y: Object): int { return 1; } }
+        class B { call(x: Object, y: string): int { return 2; } }
+        function dispatch(value: A | B): int { return value.call("a", "b"); }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "dispatch") {
+            continue;
+        }
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const &dispatch = std::get<tir::Sequence>(result->operation);
+        ASSERT_EQ(dispatch.steps.size(), 3U);
+        auto const &cases = std::get<tir::Conditional>(dispatch.result->operation);
+        auto const &first = std::get<tir::Call>(cases.consequent->operation);
+        auto const &second = std::get<tir::Call>(cases.alternate->operation);
+        EXPECT_NE(first.site.target->Function(), second.site.target->Function());
+        EXPECT_EQ(first.inputs.size(), 3U);
+        EXPECT_EQ(second.inputs.size(), 3U);
+        return;
+    }
+    FAIL() << "Missing typed union call";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedComparisonsKeepCheckedWidth)
 {
     public_lib::Context *context = nullptr;
