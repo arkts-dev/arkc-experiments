@@ -33,10 +33,10 @@ namespace varbinder {
 class LocalVariable;
 }
 namespace compiler {
-// The empty body supplies the scope for a constructor built in typed IR.
+// Empty blocks establish scopes for generated constructors and accessors built in typed IR.
 ir::MethodDefinition *CreateFieldConstructor(checker::Checker *checker, std::vector<ir::ClassProperty *> const &fields);
 ir::MethodDefinition *CreateFieldAccessor(checker::Checker *checker, ir::ClassProperty *field, checker::Type *type,
-                                          bool setter, checker::ObjectType *storageOwner = nullptr, bool overrides = false);
+                                          bool setter);
 bool HasInterfaceFieldAccessors(ir::ClassDefinition const *owner, ir::ClassProperty const *field);
 void MaterializeInheritedFieldAccessors(checker::Checker *checker, checker::ObjectType *owner,
                                         checker::ObjectType *storageOwner, varbinder::LocalVariable *field, bool getter,

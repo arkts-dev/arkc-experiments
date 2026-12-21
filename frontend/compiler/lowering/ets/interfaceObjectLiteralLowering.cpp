@@ -403,6 +403,21 @@ static void CheckImplementation(checker::Checker *checker, ir::ClassDeclaration 
     construction.TryCheckConstraints();
 }
 
+static void BuildImplementationMember(public_lib::Context *ctx, ir::MethodDefinition *method)
+{
+    auto *function = method->Function();
+    if (!function->IsGetterOrSetter()) {
+        BuildTypedBody(ctx, function);
+        return;
+    }
+    // Binding may group overloads. Each accessor still identifies its own field.
+    auto *origin = method->OriginalNode();
+    auto *field = origin != nullptr && origin->IsClassProperty() ? origin->AsClassProperty() : nullptr;
+    if (field == nullptr || !BuildFieldAccessorBody(ctx, function, field)) {
+        ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"object accessor body"}, method->Start());
+    }
+}
+
 static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir::AstNode *decl,
                                                     ir::ObjectExpression *literal = nullptr)
 {
@@ -478,20 +493,21 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
 
     CheckImplementation(checker, classDecl, templateSource);
     RefineSourceRanges(classDecl);
-    if (!checker->IsAnyError() && ctx->ShouldEmit(constructor->Function()) &&
-        !BuildFieldConstructorBody(ctx, constructor->Function(), readonlyFields)) {
-        checker->LogError(diagnostic::POSTCOND_FAILED, {"object constructor body"}, classDef->Start());
+    if (checker->IsAnyError() || !ctx->ShouldEmit(constructor->Function())) {
+        return classDecl;
     }
-    if (!checker->IsAnyError()) {
-        // Generated members enter the same body builder after their own check.
-        for (auto *node : classDecl->Definition()->Body()) {
-            if (node->IsMethodDefinition()) {
-                auto *method = node->AsMethodDefinition();
-                BuildTypedBody(ctx, method->Function());
-                for (auto *overload : method->Overloads()) {
-                    BuildTypedBody(ctx, overload->Function());
-                }
-            }
+    if (!BuildFieldConstructorBody(ctx, constructor->Function(), readonlyFields)) {
+        checker->LogError(diagnostic::POSTCOND_FAILED, {"object constructor body"}, classDef->Start());
+        return classDecl;
+    }
+    for (auto *node : classDef->Body()) {
+        if (node == constructor || !node->IsMethodDefinition()) {
+            continue;
+        }
+        auto *method = node->AsMethodDefinition();
+        BuildImplementationMember(ctx, method);
+        for (auto *overload : method->Overloads()) {
+            BuildImplementationMember(ctx, overload);
         }
     }
     return classDecl;

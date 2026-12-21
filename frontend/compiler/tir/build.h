@@ -45,6 +45,8 @@ void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, tir
 void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *function, ir::ScriptFunction *arityGetter,
                            checker::Signature const *source, checker::Signature const *invoke,
                            checker::Signature const *packer);
+[[nodiscard]] bool BuildFieldAccessorBody(public_lib::Context *ctx, ir::ScriptFunction *function,
+                                          ir::ClassProperty *field);
 [[nodiscard]] bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *function,
                                              std::vector<ir::ClassProperty *> const &fields);
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);

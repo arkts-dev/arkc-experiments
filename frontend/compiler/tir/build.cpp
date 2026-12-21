@@ -944,46 +944,92 @@ static bool BuildConstructor(public_lib::Context *ctx, ir::ScriptFunction *funct
     return true;
 }
 
-bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *function,
-                               std::vector<ir::ClassProperty *> const &fields)
+static bool HasFieldMethodLayout(ir::ScriptFunction *function, size_t count)
 {
     auto *signature = function->Signature();
     auto *scope = function->Scope();
     auto *body = function->Body();
-    if (signature == nullptr || scope == nullptr || !function->IsConstructor() || body == nullptr ||
-        !body->IsBlockStatement() || !body->AsBlockStatement()->Statements().empty() || signature->HasRestParameter() ||
-        signature->ArgCount() != fields.size() || scope->ParamScope()->Params().size() != signature->ArgCount() + 1U) {
+    return signature != nullptr && scope != nullptr && body != nullptr && body->IsBlockStatement() &&
+           body->AsBlockStatement()->Statements().empty() && !signature->HasRestParameter() &&
+           signature->ArgCount() == count && function->Params().size() == count &&
+           scope->ParamScope()->Params().size() == count + 1U;
+}
+
+static varbinder::LocalVariable *OwnField(ir::ScriptFunction *function, ir::ClassProperty *field)
+{
+    auto *binding = field->Id()->Variable();
+    if (field->Parent() != function->Signature()->Owner()->GetDeclNode() ||
+        field->HasAnyModifier(ir::ModifierFlags::STATIC) || binding == nullptr || !binding->IsLocalVariable() ||
+        tir::FieldStorage(binding) != field) {
+        return nullptr;
+    }
+    return binding->AsLocalVariable();
+}
+
+static bool StoreFieldParameter(public_lib::Context *ctx, tir::Block &code, tir::Field field,
+                                ir::ScriptFunction *function, size_t index)
+{
+    auto *parameter = ReadParameter(ctx, function, index);
+    if (!ctx->GetChecker()->Relation()->IsIdenticalTo(parameter->Type(), field.variable->TsType())) {
         return false;
     }
+    auto *input = CopyAssignmentInput(ctx, parameter);
+    if (input == nullptr) {
+        return false;
+    }
+    code.statements.emplace_back(tir::Evaluate {input, field});
+    return true;
+}
 
-    auto *checker = ctx->GetChecker();
-    auto *self = ReadThis(ctx, scope, function);
-    tir::Block code {scope, ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
+bool BuildFieldAccessorBody(public_lib::Context *ctx, ir::ScriptFunction *function, ir::ClassProperty *field)
+{
+    if (!function->IsGetterOrSetter() || !HasFieldMethodLayout(function, function->IsGetter() ? 0U : 1U)) {
+        return false;
+    }
+    auto *self = ReadThis(ctx, function->Scope(), field);
+    auto *binding = OwnField(function, field);
+    if (self == nullptr || binding == nullptr) {
+        return false;
+    }
+    tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
+    tir::Field storage {self, binding};
+    auto *result = function->Signature()->ReturnType();
+    if (function->IsGetter()) {
+        if (!ctx->GetChecker()->Relation()->IsIdenticalTo(binding->TsType(), result)) {
+            return false;
+        }
+        auto *read = ctx->Allocator()->New<tir::Value>(tir::Value {field, storage});
+        code.statements.emplace_back(tir::Return {field, read});
+    } else if (field->HasAnyModifier(ir::ModifierFlags::READONLY) ||
+               (!result->IsVoidType() && !result->IsUndefinedType()) ||
+               !StoreFieldParameter(ctx, code, storage, function, 0)) {
+        return false;
+    }
+    tir::InstallBody(ctx, function, std::move(code));
+    return true;
+}
+
+bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *function,
+                               std::vector<ir::ClassProperty *> const &fields)
+{
+    if (!function->IsConstructor() || !HasFieldMethodLayout(function, fields.size())) {
+        return false;
+    }
+    auto *self = ReadThis(ctx, function->Scope(), function);
+    tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
     if (self == nullptr ||
-        (signature->Owner()->SuperType() != nullptr && checker->ImplicitSuperConstructor(function) == nullptr) ||
+        (function->Signature()->Owner()->SuperType() != nullptr &&
+         ctx->GetChecker()->ImplicitSuperConstructor(function) == nullptr) ||
         !BuildConstructor(ctx, function, code)) {
         return false;
     }
-
     // The constructor parameters follow the selected fields, which can
     // be a subset of the fields initialized by the common prologue.
     for (size_t i = 0; i < fields.size(); ++i) {
-        auto *field = fields[i];
-        auto *binding = field->Id()->Variable();
-        if (field->Parent() != signature->Owner()->GetDeclNode() || binding == nullptr || !binding->IsLocalVariable() ||
-            tir::FieldStorage(binding) != field) {
+        auto *binding = OwnField(function, fields[i]);
+        if (binding == nullptr || !StoreFieldParameter(ctx, code, {self, binding}, function, i)) {
             return false;
         }
-        auto *value = ReadParameter(ctx, function, i);
-        if (!checker->Relation()->IsIdenticalTo(value->Type(), field->TsType())) {
-            return false;
-        }
-        auto *input = CopyAssignmentInput(ctx, value);
-        if (input == nullptr) {
-            return false;
-        }
-        code.statements.emplace_back(
-            tir::Evaluate {input, tir::Field {self, binding->AsLocalVariable(), field->TsType()}});
     }
     tir::InstallBody(ctx, function, std::move(code));
     return true;

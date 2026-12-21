@@ -4668,6 +4668,52 @@ TEST_F(GlobalObjectTypeTest, InterfaceAccessorsUseOneDeclarationBinding)
     EXPECT_TRUE(checked);
 }
 
+TEST_F(GlobalObjectTypeTest, ObjectLiteralAccessorsUseBoundStorageWithoutSourceOperations)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("carrier_accessors.ets", R"(
+        interface Counter { value: BigInt; }
+        function counter(): Counter { return {value: 1n}; }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    size_t getters = 0;
+    size_t setters = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto *origin = function->OriginalNode();
+        if (!function->IsGetterOrSetter() || origin == nullptr || !origin->IsClassProperty()) {
+            continue;
+        }
+        auto *field = origin->AsClassProperty();
+        EXPECT_TRUE(body->source->Statements().empty());
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        ASSERT_EQ(body->code.statements.size(), 1U);
+        auto const &statement = body->code.statements.front();
+        if (function->IsGetter()) {
+            auto *ret = std::get_if<tir::Return>(&statement);
+            ASSERT_NE(ret, nullptr);
+            ASSERT_NE(ret->value, nullptr);
+            auto *read = std::get_if<tir::Field>(&ret->value->operation);
+            ASSERT_NE(read, nullptr);
+            EXPECT_EQ(read->variable, field->Id()->Variable());
+            ++getters;
+        } else {
+            auto *write = std::get_if<tir::Evaluate>(&statement);
+            ASSERT_NE(write, nullptr);
+            auto *storage = std::get_if<tir::Field>(&write->destination);
+            ASSERT_NE(storage, nullptr);
+            EXPECT_EQ(storage->variable, field->Id()->Variable());
+            auto *copy = std::get_if<tir::Call>(&write->value->operation);
+            ASSERT_NE(copy, nullptr);
+            EXPECT_EQ(copy->site.kind, tir::CallSite::Kind::CONSTRUCT);
+            EXPECT_EQ(copy->site.target->Owner(), Checker()->GlobalBuiltinBigIntType());
+            ++setters;
+        }
+    }
+    EXPECT_EQ(getters, 1U);
+    EXPECT_EQ(setters, 1U);
+}
+
 TEST_F(GlobalObjectTypeTest, SubstitutionPreservesTheVarianceExemptionOnAParameterUse)
 {
     InitializeChecker("variance_use_substitution.ets", "class VarianceUse<T> {}");

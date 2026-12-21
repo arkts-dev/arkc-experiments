@@ -82,8 +82,8 @@ bool HasInterfaceFieldAccessors(ir::ClassDefinition const *owner, ir::ClassPrope
     });
 }
 
-static ir::AstNode *CreateFieldAccessorBody(Checker *checker, ObjectType *storageOwner, ir::ClassProperty *field,
-                                            bool setter)
+static ir::BlockStatement *CreateFieldAccessorBody(Checker *checker, ObjectType *storageOwner, ir::ClassProperty *field,
+                                                   bool setter)
 {
     auto *allocator = checker->Allocator();
     auto name = field->Id()->Name();
@@ -112,8 +112,9 @@ static ir::AstNode *CreateFieldAccessorBody(Checker *checker, ObjectType *storag
     return checker->ProgramAllocNode<ir::BlockStatement>(allocator, std::move(statements));
 }
 
-ir::MethodDefinition *CreateFieldAccessor(Checker *checker, ir::ClassProperty *field, checker::Type *type, bool setter,
-                                          ObjectType *storageOwner, bool overrides)
+static ir::MethodDefinition *CreateFieldAccessorDeclaration(Checker *checker, ir::ClassProperty *field,
+                                                            checker::Type *type, bool setter, bool overrides,
+                                                            ir::BlockStatement *body)
 {
     auto *allocator = checker->Allocator();
     auto name = field->Id()->Name();
@@ -136,9 +137,6 @@ ir::MethodDefinition *CreateFieldAccessor(Checker *checker, ir::ClassProperty *f
         parameters.push_back(checker->ProgramAllocNode<ir::ParameterExpression>(parameter, false, allocator));
     }
     ir::TypeNode *annotation = setter ? nullptr : checker->ProgramAllocNode<ir::OpaqueTypeNode>(type, allocator);
-    ir::AstNode *body = field->HasAnyModifier(ir::ModifierFlags::DECLARE)
-                            ? nullptr
-                            : CreateFieldAccessorBody(checker, storageOwner, field, setter);
     if (body == nullptr) {
         flags |= ir::ScriptFunctionFlags::EXTERNAL;
     }
@@ -156,6 +154,14 @@ ir::MethodDefinition *CreateFieldAccessor(Checker *checker, ir::ClassProperty *f
         [](ir::AstNode *node) { node->Iterate([node](ir::AstNode *child) { child->SetParent(node); }); });
     SetSourceRangesRecursively(method, field->Range());
     return method;
+}
+
+ir::MethodDefinition *CreateFieldAccessor(Checker *checker, ir::ClassProperty *field, checker::Type *type, bool setter)
+{
+    auto *allocator = checker->Allocator();
+    auto *body =
+        checker->ProgramAllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
+    return CreateFieldAccessorDeclaration(checker, field, type, setter, false, body);
 }
 
 static void BuildFieldAccessors(Checker *checker, ObjectType *owner, varbinder::LocalVariable *storage,
@@ -177,8 +183,11 @@ static void BuildFieldAccessors(Checker *checker, ObjectType *owner, varbinder::
         if (group != nullptr && (setter ? group->HasSetter() : group->HasGetter())) {
             continue;
         }
-        auto *method = CreateFieldAccessor(checker, field, type, setter, storageOwner,
-                                           setter ? setterOverride : getterOverride);
+        auto *body = field->HasAnyModifier(ir::ModifierFlags::DECLARE)
+                         ? nullptr
+                         : CreateFieldAccessorBody(checker, storageOwner, field, setter);
+        bool const overrides = setter ? setterOverride : getterOverride;
+        auto *method = CreateFieldAccessorDeclaration(checker, field, type, setter, overrides, body);
         method->SetParent(definition);
         ScopesInitPhase::RunExternalNode(method, checker->Binder());
         if (method->Parent() == definition) {
