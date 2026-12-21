@@ -1389,8 +1389,17 @@ struct UnboxVisitor final : public ir::visitor::EmptyAstVisitor {
     void HandleComparison(ir::BinaryExpression *binary)
     {
         auto *operation = binary->OperationType();
-        auto convert = [this, operation](ir::Expression *operand) {
+        bool const bigIntOrdering = binary->IsOrderedComparison() && operation->IsBigIntType();
+        auto convert = [this, operation, bigIntOrdering](ir::Expression *operand) {
+            auto *checker = uctx_->checker;
             auto *type = operand->TsType();
+            if (bigIntOrdering && !type->IsBigIntType()) {
+                // The checker already admitted this operand as numeric. Use
+                // the same unboxing and erased-carrier checks as other comparisons.
+                auto *primitive =
+                    checker->CheckIfFloatingPoint(type) ? checker->GlobalDoubleType() : checker->GlobalLongType();
+                return AdjustType(uctx_, operand, primitive);
+            }
             if (operation->IsReferenceType()) {
                 return AdjustType(uctx_, operand, uctx_->checker->MaybeBoxType(type));
             }

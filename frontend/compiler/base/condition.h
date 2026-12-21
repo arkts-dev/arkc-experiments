@@ -37,7 +37,6 @@ public:
 private:
     static bool CompileBinaryExpr(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
     static void CompileLogical(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
-    static bool CompileBinaryExprForBigInt(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
     static void CompileInstanceofExpr(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel);
 };
 }  // namespace ark::es2panda::compiler

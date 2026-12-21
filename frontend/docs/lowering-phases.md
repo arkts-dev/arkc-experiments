@@ -188,23 +188,9 @@ becomes
   `Unbox` assigns physical slots and verifies typed operations before making the original syntax visible again.
   Emission uses the verified body. Method bridges enter this path directly with their selected virtual target.
 
-- `BigIntLowering`: convert bigint constants in field initializer to constructor calls; convert strict equality for bigints to normal equality.
-
-```
-class C {
-  public v = 1234567890n;
-}
-
-let b = (new C().v === 987654321987654321n);
-```
-is converted to
-```
-class C {
-  public v = new BigInt("1234567890");
-}
-
-let b = (new C().v == 987654321987654321n);
-```
+  BigInt literals construct the value from their digits, including in field initializers.
+  Ordered comparisons convert an integral operand to BigInt. With a floating-point operand,
+  both values are compared as doubles. Neither conversion changes the source operands.
 
 - `OpAssignmentLowering`: convert compound assignments to simple ones
 ```

@@ -41,6 +41,7 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/bigIntLiteral.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/literals/charLiteral.h"
 #include "ir/expressions/literals/numberLiteral.h"
@@ -384,12 +385,34 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
     InstallForwarder(ctx, function, std::move(code), std::move(call));
 }
 
+static tir::Value const *ConstructBigInt(public_lib::Context *context, tir::Value const *value)
+{
+    auto *checker = context->GetChecker();
+    auto *type = checker->GlobalBuiltinBigIntType();
+    auto const &constructors = type->ConstructSignatures(checker);
+    auto ctor = std::find_if(constructors.begin(), constructors.end(), [checker, value](auto *signature) {
+        return signature->ArgCount() == 1U && signature->MinArgCount() == 1U && !signature->HasRestParameter() &&
+               checker->Relation()->IsIdenticalTo(signature->Params()[0]->TsType(), value->Type());
+    });
+    if (ctor == constructors.end()) {
+        return nullptr;
+    }
+    auto *allocator = context->Allocator();
+    ArenaVector<tir::Value const *> inputs({value}, allocator->Adapter());
+    tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, value->origin, type, *ctor};
+    return allocator->New<tir::Value>(tir::Value {value->origin, tir::Call {site, std::move(inputs)}});
+}
+
 static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expression const *expr)
 {
     auto *type = expr->TsType();
     auto make = [&](tir::Constant constant) {
         return context->Allocator()->New<tir::Value>(tir::Value {expr, constant});
     };
+    if (expr->IsBigIntLiteral()) {
+        auto *text = make({context->GetChecker()->GlobalBuiltinStringType(), expr->AsBigIntLiteral()->Str()});
+        return ConstructBigInt(context, text);
+    }
     if (expr->IsNumberLiteral()) {
         return make(tir::Constant::Number(type, expr->AsNumberLiteral()->Number()));
     }
@@ -725,20 +748,7 @@ static tir::Value const *CopyAssignmentInput(public_lib::Context *context, tir::
     if (value == nullptr || !value->Type()->IsBigIntType()) {
         return value;
     }
-    auto *checker = context->GetChecker();
-    auto *type = checker->GlobalBuiltinBigIntType();
-    auto const &constructors = type->ConstructSignatures(checker);
-    auto copy = std::find_if(constructors.begin(), constructors.end(), [checker, type](auto *signature) {
-        return signature->ArgCount() == 1U && signature->MinArgCount() == 1U && !signature->HasRestParameter() &&
-               checker->Relation()->IsIdenticalTo(signature->Params()[0]->TsType(), type);
-    });
-    if (copy == constructors.end()) {
-        return nullptr;
-    }
-    auto *allocator = context->Allocator();
-    ArenaVector<tir::Value const *> inputs({value}, allocator->Adapter());
-    tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, value->origin, type, *copy};
-    return allocator->New<tir::Value>(tir::Value {value->origin, tir::Call {site, std::move(inputs)}});
+    return ConstructBigInt(context, value);
 }
 
 static std::optional<tir::Statement> BuildStore(BodyBuilder const &body, ir::AssignmentExpression const *assignment)

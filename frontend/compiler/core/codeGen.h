@@ -390,8 +390,6 @@ public:
 
     void LoadAccumulatorString(const ir::AstNode *node, util::StringView str);
 
-    void LoadAccumulatorBigInt(const ir::AstNode *node, util::StringView str);
-
     void LoadAccumulatorUndefined(const ir::AstNode *node);
 
     void LoadAccumulatorNull([[maybe_unused]] const ir::AstNode *node);
@@ -454,8 +452,7 @@ public:
     void ConcatStrings(const ir::BinaryExpression *node, VReg lhs);
     void EmitStringConversion(const ir::Expression *argument, const checker::Type *parameter);
     void ToString(const ir::Expression *node, VReg arg);
-    void CallBigIntBinaryOperator(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
-    void CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
+    bool EmitBigIntBinary(ir::BinaryExpression const *node, Label *ifFalse = nullptr);
     void BuildTemplateString(const ir::TemplateLiteral *node);
     void EmitCall(tir::SourceCall const &call);
     void CopyAssignedBigInt(ir::AstNode const *origin, ir::Expression const *value);

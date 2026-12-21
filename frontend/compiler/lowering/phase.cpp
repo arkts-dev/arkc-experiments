@@ -21,7 +21,6 @@
 #include "compiler/lowering/ets/arrayConversionLowering.h"
 #include "compiler/lowering/ets/arrayForOfLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
-#include "compiler/lowering/ets/bigintLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/conditionalSimplifyLowering.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
@@ -133,7 +132,6 @@ std::vector<Phase *> GetPhaseList()
         new ImplicitConversionLowering,
         new RestArgsLowering,
         new DestructuringPhase,
-        new BigIntLowering,
         new ObjectIteratorLowering,
         new ArrayForOfLowering,
         // Iteration and destructuring must expose their stores before capture boxing.

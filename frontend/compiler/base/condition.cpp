@@ -16,7 +16,6 @@
 #include "checker/semanticAnalyzerHelpers.h"
 #include "compiler/core/codeGen.h"
 #include "condition.h"
-#include "generated/signatures.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -24,54 +23,6 @@
 #include "ir/expressions/unaryExpression.h"
 
 namespace ark::es2panda::compiler {
-bool Condition::CompileBinaryExprForBigInt(CodeGen *etsg, const ir::BinaryExpression *expr, Label *falseLabel)
-{
-    if ((expr->Left()->TsType() == nullptr) || (expr->Right()->TsType() == nullptr)) {
-        return false;
-    }
-
-    if (!expr->Left()->TsType()->IsBigIntType()) {
-        return false;
-    }
-
-    if (!expr->Right()->TsType()->IsBigIntType()) {
-        return false;
-    }
-
-    std::string_view signature = compiler::Signatures::ANY;
-    switch (expr->OperatorType()) {
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN:
-            signature = compiler::Signatures::BUILTIN_BIGINT_OPERATOR_LESS_THAN;
-            break;
-        case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
-            signature = compiler::Signatures::BUILTIN_BIGINT_OPERATOR_LESS_THAN_EQUAL;
-            break;
-        case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
-            signature = compiler::Signatures::BUILTIN_BIGINT_OPERATOR_GREATER_THAN;
-            break;
-        case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
-            signature = compiler::Signatures::BUILTIN_BIGINT_OPERATOR_GREATER_THAN_EQUAL;
-            break;
-        default:
-            // Other operations are handled in the CompileBinaryExpr function
-            return false;
-    }
-
-    auto ttctx = TargetTypeContext(etsg, expr->OperationType());
-    RegScope rs(etsg);
-    VReg lhs = etsg->AllocReg();
-    etsg->Compile(expr->Left());
-    etsg->ApplyConversionAndStoreAccumulator(expr->Left(), lhs, expr->OperationType());
-    etsg->Compile(expr->Right());
-    etsg->ApplyConversion(expr->Right(), expr->OperationType());
-    compiler::VReg rhs = etsg->AllocReg();
-    etsg->StoreAccumulator(expr, rhs);
-    etsg->CallBigIntBinaryComparison(expr, lhs, rhs, signature);
-    etsg->BranchIfFalse(expr, falseLabel);
-
-    return true;
-}
-
 void Condition::CompileInstanceofExpr(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel)
 {
     ES2PANDA_ASSERT(binExpr->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF);
@@ -110,7 +61,7 @@ void Condition::CompileLogical(CodeGen *etsg, const ir::BinaryExpression *binExp
 
 bool Condition::CompileBinaryExpr(CodeGen *etsg, const ir::BinaryExpression *binExpr, Label *falseLabel)
 {
-    if (CompileBinaryExprForBigInt(etsg, binExpr, falseLabel)) {
+    if (binExpr->IsOrderedComparison() && etsg->EmitBigIntBinary(binExpr, falseLabel)) {
         return true;
     }
 

@@ -447,6 +447,18 @@ signatures:
     ref: BUILTIN_BIGINT_CTOR_BIGINT
 
   - callee: BUILTIN_BIGINT
+    method_name: $CTOR
+    params: [PRIMITIVE_LONG]
+    return_type: PRIMITIVE_VOID
+    ref: BUILTIN_BIGINT_CTOR_LONG
+
+  - callee: BUILTIN_BIGINT
+    method_name: doubleValue
+    params: []
+    return_type: PRIMITIVE_DOUBLE
+    ref: BUILTIN_BIGINT_DOUBLE_VALUE
+
+  - callee: BUILTIN_BIGINT
     method_name: negate
     params: []
     return_type: BUILTIN_BIGINT

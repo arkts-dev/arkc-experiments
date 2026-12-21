@@ -185,6 +185,50 @@ function looseEqualityTests() {
     arktest.assertTrue((-1n).doubleValue() == -1);
 }
 
+class BigIntOperand<T> {
+    value: T;
+    constructor(value: T) { this.value = value; }
+}
+
+function orderedLong<T extends Long>(value: BigIntOperand<T>, bound: bigint): boolean {
+    return value.value < bound;
+}
+
+function orderedDouble<T extends Double>(bound: bigint, value: BigIntOperand<T>): boolean {
+    return bound <= value.value;
+}
+
+function comparisonEffects(): void {
+    let trace = 0;
+    const big = (digit: int): bigint => { trace = trace * 10 + digit; return 9007199254740993n; };
+    const integral = (digit: int): long => { trace = trace * 10 + digit; return 9007199254740992 as long; };
+    const floating = (digit: int): double => { trace = trace * 10 + digit; return NaN; };
+    arktest.assertTrue(big(1) > integral(2));
+    if (floating(3) >= big(4)) {
+        arktest.assertTrue(false);
+    }
+    integral(5) < big(6);
+    arktest.assertEQ(trace, 123456);
+
+    const rounded = 9007199254740992.0;
+    arktest.assertTrue(rounded >= 9007199254740993n);
+    arktest.assertTrue(16777217n > (16777216.0 as float));
+    arktest.assertTrue(orderedDouble<Double>(9007199254740993n, new BigIntOperand<Double>(new Double(rounded))));
+    arktest.assertTrue(orderedLong<Long>(new BigIntOperand<Long>(new Long(Long.MAX_VALUE)), 9223372036854775808n));
+    arktest.assertTrue(-9223372036854775808n >= Long.MIN_VALUE);
+    arktest.assertTrue(9223372036854775807n >= Long.MAX_VALUE);
+
+    const erased: Any = new BigIntOperand<string>("not a long");
+    let caught = false;
+    try {
+        (erased as BigIntOperand<Long>).value < big(7);
+    } catch (error) {
+        caught = error instanceof ClassCastError;
+    }
+    arktest.assertTrue(caught);
+    arktest.assertEQ(trace, 123456);
+}
+
 function main() {
     basicComparison();
     floatPointComp();
@@ -204,4 +248,5 @@ function main() {
     moreBoundaryTests();
     strictEqualityTests();
     looseEqualityTests();
+    comparisonEffects();
 }

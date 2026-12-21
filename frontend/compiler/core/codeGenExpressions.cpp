@@ -895,6 +895,7 @@ void CodeGen::LoadThis(const ir::AstNode *node)
 void CodeGen::CreateBigIntObject(const ir::AstNode *node, VReg arg0, std::string_view signature)
 {
     Ra().Emit<InitobjShort>(node, AssemblerSignatureReference(signature), arg0, dummyReg_);
+    SetAccumulatorType(Checker()->GlobalBigIntType());
 }
 
 void CodeGen::EmitEtsAsyncAwait([[maybe_unused]] const ir::AstNode *node, [[maybe_unused]] const VReg promise)
@@ -2207,12 +2208,6 @@ void CodeGen::LoadAccumulatorString(const ir::AstNode *node, util::StringView st
     SetAccumulatorType(Checker()->GlobalBuiltinStringType());
 }
 
-void CodeGen::LoadAccumulatorBigInt(const ir::AstNode *node, util::StringView str)
-{
-    Sa().Emit<LdaStr>(node, str);
-    SetAccumulatorType(Checker()->GlobalBigIntType());
-}
-
 void CodeGen::LoadAccumulatorUndefined(const ir::AstNode *node)
 {
     Sa().Emit<LdaNull>(node);
@@ -2497,23 +2492,97 @@ void CodeGen::CreateStringBuilder(const ir::BinaryExpression *node, VReg lhs, VR
     }
 }
 
-void CodeGen::CallBigIntBinaryOperator(const ir::Expression *node, VReg lhs, VReg rhs, const util::StringView signature)
+static std::string_view BigIntOperator(lexer::TokenType op)
 {
-    LoadAccumulator(node, lhs);
-    CallExact(node, signature, lhs, rhs);
-    SetAccumulatorType(Checker()->GlobalBigIntType());
+    using lexer::TokenType;
+    switch (op) {
+        case TokenType::PUNCTUATOR_PLUS:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_ADD;
+        case TokenType::PUNCTUATOR_MINUS:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_SUBTRACT;
+        case TokenType::PUNCTUATOR_MULTIPLY:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_MULTIPLY;
+        case TokenType::PUNCTUATOR_DIVIDE:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_DIVIDE;
+        case TokenType::PUNCTUATOR_MOD:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_MODULE;
+        case TokenType::PUNCTUATOR_BITWISE_OR:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_BITWISE_OR;
+        case TokenType::PUNCTUATOR_BITWISE_AND:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_BITWISE_AND;
+        case TokenType::PUNCTUATOR_BITWISE_XOR:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_BITWISE_XOR;
+        case TokenType::PUNCTUATOR_LEFT_SHIFT:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_LEFT_SHIFT;
+        case TokenType::PUNCTUATOR_RIGHT_SHIFT:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_RIGHT_SHIFT;
+        case TokenType::PUNCTUATOR_GREATER_THAN:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_GREATER_THAN;
+        case TokenType::PUNCTUATOR_LESS_THAN:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_LESS_THAN;
+        case TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_GREATER_THAN_EQUAL;
+        case TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_LESS_THAN_EQUAL;
+        case TokenType::PUNCTUATOR_EXPONENTIATION:
+        case TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL:
+            return Signatures::BUILTIN_BIGINT_OPERATOR_EXPONENTIATION;
+        default:
+            return {};
+    }
 }
 
-void CodeGen::CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VReg rhs,
-                                         const util::StringView signature)
+bool CodeGen::EmitBigIntBinary(ir::BinaryExpression const *node, Label *ifFalse)
 {
-    RegScope rs(this);
-    const VReg argStart = AllocReg();
-    const VReg argEnd = AllocReg();
-    Ra().Emit<MovObj>(node, argStart, lhs);
-    Ra().Emit<MovObj>(node, argEnd, rhs);
-    Rra().Emit<CallRange>(node, argStart, 2, AssemblerSignatureReference(signature), argStart);
-    SetAccumulatorType(Checker()->GlobalBooleanType());
+    auto *operation = node->OperationType();
+    if (operation == nullptr || !operation->IsBigIntType()) {
+        return false;
+    }
+    auto signature = BigIntOperator(node->OperatorType());
+    if (signature.empty()) {
+        return false;
+    }
+    ES2PANDA_ASSERT(ifFalse == nullptr || node->IsOrderedComparison());
+
+    auto *checker = Checker();
+    // Unbox supplied the primitive operand in its comparison representation.
+    // LEGACY: floating-point ordering rounds the bigint to double, so
+    // 9007199254740993n can compare <= 2^53. Integral ordering is exact.
+    bool const floating = node->Left()->TsType()->IsDoubleType() || node->Right()->TsType()->IsDoubleType();
+    auto *type = floating ? checker->GlobalDoubleType() : operation;
+    auto ttctx = TargetTypeContext(this, type);
+    RegScope scope(this);
+    auto emitOperand = [this, checker, floating](ir::Expression const *operand) {
+        Compile(operand);
+        if (operand->TsType()->IsBigIntType()) {
+            ApplyConversion(operand, checker->GlobalBigIntType());
+            if (floating) {
+                CallExactDevirtual(operand, Signatures::BUILTIN_BIGINT_DOUBLE_VALUE, MoveAccToReg(operand));
+                SetAccumulatorType(checker->GlobalDoubleType());
+            }
+        } else if (!floating) {
+            ES2PANDA_ASSERT(GetAccumulatorType()->IsLongType());
+            CreateBigIntObject(operand, MoveAccToReg(operand), Signatures::BUILTIN_BIGINT_CTOR_LONG);
+        }
+    };
+    emitOperand(node->Left());
+    auto lhs = MoveAccToReg(node->Left());
+    emitOperand(node->Right());
+
+    if (floating) {
+        auto *failure = ifFalse == nullptr ? AllocLabel() : ifFalse;
+        Condition(node, node->OperatorType(), lhs, failure);
+        if (ifFalse == nullptr) {
+            ToBinaryResult(node, failure);
+        }
+    } else {
+        CallExact(node, signature, lhs, MoveAccToReg(node->Right()));
+        SetAccumulatorType(node->IsOrderedComparison() ? checker->GlobalBooleanType() : operation);
+        if (ifFalse != nullptr) {
+            BranchIfFalse(node, ifFalse);
+        }
+    }
+    return true;
 }
 
 void CodeGen::BuildTemplateString(const ir::TemplateLiteral *node)
