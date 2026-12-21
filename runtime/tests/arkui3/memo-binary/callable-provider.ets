@@ -49,3 +49,33 @@ function draw(value: string): string {
 export function render(__memo_context: StateContext, __memo_id: int, value: string): string {
     return draw(value);
 }
+
+class Counter {
+    total: int;
+    constructor(value: int) { this.total = value; }
+}
+
+let allocations = 0;
+export function allocationCount(): int { return allocations; }
+
+function create(value: int): Counter {
+    ++allocations;
+    return new Counter(value);
+}
+
+@memo
+function calculate(value: int): int {
+    if (value < 0) { return -1; }
+    const seed = (): int => { return value; };
+    const shared = create(seed());
+    const add = (delta: int): void => { shared.total = shared.total + delta; };
+    const read = (): int => { return shared.total; };
+    const apply = (delta: int): int => { add(delta); return read(); };
+    const first = apply(2);
+    return first * 100 + apply(4);
+}
+
+@memo_entry
+export function renderLocals(__memo_context: StateContext, __memo_id: int, value: int): int {
+    return calculate(value);
+}

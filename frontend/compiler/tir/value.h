@@ -234,10 +234,16 @@ struct ObjectLiteral {
     Value *next;
 };
 
+// A checked arrow remains at its evaluation point while compiling the group.
+// Its constructor replaces this value before the typed bodies are installed.
+struct ClosureAllocation {
+    checker::Type const *type;
+};
+
 struct Value {
     ir::AstNode const *origin;
     std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, RestArray, Constant,
-                 Arithmetic, Cast, Call, Conditional, Sequence, ObjectLiteral>
+                 Arithmetic, Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation>
         operation;
 
     checker::Type const *Type() const;

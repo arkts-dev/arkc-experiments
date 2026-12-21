@@ -16,11 +16,14 @@
 #ifndef ES2PANDA_COMPILER_TIR_TRANSFORM_H
 #define ES2PANDA_COMPILER_TIR_TRANSFORM_H
 
+#include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/value.h"
 
 #include <optional>
 #include <unordered_map>
+#include <variant>
+#include <vector>
 
 namespace ark::es2panda::compiler {
 
@@ -30,14 +33,31 @@ struct PlannedCall {
     Span<varbinder::LocalVariable *const> leading {};
 };
 
+struct DeferredClosure {
+    PreparedClosure closure;
+    tir::Block code;
+    struct Argument {
+        std::variant<tir::Call *, ir::CallExpression *> call;
+        size_t index;
+        CallbackArgument const &edit;
+    };
+    using Destination = std::variant<Argument, tir::Value *>;
+    Destination destination;
+
+    bool Install(public_lib::Context *ctx);
+};
+
 struct PlannedCalls {
     std::unordered_map<ir::CallExpression const *, PlannedCall> sites;
     std::vector<PlannedCall *> ready;
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
+    std::vector<DeferredClosure> closures;
+
+    tir::Value const *BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
+                                   LocalBindings const &outer);
 };
 
-struct PreparedClosure;
-bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction *source, tir::Block &code, PlannedCalls &calls,
+bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source, tir::Block &code, PlannedCalls &calls,
                       Span<varbinder::LocalVariable *const> leading, FunctionBody::Transform const &transform,
                       PreparedClosure const *closure = nullptr, tir::EntryLayout const *layout = nullptr);
 bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code);

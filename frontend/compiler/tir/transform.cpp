@@ -60,35 +60,37 @@ bool FunctionBody::ReturnIf(tir::Value const *condition, tir::Value const *value
     return true;
 }
 
-struct DeferredClosure {
-    PreparedClosure closure;
-    tir::Block code;
-    using Caller = std::variant<tir::Call *, ir::CallExpression *>;
-    Caller call;
-    size_t index;
-    CallbackArgument const *argument;
-
-    bool Install(public_lib::Context *ctx)
-    {
-        if (auto *source = std::get_if<ir::CallExpression *>(&call)) {
-            return InstallCallback(ctx, closure, std::move(code), (*source)->Arguments()[index]);
-        }
-        tir::ValueBuilder values(ctx, closure.source);
-        std::vector<tir::Value const *> captures;
-        for (auto const &entry : closure.captures) {
-            captures.push_back(values.Read(entry.binding.slot));
-        }
-        auto *operand = CommitClosure(ctx, closure, std::move(code), {captures.data(), captures.size()});
-        if (operand != nullptr && argument->wrap) {
-            operand = argument->wrap(operand, closure.physical);
-        }
+bool DeferredClosure::Install(public_lib::Context *ctx)
+{
+    auto *argument = std::get_if<Argument>(&destination);
+    if (argument != nullptr && std::holds_alternative<ir::CallExpression *>(argument->call)) {
+        auto *source = std::get<ir::CallExpression *>(argument->call);
+        return InstallCallback(ctx, closure, std::move(code), source->Arguments()[argument->index]);
+    }
+    tir::ValueBuilder values(ctx, closure.source);
+    std::vector<tir::Value const *> captures;
+    for (auto const &entry : closure.captures) {
+        captures.push_back(values.Read(entry.binding.slot));
+    }
+    auto *operand = CommitClosure(ctx, closure, std::move(code), {captures.data(), captures.size()});
+    if (operand == nullptr) {
+        return false;
+    }
+    if (argument == nullptr) {
+        auto *value = std::get<tir::Value *>(destination);
+        ES2PANDA_ASSERT(std::holds_alternative<tir::ClosureAllocation>(value->operation));
+        value->operation = operand->operation;
+        return true;
+    }
+    if (argument->edit.wrap) {
+        operand = argument->edit.wrap(operand, closure.physical);
         if (operand == nullptr) {
             return false;
         }
-        std::get<tir::Call *>(call)->inputs[index] = operand;
-        return true;
     }
-};
+    std::get<tir::Call *>(argument->call)->inputs[argument->index] = operand;
+    return true;
+}
 
 static bool BindCallback(checker::TypeRelation *relation, tir::EntryLayout &layout, size_t index, checker::Type *type)
 {
@@ -121,31 +123,43 @@ static checker::Type *ProjectCallbackSlot(checker::Checker *checker, checker::Ty
     return optional ? checker::CreateUnionType(checker, {slot, undefined}) : slot;
 }
 
-static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, CallbackArgument const &arg,
-                         PlannedCalls &calls, std::vector<DeferredClosure> &pending, DeferredClosure::Caller call,
-                         size_t index)
+static bool QueueClosure(public_lib::Context *ctx, PreparedClosure &&prepared, PlannedCalls &calls,
+                         DeferredClosure::Destination destination)
 {
+    auto *argument = std::get_if<DeferredClosure::Argument>(&destination);
     tir::Block code {prepared.implementation->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    if (arg.thunk != nullptr) {
+    if (argument != nullptr && argument->edit.thunk != nullptr) {
         if (!BuildThunkBody(ctx, prepared, code)) {
             return false;
         }
     } else {
         auto *source = prepared.source->AsArrowFunctionExpression()->Function();
-        if (!BuildAdaptedBody(ctx, source, code, calls, prepared.leading, arg.transform, &prepared)) {
+        FunctionBody::Transform const identity;
+        auto const &transform = argument != nullptr ? argument->edit.transform : identity;
+        if (!BuildAdaptedBody(ctx, source, code, calls, prepared.leading, transform, &prepared)) {
             return false;
         }
     }
     if (code.FallsThrough()) {
         return false;
     }
-    pending.push_back({std::move(prepared), std::move(code), call, index, &arg});
+    calls.closures.push_back({std::move(prepared), std::move(code), destination});
     return true;
 }
 
+tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
+                                             LocalBindings const &outer)
+{
+    auto prepared = PrepareClosure(ctx, source, {}, &outer);
+    if (!prepared || !ctx->GetChecker()->Relation()->IsSubtypeOf(prepared->physical, source->TsType())) {
+        return nullptr;
+    }
+    auto *value = ctx->Allocator()->New<tir::Value>(tir::Value {source, tir::ClosureAllocation {source->TsType()}});
+    return QueueClosure(ctx, std::move(*prepared), *this, value) ? value : nullptr;
+}
+
 static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &arg, ir::Expression *expr,
-                            PlannedCall const &plan, size_t inputIndex, checker::Type const *slot, PlannedCalls &calls,
-                            std::vector<DeferredClosure> &pending)
+                            PlannedCall const &plan, size_t inputIndex, checker::Type const *slot, PlannedCalls &calls)
 {
     auto bindings = calls.bindings.find(plan.edit->caller);
     auto *outer = bindings == calls.bindings.end() ? nullptr : &bindings->second;
@@ -170,7 +184,7 @@ static bool PrepareCallback(public_lib::Context *ctx, CallbackArgument const &ar
         }
     }
 
-    return QueueClosure(ctx, std::move(*prepared), arg, calls, pending, plan.call, inputIndex);
+    return QueueClosure(ctx, std::move(*prepared), calls, DeferredClosure::Argument {plan.call, inputIndex, arg});
 }
 
 using EntryParameters = decltype(public_lib::Context::entryLayouts);
@@ -290,7 +304,7 @@ static bool PrepareFunction(public_lib::Context *ctx, FunctionAdaptation const &
 }
 
 static bool PrepareReference(public_lib::Context *ctx, EntryParameters &entries, ReferenceArgument const &site,
-                             PlannedCalls &calls, std::vector<DeferredClosure> &pending)
+                             PlannedCalls &calls)
 {
     auto *call = site.call;
     auto const &arg = site.callback;
@@ -330,7 +344,7 @@ static bool PrepareReference(public_lib::Context *ctx, EntryParameters &entries,
         }
         auto closure = PrepareClosure(ctx, argument->AsArrowFunctionExpression(), types);
         return closure && bind(closure->physical, closure->leading) &&
-               QueueClosure(ctx, std::move(*closure), arg, calls, pending, call, arg.index);
+               QueueClosure(ctx, std::move(*closure), calls, DeferredClosure::Argument {call, arg.index, arg});
     }
     auto *binding = selected->OwnerVar();
     if (binding == nullptr || binding->Declaration() == nullptr ||
@@ -369,7 +383,7 @@ static checker::Type *ResolveCallbackSlot(checker::Checker *checker, tir::EntryL
 }
 
 static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, EntryParameters &entries,
-                        PlannedCalls &calls, std::vector<DeferredClosure> &pending)
+                        PlannedCalls &calls)
 {
     auto const &edit = *plan.edit;
     auto &call = *plan.call;
@@ -457,9 +471,8 @@ static bool PrepareCall(public_lib::Context *ctx, PlannedCall const &plan, Entry
             }
             continue;
         }
-        if (arg.index >= expr->Arguments().size() ||
-            !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], plan, layout.leading.size() + arg.index, slot,
-                             calls, pending)) {
+        if (arg.index >= expr->Arguments().size() || !PrepareCallback(ctx, arg, expr->Arguments()[arg.index], plan,
+                                                                      layout.leading.size() + arg.index, slot, calls)) {
             return false;
         }
     }
@@ -541,7 +554,6 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
 
     EntryParameters entries;
     PlannedCalls requested;
-    std::vector<DeferredClosure> pending;
     Bodies bodies;
     for (auto const &edit : calls) {
         if (edit.caller == nullptr || context->bodies.count(edit.caller) != 0 || edit.call == nullptr ||
@@ -555,7 +567,7 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
         }
     }
     for (auto const &site : references) {
-        if (site.call == nullptr || !PrepareReference(context, entries, site, requested, pending)) {
+        if (site.call == nullptr || !PrepareReference(context, entries, site, requested)) {
             return false;
         }
     }
@@ -573,7 +585,7 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
     // Preparing a callback builds its body and can expose more calls.
     // Every requested source site must produce exactly one typed instruction.
     for (size_t i = 0; i < requested.ready.size(); ++i) {
-        if (!PrepareCall(context, *requested.ready[i], entries, requested, pending)) {
+        if (!PrepareCall(context, *requested.ready[i], entries, requested)) {
             return false;
         }
     }
@@ -583,7 +595,7 @@ bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls
 
     // Only now can generated declarations become visible. A rejected plan
     // consumes neither closure names nor slots in an imported entry.
-    for (auto &item : pending) {
+    for (auto &item : requested.closures) {
         if (!item.Install(context)) {
             if (!context->GetChecker()->IsAnyError()) {
                 context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"typed closure"},

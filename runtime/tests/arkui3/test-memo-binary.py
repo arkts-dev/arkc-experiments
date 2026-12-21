@@ -135,6 +135,10 @@ def main(package_config, ark_build):
                 repeated = compile_module(driver, directory / 'repeat', fixture / 'repeat.ets', options, (),
                                           expect_no_recheck=True)
                 run_modules(ark_build, stdlib, directory / 'repeat', 'memo_repeat', producer, repeated)
+                # An earlier closure captures a tracked parameter. Two later
+                # closures must share one mutable local, even on a declined plan.
+                captures = compile_module(driver, directory / 'capture', fixture / 'mutable-capture.ets', options, ())
+                run_modules(ark_build, stdlib, directory / 'capture', 'memo_mutable_capture', producer, captures)
                 # Callback frames and named declarations share one checked plan.
                 owned = compile_module(driver, directory / 'owned', fixture / 'owned-declaration.ets', options,
                                        (fixture / 'inferred-entry.ets', fixture / 'cached-declaration.ets',

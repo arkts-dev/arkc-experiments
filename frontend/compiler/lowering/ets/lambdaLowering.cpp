@@ -972,7 +972,7 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
 }
 
 template <typename Operand, typename TypeOf>
-static checker::Signature const *SelectClosureConstructor(checker::Checker *checker, ir::AstNode *origin,
+static checker::Signature const *SelectClosureConstructor(checker::Checker *checker, ir::AstNode const *origin,
                                                           checker::ObjectType *type,
                                                           Span<Operand const *const> arguments, TypeOf typeOf)
 {
@@ -1089,7 +1089,7 @@ static bool CanCaptureByValue(ArenaSet<varbinder::Variable *> const &captures, i
     });
 }
 
-static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context *ctx, ir::Expression *source,
+static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context *ctx, ir::Expression const *source,
                                                             checker::Signature const *sourceSignature,
                                                             Span<checker::Type *const> leadingTypes,
                                                             LocalBindings const *outer)
@@ -1179,7 +1179,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
                             std::move(captures)};
 }
 
-std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
+std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
                                               Span<checker::Type *const> leadingTypes, LocalBindings const *outer)
 {
     if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->TsType() == nullptr ||
@@ -1207,8 +1207,8 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
     return PrepareImplementation(ctx, source, declared, leadingTypes, outer);
 }
 
-std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression *source, checker::ArrowType *type,
-                                            LocalBindings const &outer)
+std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
+                                            checker::ArrowType *type, LocalBindings const &outer)
 {
     if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->IsArrowFunctionExpression() ||
         source->TsType() == nullptr || type == nullptr) {
@@ -1277,7 +1277,7 @@ bool InstallCallback(public_lib::Context *ctx, PreparedClosure const &prepared, 
     if (closure == nullptr) {
         return false;
     }
-    auto *allocation = CreateConstructorCall(ctx, prepared.source, prepared.physical, closure, &info);
+    auto *allocation = CreateConstructorCall(ctx, argument, prepared.physical, closure, &info);
     if (allocation == nullptr) {
         return false;
     }

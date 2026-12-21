@@ -196,7 +196,7 @@ namespace ark::es2panda::compiler {
 
 struct BodyBuilder {
     public_lib::Context *ctx;
-    ir::ScriptFunction *function;
+    ir::ScriptFunction const *function;
     tir::Block &root;
     PlannedCalls *calls {};
 
@@ -1264,6 +1264,9 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     if (expr->IsLiteral()) {
         return BuildLiteral(ctx, expr);
     }
+    if (expr->IsArrowFunctionExpression() && adaptation != nullptr && calls != nullptr) {
+        return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), adaptation->locals);
+    }
     if (expr->IsCallExpression()) {
         return BuildCall(*this, expr->AsCallExpression());
     }
@@ -1753,7 +1756,9 @@ static bool InitializeParameter(BodyBuilder const &builder, ir::ParameterExpress
     }
     auto const &decls = statements[0]->AsVariableDeclaration()->Declarators();
     auto first = builder.calls->ready.size();
-    if (decls.size() != 1 || !builder.Statement(builder.root, statements[0])) {
+    auto closures = builder.calls->closures.size();
+    if (decls.size() != 1 || !builder.Statement(builder.root, statements[0]) ||
+        builder.calls->closures.size() != closures) {
         return false;
     }
     // A deferred closure would use the body's captures before its
@@ -1769,7 +1774,7 @@ static bool InitializeParameter(BodyBuilder const &builder, ir::ParameterExpress
     return binding.input.slot != nullptr;
 }
 
-bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction *source, tir::Block &code, PlannedCalls &calls,
+bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source, tir::Block &code, PlannedCalls &calls,
                       Span<varbinder::LocalVariable *const> leading, FunctionBody::Transform const &transform,
                       PreparedClosure const *closure, tir::EntryLayout const *layout)
 {

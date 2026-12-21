@@ -18,7 +18,7 @@ module memo_callable_client
 import { memo, memo_entry } from 'arkui.incremental.runtime.annotations';
 import { initCurrentStateManager, getCurrentStateManager, mutableState, TestNode, testTick } from 'arkui.incremental.runtime';
 import { StateContext } from 'arkui.incremental.runtime.state';
-import { apply, callbackRuns, render } from 'memo_callable_provider';
+import { allocationCount, apply, callbackRuns, render, renderLocals } from 'memo_callable_provider';
 
 function join(value: string, suffix: string): string { return value + suffix; }
 
@@ -41,6 +41,10 @@ function main(): void {
         arktest.assertEQ(render(context, 211, value), value + "!!");
         arktest.assertEQ(renderImported(context, 223, value), value + "?");
         arktest.assertEQ(callbackRuns(), pulse.value < 2 ? 2 : 4);
+        const localInput = pulse.value < 2 ? 5 : 6;
+        arktest.assertEQ(renderLocals(context, 307, -1), -1);
+        arktest.assertEQ(renderLocals(context, 311, localInput), pulse.value < 2 ? 711 : 812);
+        arktest.assertEQ(allocationCount(), pulse.value < 2 ? 1 : 2);
         ++renders;
     });
     testTick(root);

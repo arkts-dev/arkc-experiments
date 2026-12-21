@@ -52,7 +52,7 @@ struct Capture {
 // The source arrow keeps its checked signature. The physical arrow describes
 // the interface and implementation accepted by the adapted call.
 struct PreparedClosure {
-    ir::Expression *source;
+    ir::Expression const *source;
     ir::ScriptFunction *implementation;
     checker::ArrowType *physical;
     Span<varbinder::LocalVariable *const> leading;
@@ -63,11 +63,11 @@ struct PreparedClosure {
     void BindCaptures(LocalBindings &locals) const;
 };
 
-std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression *source,
+std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
                                               Span<checker::Type *const> leadingTypes,
                                               LocalBindings const *outer = nullptr);
-std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression *source, checker::ArrowType *type,
-                                            LocalBindings const &outer);
+std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
+                                            checker::ArrowType *type, LocalBindings const &outer);
 tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
                                 Span<tir::Value const *const> captureOperands = {});
 
