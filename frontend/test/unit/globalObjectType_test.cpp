@@ -2469,6 +2469,74 @@ TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
     EXPECT_EQ(seen, 4U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedStaticFieldsUseTheirDefiningStorageWithoutAReceiver)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("static_fields.ets", R"(
+        enum Mode { Fixed, Stretched }
+        class Cell {
+            static slot: long = 0;
+            value: long = 1;
+        }
+        type Alias = Cell;
+        function inspect(cell: Cell): long {
+            Mode.Stretched;
+            return cell.value;
+        }
+        function store(cell: Cell, value: int): void { Alias.slot = value; }
+    )", [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    auto *relation = Checker()->Relation();
+    size_t seen = 0;
+    for (auto const &[function, body] : context->bodies) {
+        auto name = function->Id()->Name();
+        if (name == "inspect") {
+            ASSERT_TRUE(tir::VerifyBody(relation, function, *body));
+            auto malformed = *body;
+            auto &statement = std::get<tir::Evaluate>(malformed.code.statements.front());
+            auto enumValue = *statement.value;
+            statement.value = &enumValue;
+            auto &field = std::get<tir::Field>(enumValue.operation);
+            EXPECT_EQ(field.receiver, nullptr);
+            EXPECT_EQ(field.variable, enumValue.origin->AsMemberExpression()->PropVar());
+            ASSERT_NE(tir::FieldStorage(field.variable), nullptr);
+            EXPECT_TRUE(tir::FieldStorage(field.variable)->HasAnyModifier(ir::ModifierFlags::STATIC));
+            auto *type = field.type;
+            field.type = Checker()->GlobalBuiltinStringType();
+            EXPECT_FALSE(tir::VerifyBody(relation, function, malformed));
+            field.type = type;
+
+            auto &ret = std::get<tir::Return>(malformed.code.statements.back());
+            auto instanceValue = *ret.value;
+            ret.value = &instanceValue;
+            auto &instance = std::get<tir::Field>(instanceValue.operation);
+            ASSERT_NE(instance.receiver, nullptr);
+            instance.receiver = nullptr;
+            EXPECT_FALSE(tir::VerifyBody(relation, function, malformed));
+        } else if (name == "store") {
+            ASSERT_TRUE(tir::VerifyBody(relation, function, *body));
+            auto malformed = *body;
+            auto &statement = std::get<tir::Evaluate>(malformed.code.statements.front());
+            auto &field = std::get<tir::Field>(statement.destination);
+            EXPECT_EQ(field.receiver, nullptr);
+            EXPECT_TRUE(statement.value->Type()->IsLongType());
+            auto *parameter = checker::GetParameterBinding(function->Signature()->Params().front());
+            ASSERT_NE(parameter, nullptr);
+            auto const *storage = tir::FieldStorage(field.variable);
+            ASSERT_NE(storage, nullptr);
+            EXPECT_EQ(storage->Parent(), parameter->TsType()->AsObjectType()->GetDeclNode());
+            tir::Value spuriousReceiver {statement.value->origin, tir::LocalRead {parameter}};
+            field.receiver = &spuriousReceiver;
+            EXPECT_FALSE(tir::VerifyBody(relation, function, malformed));
+        } else {
+            continue;
+        }
+        ++seen;
+    }
+    EXPECT_EQ(seen, 2U);
+}
+
 TEST_F(GlobalObjectTypeTest, LiftedLambdaReadsItsCaptureAndParameterFromDistinctSlots)
 {
     public_lib::Context *context = nullptr;

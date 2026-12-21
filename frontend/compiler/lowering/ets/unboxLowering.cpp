@@ -1009,6 +1009,9 @@ static tir::Field LowerField(UnboxContext *ctx, tir::Field const &field)
 {
     auto *slot = const_cast<ir::ClassProperty *>(tir::FieldStorage(field.variable));
     HandleDeclarationNode(ctx, slot);
+    if (field.receiver == nullptr) {
+        return {nullptr, field.variable, slot->TsType()};
+    }
     auto *receiver = LowerValue(ctx, field.receiver);
     receiver = ConvertValue(ctx, receiver, util::Helpers::GetContainingObjectType(slot));
     auto *type =

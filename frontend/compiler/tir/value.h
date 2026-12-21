@@ -98,6 +98,7 @@ struct LocalWrite {
 ir::ClassProperty const *FieldStorage(varbinder::Variable const *field);
 
 struct Field {
+    // Absent only for a static slot. The binding identifies its defining owner.
     Value const *receiver;
     varbinder::LocalVariable const *variable;
     // A direct read of the declared field follows its storage through

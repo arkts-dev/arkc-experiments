@@ -278,16 +278,23 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
 static bool VerifyField(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Field const &field)
 {
-    if (field.variable == nullptr || field.receiver == nullptr || field.type == nullptr ||
-        !VerifyValue(relation, function, locals, *field.receiver)) {
+    if (field.variable == nullptr || field.type == nullptr) {
         return false;
     }
     auto *slot = FieldStorage(field.variable);
-    if (slot == nullptr || slot->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+    if (slot == nullptr || slot->TsType() == nullptr) {
+        return false;
+    }
+    auto *owner = util::Helpers::GetContainingObjectType(slot);
+    if (owner == nullptr) {
         return false;
     }
     auto *type = slot->TsType();
-    return type != nullptr && Fits(relation, field.receiver->Type(), util::Helpers::GetContainingObjectType(slot)) &&
+    if (slot->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+        return field.receiver == nullptr && relation->IsIdenticalTo(type, field.type);
+    }
+    return field.receiver != nullptr && VerifyValue(relation, function, locals, *field.receiver) &&
+           Fits(relation, field.receiver->Type(), owner) &&
            (type->IsReferenceType() ? field.type->IsReferenceType() : relation->IsIdenticalTo(type, field.type));
 }
 
@@ -450,8 +457,13 @@ static bool VerifyEvaluation(checker::TypeRelation *relation, ir::ScriptFunction
         return false;
     }
     if (auto *field = std::get_if<Field>(&statement.destination)) {
-        if (!VerifyField(relation, function, locals, *field) ||
-            !Fits(relation, statement.value->Type(), FieldStorage(field->variable)->TsType())) {
+        if (!VerifyField(relation, function, locals, *field)) {
+            return false;
+        }
+        auto *slot = FieldStorage(field->variable);
+        // Checked static initializers still use the class initialization path.
+        if ((field->receiver == nullptr && slot->HasAnyModifier(ir::ModifierFlags::READONLY)) ||
+            !Fits(relation, statement.value->Type(), slot->TsType())) {
             return false;
         }
     } else if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {

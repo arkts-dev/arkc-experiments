@@ -830,7 +830,7 @@ static std::optional<tir::Field> BuildField(BodyBuilder const &body, ir::MemberE
         return std::nullopt;
     }
     auto *field = member->IsComputed() ? GetTupleField(body.ctx->GetChecker(), member) : member->PropVar();
-    if (field == nullptr || checker::Checker::IsVariableStatic(field)) {
+    if (field == nullptr) {
         return std::nullopt;
     }
     // Bound method groups have no storage.
@@ -838,11 +838,19 @@ static std::optional<tir::Field> BuildField(BodyBuilder const &body, ir::MemberE
     if (slot == nullptr) {
         return std::nullopt;
     }
+    auto *type = member->TsType();
+    if (checker::Checker::IsVariableStatic(field)) {
+        // A class or namespace qualifier names the slot and has no runtime value.
+        if (member->IsComputed() || member->UncheckedType() != nullptr ||
+            !body.ctx->GetChecker()->Relation()->IsIdenticalTo(type, slot->TsType())) {
+            return std::nullopt;
+        }
+        return tir::Field {nullptr, field};
+    }
     auto *receiver = body.Operand(member->Object(), GetMemberReceiverType(member));
     if (receiver == nullptr) {
         return std::nullopt;
     }
-    auto *type = member->TsType();
     return tir::Field {receiver, field, type == slot->Id()->Variable()->TsType() ? nullptr : type};
 }
 
@@ -944,7 +952,7 @@ static std::optional<tir::Statement> BuildFieldStore(BodyBuilder const &body,
     if (!field) {
         return std::nullopt;
     }
-    auto *value = CopyAssignmentInput(body.ctx, body.Operand(assignment->Right(), member->TsType()));
+    auto *value = BuildStoredValue(body, assignment->Right(), member->TsType());
     if (value == nullptr) {
         return std::nullopt;
     }

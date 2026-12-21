@@ -518,7 +518,7 @@ void CodeGen::EmitEvaluation(tir::Evaluate const &statement)
     RegScope scope(this);
     auto *field = std::get_if<tir::Field>(&statement.destination);
     VReg receiver;
-    if (field != nullptr) {
+    if (field != nullptr && field->receiver != nullptr) {
         EmitValue(*field->receiver);
         if (GetAccumulatorType()->IsNeverType()) {
             return;
@@ -575,6 +575,9 @@ void CodeGen::EmitValue(tir::Value const &value)
         return;
     }
     if (auto *read = std::get_if<tir::Field>(&value.operation)) {
+        if (read->receiver == nullptr) {
+            return LoadField(value.origin, read->variable);
+        }
         RegScope scope(this);
         auto const &receiver = *read->receiver;
         VReg reg;
