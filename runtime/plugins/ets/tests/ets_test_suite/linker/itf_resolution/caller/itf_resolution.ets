@@ -16,7 +16,9 @@
 import { A, CS3 } from "@fixture/contracts";
 import { B } from "@fixture/implementation";
 
-arktest.assertEQ(
-    ((i: A) => i.foo(new CS3()))(new B()),
-    "B1"
-)
+function main() {
+    arktest.assertEQ(
+        ((i: A) => i.foo(new CS3()))(new B()),
+        "B1"
+    )
+}

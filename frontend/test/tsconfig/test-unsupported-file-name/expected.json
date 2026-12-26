@@ -1,5 +1,5 @@
 {
     "returncode": 1,
-    "stdout": "Fatal error F0044: Module name 'test:2' contains invalid characters: ':'\n",
+    "stdout": "Fatal error F0044: Module name 'test:2' contains invalid characters: ':'\n[test.ets:16:1] Warning W1024112: Module name 'test' is derived from 'test.ets'. Declare a stable name with 'module'.\n",
     "stderr": ""
 }

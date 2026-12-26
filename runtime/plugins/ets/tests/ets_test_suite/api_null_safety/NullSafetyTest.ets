@@ -33,7 +33,7 @@ export native function allocateWithUndefinedType(): Object
 
 function testClass() {
     arktest.expectThrow(() => { Type.from<string>().isSubtypeOf(unsafe.leakClass()) },
-        (e: Error): boolean => e instanceof NullPointerError)
+        (e: Throwable): boolean => e instanceof NullPointerError)
 }
 
 class MockHandler implements reflect.InvocationHandler {
@@ -52,28 +52,28 @@ class MockHandler implements reflect.InvocationHandler {
 function testProxy() {
     const handler = new MockHandler()
     arktest.expectThrow(() => { reflect.Proxy.create(unsafe.leakLinker(), [], handler) },
-        (e: Error): boolean => e instanceof NullPointerError)
+        (e: Throwable): boolean => e instanceof NullPointerError)
     arktest.expectThrow(() => { reflect.Proxy.create(getBootLinker(), unsafe.leakClassArray(), handler) },
-        (e: Error): boolean => e instanceof NullPointerError)
+        (e: Throwable): boolean => e instanceof NullPointerError)
 }
 
 function testReflect() {
     arktest.expectThrow(() => { unsafe.allocateWithUndefinedType() },
-        (e: Error): boolean => e instanceof NullPointerError)
+        (e: Throwable): boolean => e instanceof NullPointerError)
 }
 
 function testRuntimeLinker() {
     const linker = new AbcLinker(undefined, [])
 
     arktest.expectThrow(() => { loadLibrary(unsafe.leakString()) },
-        (e: Error): boolean => e instanceof NullPointerError)
+        (e: Throwable): boolean => e instanceof NullPointerError)
     arktest.expectThrow(() => { loadLibraryWithPermissionCheck("test", unsafe.leakString()) },
-        (e: Error): boolean => e instanceof NullPointerError)
+        (e: Throwable): boolean => e instanceof NullPointerError)
     arktest.expectThrow(() => { loadLibraryWithPermissionCheck(unsafe.leakString(), "test") },
-        (e: Error): boolean => e instanceof NullPointerError)
+        (e: Throwable): boolean => e instanceof NullPointerError)
 
     arktest.expectThrow(() => { getBootLinker().findLoadedClass(unsafe.leakString()) },
-        (e: Error): boolean => e instanceof NullPointerError)
+        (e: Throwable): boolean => e instanceof NullPointerError)
 }
 
 function main(): int {

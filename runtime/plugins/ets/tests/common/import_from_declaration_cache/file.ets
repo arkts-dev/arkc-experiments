@@ -15,4 +15,6 @@
 
 import { foo } from "./dir/export_file"
 
-foo()
+function main() {
+    arktest.assertEQ(foo(), 42);
+}

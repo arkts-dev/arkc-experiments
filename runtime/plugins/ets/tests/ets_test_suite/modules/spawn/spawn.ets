@@ -59,7 +59,7 @@ function abilityExpectSuccess() {
     }
 }
 
-function abilityExpectFailure(cb: (e: Error) => void) {
+function abilityExpectFailure(cb: (e: Throwable) => void) {
     loadLibrary(getNativeLibName())
     try {
         loadAndInvokeAbility(getAppMainAbilityClassName())
@@ -71,21 +71,21 @@ function abilityExpectFailure(cb: (e: Error) => void) {
 }
 
 function abilityExpectVerificationError(expectedMessage: string) {
-    abilityExpectFailure((e: Error) => {
+    abilityExpectFailure((e: Throwable) => {
         arktest.assertTrue(e instanceof LinkerVerificationError)
         arktest.assertEQ(e.message, expectedMessage);
     })
 }
 
 function mainCatchLinkerUnresolvedClassError() {
-    abilityExpectFailure((e: Error) => {
+    abilityExpectFailure((e: Throwable) => {
         arktest.assertTrue(e instanceof LinkerVerificationError)
         console.log(e.message);
     })
 }
 
 function mainCatchLinkerBadSupertypeError() {
-    abilityExpectFailure((e: Error) => {
+    abilityExpectFailure((e: Throwable) => {
         arktest.assertTrue(e instanceof LinkerMethodConflictError)
         console.log(e.message);
     })

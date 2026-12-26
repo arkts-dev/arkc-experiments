@@ -16,8 +16,10 @@
 import { C } from "@MyLib"
 import { B } from "@MyLib/dir/file2"
 
-let a = new C();
-a.print();
+function main() {
+    let a = new C();
+    a.print();
 
-let b = new B();
-b.print();
+    let b = new B();
+    b.print();
+}

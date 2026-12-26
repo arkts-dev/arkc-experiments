@@ -228,7 +228,7 @@ function(test_app_linker_context_exception TARGET WORK_DIR)
             --boot-panda-files=${BOOT_PANDA_FILES}
             --non-existing-abc=${NON_EXISTING_ABC_FILE}
             --entry-abc=${EXISTING_ABC}
-            --entrypoint=additional1::main
+            --entrypoint=additional1
         DEPENDS ark etsstdlib ${ABC_TARGET}
     )
     add_dependencies(ets_test_suite_linker ${TARGET})
