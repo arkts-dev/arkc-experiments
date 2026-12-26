@@ -14,69 +14,84 @@
  */
 
 import { Assert } from "@koalaui/harness"
-import { HttpClient } from "arktsx.http-client"
-import { Base64, DirectBuffer } from "arktsx.io"
-import { Image } from "arktsx.graphics"
+import { HttpClient, HttpResponse, RequestOptions } from "arktsx.http-client"
+import { ByteStream, DataBuffer, DirectBuffer, StringReader, encodeStringToDirectBuffer } from "arktsx.io"
 import {
     AestheticProfileId,
     getAestheticProfile,
     JudgedScreen,
     VisionJudge,
-    visionJudgeConfigFromEnv
+    VisionJudgeConfig
 } from "arktsx.aesthetics"
-import { cleanFrame, clutteredFrame, frameJpegBase64 } from "./frames"
 
-/** Small synthetic JPEG: white field, one black-bordered card. */
-function syntheticJpegBase64(): string {
-    const width: int = 120
-    const height: int = 160
-    const buffer = new DirectBuffer(width * height * 4)
-    for (let y: int = 0; y < height; y++) {
-        for (let x: int = 0; x < width; x++) {
-            const i = (y * width + x) * 4
-            const onFrame = x === 16 || x === 100 || y === 24 || y === 120
-            const shade = onFrame ? 0 : 255
-            buffer.writeInt8(i, shade)
-            buffer.writeInt8(i + 1, shade)
-            buffer.writeInt8(i + 2, shade)
-            buffer.writeInt8(i + 3, 255)
-        }
+class Reply implements ByteStream {
+    private text: string
+
+    constructor(text: string) {
+        this.text = text
     }
-    const jpeg = Image.encodeRgbaToJpeg(buffer.address(), width, height, 80)
-    const wrapper = new DirectBuffer(jpeg.writableData(), jpeg.size, jpeg)
-    const base64 = Base64.encodeBuffer(wrapper)
-    wrapper.close()
-    buffer.close()
-    return base64
+
+    async read(buffer: DataBuffer, offset: int): Promise<int> {
+        if (this.text.length === 0) return 0
+        const bytes = new DirectBuffer(256)
+        const size = encodeStringToDirectBuffer(this.text, bytes)
+        buffer.copyFrom(bytes, 0, offset, size)
+        bytes.close()
+        this.text = ""
+        return size
+    }
+
+    async write(buffer: DataBuffer, offset: int, count: int): Promise<int> {
+        throw new Error("Read-only fixture")
+    }
+
+    async close(): Promise<void> {}
+}
+
+// Exercise request serialization and the order bias check without a provider.
+class LocalJudgeClient extends HttpClient {
+    requests: int = 0
+
+    override async request(url: string, method: string = "GET", options?: RequestOptions): Promise<HttpResponse> {
+        Assert.equal(url, "fixture://judge")
+        Assert.equal(method, "POST")
+        const body = options?.body as string
+        const first = body.indexOf("base64,YQ==")
+        const second = body.indexOf("base64,Yg==")
+        Assert.isTrue(first >= 0)
+        let content = '{"axes":{"alignment":5},"findings":[],"summary":"aligned"}'
+        if (this.requests > 0) {
+            Assert.isTrue(second >= 0)
+            Assert.equal(first < second, this.requests === 1)
+            content = first < second ? '{"winner":"a"}' : '{"winner":"b"}'
+        }
+        this.requests++
+        const reply = '{"choices":[{"message":{"content":' + JSON.stringify(content) + '}}]}'
+        return {
+            reader: new StringReader(new Reply(reply)),
+            getStatusCode(): Promise<int> { return Promise.resolve(200) }
+        } as HttpResponse
+    }
 }
 
 export async function main(): Promise<void> {
-    const config = visionJudgeConfigFromEnv()
-    if (config === undefined) {
-        console.log("[TEST] Skipping vision judge network test: AESTHETICS_VISION_API_KEY is unset")
-        return
-    }
-    const judge = new VisionJudge(new HttpClient(), config)
+    const config = new VisionJudgeConfig()
+    config.endpoint = "fixture://judge"
+    config.model = "fixture"
+    const client = new LocalJudgeClient()
+    const judge = new VisionJudge(client, config)
     try {
-        const screen = new JudgedScreen("test-screen", syntheticJpegBase64(), ["card-1"], "a simple card screen")
-        const verdict = await judge.judge(screen, getAestheticProfile(AestheticProfileId.US))
-        console.log(`[TEST] vision judge: axes=${verdict.axes.size} findings=${verdict.findings.length} discarded=${verdict.discardedFindings}`)
-        console.log(`[TEST] vision judge summary: ${verdict.summary}`)
+        const profile = getAestheticProfile(AestheticProfileId.US)
+        const a = new JudgedScreen("first", "YQ==", ["card-1"], "a single card")
+        const b = new JudgedScreen("second", "Yg==", [], "another card")
+        const verdict = await judge.judge(a, profile)
         Assert.isTrue(verdict.axes.size > 0)
-
-        // Known-preference validation: the judge must independently prefer
-        // the clean grid over the jittered clutter — in both presentation
-        // orders (compareBothOrders ties on disagreement).
-        const clean = cleanFrame()
-        const cluttered = clutteredFrame()
-        const cleanScreen = new JudgedScreen("clean", frameJpegBase64(clean), [], "a three-card grid with a banner")
-        const clutteredScreen = new JudgedScreen("cluttered", frameJpegBase64(cluttered), [], "a three-card grid with a banner")
-        const preference = await judge.compareBothOrders(cleanScreen, clutteredScreen, getAestheticProfile(AestheticProfileId.US))
-        console.log(`[TEST] vision judge pairwise: winner=${preference.winner} — ${preference.reason}`)
+        Assert.equal(verdict.axes.get("alignment"), 1.0)
+        const preference = await judge.compareBothOrders(a, b, profile)
         Assert.equal(preference.winner, "a")
-        clean.rgba.close()
-        cluttered.rgba.close()
+        Assert.equal(client.requests, 3)
     } finally {
         judge.shutdown()
+        client.shutdown()
     }
 }
