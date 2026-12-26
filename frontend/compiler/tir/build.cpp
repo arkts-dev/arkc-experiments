@@ -268,8 +268,7 @@ static tir::Value const *BuildArrayCopy(public_lib::Context *ctx, varbinder::Sco
     if (value == nullptr) {
         return nullptr;
     }
-    auto *access = calls ? ctx->Allocator()->New<tir::ArrayCopy::Calls>(*calls) : nullptr;
-    return values.CreateArrayCopy({input, type, element, value, access});
+    return values.CreateArrayCopy({input, type, element, value, calls ? &*calls : nullptr});
 }
 
 static tir::Value const *ReadParameter(public_lib::Context *ctx, ir::ScriptFunction *function, size_t index)
@@ -1849,6 +1848,22 @@ static std::optional<tir::Field> BuildStaticField(checker::TypeRelation *relatio
     return tir::Field {nullptr, field->AsLocalVariable()};
 }
 
+static tir::Value const *BuildFieldRead(BodyBuilder const &body, ir::AstNode const *origin, tir::Field field)
+{
+    if (field.receiver == nullptr) {
+        // A selector or invocation checks its receiver at the point of use.
+        // Checking it here would change the order of exceptions.
+        auto *parent = origin->Parent();
+        bool const checkedByUse =
+            parent != nullptr && (parent->IsMemberExpression() ||
+                                  (parent->IsCallExpression() && parent->AsCallExpression()->Callee() == origin));
+        if (!checkedByUse) {
+            field.readCheck = tir::Field::ReadCheck::STATIC_INITIALIZATION;
+        }
+    }
+    return body.Values(origin).CreateFieldRead(field);
+}
+
 static std::optional<tir::Field> BuildField(BodyBuilder const &body, ir::MemberExpression const *member)
 {
     if (member->IsOptional() || !member->GetComponentTypeMemberAccessors().empty()) {
@@ -1912,25 +1927,25 @@ static tir::Value const *BuildAccessor(BodyBuilder const &body, ir::Expression c
     return BuildSourceCall(body, operation.View(), discarded);
 }
 
-static tir::Value const *BuildArrayAccess(BodyBuilder const &body, ir::MemberExpression const *member,
-                                          checker::Type const *arrayType)
+static std::optional<tir::ArrayAccess> BuildArrayAccess(BodyBuilder const &body, ir::MemberExpression const *member,
+                                                        checker::Type const *arrayType)
 {
     if (member->IsOptional()) {
-        return nullptr;
+        return std::nullopt;
     }
     auto *receiver = body.Operand(member->Object(), arrayType);
     if (receiver == nullptr) {
-        return nullptr;
+        return std::nullopt;
     }
     tir::ArrayAccess access {receiver, arrayType, member->TsType(), tir::ArrayAccess::Length {}};
     if (member->IsComputed()) {
         auto *input = BuildArrayIndex(body, member->Property());
         if (input == nullptr) {
-            return nullptr;
+            return std::nullopt;
         }
         access.operation = tir::ArrayAccess::Element {input, member->UncheckedType()};
     }
-    return body.Values(member).CreateArrayAccess(access);
+    return access;
 }
 
 static bool IsWritableArrayElement(ir::MemberExpression const *member)
@@ -2901,7 +2916,8 @@ static tir::Value const *BuildMemberRead(BodyBuilder const &body, ir::MemberExpr
     auto *property = member->Property();
     if (array != nullptr && array->IsArrayType() &&
         (member->IsComputed() || (property->IsIdentifier() && property->AsIdentifier()->Name() == "length"))) {
-        return BuildArrayAccess(body, member, array);
+        auto access = BuildArrayAccess(body, member, array);
+        return access ? body.Values(member).CreateArrayAccess(*access) : nullptr;
     }
     if (member->Accessors() != nullptr) {
         return BuildAccessor(body, member);
@@ -2911,7 +2927,7 @@ static tir::Value const *BuildMemberRead(BodyBuilder const &body, ir::MemberExpr
         return nullptr;
     }
     auto *origin = member->IsComputed() ? property : static_cast<ir::Expression const *>(member);
-    return body.Values(origin).CreateFieldRead(*field);
+    return BuildFieldRead(body, origin, *field);
 }
 
 template <class Store>
@@ -3004,11 +3020,11 @@ static tir::Value const *BuildArrayUpdate(BodyBuilder const &body, ir::Expressio
     if (!IsWritableArrayElement(member)) {
         return nullptr;
     }
-    auto *element = BuildArrayAccess(body, member, member->ReceiverType());
-    if (element == nullptr) {
+    auto access = BuildArrayAccess(body, member, member->ReceiverType());
+    if (!access) {
         return nullptr;
     }
-    auto read = std::get<tir::ArrayAccess>(element->operation);
+    auto &read = *access;
     auto &index = std::get<tir::ArrayAccess::Element>(read.operation).index;
     if (read.receiver->Type()->IsNeverType()) {
         return read.receiver;
@@ -3044,7 +3060,7 @@ static tir::Value const *BuildFieldWrite(BodyBuilder const &body, ir::Expression
         field.receiver = BindSequenceValue(body, sequence, field.receiver);
     }
     if (input == nullptr) {
-        auto *read = body.Values(expr).CreateFieldRead(field);
+        auto *read = BuildFieldRead(body, expr, field);
         return FinishUpdate(body, expr, std::move(sequence), read, discarded, [&](tir::Block &code, auto *value) {
             code.statements.emplace_back(tir::Evaluate {value, field});
             return true;
@@ -3653,7 +3669,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
             return BuildAccessor(*this, expr);
         }
         auto field = BuildStaticField(relation, variable, expr->TsType());
-        return field ? Values(expr).CreateFieldRead(*field) : nullptr;
+        return field ? BuildFieldRead(*this, expr, *field) : nullptr;
     }
     auto binding = Binding(expr);
     if (binding.slot == nullptr || !relation->IsSubtypeOf(expr->TsType(), binding.Type())) {

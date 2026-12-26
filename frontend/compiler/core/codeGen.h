@@ -51,6 +51,7 @@ struct Evaluate;
 struct Field;
 struct Constant;
 struct SourceCall;
+struct Call;
 struct CallSite;
 struct ArrayCopy;
 struct Sequence;
@@ -580,6 +581,7 @@ private:
     template <typename IntOp, typename LongOp>
     void BinaryBitwiseArithmetic(ir::AstNode const *node, VReg reg, checker::Type const *type);
 
+    void EmitCall(tir::Call const &call);
     void EmitInvocation(tir::CallSite const &call, VReg first, size_t argc);
     template <typename Short, typename General, typename Range>
     IRNode *EmitCallInstruction(const ir::AstNode *node, util::StringView name, VReg first, size_t count);

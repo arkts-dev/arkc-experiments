@@ -592,14 +592,9 @@ static tir::Value const *LowerFieldRead(UnboxContext *ctx, ir::AstNode const *or
         return values.CreateSequence(std::move(sequence));
     }
 
-    auto *parent = origin->Parent();
-    // LEGACY a selector used inside another selector defers its undefined
-    // check to the consuming operation. Keep the existing exception order.
-    bool const checkedByUse =
-        parent != nullptr && (parent->IsMemberExpression() ||
-                              (parent->IsCallExpression() && parent->AsCallExpression()->Callee() == origin));
     if (type->IsReferenceType()) {
-        if (read.receiver == nullptr && !checkedByUse && relation->IsDisjointFromUndefined(type)) {
+        if (field.readCheck == tir::Field::ReadCheck::STATIC_INITIALIZATION &&
+            relation->IsDisjointFromUndefined(type)) {
             read.readCheck = tir::Field::ReadCheck::STATIC_INITIALIZATION;
         } else if (slot->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
             read.readCheck = tir::Field::ReadCheck::DEFINITE_ASSIGNMENT;
@@ -659,9 +654,10 @@ static tir::Value const *LowerArrayCopy(UnboxContext *ctx, ir::AstNode const *or
     if (copy.input->Type()->IsNeverType()) {
         return copy.input;
     }
-    if (copy.calls) {
-        copy.calls = ctx->allocator->New<tir::ArrayCopy::Calls>(
-            tir::ArrayCopy::Calls {LowerCallSite(ctx, copy.calls->length), LowerCallSite(ctx, copy.calls->element)});
+    std::optional<tir::ArrayCopy::Calls> calls;
+    if (copy.calls != nullptr) {
+        calls = tir::ArrayCopy::Calls {LowerCallSite(ctx, copy.calls->length), LowerCallSite(ctx, copy.calls->element)};
+        copy.calls = &*calls;
     }
     auto *element = copy.calls ? copy.calls->element.result : tir::ArrayElementType(ctx->checker, copy.input->Type());
     copy.element->SetTsType(const_cast<checker::Type *>(element));

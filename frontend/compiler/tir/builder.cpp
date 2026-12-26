@@ -146,6 +146,9 @@ Value const *ValueBuilder::CreateArrayLiteral(checker::Type const *type, ArenaVe
 
 Value const *ValueBuilder::CreateArrayCopy(ArrayCopy copy) const
 {
+    if (copy.calls != nullptr) {
+        copy.calls = ctx_->Allocator()->New<ArrayCopy::Calls>(*copy.calls);
+    }
     return Make(copy);
 }
 

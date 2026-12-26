@@ -100,12 +100,12 @@ TEST_F(MethodBridgeTest, RecursiveBoundsBelongToTheBridgeBinderScope)
                               EXPECT_EQ(second->GetConstraintType(), first);
                               EXPECT_EQ(second->GetDefaultType(), first);
                               auto *body = context->bodies.at(function);
-                              auto const &call = std::get<tir::Call>(
-                                  std::get<tir::Return>(body->code.statements.back()).value->operation);
+                              auto *result = std::get<tir::Return>(body->code.statements.back()).value;
+                              auto const &call = result->As<tir::Call>();
                               auto *target = call.site.target;
                               EXPECT_EQ(target->Function(), original->Function());
                               ASSERT_EQ(call.inputs.size(), 3U);
-                              auto *argument = std::get<tir::Cast>(call.inputs[2]->operation).type;
+                              auto *argument = call.inputs[2]->As<tir::Cast>().type;
                               EXPECT_EQ(argument, second);
                               EXPECT_EQ(target->Params()[1]->TsType(), second);
                               EXPECT_EQ(target->ReturnType(), second);
@@ -170,8 +170,8 @@ TEST_F(MethodBridgeTest, InterfaceBridgesKeepSourceGroupsAndInheritedBodies)
             ASSERT_NE(adapter, nullptr);
             EXPECT_EQ(adapter->Bridge()->implementation, original);
             auto *body = context->bodies.at(adapter->Function());
-            auto const &call =
-                std::get<tir::Call>(std::get<tir::Return>(body->code.statements.back()).value->operation);
+            auto *result = std::get<tir::Return>(body->code.statements.back()).value;
+            auto const &call = result->As<tir::Call>();
             EXPECT_EQ(call.site.kind, tir::CallSite::Kind::VIRTUAL);
             EXPECT_EQ(call.site.target->Function(), original->Function());
             for (auto name : {"Reader", "Child"}) {
@@ -209,7 +209,8 @@ TEST_F(MethodBridgeTest, VerifyAdapterOperandsBeforeEmission)
         auto const &[function, body] = *context->bodies.begin();
         auto *relation = checker->Relation();
         ASSERT_TRUE(tir::VerifyBody(relation, function, *body));
-        auto const &call = std::get<tir::Call>(std::get<tir::Return>(body->code.statements.back()).value->operation);
+        auto *result = std::get<tir::Return>(body->code.statements.back()).value;
+        auto const &call = result->As<tir::Call>();
         EXPECT_FALSE(tir::VerifyBody(relation, call.site.target->Function(), *body));
         ArenaVector<tir::Value const *> empty(context->Allocator()->Adapter());
         auto *missingReceiver = tir::ValueBuilder(context, function).CreateCall(call.site, std::move(empty));

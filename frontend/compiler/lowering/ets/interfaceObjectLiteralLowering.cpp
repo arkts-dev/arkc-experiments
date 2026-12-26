@@ -771,7 +771,7 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
 
 static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value, checker::Type *type)
 {
-    auto const &literal = std::get<tir::ObjectLiteral>(value->operation);
+    auto const &literal = value->As<tir::ObjectLiteral>();
     if (type->IsTypeError()) {
         return;
     }
@@ -889,7 +889,7 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
         auto *head = it->second->code.objectLiterals;
         while (head != nullptr) {
             auto *value = head;
-            auto const &literal = std::get<tir::ObjectLiteral>(value->operation);
+            auto const &literal = value->As<tir::ObjectLiteral>();
             head = literal.next;
             auto *source = value->origin->AsObjectExpression();
             if (!source->HasMethodDefinition()) {
@@ -929,7 +929,7 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
         }
     }
     for (auto *literal : literals) {
-        auto *type = std::get<tir::ObjectLiteral>(literal->operation).type;
+        auto *type = literal->As<tir::ObjectLiteral>().type;
         LowerObjectLiteral(ctx, literal, LiteralImplementation(checker, type, literal->origin));
     }
 }

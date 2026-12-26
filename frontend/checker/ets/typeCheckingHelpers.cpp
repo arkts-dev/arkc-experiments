@@ -321,7 +321,7 @@ Type *Checker::GetTypeOfVariable(varbinder::Variable *const var)
 }
 
 // Determine if unchecked cast is needed and yield guaranteed source type
-Type *Checker::GuaranteedTypeForUncheckedCast(Type *base, Type *substituted)
+Type *Checker::GuaranteedTypeForUncheckedCast(Type *base, Type const *substituted)
 {
     if (Relation()->IsRuntimeSubtypeOf(base, substituted) &&
         (Relation()->IsDisjointFromUndefined(base) || !Relation()->IsDisjointFromUndefined(substituted))) {

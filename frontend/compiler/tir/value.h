@@ -118,6 +118,8 @@ struct LocalWrite {
 ir::ClassProperty const *FieldStorage(varbinder::Variable const *field);
 
 struct Field {
+    // Checked static reads request an initialization check unless the use
+    // already performs it. Unboxing drops checks on primitive storage.
     enum class ReadCheck { NONE, STATIC_INITIALIZATION, DEFINITE_ASSIGNMENT };
 
     // Absent only for a static slot. The binding identifies its defining owner.
@@ -418,15 +420,15 @@ private:
         using Cases::operator()...;
     };
 
-public:
     using Operation = std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, ArrayCopy,
                                    Constant, DefaultValue, UninitializedReference, Trap, Arithmetic, Unary,
                                    BigIntToDouble, InstanceOf, TypeOf, StringConversion, Await, NonNull, Cast, Call,
                                    Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>;
 
+public:
     template <class Op>
     Value(Key, ir::AstNode const *node, Op &&op)
-        : origin(node), operation(std::forward<Op>(op)), type_(ResultType(operation))
+        : origin(node), operation_(std::forward<Op>(op)), type_(ResultType(operation_))
     {
     }
 
@@ -434,30 +436,29 @@ public:
     NO_MOVE_SEMANTIC(Value);
 
     ir::AstNode const *const origin;
-    Operation const operation;
 
     template <class Op>
     bool Is() const
     {
-        return std::holds_alternative<Op>(operation);
+        return std::holds_alternative<Op>(operation_);
     }
 
     template <class Op>
     Op const *GetIf() const
     {
-        return std::get_if<Op>(&operation);
+        return std::get_if<Op>(&operation_);
     }
 
     template <class Op>
     Op const &As() const
     {
-        return std::get<Op>(operation);
+        return std::get<Op>(operation_);
     }
 
     template <class... Cases>
     decltype(auto) Visit(Cases... cases) const
     {
-        return std::visit(Visitor<Cases...> {std::move(cases)...}, operation);
+        return std::visit(Visitor<Cases...> {std::move(cases)...}, operation_);
     }
 
     checker::Type const *Type() const
@@ -466,6 +467,8 @@ public:
     }
 
 private:
+    Operation const operation_;
+
     // Keep the checked type when unboxing later changes a binding's storage.
     static checker::Type const *ResultType(Operation const &operation);
     checker::Type const *const type_;

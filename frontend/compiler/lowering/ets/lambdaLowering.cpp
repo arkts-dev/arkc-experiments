@@ -1409,7 +1409,7 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
 static bool InstallClosureCall(public_lib::Context *ctx, tir::Value const &allocation, ir::ClassDeclaration *closure,
                                Span<tir::Value const *const> arguments)
 {
-    ES2PANDA_ASSERT(std::holds_alternative<tir::ClosureAllocation>(allocation.operation));
+    ES2PANDA_ASSERT(allocation.Is<tir::ClosureAllocation>());
     auto *type = closure->Definition()->TsType()->AsObjectType();
     auto *constructor = SelectClosureConstructor(ctx->GetChecker(), allocation.origin, type, arguments,
                                                  [](tir::Value const *argument) { return argument->Type(); });

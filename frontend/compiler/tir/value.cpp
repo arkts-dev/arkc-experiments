@@ -245,6 +245,28 @@ static bool Fits(checker::TypeRelation *relation, checker::Type const *value, ch
                                     relation->IsRuntimeSubtypeOf(value, slot));
 }
 
+// The applied signature and the use site may agree even when the VM
+// returns a wider type. A discarded result still has to pass this check.
+static bool VerifyCallResult(checker::TypeRelation *relation, CallSite const &site)
+{
+    auto *declaration = site.target->Function()->Signature();
+    if (declaration == nullptr || declaration->ReturnType() == nullptr || site.result == nullptr) {
+        return false;
+    }
+    auto *checker = relation->GetChecker();
+    auto *guard = checker->GuaranteedTypeForUncheckedCast(declaration->ReturnType(), site.result);
+    if (site.unchecked != guard) {
+        return false;
+    }
+    if (site.result == site.target->ReturnType()) {
+        return true;
+    }
+    // A projected call can expose the upper bound of a captured result.
+    auto *result = checker->MaybeBoxType(site.result);
+    auto *applied = checker->MaybeBoxType(site.target->ReturnType());
+    return relation->IsSubtypeOf(result, applied) || relation->IsSubtypeOf(applied, result);
+}
+
 static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
 {
     auto const &site = call.site;
@@ -275,20 +297,8 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
             site.unchecked != nullptr) {
             return false;
         }
-    } else if (site.result != target->ReturnType()) {
-        auto *checker = relation->GetChecker();
-        auto *declared = declaration->ReturnType();
-        bool const needsGuard =
-            !relation->IsRuntimeSubtypeOf(declared, site.result) ||
-            (!relation->IsDisjointFromUndefined(declared) && relation->IsDisjointFromUndefined(site.result));
-        auto *result = checker->MaybeBoxType(site.result);
-        auto *applied = checker->MaybeBoxType(target->ReturnType());
-        // A projected call can expose the upper bound of a captured result.
-        // Narrower views still require a guard where the declaration erases.
-        if ((!relation->IsSubtypeOf(result, applied) && !relation->IsSubtypeOf(applied, result)) ||
-            (needsGuard && (site.unchecked == nullptr || !relation->IsIdenticalTo(site.unchecked, declared)))) {
-            return false;
-        }
+    } else if (!VerifyCallResult(relation, site)) {
+        return false;
     }
     if (site.assignmentType != nullptr &&
         (supplied == 0 || supplied != count || site.kind == CallSite::Kind::CONSTRUCT ||
@@ -453,7 +463,7 @@ static bool VerifyArrayCopy(checker::TypeRelation *relation, ir::ScriptFunction 
             return site.kind == CallSite::Kind::VIRTUAL && site.target != nullptr && site.target->HasFunction() &&
                    !site.target->HasRestParameter() && site.ParameterCount() == count &&
                    site.target->Owner() != nullptr && site.result == site.target->ReturnType() &&
-                   Fits(relation, input, site.target->Owner());
+                   VerifyCallResult(relation, site) && Fits(relation, input, site.target->Owner());
         };
         auto const &[length, element] = *copy.calls;
         if (!check(length, 0) || !check(element, 1) || !length.result->IsIntType() ||
@@ -611,167 +621,145 @@ static bool VerifyEvaluation(checker::TypeRelation *relation, ir::ScriptFunction
     return true;
 }
 
+static bool VerifyArrayAllocation(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                                  std::unordered_set<varbinder::Variable const *> const &locals,
+                                  ArrayAllocation const &array)
+{
+    if (array.length == nullptr || !VerifyValue(relation, function, locals, *array.length) ||
+        !ArrayAccess::IsIndexType(array.length->Type())) {
+        return false;
+    }
+    auto *checker = relation->GetChecker();
+    bool const raw = array.kind == ArrayAllocation::Kind::RAW;
+    if (raw && array.type->IsResizableArrayType()) {
+        return array.fill != nullptr && VerifyValue(relation, function, locals, *array.fill) &&
+               Fits(relation, array.fill->Type(), checker->GlobalAnyType());
+    }
+    if (!array.type->IsArrayType()) {
+        return false;
+    }
+    auto *storage = array.type->AsArrayType();
+    if (!checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(storage)) {
+        return false;
+    }
+    auto *element = ArrayElementType(checker, storage);
+    if (array.fill == nullptr) {
+        return raw || storage->IsValueArray() ||
+               relation->IsIdenticalTo(element, checker::EffectiveTypeQuery(checker).GetErasedType(element));
+    }
+    return VerifyValue(relation, function, locals, *array.fill) && Fits(relation, array.fill->Type(), element);
+}
+
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Value const &value)
 {
-    if (value.origin == nullptr || value.Type() == nullptr) {
+    auto *type = value.Type();
+    if (value.origin == nullptr || type == nullptr) {
         return false;
     }
-    if (auto *sequence = std::get_if<Sequence>(&value.operation)) {
-        auto inner = locals;
-        ControlTargets targets {nullptr, {}};
-        return sequence->result != nullptr && VerifyStatements(relation, function, sequence->code, inner, targets) &&
-               VerifyValue(relation, function, inner, *sequence->result);
-    }
-    if (auto *constant = std::get_if<Constant>(&value.operation)) {
-        return VerifyConstant(relation->GetChecker(), *constant);
-    }
-    if (auto *trap = std::get_if<Trap>(&value.operation)) {
-        return trap->type != nullptr && trap->type->IsNeverType();
-    }
-    if (auto *initial = std::get_if<UninitializedReference>(&value.operation)) {
-        return initial->type != nullptr && initial->type->IsReferenceType();
-    }
-    if (auto *read = std::get_if<LocalRead>(&value.operation)) {
-        if (!IsLocal(function, locals, read->variable)) {
-            return false;
-        }
-        auto *slot = read->variable->TsType();
-        auto *type = value.Type();
-        return slot->IsReferenceType() ? type->IsReferenceType() && relation->IsRuntimeSubtypeOf(type, slot)
-                                       : relation->IsIdenticalTo(slot, type);
-    }
-    if (auto *write = std::get_if<LocalWrite>(&value.operation)) {
-        return IsLocal(function, locals, write->variable) && write->value != nullptr &&
-               VerifyValue(relation, function, locals, *write->value) &&
-               Fits(relation, write->value->Type(), write->variable->TsType());
-    }
-    if (auto *field = std::get_if<Field>(&value.operation)) {
-        return VerifyField(relation, function, locals, *field);
-    }
-    if (auto *array = std::get_if<ArrayAllocation>(&value.operation)) {
-        if (array->type == nullptr || array->length == nullptr ||
-            !VerifyValue(relation, function, locals, *array->length) ||
-            !ArrayAccess::IsIndexType(array->length->Type())) {
-            return false;
-        }
-        auto *checker = relation->GetChecker();
-        bool const raw = array->kind == ArrayAllocation::Kind::RAW;
-        if (raw && array->type->IsResizableArrayType()) {
-            return array->fill != nullptr && VerifyValue(relation, function, locals, *array->fill) &&
-                   Fits(relation, array->fill->Type(), checker->GlobalAnyType());
-        }
-        if (!array->type->IsArrayType()) {
-            return false;
-        }
-        auto *storage = array->type->AsArrayType();
-        if (!checker::RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(storage)) {
-            return false;
-        }
-        auto *element = ArrayElementType(checker, storage);
-        if (array->fill == nullptr) {
-            return raw || storage->IsValueArray() ||
-                   relation->IsIdenticalTo(element, checker::EffectiveTypeQuery(checker).GetErasedType(element));
-        }
-        return VerifyValue(relation, function, locals, *array->fill) && Fits(relation, array->fill->Type(), element);
-    }
-    if (auto *literal = std::get_if<ArrayLiteral>(&value.operation)) {
-        if (literal->type == nullptr || (!literal->type->IsArrayType() && !literal->type->IsResizableArrayType())) {
-            return false;
-        }
-        auto *element = ArrayElementType(relation->GetChecker(), literal->type);
-        return std::all_of(literal->elements.begin(), literal->elements.end(), [&](auto *input) {
-            return input != nullptr && VerifyValue(relation, function, locals, *input) &&
-                   Fits(relation, input->Type(), element);
-        });
-    }
-    if (auto *array = std::get_if<ArrayAccess>(&value.operation)) {
-        return VerifyArrayAccess(relation, function, locals, *array);
-    }
-    if (auto *copy = std::get_if<ArrayCopy>(&value.operation)) {
-        return VerifyArrayCopy(relation, function, locals, *copy);
-    }
-    if (auto *binary = std::get_if<Arithmetic>(&value.operation)) {
-        auto valid = [&](Value const *input) {
-            return input != nullptr && VerifyValue(relation, function, locals, *input) &&
-                   (input->Type()->IsNeverType() || relation->IsIdenticalTo(input->Type(), binary->type));
-        };
-        return binary->type != nullptr && Arithmetic::Supports(binary->op, binary->type) && valid(binary->left) &&
-               valid(binary->right);
-    }
-    auto validOperand = [&](Value const *input) {
-        return input != nullptr && !input->Type()->IsNeverType() && VerifyValue(relation, function, locals, *input);
+    auto valid = [&](Value const *input) {
+        return input != nullptr && VerifyValue(relation, function, locals, *input);
     };
-    if (auto *unary = std::get_if<Unary>(&value.operation)) {
-        return unary->type != nullptr && Unary::Supports(unary->op, unary->type) && validOperand(unary->operand) &&
-               relation->IsIdenticalTo(unary->operand->Type(), unary->type);
-    }
-    if (auto *test = std::get_if<InstanceOf>(&value.operation)) {
-        return test->type != nullptr && test->type->IsBooleanType() && test->target != nullptr &&
-               (test->target->IsReferenceType() || test->target->IsVoidType()) && validOperand(test->operand) &&
-               test->operand->Type()->IsReferenceType();
-    }
-    if (auto *tag = std::get_if<TypeOf>(&value.operation)) {
-        return tag->type != nullptr && tag->type->IsStringType() && validOperand(tag->operand) &&
-               (tag->operand->Type()->IsPrimitiveType() || tag->operand->Type()->IsReferenceType());
-    }
-    if (auto *conversion = std::get_if<BigIntToDouble>(&value.operation)) {
-        return conversion->type != nullptr && conversion->type->IsDoubleType() && validOperand(conversion->operand) &&
-               conversion->operand->Type()->IsBigIntType();
-    }
-    if (auto *await = std::get_if<Await>(&value.operation)) {
-        return function->IsDeclaredAsync() && await->type != nullptr && validOperand(await->operand) &&
-               await->operand->Type()->IsReferenceType();
-    }
-    if (auto *conversion = std::get_if<StringConversion>(&value.operation)) {
-        auto *parameter = conversion->parameter;
-        return conversion->type != nullptr && conversion->type->IsStringType() && parameter != nullptr &&
-               validOperand(conversion->operand) &&
-               (parameter->IsAnyType() || (parameter->IsArrayType() && !parameter->AsArrayType()->IsValueArray() &&
-                                           Fits(relation, conversion->operand->Type(), parameter)));
-    }
-    if (auto *text = std::get_if<StringConcat>(&value.operation)) {
-        if (text->operation == StringOperation::ADDITION && text->parts.size() < 2U) {
-            return false;
-        }
-        bool abrupt = false;
-        for (auto *part : text->parts) {
-            if (part == nullptr || !VerifyValue(relation, function, locals, *part)) {
+    auto operand = [&](Value const *input) { return valid(input) && !input->Type()->IsNeverType(); };
+    return value.Visit(
+        [&](Sequence const &sequence) {
+            auto inner = locals;
+            ControlTargets targets {nullptr, {}};
+            return sequence.result != nullptr && VerifyStatements(relation, function, sequence.code, inner, targets) &&
+                   VerifyValue(relation, function, inner, *sequence.result);
+        },
+        [&](Constant const &constant) { return VerifyConstant(relation->GetChecker(), constant); },
+        [&](Trap const &) { return type->IsNeverType(); },
+        [&](UninitializedReference const &) { return type->IsReferenceType(); },
+        [&](LocalRead const &read) {
+            if (!IsLocal(function, locals, read.variable)) {
                 return false;
             }
-            abrupt |= part->Type()->IsNeverType();
-        }
-        return text->type != nullptr && (abrupt ? text->type->IsNeverType() : text->type->IsStringType());
-    }
-    if (auto *conditional = std::get_if<Conditional>(&value.operation)) {
-        return VerifyConditional(relation, function, locals, *conditional);
-    }
-    if (auto *check = std::get_if<NonNull>(&value.operation)) {
-        if (check->operand == nullptr || check->type == nullptr ||
-            !VerifyValue(relation, function, locals, *check->operand)) {
-            return false;
-        }
-        auto *input = check->operand->Type();
-        return (input->IsReferenceType() || input->IsVoidType()) &&
-               (relation->IsNullishOnly(input)
-                    ? check->type->IsNeverType()
-                    : relation->IsDisjointFromNullish(check->type) && relation->IsRuntimeSubtypeOf(check->type, input));
-    }
-    if (auto *cast = std::get_if<Cast>(&value.operation)) {
-        return cast->type != nullptr && cast->type->IsReferenceType() && cast->operand != nullptr &&
-               VerifyValue(relation, function, locals, *cast->operand) &&
-               (cast->operand->Type()->IsReferenceType() || cast->operand->Type()->IsVoidType());
-    }
-    if (!std::holds_alternative<Call>(value.operation)) {
-        return false;
-    }
-    auto const &call = std::get<Call>(value.operation);
-    for (auto *input : call.inputs) {
-        if (input == nullptr || !VerifyValue(relation, function, locals, *input)) {
-            return false;
-        }
-    }
-    return VerifyCall(relation, call);
+            auto *slot = read.variable->TsType();
+            return slot->IsReferenceType() ? type->IsReferenceType() && relation->IsRuntimeSubtypeOf(type, slot)
+                                           : relation->IsIdenticalTo(slot, type);
+        },
+        [&](LocalWrite const &write) {
+            return IsLocal(function, locals, write.variable) && valid(write.value) &&
+                   Fits(relation, write.value->Type(), write.variable->TsType());
+        },
+        [&](Field const &field) { return VerifyField(relation, function, locals, field); },
+        [&](ArrayAllocation const &array) { return VerifyArrayAllocation(relation, function, locals, array); },
+        [&](ArrayLiteral const &literal) {
+            if (!type->IsArrayType() && !type->IsResizableArrayType()) {
+                return false;
+            }
+            auto *element = ArrayElementType(relation->GetChecker(), type);
+            return std::all_of(literal.elements.begin(), literal.elements.end(),
+                               [&](auto *input) { return valid(input) && Fits(relation, input->Type(), element); });
+        },
+        [&](ArrayAccess const &array) { return VerifyArrayAccess(relation, function, locals, array); },
+        [&](ArrayCopy const &copy) { return VerifyArrayCopy(relation, function, locals, copy); },
+        [&](Arithmetic const &binary) {
+            auto matches = [&](Value const *input) {
+                return valid(input) && (input->Type()->IsNeverType() || relation->IsIdenticalTo(input->Type(), type));
+            };
+            return Arithmetic::Supports(binary.op, type) && matches(binary.left) && matches(binary.right);
+        },
+        [&](Unary const &unary) {
+            return Unary::Supports(unary.op, type) && operand(unary.operand) &&
+                   relation->IsIdenticalTo(unary.operand->Type(), type);
+        },
+        [&](InstanceOf const &test) {
+            return type->IsBooleanType() && test.target != nullptr &&
+                   (test.target->IsReferenceType() || test.target->IsVoidType()) && operand(test.operand) &&
+                   test.operand->Type()->IsReferenceType();
+        },
+        [&](TypeOf const &tag) {
+            return type->IsStringType() && operand(tag.operand) &&
+                   (tag.operand->Type()->IsPrimitiveType() || tag.operand->Type()->IsReferenceType());
+        },
+        [&](BigIntToDouble const &conversion) {
+            return type->IsDoubleType() && operand(conversion.operand) && conversion.operand->Type()->IsBigIntType();
+        },
+        [&](Await const &await) {
+            return function->IsDeclaredAsync() && operand(await.operand) && await.operand->Type()->IsReferenceType();
+        },
+        [&](StringConversion const &conversion) {
+            auto *parameter = conversion.parameter;
+            return type->IsStringType() && parameter != nullptr && operand(conversion.operand) &&
+                   (parameter->IsAnyType() || (parameter->IsArrayType() && !parameter->AsArrayType()->IsValueArray() &&
+                                               Fits(relation, conversion.operand->Type(), parameter)));
+        },
+        [&](StringConcat const &text) {
+            if (text.operation == StringOperation::ADDITION && text.parts.size() < 2U) {
+                return false;
+            }
+            bool abrupt = false;
+            for (auto *part : text.parts) {
+                if (!valid(part)) {
+                    return false;
+                }
+                abrupt |= part->Type()->IsNeverType();
+            }
+            return abrupt ? type->IsNeverType() : type->IsStringType();
+        },
+        [&](Conditional const &branch) { return VerifyConditional(relation, function, locals, branch); },
+        [&](NonNull const &check) {
+            if (!valid(check.operand)) {
+                return false;
+            }
+            auto *input = check.operand->Type();
+            return (input->IsReferenceType() || input->IsVoidType()) &&
+                   (relation->IsNullishOnly(input)
+                        ? type->IsNeverType()
+                        : relation->IsDisjointFromNullish(type) && relation->IsRuntimeSubtypeOf(type, input));
+        },
+        [&](Cast const &cast) {
+            return type->IsReferenceType() && valid(cast.operand) &&
+                   (cast.operand->Type()->IsReferenceType() || cast.operand->Type()->IsVoidType());
+        },
+        [&](Call const &call) {
+            return std::all_of(call.inputs.begin(), call.inputs.end(), valid) && VerifyCall(relation, call);
+        },
+        // Checked-only operations cannot reach the emitter.
+        [](DefaultValue const &) { return false; }, [](ObjectLiteral const &) { return false; },
+        [](ClosureAllocation const &) { return false; });
 }
 
 StaticInitializerPlan PlanStaticInitializer(ir::ScriptFunction const *function)
@@ -875,8 +863,7 @@ bool HasUninhabitedParameter(checker::TypeRelation *relation, checker::Signature
 
 void ResolveAllocation(public_lib::Context *context, Value const &allocation, Value const *implementation)
 {
-    ES2PANDA_ASSERT(std::holds_alternative<ClosureAllocation>(allocation.operation) ||
-                    std::holds_alternative<ObjectLiteral>(allocation.operation));
+    ES2PANDA_ASSERT(allocation.Is<ClosureAllocation>() || allocation.Is<ObjectLiteral>());
     ES2PANDA_ASSERT(implementation != nullptr && implementation->origin == allocation.origin);
     [[maybe_unused]] auto const inserted = context->loweredAllocations.emplace(&allocation, implementation);
     ES2PANDA_ASSERT(inserted.second);
@@ -1099,7 +1086,7 @@ static bool VerifyConstructor(ir::ScriptFunction const *function, Block const &c
             return false;
         }
         auto *eval = std::get_if<Evaluate>(&statement);
-        auto *call = eval == nullptr ? nullptr : std::get_if<Call>(&eval->value->operation);
+        auto *call = eval == nullptr ? nullptr : eval->value->GetIf<Call>();
         if (call == nullptr || call->site.kind != CallSite::Kind::DIRECT ||
             !call->site.target->Function()->IsConstructor()) {
             continue;
@@ -1131,7 +1118,7 @@ bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *funct
         // An impossible entry traps before executing any initializer or handler.
         auto const &statements = code.statements;
         auto *entry = statements.size() == 1U ? std::get_if<Evaluate>(&statements.front()) : nullptr;
-        return entry != nullptr && std::holds_alternative<Trap>(entry->value->operation);
+        return entry != nullptr && entry->value->Is<Trap>();
     }
     return (!function->IsConstructor() || VerifyConstructor(function, code)) &&
            (function->IsDeclaredAsync() || function->Signature()->ReturnType()->IsVoidType() || !code.FallsThrough());

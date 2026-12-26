@@ -403,131 +403,113 @@ void CodeGen::EmitEvaluation(tir::Evaluate const &statement)
 
 void CodeGen::EmitValue(tir::Value const &value)
 {
-    if (auto *sequence = std::get_if<tir::Sequence>(&value.operation)) {
-        return EmitSequence(*sequence);
-    }
-    if (auto *constant = std::get_if<tir::Constant>(&value.operation)) {
-        return EmitConstant(value.origin, *constant);
-    }
-    if (auto *trap = std::get_if<tir::Trap>(&value.operation)) {
-        SetAccumulatorType(trap->type);
-        return EmitNeverError(value.origin);
-    }
-    if (auto *initial = std::get_if<tir::UninitializedReference>(&value.operation)) {
-        LoadAccumulatorUndefined(value.origin);
-        SetAccumulatorType(initial->type);
-        return;
-    }
-    if (auto *read = std::get_if<tir::LocalRead>(&value.operation)) {
-        LoadAccumulator(value.origin, RegisterFor(read->variable));
-        ApplyReadType(value.origin, read->variable->TsType(), value.Type());
-        return;
-    }
-    if (auto *write = std::get_if<tir::LocalWrite>(&value.operation)) {
-        RegScope scope(this);
-        auto slot = RegisterFor(write->variable);
-        VReg previous;
-        if (write->postfix) {
-            LoadAccumulator(value.origin, slot);
-            previous = MoveAccToReg(value.origin);
-        }
-        EmitValue(*write->value);
-        if (!GetAccumulatorType()->IsNeverType()) {
-            StoreAccumulator(value.origin, slot);
-            if (write->postfix) {
-                LoadAccumulator(value.origin, previous);
+    auto *origin = value.origin;
+    value.Visit(
+        [&](tir::Sequence const &sequence) { EmitSequence(sequence); },
+        [&](tir::Constant const &constant) { EmitConstant(origin, constant); },
+        [&](tir::Trap const &trap) {
+            SetAccumulatorType(trap.type);
+            EmitNeverError(origin);
+        },
+        [&](tir::UninitializedReference const &initial) {
+            LoadAccumulatorUndefined(origin);
+            SetAccumulatorType(initial.type);
+        },
+        [&](tir::LocalRead const &read) {
+            LoadAccumulator(origin, RegisterFor(read.variable));
+            ApplyReadType(origin, read.variable->TsType(), value.Type());
+        },
+        [&](tir::LocalWrite const &write) {
+            RegScope scope(this);
+            auto slot = RegisterFor(write.variable);
+            VReg previous;
+            if (write.postfix) {
+                LoadAccumulator(origin, slot);
+                previous = MoveAccToReg(origin);
             }
-        }
-        return;
-    }
-    if (auto *read = std::get_if<tir::Field>(&value.operation)) {
-        return EmitField(value.origin, *read);
-    }
-    if (auto *array = std::get_if<tir::ArrayAllocation>(&value.operation)) {
-        return EmitArrayAllocation(value.origin, array->type, array->length, array->fill);
-    }
-    if (auto *literal = std::get_if<tir::ArrayLiteral>(&value.operation)) {
-        return EmitArrayElements(value.origin, literal->type, {literal->elements.data(), literal->elements.size()});
-    }
-    if (auto *array = std::get_if<tir::ArrayAccess>(&value.operation)) {
-        return EmitArrayAccess(this, value.origin, *array);
-    }
-    if (auto *copy = std::get_if<tir::ArrayCopy>(&value.operation)) {
-        return EmitArrayCopy(value.origin, *copy);
-    }
-    if (auto *binary = std::get_if<tir::Arithmetic>(&value.operation)) {
-        return EmitArithmetic(value.origin, *binary);
-    }
-    if (auto *unary = std::get_if<tir::Unary>(&value.operation)) {
-        EmitValue(*unary->operand);
-        Unary(value.origin, unary->op);
-        SetAccumulatorType(unary->type);
-        return;
-    }
-    if (auto *conversion = std::get_if<tir::BigIntToDouble>(&value.operation)) {
-        RegScope scope(this);
-        EmitValue(*conversion->operand);
-        CallExactDevirtual(value.origin, Signatures::BUILTIN_BIGINT_DOUBLE_VALUE, MoveAccToReg(value.origin));
-        SetAccumulatorType(conversion->type);
-        return;
-    }
-    if (auto *await = std::get_if<tir::Await>(&value.operation)) {
-        RegScope scope(this);
-        EmitValue(*await->operand);
-        EmitAwait(value.origin, await->type);
-        return;
-    }
-    if (auto *test = std::get_if<tir::InstanceOf>(&value.operation)) {
-        RegScope scope(this);
-        EmitValue(*test->operand);
-        IsInstance(value.origin, MoveAccToReg(test->operand->origin), test->target);
-        return;
-    }
-    if (auto *tag = std::get_if<tir::TypeOf>(&value.operation)) {
-        RegScope scope(this);
-        EmitValue(*tag->operand);
-        auto *type = GetAccumulatorType();
-        if (type->IsPrimitiveType()) {
-            LoadAccumulatorString(value.origin, checker::PrimitiveTypeofTag(checker::Checker::TypeKind(type)));
-        } else {
-            EmitEtsTypeof(value.origin, MoveAccToReg(tag->operand->origin));
-            SetAccumulatorType(tag->type);
-        }
-        return;
-    }
-    if (auto *text = std::get_if<tir::StringConversion>(&value.operation)) {
-        RegScope scope(this);
-        EmitValue(*text->operand);
-        EmitStringConversion(value.origin, text->parameter);
-        return;
-    }
-    if (auto *text = std::get_if<tir::StringConcat>(&value.operation)) {
-        return EmitStringParts(value.origin, text->type, text->operation, Span<tir::Value const *const>(text->parts));
-    }
-    if (auto *conditional = std::get_if<tir::Conditional>(&value.operation)) {
-        return EmitConditional(this, value.origin, *conditional);
-    }
-    if (auto *check = std::get_if<tir::NonNull>(&value.operation)) {
-        EmitValue(*check->operand);
-        return AssertNonNullish(value.origin, check->type);
-    }
-    if (auto *cast = std::get_if<tir::Cast>(&value.operation)) {
-        EmitValue(*cast->operand);
-        auto *source = GetAccumulatorType();
-        if (source->IsNeverType() || (cast->mode == tir::Cast::Mode::SOURCE_ASSERTION &&
-                                      Checker()->Relation()->IsIdenticalTo(source, cast->type))) {
-            return;
-        }
-        // A void invocation leaves the accumulator undefined. Materialize
-        // the language value when a reference slot consumes its result.
-        if (GetAccumulatorType()->IsVoidType()) {
-            LoadAccumulatorUndefined(value.origin);
-        }
-        CheckedReferenceNarrowing(value.origin, cast->type);
-        return;
-    }
+            EmitValue(*write.value);
+            if (GetAccumulatorType()->IsNeverType()) {
+                return;
+            }
+            StoreAccumulator(origin, slot);
+            if (write.postfix) {
+                LoadAccumulator(origin, previous);
+            }
+        },
+        [&](tir::Field const &read) { EmitField(origin, read); },
+        [&](tir::ArrayAllocation const &array) { EmitArrayAllocation(origin, array.type, array.length, array.fill); },
+        [&](tir::ArrayLiteral const &literal) {
+            EmitArrayElements(origin, literal.type, {literal.elements.data(), literal.elements.size()});
+        },
+        [&](tir::ArrayAccess const &array) { EmitArrayAccess(this, origin, array); },
+        [&](tir::ArrayCopy const &copy) { EmitArrayCopy(origin, copy); },
+        [&](tir::Arithmetic const &binary) { EmitArithmetic(origin, binary); },
+        [&](tir::Unary const &unary) {
+            EmitValue(*unary.operand);
+            Unary(origin, unary.op);
+            SetAccumulatorType(unary.type);
+        },
+        [&](tir::BigIntToDouble const &conversion) {
+            RegScope scope(this);
+            EmitValue(*conversion.operand);
+            CallExactDevirtual(origin, Signatures::BUILTIN_BIGINT_DOUBLE_VALUE, MoveAccToReg(origin));
+            SetAccumulatorType(conversion.type);
+        },
+        [&](tir::Await const &await) {
+            RegScope scope(this);
+            EmitValue(*await.operand);
+            EmitAwait(origin, await.type);
+        },
+        [&](tir::InstanceOf const &test) {
+            RegScope scope(this);
+            EmitValue(*test.operand);
+            IsInstance(origin, MoveAccToReg(test.operand->origin), test.target);
+        },
+        [&](tir::TypeOf const &tag) {
+            RegScope scope(this);
+            EmitValue(*tag.operand);
+            auto *type = GetAccumulatorType();
+            if (type->IsPrimitiveType()) {
+                LoadAccumulatorString(origin, checker::PrimitiveTypeofTag(checker::Checker::TypeKind(type)));
+            } else {
+                EmitEtsTypeof(origin, MoveAccToReg(tag.operand->origin));
+                SetAccumulatorType(tag.type);
+            }
+        },
+        [&](tir::StringConversion const &text) {
+            RegScope scope(this);
+            EmitValue(*text.operand);
+            EmitStringConversion(origin, text.parameter);
+        },
+        [&](tir::StringConcat const &text) {
+            EmitStringParts(origin, text.type, text.operation, Span<tir::Value const *const>(text.parts));
+        },
+        [&](tir::Conditional const &branch) { EmitConditional(this, origin, branch); },
+        [&](tir::NonNull const &check) {
+            EmitValue(*check.operand);
+            AssertNonNullish(origin, check.type);
+        },
+        [&](tir::Cast const &cast) {
+            EmitValue(*cast.operand);
+            auto *source = GetAccumulatorType();
+            if (source->IsNeverType() || (cast.mode == tir::Cast::Mode::SOURCE_ASSERTION &&
+                                          Checker()->Relation()->IsIdenticalTo(source, cast.type))) {
+                return;
+            }
+            // A void invocation leaves the accumulator undefined. Materialize
+            // the language value when a reference slot consumes its result.
+            if (source->IsVoidType()) {
+                LoadAccumulatorUndefined(origin);
+            }
+            CheckedReferenceNarrowing(origin, cast.type);
+        },
+        [&](tir::Call const &call) { EmitCall(call); }, [](tir::DefaultValue const &) { ES2PANDA_UNREACHABLE(); },
+        [](tir::ObjectLiteral const &) { ES2PANDA_UNREACHABLE(); },
+        [](tir::ClosureAllocation const &) { ES2PANDA_UNREACHABLE(); });
+}
 
-    auto const &call = std::get<tir::Call>(value.operation);
+void CodeGen::EmitCall(tir::Call const &call)
+{
     if (IsPrimitiveCast(call.site)) {
         auto *operand = call.inputs.front();
         EmitValue(*operand);
@@ -728,7 +710,7 @@ void CodeGen::EmitField(ir::AstNode const *origin, tir::Field const &read)
     RegScope scope(this);
     auto receiver = VReg::Invalid();
     if (read.receiver != nullptr) {
-        auto const *local = std::get_if<tir::LocalRead>(&read.receiver->operation);
+        auto *local = read.receiver->GetIf<tir::LocalRead>();
         if (local != nullptr && local->refinement == nullptr) {
             receiver = RegisterFor(local->variable);
         } else {
@@ -1467,7 +1449,7 @@ void CodeGen::EmitArithmetic(ir::AstNode const *origin, tir::Arithmetic const &b
     if (GetAccumulatorType()->IsNeverType()) {
         return;
     }
-    auto *constant = std::get_if<tir::Constant>(&binary.right->operation);
+    auto *constant = binary.right->GetIf<tir::Constant>();
     if (constant != nullptr && binary.type->IsIntType()) {
         auto *value = std::get_if<int64_t>(&constant->data);
         if (value != nullptr && HasImmediate(binary.op, *value)) {

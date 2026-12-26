@@ -367,8 +367,7 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
             RegScope temps(etsg);
             if (init->value != nullptr) {
                 etsg->EmitValue(*init->value);
-                if (etsg->GetAccumulatorType()->IsNeverType() &&
-                    !std::holds_alternative<tir::UninitializedReference>(init->value->operation)) {
+                if (etsg->GetAccumulatorType()->IsNeverType() && !init->value->Is<tir::UninitializedReference>()) {
                     return false;
                 }
                 auto receiver =
