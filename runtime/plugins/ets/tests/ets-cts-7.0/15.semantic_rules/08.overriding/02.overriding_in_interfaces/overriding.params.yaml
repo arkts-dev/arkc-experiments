@@ -15,7 +15,7 @@
 cases:
     - decl: |-
           interface K {
-              meth(p: B, q: A, w: Object): A
+              meth(p: A, q: Object, w: Any): A
           }
           interface I extends K {}
           interface J extends I {
@@ -37,7 +37,7 @@ cases:
       # method returns 'this'
     - decl: |-
           interface K {
-              meth(p: B, q: A, w: Object): this
+              meth(p: A, q: Object, w: Any): this
           }
           interface I extends K {}
           interface J extends I {
@@ -58,7 +58,7 @@ cases:
 
     - decl: |-
           interface K {
-              meth(p: B, q: A, w: Object): Object  // Object  - supertype for 'this'
+              meth(p: A, q: Object, w: Any): Object  // Object  - supertype for 'this'
           }
           interface I extends K {}
           interface J extends I {
@@ -80,7 +80,7 @@ cases:
     # generics
     - decl: |-
           interface K {
-              meth<T extends B, U extends A, V extends Object>(p: T, q: U, w: V): A
+              meth<T extends A, U extends Object, V>(p: T, q: U, w: V): A
           }
           interface I extends K {}
           interface J extends I {
@@ -102,7 +102,7 @@ cases:
     # generic method returns 'this'
     - decl: |-
           interface K {
-              meth<T extends B, U extends A, V extends Object>(p: T, q: U, w: V): this
+              meth<T extends A, U extends Object, V extends Any>(p: T, q: U, w: V): this
           }
           interface I extends K {}
           interface J extends I {
@@ -123,7 +123,7 @@ cases:
 
     - decl: |-
           interface K {
-              meth<T extends B, U extends A, V extends Object>(p: T, q: U, w: V): K
+              meth<T extends A, U extends Object, V extends Any>(p: T, q: U, w: V): K
           }
           interface I extends K {}
           interface J extends I {
@@ -150,9 +150,11 @@ cases:
           }
           interface I extends K {}
           interface J extends I {
-              meth(p: A, q: Object, w: Any): C  // override-compatible
+              meth(p: A, q: Object, w: Any): C  // separate overload
           }
           class X implements J {
+              meth(p: C, q: B, w: A): C { return new C }
+              meth(p: B, q: A, w: Object): C { return new C }
               meth(p: A, q: Object, w: Any): C {
                   return new C
               }
@@ -182,9 +184,10 @@ cases:
       use: |-
           arktest.assertEQ(i1.foo(new Object()), 1)
           arktest.assertEQ(i1.foo(new A), 1)
-          arktest.assertEQ(i2.foo(new Object()), 2)
-          arktest.assertEQ(i2.foo(new A), 2)
-          arktest.assertEQ(i2.foo(1), 2)
+          arktest.assertEQ(i2.foo(new Object()), 0)
+          arktest.assertEQ(i2.foo(new A), 0)
+          arktest.assertEQ(i2.foo(1), 0)
+          arktest.assertEQ(new Impl2().foo(null), 2)
 
     # Any and Object have different effective types: interface method with Any param
     # is NOT overridden by class impl with Object param
@@ -233,7 +236,8 @@ cases:
           }
           let i: I = new Impl
       use: |-
-          arktest.assertEQ(i.foo([new Object()]), 1)
+          arktest.assertEQ(i.foo([new Object()]), 0)
+          arktest.assertEQ(new Impl().foo([null]), 1)
 
     # FixedArray<Any> and FixedArray<Object> have different effective types in interface overriding
     - decl: |-

@@ -79,7 +79,7 @@ cases:
   
 # 20 Incompatible overrides
   - type: "class Base { method(): number { return 1; } } class Derived extends Base { method(): string { return 'hello'; } }"
-    exp_out: "Semantic error ESE0136: Method method(): String in Derived not overriding any method"
+    exp_out: "Semantic error ESE0141: Class member method with type String in Derived cannot override method with type Double field from class Base because the overriding return type is not compatible with the other return type."
   
 # 21-22 Using undeclared types
   - type: "let x: UndefinedType = 1;"
@@ -95,7 +95,7 @@ cases:
   
 # 25 Incorrect interface implementations
   - type: "interface I { prop: number; } class C implements I { prop: string; }"
-    exp_out: "Semantic error ESE0136: Method prop(): String in C not overriding any method"
+    exp_out: "Semantic error ESE985118: Class member prop with type String in C cannot implement prop with type Double property from interface I because the implementing return type is not compatible with the interface return type."
   
 # 26 Violation of contracts of types
   - type: "type StringContainer = { value: string }; let container: StringContainer = { value: 123 };"

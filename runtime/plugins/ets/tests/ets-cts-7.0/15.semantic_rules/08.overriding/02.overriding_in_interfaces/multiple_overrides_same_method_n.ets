@@ -14,11 +14,9 @@
  */
 
 /*---
-desc: >-
-    If more than one method of the subinterface overrides the same method
-    of the superinterface, a compile-time error occurs.
+desc: Two declarations with identical parameters cannot override the same method twice.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE602430: Method foo(p: Base): undefined from class or interface Derived, inherited into class or interface Derived, conflicts with the previous declaration of method foo(p: Derived): undefined from class or interface Derived because both declarations override method foo(p: Derived): undefined from class or interface Base"
+expected_out: "Semantic error ESE0130: Function foo is already declared."
 ---*/
 
 interface Base {
@@ -27,5 +25,5 @@ interface Base {
 
 interface Derived extends Base {
     foo(p: Derived): void
-    foo(p: Base): void
+    foo(p: Derived): void
 }

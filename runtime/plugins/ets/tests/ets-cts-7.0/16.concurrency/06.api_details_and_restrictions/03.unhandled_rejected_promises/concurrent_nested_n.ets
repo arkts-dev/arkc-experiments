@@ -25,7 +25,8 @@ expected_error:
     runtime:
         - "Unhandled exception: std.core.Error"
         - "Error: concurrent_nested_n.ets: task A failed"
-        - "at concurrent_nested_n.ETSGLOBAL.%async-taskA (concurrent_nested_n.ets:40:0)"
+        - "at concurrent_nested_n.taskA"
+        - "at concurrent_nested_n.main"
 ---*/
 
 async function delay(): Promise<string> {

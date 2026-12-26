@@ -172,4 +172,4 @@ cases:
       A
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0209: Cannot assign to this property because it is readonly.
+      Semantic error ESE4002: Cannot assign to a readonly field a

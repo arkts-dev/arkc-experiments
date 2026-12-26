@@ -16,9 +16,11 @@ limitations under the License.
 {% for c in cases %}
 
 /*---
-desc: >-
-    Mixed override-compatibility between types of different kinds is always false,
-    except the compatibility with class type Object as any type is a subtype of Object.
+desc: Object follows the same invariant parameter and covariant result rules as other types.
+{% if c.expected_out is defined %}
+tags: [compile-only, negative]
+expected_out: "{{c.expected_out}}"
+{% endif %}
 ---*/
 
 let res: number = 0;

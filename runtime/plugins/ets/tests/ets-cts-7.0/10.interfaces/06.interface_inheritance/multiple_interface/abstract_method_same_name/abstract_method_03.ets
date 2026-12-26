@@ -32,6 +32,8 @@ interface Child extends Parent1, Parent2 {
   greet(message: string | number): void;
 }
 class ChildClass implements Child {
+  greet(message: string): void { str = message }
+  greet(message: number): void { num = message }
   greet(message: string | number): void {
     if(message instanceof string) {
       str = message

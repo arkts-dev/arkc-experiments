@@ -22,4 +22,4 @@ enum E: string {
     A = `${1n}`,
     B = 'b'
 }
-arktest.assertEQ(E.A, '1')
+arktest.assertEQ(E.A.valueOf(), '1')

@@ -14,15 +14,7 @@ limitations under the License.
 ---*/
 
 /*---
-desc: >-
-    Variance is how subtyping between class types relates to subtyping between class member signatures
-    (types of parameters, return type). Variance can be of three kinds:
-    - Invariance,
-    - Covariance, and
-    - Contravariance.
-    Contravariance is the ability to use a type that is more general than originally specified.
-
-    contravariance for parameter types: Base is a supertype for Derived
+desc: A contravariant method parameter introduces a distinct overload.
 ---*/
 
 let res: int = 0
@@ -35,10 +27,14 @@ class Base {
 }
 
 class Derived extends Base {
-  override foo(p: Base): Derived {
+  foo(p: Base): Derived {
     res = 2
     return new Derived();
   }
+}
+
+function callBase(base: Base, arg: Derived) {
+  base.foo(arg)
 }
 
 function main() {
@@ -46,6 +42,8 @@ function main() {
   let b = new Derived();
   a.foo(b)
   arktest.assertEQ( res, 1 )
+  callBase(b, b)
+  arktest.assertEQ(res, 1)
   b.foo(a)
   arktest.assertEQ( res, 2 )
 }

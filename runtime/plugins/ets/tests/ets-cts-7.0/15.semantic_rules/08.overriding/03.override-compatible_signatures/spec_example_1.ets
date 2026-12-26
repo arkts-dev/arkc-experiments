@@ -23,7 +23,7 @@ interface Base {
 }
 
 interface Derived extends Base {
-    param(p: Base): void // Contravariant parameter
+    param(p: Base): void // Additional overload
     ret(): Derived // Covariant return type
 }
 
@@ -37,6 +37,9 @@ class B implements Base {
 }
 
 class D implements Derived {
+    param(p: Derived): void {
+        res = 3
+    }
     param(p: Base): void {
         res = 2
     }
@@ -54,6 +57,9 @@ function main() {
     arktest.assertEQ(res, 1)
     arktest.assertEQ(b.ret(), b)
 
+    let base: Base = d
+    base.param(d)
+    arktest.assertEQ(res, 3)
     d.param(b)
     arktest.assertEQ(res, 2)
     arktest.assertEQ(d.ret(), d)

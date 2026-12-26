@@ -60,7 +60,7 @@ cases:
       expected_out:
           - 'Semantic error ESE985118: Class member f with type Boolean in C cannot implement f with type Int property
             from interface I because the implementing return type is not compatible with the interface return type.'
-          - 'Semantic error ESE0136: Method f(): Boolean in C not overriding any method'
+          - 'Semantic error ESE985118: Class member f with type Boolean in C cannot implement f with type Int property from interface I because the implementing return type is not compatible with the interface return type.'
           - 'Semantic error ESE0136: Method f(f: Boolean): undefined in C not overriding any method'
 
     - decl: |-

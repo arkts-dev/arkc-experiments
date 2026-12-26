@@ -16,7 +16,11 @@
 {%- for c in cases %}
 
 /*---
-desc: From 24525. In order for overriding to work, we need to generate bridge methods in Derived.
+desc: Bridges adapt valid overrides to erased signatures. Wider parameters cannot override.
+{% if c.expected_out is defined %}
+tags: [compile-only, negative]
+expected_out: "{{c.expected_out}}"
+{% endif %}
 ---*/
 
 

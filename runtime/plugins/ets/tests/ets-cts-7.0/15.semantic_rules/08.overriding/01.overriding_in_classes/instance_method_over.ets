@@ -20,6 +20,10 @@ desc: >-
     An instance method is defined in a subclass with the same name as the instance method in a superclass.
     If signatures are override-compatible (see Override-Compatible Signatures), then overriding is used.
     Otherwise, a compile-time error occurs.
+{% if c.expected_out is defined %}
+tags: [compile-only, negative]
+expected_out: "{{c.expected_out}}"
+{% endif %}
 ---*/
 
 let res: number = 0;

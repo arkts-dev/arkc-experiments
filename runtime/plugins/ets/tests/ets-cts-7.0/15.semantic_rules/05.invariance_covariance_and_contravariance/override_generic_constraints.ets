@@ -15,15 +15,14 @@ limitations under the License.
 
 /*---
 desc: >-
-    Override-compatible signatures must have type parameter constraints contravariant to the base class
-    (15.8.3 rule 6). Derived class can widen constraints.
+    An override can rename method type parameters while preserving their bounds.
 ---*/
 
-class WidenBase {
-    foo<T extends String>(p: T): T { return p }
+class GenericBase {
+    foo<T extends Object>(p: T): T { return p }
 }
-class WidenSub extends WidenBase {
-    override foo<T extends Object>(p: T): T { return p }
+class GenericSub extends GenericBase {
+    override foo<U extends Object>(p: U): U { return p }
 }
 
 class CovGenBase<out T> {
@@ -37,7 +36,7 @@ interface UnionRetBase {
     ret<T extends String, U extends Object>(): T | U
 }
 class UnionRetImpl implements UnionRetBase {
-    ret<T extends Object, U extends Object>(): T | U {
+    ret<T extends String, U extends Object>(): T | U {
         return "ok" as T | U
     }
 }
@@ -45,8 +44,8 @@ class UnionRetImpl implements UnionRetBase {
 function main(): int {
     const suite = new arktest.ArkTestsuite("Override compatibility with generic constraints")
 
-    suite.addTest("derived widens constraint: T extends String -> T extends Object", () => {
-        let sub: WidenBase = new WidenSub()
+    suite.addTest("renamed parameter with matching bound", () => {
+        let sub: GenericBase = new GenericSub()
         arktest.assertEQ(sub.foo<String>("hello"), "hello")
     })
 
@@ -55,16 +54,16 @@ function main(): int {
         arktest.assertEQ(b.get(), "sub")
     })
 
-    suite.addTest("override with union return + contravariant constraints", () => {
+    suite.addTest("override with union return and matching constraints", () => {
         let b: UnionRetBase = new UnionRetImpl()
         let r: String | Object = b.ret<String, Object>()
         arktest.assertEQ(r.toString(), "ok")
     })
 
     suite.addTest("override dispatch through base reference works at runtime", () => {
-        let base: WidenBase = new WidenSub()
+        let base: GenericBase = new GenericSub()
         arktest.assertEQ(base.foo<String>("dispatched"), "dispatched")
-        let derived: WidenSub = new WidenSub()
+        let derived: GenericSub = new GenericSub()
         arktest.assertEQ(derived.foo<Object>(new Object()) instanceof Object, true)
     })
 

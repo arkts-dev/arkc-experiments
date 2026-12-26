@@ -125,11 +125,6 @@
 #34392 CTE on implicit char to string conversion
 07.expressions/34.string_interpolation_expressions/char_interpolation.ets
 
-#34393 es2panda aborts on bigint expression in string interpolation expression
-07.expressions/34.string_interpolation_expressions/bigint_interpolation_conditional.ets
-07.expressions/34.string_interpolation_expressions/bigint_interpolation_enum.ets
-07.expressions/34.string_interpolation_expressions/bigint_interpolation_local.ets
-
 #34631
 09.classes/06.field_declarations/04.field_initialization/generic_fields_init_n_0.ets
 09.classes/06.field_declarations/04.field_initialization/generic_fields_init_n_2.ets
@@ -1449,8 +1444,6 @@
 # declarations are correctly rejected; these tests exercise only direct calls.
 # Frontend bridge_generic_return_conflict and bridge_applied_bound_conflict retain
 # the rejection coverage. CTS declarations and method bodies remain unchanged.
-15.semantic_rules/08.overriding/03.override-compatible_signatures/spec_example_3.ets
-15.semantic_rules/08.overriding/03.override-compatible_signatures/spec_example_4.ets
 15.semantic_rules/08.overriding/overriding_conflict/deep_inheritance_overriding_generics_0.ets
 15.semantic_rules/08.overriding/overriding_conflict/deep_inheritance_overriding_generics_1.ets
 
@@ -1632,7 +1625,6 @@
 # An unfilled reference array requires an element type that includes the undefined slot value and survives erasure.
 06.contexts_and_conversions/01.assignment-like_contexts/array_primitive.ets
 07.expressions/07.spread_expression/spex_func.ets
-15.semantic_rules/08.overriding/03.override-compatible_signatures/override_with_object_13.ets
 15.semantic_rules/08.overriding/03.override-compatible_signatures/override_with_object_15.ets
 15.semantic_rules/09.overloading/03.implicit_constructor_overloading/co1_over_3.ets
 15.semantic_rules/11.type_erasure/cast_erasure_warning_w_7.ets

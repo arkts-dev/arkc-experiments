@@ -25,7 +25,7 @@ class A {}
 class B extends A {}
 
 interface Base {
-    m(p: B): A           // overridden method
+    m(p: A): A           // overridden method
     m(p: string): string // inherited method
 }
 
@@ -45,7 +45,7 @@ class Impl implements Derived {
 function main(): int {
     let suite = new arktest.ArkTestsuite("Overriding in Interfaces - method inheritance")
 
-    suite.addTest("override-compatible: Derived.m(A) overrides Base.m(B)", () => {
+    suite.addTest("override-compatible: Derived.m(A) overrides Base.m(A)", () => {
         let d: Derived = new Impl()
         let r: B = d.m(new A())
         arktest.assertTrue(r instanceof B)

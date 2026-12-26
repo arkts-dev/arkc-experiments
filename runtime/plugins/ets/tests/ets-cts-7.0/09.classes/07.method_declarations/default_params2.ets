@@ -22,7 +22,7 @@
  ---*/
 
 class A {
-    meth(a: string[], b: double[]): string {
+    meth(a: string[] = ['base'], b: double[] = [0.0]): string {
         return '' + a[0] + b[0]
     }
 }
@@ -35,6 +35,8 @@ class B extends A {
 
 function main() {
     let b = new B
+    let a: A = b
+    arktest.assertEQ(a.meth(), 'a1')
     arktest.assertEQ(b.meth(['x'], [42.0]), 'x42')
     arktest.assertEQ(b.meth(['x']), 'x1')
     arktest.assertEQ(b.meth(), 'a1')

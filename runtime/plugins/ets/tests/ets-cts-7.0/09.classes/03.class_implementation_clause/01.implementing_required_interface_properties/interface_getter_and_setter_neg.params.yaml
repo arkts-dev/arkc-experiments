@@ -106,7 +106,7 @@ cases:
       class D implements J {
         n: string = ""
       }
-    expected_out: "Semantic error ESE0136: Method n(): String in D not overriding any method"
+    expected_out: "Semantic error ESE985118: Class member n with type String in D cannot implement n with type Double property from interface J because the implementing return type is not compatible with the interface return type."
     doc: reviewer case - getter/setter with same type implemented by incompatible field type
 
   - decl: |-

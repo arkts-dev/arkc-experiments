@@ -31,19 +31,12 @@ interface Parent2 {
 interface Child extends Parent1, Parent2 {}
 
 class ChildClass implements Child {
-    //one method to override both interface methods
-    combine(p: Object, s: Object): string {
-        if (p instanceof string && s instanceof number)
-            return "str1"
-        else if (p instanceof number && s instanceof string )
-            return "str2"
-        
-        return 'undefined'
-    }
+    combine(a: string, b: number): string { return "str1" }
+    combine(b: number, a: string): string { return "str2" }
 }
 
 function main() {
-    let c: ChildClass = new ChildClass()
+    let c: Child = new ChildClass()
     arktest.assertEQ(c.combine("str", 1.0),"str1")
     arktest.assertEQ(c.combine(2.1, "str"),"str2")
 }

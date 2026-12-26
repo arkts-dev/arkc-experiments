@@ -14,20 +14,12 @@
  */
 
 /*---
-desc: >-
-    In the process of inheriting and overriding, accessors behave as methods. The getter parameter type follows
-    the covariance pattern, and the setter parameter type follows the contravariance pattern.
-tags: []
+desc: Getters allow covariant results. Overriding setters retain the parameter type.
 ---*/
-
-/*
-  # inheriting and overriding done right: covariance for the return type
-  # and contravariance for parameters
-*/
 
 class Base {
   get field(): Base { return new Base }
-  set field(a_field: Derived) {}
+  set field(a_field: Base) {}
 }
 
 class Derived extends Base {

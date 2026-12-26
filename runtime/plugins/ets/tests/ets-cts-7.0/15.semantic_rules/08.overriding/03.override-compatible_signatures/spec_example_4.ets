@@ -14,7 +14,9 @@
  */
 
 /*---
-desc: Type Parameter Constraint
+desc: Widening a generic bound cannot override the inherited param method.
+tags: [compile-only, negative]
+expected_out: "Semantic error ESE150729: Class member param with type undefined in Derived cannot override param with type undefined field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method."
 ---*/
 
 interface Base {

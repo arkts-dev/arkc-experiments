@@ -15,7 +15,7 @@
 
 {% for c in cases %}
 /*---
-desc: The return type of an async function must be Promise<T>.
+desc: An async operation cannot suspend a static initializer.
 tags: {{c.tags}}
 {% if c.expected_out is defined %}
 expected_out:
@@ -31,7 +31,13 @@ expected_error:
 
 {{c.decl}}
 
+{% if c.step_kind == "runtime" %}
+async function main(): Promise<void> {
+    await pending
+}
+{% else %}
 function main() {
 {{c.use}}
 }
+{% endif %}
 {% endfor %}

@@ -17,7 +17,15 @@ limitations under the License.
 {% for c in cases %}
 
 /*---
-desc: Inheritance method multiple level with overriding
+desc: A concrete class must implement every distinct inherited abstract signature.
+{% if c.param_b != c.param_c or (c.abstract and c.param_a != c.param_c) %}
+tags: [compile-only, negative]
+{% if c.param_b != c.param_c %}
+expected_out: "Semantic error ESE0190: C is not abstract and does not override abstract method a(f: {{c.param_b}}): {{c.ret_b}} in B"
+{% else %}
+expected_out: "Semantic error ESE0190: C is not abstract and does not override abstract method a(f: {{c.param_a}}): {{c.ret_a}} in A"
+{% endif %}
+{% endif %}
 ---*/
 
 class E {

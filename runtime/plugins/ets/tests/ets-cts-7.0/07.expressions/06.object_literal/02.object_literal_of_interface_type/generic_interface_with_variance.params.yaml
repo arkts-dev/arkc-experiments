@@ -40,11 +40,12 @@ cases:
       }
     call: |-
       let f = 0
-      let s: Sink<Derived> = {
+      let full: Sink<Base> = {
           consume(value: Base): void {
                f = 1
           }
       }
+      let s: Sink<Derived> = full
       s.consume(new Derived())
       arktest.assertEQ(f, 1)
 

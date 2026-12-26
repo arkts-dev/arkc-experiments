@@ -17,9 +17,7 @@ limitations under the License.
 
 /*---
 desc: >-
-    The example below illustrates override-compatibility with Object.
-    If signatures are override-compatible, then overriding is used.
-    Otherwise, a compile-time error occurs.
+    A wider parameter introduces an overload. Both inherited signatures require implementations.
 ---*/
 
 enum E1 {E1, E2}
@@ -35,6 +33,9 @@ interface Derived extends Base {
 class A implements Derived {
     res: int = 0
 
+    foo<T extends Derived, U extends Base>(i: {{c.base}}): void {
+        this.res = 1
+    }
     foo<T extends Derived, U extends Base>(i: {{c.derived}}): void {
         this.res = 2
     }
@@ -42,7 +43,7 @@ class A implements Derived {
 
 function main() {
     let a = new A
-    a.foo<Derived, Base>(new Object)
+    a.foo<Derived, Base>({% if c.base == "Object" %}null{% else %}new Object{% endif %})
     arktest.assertEQ(a.res, 2)
 }
 {% endfor %}

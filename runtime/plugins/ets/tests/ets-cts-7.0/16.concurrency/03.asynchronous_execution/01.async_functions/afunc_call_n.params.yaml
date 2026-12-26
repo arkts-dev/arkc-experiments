@@ -68,34 +68,34 @@ cases:
       expected_out: "Semantic error ESE1339359: An async function call is not allowed in a static initializer"
 
     - decl: |-
-        // A runtime-time error occurs if async function is called in a static initializer
+        // Dynamic dispatch reaches the await, which rejects the returned promise.
         async function crasher(): Promise<Int> {
             return await Promise.resolve(1);
         }
         let f: Function = crasher;
-        f.unsafeCall();
+        let pending = f.unsafeCall() as Promise<Int>;
       tags: "[negative]"
       step_kind: runtime
-      expected_error: "InvalidJobOperationError: Cannot call async in the current context!"
+      expected_error: "InvalidJobOperationError: Cannot await in the current context!"
 
     - decl: |-
-        // A runtime-time error occurs if async function is called in a static initializer
+        // Dynamic dispatch reaches the await, which rejects the returned promise.
         async function crasher(): Promise<Int> {
             return await Promise.resolve(1);
         }
         let f: Any = crasher;
-        (f as Function).unsafeCall();
+        let pending = (f as Function).unsafeCall() as Promise<Int>;
       tags: "[negative]"
       step_kind: runtime
-      expected_error: "InvalidJobOperationError: Cannot call async in the current context!"
+      expected_error: "InvalidJobOperationError: Cannot await in the current context!"
 
     - decl: |-
-        // A runtime-time error occurs if async function is called in a static initializer
+        // Dynamic dispatch reaches the await, which rejects the returned promise.
         async function crasher(): Promise<Int> {
             return await Promise.resolve(1);
         }
         let f: Any = crasher;
-        (f as () => Promise<Int>)();
+        let pending = (f as () => Promise<Int>)();
       tags: "[negative]"
       step_kind: runtime
-      expected_error: "InvalidJobOperationError: Cannot call async in the current context!"
+      expected_error: "InvalidJobOperationError: Cannot await in the current context!"

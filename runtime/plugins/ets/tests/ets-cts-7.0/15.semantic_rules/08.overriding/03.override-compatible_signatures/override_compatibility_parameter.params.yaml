@@ -50,7 +50,8 @@ cases:
           arktest.assertEQ(res, 2)
       params: override-compatible type parameter, no constraints
 
-    - base: |-
+    - expected_out: "Semantic error ESE150729: Class member foo with type undefined in Derived cannot override foo with type undefined field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method."
+      base: |-
           class Base {
               foo<T extends Base>(i: T) {
                   res = 1
@@ -67,7 +68,7 @@ cases:
           arktest.assertEQ(res, 2)
           new Derived().foo(new Derived())
           arktest.assertEQ(res, 2)
-      params: override-compatible type parameter (contravariant)
+      params: different method type parameter bounds
 
     - base: |-
           class Base {
@@ -88,7 +89,8 @@ cases:
           arktest.assertEQ(res, 2)
       params: override-compatible type parameter (invariant)
 
-    - decl: |-
+    - expected_out: "Semantic error ESE150729: Class member foo with type undefined in Derived cannot override foo with type undefined field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method."
+      decl: |-
           interface I {}
           interface II extends I {}
           class A implements I {}
@@ -116,9 +118,10 @@ cases:
           arktest.assertEQ(res, 2)
           new Derived().foo(new D)
           arktest.assertEQ(res, 2)
-      params: override-compatible type parameter (contravariance)
+      params: different method type parameter bounds
 
-    - decl: |-
+    - expected_out: "Semantic error ESE150729: Class member foo with type undefined in Derived cannot override foo with type undefined field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method."
+      decl: |-
           interface I {}
           interface II extends I {}
       base: |-
@@ -136,7 +139,7 @@ cases:
       call: |-
           new Derived().foo(new Object, new Object)
           arktest.assertEQ(res, 2)
-      params: override-compatible type parameter
+      params: different method type parameter bounds
 
     # TYPE PARAMETER, RETURN TYPE
     - base: |-
@@ -177,7 +180,8 @@ cases:
           arktest.assertEQ(res, 2)
       params: override-compatible with same return type, same constraints
 
-    - base: |-
+    - expected_out: "Semantic error ESE150729: Class member foo with type J in Derived cannot override foo with type T field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method."
+      base: |-
           class Base {
               foo<T extends Base>(i: T): T {
                   res = 1
@@ -194,4 +198,4 @@ cases:
       call: |-
           new Derived().foo(new Derived())
           arktest.assertEQ(res, 2)
-      params: override-compatible return type (contravariance)
+      params: different method type parameter bounds

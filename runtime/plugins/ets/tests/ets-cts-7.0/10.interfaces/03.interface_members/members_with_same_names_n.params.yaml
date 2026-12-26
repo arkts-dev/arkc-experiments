@@ -49,7 +49,7 @@ cases:
       }
   - doc: 2 variables with the same name of different types in super and sub interfaces
     error: |-
-      "Semantic error ESE0136: Method bar(): String in II not overriding any method"
+      "Semantic error ESE985118: Class member bar with type String in II cannot implement bar with type Int property from interface I because the implementing return type is not compatible with the interface return type."
     decl: |-
       interface I {
         bar: int

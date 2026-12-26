@@ -14,7 +14,7 @@
  */
 
 /*---
-desc: Subclasses override superclass methods with union type arguments and return type.
+desc: Union parameters select overrides only when equivalent. Wider signatures add overloads.
 ---*/
 
 class Base1 {}
@@ -63,7 +63,7 @@ class TestBase2 {
 }
 
 class Test2 extends TestBase2 {
-    override foo(a: Base2 | Base1) {
+    foo(a: Base2 | Base1) {
         return 4;
     }
     override bar(a: Int): Child | Base1 | undefined {
@@ -73,6 +73,7 @@ class Test2 extends TestBase2 {
 
 function test2() {
   let test = new Test2();
+  arktest.assertEQ((test as TestBase2).foo(new Base1()), 3);
   arktest.assertEQ(test.foo(new Base1()), 4);
   arktest.assertEQ(test.foo(new Base2()), 4);
   arktest.assertEQ(test.foo(new Child(123)), 4);
@@ -80,13 +81,14 @@ function test2() {
 }
 
 class Test2_1 extends TestBase2 {
-    override foo(a: Base2 | Base1 | Test1) {
+    foo(a: Base2 | Base1 | Test1) {
         return 5;
     }
 }
 
 function test2_1() {
   let test = new Test2_1();
+  arktest.assertEQ((test as TestBase2).foo(new Child(123)), 3);
   arktest.assertEQ(test.foo(new Base1()), 5);
   arktest.assertEQ(test.foo(new Base2()), 5);
   arktest.assertEQ(test.foo(new Child(123)), 5);
@@ -111,7 +113,7 @@ class TestBase3 {
 
 class C implements I {}
 class Test3 extends TestBase3 {
-    override foo(a:  Base2 | I) {
+    foo(a:  Base2 | I) {
       return 7;
     }
     override bar(a: Int): ChildI {
@@ -121,6 +123,7 @@ class Test3 extends TestBase3 {
 
 function test3() {
   let test = new Test3();
+  arktest.assertEQ((test as TestBase3).foo(new ChildI()), 6);
   arktest.assertEQ(test.foo(new Base2()), 7);
   arktest.assertEQ(test.foo(new C()), 7);
   arktest.assertEQ(test.foo(new ChildI()), 7);
@@ -140,7 +143,7 @@ class TestBase4 {
 }
 
 class Test4 extends TestBase4 {
-  override foo(a: Base2) {
+  foo(a: Base2) {
     return 9;
   }
   override bar(a: Int): Child | Child2| undefined {
@@ -153,6 +156,7 @@ class Test4 extends TestBase4 {
 
 function test4() {
   let test = new Test4();
+  arktest.assertEQ((test as TestBase4).foo(new Child2()), 8);
   arktest.assertEQ(test.foo(new Base2()), 9);
   arktest.assertEQ(test.foo(new Child(123)), 9);
   arktest.assertEQ(test.foo(new Child2()), 9);

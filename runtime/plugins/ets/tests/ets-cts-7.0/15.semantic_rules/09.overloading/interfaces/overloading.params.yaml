@@ -69,6 +69,7 @@ cases:
           interface I extends K {}
           interface J extends I {}
           class X implements J {
+              meth(p: B, q: A, w: Object): B { return new B }
               meth(p: A, q: Object, w: Any): B {
                   return new B
               }

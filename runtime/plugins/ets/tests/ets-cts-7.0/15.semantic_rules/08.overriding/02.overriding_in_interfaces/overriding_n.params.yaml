@@ -19,7 +19,7 @@ cases:
           }
           interface I extends K {}
           interface J extends I {
-              meth(p: A, q: Object, w: Object): Object // CTE: return type must be covariant
+              meth(p: B, q: A, w: Object): Object // CTE: return type must be covariant
           }
       use: |-
           return

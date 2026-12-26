@@ -16,9 +16,7 @@ limitations under the License.
 {% for c in cases %}
 /*---
 desc: >-
-    A static method is defined in a subclass with the same name as the static method in a superclass.
-    If signatures are override-compatible (see Override-Compatible Signatures), then the static method in the
-    subclass hides the previous static method. Otherwise, a compile-time error occurs.
+    A method declared in a subclass overrides the inherited method only when its parameters match.
 
     {{c.doc|indent}}
 tags: []

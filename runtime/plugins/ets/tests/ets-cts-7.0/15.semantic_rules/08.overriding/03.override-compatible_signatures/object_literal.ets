@@ -16,6 +16,10 @@
 {% for c in cases %}
 /*---
 desc: {{c.desc}}
+{% if c.expected_out is defined %}
+tags: [compile-only, negative]
+expected_out: "{{c.expected_out}}"
+{% endif %}
 ---*/
 
 {{c.decl}}

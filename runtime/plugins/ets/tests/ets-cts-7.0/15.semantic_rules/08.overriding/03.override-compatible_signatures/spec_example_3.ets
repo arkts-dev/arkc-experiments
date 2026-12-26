@@ -14,7 +14,9 @@
  */
 
 /*---
-desc: Union Types
+desc: Widening a generic bound cannot override the inherited ret method.
+tags: [compile-only, negative]
+expected_out: "Semantic error ESE150729: Class member ret with type T|U in Derived cannot override ret with type T|U field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method."
 ---*/
 
 interface BaseSuperType {}

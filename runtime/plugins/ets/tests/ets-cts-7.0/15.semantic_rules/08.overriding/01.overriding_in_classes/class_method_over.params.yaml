@@ -367,8 +367,7 @@ cases:
       arktest.assertEQ(bar(new Derived()), 2)
 
   - doc: |-
-      Overriding is possible when derived method parameter is contravariant.
-      Any is a supertype of Object, so bar(a: Object) in Base is overridden by bar(a: Any) in Derived.
+      The wider parameter introduces an overload. A call through Base still selects the inherited method.
     decl: |-
       class Base {
         bar(a: Object): int { return 1 }
@@ -381,7 +380,8 @@ cases:
       function bar(a: Base) { return a.bar(new Object()) }
     use: |-
       arktest.assertEQ(bar(new Base()), 1)
-      arktest.assertEQ(bar(new Derived()), 2)
+      arktest.assertEQ(bar(new Derived()), 1)
+      arktest.assertEQ(new Derived().bar(null), 2)
 
   - doc: |-
       Overriding is possible when derived method return type is covariant.
@@ -418,9 +418,7 @@ cases:
       arktest.assertEQ(foo(new Derived()), 1)
 
   - doc: |-
-      Overriding is possible when FixedArray element types are contravariant.
-      FixedArray<Any> is a supertype of FixedArray<Object>, so FixedArray<Object> in Base
-      is overridden by FixedArray<Any> in Derived.
+      The wider parameter introduces an overload. A call through Base still selects the inherited method.
     decl: |-
       class Base {
         foo(a: FixedArray<Object>): int { return 1 }
@@ -433,7 +431,8 @@ cases:
       function foo(a: Base) { return a.foo([new Object()]) }
     use: |-
       arktest.assertEQ(foo(new Base()), 1)
-      arktest.assertEQ(foo(new Derived()), 2)
+      arktest.assertEQ(foo(new Derived()), 1)
+      arktest.assertEQ(new Derived().foo([null]), 2)
 
   - doc: |-
       No overriding of instance methods when mixing Any and Object in multi-parameter methods.

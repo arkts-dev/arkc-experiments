@@ -15,7 +15,8 @@
 # from #2404 Gap 4.Override-Compatible Signatures in Generic Context 
 #                  with object literal creation
 cases:
-  - desc: |-
+  - expected_out: "Semantic error ESE0319: Type '(p1: Base) => Derived' is not compatible with type '(input: Derived) => Derived' at property 'handle'"
+    desc: |-
       Gap 4a. Contravariant parameter, covariant return -- class types.
     decl: |-
       class Base {}
@@ -33,7 +34,8 @@ cases:
       let result = h.handle(new Derived())
       arktest.assertTrue(result instanceof Derived)
 
-  - desc: |-
+  - expected_out: "Semantic error ESE0319: Type '(p1: ((p1: Derived) => Base)) => Status' is not compatible with type '(fn: ((p1: Base) => Derived)) => Status' at property 'execute'"
+    desc: |-
       Gap 4b. Contravariant parameter -- function types.
     decl: |-
       class Base {}
@@ -70,8 +72,9 @@ cases:
       let fn = f.create()
       arktest.assertTrue(fn(new Derived()) instanceof Derived)
 
-  - desc: |-
-      Gap 4d. Override-compatible with union type parameters.
+  - expected_out: "Semantic error ESE0319: Type '(p1: Base|Another) => Status' is not compatible with type '(p: Derived) => Status' at property 'process'"
+    desc: |-
+      Gap 4d. Widening a union parameter cannot implement the interface method.
     decl: |-
       class Base {}
       class Derived extends Base {}
@@ -117,7 +120,8 @@ cases:
       }
       arktest.assertTrue(f.filter<Derived>(new Derived()))
 
-  - desc: |-
+  - expected_out: "Semantic error ESE0319: Type '(p1: Object, p2: Object, p3: Object) => Status' is not compatible with type '(p1: Derived, p2: Base, p3: Int) => Status' at property 'handle'"
+    desc: |-
       Gap 4g. Object widening to Object parameter.
     decl: |-
       class Base {}
@@ -150,8 +154,9 @@ cases:
       }
       arktest.assertTrue(c.combine<Derived, Base>(new Derived(), new Base()) instanceof Derived)
 
-  - desc: |-
-      Gap 4i. Single method covers multiple overloads.
+  - expected_out: "Semantic error ESE0319: Type '(p1: Base) => Base' is not compatible with type '(item: D1) => Base | (item: D2) => Base' at property 'accept'"
+    desc: |-
+      Gap 4i. One broad signature cannot implement multiple overloads.
     decl: |-
       class Base {}
       class D1 extends Base {}
@@ -185,7 +190,8 @@ cases:
       }
       arktest.assertTrue(s.supply() instanceof Derived)
 
-  - desc: |-
+  - expected_out: "Semantic error ESE0319: Type '(p1: FixedArray<Base>) => Int' is not compatible with type '(items: FixedArray<Derived>) => Int' at property 'collect'"
+    desc: |-
       Gap 4q. Contravariant fixed array parameter.
     decl: |-
       class Base {}

@@ -40,7 +40,8 @@ cases:
       doc: Class/Interface type
       params: override-compatible with same type parameter
 
-    - base: |-
+    - expected_out: "Semantic error ESE0136: Method foo(i: IBase): undefined in Derived not overriding any method"
+      base: |-
           foo(i: IDerived): void {
               res = 1
           }
@@ -56,7 +57,7 @@ cases:
           new Derived().foo(new B())
           arktest.assertEQ(res, 2)
       doc: Class/Interface type
-      params: override-compatible parameter (contravariance)
+      params: different parameter types
 
     # INTERFACE, METHOD RETURN TYPE
     - base: |-
