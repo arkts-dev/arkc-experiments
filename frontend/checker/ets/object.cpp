@@ -116,14 +116,12 @@ static bool HasInterfaceFieldAccessors(ir::ClassDefinition const *owner, ir::Cla
 
 static void GetInterfacesOfClass(Checker *checker, ObjectType *type);
 static void GetInterfacesOfClass(Checker *checker, ObjectType *type, ArenaVector<ObjectType *> &interfaces);
-static void RecordDefaultAccessor(Checker *checker, ObjectType *classType, ObjectType *interfaceType,
-                                  ir::MethodDefinition *ifaceMethod);
+static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType *contract);
 static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType);
 static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *type,
                                                const lexer::SourcePosition &pos);
 static void AddImplementedSignature(std::vector<Signature const *> *implementedSignatures,
                                     varbinder::LocalVariable *function, MethodType *it);
-static void AddOptionalProps(std::vector<MethodType *> *optionalPropSignatures, varbinder::LocalVariable *function);
 static bool CheckSuperclassAccessibleDefaultCtor(Checker *checker, ObjectType *classType, ObjectType *superType,
                                                  ir::ClassDefinition *classDef);
 static void FindAssignments(Checker *checker, const ir::AstNode *node, const varbinder::LocalVariable *classVar,
@@ -1339,11 +1337,17 @@ static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType)
     for (auto *const &interface : interfaces) {
         for (auto *const &prop : interface->Methods(checker)) {
             ir::MethodDefinition *node = prop->Declaration()->Node()->AsMethodDefinition();
-            RecordDefaultAccessor(checker, classType, interface, node);
             if (prop->TsType()->IsTypeError()) {
                 continue;
             }
             auto *funcType = prop->TsType()->AsMethodType();
+            // Default accessors satisfy the abstract obligation but must not
+            // hide a concrete field, including one inherited from a superclass.
+            if (interface != classType && !classType->IsInterface() && (node->IsGetter() || node->IsSetter()) &&
+                !node->HasAnyModifier(ir::ModifierFlags::STATIC) &&
+                (node->HasAnyModifier(ir::ModifierFlags::OPTIONAL) || node->Function()->Body() != nullptr)) {
+                MatchInterfaceField(checker, classType, funcType);
+            }
             CallRedeclarationCheckForCorrectSignature(node, funcType, similarSignatures, classType, checker);
             for (auto *const &overload : node->Overloads()) {
                 CallRedeclarationCheckForCorrectSignature(overload, funcType, similarSignatures, classType, checker);
@@ -1355,7 +1359,6 @@ static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType)
 /// Traverse the interface inheritance tree and collects implemented methods
 static void CollectImplementedMethodsFromInterfaces(Checker *checker, ObjectType *classType,
                                                     std::vector<Signature const *> *implementedSignatures,
-                                                    std::vector<MethodType *> *optionalProps,
                                                     const std::vector<MethodType *> &abstractsToBeImplemented)
 {
     std::vector<ObjectType *> collectedInterfaces;
@@ -1372,7 +1375,6 @@ static void CollectImplementedMethodsFromInterfaces(Checker *checker, ObjectType
             for (auto &it : abstractsToBeImplemented) {
                 AddImplementedSignature(implementedSignatures, prop, it);
             }
-            AddOptionalProps(optionalProps, prop);
         }
 
         for (auto &currentInterfaceChild : collectedInterfaces[index]->Interfaces()) {
@@ -1449,6 +1451,14 @@ static void ValidateFieldContract(Checker *checker, ObjectType *owner, varbinder
         return;
     }
     for (auto *signature : contract->CallSignatures()) {
+        // An optional writable property must accept undefined. A readonly
+        // getter can return a narrower reference type.
+        if (contract->HasSetter() && signature->Function()->HasAnyModifier(ir::ModifierFlags::OPTIONAL) &&
+            !checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
+            checker->LogError(diagnostic::IFACE_INVALID_OVERRIDE,
+                              {field->Name(), owner->Name(), signature->Owner()->Name()}, node->Start());
+            return;
+        }
         if (!signature->HasSignatureFlag(SignatureFlags::GETTER) || signature->IsExtensionAccessor()) {
             continue;
         }
@@ -1514,53 +1524,6 @@ static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType 
     return false;
 }
 
-static bool IsPropertyOptional(ir::ClassProperty *prop)
-{
-    if (prop->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
-        return true;
-    }
-
-    // Check if property type includes undefined (indicating optional)
-    auto typeAnno = prop->TypeAnnotation();
-    if (typeAnno == nullptr || !typeAnno->IsUnionType()) {
-        return false;
-    }
-
-    auto unionTypeAnno = typeAnno->AsUnionType();
-    for (auto *typeNode : unionTypeAnno->Types()) {
-        if (typeNode->IsUndefinedType()) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static void ValidateOptionalPropOverriding(Checker *checker, const std::vector<MethodType *> &optionalProps,
-                                           ObjectType *classType)
-{
-    if (optionalProps.empty()) {
-        return;
-    }
-
-    for (auto *prop : optionalProps) {
-        for (auto *field : classType->Fields(checker)) {
-            auto classProp = field->Declaration()->Node()->AsClassProperty();
-            if (classProp->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-                continue;
-            }
-            // Accessor-backed storage is validated through its method declarations.
-            if (field->Name() == prop->Name() && !IsPropertyOptional(classProp) &&
-                !HasInterfaceFieldAccessors(classType->GetDeclNode()->AsClassDefinition(), classProp)) {
-                checker->LogError(diagnostic::IFACE_INVALID_OVERRIDE,
-                                  {field->Name(), classType->Name(),
-                                   util::Helpers::GetContainingObjectName(prop->Variable()->Declaration()->Node())},
-                                  field->Declaration()->Node()->Start());
-                return;
-            }
-        }
-    }
-}
-
 static void ValidateAbstractMethodsToBeImplemented(Checker *checker,
                                                    std::vector<MethodType *> &abstractsToBeImplemented,
                                                    ObjectType *classType,
@@ -1619,29 +1582,6 @@ static void MaybeReportErrorsForOverridingValidation(Checker *checker,
     }
 }
 
-static void RecordDefaultAccessor(Checker *checker, ObjectType *classType, ObjectType *interfaceType,
-                                  ir::MethodDefinition *ifaceMethod)
-{
-    // An optional interface property has a default implementation.
-    if ((!ifaceMethod->IsGetter() && !ifaceMethod->IsSetter()) || classType == interfaceType ||
-        ifaceMethod->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || ifaceMethod->Function()->Body() == nullptr) {
-        return;
-    }
-
-    for (auto *field : classType->Fields(checker)) {
-        if (field->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-            continue;
-        }
-
-        if (field->Name() == ifaceMethod->Id()->Name()) {
-            auto &accessors = field->Declaration()->Node()->AsClassProperty()->InterfaceAccessors();
-            accessors.getter |= ifaceMethod->IsGetter();
-            accessors.setter |= ifaceMethod->IsSetter();
-            break;
-        }
-    }
-}
-
 std::vector<MethodType *> const &Checker::ValidateOverriding(ObjectType *classType, const lexer::SourcePosition &pos)
 {
     if (auto found = Queries().cachedComputedAbstracts_.find(classType);
@@ -1663,11 +1603,7 @@ std::vector<MethodType *> const &Checker::ValidateOverriding(ObjectType *classTy
     auto computed = ComputeAbstractsForClass(this, Queries().cachedComputedAbstracts_, classType);
     auto &abstractsToBeImplemented = computed.first;
     std::vector<Signature const *> implementedSignatures;
-    // Collect optional properties in interface to ensure correct overriding.
-    std::vector<MethodType *> optionalProps;
-    // Since interfaces can define function bodies we have to collect the implemented ones first
-    CollectImplementedMethodsFromInterfaces(this, classType, &implementedSignatures, &optionalProps,
-                                            abstractsToBeImplemented);
+    CollectImplementedMethodsFromInterfaces(this, classType, &implementedSignatures, abstractsToBeImplemented);
     CheckInterfaceFunctions(this, classType);
 
     auto *superIter = classType;
@@ -1681,28 +1617,8 @@ std::vector<MethodType *> const &Checker::ValidateOverriding(ObjectType *classTy
         superIter = superIter->SuperType();
     } while (superIter != nullptr);
     ValidateAbstractMethodsToBeImplemented(this, abstractsToBeImplemented, classType, implementedSignatures);
-    ValidateOptionalPropOverriding(this, optionalProps, classType);
     MaybeReportErrorsForOverridingValidation(this, abstractsToBeImplemented, classType, pos, throwError);
     return Queries().cachedComputedAbstracts_.emplace(classType, std::move(computed)).first->second.first;
-}
-
-static void AddOptionalProps(std::vector<MethodType *> *optionalProps, varbinder::LocalVariable *function)
-{
-    if (!function->TsType()->IsMethodType()) {
-        return;
-    }
-    auto functionType = function->TsType()->AsMethodType();
-    for (auto signature : functionType->CallSignatures()) {
-        if (signature->Function()->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || signature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-            continue;
-        }
-
-        // If getter or setter has implementation in interface, it must be transformed from optional properties.
-        if (signature->Function()->IsGetter() || signature->Function()->IsSetter()) {
-            optionalProps->emplace_back(functionType);
-            break;
-        }
-    }
 }
 
 static void AddImplementedSignature(std::vector<Signature const *> *implementedSignatures,

@@ -25,6 +25,31 @@ interface Optional {
 class A implements Explicit { name: string | undefined = undefined; }
 class B implements Optional {}
 
+class Storage<T> {
+    name: T | undefined;
+    constructor(value: T) { this.name = value; }
+}
+
+class Inherited extends Storage<string> implements Optional {
+    constructor() { super("stored"); }
+}
+
+interface Readable<T> {
+    // @SuppressWarnings("optional-interface-property")
+    readonly name?: T;
+}
+
+class Present implements Readable<string> {
+    readonly name: string = "present";
+}
+
+function read(value: Readable<string>): string | undefined { return value.name; }
+
+function update(value: Optional): void {
+    arktest.assertEQ(value.name, "stored");
+    value.name = "updated";
+}
+
 function checkExplicit(x: Explicit): void {
     arktest.assertEQ(x.name, undefined);
     x.name = "new";
@@ -39,6 +64,10 @@ function checkOptional(x: Optional): void {
 function main(): void {
     checkExplicit(new A());
     checkOptional(new B());
+    const inherited = new Inherited();
+    update(inherited);
+    arktest.assertEQ(inherited.name, "updated");
+    arktest.assertEQ(read(new Present()), "present");
     const omitted: Optional = {};
     omitted.name = "stored";
     arktest.assertEQ(omitted.name, "stored");
