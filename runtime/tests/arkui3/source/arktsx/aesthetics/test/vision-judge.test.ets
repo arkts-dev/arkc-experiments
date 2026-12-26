@@ -53,7 +53,7 @@ function syntheticJpegBase64(): string {
 export async function main(): Promise<void> {
     const config = visionJudgeConfigFromEnv()
     if (config === undefined) {
-        console.log("[TEST] Skipping vision judge network test: no API key (AESTHETICS_VISION_API_KEY / LITELLM_API_KEY / GLM_API_KEY)")
+        console.log("[TEST] Skipping vision judge network test: AESTHETICS_VISION_API_KEY is unset")
         return
     }
     const judge = new VisionJudge(new HttpClient(), config)

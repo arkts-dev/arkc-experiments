@@ -22,7 +22,7 @@
  *
  *   AESTHETICS_CORPUS=dir    corpus dir (default ../preso/test/golden)
  *   AESTHETICS_DEMO_PROFILE  us|eu|cn|jp
- *   AESTHETICS_VISION_* / LITELLM_API_KEY / GLM_API_KEY  enable L3
+ *   AESTHETICS_VISION_API_KEY  enables L3
  *   AESTHETICS_L2_{PARAM,BIN}  enable L2 (once weights are vendored)
  */
 

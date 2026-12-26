@@ -26,7 +26,7 @@
  *                exit code 1 with an error line on invalid input.
  *
  * Layer wiring follows the package defaults: L2 needs
- * AESTHETICS_L2_{PARAM,BIN}, L3 needs AESTHETICS_VISION_* / API keys —
+ * AESTHETICS_L2_{PARAM,BIN}, L3 needs AESTHETICS_VISION_API_KEY —
  * both skip cleanly when unconfigured (see cascade.ets).
  */
 

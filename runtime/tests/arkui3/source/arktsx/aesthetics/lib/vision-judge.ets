@@ -51,12 +51,6 @@ export class VisionJudgeConfig {
 }
 
 /**
- * Resolve judge wiring from the environment:
- * AESTHETICS_VISION_{MODEL,ENDPOINT,API_KEY} override; otherwise the default
- * vision model + its provider endpoint, with the LiteLLM Anthropic route for
- * UIF-backed models. Returns undefined when no API key is available.
- */
-/**
  * The request shape a model needs: UIF/deepseek-backed vision models through
  * the LiteLLM proxy drop image content in the OpenAI chat shape, so they take
  * the Anthropic /v1/messages route instead.
@@ -119,17 +113,13 @@ export function visionJudgeConfigFromValues(model: string, apiKey: string, endpo
     return config
 }
 
+// A model or endpoint override can select a different provider. Only send
+// credentials explicitly configured for the judge.
 export function visionJudgeConfigFromEnv(): VisionJudgeConfig | undefined {
     const env = Process.current()
     return visionJudgeConfigFromValues(
         env.getEnv("AESTHETICS_VISION_MODEL"),
-        firstNonEmpty([
-            env.getEnv("AESTHETICS_VISION_API_KEY"),
-            env.getEnv("LITELLM_API_KEY"),
-            env.getEnv("GLM_API_KEY"),
-            env.getEnv("OPENROUTER_API_KEY"),
-            env.getEnv("API_KEY")
-        ]),
+        env.getEnv("AESTHETICS_VISION_API_KEY"),
         env.getEnv("AESTHETICS_VISION_ENDPOINT"))
 }
 
@@ -453,13 +443,6 @@ function extractAnthropicText(root: jsonx.JsonElement): string {
         }
     }
     return text
-}
-
-function firstNonEmpty(values: string[]): string {
-    for (let i = 0; i < values.length; i++) {
-        if (values[i].length > 0) return values[i]
-    }
-    return ""
 }
 
 function containsDigit(text: string): boolean {
