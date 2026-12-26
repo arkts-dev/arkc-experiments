@@ -15,6 +15,7 @@
 
 #include "checker/checker.h"
 #include "checker/semanticAnalyzerHelpers.h"
+#include "checker/signatureRelations.h"
 #include "checker/typeErasure.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/objectType.h"
@@ -213,19 +214,20 @@ bool Unary::Supports(lexer::TokenType op, checker::Type const *type)
            (type->HasTypeFlag(checker::TypeFlag::NUMERIC) || type->IsBigIntType());
 }
 
-checker::Type const *Value::Type() const
+checker::Type const *Value::ResultType(Operation const &operation)
 {
+    auto storage = [](varbinder::LocalVariable const *slot) { return slot == nullptr ? nullptr : slot->TsType(); };
     return std::visit(
-        [](auto const &op) -> checker::Type const * {
+        [storage](auto const &op) -> checker::Type const * {
             using Op = std::decay_t<decltype(op)>;
             if constexpr (std::is_same_v<Op, LocalRead>) {
-                return op.refinement != nullptr ? op.refinement : op.variable->TsType();
+                return op.refinement != nullptr ? op.refinement : storage(op.variable);
             } else if constexpr (std::is_same_v<Op, Field>) {
-                return op.type != nullptr ? op.type : op.variable->TsType();
+                return op.type != nullptr ? op.type : storage(op.variable);
             } else if constexpr (std::is_same_v<Op, LocalWrite>) {
-                return op.variable->TsType();
+                return storage(op.variable);
             } else if constexpr (std::is_same_v<Op, Sequence>) {
-                return op.result->Type();
+                return op.result == nullptr ? nullptr : op.result->Type();
             } else if constexpr (std::is_same_v<Op, Call>) {
                 return op.site.assignmentType != nullptr ? op.site.assignmentType : op.site.result;
             } else {
@@ -252,8 +254,8 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
         call.inputs.size() < offset) {
         return false;
     }
-    if (target->Function()->Signature() == nullptr ||
-        target->ArgCount() != target->Function()->Signature()->ArgCount()) {
+    auto *declaration = target->Function()->Signature();
+    if (declaration == nullptr || target->ArgCount() != declaration->ArgCount()) {
         return false;
     }
     auto const supplied = call.inputs.size() - offset;
@@ -275,7 +277,7 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
         }
     } else if (site.result != target->ReturnType()) {
         auto *checker = relation->GetChecker();
-        auto *declared = target->Function()->Signature()->ReturnType();
+        auto *declared = declaration->ReturnType();
         bool const needsGuard =
             !relation->IsRuntimeSubtypeOf(declared, site.result) ||
             (!relation->IsDisjointFromUndefined(declared) && relation->IsDisjointFromUndefined(site.result));
@@ -297,13 +299,13 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
         return false;
     }
     for (size_t i = 0; i < supplied; ++i) {
-        if (!Fits(relation, call.inputs[i + offset]->Type(), site.ParameterAt(i).storage)) {
+        if (!Fits(relation, call.inputs[i + offset]->Type(), checker::RuntimeParameterType(declaration, i))) {
             return false;
         }
     }
     for (size_t i = supplied; !abrupt && i < count; ++i) {
         // The VM receives an undefined reference without an argument conversion.
-        if (!site.ParameterAt(i).storage->IsReferenceType()) {
+        if (!checker::RuntimeParameterType(declaration, i)->IsReferenceType()) {
             return false;
         }
     }
@@ -455,7 +457,7 @@ static bool VerifyArrayCopy(checker::TypeRelation *relation, ir::ScriptFunction 
         };
         auto const &[length, element] = *copy.calls;
         if (!check(length, 0) || !check(element, 1) || !length.result->IsIntType() ||
-            !element.ParameterAt(0).storage->IsIntType()) {
+            !checker::RuntimeParameterType(element.target->Function()->Signature(), 0)->IsIntType()) {
             return false;
         }
     }
@@ -612,7 +614,7 @@ static bool VerifyEvaluation(checker::TypeRelation *relation, ir::ScriptFunction
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Value const &value)
 {
-    if (value.origin == nullptr) {
+    if (value.origin == nullptr || value.Type() == nullptr) {
         return false;
     }
     if (auto *sequence = std::get_if<Sequence>(&value.operation)) {
@@ -832,22 +834,22 @@ bool Try::FallsThrough() const
 
 bool FallsThrough(Statement const &last)
 {
-    if (auto *block = std::get_if<Block *>(&last)) {
+    if (auto *block = std::get_if<Block const *>(&last)) {
         return (*block)->FallsThrough();
     }
-    if (auto *label = std::get_if<Labelled *>(&last)) {
+    if (auto *label = std::get_if<Labelled const *>(&last)) {
         return (*label)->hasBreak || (*label)->body.FallsThrough();
     }
-    if (auto *loop = std::get_if<Loop *>(&last)) {
+    if (auto *loop = std::get_if<Loop const *>(&last)) {
         return (*loop)->FallsThrough();
     }
-    if (auto *selection = std::get_if<Switch *>(&last)) {
+    if (auto *selection = std::get_if<Switch const *>(&last)) {
         return (*selection)->FallsThrough();
     }
-    if (auto *region = std::get_if<Try *>(&last)) {
+    if (auto *region = std::get_if<Try const *>(&last)) {
         return (*region)->FallsThrough();
     }
-    if (auto *branch = std::get_if<If *>(&last)) {
+    if (auto *branch = std::get_if<If const *>(&last)) {
         return !(*branch)->condition.NeverCompletes() &&
                ((*branch)->consequent.FallsThrough() || (*branch)->alternate.FallsThrough());
     }
@@ -871,10 +873,19 @@ bool HasUninhabitedParameter(checker::TypeRelation *relation, checker::Signature
                        [&](auto *parameter) { return relation->IsSubtypeOf(parameter->TsType(), never); });
 }
 
+void ResolveAllocation(public_lib::Context *context, Value const &allocation, Value const *implementation)
+{
+    ES2PANDA_ASSERT(std::holds_alternative<ClosureAllocation>(allocation.operation) ||
+                    std::holds_alternative<ObjectLiteral>(allocation.operation));
+    ES2PANDA_ASSERT(implementation != nullptr && implementation->origin == allocation.origin);
+    [[maybe_unused]] auto const inserted = context->loweredAllocations.emplace(&allocation, implementation);
+    ES2PANDA_ASSERT(inserted.second);
+}
+
 void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
 {
     auto *source = function->Body() == nullptr ? nullptr : function->Body()->AsBlockStatement();
-    auto *body = context->Allocator()->New<Body>(Body {source, std::move(code)});
+    auto *body = context->Allocator()->New<Body>(source, std::move(code));
     [[maybe_unused]] auto const inserted = context->bodies.emplace(function, body);
     ES2PANDA_ASSERT(inserted.second);
     if (source == nullptr) {
@@ -958,13 +969,13 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
                              Locals &locals, ControlTargets &targets)
 {
     for (auto const &operation : block.statements) {
-        if (auto *nested = std::get_if<Block *>(&operation)) {
+        if (auto *nested = std::get_if<Block const *>(&operation)) {
             if (*nested == nullptr || !VerifyBlock(relation, function, **nested, locals, targets)) {
                 return false;
             }
             continue;
         }
-        if (auto *label = std::get_if<Labelled *>(&operation)) {
+        if (auto *label = std::get_if<Labelled const *>(&operation)) {
             if (*label == nullptr || (*label)->origin == nullptr || !(*label)->origin->IsLabelledStatement() ||
                 !targets.jumps.emplace((*label)->origin, JumpTarget {(*label)->hasBreak, false}).second ||
                 !VerifyBlock(relation, function, (*label)->body, locals, targets)) {
@@ -973,7 +984,7 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             targets.jumps.erase((*label)->origin);
             continue;
         }
-        if (auto *loop = std::get_if<Loop *>(&operation)) {
+        if (auto *loop = std::get_if<Loop const *>(&operation)) {
             if (*loop == nullptr || (*loop)->origin == nullptr ||
                 !targets.jumps.emplace((*loop)->origin, JumpTarget {(*loop)->hasBreak, true}).second ||
                 ((*loop)->test == Loop::Test::AFTER_BODY && (*loop)->update != nullptr) ||
@@ -985,13 +996,13 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             targets.jumps.erase((*loop)->origin);
             continue;
         }
-        if (auto *selection = std::get_if<Switch *>(&operation)) {
+        if (auto *selection = std::get_if<Switch const *>(&operation)) {
             if (*selection == nullptr || !VerifySwitch(relation, function, **selection, locals, targets)) {
                 return false;
             }
             continue;
         }
-        if (auto *region = std::get_if<Try *>(&operation)) {
+        if (auto *region = std::get_if<Try const *>(&operation)) {
             if (*region == nullptr || !VerifyTry(relation, function, **region, locals, targets)) {
                 return false;
             }
@@ -1005,7 +1016,7 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             }
             continue;
         }
-        if (auto *branch = std::get_if<If *>(&operation)) {
+        if (auto *branch = std::get_if<If const *>(&operation)) {
             // Neither arm can publish its declarations to its sibling or to the join.
             if (*branch == nullptr || !VerifyCondition(relation, function, locals, (*branch)->condition) ||
                 !VerifyBlock(relation, function, (*branch)->consequent, locals, targets) ||
@@ -1107,24 +1118,23 @@ static bool VerifyConstructor(ir::ScriptFunction const *function, Block const &c
     return initialized && next == members.end();
 }
 
-bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body)
+bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &code)
 {
     Locals locals;
     auto *result =
         function->IsDeclaredAsync() ? relation->GetChecker()->GlobalAnyType() : function->Signature()->ReturnType();
     ControlTargets targets {result, {}};
-    if (body.code.scope != function->Scope() || !VerifyBlock(relation, function, body.code, locals, targets)) {
+    if (code.scope != function->Scope() || !VerifyBlock(relation, function, code, locals, targets)) {
         return false;
     }
     if (HasUninhabitedParameter(relation, function->Signature())) {
         // An impossible entry traps before executing any initializer or handler.
-        auto const &statements = body.code.statements;
+        auto const &statements = code.statements;
         auto *entry = statements.size() == 1U ? std::get_if<Evaluate>(&statements.front()) : nullptr;
         return entry != nullptr && std::holds_alternative<Trap>(entry->value->operation);
     }
-    return (!function->IsConstructor() || VerifyConstructor(function, body.code)) &&
-           (function->IsDeclaredAsync() || function->Signature()->ReturnType()->IsVoidType() ||
-            !body.code.FallsThrough());
+    return (!function->IsConstructor() || VerifyConstructor(function, code)) &&
+           (function->IsDeclaredAsync() || function->Signature()->ReturnType()->IsVoidType() || !code.FallsThrough());
 }
 
 }  // namespace ark::es2panda::tir

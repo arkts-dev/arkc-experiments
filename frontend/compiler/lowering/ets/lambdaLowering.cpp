@@ -1406,26 +1406,27 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
     return closure;
 }
 
-static bool InstallClosureCall(public_lib::Context *ctx, tir::Value &destination, ir::ClassDeclaration *closure,
+static bool InstallClosureCall(public_lib::Context *ctx, tir::Value const &allocation, ir::ClassDeclaration *closure,
                                Span<tir::Value const *const> arguments)
 {
-    ES2PANDA_ASSERT(std::holds_alternative<tir::ClosureAllocation>(destination.operation));
+    ES2PANDA_ASSERT(std::holds_alternative<tir::ClosureAllocation>(allocation.operation));
     auto *type = closure->Definition()->TsType()->AsObjectType();
-    auto *constructor = SelectClosureConstructor(ctx->GetChecker(), destination.origin, type, arguments,
+    auto *constructor = SelectClosureConstructor(ctx->GetChecker(), allocation.origin, type, arguments,
                                                  [](tir::Value const *argument) { return argument->Type(); });
     if (constructor == nullptr) {
         return false;
     }
-    tir::CallSite allocation {tir::CallSite::Kind::CONSTRUCT, destination.origin, type, constructor};
+    tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, allocation.origin, type, constructor};
     ArenaVector<tir::Value const *> operands(arguments.begin(), arguments.end(), ctx->Allocator()->Adapter());
-    destination.operation = tir::Call {allocation, std::move(operands)};
+    auto *call = ctx->Allocator()->New<tir::Value>(allocation.origin, tir::Call {site, std::move(operands)});
+    tir::ResolveAllocation(ctx, allocation, call);
     return true;
 }
 
 bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
-                   tir::Value &destination, Span<tir::Value const *const> captureOperands)
+                   tir::Value const &allocation, Span<tir::Value const *const> captureOperands)
 {
-    ES2PANDA_ASSERT(destination.origin == prepared.source);
+    ES2PANDA_ASSERT(allocation.origin == prepared.source);
     auto *checker = ctx->GetChecker();
     if (captureOperands.Size() != prepared.captures.size() ||
         !std::equal(captureOperands.begin(), captureOperands.end(), prepared.captures.begin(),
@@ -1438,7 +1439,7 @@ bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, ti
 
     LambdaInfo info;
     auto *closure = PublishClosure(ctx, prepared, code, info);
-    return closure != nullptr && InstallClosureCall(ctx, destination, closure, captureOperands);
+    return closure != nullptr && InstallClosureCall(ctx, allocation, closure, captureOperands);
 }
 
 static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda)
@@ -1636,10 +1637,10 @@ ir::MethodDefinition *ReferencedMethod(ir::Expression const *expression)
     return decl != nullptr && decl->IsMethodDefinition() ? decl->AsMethodDefinition() : nullptr;
 }
 
-bool BuildMethodReference(public_lib::Context *ctx, parser::Program *program, tir::Value &destination,
+bool BuildMethodReference(public_lib::Context *ctx, parser::Program *program, tir::Value const &allocation,
                           ir::MethodDefinition *target, tir::Value const *receiver, tir::EntryLayout const *layout)
 {
-    auto *expression = destination.origin->AsExpression();
+    auto *expression = allocation.origin->AsExpression();
     auto *checker = ctx->GetChecker();
     auto *source = MethodReferenceExpression(expression);
     checker::ScopeContext checking(checker, program->GlobalScope());
@@ -1655,7 +1656,7 @@ bool BuildMethodReference(public_lib::Context *ctx, parser::Program *program, ti
         return false;
     }
     Span<tir::Value const *const> arguments {&receiver, receiver == nullptr ? 0U : 1U};
-    return InstallClosureCall(ctx, destination, closure, arguments);
+    return InstallClosureCall(ctx, allocation, closure, arguments);
 }
 
 static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::AstNode *node)

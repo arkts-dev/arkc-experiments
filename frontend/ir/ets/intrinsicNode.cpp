@@ -138,7 +138,7 @@ public:
     {
         tir::Constant token {intrin->TsType(),
                              tir::Constant::ClassToken {intrin->Arguments()[0]->AsStringLiteral()->Str()}};
-        return ctx->Allocator()->New<tir::Value>(tir::Value {intrin, token});
+        return ctx->Allocator()->New<tir::Value>(intrin, token);
     }
 
 };
@@ -244,7 +244,7 @@ public:
     tir::Value const *Lower(public_lib::Context *ctx, IntrinsicNode const *intrin,
                             [[maybe_unused]] BuildOperand const &operand) const override
     {
-        return ctx->Allocator()->New<tir::Value>(tir::Value {intrin, tir::Trap {intrin->TsType()}});
+        return ctx->Allocator()->New<tir::Value>(intrin, tir::Trap {intrin->TsType()});
     }
 
 };
@@ -266,7 +266,7 @@ static tir::Value const *LowerRawArray(public_lib::Context *ctx, IntrinsicNode c
         }
     }
     return ctx->Allocator()->New<tir::Value>(
-        tir::Value {intrin, tir::ArrayAllocation {type, length, fill, tir::ArrayAllocation::Kind::RAW}});
+        intrin, tir::ArrayAllocation {type, length, fill, tir::ArrayAllocation::Kind::RAW});
 }
 
 class IntrinsicCreateRawFixedArray final : public IntrinsicInfo {

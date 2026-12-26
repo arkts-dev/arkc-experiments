@@ -503,7 +503,7 @@ static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *m
         if (field == nullptr) {
             return false;
         }
-        auto *load = allocator->New<tir::Value>(tir::Value {source, tir::Field {receiver, field}});
+        auto *load = allocator->New<tir::Value>(source, tir::Field {receiver, field});
         auto *local = values.Bind(code, load);
         if (capture.source == nullptr) {
             leading.push_back(local);
@@ -769,9 +769,9 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
     }
 }
 
-static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value *value, checker::Type *type)
+static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value, checker::Type *type)
 {
-    auto &literal = std::get<tir::ObjectLiteral>(value->operation);
+    auto const &literal = std::get<tir::ObjectLiteral>(value->operation);
     if (type->IsTypeError()) {
         return;
     }
@@ -819,19 +819,18 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value *value, chec
     for (auto &argument : arguments) {
         if (argument == nullptr) {
             tir::Constant omitted {checker->GlobalUndefinedType(), std::monostate {}};
-            argument = allocator->New<tir::Value>(tir::Value {value->origin, omitted});
+            argument = allocator->New<tir::Value>(value->origin, omitted);
         }
     }
     tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, value->origin, type, layout.constructor};
-    tir::Call call {site, std::move(arguments)};
+    auto *call = allocator->New<tir::Value>(value->origin, tir::Call {site, std::move(arguments)});
     if (steps.empty()) {
-        value->operation = std::move(call);
+        tir::ResolveAllocation(ctx, *value, call);
         return;
     }
-    std::get<tir::Evaluate>(steps.front()).value =
-        allocator->New<tir::Value>(tir::Value {value->origin, std::move(call)});
+    std::get<tir::Evaluate>(steps.front()).value = call;
     sequence.result = receiver;
-    value->operation = std::move(sequence);
+    tir::ResolveAllocation(ctx, *value, allocator->New<tir::Value>(value->origin, std::move(sequence)));
 }
 
 static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker, ir::ClassDefinition *classDef)
@@ -876,7 +875,7 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
         });
     });
 
-    std::vector<tir::Value *> literals;
+    std::vector<tir::Value const *> literals;
     // A literal method may itself contain literals. Installing its typed body
     // appends a scope, so walk the growing list without retaining an iterator.
     auto const &scopes = ctx->parserProgram->Binder()->FunctionScopes();
@@ -886,10 +885,10 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
         if (it == ctx->bodies.end()) {
             continue;
         }
-        auto &head = it->second->code.objectLiterals;
+        auto *head = it->second->code.objectLiterals;
         while (head != nullptr) {
             auto *value = head;
-            auto &literal = std::get<tir::ObjectLiteral>(value->operation);
+            auto const &literal = std::get<tir::ObjectLiteral>(value->operation);
             head = literal.next;
             auto *source = value->origin->AsObjectExpression();
             if (!source->HasMethodDefinition()) {

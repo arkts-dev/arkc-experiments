@@ -50,12 +50,6 @@ checker::Signature const *PrependParameters(checker::Signature const *source,
 
 using Operands = Span<ir::Expression const *const>;
 
-// The applied parameter and the declared slot may require distinct conversions.
-struct Parameter {
-    checker::Type const *type;
-    checker::Type const *storage;
-};
-
 // Operand lowering may change the register layout but must retain the
 // selected declaration, dispatch and applied result type.
 struct CallSite {
@@ -75,7 +69,7 @@ struct CallSite {
     }
 
     size_t ParameterCount() const;
-    Parameter ParameterAt(size_t index) const;
+    checker::Type const *ParameterType(size_t index) const;
 };
 
 // Function objects implement the same erased interface that callers invoke.

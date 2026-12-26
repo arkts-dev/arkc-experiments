@@ -212,10 +212,9 @@ size_t CallSite::ParameterCount() const
     return checker::RuntimeParameterCount(target);
 }
 
-Parameter CallSite::ParameterAt(size_t index) const
+checker::Type const *CallSite::ParameterType(size_t index) const
 {
-    auto *declaration = target->HasFunction() ? target->Function()->Signature() : target;
-    return {checker::RuntimeParameterType(target, index), checker::RuntimeParameterType(declaration, index)};
+    return checker::RuntimeParameterType(target, index);
 }
 
 }  // namespace ark::es2panda::tir

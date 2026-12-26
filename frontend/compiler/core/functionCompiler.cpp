@@ -318,13 +318,13 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
                                    JumpLabels const *targets)
 {
     for (auto const &statement : statements) {
-        if (auto *nested = std::get_if<tir::Block *>(&statement)) {
+        if (auto *nested = std::get_if<tir::Block const *>(&statement)) {
             if (!CompileBlock(etsg, **nested, targets)) {
                 return false;
             }
             continue;
         }
-        if (auto *label = std::get_if<tir::Labelled *>(&statement)) {
+        if (auto *label = std::get_if<tir::Labelled const *>(&statement)) {
             auto const &region = **label;
             auto *exit = etsg->AllocLabel();
             JumpLabels current {region.origin, exit, nullptr, targets};
@@ -335,13 +335,13 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
             }
             continue;
         }
-        if (auto *loop = std::get_if<tir::Loop *>(&statement)) {
+        if (auto *loop = std::get_if<tir::Loop const *>(&statement)) {
             if (!CompileLoop(etsg, **loop, targets)) {
                 return false;
             }
             continue;
         }
-        if (auto *sw = std::get_if<tir::Switch *>(&statement)) {
+        if (auto *sw = std::get_if<tir::Switch const *>(&statement)) {
             if (!CompileSwitch(etsg, **sw, targets)) {
                 return false;
             }
@@ -351,13 +351,13 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
             CompileExit(etsg, {jump->origin, jump, nullptr, nullptr}, targets);
             return false;
         }
-        if (auto *region = std::get_if<tir::Try *>(&statement)) {
+        if (auto *region = std::get_if<tir::Try const *>(&statement)) {
             if (!CompileTry(etsg, **region, targets)) {
                 return false;
             }
             continue;
         }
-        if (auto *branch = std::get_if<tir::If *>(&statement)) {
+        if (auto *branch = std::get_if<tir::If const *>(&statement)) {
             if (!CompileBranch(etsg, **branch, targets)) {
                 return false;
             }

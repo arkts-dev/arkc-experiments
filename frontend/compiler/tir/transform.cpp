@@ -73,7 +73,7 @@ bool DeferredClosure::Install(public_lib::Context *ctx)
     for (auto const &entry : closure.captures) {
         captures.push_back(entry.binding.ReadStorage(values));
     }
-    return CommitClosure(ctx, closure, std::move(code), *destination, {captures.data(), captures.size()});
+    return CommitClosure(ctx, closure, std::move(code), *allocation, {captures.data(), captures.size()});
 }
 
 bool BodyTransforms::IsThunk(ir::AstNode const *node) const
@@ -124,7 +124,7 @@ tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::Arrow
         code.FallsThrough()) {
         return nullptr;
     }
-    auto *value = allocator->New<tir::Value>(tir::Value {source, tir::ClosureAllocation {source->TsType()}});
+    auto *value = allocator->New<tir::Value>(source, tir::ClosureAllocation {source->TsType()});
     closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), value});
     return value;
 }
@@ -175,8 +175,8 @@ static bool UsesCallableKind(checker::Signature const *signature)
     return signature->HasRestParameter() && containsKind(signature->RestVar()->TsType());
 }
 
-tir::EntryLayout *CreateEntryLayout(public_lib::Context *context, ir::ScriptFunction const *function,
-                                    BodyTransforms const &transforms)
+tir::EntryLayout const *CreateEntryLayout(public_lib::Context *context, ir::ScriptFunction const *function,
+                                          BodyTransforms const &transforms)
 {
     auto *signature = function->Signature();
     auto types = transforms.Prefix(signature);
@@ -184,17 +184,16 @@ tir::EntryLayout *CreateEntryLayout(public_lib::Context *context, ir::ScriptFunc
         return nullptr;
     }
     auto *allocator = context->Allocator();
-    auto *layout = allocator->New<tir::EntryLayout>(
-        tir::EntryLayout {ArenaVector<varbinder::LocalVariable *>(allocator->Adapter())});
-    layout->leading.reserve(types.Size());
+    ArenaVector<varbinder::LocalVariable *> leading(allocator->Adapter());
+    leading.reserve(types.Size());
     for (auto *type : types) {
         auto *decl = allocator->New<varbinder::ParameterDecl>(util::StringView {});
         auto *slot = allocator->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
         slot->SetScope(function->Scope()->ParamScope());
         slot->SetTsType(type);
-        layout->leading.push_back(slot);
+        leading.push_back(slot);
     }
-    return layout;
+    return allocator->New<tir::EntryLayout>(std::move(leading));
 }
 
 // Source overload checks cannot see the types of implicit parameters

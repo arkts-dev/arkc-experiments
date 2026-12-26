@@ -55,6 +55,7 @@ class LocalVariable;
 namespace ark::es2panda::tir {
 struct Body;
 struct EntryLayout;
+struct Value;
 }
 namespace ark::es2panda::ir {
 class AstNode;
@@ -149,9 +150,11 @@ struct Context final {
     std::unordered_map<ir::AstNode const *, checker::CallableKind const *> declaredCallableKinds;
     std::shared_ptr<compiler::BodyTransforms> bodyTransforms;
     std::vector<compiler::LiteralBuffer> contextLiterals;
-    std::unordered_map<ir::ScriptFunction const *, tir::Body *> bodies;
+    std::unordered_map<ir::ScriptFunction const *, tir::Body const *> bodies;
+    // Generated classes become available after checked body construction.
+    std::unordered_map<tir::Value const *, tir::Value const *> loweredAllocations;
     // A declaration and all of its applied calls share implicit parameter slots.
-    std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *> entryLayouts;
+    std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout const *> entryLayouts;
     // Source checking records completion facts for typed construction.
     // An unreachable exit is a body, finalizer, or entered return with
     // no normal continuation.

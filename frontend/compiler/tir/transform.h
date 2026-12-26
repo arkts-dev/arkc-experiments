@@ -30,22 +30,22 @@ namespace ark::es2panda::compiler {
 struct DeferredClosure {
     PreparedClosure closure;
     tir::Block code;
-    tir::Value *destination;
+    tir::Value const *allocation;
 
     bool Install(public_lib::Context *ctx);
 };
 
 struct DeferredMethodReference {
     parser::Program *program;
-    tir::Value *value;
+    tir::Value const *value;
     ir::MethodDefinition *target;
     tir::Value const *receiver;
 };
 
-using EntryParameters = std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *>;
+using EntryParameters = std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout const *>;
 
-tir::EntryLayout *CreateEntryLayout(public_lib::Context *ctx, ir::ScriptFunction const *function,
-                                    BodyTransforms const &transforms);
+tir::EntryLayout const *CreateEntryLayout(public_lib::Context *ctx, ir::ScriptFunction const *function,
+                                          BodyTransforms const &transforms);
 
 struct PlannedCalls {
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;

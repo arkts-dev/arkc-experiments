@@ -18,12 +18,14 @@
 
 #include "compiler/tir/call.h"
 #include "generated/tokenType.h"
+#include "libarkbase/compat/macros.h"
 #include "util/eheap.h"
 #include "util/ustring.h"
 
 #include <cstdint>
 #include <optional>
 #include <string_view>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -56,10 +58,15 @@ class Variable;
 
 namespace ark::es2panda::tir {
 
+// Builders own mutable blocks and operations until publication. A Body or
+// Value owns a read-only graph. Binder slots, scopes and syntax retain their
+// external identities across passes. Value::Type() records the use-site type.
 struct Value;
 
 struct EntryLayout {
-    ArenaVector<varbinder::LocalVariable *> leading;
+    explicit EntryLayout(ArenaVector<varbinder::LocalVariable *> slots) : leading(std::move(slots)) {}
+
+    ArenaVector<varbinder::LocalVariable *> const leading;
     checker::Signature const *Apply(checker::Signature const *signature) const;
 };
 
@@ -94,8 +101,8 @@ struct Trap {
 
 struct LocalRead {
     varbinder::LocalVariable const *variable;
-    // A plain read follows the local's storage when the declaration is
-    // lowered. Only a flow refinement has a distinct use-site type.
+    // Unboxing rebuilds a plain read if the slot changes representation.
+    // A flow refinement can require an additional check.
     checker::Type const *refinement {};
 };
 
@@ -338,8 +345,8 @@ struct Jump {
     Kind kind;
 };
 
-using Statement =
-    std::variant<Evaluate, Return, Throw, InitializeField, Block *, If *, Labelled *, Loop *, Switch *, Try *, Jump>;
+using Statement = std::variant<Evaluate, Return, Throw, InitializeField, Block const *, If const *, Labelled const *,
+                               Loop const *, Switch const *, Try const *, Jump>;
 
 bool FallsThrough(Statement const &statement);
 
@@ -349,7 +356,7 @@ struct Block {
     ArenaVector<Statement> statements;
     // The function's root block owns this work list. Speculative bodies
     // cannot publish implementation requests to the enclosing program.
-    Value *objectLiterals {};
+    Value const *objectLiterals {};
 
     bool FallsThrough() const;
 };
@@ -387,24 +394,42 @@ struct ObjectLiteral {
     varbinder::Scope *scope;
     ArenaVector<Property> properties;
     ArenaVector<Capture> captures;
-    Value *next;
+    Value const *next;
 };
 
 // A checked arrow remains at its evaluation point while compiling the group.
-// Its constructor replaces this value before the typed bodies are installed.
+// Unboxing uses the generated constructor at this evaluation point.
 struct ClosureAllocation {
     checker::Type const *type;
 };
 
 struct Value {
-    ir::AstNode const *origin;
-    std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, ArrayCopy, Constant,
-                 DefaultValue, UninitializedReference, Trap, Arithmetic, Unary, BigIntToDouble, InstanceOf, TypeOf,
-                 StringConversion, Await, NonNull, Cast, Call, Conditional, Sequence, ObjectLiteral, ClosureAllocation,
-                 StringConcat>
-        operation;
+    using Operation = std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, ArrayCopy,
+                                   Constant, DefaultValue, UninitializedReference, Trap, Arithmetic, Unary,
+                                   BigIntToDouble, InstanceOf, TypeOf, StringConversion, Await, NonNull, Cast, Call,
+                                   Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>;
 
-    checker::Type const *Type() const;
+    template <class Op>
+    Value(ir::AstNode const *node, Op &&op)
+        : origin(node), operation(std::forward<Op>(op)), type_(ResultType(operation))
+    {
+    }
+
+    NO_COPY_SEMANTIC(Value);
+    NO_MOVE_SEMANTIC(Value);
+
+    ir::AstNode const *const origin;
+    Operation const operation;
+
+    checker::Type const *Type() const
+    {
+        return type_;
+    }
+
+private:
+    // Keep the checked type when unboxing later changes a binding's storage.
+    static checker::Type const *ResultType(Operation const &operation);
+    checker::Type const *const type_;
 };
 
 // A delegated this() initializes the fields in its target constructor.
@@ -488,14 +513,25 @@ struct Loop {
 
 // The source stays outside AST lowering while its operations are lowered here.
 struct Body {
+    Body(ir::BlockStatement *syntax, Block block) : source(syntax), code(std::move(block)) {}
+
+    NO_COPY_SEMANTIC(Body);
+    NO_MOVE_SEMANTIC(Body);
+
     // Declarations generated with typed code have no source body to restore.
-    ir::BlockStatement *source;
-    Block code;
+    ir::BlockStatement *const source;
+    Block const code;
 };
 
+void ResolveAllocation(public_lib::Context *context, Value const &allocation, Value const *implementation);
 bool HasUninhabitedParameter(checker::TypeRelation *relation, checker::Signature const *signature);
 void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
-bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body);
+bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &code);
+
+inline bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body)
+{
+    return VerifyBody(relation, function, body.code);
+}
 
 }  // namespace ark::es2panda::tir
 

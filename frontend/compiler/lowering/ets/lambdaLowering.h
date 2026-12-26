@@ -87,10 +87,10 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
 std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
                                             checker::ArrowType *type, ClosureEnvironment const &env);
 bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
-                   tir::Value &destination, Span<tir::Value const *const> captureOperands = {});
+                   tir::Value const &allocation, Span<tir::Value const *const> captureOperands = {});
 
 ir::MethodDefinition *ReferencedMethod(ir::Expression const *expression);
-bool BuildMethodReference(public_lib::Context *ctx, parser::Program *program, tir::Value &destination,
+bool BuildMethodReference(public_lib::Context *ctx, parser::Program *program, tir::Value const &allocation,
                           ir::MethodDefinition *target, tir::Value const *receiver, tir::EntryLayout const *layout);
 
 class StackfulClosureLowering final : public PhaseForProgramsToBeEmitted {
