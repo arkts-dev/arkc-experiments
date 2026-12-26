@@ -17,6 +17,7 @@
 
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "checker/types/signature.h"
 #include "deserialization.h"
 #include "flatbuffers/flatbuffers.h"
 #include "generated/signatures.h"
@@ -217,6 +218,20 @@ TypeParamsInfo MetadataDeserializationPhase::CreateTypeParams(
     return {typeParamsDecl, typeParamScope};
 }
 
+static void ReadCallableKind(public_lib::Context *ctx, ir::AstNode const *node, flatbuffers::String const *name)
+{
+    if (name == nullptr) {
+        return;
+    }
+    for (auto *kind : ctx->callableKinds) {
+        if (kind->annotation.Utf8() == name->string_view()) {
+            ctx->declaredCallableKinds.emplace(node, kind);
+            return;
+        }
+    }
+    ctx->GetChecker()->LogTypeError("Unknown callable kind in binary metadata: " + name->str(), node->Start());
+}
+
 ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefinition *classDef,
                                                                  const Metadata::FunctionDecl &method,
                                                                  ir::MethodDefinition *primary) const
@@ -252,6 +267,7 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
     const auto methodDef = checker->CreateMethod(methodName, modifiers | ir::ModifierFlags::EXPORT, flags,
                                                  std::move(valueParams), paramsScope, returnType, nullptr);
 
+    ReadCallableKind(ctx, methodDef->Function(), method.callable_kind());
     if (hasTypeParams) {
         methodDef->Function()->SetTypeParams(std::move(typeParams));
     }
@@ -385,6 +401,7 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadat
             auto *node = ctx->AllocNode<ir::FunctionType>(
                 ir::FunctionSignature(nullptr, std::move(parameters), result, function->receiver()),
                 ir::ScriptFunctionFlags::NONE, allocator);
+            ReadCallableKind(ctx, node, function->callable_kind());
             node->SetScope(parameterScope);
             parameterScope->BindNode(node);
             return node;

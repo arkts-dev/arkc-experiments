@@ -8,4 +8,8 @@ The SDK loads the two hooks through its own libarkts instance. The standalone co
 
 Run `python3 runtime/tests/arkui3/test-memo-native.py build/default` after a FastVerify build for the standalone interpreter test. It uses a small protocol fixture. The SDK workload runs `test-memo-binary.py` against the real runtime with source and binary providers.
 
+The optional metadata format stores the plugin kind on both function declarations and callback types. A compiler reading that metadata needs the matching plugin. The SDK continues to publish embedded declarations.
+
+The SDK adapter recognizes `contextImport`, `skipParsed`, `trackContentParam` and `verbose`. Source-transform debugging options (`addLogging`, `stableForTests` and `keepTransformed`) are not implemented. Callable type errors are compiler diagnostics and cannot be disabled by skipping plugin diagnostics.
+
 The implementation derives from [RRI runtime compiler infrastructure](https://gitcode.com/rri_opensource/runtime/tree/9456c46a68f62cd4bf14693522b09d453a6192cf/arkts-compiler-infra) under the [Apache License 2.0](../../../../LICENSE).

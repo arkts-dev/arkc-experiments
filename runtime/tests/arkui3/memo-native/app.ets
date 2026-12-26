@@ -85,11 +85,51 @@ function defaults(__memo_context: StateContext, __memo_id: int): int {
     return stored();
 }
 
+@memo
+function adjust(value: int): int {
+    const read = (): int => value;
+    value++;
+    return read();
+}
+
+@memo
+function throughClosure(value: int): int {
+    const nested = (): int => apply(value, (x: int): int => adjust(x));
+    return nested();
+}
+
+@memo_entry
+function nestedCache(__memo_context: StateContext, __memo_id: int, value: int): int {
+    return throughClosure(value);
+}
+
+interface OrdinaryMethod { read(): int; }
+interface MemoMethod { @memo read(value: int): int; }
+
+@memo
+function throughMethod(value: int): int {
+    const ordinary: OrdinaryMethod = {
+        read(): int { return apply(value, (x: int): int => adjust(x)); }
+    };
+    return ordinary.read();
+}
+
+@memo_entry
+function methods(__memo_context: StateContext, __memo_id: int): int {
+    const operation: MemoMethod = {
+        read(value: int): int { return throughMethod(value); }
+    };
+    return operation.read(41);
+}
+
 function main(): void {
     const context = new StateContext();
     arktest.assertEQ(enter(context, 42), 42);
     arktest.assertEQ(enter(context, 42), 42);
     arktest.assertEQ(runs, 1);
+    arktest.assertEQ(nestedCache(context, 87, 41), 42);
+    arktest.assertEQ(nestedCache(context, 87, 19), 20);
+    arktest.assertEQ(methods(context, 91), 42);
     arktest.assertEQ(returned(context, 79), 42);
     arktest.assertEQ(defaults(context, 80), 20);
     arktest.assertEQ(ordinary(), 31);

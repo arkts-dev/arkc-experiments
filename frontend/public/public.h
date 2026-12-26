@@ -143,8 +143,10 @@ struct Context final {
     ArenaAllocator *allocator = nullptr;
     compiler::CompileQueue *queue = nullptr;
     std::vector<util::Plugin> const *plugins = nullptr;
-    // Installed before checking. Resolve only explicit kinds on bound declarations and function types.
-    checker::CallableKind const *(*callableKind)(ir::AstNode const *) = nullptr;
+    // Plugins register descriptors before binding. Imported and generated
+    // headers can carry a resolved kind without spelling an annotation.
+    std::vector<checker::CallableKind const *> callableKinds;
+    std::unordered_map<ir::AstNode const *, checker::CallableKind const *> declaredCallableKinds;
     std::shared_ptr<compiler::BodyTransforms> bodyTransforms;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body *> bodies;

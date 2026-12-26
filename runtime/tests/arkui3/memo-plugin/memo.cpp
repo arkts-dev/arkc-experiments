@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "memo.h"
+
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/scopeContext.h"
@@ -26,17 +28,28 @@
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/tir/build.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
 #include "ir/ets/parameterExpression.h"
+#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/module/importSpecifier.h"
+#include "ir/statements/annotationDeclaration.h"
+#include "ir/statements/annotationUsage.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/typeNode.h"
+#include "parser/parser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/helpers.h"
@@ -44,26 +57,13 @@
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
-#include "memo.h"
-#include "compiler/lowering/ets/defaultParametersLowering.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/ets/functionType.h"
-#include "ir/expressions/literals/stringLiteral.h"
-#include "ir/module/importSpecifier.h"
-#include "ir/ets/resolvedImportDeclaration.h"
-#include "ir/statements/annotationDeclaration.h"
-#include "ir/statements/annotationUsage.h"
-#include "ir/statements/variableDeclaration.h"
-#include "ir/ts/tsAsExpression.h"
-#include "parser/parser.h"
-
-#include <openssl/sha.h>
-#include <memory>
-#include <string>
-
 #include <algorithm>
 #include <array>
+#include <memory>
+#include <openssl/sha.h>
+#include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 using namespace ark::es2panda;
@@ -72,7 +72,6 @@ namespace memo {
 
 namespace {
 constexpr size_t PREFIX_SIZE = 2;
-const checker::CallableKind MEMO {"memo", PREFIX_SIZE};
 
 template <class Node>
 bool Has(Node const *node, std::string_view name)
@@ -110,26 +109,26 @@ bool Annotated(Node const *node)
 
 // An annotation on a parameter or field applies to its outer callback only.
 // The optional union and the local created for a default preserve that contract.
-checker::CallableKind const *Kind(ir::AstNode const *node)
+bool IsMemo(ir::AstNode const *node)
 {
     auto *parent = node->Parent();
     if (node->IsScriptFunction()) {
         bool annotated = Annotated(node->AsScriptFunction()) ||
                          (parent != nullptr && parent->IsArrowFunctionExpression() &&
                           Annotated(parent->AsArrowFunctionExpression()));
-        return annotated ? &MEMO : nullptr;
+        return annotated;
     }
     if (!node->IsFunctionType()) {
-        return nullptr;
+        return false;
     }
     if (Annotated(node->AsFunctionType())) {
-        return &MEMO;
+        return true;
     }
     while (parent != nullptr && (parent->IsIdentifier() || parent->IsUnionType() || parent->IsVariableDeclarator())) {
         parent = parent->Parent();
     }
     if (parent == nullptr) {
-        return nullptr;
+        return false;
     }
     if (auto *original = compiler::ParameterForDefaultInitializer(parent)) {
         parent = original;
@@ -138,12 +137,17 @@ checker::CallableKind const *Kind(ir::AstNode const *node)
                      (parent->IsClassProperty() && Annotated(parent->AsClassProperty())) ||
                      (parent->IsTSTypeAliasDeclaration() && Annotated(parent->AsTSTypeAliasDeclaration())) ||
                      (parent->IsVariableDeclaration() && Annotated(parent->AsVariableDeclaration()));
-    return annotated ? &MEMO : nullptr;
+    return annotated;
 }
+
+const checker::CallableKind MEMO {"memo", PREFIX_SIZE, IsMemo};
 
 bool Skip(parser::Program const *program)
 {
     auto name = program->ModuleName();
+    if (name.empty()) {
+        return true;
+    }
     for (auto prefix : {"@koalaui/compat", "@koalaui.compat", "@koalaui/common", "@koalaui.common",
                         "@koalaui/harness", "@koalaui.harness", "@koalaui/runtime", "@koalaui.runtime",
                         "arkui.incremental.runtime", "arkui.stateManagement.internals",
@@ -253,40 +257,36 @@ static checker::Signature const *ApplyMethod(checker::Checker *checker, Type *ow
 struct MemoFrame {
     Type *contextType {};
     int32_t position {};
-    varbinder::LocalVariable *context {};
-    varbinder::LocalVariable *id {};
     bool cached {};
     std::vector<bool> tracked;
     int32_t count {};
     varbinder::LocalVariable *receiver {};
-    varbinder::LocalVariable const *array {};
+    std::unordered_set<varbinder::Variable const *> writes;
     Type *element {};
 
-    bool Open(compiler::FunctionBody const &body, Type *owner, tir::Value const *frame)
+    varbinder::LocalVariable *Open(compiler::FunctionBody const &body, Type *owner, tir::Value const *frame)
     {
         auto *checker = body.ctx->GetChecker();
-        context = body.leading[0];
-        id = body.leading[1];
         auto *getter = InstanceMethod(checker, owner, "lambdas", true);
         if (getter == nullptr) {
-            return false;
+            return nullptr;
         }
         auto *type = checker->GetNonNullishType(getter->ReturnType());
         auto *value = body.values.Cast(body.values.VirtualCall(getter, frame), type);
         if (value == nullptr || !type->IsArrayType() || type->HasTypeFlag(checker::TypeFlag::READONLY)) {
-            return false;
+            return nullptr;
         }
         auto *slot = type->AsArrayType()->ElementType();
         if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), slot) ||
             !checker->Relation()->IsSubtypeOf(checker->GlobalObjectType(), slot)) {
-            return false;
+            return nullptr;
         }
         element = checker->GetNonNullishType(slot);
-        array = body.Bind(value);
-        return true;
+        return body.Bind(value);
     }
 
-    tir::Value const *Load(tir::ValueBuilder const &values, int32_t slot, tir::Value const *create, Type *type) const
+    tir::Value const *Load(tir::ValueBuilder const &values, varbinder::LocalVariable *array, int32_t slot,
+                           tir::Value const *create, Type *type) const
     {
         auto *slots = values.Read(array);
         auto *index = values.Int32(slot);
@@ -303,8 +303,6 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
         return false;
     }
     auto *context = body.leading[0];
-    cache.context = context;
-    cache.id = body.leading[1];
     auto *scope = ApplyMethod(checker, context->TsType(), "scope", checker->MaybeBoxType(body.result));
     if (scope == nullptr) {
         return false;
@@ -347,16 +345,28 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
         return false;
     }
     for (auto const &parameter : body.parameters) {
-        reads.push_back(cache.tracked[reads.size()] ? track(parameter.input) : parameter.input);
+        auto read = cache.tracked[reads.size()] ? track(parameter.input) : parameter.input;
+        if (read.slot == nullptr) {
+            return false;
+        }
+        // Register the original argument as a dependency even when the body
+        // reassigns it. Writes must still reach the invocation's own storage.
+        reads.push_back(cache.writes.count(parameter.source) != 0 ? parameter.input : read);
     }
-    if (cache.count != 0 && !cache.Open(body, owner, frame)) {
-        return false;
+    std::array<varbinder::LocalVariable *, PREFIX_SIZE + 1U> inputs {context, body.leading[1]};
+    if (cache.count != 0) {
+        inputs[PREFIX_SIZE] = cache.Open(body, owner, frame);
+        if (inputs[PREFIX_SIZE] == nullptr) {
+            return false;
+        }
     }
     return body.ReturnIf(values.VirtualCall(unchanged, frame), values.VirtualCall(cached, frame)) &&
-           body.EmitSource({reads.data(), reads.size()}, [&](auto *value) {
-               return value == nullptr ? values.VirtualCall(recache, frame)
-                                       : values.VirtualCall(recache, frame, {&value, 1});
-           });
+           body.EmitSource({reads.data(), reads.size()},
+                           [&](auto *value) {
+                               return value == nullptr ? values.VirtualCall(recache, frame)
+                                                       : values.VirtualCall(recache, frame, {&value, 1});
+                           },
+                           {inputs.data(), cache.count == 0 ? PREFIX_SIZE : inputs.size()});
 }
 
 static Type *MemoContext(public_lib::Context *ctx, parser::Program *program)
@@ -379,7 +389,6 @@ static Type *MemoContext(public_lib::Context *ctx, parser::Program *program)
                ? context
                : nullptr;
 }
-
 
 using Transforms = compiler::BodyTransforms;
 using Frame = std::shared_ptr<MemoFrame>;
@@ -415,11 +424,14 @@ bool WrapCompute(public_lib::Context *ctx, Transforms &transforms, Frame const &
         return false;
     }
     auto *factory = compute->Params()[1]->TsType()->AsArrowType();
-    auto wrap = [=](auto *create) {
+    auto wrap = [=](Transforms::Inputs inputs, auto *create) -> tir::Value const * {
+        if (inputs.Size() < PREFIX_SIZE) {
+            return nullptr;
+        }
         tir::ValueBuilder values(ctx, source);
-        auto *id = AddPosition(values, frame->id, position, checker->GlobalIntType());
+        auto *id = AddPosition(values, inputs[1], position, checker->GlobalIntType());
         std::array args {id, values.Cast(create, factory)};
-        return values.VirtualCall(compute, values.Read(frame->context), {args.data(), args.size()});
+        return values.VirtualCall(compute, values.Read(inputs[0]), {args.data(), args.size()});
     };
     return transforms.arguments.emplace(source, Transforms::Argument {wrap, factory}).second;
 }
@@ -451,29 +463,25 @@ struct Module {
         frames.emplace(fn, frame);
         frame->contextType = state;
         if (entry) {
+            varbinder::LocalVariable *context = nullptr;
+            varbinder::LocalVariable *id = nullptr;
             for (auto *param : fn->Params()) {
                 auto *variable = param->AsParameterExpression()->Variable()->AsLocalVariable();
                 if (variable->Name() == "__memo_context") {
-                    frame->context = variable;
+                    context = variable;
                 } else if (variable->Name() == "__memo_id") {
-                    frame->id = variable;
+                    id = variable;
                 }
             }
-            if (frame->context == nullptr || frame->id == nullptr) {
+            if (context == nullptr || id == nullptr) {
                 ctx->GetChecker()->LogTypeError("A memo entry requires __memo_context and __memo_id", fn->Start());
                 return false;
             }
-            transforms.explicitInputs[fn] = {frame->context, frame->id};
+            transforms.explicitInputs[fn] = {context, id};
         }
         if (entry || Has(fn, "memo_intrinsic")) {
-            transforms.bodies.emplace(fn, [frame](auto const &body) {
-                if (body.leading.Size() != PREFIX_SIZE) {
-                    return false;
-                }
-                frame->context = body.leading[0];
-                frame->id = body.leading[1];
-                return body.EmitSource();
-            });
+            transforms.bodies.emplace(
+                fn, [](auto const &body) { return body.leading.Size() == PREFIX_SIZE && body.EmitSource(); });
             return true;
         }
 
@@ -488,6 +496,11 @@ struct Module {
         }
         auto *signature = fn->Signature();
         frame->tracked.resize(signature->ArgCount() + static_cast<size_t>(signature->HasRestParameter()), true);
+        fn->Body()->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsIdentifier() && ir::BindingWrite(node->AsIdentifier()) != nullptr) {
+                frame->writes.insert(node->Variable());
+            }
+        });
         frame->cached = true;
         cached.push_back(frame);
         transforms.bodies.emplace(fn, [frame](auto const &body) { return Memoize(body, *frame); });
@@ -537,8 +550,10 @@ struct Module {
         for (auto *arg : wrapped) {
             --slot;
             if (arg->IsArrowFunctionExpression() && frame->cached) {
-                auto wrap = [context = ctx, frame, slot, arg](auto *create) {
-                    return frame->Load({context, arg}, slot, create, arg->TsType());
+                auto wrap = [context = ctx, frame, slot, arg](Transforms::Inputs inputs, auto *create) {
+                    return inputs.Size() <= PREFIX_SIZE
+                               ? nullptr
+                               : frame->Load({context, arg}, inputs[PREFIX_SIZE], slot, create, arg->TsType());
                 };
                 transforms.arguments.emplace(arg, Transforms::Argument {wrap});
             } else if (!WrapCompute(ctx, transforms, frame, arg, positions.Next())) {
@@ -570,14 +585,14 @@ struct Module {
             }
             auto name = target->Function()->Id()->Name();
             auto key = name == "__key" ? positions.Next("__key") : 0;
-            transforms.replacements.emplace(call, [context = ctx, call, name, key](Transforms::Inputs inputs)
-                                                         -> tir::Value const * {
-                if (inputs.Size() != PREFIX_SIZE) {
-                    return nullptr;
-                }
-                tir::ValueBuilder values(context, call);
-                return name == "__key" ? values.Int32(key) : values.Read(inputs[name == "__id" ? 1 : 0]);
-            });
+            transforms.replacements.emplace(
+                call, [context = ctx, call, name, key](Transforms::Inputs inputs) -> tir::Value const * {
+                    if (inputs.Size() < PREFIX_SIZE) {
+                        return nullptr;
+                    }
+                    tir::ValueBuilder values(context, call);
+                    return name == "__key" ? values.Int32(key) : values.Read(inputs[name == "__id" ? 1 : 0]);
+                });
         }
         for (auto const &frame : cached) {
             frame->position = positions.Next();
@@ -593,7 +608,7 @@ struct Module {
             }
             auto position = positions.Next();
             transforms.calls.emplace(call, [context = ctx, call, position](Transforms::Inputs inputs) {
-                if (inputs.Size() != PREFIX_SIZE) {
+                if (inputs.Size() < PREFIX_SIZE) {
                     return std::vector<tir::Value const *> {};
                 }
                 tir::ValueBuilder values(context, call);
@@ -608,7 +623,10 @@ struct Module {
 
 void Parse(public_lib::Context *ctx, std::string_view module)
 {
-    ctx->callableKind = Kind;
+    ctx->callableKinds.push_back(&MEMO);
+    if (module.empty()) {
+        return;
+    }
     std::vector<parser::Program *> programs;
     compiler::ProgramsToBeEmittedSelector::Apply(ctx, [&](parser::Program *program) {
         if (!Skip(program)) {

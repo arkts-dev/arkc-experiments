@@ -25,6 +25,7 @@ class LocalVariable;
 class Decl;
 }
 namespace ark::es2panda::ir {
+class AstNode;
 class ScriptFunction;
 }
 
@@ -68,6 +69,7 @@ varbinder::LocalVariable *GetParameterBinding(SignatureParameter const *paramete
 struct CallableKind final {
     util::StringView annotation;
     size_t implicitArguments;
+    bool (*matches)(ir::AstNode const *);
 };
 
 class SignatureInfo final {

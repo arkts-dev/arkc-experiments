@@ -28,7 +28,7 @@ namespace ark::es2panda::compiler {
 
 using flatbuffers::Offset, flatbuffers::Vector, flatbuffers::FlatBufferBuilder;
 
-class MetadataSerializationPhase final : public PhaseForProgramsWithBodies {
+class MetadataSerializationPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {

@@ -37,6 +37,7 @@
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
+#include "compiler/lowering/util.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/stringConcat.h"
 #include "compiler/tir/transform.h"
@@ -123,7 +124,7 @@ varbinder::LocalVariable *NewLocal(public_lib::Context *ctx, varbinder::Scope *s
     return slot;
 }
 
-varbinder::LocalVariable const *ValueBuilder::Bind(Block &block, Value const *initializer) const
+varbinder::LocalVariable *ValueBuilder::Bind(Block &block, Value const *initializer) const
 {
     auto *slot = NewLocal(ctx_, block.scope, initializer->Type());
     block.statements.emplace_back(Evaluate {initializer, slot});
@@ -1288,7 +1289,8 @@ static tir::Value const *BuildArgument(BodyBuilder const &body, ir::Expression c
         body.calls->closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), value});
         input = value;
     }
-    auto *result = input == nullptr ? nullptr : edit.wrap(input);
+    auto inputs = body.adaptation == nullptr ? BodyTransforms::Inputs {} : body.adaptation->leading;
+    auto *result = input == nullptr ? nullptr : edit.wrap(inputs, input);
     return result != nullptr && body.ctx->GetChecker()->Relation()->IsSubtypeOf(result->Type(), type) ? result : nullptr;
 }
 
@@ -1506,22 +1508,57 @@ static std::optional<tir::Evaluate> BuildPropertyInitializer(BodyBuilder const &
     return call == nullptr ? std::nullopt : std::optional {tir::Evaluate {call}};
 }
 
-static tir::Value const *BuildInterfaceLiteral(BodyBuilder const &body, ir::ObjectExpression const *expr)
+static tir::Value const *BuildAnonymousLiteral(BodyBuilder const &body, ir::ObjectExpression const *expr)
 {
     auto *allocator = body.ctx->Allocator();
     ArenaVector<tir::ObjectLiteral::Property> properties(allocator->Adapter());
+    ArenaVector<tir::ObjectLiteral::Capture> captures(allocator->Adapter());
+    bool captureInputs = false;
     for (auto *element : expr->Properties()) {
         auto *property = element->AsProperty();
+        if (property->TsType() != nullptr && property->TsType()->IsMethodType()) {
+            auto *method = property->Value();
+            if (!method->IsArrowFunctionExpression()) {
+                return nullptr;
+            }
+            auto *function = method->AsArrowFunctionExpression()->Function();
+            auto *transforms = body.ctx->bodyTransforms.get();
+            captureInputs |= transforms != nullptr && transforms->capturesInputs.count(function) != 0;
+            for (auto *var : varbinder::FindCaptured(allocator, method)) {
+                if (std::any_of(captures.begin(), captures.end(), [var](auto &item) { return item.source == var; })) {
+                    continue;
+                }
+                LocalBinding binding {var->AsLocalVariable()};
+                if (auto *outer = body.Bindings()) {
+                    auto it = outer->find(var);
+                    if (it == outer->end()) {
+                        return nullptr;
+                    }
+                    binding = it->second;
+                }
+                captures.push_back({GenName(body.ctx).View(), var, binding.slot, binding.getter, binding.setter});
+            }
+            continue;
+        }
         auto *input = BuildStoredValue(body, property->Value(), property->TsType());
         if (input == nullptr) {
             return nullptr;
         }
         auto *key = property->Key();
         auto name = key->IsIdentifier() ? key->AsIdentifier()->Name() : key->AsStringLiteral()->Str();
-        properties.push_back({name, input});
+        properties.push_back({name, input, property});
+    }
+    if (captureInputs) {
+        if (body.adaptation == nullptr || body.adaptation->leading.Empty()) {
+            return nullptr;
+        }
+        for (auto *input : body.adaptation->leading) {
+            captures.push_back({GenName(body.ctx).View(), nullptr, input, nullptr, nullptr});
+        }
     }
     auto &head = body.root.objectLiterals;
-    tir::ObjectLiteral literal {expr->TsType()->AsObjectType(), body.Scope(), std::move(properties), head};
+    tir::ObjectLiteral literal {expr->TsType()->AsObjectType(), body.Scope(), std::move(properties),
+                                std::move(captures), head};
     head = allocator->New<tir::Value>(tir::Value {expr, std::move(literal)});
     return head;
 }
@@ -1566,16 +1603,19 @@ static tir::Value const *BuildMapSpread(BodyBuilder const &body, ir::SpreadEleme
 
 static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::ObjectExpression const *expr)
 {
-    if (expr->HasMethodDefinition() || !expr->TsType()->IsObjectType()) {
+    if (!expr->TsType()->IsObjectType()) {
         return nullptr;
     }
     auto *type = expr->TsType()->AsObjectType();
-    if (type->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
-        return BuildInterfaceLiteral(body, expr);
+    if (type->HasObjectFlag(checker::ObjectFlags::INTERFACE | checker::ObjectFlags::ABSTRACT)) {
+        if (!body.ctx->config->options->IsStacklessCoros() &&
+            (expr->HasMethodDefinition() || type->HasObjectFlag(checker::ObjectFlags::ABSTRACT))) {
+            return nullptr;
+        }
+        return BuildAnonymousLiteral(body, expr);
     }
     auto *constructor = expr->ConstructorSignature();
-    if (type->HasObjectFlag(checker::ObjectFlags::ABSTRACT) || constructor == nullptr ||
-        constructor->HasRestParameter()) {
+    if (constructor == nullptr || constructor->HasRestParameter()) {
         return nullptr;
     }
     auto *allocator = body.ctx->Allocator();
@@ -4611,13 +4651,13 @@ static bool InitializeParameter(BodyBuilder const &builder, ir::ParameterExpress
 
 bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source, tir::Block &code, PlannedCalls &calls,
                       Span<varbinder::LocalVariable *const> leading, FunctionBody::Transform const &transform,
-                      PreparedClosure const *closure)
+                      LiftedInputs *lifted)
 {
     auto *signature = source->Signature();
     auto const count = checker::RuntimeParameterCount(signature);
     auto const written = source->Params().size();
-    if (written > count || (written < count && (closure == nullptr || signature->HasRestParameter())) ||
-        (closure != nullptr && closure->parameters.Size() != count)) {
+    if (written > count || (written < count && (lifted == nullptr || signature->HasRestParameter())) ||
+        (lifted != nullptr && lifted->parameters.Size() != count)) {
         return false;
     }
     auto [it, inserted] = calls.bindings.try_emplace(source);
@@ -4627,9 +4667,9 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
     FunctionBody::ReturnMapper const identity;
     BodyBuilder::Adaptation adaptation {it->second, identity, leading, code.scope};
     BodyBuilder builder {ctx, source, code, &calls, nullptr, &adaptation};
-    if (closure != nullptr) {
-        closure->BindCaptures(adaptation.locals);
-        adaptation.receiver = closure->receiver;
+    if (lifted != nullptr) {
+        adaptation.locals = std::move(lifted->captures);
+        adaptation.receiver = lifted->receiver;
     }
     Span<ir::Statement *const> statements(source->Body()->AsBlockStatement()->Statements());
     std::vector<FunctionBody::Parameter> bindings;
@@ -4643,7 +4683,7 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
         auto *materialized = source->Params()[i]->AsParameterExpression();
         auto *binding = materialized->Variable();
         auto *formal = binding != nullptr && binding->IsLocalVariable() ? binding->AsLocalVariable() : nullptr;
-        auto *slot = closure == nullptr ? formal : closure->parameters[i];
+        auto *slot = lifted == nullptr ? formal : lifted->parameters[i];
         if (formal == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(parameter->TsType(), slot->TsType())) {
             return false;
         }
@@ -4664,7 +4704,7 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
         }
     }
     for (size_t i = written; i < count; ++i) {
-        auto *slot = closure->parameters[i];
+        auto *slot = lifted->parameters[i];
         bindings.push_back({slot, LocalBinding {slot}});
     }
     FunctionBody body {builder, {bindings.data(), bindings.size()}, statements};
@@ -4681,7 +4721,8 @@ bool FunctionBody::BindReceiver(LocalBinding binding) const
     return builder_.adaptation->locals.emplace(receiver, binding).second;
 }
 
-bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const &map) const
+bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const &map,
+                              Span<varbinder::LocalVariable *const> inputs) const
 {
     if (!code_.FallsThrough() || (!reads.Empty() && reads.Size() != parameters.Size())) {
         return false;
@@ -4699,7 +4740,8 @@ bool FunctionBody::EmitSource(Span<LocalBinding const> reads, ReturnMapper const
         locals.insert_or_assign(param.source, binding);
     }
     auto *body = builder_.function->Body();
-    BodyBuilder::Adaptation adaptation {locals, map, leading, code_.scope, builder_.adaptation->receiver};
+    BodyBuilder::Adaptation adaptation {locals, map, inputs.Empty() ? leading : inputs, code_.scope,
+                                        builder_.adaptation->receiver};
     BodyBuilder builder {ctx, builder_.function, code_, builder_.calls, nullptr, &adaptation};
     for (auto *statement : statements_) {
         if (!builder.Statement(code_, statement)) {

@@ -54,9 +54,35 @@
 #include "public/es2panda_lib.h"
 #include "util/plugin.h"
 
+#include <utility>
+
 namespace ark::es2panda::compiler {
 
 namespace {
+
+// The driver may finish configuring coroutine mode after creating the phase
+// manager. Keep phase names stable and select the compatibility path on use.
+template <class T>
+class StackfulOnly final : public Phase {
+public:
+    template <class... Args>
+    explicit StackfulOnly(Args &&...args) : phase_(std::forward<Args>(args)...)
+    {
+    }
+
+    std::string_view Name() const override
+    {
+        return phase_.Name();
+    }
+
+    bool Perform() override
+    {
+        return Options()->IsStacklessCoros() || phase_.Apply(Context());
+    }
+
+private:
+    T phase_;
+};
 
 class FinalizeDiagnostics final : public PhaseForProgramsToBeEmitted {
     std::string_view Name() const override
@@ -110,14 +136,14 @@ std::vector<Phase *> GetPhaseList()
         new CallTargetPhase,
         new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
         new BuildTypedBodies,
-        new OpAssignmentLowering,
-        new AsyncMethodLowering,
-        new BoxingForLocals,
-        new InterfaceObjectLiteralLowering(true),
-        new StackfulClosureLowering,
+        new StackfulOnly<OpAssignmentLowering>,
+        new StackfulOnly<AsyncMethodLowering>,
+        new StackfulOnly<BoxingForLocals>,
+        new StackfulOnly<InterfaceObjectLiteralLowering>(true),
+        new StackfulOnly<StackfulClosureLowering>,
         new InterfaceObjectLiteralLowering,
         // Build bodies still represented as syntax after the compatibility lowerings.
-        new BuildTypedBodies("BuildLoweredBodies"),
+        new StackfulOnly<BuildTypedBodies>("BuildLoweredBodies"),
         new MethodBridgesPhase,
         new UnboxPhase,
         // The last AST hook must run before diagnostics are finalized.

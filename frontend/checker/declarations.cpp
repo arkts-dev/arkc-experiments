@@ -197,8 +197,18 @@ SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::AstNode const *node,
 {
     auto *const signatureInfo = checker->CreateSignatureInfo();
     auto *context = checker->Binder()->GetContext();
-    if (context != nullptr && context->callableKind != nullptr) {
-        signatureInfo->kind = context->callableKind(node);
+    if (context != nullptr && !context->callableKinds.empty()) {
+        auto declared = context->declaredCallableKinds.find(node);
+        if (declared != context->declaredCallableKinds.end()) {
+            signatureInfo->kind = declared->second;
+        } else {
+            for (auto *kind : context->callableKinds) {
+                if (kind->matches(node)) {
+                    signatureInfo->kind = kind;
+                    break;
+                }
+            }
+        }
     }
     if (!InitializeSignatureTypeParameters(checker, signatureInfo, typeParams)) {
         return nullptr;

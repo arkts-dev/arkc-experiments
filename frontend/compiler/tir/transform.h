@@ -45,6 +45,9 @@ struct DeferredMethodReference {
 
 using EntryParameters = std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *>;
 
+tir::EntryLayout *CreateEntryLayout(public_lib::Context *ctx, ir::ScriptFunction const *function,
+                                    BodyTransforms const &transforms);
+
 struct PlannedCalls {
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
     std::unordered_set<varbinder::Variable const *> shared;
@@ -56,9 +59,22 @@ struct PlannedCalls {
     bool InstallClosures(public_lib::Context *ctx, EntryParameters const &entries);
 };
 
+struct LiftedInputs {
+    static LiftedInputs FromClosure(PreparedClosure const &closure)
+    {
+        LiftedInputs inputs {closure.parameters, closure.receiver, {}};
+        closure.BindCaptures(inputs.captures);
+        return inputs;
+    }
+
+    Span<varbinder::LocalVariable *const> parameters;
+    varbinder::LocalVariable *receiver;
+    LocalBindings captures;
+};
+
 bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source, tir::Block &code, PlannedCalls &calls,
                       Span<varbinder::LocalVariable *const> leading, FunctionBody::Transform const &transform,
-                      PreparedClosure const *closure = nullptr);
+                      LiftedInputs *lifted = nullptr);
 bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code, PlannedCalls &calls);
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
                                        PlannedCalls *calls = nullptr);

@@ -23,16 +23,14 @@ def main(build):
         runtime = [build / 'bin/ark', f'--boot-panda-files={build}/plugins/ets/etsstdlib.abc',
                    '--load-runtimes=ets', '--compiler-enable-jit=false', '--compiler-enable-osr=false']
 
-        def compile_module(name, sources, dependencies=None):
+        def compile_module(name, sources, dependencies=None, *flags):
             options = {'baseUrl': tmp, 'dependencies': dependencies or {}}
             project = {'extends': str(build / 'bin/arktsconfig.json'), 'compilerOptions': options,
                        'files': [str(path) for path in sources]}
             config = root / f'{name}.json'
             config.write_text(json.dumps(project))
             abc = root / f'{name}.abc'
-            command = [*compiler, f'--arktsconfig={config}', f'--output={abc}']
-            if not dependencies:
-                command.append('--emit-declaration')
+            command = [*compiler, f'--arktsconfig={config}', f'--output={abc}', *flags]
             if name == 'negative':
                 result = subprocess.run(command, cwd=root, env=env, text=True, capture_output=True)
                 diagnostics = result.stdout + result.stderr
@@ -48,7 +46,7 @@ def main(build):
             'producer', 'omitted-provider', 'callable-provider', 'computed-provider', 'computed-declaration',
             'method-reference-provider', 'method-reference', 'stored-reference', 'inferred-entry', 'inferred',
             'mutable-capture', 'default-capture-mutation', 'callback-assignment', 'internals'))
-        provider = compile_module('provider', sources)
+        provider = compile_module('provider', sources, None, '--emit-declaration')
         for name in ('mutable_capture', 'default_capture_mutation', 'callback_assignment', 'internals'):
             subprocess.run([*runtime, provider, f'memo_{name}::main'], cwd=root, env=env, check=True)
 
@@ -58,6 +56,13 @@ def main(build):
         client = compile_module('client', [FIXTURES / 'app.ets'], dependencies)
         subprocess.run([*runtime, f'--panda-files={provider}', client, 'app::main'], cwd=root, env=env, check=True)
         compile_module('negative', [FIXTURES / 'negative.ets'], dependencies)
+
+        # The metadata-only provider must retain both the method and argument kinds.
+        header = compile_module('header', [FIXTURES / 'metadata.ets'], dependencies, '--emit-metadata')
+        dependencies['memo_metadata'] = {'path': str(header)}
+        client = compile_module('reader', [FIXTURES / 'metadata-client.ets'], dependencies, '--read-metadata')
+        subprocess.run([*runtime, f'--panda-files={provider}:{header}', client, 'memo_metadata_client::main'],
+                       cwd=root, env=env, check=True)
 
 
 if __name__ == '__main__':

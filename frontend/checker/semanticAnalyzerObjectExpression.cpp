@@ -656,7 +656,13 @@ static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const p
     key->SetTsType(propType);
 
     ir::Expression *value = propExpr->AsProperty()->Value();
-    value->SetPreferredType(propType);
+    if (value->IsArrowFunctionExpression() && propType->IsMethodType() &&
+        propType->AsMethodType()->CallSignatures().size() == 1U &&
+        propType->AsMethodType()->CallSignatures().front()->Kind() != nullptr) {
+        value->SetPreferredType(checker->CreateArrowType(propType->AsMethodType()->CallSignatures().front()));
+    } else {
+        value->SetPreferredType(propType);
+    }
 
     if (ReportObjectLiteralMethodRedefinitionIfNeeded(checker, propExpr, propType, objectType)) {
         return false;

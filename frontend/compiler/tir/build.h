@@ -62,7 +62,7 @@ public:
     Value const *Cast(Value const *input, checker::Type const *type) const;
     Value const *Coalesce(varbinder::Scope *scope, Value const *left, Value const *right,
                           checker::Type const *type) const;
-    varbinder::LocalVariable const *Bind(Block &block, Value const *initializer) const;
+    varbinder::LocalVariable *Bind(Block &block, Value const *initializer) const;
     Value const *Int32(int32_t value) const;
     Value const *Binary(lexer::TokenType op, Value const *left, Value const *right, checker::Type const *type) const;
 
@@ -126,14 +126,17 @@ public:
     Span<Parameter const> const parameters;
     checker::Type *const result;
 
-    varbinder::LocalVariable const *Bind(tir::Value const *initializer) const
+    varbinder::LocalVariable *Bind(tir::Value const *initializer) const
     {
         return values.Bind(code_, initializer);
     }
 
     bool BindReceiver(LocalBinding binding) const;
     bool ReturnIf(tir::Value const *condition, tir::Value const *value) const;
-    bool EmitSource(Span<LocalBinding const> parameters = {}, ReturnMapper const &map = {}) const;
+    // A transform can extend the inputs captured by nested bodies with its
+    // own locals. These inputs are independent of the public entry signature.
+    bool EmitSource(Span<LocalBinding const> parameters = {}, ReturnMapper const &map = {},
+                    Span<varbinder::LocalVariable *const> inputs = {}) const;
 
 private:
     BodyBuilder const &builder_;
@@ -147,7 +150,7 @@ struct BodyTransforms {
     using Inputs = Span<varbinder::LocalVariable *const>;
     using Arguments = std::function<std::vector<tir::Value const *>(Inputs)>;
     struct Argument {
-        std::function<tir::Value const *(tir::Value const *)> wrap;
+        std::function<tir::Value const *(Inputs, tir::Value const *)> wrap;
         // A non-null function type requests lazy evaluation of the argument.
         checker::ArrowType *thunk {};
     };

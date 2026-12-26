@@ -22,12 +22,13 @@ exports.init = function () {
         name: "memo",
         parsed() {
             const options = this.getProjectConfig()?.memoPluginOptions ?? {}
-            global.es2panda._MemoHook(global.context, options.contextImport ?? "arkui.incremental.runtime.state")
+            const module = options.skipParsed ? "" : options.contextImport ?? "arkui.incremental.runtime.state"
+            global.es2panda._MemoHook(global.context, module)
         },
         checked() {
             const options = this.getProjectConfig()?.memoPluginOptions ?? {}
             global.es2panda._MemoHook(global.context, !!options.trackContentParam)
-            if (options.verbose) {
+            if (options.verbose ?? true) {
                 console.log("Completed native memo lowering")
             }
         },

@@ -1386,19 +1386,15 @@ TEST_F(GlobalObjectTypeTest, LazyObjectConstructionNeedsOnlyStorage)
 
 static void InstallTestCallableKind(public_lib::Context *context)
 {
-    context->callableKind = [](ir::AstNode const *node) -> checker::CallableKind const * {
-        static checker::CallableKind const special {"special", 2U};
-        auto *parent = node->Parent();
-        if (node->IsFunctionType() && parent->IsTSTypeAliasDeclaration() &&
-            parent->AsTSTypeAliasDeclaration()->Id()->Name().Is("Special")) {
-            return &special;
-        }
-        if (node->IsScriptFunction() && !node->AsScriptFunction()->IsArrow() &&
-            node->AsScriptFunction()->Id()->Name().Is("special")) {
-            return &special;
-        }
-        return nullptr;
-    };
+    static checker::CallableKind const special {
+        "special", 2U, [](ir::AstNode const *node) {
+            auto *parent = node->Parent();
+            return (node->IsFunctionType() && parent->IsTSTypeAliasDeclaration() &&
+                    parent->AsTSTypeAliasDeclaration()->Id()->Name().Is("Special")) ||
+                   (node->IsScriptFunction() && !node->AsScriptFunction()->IsArrow() &&
+                    node->AsScriptFunction()->Id()->Name().Is("special"));
+        }};
+    context->callableKinds.push_back(&special);
 }
 
 TEST_F(GlobalObjectTypeTest, CallableKindSurvivesInferenceAndMethodReferences)
@@ -3752,6 +3748,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
     ASSERT_TRUE(defaulted);
     compiler::PlannedCalls calls;
     tir::Block defaults {defaulted->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
+    auto lifted = compiler::LiftedInputs::FromClosure(*defaulted);
     ASSERT_TRUE(compiler::BuildAdaptedBody(
         context, arrows.back()->Function(), defaults, calls, defaulted->bodyInputs,
         [&](auto const &body) {
@@ -3759,7 +3756,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
                                                              Checker()->GlobalBuiltinStringType()));
             return body.EmitSource();
         },
-        &*defaulted));
+        &lifted));
     ASSERT_EQ(defaults.statements.size(), 2U);
     EXPECT_TRUE(
         std::holds_alternative<tir::Conditional>(std::get<tir::Evaluate>(defaults.statements[0]).value->operation));
@@ -4969,6 +4966,43 @@ TEST_F(GlobalObjectTypeTest, TypedObjectLiteralUsesItsMaterializedReadonlyConstr
         return;
     }
     FAIL() << "Missing typed materialized constructor";
+}
+
+TEST_F(GlobalObjectTypeTest, LiteralMethodKeepsItsCheckedCallAndCapturesStorage)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("method_inputs.ets", R"(
+        interface Counter { next(step: int): int; }
+        function add(x: int, step: int): int { return x + step; }
+        function counter(start: int): Counter {
+            let count = start;
+            const result: Counter = { next(step: int): int { return add(count, step); } };
+            count++;
+            return result;
+        }
+    )",
+                      [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "next") {
+            continue;
+        }
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        ASSERT_NE(body->source, nullptr);
+        EXPECT_TRUE(body->source->Statements().empty());
+        auto *result = ReturnedValue(*body);
+        ASSERT_NE(result, nullptr);
+        auto const *call = std::get_if<tir::Call>(&result->operation);
+        ASSERT_NE(call, nullptr);
+        ASSERT_TRUE(call->site.origin->IsCallExpression());
+        EXPECT_EQ(call->site.target->Function(), call->site.origin->AsCallExpression()->Signature()->Function());
+        ASSERT_EQ(call->inputs.size(), 2U);
+        EXPECT_TRUE(std::holds_alternative<tir::Call>(call->inputs.front()->operation));
+        EXPECT_EQ(std::get<tir::LocalRead>(call->inputs.back()->operation).variable,
+                  function->Scope()->ParamScope()->Params().back());
+        return;
+    }
+    FAIL() << "Missing typed literal method";
 }
 
 TEST_F(GlobalObjectTypeTest, TypedReturnEffectsFollowTheCheckedFinallyPaths)

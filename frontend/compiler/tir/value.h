@@ -36,6 +36,7 @@ class TypeRelation;
 namespace ark::es2panda::ir {
 class BlockStatement;
 class ClassProperty;
+class Property;
 class ScriptFunction;
 }
 
@@ -371,10 +372,21 @@ struct ObjectLiteral {
     struct Property {
         util::StringView name;
         Value const *input;
+        ir::Property const *source;
+    };
+    // Capture the storage itself so sibling closures and methods share writes.
+    struct Capture {
+        util::StringView name;
+        // Implicit inputs have no source variable and follow the named captures.
+        varbinder::Variable *source;
+        varbinder::LocalVariable const *storage;
+        checker::Signature const *getter;
+        checker::Signature const *setter;
     };
     checker::ObjectType const *type;
     varbinder::Scope *scope;
     ArenaVector<Property> properties;
+    ArenaVector<Capture> captures;
     Value *next;
 };
 

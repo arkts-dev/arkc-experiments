@@ -228,6 +228,12 @@ Offset<> MetadataSerializationPhase::BuildTypeParameterType(FlatBufferBuilder &b
     return Metadata::CreateTypeRef(builder, builder.CreateSharedString(std::string(type->Name()))).Union();
 }
 
+static Offset<flatbuffers::String> CallableKindName(FlatBufferBuilder &builder, checker::Signature const *signature)
+{
+    auto *kind = signature->Kind();
+    return kind == nullptr ? 0 : builder.CreateSharedString(std::string(kind->annotation));
+}
+
 std::pair<Metadata::Type, Offset<>> MetadataSerializationPhase::BuildType(FlatBufferBuilder &builder, const Type *type)
 {
     if (type->IsArrowType()) {
@@ -235,7 +241,9 @@ std::pair<Metadata::Type, Offset<>> MetadataSerializationPhase::BuildType(FlatBu
         auto params = BuildValueParams(builder, signature);
         auto [kind, result] = BuildType(builder, signature->ReturnType());
         return {Metadata::Type_Function,
-                Metadata::CreateFunctionType(builder, params, kind, result, signature->IsExtensionFunction()).Union()};
+                Metadata::CreateFunctionType(builder, params, kind, result, signature->IsExtensionFunction(),
+                                             CallableKindName(builder, signature))
+                    .Union()};
     }
     if (type->IsArrayType()) {
         auto *array = type->AsArrayType();
@@ -292,7 +300,7 @@ Offset<Metadata::FunctionDecl> MetadataSerializationPhase::BuildFunctionDecl(Fla
     const auto overloadList = overloads.empty() ? 0 : builder.CreateVector(overloads);
     return Metadata::CreateFunctionDecl(builder, methodName, returnTypeKind, returnTypeOff,
                                         func->HasAnyModifier(ir::ModifierFlags::STATIC), valueParams, typeParams,
-                                        overloadList);
+                                        overloadList, CallableKindName(builder, func->Signature()));
 }
 
 Offset<Metadata::VarDecl> MetadataSerializationPhase::BuildVarDecl(FlatBufferBuilder &builder,
@@ -356,7 +364,9 @@ void MetadataSerializationPhase::ProcessStatement(FlatBufferBuilder &builder, co
 
 bool MetadataSerializationPhase::PerformForProgram(parser::Program *program)
 {
-    if (!Context()->config->options->IsEmitMetadata()) {
+    // The simultaneous driver has no declarations of its own. Serializing
+    // it last would replace the input module's metadata with an empty root.
+    if (!Context()->config->options->IsEmitMetadata() || !program->Is<util::ModuleKind::MODULE>()) {
         return true;
     }
 

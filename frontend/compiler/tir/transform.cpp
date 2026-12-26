@@ -104,7 +104,8 @@ tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::Arrow
     }
     auto *allocator = ctx->Allocator();
     tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(allocator->Adapter())};
-    if (!BuildAdaptedBody(ctx, function, code, *this, prepared->bodyInputs, transform, &*prepared) ||
+    auto lifted = LiftedInputs::FromClosure(*prepared);
+    if (!BuildAdaptedBody(ctx, function, code, *this, prepared->bodyInputs, transform, &lifted) ||
         code.FallsThrough()) {
         return nullptr;
     }
@@ -162,6 +163,27 @@ static bool UsesCallableKind(checker::Signature const *signature)
     return signature->HasRestParameter() && containsKind(signature->RestVar()->TsType());
 }
 
+tir::EntryLayout *CreateEntryLayout(public_lib::Context *context, ir::ScriptFunction const *function,
+                                    BodyTransforms const &transforms)
+{
+    auto *signature = function->Signature();
+    auto types = transforms.Prefix(signature);
+    if (types.Size() != signature->Kind()->implicitArguments) {
+        return nullptr;
+    }
+    auto *allocator = context->Allocator();
+    auto *layout = allocator->New<tir::EntryLayout>(
+        tir::EntryLayout {ArenaVector<varbinder::LocalVariable *>(allocator->Adapter())});
+    for (auto *type : types) {
+        auto *decl = allocator->New<varbinder::ParameterDecl>(util::StringView {});
+        auto *slot = allocator->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
+        slot->SetScope(function->Scope()->ParamScope());
+        slot->SetTsType(type);
+        layout->leading.push_back(slot);
+    }
+    return layout;
+}
+
 // A declaration has one physical entry, even when it is only referenced as a
 // value. Substituted calls reuse its implicit slots and keep their applied types.
 bool RegisterTransforms(public_lib::Context *context, std::shared_ptr<BodyTransforms> transforms)
@@ -193,19 +215,9 @@ bool RegisterTransforms(public_lib::Context *context, std::shared_ptr<BodyTransf
             return selected->Kind() == nullptr;
         }
         if (signature->Kind() != nullptr) {
-            auto types = transforms->Prefix(signature);
-            if (types.Size() != signature->Kind()->implicitArguments) {
+            auto *layout = CreateEntryLayout(context, function, *transforms);
+            if (layout == nullptr) {
                 return false;
-            }
-            auto *allocator = context->Allocator();
-            auto *layout = allocator->New<tir::EntryLayout>(
-                tir::EntryLayout {ArenaVector<varbinder::LocalVariable *>(allocator->Adapter())});
-            for (auto *type : types) {
-                auto *decl = allocator->New<varbinder::ParameterDecl>(util::StringView {});
-                auto *slot = allocator->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);
-                slot->SetScope(function->Scope()->ParamScope());
-                slot->SetTsType(type);
-                layout->leading.push_back(slot);
             }
             entries.emplace(function, layout);
             signature = layout->Apply(signature);

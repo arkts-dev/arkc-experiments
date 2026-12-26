@@ -90,6 +90,7 @@ table FunctionDecl {
     value_params:[ValueParamDecl];
     type_params:[TypeParamDecl];
     overloads:[FunctionDecl];
+    callable_kind:string;
 }
 
 table VarDecl {
@@ -164,6 +165,7 @@ table FunctionType {
     params:[ValueParamDecl];
     return_type:Type (required);
     receiver:bool;
+    callable_kind:string;
 }
 
 table TupleType {

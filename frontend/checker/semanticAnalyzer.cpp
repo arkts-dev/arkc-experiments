@@ -5129,9 +5129,16 @@ checker::Type *NodeChecker::Check(ir::UpdateExpression *expr)
             ValidateWriteTarget(checker, asExprVar, expr);
         }
     } else if (expr->Argument()->IsTSNonNullExpression()) {
-        if (auto *const nonNullExprVar = expr->Argument()->AsTSNonNullExpression()->Variable();
-            nonNullExprVar != nullptr) {
-            ValidateWriteTarget(checker, nonNullExprVar, expr);
+        auto *assertion = expr->Argument()->AsTSNonNullExpression();
+        if (auto *binding = assertion->Variable(); binding != nullptr) {
+            ValidateWriteTarget(checker, binding, expr);
+        }
+        // The assertion may use the declared type for a read even when the
+        // flow type of the write target is already null or undefined.
+        auto *target = assertion->Expr()->TsType();
+        if (checker->Relation()->IsNullishOnly(target) && !checker->Relation()->IsAssignableTo(operandType, target)) {
+            checker->LogError(diagnostic::INVALID_ASSIGNMNENT, {operandType, target}, assertion->Start());
+            return expr->SetTsType(checker->GlobalTypeError());
         }
     } else if (expr->Argument()->IsMemberExpression()) {
         varbinder::LocalVariable *propVar = expr->argument_->AsMemberExpression()->PropVar();

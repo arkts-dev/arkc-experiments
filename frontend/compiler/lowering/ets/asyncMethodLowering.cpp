@@ -296,10 +296,6 @@ static void UpdateClassDefintion(checker::Checker *checker, ir::ClassDefinition 
 
 bool AsyncMethodLowering::PerformForProgram(parser::Program *program)
 {
-    if (Context()->config->options->IsStacklessCoros()) {
-        return true;
-    }
-
     checker::Checker *const checker = Context()->GetChecker();
 
     ir::NodeTransformer handleClassAsyncMethod = [checker](ir::AstNode *const ast) {

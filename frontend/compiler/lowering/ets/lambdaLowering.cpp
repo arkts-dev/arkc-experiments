@@ -133,26 +133,22 @@ static std::pair<ir::AstNode *, ir::ScriptFunction *> FindEnclosingClassAndFunct
     ES2PANDA_UNREACHABLE();
 }
 
-static bool IsInsideObjectLiteralMethod(const ir::AstNode *ast)
-{
-    bool foundMethod = false;
-    for (const ir::AstNode *curr = ast->Parent(); curr != nullptr; curr = curr->Parent()) {
-        if (curr->IsProperty() && curr->AsProperty()->IsMethod()) {
-            foundMethod = true;
-        }
-        if (foundMethod && curr->IsObjectExpression()) {
-            return true;
-        }
-    }
-    return false;
-}
-
 static ir::AstNode const *FindIfNeedThis(ir::ArrowFunctionExpression const *lambda)
 {
     auto const *owner = util::Helpers::GetContainingTypeDeclaration(lambda);
-    return lambda->FindChild([owner](ir::AstNode const *ast) {
-        return (ast->IsThisExpression() || ast->IsSuperExpression()) &&
-               owner == util::Helpers::GetContainingTypeDeclaration(ast) && !IsInsideObjectLiteralMethod(ast);
+    return lambda->FindChild([owner, lambda](ir::AstNode const *ast) {
+        if ((!ast->IsThisExpression() && !ast->IsSuperExpression()) ||
+            owner != util::Helpers::GetContainingTypeDeclaration(ast)) {
+            return false;
+        }
+        // A literal method introduces its own receiver. A lambda inside that
+        // method still captures it, but a lambda enclosing the literal must not.
+        for (auto *parent = ast->Parent(); parent != lambda; parent = parent->Parent()) {
+            if (parent->IsProperty() && parent->AsProperty()->IsMethod()) {
+                return false;
+            }
+        }
+        return true;
     });
 }
 
@@ -1705,11 +1701,6 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
 
 bool StackfulClosureLowering::PerformForProgram(parser::Program *program)
 {
-    // LEGACY: the explicit stackful mode still creates an async native
-    // entry paired with an implementation made from source syntax.
-    if (Options()->IsStacklessCoros()) {
-        return true;
-    }
     auto *varBinder = Context()->GetChecker()->Binder();
     varbinder::GlobalScopeContext global(varBinder, program);
 
@@ -1721,7 +1712,7 @@ bool StackfulClosureLowering::PerformForProgram(parser::Program *program)
 
 bool StackfulClosureLowering::PostconditionForProgram(parser::Program const *program)
 {
-    return Options()->IsStacklessCoros() || !program->Ast()->IsAnyChild([](ir::AstNode const *node) {
+    return !program->Ast()->IsAnyChild([](ir::AstNode const *node) {
         return node->IsArrowFunctionExpression() && !IsMethodInLiteral(node->AsArrowFunctionExpression());
     });
 }

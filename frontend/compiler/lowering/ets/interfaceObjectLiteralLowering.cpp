@@ -23,10 +23,12 @@
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "compiler/tir/build.h"
+#include "compiler/tir/transform.h"
 #include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "interfaceObjectLiteralLowering.h"
@@ -39,7 +41,9 @@
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
+#include "ir/base/spreadElement.h"
 #include "ir/ets/module.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/functionExpression.h"
@@ -51,6 +55,7 @@
 #include "ir/opaqueTypeNode.h"
 #include "ir/statement.h"
 #include "ir/statements/annotationUsage.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsClassImplements.h"
@@ -367,6 +372,65 @@ static void AddMethodsFromLiteral(public_lib::Context *ctx, ArenaVector<ir::AstN
     AddCapturedVariables(ctx, classBody, objectExpr, capturedVariables);
 }
 
+// Only declarations enter class binding. The executable input stays attached to
+// its checked arrow, including references to locals and selected call targets.
+static void AddTypedMembers(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &members,
+                            ir::ObjectExpression *literal, tir::ObjectLiteral const &inputs, ReadonlyFields &fields)
+{
+    auto *allocator = ctx->Allocator();
+    for (auto *element : literal->Properties()) {
+        auto *property = element->AsProperty();
+        if (property->TsType() == nullptr || !property->TsType()->IsMethodType()) {
+            continue;
+        }
+        auto *source = property->Value()->AsArrowFunctionExpression()->Function();
+        auto *signature = source->Signature();
+        ArenaVector<ir::Expression *> params(allocator->Adapter());
+        for (auto *slot : signature->Params()) {
+            auto *id = Gensym(ctx);
+            id->SetTypeAnnotation(ctx->AllocNode<ir::OpaqueTypeNode>(slot->TsType(), allocator));
+            params.push_back(
+                ctx->AllocNode<ir::ParameterExpression>(id, params.size() >= signature->MinArgCount(), allocator));
+        }
+        if (signature->HasRestParameter()) {
+            auto *rest = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, Gensym(ctx));
+            rest->SetTypeAnnotation(ctx->AllocNode<ir::OpaqueTypeNode>(signature->RestVar()->TsType(), allocator));
+            params.push_back(ctx->AllocNode<ir::ParameterExpression>(rest, false, allocator));
+        }
+        auto *types = source->TypeParams() == nullptr ? nullptr : source->TypeParams()->Clone(allocator, nullptr);
+        if (types != nullptr) {
+            ClearTypesVariablesAndScopes(types);
+        }
+        auto *result = ctx->AllocNode<ir::OpaqueTypeNode>(signature->ReturnType(), allocator);
+        auto *block = ctx->AllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
+        auto *function = ctx->AllocNode<ir::ScriptFunction>(
+            allocator,
+            ir::ScriptFunction::ScriptFunctionData {block, ir::FunctionSignature(types, std::move(params), result),
+                                                    ir::ScriptFunctionFlags::METHOD, ir::ModifierFlags::PUBLIC});
+        auto *id = ctx->AllocNode<ir::Identifier>(property->Key()->AsIdentifier()->Name(), allocator);
+        function->SetIdent(id);
+        auto *method = ctx->AllocNode<ir::MethodDefinition>(
+            ir::MethodDefinitionKind::METHOD, id->Clone(allocator, nullptr),
+            ctx->AllocNode<ir::FunctionExpression>(function), ir::ModifierFlags::PUBLIC | ir::ModifierFlags::OVERRIDE,
+            allocator, false);
+        function->SetOriginalNode(source);
+        if (signature->Kind() != nullptr) {
+            ctx->declaredCallableKinds.emplace(function, signature->Kind());
+        }
+        SetSourceRangesRecursively(method, source->Range());
+        members.push_back(method);
+    }
+    for (auto const &capture : inputs.captures) {
+        auto *name = ctx->AllocNode<ir::Identifier>(capture.name, allocator);
+        auto *type = ctx->AllocNode<ir::OpaqueTypeNode>(capture.storage->TsType(), allocator);
+        auto *field = ctx->AllocNode<ir::ClassProperty>(
+            name, nullptr, type, ir::ModifierFlags::PUBLIC | ir::ModifierFlags::READONLY, allocator, false);
+        SetSourceRangesRecursively(field, literal->Range());
+        fields.push_back(field);
+        members.push_back(field);
+    }
+}
+
 static void CheckImplementation(checker::Checker *checker, ir::ClassDeclaration *classDecl,
                                 checker::ObjectType *templateSource)
 {
@@ -404,11 +468,77 @@ static void CheckImplementation(checker::Checker *checker, ir::ClassDeclaration 
     construction.TryCheckConstraints();
 }
 
-static void BuildImplementationMember(public_lib::Context *ctx, ir::MethodDefinition *method)
+static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *method, tir::ObjectLiteral const &inputs)
+{
+    auto *function = method->Function();
+    auto *source = function->OriginalNode()->AsScriptFunction();
+    auto *allocator = ctx->Allocator();
+    tir::Block code {function->Scope(), ArenaVector<tir::Statement>(allocator->Adapter())};
+    auto const &slots = function->Scope()->ParamScope()->Params();
+    auto *self = LexicalReceiver(function);
+    if (self == nullptr || slots.empty()) {
+        return false;
+    }
+    LiftedInputs lifted {{slots.data() + 1, slots.size() - 1}, self, {}};
+    lifted.captures.emplace(self, LocalBinding {self});
+    tir::ValueBuilder values(ctx, source);
+    auto *receiver = values.Read(self);
+    auto *owner = function->Signature()->Owner();
+    auto *transforms = ctx->bodyTransforms.get();
+    bool const inherited = transforms != nullptr && transforms->capturesInputs.count(source) != 0;
+    std::vector<varbinder::LocalVariable *> leading;
+    for (auto const &capture : inputs.captures) {
+        if (capture.source == nullptr && !inherited) {
+            continue;
+        }
+        auto *field =
+            owner->GetProperty(ctx->GetChecker(), capture.name, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD);
+        if (field == nullptr) {
+            return false;
+        }
+        auto *load = allocator->New<tir::Value>(tir::Value {source, tir::Field {receiver, field}});
+        auto *local = values.Bind(code, load);
+        if (capture.source == nullptr) {
+            leading.push_back(local);
+        } else {
+            lifted.captures.emplace(capture.source, LocalBinding {local, capture.getter, capture.setter});
+        }
+    }
+    FunctionBody::Transform transform;
+    if (transforms != nullptr) {
+        if (auto it = transforms->bodies.find(source); it != transforms->bodies.end()) {
+            transform = it->second;
+        }
+        if (function->Signature()->Kind() != nullptr) {
+            auto *layout = CreateEntryLayout(ctx, function, *transforms);
+            if (layout == nullptr || inherited) {
+                return false;
+            }
+            ctx->entryLayouts.emplace(function, layout);
+            leading.assign(layout->leading.begin(), layout->leading.end());
+        }
+    }
+    PlannedCalls calls;
+    auto shared = FindSharedLocals(allocator, source);
+    calls.shared.insert(shared.begin(), shared.end());
+    if (!BuildAdaptedBody(ctx, source, code, calls, {leading.data(), leading.size()}, transform, &lifted) ||
+        !calls.InstallClosures(ctx, ctx->entryLayouts)) {
+        return false;
+    }
+    tir::InstallBody(ctx, function, std::move(code));
+    return true;
+}
+
+static void BuildImplementationMember(public_lib::Context *ctx, ir::MethodDefinition *method,
+                                      tir::ObjectLiteral const *inputs)
 {
     auto *function = method->Function();
     if (!function->IsGetterOrSetter()) {
-        BuildTypedBody(ctx, function);
+        if (inputs == nullptr) {
+            BuildTypedBody(ctx, function);
+        } else if (!BuildLiteralMethod(ctx, method, *inputs)) {
+            ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"object method body"}, method->Start());
+        }
         return;
     }
     // Binding may group overloads. Each accessor still identifies its own field.
@@ -420,7 +550,8 @@ static void BuildImplementationMember(public_lib::Context *ctx, ir::MethodDefini
 }
 
 static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir::AstNode *decl,
-                                                    ir::ObjectExpression *literal = nullptr)
+                                                    ir::ObjectExpression *literal = nullptr,
+                                                    tir::ObjectLiteral const *inputs = nullptr)
 {
     bool const isInterface = decl->IsTSInterfaceDeclaration();
     auto *origin = literal != nullptr ? static_cast<ir::AstNode *>(literal) : decl;
@@ -481,7 +612,9 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     if (isInterface) {
         FillAnonClassBody(ctx, classBody, source, readonlyFields);
     }
-    if (literal != nullptr) {
+    if (inputs != nullptr) {
+        AddTypedMembers(ctx, classBody, literal, *inputs, readonlyFields);
+    } else if (literal != nullptr) {
         AddMethodsFromLiteral(ctx, classBody, literal);
     }
     auto *constructor = CreateFieldConstructor(checker, readonlyFields);
@@ -506,9 +639,9 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
             continue;
         }
         auto *method = node->AsMethodDefinition();
-        BuildImplementationMember(ctx, method);
+        BuildImplementationMember(ctx, method, inputs);
         for (auto *overload : method->Overloads()) {
-            BuildImplementationMember(ctx, overload);
+            BuildImplementationMember(ctx, overload, inputs);
         }
     }
     return classDecl;
@@ -624,10 +757,9 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
     }
 }
 
-static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value *value)
+static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value *value, checker::Type *type)
 {
     auto &literal = std::get<tir::ObjectLiteral>(value->operation);
-    auto *type = LiteralImplementation(ctx->GetChecker(), literal.type, value->origin);
     if (type->IsTypeError()) {
         return;
     }
@@ -640,21 +772,37 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value *value)
     ArenaVector<tir::Value const *> arguments(layout.constructor->ArgCount(), nullptr, allocator->Adapter());
     tir::Sequence sequence {allocator};
     auto &steps = sequence.code.statements;
+    for (auto const &capture : literal.captures) {
+        arguments[layout.parameters.at(capture.name)] = tir::ValueBuilder(ctx, value->origin).Read(capture.storage);
+    }
     for (auto const &property : literal.properties) {
         if (auto it = layout.parameters.find(property.name); it != layout.parameters.end()) {
             arguments[it->second] = property.input;
             continue;
-        }
-        auto *field = layout.Field(checker, property.name, property.input->origin);
-        if (field == nullptr) {
-            return;
         }
         if (receiver == nullptr) {
             auto *slot = tir::NewLocal(ctx, literal.scope, type);
             receiver = tir::ValueBuilder(ctx, value->origin).Read(slot);
             steps.emplace_back(tir::Evaluate {nullptr, slot});
         }
-        steps.emplace_back(tir::Evaluate {property.input, tir::Field {receiver, field, field->TsType()}});
+        // An abstract base may supply a concrete field or an inherited setter.
+        auto const &target = property.source->InitTarget();
+        if (auto *setter = std::get_if<checker::Signature const *>(&target)) {
+            auto *call = tir::ValueBuilder(ctx, property.source).VirtualCall(*setter, receiver, {&property.input, 1});
+            if (call == nullptr) {
+                checker->LogError(diagnostic::POSTCOND_FAILED, {"object initializer"}, property.source->Start());
+                return;
+            }
+            steps.emplace_back(tir::Evaluate {call});
+            continue;
+        }
+        auto *binding = std::get_if<varbinder::LocalVariable *>(&target);
+        auto *field = binding == nullptr ? layout.Field(checker, property.name, property.source) : *binding;
+        if (field == nullptr) {
+            return;
+        }
+        auto *view = binding == nullptr ? field->TsType() : property.source->TsType();
+        steps.emplace_back(tir::Evaluate {property.input, tir::Field {receiver, field, view}});
     }
     for (auto &argument : arguments) {
         if (argument == nullptr) {
@@ -717,17 +865,32 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
     });
 
     std::vector<tir::Value *> literals;
-    for (auto *scope : ctx->parserProgram->Binder()->FunctionScopes()) {
+    // A literal method may itself contain literals. Installing its typed body
+    // appends a scope, so walk the growing list without retaining an iterator.
+    auto const &scopes = ctx->parserProgram->Binder()->FunctionScopes();
+    for (size_t i = 0; i < scopes.size(); ++i) {
+        auto *scope = scopes[i];
         auto it = ctx->bodies.find(scope->Node()->AsScriptFunction());
         if (it == ctx->bodies.end()) {
             continue;
         }
         auto &head = it->second->code.objectLiterals;
         while (head != nullptr) {
-            auto &literal = std::get<tir::ObjectLiteral>(head->operation);
-            requireClass(literal.type->GetDeclNode());
-            literals.push_back(head);
+            auto *value = head;
+            auto &literal = std::get<tir::ObjectLiteral>(value->operation);
             head = literal.next;
+            auto *source = value->origin->AsObjectExpression();
+            if (!source->HasMethodDefinition()) {
+                requireClass(literal.type->GetDeclNode());
+                literals.push_back(value);
+                continue;
+            }
+            varbinder::GlobalScopeContext global(ctx->GetChecker()->Binder(), scope->DeclaringProgram());
+            auto *decl = GenerateImplementation(ctx, literal.type->GetDeclNode(),
+                                                const_cast<ir::ObjectExpression *>(source), &literal);
+            if (!ctx->GetChecker()->IsAnyError()) {
+                LowerObjectLiteral(ctx, value, decl->Definition()->TsType());
+            }
         }
     }
 
@@ -754,7 +917,8 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
         }
     }
     for (auto *literal : literals) {
-        LowerObjectLiteral(ctx, literal);
+        auto *type = std::get<tir::ObjectLiteral>(literal->operation).type;
+        LowerObjectLiteral(ctx, literal, LiteralImplementation(checker, type, literal->origin));
     }
 }
 
@@ -763,6 +927,9 @@ bool InterfaceObjectLiteralLowering::Perform()
     auto *ctx = Context();
     if (!methodOnly_) {
         PrepareObjectLiteralClasses(ctx);
+        if (Options()->IsStacklessCoros()) {
+            return !ctx->GetChecker()->IsAnyError();
+        }
     }
 
     return ProgramsToBeEmittedSelector::Apply(ctx, [ctx, this](parser::Program *program) {

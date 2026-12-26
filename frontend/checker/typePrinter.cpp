@@ -48,6 +48,9 @@ void TypePrinter::Print(Type const *type, std::stringstream &ss)
 
 void TypePrinter::Print(Signature const *signature, std::stringstream &ss, bool printAsMethod)
 {
+    if (auto *kind = signature->Kind()) {
+        ss << "@" << kind->annotation.Utf8() << " ";
+    }
     TypePrinter {}.PrintImpl(signature, ss, printAsMethod);
 }
 

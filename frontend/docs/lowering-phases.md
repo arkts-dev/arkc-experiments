@@ -174,7 +174,9 @@ becomes
     tempArrayVar});
 ```
 
-- `plugins-after-check` runs after call normalization so plugins see trailing lambdas in the argument list.
+- `plugins-after-check` sees the selected signatures. A typed plugin can register
+  input slots, body transformations and argument operations while retaining
+  the checked call and its trailing lambda. Syntax plugins receive normalized calls.
 
 - `BuildTypedBodies` translates checked functions to typed IR. It preserves the
   selected overload and applied types, evaluates receivers before arguments, and
@@ -183,9 +185,12 @@ becomes
   slots and verifies the body before emission. Method bridges enter this path
   with their selected virtual target.
 
-- `OpAssignmentLowering` expands updates still represented as source after
-  typed body construction. These include object literal methods and indexers
-  whose getter and setter require different conversions.
+- Stackless compilation builds each body once. Object literals retain their
+  checked inputs until their implementation class is available. A method
+  receives the generated receiver, parameter slots and captured storage,
+  then builds its typed body from the original checked method.
+- Only stackful compilation runs the compatibility phases for updates, async
+  functions, boxed locals and closures before building residual bodies.
 
 - `ConstStringToCharLowering`: convert single-char string constants to char constants where appropriate
 ```
@@ -198,7 +203,7 @@ public static f(c: char) {}
 f(99)
 ```
 
-- `BoxingForLocals`: box local variables that are both
+- Stackful `BoxingForLocals` boxes local variables that are both
   + effectively non-constant (get modified somewhere)
   + captured in a lambda or local class
 ```
