@@ -24,10 +24,12 @@
 #include <functional>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
 namespace ark::es2panda::checker {
+struct CallableKind;
 class ArrowType;
 class Signature;
 class Type;
@@ -83,20 +85,14 @@ void BuildUnsafeCallBodies(public_lib::Context *ctx, ir::ScriptFunction *functio
 [[nodiscard]] bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *function,
                                              std::vector<ir::ClassProperty *> const &fields);
 
-// A projected callback slot may include undefined. The invocation view is
-// the single checked arrow constituent, with any other alternative rejected.
-checker::ArrowType *PresentCallbackArrow(checker::Checker *checker, checker::Type *slot);
-
 // A lifted body captures the storage, then applies the same read operation
 // at each source use. Reading through a getter at capture time can change
 // both the value seen by the closure and which updates it observes.
 struct LocalBinding {
     varbinder::LocalVariable const *slot;
     checker::Signature const *getter {};
-    // The source binding keeps its checked type until layouts are committed.
-    checker::Type *projected {};
     // Closures forward the cell itself. Its setter is present only for
-    // mutable source storage, never for a projected parameter.
+    // mutable source storage.
     checker::Signature const *setter {};
 
     checker::Type *StorageType() const;
@@ -114,8 +110,6 @@ varbinder::LocalVariable *LexicalReceiver(ir::ScriptFunction const *function);
 // same unpublished body. Only returns from the source need to be wrapped.
 class FunctionBody final {
 public:
-    // Only direct calls without inputs can be substituted by a value.
-    using CallReplacements = std::unordered_map<ir::CallExpression const *, tir::Value const *>;
     using ReturnMapper = std::function<tir::Value const *(tir::Value const *)>;
     using Transform = std::function<bool(FunctionBody const &)>;
     struct Parameter {
@@ -137,9 +131,9 @@ public:
         return values.Bind(code_, initializer);
     }
 
+    bool BindReceiver(LocalBinding binding) const;
     bool ReturnIf(tir::Value const *condition, tir::Value const *value) const;
-    bool EmitSource(Span<LocalBinding const> parameters = {}, ReturnMapper const &map = {},
-                    CallReplacements replacements = {}) const;
+    bool EmitSource(Span<LocalBinding const> parameters = {}, ReturnMapper const &map = {}) const;
 
 private:
     BodyBuilder const &builder_;
@@ -147,60 +141,31 @@ private:
     Span<ir::Statement *const> const statements_;
 };
 
-struct CallbackArgument {
-    // A cached closure must be read back with the same invocation signature
-    // as a newly allocated one, including any leading parameters.
-    using Wrapper = std::function<tir::Value const *(tir::Value const *, checker::ArrowType *)>;
+// Transformations are keyed by checked identities. All operands are built in
+// their original evaluation context, after the enclosing frame is available.
+struct BodyTransforms {
+    using Inputs = Span<varbinder::LocalVariable *const>;
+    using Arguments = std::function<std::vector<tir::Value const *>(Inputs)>;
+    struct Argument {
+        std::function<tir::Value const *(tir::Value const *)> wrap;
+        // A non-null function type requests lazy evaluation of the argument.
+        checker::ArrowType *thunk {};
+    };
 
-    CallbackArgument(size_t index, std::vector<checker::Type *> leading, FunctionBody::Transform transform)
-        : index(index), leading(std::move(leading)), transform(std::move(transform))
-    {
-    }
+    std::unordered_map<checker::CallableKind const *, std::vector<checker::Type *>> prefixes;
+    std::unordered_map<ir::ScriptFunction const *, FunctionBody::Transform> bodies;
+    // Entry points can already have explicit parameters supplying the inputs.
+    std::unordered_map<ir::ScriptFunction const *, std::vector<varbinder::LocalVariable *>> explicitInputs;
+    std::unordered_set<ir::ScriptFunction const *> capturesInputs;
+    std::unordered_map<ir::AstNode const *, Arguments> calls;
+    // Replace a parameterless static call at its use site, including in lifted bodies.
+    std::unordered_map<ir::CallExpression const *, std::function<tir::Value const *(Inputs)>> replacements;
+    std::unordered_map<ir::Expression const *, Argument> arguments;
 
-    CallbackArgument(size_t index, Wrapper wrap, checker::ArrowType *thunk = nullptr)
-        : index(index), wrap(std::move(wrap)), thunk(thunk)
-    {
-    }
-
-    size_t index;
-    std::vector<checker::Type *> leading;
-    // A projected slot needs a body only when the caller supplies a callback.
-    FunctionBody::Transform transform;
-    // Wrap the allocation at its original evaluation point, including inside
-    // short-circuiting expressions. An empty prefix retains the source ABI.
-    Wrapper wrap {};
-    // If present, lift the checked argument expression into this zero-argument
-    // function. The wrapper receives the closure instead of the eager result.
-    checker::ArrowType *thunk {};
+    Span<checker::Type *const> Prefix(checker::Signature const *signature) const;
 };
 
-struct CallAdaptation {
-    // The function supplying the added inputs. A call in a nested arrow
-    // still evaluates its source arguments in that arrow's lexical scope.
-    ir::ScriptFunction *inputOwner;
-    ir::CallExpression const *call;
-    // A lifted caller's physical parameters exist only during body construction.
-    using Inputs = std::vector<std::pair<checker::Type *, tir::Value const *>>;
-    std::function<Inputs(Span<varbinder::LocalVariable *const>)> inputs;
-    std::vector<CallbackArgument> callbacks;
-};
-
-struct FunctionAdaptation {
-    ir::ScriptFunction *function;
-    std::vector<checker::Type *> leading;
-    FunctionBody::Transform transform;
-    Span<size_t const> callbackSlots {};
-};
-
-// A direct callback argument of an ordinary call. A named reference
-// needs only the physical signature. A lambda also supplies its body.
-struct ReferenceArgument {
-    ir::CallExpression *call;
-    CallbackArgument callback;
-};
-
-bool AdaptEntries(public_lib::Context *context, Span<CallAdaptation const> calls,
-                  Span<FunctionAdaptation const> functions, Span<ReferenceArgument const> references);
+[[nodiscard]] bool RegisterTransforms(public_lib::Context *context, std::shared_ptr<BodyTransforms> transforms);
 
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function);
 

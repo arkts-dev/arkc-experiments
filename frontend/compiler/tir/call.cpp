@@ -43,36 +43,21 @@ checker::Signature const *PrependParameters(checker::Signature const *source,
 {
     auto *allocator = source->Domain().Allocator();
     auto *info = allocator->New<checker::SignatureInfo>(source->GetSignatureInfo());
+    // The projected header already contains the implicit parameters.
+    info->kind = nullptr;
     info->minArgCount += parameters.Size();
-    info->params.insert(info->params.begin(), parameters.Size(), nullptr);
+    auto const offset = static_cast<size_t>(source->IsExtensionFunction());
+    info->params.insert(info->params.begin() + offset, parameters.Size(), nullptr);
     for (size_t i = 0; i < parameters.Size(); ++i) {
-        info->params[i] = allocator->New<checker::SignatureParameter>(parameters[i]);
+        info->params[i + offset] = allocator->New<checker::SignatureParameter>(parameters[i]);
     }
     auto *function = source->HasFunction() ? source->Function() : nullptr;
     return allocator->New<checker::Signature>(info, source->ReturnType(), function, source->Flags(), source->Owner(),
                                               source->OwnerVar());
 }
 
-checker::Type *EntryLayout::CallbackSlot(size_t index) const
-{
-    for (auto [argument, physical] : callbacks) {
-        if (index == argument) {
-            return physical;
-        }
-    }
-    return nullptr;
-}
-
 checker::Signature const *EntryLayout::Apply(checker::Signature const *signature) const
 {
-    if (!callbacks.empty()) {
-        signature = signature->MapTypes(
-            [&](checker::Type *type, size_t index) {
-                auto *physical = CallbackSlot(index);
-                return physical != nullptr ? physical : type;
-            },
-            [](checker::Type *type) { return type; });
-    }
     return leading.empty() ? signature : PrependParameters(signature, {leading.data(), leading.size()});
 }
 
@@ -128,15 +113,13 @@ checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpr
 checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallExpression const *call)
 {
     auto *source = call->Signature();
-    if (source == nullptr || ctx->entryLayouts.empty() || !source->HasFunction()) {
+    if (source == nullptr || source->Kind() != nullptr || ctx->entryLayouts.empty() || !source->HasFunction()) {
         return source;
     }
     auto it = ctx->entryLayouts.find(source->Function());
     if (it == ctx->entryLayouts.end()) {
         return source;
     }
-    // Calls requiring additional operands must already be typed. A checked
-    // call can still await closure conversion when first building its body.
     auto const &layout = *it->second;
     if (!layout.leading.empty()) {
         ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"projected source call"}, call->Start());

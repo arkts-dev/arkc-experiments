@@ -666,7 +666,7 @@ static bool CanModifyAst(es2panda_Context *context, es2panda_AstNode *modified =
         ctx->errorMessage = "The compiler context has been released.";
         return false;
     }
-    if (ctx->state >= ES2PANDA_STATE_LOWERED || !ctx->entryLayouts.empty()) {
+    if (ctx->state >= ES2PANDA_STATE_LOWERED || ctx->bodyTransforms != nullptr || !ctx->entryLayouts.empty()) {
         auto const *message = ctx->state >= ES2PANDA_STATE_LOWERED
                                   ? "The syntax tree is read-only after lowering."
                                   : "The syntax tree is read-only after a typed transformation.";

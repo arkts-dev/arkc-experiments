@@ -69,6 +69,7 @@ class Plugin;
 }  // namespace ark::es2panda::util
 
 namespace ark::es2panda::compiler {
+struct BodyTransforms;
 class PhaseManager;
 class CompileQueue;
 class Emitter;
@@ -144,10 +145,10 @@ struct Context final {
     std::vector<util::Plugin> const *plugins = nullptr;
     // Installed before checking. Resolve only explicit kinds on bound declarations and function types.
     checker::CallableKind const *(*callableKind)(ir::AstNode const *) = nullptr;
+    std::shared_ptr<compiler::BodyTransforms> bodyTransforms;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body *> bodies;
-    // Physical entries are keyed by declaration. Two parameters with the
-    // same source arrow type need not have the same invocation interface.
+    // A declaration and all of its applied calls share implicit parameter slots.
     std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *> entryLayouts;
     // Source checking records completion facts for typed construction.
     // An unreachable exit is a body, finalizer, or entered return with

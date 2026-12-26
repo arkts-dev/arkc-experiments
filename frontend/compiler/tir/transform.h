@@ -28,23 +28,10 @@
 
 namespace ark::es2panda::compiler {
 
-struct PlannedCall {
-    CallAdaptation const *edit;
-    ir::ScriptFunction const *caller;
-    tir::Call *call {};
-    Span<varbinder::LocalVariable *const> leading {};
-};
-
 struct DeferredClosure {
     PreparedClosure closure;
     tir::Block code;
-    struct Argument {
-        std::variant<tir::Call *, ir::CallExpression *> call;
-        size_t index;
-        CallbackArgument const &edit;
-    };
-    using Destination = std::variant<Argument, tir::Value *>;
-    Destination destination;
+    tir::Value *destination;
 
     bool Install(public_lib::Context *ctx);
 };
@@ -59,12 +46,9 @@ struct DeferredMethodReference {
 using EntryParameters = std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout *>;
 
 struct PlannedCalls {
-    std::unordered_map<ir::CallExpression const *, PlannedCall> sites;
-    std::vector<PlannedCall *> ready;
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
     std::unordered_set<varbinder::Variable const *> shared;
     std::vector<std::variant<DeferredClosure, DeferredMethodReference>> closures;
-    std::unordered_set<ir::ScriptFunction const *> capturesInputs;
 
     tir::Value const *BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
                                    LocalBindings const *outer, Span<varbinder::LocalVariable *const> inputs,
@@ -74,7 +58,7 @@ struct PlannedCalls {
 
 bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source, tir::Block &code, PlannedCalls &calls,
                       Span<varbinder::LocalVariable *const> leading, FunctionBody::Transform const &transform,
-                      PreparedClosure const *closure = nullptr, tir::EntryLayout const *layout = nullptr);
+                      PreparedClosure const *closure = nullptr);
 bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code, PlannedCalls &calls);
 std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
                                        PlannedCalls *calls = nullptr);

@@ -168,7 +168,7 @@ bool CallTargetPhase::PerformForProgram(parser::Program *program)
     auto const *plugins = Context()->plugins;
     // LEGACY: the checked native hook receives an explicit receiver and
     // argument list. The typed builder consumes both from checked source.
-    bool const checkedSyntax = plugins == nullptr || !plugins->empty();
+    bool const checkedSyntax = Context()->callableKind == nullptr && (plugins == nullptr || !plugins->empty());
     program->Ast()->TransformChildrenRecursivelyPreorder(
         [context = Context(), checkedSyntax](ir::AstNode *node) -> ir::AstNode * {
             if (node->IsCallExpression() && checkedSyntax) {

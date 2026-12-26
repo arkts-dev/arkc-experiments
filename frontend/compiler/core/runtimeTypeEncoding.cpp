@@ -17,6 +17,7 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
 #include "compiler/core/runtimeTypeEncoding.h"
+#include "generated/signatures.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
 #include "libarkbase/utils/utf.h"
@@ -66,8 +67,7 @@ static bool MatchesPrototype(panda_file::MethodDataAccessor &method, std::vector
 bool HasMethodEntry(panda_file::File const &file, checker::Signature const *source)
 {
     auto *function = source->Function();
-    if (source->Owner() == nullptr || function->Id() == nullptr || source->HasRestParameter() ||
-        function->IsConstructor()) {
+    if (source->Owner() == nullptr || function->Id() == nullptr) {
         return false;
     }
 
@@ -93,10 +93,14 @@ bool HasMethodEntry(panda_file::File const &file, checker::Signature const *sour
         expected.push_back(AbiType(parameter->TsType(), Use::DECLARATION_PARAMETER));
     }
 
-    auto name = util::NameMangler::MethodName(function, function->Id()->Name());
+    if (source->HasRestParameter()) {
+        expected.push_back(AbiType(source->RestVar()->TsType(), Use::DECLARATION_PARAMETER));
+    }
+    auto name = function->IsConstructor() ? std::string(Signatures::CTOR)
+                                          : util::NameMangler::MethodName(function, function->Id()->Name());
     size_t matches = 0;
     panda_file::ClassDataAccessor {file, classId}.EnumerateMethods([&](panda_file::MethodDataAccessor &method) {
-        if (!method.IsExternal() && method.IsStatic() == isStatic && !method.IsVarArgs() &&
+        if (!method.IsExternal() && method.IsStatic() == isStatic && method.IsVarArgs() == source->HasRestParameter() &&
             (method.GetCodeId().has_value() || method.IsAbstract()) &&
             name == utf::Mutf8AsCString(method.GetName().data) && MatchesPrototype(method, expected)) {
             ++matches;

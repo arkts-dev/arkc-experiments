@@ -1180,13 +1180,18 @@ static PreparedClosure CreateClosureImplementation(public_lib::Context *ctx, ir:
     for (auto const &capture : captures) {
         addSlot(capture.binding.StorageType());
     }
+    // An extension receiver occupies the first visible slot in both ABIs.
+    bool const extension = sourceSignature->IsExtensionFunction() && !leadingTypes.Empty();
+    if (extension) {
+        addSlot(sourceSignature->Params().front()->TsType());
+    }
     for (auto *type : leadingTypes) {
         addSlot(type);
     }
     // The projected arrow retains optional arity. Its fixed invoke adapter
     // always supplies every callee slot, including undefined for an omission.
-    for (auto *param : sourceSignature->Params()) {
-        addSlot(param->TsType());
+    for (size_t i = extension ? 1U : 0U; i < sourceSignature->ArgCount(); ++i) {
+        addSlot(sourceSignature->Params()[i]->TsType());
     }
     if (auto *rest = sourceSignature->RestVar()) {
         addSlot(rest->TsType(), true);
@@ -1209,7 +1214,14 @@ static PreparedClosure CreateClosureImplementation(public_lib::Context *ctx, ir:
 
     auto const &slots = paramScope->Params();
     auto first = slots.data() + captures.size();
-    Span<varbinder::LocalVariable *const> leading {first, leadingTypes.Size()};
+    Span<varbinder::LocalVariable *const> leading {first + static_cast<size_t>(extension), leadingTypes.Size()};
+    Span<varbinder::LocalVariable *const> visible {first + leading.Size(), ordinary};
+    if (extension) {
+        auto *args = allocator->New<ArenaVector<varbinder::LocalVariable *>>(allocator->Adapter());
+        args->push_back(*first);
+        args->insert(args->end(), first + leading.Size() + 1U, first + count);
+        visible = {args->data(), args->size()};
+    }
     auto *physical =
         checker->CreateArrowType(leading.Empty() ? sourceSignature : tir::PrependParameters(sourceSignature, leading));
     ES2PANDA_ASSERT(slots.size() == captures.size() + count);
@@ -1218,8 +1230,9 @@ static PreparedClosure CreateClosureImplementation(public_lib::Context *ctx, ir:
                             physical,
                             owner,
                             receiver,
-                            {slots.data() + captures.size() - inherited.Size(), inherited.Size() + leading.Size()},
-                            {first + leading.Size(), ordinary},
+                            inherited.Empty() ? leading : Span<varbinder::LocalVariable *const> {
+                                first - inherited.Size(), inherited.Size()},
+                            visible,
                             std::move(captures)};
 }
 
@@ -1353,8 +1366,7 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
 std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
                                             checker::ArrowType *type, LocalBindings const &outer)
 {
-    if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->IsArrowFunctionExpression() ||
-        source->TsType() == nullptr || type == nullptr) {
+    if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->TsType() == nullptr || type == nullptr) {
         return std::nullopt;
     }
     auto *signature = type->ArrowSignature();
@@ -1410,29 +1422,6 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
         return nullptr;
     }
     return closure;
-}
-
-bool InstallCallback(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
-                     ir::Expression *&argument)
-{
-    if (argument != prepared.source ||
-        std::any_of(prepared.captures.begin(), prepared.captures.end(), [](auto const &capture) {
-            return capture.binding.slot != capture.source || capture.binding.getter != nullptr ||
-                   capture.binding.projected != nullptr;
-        })) {
-        return false;
-    }
-    LambdaInfo info;
-    auto *closure = PublishClosure(ctx, prepared, code, info);
-    if (closure == nullptr) {
-        return false;
-    }
-    auto *allocation = CreateConstructorCall(ctx, argument, prepared.physical, closure, &info);
-    if (allocation == nullptr) {
-        return false;
-    }
-    argument = allocation;
-    return true;
 }
 
 tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,

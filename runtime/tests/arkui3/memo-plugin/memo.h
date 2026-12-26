@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,19 +13,17 @@
  * limitations under the License.
  */
 
-import * as arkts from "@koalaui/libarkts"
+#ifndef ARKUI3_MEMO_H
+#define ARKUI3_MEMO_H
 
-class ToArrayVisitor extends arkts.AbstractVisitor {
-    nodes: arkts.AstNode[] = []
+#include <string_view>
 
-    visitor(node: arkts.AstNode): arkts.AstNode {
-        this.nodes.push(node)
-        return this.visitEachChild(node)
-    }
+namespace ark::es2panda::public_lib {
+struct Context;
 }
 
-export function toArray(node: arkts.AstNode): arkts.AstNode[] {
-    const visitor = new ToArrayVisitor()
-    visitor.visitor(node)
-    return visitor.nodes
-}
+namespace memo {
+void Parse(ark::es2panda::public_lib::Context *ctx, std::string_view module);
+bool Lower(ark::es2panda::public_lib::Context *ctx, bool trackContent);
+}  // namespace memo
+#endif

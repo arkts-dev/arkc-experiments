@@ -37,7 +37,7 @@ def memo_paths(package_config):
 
 
 def compile_module(driver, directory, source, options, support, emit_declaration=False, *,
-                   expect_no_recheck=None, simultaneous=True):
+                   simultaneous=True):
     directory.mkdir()
     copied = directory / source.name
     shutil.copyfile(source, copied)
@@ -52,14 +52,9 @@ def compile_module(driver, directory, source, options, support, emit_declaration
     if emit_declaration:
         command.append('--emit-declaration')
     command.append('@' + str(inputs))
-    if expect_no_recheck is None:
-        run(command, directory)
-    else:
-        result = subprocess.run(command, cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        skipped = 'Completed memo processing without recheck' in result.stdout
-        if result.returncode or 'Memo plugin analysis info:' not in result.stdout or skipped != expect_no_recheck:
-            expected = 'no recheck' if expect_no_recheck else 'full memo transformation'
-            raise RuntimeError(f'{directory.name}: expected {expected}\n{result.stdout}')
+    result = subprocess.run(command, cwd=directory, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if result.returncode or 'Completed native memo lowering' not in result.stdout:
+        raise RuntimeError(f'{directory.name}: expected native memo lowering without recheck\n{result.stdout}')
     return output
 
 
@@ -114,9 +109,9 @@ def main(package_config, ark_build):
                 compile_module(driver, directory / 'lazy', fixture / 'lazy.ets', options, ())
                 # Neither use has an explicit memo argument. Only the second
                 # calls a provider whose omitted parameter changes its entry.
-                compile_module(driver, directory / 'plain', fixture / 'plain.ets', options, (), expect_no_recheck=True)
+                compile_module(driver, directory / 'plain', fixture / 'plain.ets', options, ())
                 omitted = compile_module(driver, directory / 'omitted', fixture / 'mixed.ets', options,
-                                         (fixture / 'internals.ets',), expect_no_recheck=False)
+                                         (fixture / 'internals.ets',))
                 run_modules(ark_build, stdlib, directory / 'omitted', 'memo_mixed', producer, omitted)
                 run_modules(ark_build, stdlib, directory / 'omitted', 'memo_internals', producer, omitted)
                 cached_source = {**options,
@@ -126,14 +121,12 @@ def main(package_config, ark_build):
                                  'dependencies': {key: value for key, value in dependencies.items()
                                                   if key not in ('memo_cached_provider', 'memo_omitted_provider')}}
                 compile_module(driver, directory / 'cached-source', fixture / 'cached-declaration.ets',
-                               cached_source, (fixture / 'owned-declaration.ets',), expect_no_recheck=True)
-                internals = compile_module(driver, directory / 'internals', fixture / 'internals.ets', options, (),
-                                           expect_no_recheck=True)
+                               cached_source, (fixture / 'owned-declaration.ets',))
+                internals = compile_module(driver, directory / 'internals', fixture / 'internals.ets', options, ())
                 run_modules(ark_build, stdlib, directory / 'internals', 'memo_internals', producer, internals)
                 # The key callback and the memo callback occupy distinct cache
                 # slots and have different physical invocation signatures.
-                repeated = compile_module(driver, directory / 'repeat', fixture / 'repeat.ets', options, (),
-                                          expect_no_recheck=True)
+                repeated = compile_module(driver, directory / 'repeat', fixture / 'repeat.ets', options, ())
                 run_modules(ark_build, stdlib, directory / 'repeat', 'memo_repeat', producer, repeated)
                 # An earlier closure captures a tracked parameter. Two later
                 # closures must share one mutable local, even on a declined plan.
@@ -143,7 +136,7 @@ def main(package_config, ark_build):
                 owned = compile_module(driver, directory / 'owned', fixture / 'owned-declaration.ets', options,
                                        (fixture / 'inferred-entry.ets', fixture / 'cached-declaration.ets',
                                         fixture / 'computed-declaration.ets', fixture / 'callable-provider.ets'),
-                                       emit_declaration=True, expect_no_recheck=True)
+                                       emit_declaration=True)
                 owned.with_suffix('.ets').unlink()
                 # Import the memo function through the published declaration only.
                 # The same client must call the same entry whether it sees
@@ -156,8 +149,7 @@ def main(package_config, ark_build):
                 }}
                 for name, config in (('source', callable_source), ('binary', callable_binary)):
                     work = directory / ('callable-' + name)
-                    client = compile_module(driver, work, fixture / 'callable-client.ets', config, (),
-                                            expect_no_recheck=True)
+                    client = compile_module(driver, work, fixture / 'callable-client.ets', config, ())
                     run_modules(ark_build, stdlib, work, 'memo_callable_client', producer, owned, client)
                 rewritten = compile_module(driver, directory / 'callable-write',
                                            fixture / 'callback-assignment.ets', options, ())
@@ -171,7 +163,7 @@ def main(package_config, ark_build):
                     **dependencies, 'memo_owned_declaration': {'path': str(owned)},
                 }}
                 entries = compile_module(driver, directory / 'entries', fixture / 'entries.ets', with_owned, (),
-                                         emit_declaration=True, expect_no_recheck=True)
+                                         emit_declaration=True)
                 entries.with_suffix('.ets').unlink()
                 # This client has no memo rewrite of its own. Its reference and
                 # callback slot still depend on the imported source signatures.
@@ -183,20 +175,19 @@ def main(package_config, ark_build):
                 projected = {**options, 'dependencies': {**dependencies, 'memo_method_reference_provider': binary}}
                 for name, config in (('source', reference_options), ('binary', projected)):
                     work = directory / ('contextual-' + name)
-                    callback = compile_module(driver, work, fixture / 'contextual-callback.ets', config, (),
-                                              expect_no_recheck=True)
+                    callback = compile_module(driver, work, fixture / 'contextual-callback.ets', config, ())
                     run_modules(ark_build, stdlib, work, 'memo_contextual_callback', producer, callback)
                 # Per-file mode can reuse the same plugin for a later group.
                 # A dependency body must still consume its positional IDs.
                 compile_module(driver, directory / 'per-file', fixture / 'contextual-callback.ets',
-                               reference_options, (), expect_no_recheck=False, simultaneous=False)
+                               reference_options, (), simultaneous=False)
                 reference_source = fixture / 'method-reference.ets'
                 reference = compile_module(driver, directory / 'method-reference', reference_source,
-                                           reference_options, (), emit_declaration=True, expect_no_recheck=True)
+                                           reference_options, (), emit_declaration=True)
                 reference.with_suffix('.ets').unlink()
-                # The same eligible calls must fall back when a companion module needs a different adaptation.
+                # Stored and inherited references must work in the same group as direct calls.
                 compile_module(driver, directory / 'stored-reference', reference_source, reference_options,
-                               (fixture / 'stored-reference.ets',), expect_no_recheck=False)
+                               (fixture / 'stored-reference.ets',))
                 inherited_options = {
                     **reference_options,
                     'dependencies': {key: value for key, value in dependencies.items()
@@ -204,7 +195,7 @@ def main(package_config, ark_build):
                     'paths': {**reference_paths, 'memo_inferred_producer': [str(inferred)]},
                 }
                 compile_module(driver, directory / 'inherited-reference', reference_source, inherited_options,
-                               (fixture / 'inherited-reference.ets',), expect_no_recheck=False)
+                               (fixture / 'inherited-reference.ets',))
                 harness_dependencies = {
                     **dependencies,
                     'memo_entries': {'path': str(entries)},
@@ -221,7 +212,7 @@ def main(package_config, ark_build):
                             producer, entries, owned, reference, harness)
                 mixed = compile_module(driver, directory / 'mixed', fixture / 'mixed.ets', options,
                                        [fixture / 'entries.ets', fixture / 'inferred-entry.ets',
-                                        fixture / 'owned-declaration.ets'], expect_no_recheck=False)
+                                        fixture / 'owned-declaration.ets'])
                 run_modules(ark_build, stdlib, directory, 'memo_mixed', producer, mixed)
             consumer = compile_module(driver, directory / 'consumer', fixture / 'consumer.ets', options, support)
             run_modules(ark_build, stdlib, directory, 'memo_callbacks_consumer', producer, consumer)

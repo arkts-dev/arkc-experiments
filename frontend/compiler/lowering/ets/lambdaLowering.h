@@ -84,9 +84,6 @@ std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expres
 tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
                                 Span<tir::Value const *const> captureOperands = {});
 
-bool InstallCallback(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
-                     ir::Expression *&argument);
-
 ir::MethodDefinition *ReferencedMethod(ir::Expression const *expression);
 tir::Value const *BuildMethodReference(public_lib::Context *ctx, parser::Program *program,
                                        ir::Expression const *expression, ir::MethodDefinition *target,

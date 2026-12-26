@@ -268,14 +268,18 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
     if (auto it = entries.find(func); it != entries.end()) {
         auto const &slots = it->second->leading;
         auto &params = func->Scope()->ParamScope()->Params();
-        params.insert(params.begin(), slots.begin(), slots.end());
+        // Instance entries keep the implicit receiver in register zero.
+        auto const receiver = lowered->HasSignatureFlag(checker::SignatureFlags::STATIC) ? 0U : 1U;
+        auto const offset = receiver + static_cast<size_t>(lowered->IsExtensionFunction());
+        params.insert(params.begin() + offset, slots.begin(), slots.end());
         leading = slots.size();
         lowered = it->second->Apply(lowered);
     }
     func->SetSignature(lowered);
     for (size_t index = 0; index < lowered->ArgCount() - leading; ++index) {
         auto *parameter = func->Params()[index]->AsParameterExpression();
-        auto *type = lowered->Params()[index + leading]->TsType();
+        auto const offset = index == 0 && lowered->IsExtensionFunction() ? 0U : leading;
+        auto *type = lowered->Params()[index + offset]->TsType();
         parameter->SetTsType(type);
         parameter->Ident()->SetTsType(type);
         parameter->Variable()->SetTsType(type);

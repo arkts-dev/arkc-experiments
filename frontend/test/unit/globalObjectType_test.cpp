@@ -3802,8 +3802,7 @@ static tir::EntryLayout *TestEntryLayout(public_lib::Context *ctx)
 {
     auto *allocator = ctx->Allocator();
     return allocator->New<tir::EntryLayout>(
-        tir::EntryLayout {ArenaVector<varbinder::LocalVariable *>(allocator->Adapter()),
-                          ArenaVector<std::pair<size_t, checker::Type *>>(allocator->Adapter())});
+        tir::EntryLayout {ArenaVector<varbinder::LocalVariable *>(allocator->Adapter())});
 }
 
 static tir::EntryLayout *TestPrefixEntry(public_lib::Context *ctx, ir::ScriptFunction *target)
@@ -3832,10 +3831,11 @@ TEST_F(GlobalObjectTypeTest, TypedStaticReferenceSuppliesTheProjectedCallbackSlo
     checker::Type *logical = nullptr;
     checker::Type *slot = nullptr;
     InitializeChecker("projected_reference.ets", R"(
-        function action(value: int): int { return value; }
-        function accept(callback: (value: int) => int, omitted: int = 0): int { return omitted; }
+        type Special = (value: int) => int;
+        function special(value: int): int { return value; }
+        function accept(callback: Special, omitted: int = 0): int { return omitted; }
         class Tools { static prepare(): void {} }
-        function caller(): int { Tools.prepare(); return accept(action); }
+        function caller(): int { Tools.prepare(); return accept(special); }
     )",
                       [&](public_lib::Context *ctx) {
                           context = ctx;
@@ -3856,14 +3856,15 @@ TEST_F(GlobalObjectTypeTest, TypedStaticReferenceSuppliesTheProjectedCallbackSlo
                                           ->AsMethodDefinition()
                                           ->Function();
                           consumer = call->Signature()->Function();
-                          auto *reference = TestPrefixEntry(ctx, forwarded);
-                          auto *entry = TestEntryLayout(ctx);
-                          auto *formal = call->Signature()->Params()[0]->TsType()->AsArrowType()->ArrowSignature();
-                          slot = Checker()->CreateArrowType(
-                              tir::PrependParameters(formal, {reference->leading.data(), reference->leading.size()}));
-                          entry->callbacks.emplace_back(0U, slot);
-                          ctx->entryLayouts.emplace(consumer, entry);
-                      });
+                          slot = call->Signature()->Params()[0]->TsType();
+                          auto transforms = std::make_shared<compiler::BodyTransforms>();
+                          auto *kind = forwarded->Signature()->Kind();
+                          ASSERT_NE(kind, nullptr);
+                          transforms->prefixes[kind] = {Checker()->GlobalBuiltinStringType(), Checker()->GlobalIntType()};
+                          transforms->bodies[forwarded] = [](auto const &body) { return body.EmitSource(); };
+                          ASSERT_TRUE(compiler::RegisterTransforms(ctx, std::move(transforms)));
+                      },
+                      InstallTestCallableKind);
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
     EXPECT_EQ(source->TsType(), logical);
     ASSERT_EQ(context->bodies.count(owner), 1U);
@@ -3875,7 +3876,9 @@ TEST_F(GlobalObjectTypeTest, TypedStaticReferenceSuppliesTheProjectedCallbackSlo
     ASSERT_NE(call, nullptr);
     EXPECT_EQ(call->site.target->Function(), consumer);
     EXPECT_EQ(call->site.target->Params()[0]->TsType(), slot);
-    EXPECT_EQ(slot->AsArrowType()->ArrowSignature()->InvocationArity(), 3U);
+    EXPECT_EQ(slot->AsArrowType()->ArrowSignature()->InvocationArity(), 1U);
+    EXPECT_EQ(slot->AsArrowType()->ArrowSignature()->RuntimeInvocationArity(), 3U);
+    EXPECT_EQ(forwarded->Signature()->ArgCount(), 3U);
     ASSERT_EQ(call->inputs.size(), 1U);
     auto const *allocation = std::get_if<tir::Call>(&call->inputs.front()->operation);
     ASSERT_NE(allocation, nullptr);

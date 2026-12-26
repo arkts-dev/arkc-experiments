@@ -82,10 +82,11 @@ def adapt_static_frontend(sdk):
         raise RuntimeError('Pinned SDK libarkts bindings not found')
     return patched
 
-def adapt_compiler_api(sdk, build):
-    """Install SDK type formatting and the checked memo call adapter."""
-    source = pathlib.Path(__file__).with_name('compiler-adapter.cpp')
-    output = BASE / 'arkui3-compiler-adapter.node'
+def build_plugin(build, output, *, node=False):
+    """Compile the same native plugin for the SDK driver and the standalone compiler."""
+    sources = [REPO.parent / 'memo-plugin/memo.cpp']
+    if node:
+        sources.append(REPO.parent / 'compiler-adapter.cpp')
     commands = json.loads((build / 'compile_commands.json').read_text())
     command = next(c for c in commands if c['file'].endswith('/checker/typeErasure.cpp'))
     args = shlex.split(command['command'])
@@ -97,8 +98,14 @@ def adapt_compiler_api(sdk, build):
         elif arg.startswith(('-I', '-D')):
             flags.append(arg)
     subprocess.run([args[0], *flags, '-I/usr/include/node', '-std=c++17', '-fPIC', '-shared', '-O2',
-                    str(source), '-L' + str(build / 'lib'), '-les2panda-lib',
+                    *sources,
+                    '-L' + str(build / 'lib'), '-les2panda-lib', '-lcrypto',
                     '-Wl,-rpath,' + str(build / 'lib'), '-o', str(output)], check=True)
+
+def adapt_compiler_api(sdk, build):
+    """Install SDK type formatting and the native memo hooks."""
+    output = BASE / 'arkui3-compiler-adapter.node'
+    build_plugin(build, output, node=True)
     begin_marker = '    // arkc: dedicated type query adapter'
     end_marker = '    // arkc: end dedicated type query adapter'
     # The SDK opens its public library lazily. Loading the core via this addon
@@ -119,7 +126,7 @@ def adapt_compiler_api(sdk, build):
                          ('ToAssemblerType', 3), ('ToAssemblerTypeWithRank', 2)]:
         lines.append(f'    instance._Type{method}Const = (_context, type) => getCompilerAdapter().render(type, {mode});')
     lines += ['    instance._TypeRankConst = (_context, type) => getCompilerAdapter().rank(type);',
-              '    instance._ApplyMemoPlan = (context, calls, imports) => getCompilerAdapter().applyMemoPlan(context, calls, imports);',
+              '    instance._MemoHook = (context, options) => getCompilerAdapter().memoHook(context, options);',
               end_marker]
     adapter = '\n'.join(lines) + '\n'
     patched = []
@@ -403,30 +410,12 @@ def adapt_resource_generator(sdk):
 
 def build_memo_plugin(nested):
     source = REPO.parent / 'memo-plugin'
-    tools = nested / '@panda/sdk/driver/build_system/node_modules'
-    bindings = nested / '@koalaui/libarkts/lib/types/src/index.d.ts'
-    with tempfile.TemporaryDirectory(dir=BASE) as tmp:
-        output = pathlib.Path(tmp) / 'lib'
-        config = output.parent / 'tsconfig.json'
-        config.write_text(json.dumps({
-            'compilerOptions': {
-                'target': 'ES2018', 'module': 'CommonJS', 'lib': ['ESNext'],
-                'strict': True, 'noUnusedLocals': True, 'skipLibCheck': True, 'esModuleInterop': True,
-                'typeRoots': [str(tools / '@types')], 'types': ['node'],
-                'paths': {'@koalaui/libarkts': [str(bindings)]},
-                'rootDir': str(source), 'outDir': str(output),
-            },
-            'files': [str(source / 'entry.ts')],
-        }))
-        subprocess.run(['node', tools / 'typescript/bin/tsc', '--project', config], check=True)
-
-        # Each driver resolves libarkts relative to its own node_modules.
-        destinations = [root / '@koalaui/memo-plugin-ng/lib' for root in (BOOT / 'node_modules', nested)]
-        for dest in destinations:
-            if not dest.is_dir() or dest.resolve() != dest:
-                raise RuntimeError(f'Missing or redirected memo plugin directory: {dest}')
-        for dest in destinations:
-            shutil.copytree(output, dest, dirs_exist_ok=True)
+    # Resolve libarkts relative to each driver. Only the driver hooks run in JS.
+    destinations = [root / '@koalaui/memo-plugin-ng/lib' for root in (BOOT / 'node_modules', nested)]
+    for dest in destinations:
+        if not dest.is_dir() or dest.resolve() != dest:
+            raise RuntimeError(f'Missing or redirected memo plugin directory: {dest}')
+        shutil.copyfile(source / 'entry.js', dest / 'entry.js')
     return [str(dest.relative_to(BOOT)) for dest in destinations]
 
 
