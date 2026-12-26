@@ -448,7 +448,7 @@ static ArenaString OhmurlToMname(std::string_view ohmurl)
     return OhmurlToMname(ArenaString {ohmurl});
 }
 
-void ImportPathManager::LoadStandardLibrary()
+bool ImportPathManager::LoadStandardLibrary()
 {
     const bool building = ctx_.config->options->IsGenStdlib();
     srcPos_ = lexer::SourcePosition {};
@@ -459,11 +459,11 @@ void ImportPathManager::LoadStandardLibrary()
         }
         auto info = ResolveNamedImport(name);
         if (!info.IsValid()) {
-            continue;
+            return false;
         }
         auto *program = LookupImportDataAndIntroduceProgram(&info);
         if (program == nullptr) {
-            continue;
+            return false;
         }
         if (building && program->Is<ModuleKind::CACHE_DECL>()) {
             DE()->LogDiagnostic(diagnostic::GEN_STDLIB_DECLS, DiagnosticMessageParams {info.ResolvedSource()}, srcPos_);
@@ -472,6 +472,7 @@ void ImportPathManager::LoadStandardLibrary()
             prelude_.push_back(program);
         }
     }
+    return true;
 }
 
 void ImportPathManager::IntroduceMainProgramForSimult()

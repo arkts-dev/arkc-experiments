@@ -16,9 +16,7 @@ file(MAKE_DIRECTORY "${RFPA_DATA_DIR}/src/mod")
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/entry.ets" "${RFPA_DATA_DIR}/src/mod/entry.ets" COPYONLY)
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/flat_file.ets" "${RFPA_DATA_DIR}/flat_file.ets" COPYONLY)
 
-get_filename_component(ETS_STDLIB_JSON_PATH "${PANDA_ROOT}/plugins/ets/stdlib/std" ABSOLUTE)
-# JSON / compiler accept forward slashes on all host platforms
-string(REPLACE "\\" "/" ETS_STDLIB_JSON_PATH "${ETS_STDLIB_JSON_PATH}")
+file(GENERATE OUTPUT "${RFPA_DATA_DIR}/missing-prelude.json" CONTENT "{\"compilerOptions\": {}}\n")
 
 configure_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/arktsconfig.in.json"

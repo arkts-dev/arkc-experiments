@@ -39,7 +39,10 @@ static void RemoveStaticDirective(ir::Module *module)
 bool TopLevelStatements::Perform()
 {
     auto *ctx = Context();
-    ctx->parser->GetImportPathManager()->LoadStandardLibrary();
+    // The checker relies on the prelude for primitive types and their wrappers.
+    if (!ctx->parser->GetImportPathManager()->LoadStandardLibrary()) {
+        return false;
+    }
     ctx->parser->ParseSources();
     auto lower = [ctx](parser::Program *program) {
         if (program->IsASTLowered()) {

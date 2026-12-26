@@ -66,6 +66,15 @@ namespace ark::es2panda::compiler::test {
 
 class RelativeFilePathAliasTest : public ::test::utils::AsmTest {};
 
+TEST_F(RelativeFilePathAliasTest, MissingPreludeStopsBeforeCheckingReturnTypes)
+{
+    const std::filesystem::path base = RFPA_DATA_DIR;
+    auto entry = (base / "src/mod/entry.ets").string();
+    auto src = ReadEntireFile(entry);
+    ASSERT_FALSE(src.empty());
+    EXPECT_EQ(CompileEtsModuleFile(entry, (base / "missing-prelude.json").string(), src), nullptr);
+}
+
 TEST_F(RelativeFilePathAliasTest, DirectoryPrefixMapsToPathsAlias)
 {
     const std::filesystem::path base = RFPA_DATA_DIR;

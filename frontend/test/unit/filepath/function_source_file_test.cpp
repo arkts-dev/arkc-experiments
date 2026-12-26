@@ -63,6 +63,13 @@ protected:
         return filePath.string();
     }
 
+    std::string ProjectConfig()
+    {
+        auto base = std::filesystem::path(ES2PANDA_BIN_PATH).parent_path() / "arktsconfig.json";
+        auto config = R"({"extends":")" + base.generic_string() + R"(","compilerOptions":{"rootDir":"."}})";
+        return "--arktsconfig=" + CreateFileInCwd("arktsconfig.json", config);
+    }
+
     std::string CreateFileInCwd(std::string_view relativePath, std::string_view content)
     {
         std::filesystem::path filePath(std::filesystem::current_path());
@@ -158,8 +165,8 @@ TEST_F(SourceFilePathSeparatorTest, FunctionSourceFileContainsRelativePathUnderR
         }
     )";
     std::string realPath = CreateFileInCwd("src/module/Test.ets", src);
-
-    const char *args[] = {ES2PANDA_BIN_PATH};
+    const auto config = ProjectConfig();
+    const char *args[] = {ES2PANDA_BIN_PATH, config.c_str()};
     auto program = GetProgram(ark::Span<const char *const>(args, std::size(args)), realPath.c_str(), src);
     ASSERT_NE(program, nullptr);
 
@@ -233,7 +240,8 @@ TEST_F(SourceFilePathSeparatorTest, ManyFunctionsProduceConsistentSourceFile)
         src += "function worker" + std::to_string(index) + "(): int { return " + std::to_string(index) + "; }\n";
     }
     std::string realPath = CreateFileInCwd("src/module/MultiFunc.ets", src);
-    const char *args[] = {ES2PANDA_BIN_PATH, "--thread=4"};
+    const auto config = ProjectConfig();
+    const char *args[] = {ES2PANDA_BIN_PATH, config.c_str(), "--thread=4"};
     auto program = GetProgram(ark::Span<const char *const>(args, std::size(args)), realPath.c_str(), src);
     ASSERT_NE(program, nullptr);
 

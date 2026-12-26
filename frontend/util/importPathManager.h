@@ -275,7 +275,7 @@ public:
 
     void SetupGlobalProgram();
 
-    void LoadStandardLibrary();
+    [[nodiscard]] bool LoadStandardLibrary();
 
     const ArenaVector<parser::Program *> &Prelude() const
     {
