@@ -1,0 +1,12 @@
+{
+    "targets": {
+        "main": {
+            "package": "@koalaui/compat",
+            "baseUrl": "./src/arkts"
+        },
+        "lib": {
+            "package": "@koalaui/compat",
+            "baseUrl": "./src/arkts"
+        }
+    }
+}

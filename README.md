@@ -112,11 +112,11 @@ The Linux/Ninja `es2panda-runtime-boundary-test` checks the actual runtime prere
 ./apps.sh --package arktsx.chat --tests --native
 ```
 
-The apps are built against this repository’s compiler/public API, linker, runtime and stdlib. The matching checksum-pinned SDK 0.4.13 supplies Koala plugins/bindings and native assets; it is not rebuilt from source. The retained app snapshot includes the source compatibility changes and excludes unrelated server/presentation workspace members. SDK archives, package caches, generated bindings and outputs stay ignored. The app harness applies source patches for the pinned Koala packages’ wildcard array update and fixed-array serializer and records the verified original/adapted hashes in `sdk-source-compatibility.json`. `build/arkui3-apps/results.json` records compile, native-packaging and host-test results separately. GUI interaction and external model/service availability are separate validation steps.
+The apps use this repository's compiler, linker, runtime and stdlib. Setup installs Meson for the native bindings. The checksummed ArkUI3 SDK 0.4.13 supplies the driver, build tools and native assets. The [Koala dependencies](runtime/tests/arkui3/source/koalaui) and resource generator build from local source. The SDK bootstrap verifies its generated ANI bindings against the pinned archive and preserves locally regenerated bindings.
+
+`build/arkui3-apps/results.json` records compilation, native packaging and host tests separately. GUI interaction and external service availability require separate verification.
 
 ArkUI3 builds use `--warnings-as-errors=true`. The compiler applies line-specific `@SuppressWarnings` directives before enforcing this policy. An unused suppression emits a warning and fails the build. SDK setup checks both accepted and rejected cases with the bundled compiler driver. The build also rejects warnings from dependency installation, resource generation and native packaging, even when those tools exit successfully.
-
-When switching revisions changes an SDK source patch, a cached package can have an older patch applied. If the harness reports an unexpected SDK source checksum, move the package version directory named in the error aside and rerun `./apps.sh` to reinstall the pinned package. The app build’s `--clean` option removes generated app outputs.
 
 ## Coverage reports
 

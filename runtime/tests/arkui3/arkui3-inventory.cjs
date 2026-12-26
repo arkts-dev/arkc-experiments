@@ -4,7 +4,7 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {createRequire} = require('node:module');
 const [repo,sdk] = process.argv.slice(2);
-const req=createRequire(path.join(sdk,'node_modules/@idlizer/ui2abc/package.json'));
+const req=createRequire(path.join(sdk,'node_modules/@idlizer/ui2abc/dest/node_modules/@panda/sdk/driver/build_system/package.json'));
 const yaml=req('js-yaml');
 function files(dir){ if(!fs.existsSync(dir)) return []; return fs.readdirSync(dir,{withFileTypes:true}).flatMap(d=>d.isSymbolicLink()?[]:d.isDirectory()?files(path.join(dir,d.name)):d.name.endsWith('.ets')?[path.join(dir,d.name)]:[]); }
 (async()=>{
@@ -12,7 +12,8 @@ function files(dir){ if(!fs.existsSync(dir)) return []; return fs.readdirSync(di
  const result=[];
  for(const pkg of config.packages){
   const dir=pkg.rootUri.startsWith('file:')?new URL(pkg.rootUri).pathname:pkg.rootUri;
-  if(!dir.startsWith(repo+path.sep))continue;
+  // Koala is built as a dependency of the application targets.
+  if(!dir.startsWith(path.join(repo,'arktsx')+path.sep))continue;
   const raw=yaml.load(fs.readFileSync(path.join(dir,'arkts.yml'),'utf8'));
   let targets=raw.targets||{lib:{}};
   if(raw.enableExpertMode){

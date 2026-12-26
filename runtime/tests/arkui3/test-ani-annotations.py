@@ -15,6 +15,7 @@
 import hashlib
 import json
 import pathlib
+import re
 import runpy
 import tempfile
 import unittest
@@ -23,8 +24,22 @@ import zipfile
 HERE = pathlib.Path(__file__).resolve().parent
 SDK = runpy.run_path(str(HERE / 'build-arkui3-sdk.py'))
 ADAPT = SDK['adapt_pinned_ani_bindings']
-INVENTORY = json.loads((HERE / 'patches/arkui3-0.4.13-ani-bindings.json').read_text())
+INVENTORY = json.loads((HERE / 'bindings/arkui3-0.4.13-ani-bindings.json').read_text())
 ARCHIVE = SDK['BASE'] / 'arkui3-sdk-0.4.13.zip'
+
+
+DIRECT = re.compile(rb'@ani\.unsafe\.Direct\s+static native (\w+)\(')
+FORCE_CONTEXT = {
+    'arktsx.audio': {
+        b'_AudioPlayer_Open', b'_AudioPlayer_Stop', b'_AudioPlayer_UnblockNeedData',
+        b'_AudioRecorder_Open', b'_AudioRecorder_Stop', b'_AudioRecorder_UnblockHasData',
+    },
+    'arktsx.device': {
+        b'_Location_StopLocationUpdates', b'_Location_UnblockWaitForLocation',
+        b'_Nfc_StopTagReading', b'_Nfc_UnblockWaitForTag',
+        b'_Sensor_StopSensor', b'_Sensor_UnblockWaitForSensorEvent',
+    },
+}
 
 
 class AniAnnotationTest(unittest.TestCase):
@@ -47,13 +62,19 @@ class AniAnnotationTest(unittest.TestCase):
                     adapted = binding.read_bytes()
                     self.assertEqual(hashlib.sha256(adapted).hexdigest(), hashes['adapted'])
                     self.assertEqual(adapted.count(b'import { ani } from "arkruntime";'), 1)
-                    removed = 6 if package == 'arktsx.device' else 0
-                    self.assertEqual(adapted.count(b'@ani.unsafe.Direct'), raw.count(b'@ani.unsafe.Direct') - removed)
+                    expected = FORCE_CONTEXT.get(package, set())
+                    self.assertEqual(adapted.count(b'@ani.unsafe.Direct'), raw.count(b'@ani.unsafe.Direct') - len(expected))
+                    self.assertEqual(set(DIRECT.findall(raw)) - set(DIRECT.findall(adapted)), expected)
                     self.assertEqual(original.read_bytes(), raw)
                     ADAPT(package, source, dest)
                     self.assertEqual(binding.read_bytes(), adapted)
-                    if package == 'arktsx.device':
-                        previous = adapted.replace(b'import { ani } from "arkruntime";\n', b'')
+                    if 'previous' in hashes:
+                        header = b'import { ani } from "arkruntime";\n'
+                        if package == 'arktsx.device':
+                            previous = adapted.replace(header, b'')
+                        else:
+                            marker = b'import { registerNativeModuleLibraryName,'
+                            previous = raw.replace(marker, header + marker, 1)
                         self.assertEqual(hashlib.sha256(previous).hexdigest(), hashes['previous'])
                         binding.write_bytes(previous)
                         ADAPT(package, source, dest)

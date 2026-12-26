@@ -1,0 +1,18 @@
+{
+    "targets": {
+        "main": {
+            "package": "@koalaui/common",
+            "baseUrl": "./src",
+            "dependencies": [
+                { "external": "@koalaui/compat" }
+            ]
+        },
+        "lib": {
+            "package": "@koalaui/common",
+            "baseUrl": "./src",
+            "dependencies": [
+                { "external": { "name": "@koalaui/compat", "targetId": "lib" } }
+            ]
+        }
+    }
+}

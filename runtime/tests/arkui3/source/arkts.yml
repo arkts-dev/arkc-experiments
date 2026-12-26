@@ -1,5 +1,6 @@
 name: root
 workspace:
   - arktsx/*
+  - koalaui/*
   - arktsx/framework/packages/*
   - arktsx/demo/packages/*

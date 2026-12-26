@@ -1,0 +1,22 @@
+{
+  "@koalaui/common@1.5.0-dev.78036-10034": {
+    "url": "https://nexus.de.cbgos.ru:10443/repository/arkts-npm/@koalaui/common/-/common-1.5.0-dev.78036-10034.tgz",
+    "integrity": "sha512-+WDu25Ca3/Uxl6MzDlFNo8z3p1nqMXeUKyDC5czO7bUh0tT09S4EGJ4t4lWQMTDCdQ1Lkeaq3Pp7coXDA8BJ5A=="
+  },
+  "@koalaui/compat@1.5.0-dev.78036-10034": {
+    "url": "https://nexus.de.cbgos.ru:10443/repository/arkts-npm/@koalaui/compat/-/compat-1.5.0-dev.78036-10034.tgz",
+    "integrity": "sha512-ShjJs0WDr+DbgiBOGWF/8kWu5EkIlCfZEnRr4IlzSnYlq8VUL/hchjh8ZpJV8OtcoqIJ0soNNAINVNzD6Wa+ow=="
+  },
+  "@koalaui/harness@1.5.0-dev.78036-10034": {
+    "url": "https://nexus.de.cbgos.ru:10443/repository/arkts-npm/@koalaui/harness/-/harness-1.5.0-dev.78036-10034.tgz",
+    "integrity": "sha512-MegmfT3VcDnB4T3zbzXtjt7v0Kkr8xUC5A7ctVRhHory0h+Ywn33G13kQcaoaExoaTj1hPnabe8dn3bGBS73Bw=="
+  },
+  "@koalaui/interop@1.5.0-dev.78036-10034": {
+    "url": "https://nexus.de.cbgos.ru:10443/repository/arkts-npm/@koalaui/interop/-/interop-1.5.0-dev.78036-10034.tgz",
+    "integrity": "sha512-ttfPtlls/RGfZXBcOQdlQSNEF9QI/Pw3mKDsQ5yFnRsBd78kz1rFQ3QZGdibcHH3KwfIl0k6sf2ndiN7ljzBaQ=="
+  },
+  "@koalaui/runtime@1.5.0-dev.78036-10034": {
+    "url": "https://nexus.de.cbgos.ru:10443/repository/arkts-npm/@koalaui/runtime/-/runtime-1.5.0-dev.78036-10034.tgz",
+    "integrity": "sha512-fdX+vuK1HxN1oPkRjzDdsqwf/sRnCK5HxuQjcAetjPF4lQZXbDhEsu85dkvzCqASkWxXoKFUfyZ457RkQOgmug=="
+  }
+}

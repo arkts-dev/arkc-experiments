@@ -360,8 +360,8 @@ def adapt_pinned_ani_bindings(package, source, dest):
     """Migrate only the immutable 0.4.13 bootstrap inputs, never generated source."""
     if VERSION != '0.4.13':
         return
-    patches = pathlib.Path(__file__).resolve().parent / 'patches'
-    inventory = json.loads((patches / 'arkui3-0.4.13-ani-bindings.json').read_text())
+    bindings = pathlib.Path(__file__).resolve().parent / 'bindings'
+    inventory = json.loads((bindings / 'arkui3-0.4.13-ani-bindings.json').read_text())
     entry = inventory.get(package + '/lib/generated/framework.ets')
     if entry is None:
         return
@@ -376,36 +376,25 @@ def adapt_pinned_ani_bindings(package, source, dest):
         return
     if actual not in (entry['original'], entry.get('previous')):
         return  # Locally regenerated source belongs to the generator, not this adapter.
-    # Methods that can resolve a pending promise require a VM context.
-    # Patch the pinned input, including when upgrading a previously adapted cache.
-    patch = patches / f"arkui3-{VERSION}-{package.removeprefix('arktsx.')}-force-context.patch"
-    if patch.is_file():
-        text = subprocess.run(['patch', '--batch', '--forward', '--fuzz=0', '--silent', '--reject-file=-',
-                               '--output=-', str(original), str(patch)], check=True, stdout=subprocess.PIPE).stdout
+    # Audio and device methods that settle promises require a VM context.
+    # Preserve the declarations produced with the workspace ForceContext IDLs.
+    local = bindings / (package + '.ets')
+    if local.is_file():
+        text = local.read_bytes()
     else:
-        text = binding.read_bytes()
-    text = text.replace(b'\nimport { registerNativeModuleLibraryName,',
-                        b'\nimport { ani } from "arkruntime";\nimport { registerNativeModuleLibraryName,', 1)
+        text = original.read_bytes().replace(b'\nimport { registerNativeModuleLibraryName,',
+                                             b'\nimport { ani } from "arkruntime";\nimport { registerNativeModuleLibraryName,', 1)
     if hashlib.sha256(text).hexdigest() != entry['adapted']:
-        raise RuntimeError('Unexpected patched ANI binding: ' + str(binding))
+        raise RuntimeError('Unexpected ANI binding: ' + str(binding))
     binding.write_bytes(text)
 
 
-def adapt_resource_generator(sdk):
-    generator = sdk / 'arktsx/tools/resource-plugin/dist/generator.js'
-    original = '37c0883072925b48ef0254858c5c4c727867256b3ccdf9cdb71bfc09111e8b46'
-    expected = 'f3c61ecce54f9d49bacda5786bdb106905718ba112693f5c0252ac2d16f932d5'
-    actual = digest(generator)
-    if actual == expected:
-        return
-    if actual != original:
-        raise RuntimeError('Unexpected pinned resource generator: ' + str(generator))
-    patch = pathlib.Path(__file__).resolve().parent / 'patches/arkui3-0.4.13-resource-warnings.patch'
-    text = subprocess.run(['patch', '--batch', '--forward', '--fuzz=0', '--silent', '--output=-',
-                           str(generator), str(patch)], check=True, stdout=subprocess.PIPE).stdout
-    if hashlib.sha256(text).hexdigest() != expected:
-        raise RuntimeError('Unexpected patched resource generator: ' + str(generator))
-    generator.write_bytes(text)
+def build_resource_generator(sdk, nested):
+    tools = nested / '@panda/sdk/driver/build_system/node_modules'
+    project = REPO / 'arktsx/tools/resource-plugin/tsconfig.json'
+    target = sdk / 'arktsx/tools/resource-plugin/dist'
+    subprocess.run(['node', tools / 'typescript/bin/tsc', '--project', project, '--module', 'commonjs',
+                    '--typeRoots', tools / '@types', '--outDir', target], check=True)
 
 
 def build_memo_plugin(nested):
@@ -426,7 +415,7 @@ def main():
     BASE.mkdir(exist_ok=True)
     archive=BASE/('arkui3-sdk-'+VERSION+'.zip')
     if not archive.exists():
-        subprocess.run(['curl','-fL','--retry','3','https://nexus.cn.bz-openlab.ru:10443/repository/arkui3-sdk/arkui3-sdk/'+VERSION+'/arkui3-sdk-linux-x64.zip','-o',str(archive)+'.download'],check=True)
+        subprocess.run(['curl','-fL','--retry','3','https://nexus.de.cbgos.ru:10443/repository/arkui3-sdk/arkui3-sdk/'+VERSION+'/arkui3-sdk-linux-x64.zip','-o',str(archive)+'.download'],check=True)
         pathlib.Path(str(archive)+'.download').rename(archive)
     if digest(archive)!=SHA256: raise RuntimeError('Pinned SDK archive SHA256 mismatch')
     if args.clean:
@@ -462,7 +451,7 @@ def main():
     adapted_runtime_exit = adapt_runtime_exit_status(BOOT)
     adapted_diagnostics = adapt_diagnostic_failure(BOOT)
     memo_plugins = build_memo_plugin(nested)
-    adapt_resource_generator(BOOT)
+    build_resource_generator(BOOT, nested)
     subprocess.run(['bash',str(pathlib.Path(__file__).resolve().parent/'prepare-arkui3-toolchain.sh')],check=True)
     SDK.mkdir(exist_ok=True)
     for rel in ['bin','arktsx/sdk/cli']:
@@ -494,10 +483,6 @@ def main():
             if not dest.exists(): shutil.copytree(gen,dest)
             adapt_pinned_ani_bindings(name, gen, dest)
             generated.append(str(dest.relative_to(REPO)))
-    rc=REPO/'.apmrc'
-    desired='cache: '+str(BASE/'arkts-cache')+'\nregistry: https://nexus.cn.bz-openlab.ru:10443/repository/arkts-npm/\n'
-    if rc.exists() and rc.read_text()!=desired: raise RuntimeError('Existing .apmrc differs; preserve and reconcile it')
-    rc.write_text(desired)
     build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'default'))).resolve()
     compiler_adapter = adapt_compiler_api(BOOT, build)
     diagnostic_probe = validate_diagnostics(BOOT, build, 'diagnostic-failure',

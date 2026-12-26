@@ -3,7 +3,7 @@ set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 command -v clang-format >/dev/null || { echo "Install clang-format on the host first" >&2; exit 2; }
 python3 -m venv "$ROOT/.venv"
-"$ROOT/.venv/bin/python" -m pip install packaging python-dotenv==0.20.0 pytz==2025.2 \
+"$ROOT/.venv/bin/python" -m pip install packaging meson==1.13.1 python-dotenv==0.20.0 pytz==2025.2 \
   Jinja2==3.1.2 MarkupSafe==2.1.1 PyYaml==6.0.1 tqdm==4.64.0 PyPDF2==3.0.1 \
   pydantic==2.12.5 ruamel.yaml==0.18.14 numpy==2.2.6 \
   "jinja2-cli[yaml]==1.0.1"

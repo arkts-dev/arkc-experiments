@@ -77,6 +77,9 @@ constexpr size_t PREFIX_SIZE = 2;
 template <class Node>
 bool Has(Node const *node, std::string_view name)
 {
+    if (!node->HasAnnotations()) {
+        return false;
+    }
     for (auto *usage : node->Annotations()) {
         auto *id = usage->GetBaseName();
         auto *binding = id == nullptr ? nullptr : id->Variable();

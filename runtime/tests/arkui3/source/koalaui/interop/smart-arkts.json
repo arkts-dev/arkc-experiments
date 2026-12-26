@@ -1,0 +1,13 @@
+{
+    "targets": {
+        "main": {
+            "kind": "single",
+            "package": "@koalaui/interop",
+            "baseUrl": "./src/arkts"
+        },
+        "lib": {
+            "package": "@koalaui/interop",
+            "baseUrl": "./src/arkts"
+        }
+    }
+}

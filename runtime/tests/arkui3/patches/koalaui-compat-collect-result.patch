@@ -1,5 +1,0 @@
---- a/src/arkts/observable.ts
-+++ b/src/arkts/observable.ts
-@@ -162 +162 @@
--    private collect(all: boolean, guards: Set<ObservableHandler>) {
-+    private collect(all: boolean, guards: Set<ObservableHandler>): Set<ObservableHandler> {

@@ -1,0 +1,19 @@
+{
+    "targets": {
+        "main": {
+            "kind": "single",
+            "package": "@koalaui/harness",
+            "baseUrl": "./src/arkts",
+            "dependencies": [
+                { "external": "@koalaui/common" }
+            ]
+        },
+        "lib": {
+            "package": "@koalaui/harness",
+            "baseUrl": "./src/arkts",
+            "dependencies": [
+                { "external": { "name": "@koalaui/common", "targetId": "lib" } }
+            ]
+        }
+    }
+}

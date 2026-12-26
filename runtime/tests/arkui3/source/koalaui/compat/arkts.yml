@@ -1,0 +1,4 @@
+name: '@koalaui/compat'
+version: 1.5.0-dev.78036-10034
+resolution: workspace
+enableExpertMode: true

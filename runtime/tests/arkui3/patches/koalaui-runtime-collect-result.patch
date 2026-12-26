@@ -1,5 +1,0 @@
---- a/src/common/Observable.ets
-+++ b/src/common/Observable.ets
-@@ -196 +196 @@
--    private collect(all: boolean, guards: Set<ObservableHandler>) {
-+    private collect(all: boolean, guards: Set<ObservableHandler>): Set<ObservableHandler> {

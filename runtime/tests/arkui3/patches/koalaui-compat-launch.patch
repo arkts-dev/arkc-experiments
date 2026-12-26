@@ -1,7 +1,0 @@
---- a/src/arkts/utils.ts
-+++ b/src/arkts/utils.ts
-@@ -36,3 +36,3 @@
- export function launchJob(task: () => void): Promise<Any> {
--    return taskpool.execute(task);
-+    return launch(task);
- }
