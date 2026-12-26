@@ -72,6 +72,9 @@ def main(build):
                 subprocess.run([*runtime, *files, f'{module}::main'], cwd=root, env=env, check=True)
         compile_module('negative', [FIXTURES / 'negative.ets'], dependencies,
                        errors={'ESE0046': 2, 'ESE0091': 1, 'ESE0131': 1, 'ESE0136': 1, 'ESE0244': 1}, contains='@memo')
+        compile_module('invalid-entries', [FIXTURES / 'invalid-entries.ets'], dependencies,
+                       errors={'ESE0000': 3, 'requires __memo_context': 1, 'requires __memo_id': 1,
+                               'cannot also take implicit arguments': 1})
         compile_module('overload', [FIXTURES / 'overload.ets'], dependencies, errors={'ESE0131': 1})
         compile_module('override', [FIXTURES / 'override.ets'], dependencies, errors={'ESE293850': 1})
 

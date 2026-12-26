@@ -4,7 +4,7 @@ The C++ plugin defines one callable kind for memo functions and intrinsics. Plai
 
 An annotation on a parameter or a property qualifies the callback at that use, including a callback named by an alias. An annotated getter returns a memo callback and an annotated setter accepts one. Both accessors retain their ordinary calling convention. A memo method takes its context and ID after the receiver. Its overrides and generic bridges use the same convention.
 
-The parsed hook adds the runtime state imports and registers the annotation resolver. The checked hook uses selected call signatures to register typed transformations. The compiler builds hidden parameter slots, captures, invocations and closure classes. The plugin supplies the context, positional IDs, parameter subscriptions, cached arguments and return handling. Entry functions take their context and ID explicitly.
+The parsed hook adds the runtime state imports and registers the annotation resolver. The checked hook uses selected call signatures to register typed transformations. The compiler builds hidden parameter slots, captures, invocations and closure classes. The plugin supplies the context, positional IDs, parameter subscriptions, cached arguments and return handling. Entry functions supply their own `__memo_context` and integer `__memo_id`. They cannot also declare a callable kind that adds implicit parameters.
 
 The SDK loads the two hooks through its own libarkts instance. The standalone compiler loads the same C++ source as a native plugin. Neither path rewrites checked syntax or requests a recheck.
 

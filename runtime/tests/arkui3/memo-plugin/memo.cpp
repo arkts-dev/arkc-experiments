@@ -483,6 +483,36 @@ struct Module {
     std::unordered_map<ir::ScriptFunction const *, Frame> frames {};
     std::vector<Frame> cached {};
 
+    bool Entry(ir::ScriptFunction const *fn)
+    {
+        auto *checker = ctx->GetChecker();
+        if (fn->Signature()->Kind() != nullptr) {
+            checker->LogTypeError("A memo entry cannot also take implicit arguments", fn->Start());
+            return false;
+        }
+        varbinder::LocalVariable *context = nullptr;
+        varbinder::LocalVariable *id = nullptr;
+        for (auto *param : fn->Params()) {
+            auto *variable = param->AsParameterExpression()->Variable()->AsLocalVariable();
+            if (variable->Name() == "__memo_context") {
+                context = variable;
+            } else if (variable->Name() == "__memo_id") {
+                id = variable;
+            }
+        }
+        auto *relation = checker->Relation();
+        if (context == nullptr || !relation->IsSubtypeOf(context->TsType(), state)) {
+            checker->LogTypeError("A memo entry requires __memo_context of type __memo_context_type", fn->Start());
+            return false;
+        }
+        if (id == nullptr || !checker->MaybeUnboxType(id->TsType())->IsIntType()) {
+            checker->LogTypeError("A memo entry requires __memo_id of type int", fn->Start());
+            return false;
+        }
+        transforms.explicitInputs[fn] = {context, id};
+        return true;
+    }
+
     bool Function(ir::ScriptFunction const *fn)
     {
         if (fn->Signature() == nullptr || fn->Body() == nullptr) {
@@ -496,26 +526,12 @@ struct Module {
             ctx->GetChecker()->LogTypeError("Missing memo context or ID type", fn->Start());
             return false;
         }
+        if (entry && !Entry(fn)) {
+            return false;
+        }
         auto frame = std::make_shared<MemoFrame>();
         frames.emplace(fn, frame);
         frame->contextType = state;
-        if (entry) {
-            varbinder::LocalVariable *context = nullptr;
-            varbinder::LocalVariable *id = nullptr;
-            for (auto *param : fn->Params()) {
-                auto *variable = param->AsParameterExpression()->Variable()->AsLocalVariable();
-                if (variable->Name() == "__memo_context") {
-                    context = variable;
-                } else if (variable->Name() == "__memo_id") {
-                    id = variable;
-                }
-            }
-            if (context == nullptr || id == nullptr) {
-                ctx->GetChecker()->LogTypeError("A memo entry requires __memo_context and __memo_id", fn->Start());
-                return false;
-            }
-            transforms.explicitInputs[fn] = {context, id};
-        }
         if (entry || Has(fn, "memo_intrinsic")) {
             transforms.bodies.emplace(
                 fn, [](auto const &body) { return body.leading.Size() == PREFIX_SIZE && body.EmitSource(); });
@@ -623,6 +639,9 @@ struct Module {
                 }
             }
         });
+        if (!valid) {
+            return false;
+        }
         // The ABI assigns keys before scopes, then visits calls in source order.
         for (auto *call : intrinsics) {
             auto name = call->Signature()->Function()->Id()->Name();
@@ -659,7 +678,7 @@ struct Module {
                 return false;
             }
         }
-        return valid;
+        return true;
     }
 };
 }  // namespace
