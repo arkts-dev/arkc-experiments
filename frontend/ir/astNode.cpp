@@ -16,7 +16,6 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/ets/module.h"
-#include "ir/expression.h"
 #include "parser/program/program.h"
 
 namespace ark::es2panda::ir {

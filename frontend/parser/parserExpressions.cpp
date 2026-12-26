@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/property.h"
@@ -25,7 +24,6 @@
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/tuple.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"

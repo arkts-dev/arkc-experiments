@@ -6686,8 +6686,8 @@ checker::Type *NodeChecker::Check(ir::GenericInstantiatedNode *expr)
         return checker->InvalidateType(expr);
     }
 
-    const auto newSub = checker->CheckTypeParamsAndBuildSubstitutionIfValid(callSig, expr->TypeParams()->Params(),
-                                                                            expr->TypeParams()->Start());
+    const auto newSub =
+        checker->BuildExplicitSubstitution(callSig, expr->TypeParams()->Params(), expr->TypeParams()->Start());
     if (!newSub.has_value()) {
         return checker->InvalidateType(expr);
     }

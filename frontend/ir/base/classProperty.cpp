@@ -21,7 +21,6 @@
 #include "ir/astNodeHelpers.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
-#include "public/public.h"
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::ir {

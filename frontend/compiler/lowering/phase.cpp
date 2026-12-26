@@ -50,7 +50,6 @@
 #include "compiler/tir/build.h"
 #include "generated/diagnostic.h"
 #include "lexer/token/sourceLocation.h"
-#include "parser/parser.h"
 #include "phase.h"
 #include "public/es2panda_lib.h"
 #include "util/plugin.h"

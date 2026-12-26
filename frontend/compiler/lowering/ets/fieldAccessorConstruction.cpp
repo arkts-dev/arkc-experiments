@@ -27,7 +27,6 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/module.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/functionExpression.h"

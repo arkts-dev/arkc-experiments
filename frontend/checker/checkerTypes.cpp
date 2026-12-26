@@ -31,7 +31,6 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
-#include "ir/expressions/callExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"

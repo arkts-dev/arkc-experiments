@@ -17,8 +17,13 @@
 #define ES2PANDA_IR_TS_TYPE_PARAMETER_INSTANTIATION_H
 
 #include "ir/typeNode.h"
+#include "libarkbase/utils/small_vector.h"
+#include "libarkbase/utils/span.h"
 
 namespace ark::es2panda::ir {
+using TypeArgumentBuilder = SmallVector<TypeNode *, 4U>;
+using TypeArgumentView = Span<TypeNode *const>;
+
 class TSTypeParameterInstantiation final : public Expression {
     struct Tag final {};
 
@@ -29,17 +34,15 @@ public:
     NO_COPY_SEMANTIC(TSTypeParameterInstantiation);
     NO_MOVE_SEMANTIC(TSTypeParameterInstantiation);
 
-    explicit TSTypeParameterInstantiation(ArenaVector<TypeNode *> &&params)
-        : Expression(AstNodeType::TS_TYPE_PARAMETER_INSTANTIATION), params_(std::move(params))
-    {
-    }
+    // Copy the slots into the compilation arena. The builder can be local.
+    explicit TSTypeParameterInstantiation(TypeArgumentView params);
 
     explicit TSTypeParameterInstantiation(Tag tag, TSTypeParameterInstantiation const &other,
                                           ArenaAllocator *allocator);
 
-    [[nodiscard]] const ArenaVector<TypeNode *> &Params() const noexcept
+    [[nodiscard]] TypeArgumentView Params() const noexcept
     {
-        return params_;
+        return params_.ToConst();
     }
 
     [[nodiscard]] TSTypeParameterInstantiation *Clone(ArenaAllocator *allocator, AstNode *parent) override;
@@ -55,7 +58,7 @@ public:
     }
 
 private:
-    ArenaVector<TypeNode *> params_;
+    Span<TypeNode *> params_;
 };
 }  // namespace ark::es2panda::ir
 

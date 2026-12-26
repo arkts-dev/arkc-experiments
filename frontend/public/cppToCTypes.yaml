@@ -13,6 +13,43 @@
 
 
 change_types:
+  # The compiler owns the type argument slots. Both C arrays are snapshots.
+  - es2panda_arg:
+      name: '|arg_name|'
+      type:
+        name: TypeArgumentView
+      max_ptr_depth: 0
+    new_args:
+    - type:
+        name: es2panda_AstNode
+        ptr_depth: 2
+      name: '|arg_name|'
+    - type:
+        name: size_t
+      name: '|arg_name|Len'
+    return_args:
+    - type:
+        name: size_t
+        ptr_depth: 1
+      name: '|arg_name|Len'
+    cast:
+        expression: |
+          ir::TypeArgumentBuilder |arg_name|Nodes;
+          |arg_name|Nodes.reserve(|arg_name|Len);
+          for (size_t i = 0; i < |arg_name|Len; ++i) {
+              |arg_name|Nodes.push_back(reinterpret_cast<ir::TypeNode *>(|arg_name|[i]));
+          }
+        var_name: 'ir::TypeArgumentView(|arg_name|Nodes)'
+        reverse_cast:
+          start: 'auto arguments = '
+          end: |
+            ;
+            *|return_args.0.name| = arguments.size();
+            auto **apiRes = ArenaAllocator::New<es2panda_AstNode *[]>(arguments.size());
+            for (size_t i = 0; i < arguments.size(); ++i) {
+                apiRes[i] = reinterpret_cast<es2panda_AstNode *>(arguments[i]);
+            }
+
   - es2panda_arg:
       name: '|arg_name|'
       type:

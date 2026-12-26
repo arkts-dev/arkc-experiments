@@ -15,12 +15,9 @@
 
 #include "checker.h"
 #include "checker/scopeContext.h"
-#include "checker/semanticAnalyzer.h"
 #include "checker/types/typeRelation.h"
-#include "ir/base/scriptFunction.h"
 #include "parser/program/program.h"
 #include "varbinder/binder.h"
-#include "varbinder/variable.h"
 
 namespace ark::es2panda::checker {
 

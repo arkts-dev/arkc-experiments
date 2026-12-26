@@ -21,7 +21,6 @@
 #include "ir/typeNode.h"
 
 #include "ir/expressions/identifier.h"
-#include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 
 namespace ark::es2panda::ir {

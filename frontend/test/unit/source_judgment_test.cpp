@@ -43,6 +43,7 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "parser/program/program.h"
 #include "test/utils/checker_test.h"
 
@@ -77,6 +78,35 @@ TEST_F(GlobalObjectTypeTest, ExpectedTypesBelongToCheckingOnly)
     EXPECT_EQ(Checker()->ExpectedType(array), array->TsType());
     Checker()->Expect(array, nullptr);
     EXPECT_EQ(Checker()->ExpectedType(array), nullptr);
+}
+
+TEST_F(GlobalObjectTypeTest, TypeArgumentsOutliveTheirBuilderAndCloneIndependently)
+{
+    ASSERT_TRUE(CheckSource("type_arguments.ets", R"(
+        class Many<A, B, C, D, E> {}
+        function f(x: Many<int, string, int, string, int>): void {}
+    )"));
+    auto *node = Program()->Ast()->FindChild([](auto *n) {
+        return n->IsTSTypeParameterInstantiation() && n->AsTSTypeParameterInstantiation()->Params().size() == 5U;
+    });
+    ASSERT_NE(node, nullptr);
+    auto *arguments = node->AsTSTypeParameterInstantiation();
+    auto *copy = arguments->Clone(Allocator(), nullptr);
+    auto view = copy->Params();
+    static_assert(!std::is_assignable_v<decltype(view[0]), ir::TypeNode *>);
+    ASSERT_EQ(view.size(), 5U);
+    for (size_t i = 0; i < view.size(); ++i) {
+        EXPECT_NE(view[i], arguments->Params()[i]);
+        EXPECT_EQ(view[i]->Parent(), copy);
+        EXPECT_EQ(arguments->Params()[i]->Parent(), arguments);
+    }
+    auto *previous = view[2];
+    auto *next = previous->Clone(Allocator(), nullptr);
+    copy->TransformChildren([&](ir::AstNode *child) { return child == previous ? next : child; });
+    EXPECT_EQ(view[2], next);
+    EXPECT_EQ(previous->Parent(), nullptr);
+    EXPECT_EQ(next->Parent(), copy);
+    EXPECT_EQ(next->OriginalNode(), previous);
 }
 
 TEST_F(GlobalObjectTypeTest, TypeParameterSlotsRetainOrderAndProvenance)
@@ -143,11 +173,18 @@ TEST_F(GlobalObjectTypeTest, OverloadReferencesAreNotOwnedChildren)
                n->AsMethodDefinition()->Id()->Name() == "run";
     });
     ASSERT_NE(node, nullptr);
-    auto *method = node->AsMethodDefinition();
-    auto *owner = method->Parent();
-    auto *group = method->Clone(Allocator(), nullptr);
-    group->EmplaceOverloads(method);
-    auto *owned = method->Clone(Allocator(), group);
+    auto *prototype = node->AsMethodDefinition();
+    auto before = EHeap::AllocatedSize();
+    EXPECT_TRUE(prototype->Overloads().empty());
+    EXPECT_EQ(EHeap::AllocatedSize(), before);
+
+    // Merging two groups adopts each method before the old group is cleared.
+    auto *group = prototype->Clone(Allocator(), nullptr);
+    auto *owner = prototype->Clone(Allocator(), nullptr);
+    auto *method = prototype->Clone(Allocator(), nullptr);
+    group->AddOverload(method);
+    owner->AddOverload(method);
+    auto *owned = prototype->Clone(Allocator(), nullptr);
     group->AddOverload(owned);
 
     std::vector<ir::AstNode *> read;
@@ -168,6 +205,21 @@ TEST_F(GlobalObjectTypeTest, OverloadReferencesAreNotOwnedChildren)
     EXPECT_NE(copy->Overloads().back(), owned);
     EXPECT_EQ(copy->Overloads().back()->Parent(), copy);
     EXPECT_EQ(copy->Overloads().back()->BaseOverloadMethod(), copy);
+
+    auto *replacement = prototype->Clone(Allocator(), nullptr);
+    group->TransformChildren([&](ir::AstNode *child) { return child == owned ? replacement : child; });
+    EXPECT_EQ(owned->Parent(), nullptr);
+    EXPECT_EQ(owned->BaseOverloadMethod(), nullptr);
+    EXPECT_FALSE(owned->Function()->IsOverload());
+    EXPECT_EQ(replacement->Parent(), group);
+    EXPECT_EQ(replacement->BaseOverloadMethod(), group);
+    EXPECT_TRUE(replacement->Function()->IsOverload());
+    group->ClearOverloads();
+    EXPECT_EQ(method->Parent(), owner);
+    EXPECT_EQ(method->BaseOverloadMethod(), owner);
+    EXPECT_TRUE(method->Function()->IsOverload());
+    EXPECT_EQ(replacement->Parent(), nullptr);
+    EXPECT_FALSE(replacement->Function()->IsOverload());
 }
 
 TEST_F(GlobalObjectTypeTest, CheckingFieldsPreservesSyntaxUntilAccessorLowering)

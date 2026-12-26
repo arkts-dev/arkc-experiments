@@ -16,7 +16,6 @@
 #include "arrayExpression.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
 #include "ir/base/spreadElement.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"

@@ -39,11 +39,6 @@ void MethodDefinition::SetDefaultAccessModifier(bool isDefault)
     this->AsMutable<MethodDefinition>()->isDefault_ = isDefault;
 }
 
-void MethodDefinition::SetBaseOverloadMethod(MethodDefinition *const baseOverloadMethod)
-{
-    this->AsMutable<MethodDefinition>()->baseOverloadMethod_ = baseOverloadMethod;
-}
-
 void MethodDefinition::SetAsyncPairMethod(MethodDefinition *const asyncPairMethod)
 {
     this->AsMutable<MethodDefinition>()->asyncPairMethod_ = asyncPairMethod;
@@ -116,10 +111,18 @@ void MethodDefinition::TransformChildren(const NodeTransformer &cb)
 
     // A selected overload can point at a member owned by another class.
     // Transform only the declarations that Iterate exposes as children.
-    for (size_t i = 0; i < overloads_.size(); ++i) {
-        auto *overload = overloads_[i];
-        if (overload->Parent() == this) {
-            overloads_[i] = TransformChild(overload, cb)->AsMethodDefinition();
+    if (overloads_ == nullptr) {
+        return;
+    }
+    for (auto *&overload : *overloads_) {
+        if (overload->Parent() != this) {
+            continue;
+        }
+        auto *next = TransformChild(overload, cb)->AsMethodDefinition();
+        if (next != overload) {
+            DetachOverload(overload);
+            AttachOverload(next);
+            overload = next;
         }
     }
 }
@@ -375,40 +378,69 @@ MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNo
     key->SetParent(clone);
     value->SetParent(clone);
 
-    clone->SetBaseOverloadMethod(BaseOverloadMethod());
+    clone->baseOverloadMethod_ = BaseOverloadMethod();
     if (Bridge() != nullptr) {
         clone->SetBridge(Bridge());
     }
 
     clone->SetRange(Range());
-    clone->overloads_.reserve(Overloads().size());
+    if (Overloads().empty()) {
+        return clone;
+    }
+    auto &copies = clone->OverloadsForUpdate();
+    copies.reserve(Overloads().size());
     for (auto *overload : Overloads()) {
         if (overload->Parent() == this) {
             clone->AddOverload(overload->Clone(allocator, clone));
         } else {
-            clone->EmplaceOverloads(overload);
+            copies.push_back(overload);
         }
     }
 
     return clone;
 }
 
-void MethodDefinition::EmplaceOverloads(MethodDefinition *overloads)
+MethodDefinition::OverloadsT &MethodDefinition::OverloadsForUpdate()
 {
-    auto newNode = this->AsMutable<MethodDefinition>();
-    newNode->overloads_.emplace_back(overloads);
+    if (overloads_ == nullptr) {
+        overloads_ = ArenaAllocator::New<OverloadsT>();
+    }
+    return *overloads_;
+}
+
+void MethodDefinition::AttachOverload(MethodDefinition *method)
+{
+    ES2PANDA_ASSERT(method != nullptr);
+    ES2PANDA_ASSERT(method->Function() != nullptr);
+    method->SetParent(this);
+    method->baseOverloadMethod_ = this;
+    method->Function()->AddFlag(ScriptFunctionFlags::OVERLOAD);
+}
+
+void MethodDefinition::DetachOverload(MethodDefinition *method)
+{
+    // A group can already have been merged into another declaration.
+    if (method->baseOverloadMethod_ == this) {
+        DetachChild(method);
+        method->baseOverloadMethod_ = nullptr;
+        method->Function()->ClearFlag(ScriptFunctionFlags::OVERLOAD);
+    }
+}
+
+void MethodDefinition::AddOverload(MethodDefinition *overload)
+{
+    OverloadsForUpdate().push_back(overload);
+    AttachOverload(overload);
 }
 
 void MethodDefinition::ClearOverloads()
 {
-    auto newNode = this->AsMutable<MethodDefinition>();
-    newNode->overloads_.clear();
-}
-
-[[nodiscard]] ArenaVector<MethodDefinition *> &MethodDefinition::OverloadsForUpdate()
-{
-    auto newNode = this->AsMutable<MethodDefinition>();
-    return newNode->overloads_;
+    if (overloads_ != nullptr) {
+        for (auto *method : *overloads_) {
+            DetachOverload(method);
+        }
+        overloads_->clear();
+    }
 }
 
 }  // namespace ark::es2panda::ir

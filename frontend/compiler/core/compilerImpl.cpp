@@ -16,7 +16,6 @@
 #include "assembler/assembly-program.h"
 #include "ast_verifier/ASTVerifier.h"
 #include "checker/checker.h"
-#include "checker/semanticAnalyzer.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/compilerImpl.h"
 #include "compiler/core/emitter.h"

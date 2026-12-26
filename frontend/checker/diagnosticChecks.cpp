@@ -93,15 +93,9 @@ bool DiagnosticChecks::Discard(ir::AstNode const *owner)
         }
         auto &task = state_->pending[id - state_->firstTask];
         if (task.has_value() && ir::IsInSubtree(task->node, owner)) {
-            // LEGACY contextual checking can cache an enclosing expression
-            // before its unselected source operand is checked. Cancelling that
-            // pending work must invalidate the path that scheduled it too:
-            // CleanCheckInformation deliberately keeps valid cached types.
-            // Otherwise a stable result such as (true ? new A() : new B()).f()
-            // can survive generic argument inference, never schedule new B()
-            // again, and send unchecked syntax to lowering. Keep unrelated
-            // completed subtrees; ordinary checking revisits this actual path
-            // in the selected context and owns the replacement pending work.
+            // A cached enclosing expression would skip scheduling its deferred
+            // operand in the selected candidate. Invalidate the path that
+            // scheduled the task, leaving unrelated completed subtrees intact.
             for (auto *node = task->node; node != nullptr; node = node->Parent()) {
                 if (node->IsTyped()) {
                     node->AsTyped()->SetTsType(nullptr);

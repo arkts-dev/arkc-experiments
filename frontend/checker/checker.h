@@ -365,8 +365,8 @@ public:
         ir::TSTypeParameterDeclaration const *typeParams);
     bool PrecheckTypeParameterConstraintCycles(ir::TSTypeParameterDeclaration const *typeParams);
     bool ValidateTypeParameterConstraints(ir::TSTypeParameterDeclaration const *typeParams);
-    [[nodiscard]] std::optional<Substitution> CheckTypeParamsAndBuildSubstitutionIfValid(
-        Signature const *signature, const ArenaVector<ir::TypeNode *> &params, const lexer::SourcePosition &pos);
+    [[nodiscard]] std::optional<Substitution> BuildExplicitSubstitution(
+        Signature const *signature, Span<ir::TypeNode *const> params, const lexer::SourcePosition &pos);
     void AssignTypeParameterConstraints(ir::TSTypeParameterDeclaration const *typeParams);
     void LogSignatureMismatch(Span<Signature const *const> signatures,
                               const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,

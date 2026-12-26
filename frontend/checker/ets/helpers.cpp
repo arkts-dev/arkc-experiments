@@ -57,7 +57,6 @@
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expression.h"
@@ -67,16 +66,11 @@
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
-#include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/unaryExpression.h"
-#include "ir/module/importDefaultSpecifier.h"
-#include "ir/module/importNamespaceSpecifier.h"
-#include "ir/opaqueTypeNode.h"
-#include "ir/statements/expressionStatement.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsClassImplements.h"
@@ -755,7 +749,7 @@ static ir::TypeNode *ResolveTypeNodeForTypeArg(const ir::TSTypeAliasDeclaration 
                                                const ir::TSTypeParameterInstantiation *typeParams, size_t idx)
 {
     if (typeParams != nullptr && typeParams->Params().size() > idx) {
-        return typeParams->Params().at(idx);
+        return typeParams->Params()[idx];
     }
 
     return typeAliasNode->TypeParams()->Params().at(idx)->DefaultType();

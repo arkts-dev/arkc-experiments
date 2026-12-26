@@ -20,15 +20,27 @@
 #include "ir/typeNode.h"
 #include "tsTypeParameterInstantiation.h"
 
+#include <algorithm>
+
 namespace ark::es2panda::ir {
+static Span<TypeNode *> AllocateSlots(size_t count)
+{
+    return count == 0 ? Span<TypeNode *> {} : Span<TypeNode *> {ArenaAllocator::New<TypeNode *[]>(count), count};
+}
+
+TSTypeParameterInstantiation::TSTypeParameterInstantiation(TypeArgumentView params)
+    : Expression(AstNodeType::TS_TYPE_PARAMETER_INSTANTIATION), params_(AllocateSlots(params.size()))
+{
+    std::copy(params.begin(), params.end(), params_.begin());
+}
+
 TSTypeParameterInstantiation::TSTypeParameterInstantiation([[maybe_unused]] Tag const tag,
                                                            TSTypeParameterInstantiation const &other,
                                                            ArenaAllocator *const allocator)
-    : Expression(static_cast<Expression const &>(other)), params_(allocator->Adapter())
+    : Expression(static_cast<Expression const &>(other)), params_(AllocateSlots(other.params_.size()))
 {
-    params_.reserve(other.params_.size());
-    for (auto *param : other.params_) {
-        params_.emplace_back(param->Clone(allocator, this));
+    for (size_t i = 0; i < params_.size(); ++i) {
+        params_[i] = other.params_[i]->Clone(allocator, this);
     }
 }
 
@@ -45,14 +57,14 @@ TSTypeParameterInstantiation *TSTypeParameterInstantiation::Clone(ArenaAllocator
 
 void TSTypeParameterInstantiation::TransformChildren(const NodeTransformer &cb)
 {
-    for (auto *&param : VectorIterationGuard(params_)) {
+    for (auto *&param : params_) {
         param = TransformChild(param, cb)->AsExpression()->AsTypeNode();
     }
 }
 
 void TSTypeParameterInstantiation::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : VectorIterationGuard(params_)) {
+    for (auto *it : params_) {
         cb(it);
     }
 }
@@ -65,11 +77,11 @@ void TSTypeParameterInstantiation::Dump(ir::AstDumper *dumper) const
 void TSTypeParameterInstantiation::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("<");
-    for (auto param : params_) {
-        param->Dump(dumper);
-        if (param != params_.back()) {
+    for (size_t i = 0; i < params_.size(); ++i) {
+        if (i != 0) {
             dumper->Add(", ");
         }
+        params_[i]->Dump(dumper);
     }
     dumper->Add(">");
 }

@@ -39,42 +39,30 @@
 #include "checker/types/type.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "compiler/lowering/util.h"
-#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
-#include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/base/scriptFunctionSignature.h"
 #include "ir/base/spreadElement.h"
-#include "ir/ets/functionType.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
-#include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/srcDump.h"
 #include "ir/statement.h"
-#include "ir/statements/blockStatement.h"
-#include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "lexer/token/sourceLocation.h"
-#include "parser/program/program.h"
 #include "util/helpers.h"
 #include "util/nameMangler.h"
 #include "util/ustring.h"
@@ -483,29 +471,6 @@ static std::optional<CallTypeArguments> BuildImplicitSubstitutionForArguments(
     return CallTypeArguments {ComposeTemporarySubstitution(checker, &paramRenamer, &substitution), conversionsValid};
 }
 
-static std::optional<Substitution> BuildExplicitSubstitutionForArguments(Checker *checker, Signature const *signature,
-                                                                         const ArenaVector<ir::TypeNode *> &params,
-                                                                         const lexer::SourcePosition &pos)
-{
-    auto const &sigParams = signature->TypeParams();
-    Substitution substitution;
-    for (size_t ix = 0; ix < params.size(); ++ix) {
-        auto *type = checker::TypeResolver(checker).Resolve(params[ix]);
-        if (ix < sigParams.size()) {
-            checker->EmplaceSubstituted(&substitution, sigParams[ix]->AsTypeParameter(), type);
-        }
-    }
-    if (params.size() > sigParams.size() || ApplyTypeArgumentDefaults(checker, signature, substitution) != nullptr) {
-        checker->LogError(diagnostic::RTYPE_PARAM_COUNT_MISMATCH,
-                          {sigParams.size(), std::max(params.size(), substitution.size())}, pos);
-        return std::nullopt;
-    }
-    if (!CheckCallTypeArgumentBounds(checker, signature, substitution, &pos)) {
-        return std::nullopt;
-    }
-    return substitution;
-}
-
 static std::optional<CallTypeArguments> BuildSignatureSubstitution(Checker *checker, Signature const *signature,
                                                              ir::TSTypeParameterInstantiation const *typeArguments,
                                                              CallOperands arguments,
@@ -513,8 +478,7 @@ static std::optional<CallTypeArguments> BuildSignatureSubstitution(Checker *chec
                                                              std::optional<Span<Type *const>> checked = std::nullopt)
 {
     if (typeArguments != nullptr) {
-        auto explicitArguments =
-            BuildExplicitSubstitutionForArguments(checker, signature, typeArguments->Params(), range.start);
+        auto explicitArguments = checker->BuildExplicitSubstitution(signature, typeArguments->Params(), range.start);
         if (!explicitArguments.has_value()) {
             return std::nullopt;
         }
@@ -2461,8 +2425,8 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
             InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, call.source->Range(), false);
             Substitution substitution;
             if (call.typeParams != nullptr) {
-                auto explicitArguments = BuildExplicitSubstitutionForArguments(
-                    checker, source, call.typeParams->Params(), call.source->Start());
+                auto explicitArguments =
+                    checker->BuildExplicitSubstitution(source, call.typeParams->Params(), call.source->Start());
                 if (!explicitArguments.has_value()) {
                     continue;
                 }
@@ -2652,10 +2616,27 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature con
     return true;
 }
 
-std::optional<Substitution> Checker::CheckTypeParamsAndBuildSubstitutionIfValid(
-    Signature const *signature, const ArenaVector<ir::TypeNode *> &params, const lexer::SourcePosition &pos)
+std::optional<Substitution> Checker::BuildExplicitSubstitution(Signature const *signature,
+                                                               Span<ir::TypeNode *const> params,
+                                                               const lexer::SourcePosition &pos)
 {
-    return BuildExplicitSubstitutionForArguments(this, signature, params, pos);
+    auto const &sigParams = signature->TypeParams();
+    Substitution substitution;
+    for (size_t ix = 0; ix < params.size(); ++ix) {
+        auto *type = checker::TypeResolver(this).Resolve(params[ix]);
+        if (ix < sigParams.size()) {
+            EmplaceSubstituted(&substitution, sigParams[ix]->AsTypeParameter(), type);
+        }
+    }
+    if (params.size() > sigParams.size() || ApplyTypeArgumentDefaults(this, signature, substitution) != nullptr) {
+        LogError(diagnostic::RTYPE_PARAM_COUNT_MISMATCH,
+                 {sigParams.size(), std::max(params.size(), substitution.size())}, pos);
+        return std::nullopt;
+    }
+    if (!CheckCallTypeArgumentBounds(this, signature, substitution, &pos)) {
+        return std::nullopt;
+    }
+    return substitution;
 }
 
 }  // namespace ark::es2panda::checker

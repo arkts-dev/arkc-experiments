@@ -45,7 +45,7 @@ static std::optional<ir::TypeNode *> GetUtilityTypeTypeParamNode(
         checker->LogError(diagnostic::UTIL_TYPE_INVALID_TYPE_PARAM_COUNT, {utilityTypeName}, typeParams->Start());
         return std::nullopt;
     }
-    return typeParams->Params().front();
+    return typeParams->Params()[0];
 }
 
 static bool HasUnresolvedRecursiveAlias(const Type *type)

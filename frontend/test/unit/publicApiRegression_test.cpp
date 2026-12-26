@@ -278,6 +278,28 @@ TEST_F(PublicApiRegressionTest, AssembledContextCanReleaseCompilerMemory)
     EXPECT_FALSE(HasErrorDiagnostic());
 }
 
+TEST_F(ParsedApiTest, TypeArgumentArraysAreSnapshots)
+{
+    auto *first = api_->CreateETSUndefinedTypeIr(context_);
+    auto *second = api_->CreateETSUndefinedTypeIr(context_);
+    std::array<es2panda_AstNode *, 2> inputs {first, second};
+    auto *args = api_->CreateTSTypeParameterInstantiation(context_, inputs.data(), inputs.size());
+    ASSERT_NE(args, nullptr);
+    inputs[0] = nullptr;
+    size_t count = 0;
+    auto **output = api_->TSTypeParameterInstantiationParamsConst(context_, args, &count);
+    ASSERT_EQ(count, 2U);
+    ASSERT_NE(output, nullptr);
+    EXPECT_EQ(output[0], first);
+    EXPECT_EQ(output[1], second);
+    EXPECT_EQ(api_->AstNodeParent(context_, first), args);
+    output[1] = nullptr;
+    auto **again = api_->TSTypeParameterInstantiationParamsConst(context_, args, &count);
+    ASSERT_EQ(count, 2U);
+    ASSERT_NE(again, nullptr);
+    EXPECT_EQ(again[1], second);
+}
+
 TEST_F(ParsedApiTest, BlockStatementArrayRoundTripsInOrder)
 {
     auto *first = api_->CreateBlockStatement(context_, nullptr, 0U);

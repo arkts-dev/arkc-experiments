@@ -57,18 +57,14 @@ public:
     using OverloadsT = ArenaVector<MethodDefinition *>;
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     explicit MethodDefinition(MethodDefinitionKind const kind, Expression *const key, Expression *const value,
-                              ModifierFlags const modifiers, [[maybe_unused]] ArenaAllocator *const allocator,
+                              ModifierFlags const modifiers, ArenaAllocator *const allocator,
                               bool const isComputed)
         : ClassElement(AstNodeType::METHOD_DEFINITION, key, value, modifiers, allocator, isComputed),
-          overloads_(allocator->Adapter()),
           baseOverloadMethod_(nullptr),
           asyncPairMethod_(nullptr),
           kind_(kind)
     {
     }
-
-    // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
-    friend class checker::NodeChecker;
 
     MethodDefinitionKind Kind() const
     {
@@ -126,7 +122,8 @@ public:
 
     [[nodiscard]] const OverloadsT &Overloads() const noexcept
     {
-        return AsMutable<MethodDefinition>()->overloads_;
+        static const OverloadsT empty;
+        return overloads_ != nullptr ? *overloads_ : empty;
     }
 
     [[nodiscard]] const MethodDefinition *BaseOverloadMethod() const noexcept
@@ -149,28 +146,8 @@ public:
         return AsMutable<MethodDefinition>()->asyncPairMethod_;
     }
 
-    void SetOverloads(OverloadsT &&overloadsList)
-    {
-        auto newNode = this->AsMutable()->AsMethodDefinition();
-        auto &overloads = newNode->overloads_;
-        overloads = std::move(overloadsList);
-
-        for (auto *overload : overloads) {
-            overload->SetParent(newNode);
-        }
-    }
-
-    void AddOverload(MethodDefinition *const overload)
-    {
-        ES2PANDA_ASSERT(overload != nullptr);
-        auto newNode = this->AsMutable()->AsMethodDefinition();
-        newNode->overloads_.emplace_back(overload);
-        ES2PANDA_ASSERT(overload->Function() != nullptr);
-        overload->Function()->AddFlag((ir::ScriptFunctionFlags::OVERLOAD));
-        overload->SetBaseOverloadMethod(this);
-    }
-
-    void SetBaseOverloadMethod(MethodDefinition *const baseOverloadMethod);
+    void AddOverload(MethodDefinition *overload);
+    void ClearOverloads();
 
     void SetAsyncPairMethod(MethodDefinition *const asyncPairMethod);
 
@@ -193,18 +170,17 @@ public:
         v->Accept(this);
     }
 
-    void EmplaceOverloads(MethodDefinition *overloads);
-    void ClearOverloads();
-    [[nodiscard]] ArenaVector<MethodDefinition *> &OverloadsForUpdate();
-
 private:
     bool DumpNamespaceForDeclGen(ir::SrcDumper *dumper) const;
     void DumpPrefixForDeclGen(ir::SrcDumper *dumper) const;
     bool FilterForDeclGen() const;
 
-    // Overloads are stored like in an 1:N fashion.
-    // The very firstly processed method becomes the base(1) and the others tied into it as overloads(N).
-    OverloadsT overloads_;
+    OverloadsT &OverloadsForUpdate();
+    void AttachOverload(MethodDefinition *method);
+    void DetachOverload(MethodDefinition *method);
+
+    // Only a group head needs storage. A borrowed entry keeps its original owner.
+    EPtr<OverloadsT> overloads_ {};
     // Base overload method points at the first overload of the overloads.
     EPtr<MethodDefinition> baseOverloadMethod_;
     // Pair method points at the original async method in case of an implement method and vice versa an implement

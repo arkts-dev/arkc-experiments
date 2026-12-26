@@ -583,7 +583,7 @@ ir::Expression *Parser::ParseQualifiedReference(ir::Expression *typeName, Expres
 //  Auxiliary method to reduce the size of functions.
 ir::AstNode *Parser::ParseTypeParameterInstantiationImpl(TypeAnnotationParsingOptions *options)
 {
-    ArenaVector<ir::TypeNode *> params(Allocator()->Adapter());
+    ir::TypeArgumentBuilder params;
 
     while (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_GREATER_THAN) {
         TypeAnnotationParsingOptions tmpOptions = *options &= ~TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE;
@@ -625,7 +625,7 @@ ir::AstNode *Parser::ParseTypeParameterInstantiationImpl(TypeAnnotationParsingOp
         }
     }
 
-    return AllocNode<ir::TSTypeParameterInstantiation>(std::move(params));
+    return AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(params));
 }
 
 ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiation(TypeAnnotationParsingOptions *options)

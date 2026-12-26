@@ -20,6 +20,7 @@
 #include "lexer/token/sourceLocation.h"
 #include "generated/tokenType.h"
 #include "lexer/token/number.h"
+#include "libarkbase/utils/span.h"
 #include "util/ustring.h"
 
 #include <sstream>
@@ -138,7 +139,12 @@ public:
         }
 
         template <typename T>
-        Property(const char *key, const ArenaVector<T> &array) : key_(key)
+        Property(const char *key, const ArenaVector<T> &array) : Property(key, Span<T const>(array))
+        {
+        }
+
+        template <typename T>
+        Property(const char *key, Span<T> array) : key_(key)
         {
             if (array.empty()) {
                 value_ = Constant::EMPTY_ARRAY;

@@ -40,9 +40,7 @@ static ir::TypeReference *ConvertToResizableArrayType(ir::TSArrayType *node, pub
     auto *name = ctx->AllocNode<ir::Identifier>(readonly ? "ReadonlyArray" : Signatures::ARRAY, allocator);
     name->SetRange(node->Range());
 
-    ArenaVector<ir::TypeNode *> arguments {allocator->Adapter()};
-    arguments.push_back(elementType);
-    auto *params = ctx->AllocNode<ir::TSTypeParameterInstantiation>(std::move(arguments));
+    auto *params = ctx->AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(&elementType, 1U));
     params->SetRange(range);
     auto *part = ctx->AllocNode<ir::TypeReferencePart>(name, params, nullptr, allocator);
     part->SetRange(range);

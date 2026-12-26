@@ -22,7 +22,6 @@
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/scriptFunction.h"
 #include "varbinder/binder.h"
 
 #include <algorithm>

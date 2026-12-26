@@ -274,7 +274,6 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
 
     if (primary != nullptr) {
         primary->AddOverload(methodDef);
-        methodDef->SetParent(primary);
         methodDef->Id()->SetVariable(primary->Id()->Variable());
         return methodDef;
     }
@@ -344,10 +343,11 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadat
             auto *reference = static_cast<const Metadata::TypeRef *>(type);
             auto fqname = reference->fqname()->string_view();
             auto name = fqname.substr(fqname.find_last_of(".") + 1);
-            ArenaVector<ir::TypeNode *> arguments(allocator->Adapter());
+            ir::TypeArgumentBuilder arguments;
             if (reference->arguments() != nullptr) {
                 ES2PANDA_ASSERT(reference->arguments_type() != nullptr &&
                                 reference->arguments()->size() == reference->arguments_type()->size());
+                arguments.reserve(reference->arguments()->size());
                 for (size_t index = 0; index < reference->arguments()->size(); ++index) {
                     arguments.push_back(CreateType(reference->arguments()->Get(index),
                                                    static_cast<Metadata::Type>(reference->arguments_type()->Get(index)),
@@ -355,7 +355,7 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadat
                 }
             }
             auto *parameters =
-                arguments.empty() ? nullptr : ctx->AllocNode<ir::TSTypeParameterInstantiation>(std::move(arguments));
+                arguments.empty() ? nullptr : ctx->AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(arguments));
             ir::TypeNode *result = ctx->AllocNode<ir::TypeReference>(
                 ctx->AllocNode<ir::TypeReferencePart>(ctx->AllocNode<ir::Identifier>(name, allocator), parameters,
                                                       nullptr, allocator),

@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "compiler/core/regScope.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"

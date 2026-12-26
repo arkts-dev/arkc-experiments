@@ -16,9 +16,7 @@
 #include "ir/astNode.h"
 #include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/srcDump.h"
-#include "ir/statement.h"
 #include "ir/ets/reExportDeclaration.h"
-#include "checker/checker.h"
 #include "ir/astDump.h"
 
 namespace ark::es2panda::ir {

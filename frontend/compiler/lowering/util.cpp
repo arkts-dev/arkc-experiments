@@ -20,7 +20,6 @@
 #include "checker/semanticAnalyzer.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/objectTypeConstants.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -36,15 +35,12 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
-#include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
-#include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "util/helpers.h"
@@ -314,13 +310,12 @@ ir::CallExpression *CreateCallExpression(public_lib::Context *ctx, ir::Expressio
     auto *allocator = ctx->Allocator();
     ir::TSTypeParameterInstantiation *typeArgumentNodes = nullptr;
     if (!typeArguments.Empty()) {
-        ArenaVector<ir::TypeNode *> nodes(allocator->Adapter());
+        ir::TypeArgumentBuilder nodes;
         nodes.reserve(typeArguments.Size());
         for (auto *type : typeArguments) {
             nodes.push_back(ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator));
         }
-        typeArgumentNodes =
-            util::NodeAllocator::ForceSetParent<ir::TSTypeParameterInstantiation>(allocator, std::move(nodes));
+        typeArgumentNodes = ctx->AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(nodes));
     }
     return util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, callee, std::move(arguments),
                                                                    typeArgumentNodes, false);

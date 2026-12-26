@@ -641,7 +641,6 @@ static void AddOverload(ir::MethodDefinition *overload, varbinder::Variable *var
     currentNode->AsMethodDefinition()->AddOverload(overload);
     ES2PANDA_ASSERT(overload->Id() != nullptr);
     overload->Id()->SetVariable(variable);
-    overload->SetParent(currentNode);
 }
 
 static bool IsAccessorForField(const ir::MethodDefinition *method, const ir::AstNode *declaration)
@@ -727,7 +726,6 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
                         (method->Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) == 0U);
 
         AddOverload(method, found);
-        method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
 
         // default params overloads
         for (auto *overload : method->Overloads()) {
