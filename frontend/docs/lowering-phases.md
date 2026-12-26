@@ -189,6 +189,9 @@ becomes
   checked inputs until their implementation class is available. A method
   receives the generated receiver, parameter slots and captured storage,
   then builds its typed body from the original checked method.
+  Local write analysis is shared by the body and its nested closures. A lazy
+  argument also creates a capture boundary. Its implementation can receive
+  the lexical receiver, shared cells and the implicit inputs it uses.
 - Only stackful compilation runs the compatibility phases for updates, async
   functions, boxed locals and closures before building residual bodies.
 

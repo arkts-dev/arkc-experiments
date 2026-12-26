@@ -63,7 +63,7 @@
 #include <openssl/sha.h>
 #include <string>
 #include <unordered_map>
-#include <unordered_set>
+#include <utility>
 #include <vector>
 
 using namespace ark::es2panda;
@@ -238,19 +238,32 @@ static tir::Value const *AddPosition(tir::ValueBuilder const &values, varbinder:
     return values.Binary(lexer::TokenType::PUNCTUATOR_PLUS, values.Read(key), values.Int32(position), intType);
 }
 
-static checker::Signature const *ApplyMethod(checker::Checker *checker, Type *owner, util::StringView name, Type *type)
-{
-    auto *method = InstanceMethod(checker, owner, name);
-    if (method == nullptr || method->TypeParams().size() != 1 || type->IsVoidType() || type->IsNeverType()) {
-        return nullptr;
+// A checked method and its type arguments live in the compilation's type
+// domain. Reuse an application only for those exact immutable inputs.
+struct Runtime {
+    using Applications = std::unordered_map<Type const *, checker::Signature const *>;
+    std::unordered_map<checker::Signature const *, Applications> methods;
+
+    checker::Signature const *Apply(checker::Checker *checker, Type *owner, util::StringView name, Type *type)
+    {
+        auto *method = InstanceMethod(checker, owner, name);
+        if (method == nullptr || method->TypeParams().size() != 1 || type->IsVoidType() || type->IsNeverType()) {
+            return nullptr;
+        }
+        auto &applied = methods[method];
+        if (auto it = applied.find(type); it != applied.end()) {
+            return it->second;
+        }
+        auto *parameter = method->TypeParams().front()->AsTypeParameter();
+        if (!checker->Relation()->IsSubtypeOf(type, parameter->GetConstraintType())) {
+            return nullptr;
+        }
+        checker::Substitution substitution {{parameter, type}};
+        auto *target = method->ApplyTypeArguments(checker->Relation(), &substitution);
+        applied.emplace(type, target);
+        return target;
     }
-    auto *parameter = method->TypeParams().front()->AsTypeParameter();
-    if (!checker->Relation()->IsSubtypeOf(type, parameter->GetConstraintType())) {
-        return nullptr;
-    }
-    checker::Substitution substitution {{parameter, type}};
-    return method->ApplyTypeArguments(checker->Relation(), &substitution);
-}
+};
 
 // Each frame owns a fixed set of slots. Reuse an existing lambda or create
 // it on the first execution of that argument, even in a conditional branch.
@@ -261,7 +274,6 @@ struct MemoFrame {
     std::vector<bool> tracked;
     int32_t count {};
     varbinder::LocalVariable *receiver {};
-    std::unordered_set<varbinder::Variable const *> writes;
     Type *element {};
 
     varbinder::LocalVariable *Open(compiler::FunctionBody const &body, Type *owner, tir::Value const *frame)
@@ -296,14 +308,14 @@ struct MemoFrame {
     }
 };
 
-static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
+static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache, Runtime &runtime)
 {
     auto *checker = body.ctx->GetChecker();
     if (body.leading.Size() != PREFIX_SIZE) {
         return false;
     }
     auto *context = body.leading[0];
-    auto *scope = ApplyMethod(checker, context->TsType(), "scope", checker->MaybeBoxType(body.result));
+    auto *scope = runtime.Apply(checker, context->TsType(), "scope", checker->MaybeBoxType(body.result));
     if (scope == nullptr) {
         return false;
     }
@@ -327,11 +339,12 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
     }
     auto *frame = values.Read(body.Bind(open));
     std::vector<compiler::LocalBinding> reads;
+    reads.reserve(body.parameters.Size());
     // State slots are dense. A skipped parameter keeps its invocation
     // value and contributes neither a dependency nor a slot.
     int32_t index = 0;
     auto track = [&](compiler::LocalBinding input) -> compiler::LocalBinding {
-        auto *method = ApplyMethod(checker, owner, "param", input.Type());
+        auto *method = runtime.Apply(checker, owner, "param", input.Type());
         if (method == nullptr) {
             return {};
         }
@@ -349,9 +362,7 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
         if (read.slot == nullptr) {
             return false;
         }
-        // Register the original argument as a dependency even when the body
-        // reassigns it. Writes must still reach the invocation's own storage.
-        reads.push_back(cache.writes.count(parameter.source) != 0 ? parameter.input : read);
+        reads.push_back(read);
     }
     std::array<varbinder::LocalVariable *, PREFIX_SIZE + 1U> inputs {context, body.leading[1]};
     if (cache.count != 0) {
@@ -360,8 +371,20 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache)
             return false;
         }
     }
-    return body.ReturnIf(values.VirtualCall(unchanged, frame), values.VirtualCall(cached, frame)) &&
-           body.EmitSource({reads.data(), reads.size()},
+    if (!body.ReturnIf(values.VirtualCall(unchanged, frame), values.VirtualCall(cached, frame))) {
+        return false;
+    }
+    // A reassigned argument keeps invocation-local storage. Subscribe to its
+    // initial value on a cache miss, before the first possible assignment.
+    for (size_t i = 0; i < reads.size(); ++i) {
+        if (body.parameters[i].written && cache.tracked[i]) {
+            if (!body.Evaluate(reads[i].Read(values))) {
+                return false;
+            }
+            reads[i] = body.parameters[i].input;
+        }
+    }
+    return body.EmitSource({reads.data(), reads.size()},
                            [&](auto *value) {
                                return value == nullptr ? values.VirtualCall(recache, frame)
                                                        : values.VirtualCall(recache, frame, {&value, 1});
@@ -412,12 +435,12 @@ bool IsInternal(checker::Signature const *signature)
     return name == "__key" || name == "__id" || name == "__context";
 }
 
-bool WrapCompute(public_lib::Context *ctx, Transforms &transforms, Frame const &frame,
+bool WrapCompute(public_lib::Context *ctx, Runtime &runtime, Transforms &transforms, Frame const &frame,
                  ir::Expression *source, int32_t position)
 {
     auto *type = source->TsType();
     auto *checker = ctx->GetChecker();
-    auto *compute = ApplyMethod(checker, frame->contextType, "compute", type);
+    auto *compute = runtime.Apply(checker, frame->contextType, "compute", type);
     if (compute == nullptr || compute->MinArgCount() > 2 || compute->ArgCount() < 2 ||
         !compute->Params()[1]->TsType()->IsArrowType() ||
         !checker->Relation()->IsIdenticalTo(type, compute->ReturnType())) {
@@ -439,12 +462,12 @@ bool WrapCompute(public_lib::Context *ctx, Transforms &transforms, Frame const &
 struct Module {
     public_lib::Context *ctx;
     Transforms &transforms;
+    std::shared_ptr<Runtime> runtime;
     Type *state;
     bool trackContent;
     Positions positions;
     std::unordered_map<ir::ScriptFunction const *, Frame> frames {};
     std::vector<Frame> cached {};
-    std::vector<ir::CallExpression *> calls {};
 
     bool Function(ir::ScriptFunction const *fn)
     {
@@ -496,21 +519,25 @@ struct Module {
         }
         auto *signature = fn->Signature();
         frame->tracked.resize(signature->ArgCount() + static_cast<size_t>(signature->HasRestParameter()), true);
-        fn->Body()->IterateRecursively([&](ir::AstNode *node) {
-            if (node->IsIdentifier() && ir::BindingWrite(node->AsIdentifier()) != nullptr) {
-                frame->writes.insert(node->Variable());
-            }
-        });
         frame->cached = true;
         cached.push_back(frame);
-        transforms.bodies.emplace(fn, [frame](auto const &body) { return Memoize(body, *frame); });
+        transforms.bodies.emplace(
+            fn, [frame, runtime = runtime](auto const &body) { return Memoize(body, *frame, *runtime); });
         return true;
     }
 
     Frame Enclosing(ir::CallExpression const *call)
     {
-        for (auto *fn = util::Helpers::GetContainingFunction(call); fn != nullptr;
-             fn = util::Helpers::GetContainingFunction(fn)) {
+        // The enclosing call has already registered its lazy arguments in
+        // preorder. Only thunks that use the hidden inputs must capture them.
+        for (ir::AstNode const *node = call; node != nullptr; node = node->Parent()) {
+            if (transforms.IsThunk(node)) {
+                transforms.capturesInputs.insert(node);
+            }
+            if (!node->IsScriptFunction()) {
+                continue;
+            }
+            auto *fn = node->AsScriptFunction();
             if (auto it = frames.find(fn); it != frames.end()) {
                 return it->second;
             }
@@ -556,7 +583,7 @@ struct Module {
                                : frame->Load({context, arg}, inputs[PREFIX_SIZE], slot, create, arg->TsType());
                 };
                 transforms.arguments.emplace(arg, Transforms::Argument {wrap});
-            } else if (!WrapCompute(ctx, transforms, frame, arg, positions.Next())) {
+            } else if (!WrapCompute(ctx, *runtime, transforms, frame, arg, positions.Next())) {
                 return false;
             }
         }
@@ -566,24 +593,25 @@ struct Module {
     bool Run(parser::Program *program)
     {
         bool valid = true;
+        std::vector<ir::CallExpression *> intrinsics;
+        std::vector<std::pair<ir::CallExpression *, checker::Signature const *>> calls;
         program->Ast()->IterateRecursively([&](ir::AstNode *node) {
             if (node->IsScriptFunction()) {
                 valid &= Function(node->AsScriptFunction());
             } else if (node->IsCallExpression()) {
-                calls.push_back(node->AsCallExpression());
+                auto *call = node->AsCallExpression();
+                if (call->Signature() != nullptr && IsInternal(call->Signature())) {
+                    intrinsics.push_back(call);
+                }
+                auto *target = call->ArrowView() != nullptr ? call->ArrowView()->ArrowSignature() : call->Signature();
+                if (target != nullptr && target->Kind() == &MEMO) {
+                    calls.emplace_back(call, target);
+                }
             }
         });
         // The ABI assigns keys before scopes, then visits calls in source order.
-        for (auto *call : calls) {
-            auto *target = call->Signature();
-            if (target == nullptr || !IsInternal(target)) {
-                continue;
-            }
-            auto frame = Enclosing(call);
-            if (!frame) {
-                return false;
-            }
-            auto name = target->Function()->Id()->Name();
+        for (auto *call : intrinsics) {
+            auto name = call->Signature()->Function()->Id()->Name();
             auto key = name == "__key" ? positions.Next("__key") : 0;
             transforms.replacements.emplace(
                 call, [context = ctx, call, name, key](Transforms::Inputs inputs) -> tir::Value const * {
@@ -597,17 +625,13 @@ struct Module {
         for (auto const &frame : cached) {
             frame->position = positions.Next();
         }
-        for (auto *call : calls) {
-            auto *target = call->ArrowView() != nullptr ? call->ArrowView()->ArrowSignature() : call->Signature();
-            if (target == nullptr || target->Kind() != &MEMO) {
-                continue;
-            }
+        for (auto const &[call, target] : calls) {
             auto frame = Enclosing(call);
             if (!frame || !Arguments(call, target, frame)) {
                 return false;
             }
             auto position = positions.Next();
-            transforms.calls.emplace(call, [context = ctx, call, position](Transforms::Inputs inputs) {
+            transforms.calls.emplace(call, [context = ctx, call = call, position](Transforms::Inputs inputs) {
                 if (inputs.Size() < PREFIX_SIZE) {
                     return std::vector<tir::Value const *> {};
                 }
@@ -615,6 +639,11 @@ struct Module {
                 auto *id = AddPosition(values, inputs[1], position, context->GetChecker()->GlobalIntType());
                 return std::vector<tir::Value const *> {values.Read(inputs[0]), id};
             });
+        }
+        for (auto *call : intrinsics) {
+            if (!Enclosing(call)) {
+                return false;
+            }
         }
         return valid;
     }
@@ -666,8 +695,9 @@ bool Lower(public_lib::Context *ctx, bool trackContent)
     if (state != nullptr) {
         transforms->prefixes.emplace(&MEMO, std::vector<Type *> {state, ctx->GetChecker()->GlobalIntType()});
     }
+    auto runtime = std::make_shared<Runtime>();
     for (auto *program : programs) {
-        if (!Module {ctx, *transforms, state, trackContent, Positions(program)}.Run(program)) {
+        if (!Module {ctx, *transforms, runtime, state, trackContent, Positions(program)}.Run(program)) {
             return false;
         }
     }

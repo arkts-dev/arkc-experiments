@@ -19,6 +19,7 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/util.h"
+#include "compiler/tir/build.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/scriptFunction.h"
@@ -43,9 +44,9 @@ namespace ark::es2panda::compiler {
 
 // A closure can observe a write in the declaring function even if it only
 // reads the binding. CAPTURED_MODIFIED covers writes across the boundary only.
-ArenaSet<varbinder::Variable *> FindSharedLocals(ArenaAllocator *allocator, ir::ScriptFunction const *func)
+LocalUsage AnalyzeLocals(ir::ScriptFunction const *func, BodyTransforms const *transforms)
 {
-    auto modified = ArenaSet<varbinder::Variable *>(allocator->Adapter());
+    LocalUsage usage;
     func->IterateRecursively([&](ir::AstNode *node) {
         if (!node->IsIdentifier() || ir::BindingWrite(node->AsIdentifier()) == nullptr) {
             return;
@@ -54,25 +55,38 @@ ArenaSet<varbinder::Variable *> FindSharedLocals(ArenaAllocator *allocator, ir::
         if (var != nullptr && var->HasFlag(varbinder::VariableFlags::LOCAL) &&
             !var->HasFlag(varbinder::VariableFlags::PER_ITERATION) &&
             !var->HasFlag(varbinder::VariableFlags::PROPERTY) && !var->IsGlobalVariable()) {
-            modified.insert(var);
+            usage.written.insert(var);
         }
     });
-    if (modified.empty()) {
-        return modified;
+    if (usage.written.empty()) {
+        return usage;
     }
 
-    auto shared = ArenaSet<varbinder::Variable *>(allocator->Adapter());
     func->IterateRecursively([&](ir::AstNode *node) {
         if (!node->IsIdentifier()) {
             return;
         }
         auto *var = node->AsIdentifier()->Variable();
-        if (modified.count(var) != 0 &&
-            varbinder::EnclosingCaptureScope(NearestScope(node)) != varbinder::EnclosingCaptureScope(var->GetScope())) {
-            shared.insert(var);
+        if (usage.written.count(var) == 0 || usage.shared.count(var) != 0) {
+            return;
+        }
+        if (varbinder::EnclosingCaptureScope(NearestScope(node)) != varbinder::EnclosingCaptureScope(var->GetScope())) {
+            usage.shared.insert(var);
+            return;
+        }
+        // A lazy argument introduces a closure boundary absent from the source scopes.
+        if (transforms != nullptr && !transforms->arguments.empty()) {
+            for (auto *parent = node;
+                 parent != nullptr && parent != var->GetScope()->Node() && !parent->IsScriptFunction();
+                 parent = parent->Parent()) {
+                if (transforms->IsThunk(parent)) {
+                    usage.shared.insert(var);
+                    break;
+                }
+            }
         }
     });
-    return shared;
+    return usage;
 }
 
 static ir::Identifier *Reference(public_lib::Context *ctx, varbinder::Variable *var, ir::AstNode const *source)
@@ -189,7 +203,7 @@ static ir::Expression *AccessBox(public_lib::Context *ctx, varbinder::Variable *
 
 static void HandleScriptFunction(public_lib::Context *ctx, ir::ScriptFunction *func)
 {
-    auto shared = FindSharedLocals(ctx->allocator, func);
+    auto shared = AnalyzeLocals(func).shared;
     if (shared.empty()) {
         return;
     }

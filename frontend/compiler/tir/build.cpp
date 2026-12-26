@@ -1257,6 +1257,38 @@ static tir::Value *TrapAfter(public_lib::Context *ctx, tir::Value const *value)
     return allocator->New<tir::Value>(tir::Value {origin, std::move(sequence)});
 }
 
+static tir::Value const *BuildThunk(BodyBuilder const &body, ir::Expression const *source, checker::ArrowType *type,
+                                    BodyTransforms::Inputs inherited)
+{
+    auto *outer = body.Bindings();
+    if (outer == nullptr || body.calls == nullptr) {
+        return nullptr;
+    }
+    auto *receiver = body.adaptation == nullptr ? nullptr : body.adaptation->receiver;
+    auto prepared =
+        PrepareThunk(body.ctx, source, type, {body.function, body.calls->locals, outer, receiver, inherited});
+    if (!prepared) {
+        return nullptr;
+    }
+    auto *allocator = body.ctx->Allocator();
+    tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(allocator->Adapter())};
+    LocalBindings locals;
+    prepared->BindCaptures(locals);
+    FunctionBody::ReturnMapper const map;
+    BodyBuilder::Adaptation adaptation {locals, map, prepared->bodyInputs, code.scope, prepared->receiver};
+    // The expression retains its lexical owner. All storage and implicit
+    // arguments now come from the lifted implementation's capture slots.
+    BodyBuilder builder {body.ctx, body.function, code, body.calls, nullptr, &adaptation};
+    auto *result = builder.Operand(source, type->ArrowSignature()->ReturnType());
+    if (result == nullptr) {
+        return nullptr;
+    }
+    code.statements.emplace_back(tir::Return {source, result});
+    auto *value = allocator->New<tir::Value>(tir::Value {source, tir::ClosureAllocation {type}});
+    body.calls->closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), value});
+    return value;
+}
+
 static tir::Value const *BuildArgument(BodyBuilder const &body, ir::Expression const *argument, checker::Type *type)
 {
     auto *transforms = body.ctx->bodyTransforms.get();
@@ -1268,28 +1300,10 @@ static tir::Value const *BuildArgument(BodyBuilder const &body, ir::Expression c
         return body.Operand(argument, type);
     }
     auto const &edit = it->second;
-    tir::Value const *input = nullptr;
-    if (edit.thunk == nullptr) {
-        input = body.Operand(argument, type);
-    } else {
-        auto *outer = body.Bindings();
-        if (outer == nullptr || body.calls == nullptr) {
-            return nullptr;
-        }
-        auto prepared = PrepareThunk(body.ctx, argument, edit.thunk, *outer);
-        if (!prepared) {
-            return nullptr;
-        }
-        auto *allocator = body.ctx->Allocator();
-        tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(allocator->Adapter())};
-        if (!BuildThunkBody(body.ctx, *prepared, code, *body.calls)) {
-            return nullptr;
-        }
-        auto *value = allocator->New<tir::Value>(tir::Value {argument, tir::ClosureAllocation {edit.thunk}});
-        body.calls->closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), value});
-        input = value;
-    }
     auto inputs = body.adaptation == nullptr ? BodyTransforms::Inputs {} : body.adaptation->leading;
+    auto inherited = transforms->capturesInputs.count(argument) != 0 ? inputs : BodyTransforms::Inputs {};
+    auto *input =
+        edit.thunk == nullptr ? body.Operand(argument, type) : BuildThunk(body, argument, edit.thunk, inherited);
     auto *result = input == nullptr ? nullptr : edit.wrap(inputs, input);
     return result != nullptr && body.ctx->GetChecker()->Relation()->IsSubtypeOf(result->Type(), type) ? result : nullptr;
 }
@@ -4024,7 +4038,7 @@ bool BodyBuilder::Try(tir::Block &block, ir::TryStatement *statement) const
         auto *physical = DeclareStorage(*this, adaptation == nullptr ? scope : adaptation->scope, source);
         auto &handler =
             region->handlers.emplace_back(tir::Try::Catch {clause, physical, clause->TsType(), NewBlock(scope)});
-        if (calls != nullptr && calls->shared.count(binding) != 0 &&
+        if (calls != nullptr && calls->locals.shared.count(binding) != 0 &&
             !DeclareLocal(*this, handler.body.statements, handler.body.scope, source, clause,
                           tir::ValueBuilder(ctx, clause).Read(physical))) {
             return false;
@@ -4187,7 +4201,7 @@ static varbinder::LocalVariable *DeclareStorage(BodyBuilder const &body, varbind
                                                 varbinder::LocalVariable *source)
 {
     if (body.adaptation == nullptr) {
-        if (body.calls != nullptr && !body.calls->shared.empty()) {
+        if (body.calls != nullptr && !body.calls->locals.shared.empty()) {
             body.calls->bindings[body.function].emplace(source, LocalBinding {source});
         }
         return source;
@@ -4205,7 +4219,7 @@ static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &s
         steps.emplace_back(tir::Evaluate {input});
         return true;
     }
-    if (body.calls == nullptr || body.calls->shared.count(binding) == 0) {
+    if (body.calls == nullptr || body.calls->locals.shared.count(binding) == 0) {
         steps.emplace_back(tir::Evaluate {input, DeclareStorage(body, scope, binding)});
         return true;
     }
@@ -4302,7 +4316,7 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
         }
         auto *init = decl->Init();
         auto *type = slot->TsType();
-        bool const shared = calls != nullptr && calls->shared.count(slot) != 0;
+        bool const shared = calls != nullptr && calls->locals.shared.count(slot) != 0;
         tir::Value const *value;
         if (init == nullptr) {
             // An uninhabited local has no default value and no reachable read.
@@ -4486,7 +4500,8 @@ bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *fun
 
 // Publish a body only when all its operations are supported. An unsuccessful
 // attempt leaves the source available for callers that still produce AST.
-std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function, PlannedCalls *calls)
+static std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
+                                              PlannedCalls &calls)
 {
     auto *block = function->Body();
     if (block == nullptr || !block->IsBlockStatement() || function->IsArrow() ||
@@ -4499,38 +4514,35 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
         return std::nullopt;
     }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};
-    BodyBuilder builder {context, function, code, calls};
-    if (calls != nullptr) {
-        auto shared = FindSharedLocals(context->Allocator(), function);
-        calls->shared.insert(shared.begin(), shared.end());
-        if (auto *transforms = context->bodyTransforms.get()) {
-            auto transform = transforms->bodies.find(function);
-            if (transform != transforms->bodies.end()) {
-                BodyTransforms::Inputs leading {};
-                if (auto it = context->entryLayouts.find(function); it != context->entryLayouts.end()) {
-                    auto const &slots = it->second->leading;
-                    leading = {slots.data(), slots.size()};
-                } else if (auto entry = transforms->explicitInputs.find(function);
-                           entry != transforms->explicitInputs.end()) {
-                    leading = {entry->second.data(), entry->second.size()};
-                }
-                if (!BuildAdaptedBody(context, function, code, *calls, leading, transform->second)) {
-                    return std::nullopt;
-                }
-                return code;
+    BodyBuilder builder {context, function, code, &calls};
+    calls.locals = AnalyzeLocals(function, context->bodyTransforms.get());
+    if (auto *transforms = context->bodyTransforms.get()) {
+        auto transform = transforms->bodies.find(function);
+        if (transform != transforms->bodies.end()) {
+            BodyTransforms::Inputs leading {};
+            if (auto it = context->entryLayouts.find(function); it != context->entryLayouts.end()) {
+                auto const &slots = it->second->leading;
+                leading = {slots.data(), slots.size()};
+            } else if (auto entry = transforms->explicitInputs.find(function);
+                       entry != transforms->explicitInputs.end()) {
+                leading = {entry->second.data(), entry->second.size()};
             }
-        }
-        for (auto *param : function->Scope()->ParamScope()->Params()) {
-            if (calls->shared.count(param) == 0) {
-                if (!shared.empty()) {
-                    calls->bindings[function].emplace(param, LocalBinding {param});
-                }
-                continue;
-            }
-            if (function->IsConstructor() || !DeclareLocal(builder, code.statements, code.scope, param, function,
-                                                           tir::ValueBuilder(context, function).Read(param))) {
+            if (!BuildAdaptedBody(context, function, code, calls, leading, transform->second)) {
                 return std::nullopt;
             }
+            return code;
+        }
+    }
+    for (auto *param : function->Scope()->ParamScope()->Params()) {
+        if (calls.locals.shared.count(param) == 0) {
+            if (!calls.locals.shared.empty()) {
+                calls.bindings[function].emplace(param, LocalBinding {param});
+            }
+            continue;
+        }
+        if (function->IsConstructor() || !DeclareLocal(builder, code.statements, code.scope, param, function,
+                                                       tir::ValueBuilder(context, function).Read(param))) {
+            return std::nullopt;
         }
     }
     bool built;
@@ -4568,27 +4580,10 @@ std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptF
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
 {
     PlannedCalls calls;
-    if (auto code = TryBuildBody(context, function, &calls);
+    if (auto code = TryBuildBody(context, function, calls);
         code && calls.InstallClosures(context, context->entryLayouts)) {
         tir::InstallBody(context, function, std::move(*code));
     }
-}
-
-bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code, PlannedCalls &calls)
-{
-    LocalBindings locals;
-    closure.BindCaptures(locals);
-    FunctionBody::ReturnMapper const map;
-    BodyBuilder::Adaptation adaptation {locals, map, {}, code.scope};
-    // A compute thunk uses its captured local storage. Ordinary closures
-    // created here are part of the same unpublished group.
-    BodyBuilder builder {ctx, closure.implementation, code, &calls, nullptr, &adaptation};
-    auto *value = builder.Operand(closure.source, closure.physical->ArrowSignature()->ReturnType());
-    if (value == nullptr) {
-        return false;
-    }
-    code.statements.emplace_back(tir::Return {closure.source, value});
-    return true;
 }
 
 checker::Type *LocalBinding::StorageType() const
@@ -4691,7 +4686,7 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
         if (!adaptation.locals.emplace(formal, input).second) {
             return false;
         }
-        if (calls.shared.count(formal) != 0) {
+        if (calls.locals.shared.count(formal) != 0) {
             if (!DeclareLocal(builder, code.statements, code.scope, formal, source,
                               tir::ValueBuilder(ctx, source).Read(slot))) {
                 return false;
@@ -4702,6 +4697,7 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
         if (!InitializeParameter(builder, materialized, statements, bindings.back())) {
             return false;
         }
+        bindings.back().written = calls.locals.written.count(bindings.back().source) != 0;
     }
     for (size_t i = written; i < count; ++i) {
         auto *slot = lifted->parameters[i];

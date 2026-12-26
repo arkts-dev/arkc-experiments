@@ -3624,6 +3624,14 @@ TEST_F(GlobalObjectTypeTest, TypedClosureConstructionKeepsSourceAndAllocatedType
     EXPECT_EQ(seen, 2U);
 }
 
+static std::optional<compiler::PreparedClosure> PrepareUnboundClosure(public_lib::Context *context,
+                                                                      ir::ArrowFunctionExpression const *source,
+                                                                      Span<checker::Type *const> prefix)
+{
+    auto *function = util::Helpers::GetContainingFunction(source);
+    return compiler::PrepareClosure(context, source, prefix, {function, compiler::AnalyzeLocals(function)});
+}
+
 TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysicalEntry)
 {
     public_lib::Context *context = nullptr;
@@ -3662,10 +3670,10 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     auto const functions = binder->FunctionScopes().size();
     auto const members = Program()->GlobalClass()->Body().size();
     auto const temporary = context->Names().NextTemporary();
-    EXPECT_FALSE(compiler::PrepareClosure(context, arrows[0], {prefix.data(), prefix.size()}));
-    EXPECT_FALSE(compiler::PrepareClosure(context, arrows[3], {prefix.data(), prefix.size()}));
-    EXPECT_TRUE(compiler::PrepareClosure(context, arrows[4], {prefix.data(), prefix.size()}));
-    auto reader = compiler::PrepareClosure(context, arrows[2], {prefix.data(), prefix.size()});
+    EXPECT_FALSE(PrepareUnboundClosure(context, arrows[0], {prefix.data(), prefix.size()}));
+    EXPECT_FALSE(PrepareUnboundClosure(context, arrows[3], {prefix.data(), prefix.size()}));
+    EXPECT_TRUE(PrepareUnboundClosure(context, arrows[4], {prefix.data(), prefix.size()}));
+    auto reader = PrepareUnboundClosure(context, arrows[2], {prefix.data(), prefix.size()});
     ASSERT_TRUE(reader);
     ASSERT_EQ(reader->captures.size(), 1U);
     EXPECT_EQ(reader->captures.front().source->Name().Utf8(), "copy");
@@ -3681,7 +3689,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     invalid.statements.emplace_back(tir::Return {arrows[2], read});
     // A missing constructor operand must fail before publishing either method.
     EXPECT_EQ(compiler::CommitClosure(context, *reader, std::move(invalid)), nullptr);
-    auto prepared = compiler::PrepareClosure(context, source, {prefix.data(), prefix.size()});
+    auto prepared = PrepareUnboundClosure(context, source, {prefix.data(), prefix.size()});
     ASSERT_TRUE(prepared);
     ASSERT_EQ(prepared->bodyInputs.Size(), 2U);
     EXPECT_EQ(prepared->physical->ArrowSignature()->InvocationArity(), 2U);
@@ -3744,7 +3752,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
     auto *signature = source->Function()->Signature();
     ASSERT_EQ(signature->MinArgCount(), 1U);
     ASSERT_EQ(signature->ArgCount(), 2U);
-    auto defaulted = compiler::PrepareClosure(context, arrows.back(), {prefix.data(), prefix.size()});
+    auto defaulted = PrepareUnboundClosure(context, arrows.back(), {prefix.data(), prefix.size()});
     ASSERT_TRUE(defaulted);
     compiler::PlannedCalls calls;
     tir::Block defaults {defaulted->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
@@ -3761,7 +3769,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
     EXPECT_TRUE(
         std::holds_alternative<tir::Conditional>(std::get<tir::Evaluate>(defaults.statements[0]).value->operation));
 
-    auto prepared = compiler::PrepareClosure(context, source, {prefix.data(), prefix.size()});
+    auto prepared = PrepareUnboundClosure(context, source, {prefix.data(), prefix.size()});
     ASSERT_TRUE(prepared);
     EXPECT_EQ(prepared->physical->ArrowSignature()->MinArgCount(), 3U);
     EXPECT_EQ(prepared->physical->ArrowSignature()->InvocationArity(), 4U);

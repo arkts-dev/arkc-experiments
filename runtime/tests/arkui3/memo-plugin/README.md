@@ -6,7 +6,7 @@ The parsed hook adds the runtime state imports and registers the annotation reso
 
 The SDK loads the two hooks through its own libarkts instance. The standalone compiler loads the same C++ source as a native plugin. Neither path rewrites checked syntax or requests a recheck.
 
-Run `python3 runtime/tests/arkui3/test-memo-native.py build/default` after a FastVerify build for the standalone interpreter test. It uses a small protocol fixture. The SDK workload runs `test-memo-binary.py` against the real runtime with source and binary providers.
+Run `python3 runtime/tests/arkui3/test-memo-native.py build/default` after a FastVerify build for the standalone interpreter test. It compiles the memo binary fixtures with a small protocol implementation and runs clients with both source and binary providers. The fixture allocates the requested number of parameter and closure slots, keeps input handles across renders, and invalidates readers when a value changes. The SDK workload runs `test-memo-binary.py` against the real runtime with source and binary providers.
 
 The optional metadata format stores the plugin kind on both function declarations and callback types. A compiler reading that metadata needs the matching plugin. The SDK continues to publish embedded declarations.
 

@@ -18,9 +18,17 @@
 
 #include "compiler/lowering/phase.h"
 
+#include <unordered_set>
+
 namespace ark::es2panda::compiler {
 
-ArenaSet<varbinder::Variable *> FindSharedLocals(ArenaAllocator *allocator, ir::ScriptFunction const *function);
+struct LocalUsage {
+    std::unordered_set<varbinder::Variable const *> written;
+    std::unordered_set<varbinder::Variable const *> shared;
+};
+
+struct BodyTransforms;
+LocalUsage AnalyzeLocals(ir::ScriptFunction const *function, BodyTransforms const *transforms = nullptr);
 
 struct CaptureBox {
     checker::ObjectType *type;

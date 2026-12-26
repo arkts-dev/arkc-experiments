@@ -73,14 +73,19 @@ std::optional<PreparedClosure> PrepareGeneratedClosure(public_lib::Context *ctx,
                                                        ir::ScriptFunction const *enclosing,
                                                        checker::ArrowType const *type, std::vector<Capture> captures);
 
+struct LocalUsage;
+struct ClosureEnvironment {
+    ir::ScriptFunction const *enclosing;
+    LocalUsage const &locals;
+    LocalBindings const *outer {};
+    varbinder::LocalVariable *receiver {};
+    Span<varbinder::LocalVariable *const> inherited {};
+};
+
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
-                                              Span<checker::Type *const> leadingTypes,
-                                              LocalBindings const *outer = nullptr,
-                                              Span<varbinder::LocalVariable *const> inherited = {},
-                                              ir::ScriptFunction const *enclosing = nullptr,
-                                              varbinder::LocalVariable *receiver = nullptr);
+                                              Span<checker::Type *const> leadingTypes, ClosureEnvironment const &env);
 std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
-                                            checker::ArrowType *type, LocalBindings const &outer);
+                                            checker::ArrowType *type, ClosureEnvironment const &env);
 tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
                                 Span<tir::Value const *const> captureOperands = {});
 

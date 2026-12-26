@@ -19,7 +19,8 @@ def main(build):
         build_plugin(build, root / 'libmemo.so')
         env = os.environ.copy()
         env['LD_LIBRARY_PATH'] = os.pathsep.join((tmp, str(build / 'lib'), env.get('LD_LIBRARY_PATH', '')))
-        compiler = [build / 'bin/es2panda', '--extension=ets', '--plugins=memo', '--thread=0', '--simultaneous']
+        compiler = [build / 'bin/es2panda', '--extension=ets', '--plugins=memo', '--thread=0',
+                    '--warnings-as-errors=true', '--simultaneous']
         runtime = [build / 'bin/ark', f'--boot-panda-files={build}/plugins/ets/etsstdlib.abc',
                    '--load-runtimes=ets', '--compiler-enable-jit=false', '--compiler-enable-osr=false']
 
@@ -41,8 +42,10 @@ def main(build):
                 subprocess.run(command, cwd=root, env=env, check=True)
             return abc
 
-        sources = [FIXTURES / f'{name}.ets' for name in ('annotations', 'state', 'runtime', 'callback', 'internals')]
+        sources = [FIXTURES / f'{name}.ets' for name in (
+            'annotations', 'state', 'runtime', 'callback', 'internals', 'node', 'testing')]
         sources.extend(HERE / 'memo-binary' / f'{name}.ets' for name in (
+            'cached-provider', 'cached-declaration', 'entries', 'owned-declaration',
             'producer', 'omitted-provider', 'callable-provider', 'computed-provider', 'computed-declaration',
             'method-reference-provider', 'method-reference', 'stored-reference', 'inferred-entry', 'inferred',
             'mutable-capture', 'default-capture-mutation', 'callback-assignment', 'internals'))
@@ -53,8 +56,17 @@ def main(build):
         modules = (line.split()[1] for path in sources for line in path.read_text().splitlines()
                    if line.startswith('module '))
         dependencies = {module: {'path': str(provider)} for module in modules}
-        client = compile_module('client', [FIXTURES / 'app.ets'], dependencies)
-        subprocess.run([*runtime, f'--panda-files={provider}', client, 'app::main'], cwd=root, env=env, check=True)
+        clients = [FIXTURES / 'app.ets']
+        clients.extend(HERE / 'memo-binary' / f'{name}.ets' for name in (
+            'callable-client', 'contextual-callback', 'entry-client', 'plain', 'consumer', 'mixed', 'repeat',
+            'inferred-reexport', 'inherited-reference', 'lazy'))
+        # Run the same callers against the checked sources and the embedded declarations.
+        source = compile_module('source', sources + clients)
+        client = compile_module('client', clients, dependencies)
+        for files in ([source], [f'--panda-files={provider}', client]):
+            for module in ('app', 'memo_callable_client', 'memo_contextual_callback', 'memo_entry_client',
+                           'memo_callbacks_consumer', 'memo_mixed', 'memo_repeat'):
+                subprocess.run([*runtime, *files, f'{module}::main'], cwd=root, env=env, check=True)
         compile_module('negative', [FIXTURES / 'negative.ets'], dependencies)
 
         # The metadata-only provider must retain both the method and argument kinds.

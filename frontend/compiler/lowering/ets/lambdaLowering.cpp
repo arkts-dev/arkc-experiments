@@ -24,6 +24,7 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
@@ -35,7 +36,6 @@
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -133,17 +133,20 @@ static std::pair<ir::AstNode *, ir::ScriptFunction *> FindEnclosingClassAndFunct
     ES2PANDA_UNREACHABLE();
 }
 
-static ir::AstNode const *FindIfNeedThis(ir::ArrowFunctionExpression const *lambda)
+static ir::AstNode const *FindIfNeedThis(ir::Expression const *source)
 {
-    auto const *owner = util::Helpers::GetContainingTypeDeclaration(lambda);
-    return lambda->FindChild([owner, lambda](ir::AstNode const *ast) {
+    if (source->IsThisExpression() || source->IsSuperExpression()) {
+        return source;
+    }
+    auto const *owner = util::Helpers::GetContainingTypeDeclaration(source);
+    return source->FindChild([owner, source](ir::AstNode const *ast) {
         if ((!ast->IsThisExpression() && !ast->IsSuperExpression()) ||
             owner != util::Helpers::GetContainingTypeDeclaration(ast)) {
             return false;
         }
         // A literal method introduces its own receiver. A lambda inside that
         // method still captures it, but a lambda enclosing the literal must not.
-        for (auto *parent = ast->Parent(); parent != lambda; parent = parent->Parent()) {
+        for (auto *parent = ast->Parent(); parent != source; parent = parent->Parent()) {
             if (parent->IsProperty() && parent->AsProperty()->IsMethod()) {
                 return false;
             }
@@ -1092,10 +1095,11 @@ static bool DeclaredBeforeCapture(varbinder::Variable const *binding, ir::Script
     return first != body.end() && *first == statement;
 }
 
-static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::ScriptFunction const *enclosing,
-                       ir::Expression const *source, LocalBindings const *outer)
+static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::Expression const *source,
+                       ClosureEnvironment const &env)
 {
-    bool checkWrites = false;
+    auto *outer = env.outer;
+    auto *enclosing = env.enclosing;
     auto hasCell = [outer](auto *variable) {
         if (outer == nullptr) {
             return false;
@@ -1118,7 +1122,8 @@ static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::Scri
         // the same iteration. A write inside the closure affects its input
         // slot for that invocation. Preserve this during representation lowering.
         bool const snapshot = capture->HasFlag(varbinder::VariableFlags::PER_ITERATION);
-        if (!snapshot && capture->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED)) {
+        if (!snapshot &&
+            (capture->HasFlag(varbinder::VariableFlags::CAPTURED_MODIFIED) || env.locals.written.count(capture) != 0)) {
             return false;
         }
         if (varbinder::EnclosingCaptureScope(capture->GetScope()) != scope) {
@@ -1132,19 +1137,8 @@ static bool CanCapture(ArenaSet<varbinder::Variable *> const &captures, ir::Scri
         if (!DeclaredBeforeCapture(capture, enclosing, source)) {
             return false;
         }
-        checkWrites |= !snapshot && !declaration->IsConstDecl();
     }
-    // A write in the declaring function can require shared storage too.
-    // Mutating a property of the captured object does not rebind the local.
-    return !checkWrites || !enclosing->IsAnyChild([&](ir::AstNode const *node) {
-        if (!node->IsIdentifier()) {
-            return false;
-        }
-        auto *identifier = node->AsIdentifier();
-        return captures.count(identifier->Variable()) != 0 &&
-               !identifier->Variable()->HasFlag(varbinder::VariableFlags::PER_ITERATION) &&
-               !hasCell(identifier->Variable()) && ir::BindingWrite(identifier) != nullptr;
-    });
+    return true;
 }
 
 static PreparedClosure CreateClosureImplementation(public_lib::Context *ctx, ir::Expression const *source,
@@ -1247,14 +1241,12 @@ static ir::ClassDefinition *ClosureOwner(ir::Expression const *source, parser::P
 static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context *ctx, ir::Expression const *source,
                                                             checker::Signature const *sourceSignature,
                                                             Span<checker::Type *const> leadingTypes,
-                                                            LocalBindings const *outer,
-                                                            Span<varbinder::LocalVariable *const> inherited,
-                                                            ir::ScriptFunction const *enclosing = nullptr,
-                                                            varbinder::LocalVariable *receiver = nullptr)
+                                                            ClosureEnvironment const &env)
 {
-    if (enclosing == nullptr) {
-        enclosing = util::Helpers::GetContainingFunction(source);
-    }
+    auto inherited = env.inherited;
+    auto *enclosing = env.enclosing;
+    auto *outer = env.outer;
+    auto *receiver = env.receiver;
     if (enclosing == nullptr || enclosing->Scope() == nullptr || (enclosing->IsArrow() && outer == nullptr)) {
         return std::nullopt;
     }
@@ -1269,7 +1261,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
     }
     auto *allocator = ctx->Allocator();
     auto variables = varbinder::FindCaptured(allocator, source);
-    if (!CanCapture(variables, enclosing, source, outer)) {
+    if (!CanCapture(variables, source, env)) {
         return std::nullopt;
     }
 
@@ -1283,7 +1275,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
             capture.binding = it->second;
         }
     }
-    if (source->IsArrowFunctionExpression() && FindIfNeedThis(source->AsArrowFunctionExpression()) != nullptr) {
+    if (FindIfNeedThis(source) != nullptr) {
         receiver = receiver == nullptr ? LexicalReceiver(enclosing) : receiver;
         if (receiver == nullptr) {
             return std::nullopt;
@@ -1323,11 +1315,9 @@ std::optional<PreparedClosure> PrepareGeneratedClosure(public_lib::Context *ctx,
 }
 
 std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
-                                              Span<checker::Type *const> leadingTypes, LocalBindings const *outer,
-                                              Span<varbinder::LocalVariable *const> inherited,
-                                              ir::ScriptFunction const *enclosing, varbinder::LocalVariable *receiver)
+                                              Span<checker::Type *const> leadingTypes, ClosureEnvironment const &env)
 {
-    if (!inherited.Empty() && (!leadingTypes.Empty() || outer == nullptr)) {
+    if (!env.inherited.Empty() && (!leadingTypes.Empty() || env.outer == nullptr)) {
         return std::nullopt;
     }
     if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->TsType() == nullptr ||
@@ -1356,11 +1346,11 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
         return std::nullopt;
     }
 
-    return PrepareImplementation(ctx, source, declared, leadingTypes, outer, inherited, enclosing, receiver);
+    return PrepareImplementation(ctx, source, declared, leadingTypes, env);
 }
 
 std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
-                                            checker::ArrowType *type, LocalBindings const &outer)
+                                            checker::ArrowType *type, ClosureEnvironment const &env)
 {
     if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->TsType() == nullptr || type == nullptr) {
         return std::nullopt;
@@ -1370,7 +1360,7 @@ std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expres
         !ctx->GetChecker()->Relation()->IsIdenticalTo(signature->ReturnType(), source->TsType())) {
         return std::nullopt;
     }
-    return PrepareImplementation(ctx, source, signature, {}, &outer, {});
+    return PrepareImplementation(ctx, source, signature, {}, env);
 }
 
 void PreparedClosure::BindCaptures(LocalBindings &locals) const

@@ -19,40 +19,94 @@ export type __memo_context_type = StateContext;
 export type __memo_id_type = int;
 
 // Small, observable implementation of the protocol for SDK-independent compiler tests.
-export class Input<T> {
-    private current: T;
-    constructor(value: T) { this.current = value; }
-    get value(): T { return this.current; }
+export class Observer {
+    dirty: boolean = true;
+    parent: Observer | undefined = undefined;
 }
 
-export class Frame<T> {
+let active: Observer | undefined = undefined;
+
+export class Input<T> {
+    private readers = new Set<Observer>();
+    private current: T;
+    constructor(value: T) { this.current = value; }
+    get value(): T {
+        const observer = active;
+        if (observer !== undefined) { this.readers.add(observer); }
+        return this.current;
+    }
+
+    set value(next: T) {
+        if (this.current === next) { return; }
+        this.current = next;
+        for (const reader of this.readers) {
+            let frame: Observer | undefined = reader;
+            while (frame !== undefined && !frame.dirty) {
+                frame.dirty = true;
+                frame = frame.parent;
+            }
+        }
+    }
+}
+
+export class Frame<T> extends Observer {
     private result: T | undefined = undefined;
-    private ready: boolean = false;
-    private inputs: Map<int, Any> = new Map<int, Any>();
-    private slots: FixedArray<Object | undefined> = new FixedArray<Object | undefined>(8);
+    private inputs: FixedArray<Object | undefined>;
+    private slots: FixedArray<Object | undefined>;
+    constructor(params: int, closures: int) {
+        super();
+        this.inputs = new FixedArray<Object | undefined>(params);
+        this.slots = new FixedArray<Object | undefined>(closures);
+    }
     get lambdas(): FixedArray<Object | undefined> { return this.slots; }
-    get unchanged(): boolean { return this.ready; }
-    get cached(): T { return this.result as T; }
+    get unchanged(): boolean {
+        if (!this.dirty) { return true; }
+        this.parent = active;
+        active = this;
+        return false;
+    }
+    get cached(): T {
+        // Only a completed frame can return a cached result, including void.
+        // @SuppressWarnings("unchecked-cast")
+        return this.result as T;
+    }
     recache(next?: T): T {
-        this.ready = true;
+        active = this.parent;
+        this.dirty = false;
         this.result = next;
-        return next as T;
+        return this.cached;
     }
     param<V>(index: int, value: V): Input<V> {
-        if (this.inputs.get(index) !== value) { this.ready = false; }
-        this.inputs.set(index, value);
-        return new Input<V>(value);
+        const previous = this.inputs[index];
+        if (previous !== undefined) {
+            // A parameter slot keeps its declared type across renders.
+            // @SuppressWarnings("unchecked-cast")
+            const input = previous as Input<V>;
+            input.value = value;
+            return input;
+        }
+        const input = new Input<V>(value);
+        this.inputs[index] = input;
+        return input;
     }
 }
 
 export class StateContext {
+    node: Object | undefined = undefined;
     private frames: Map<int, Object> = new Map<int, Object>();
     scope<T>(id: int, params: int, closures: int): Frame<T> {
         const previous = this.frames.get(id);
-        if (previous !== undefined) { return previous as Frame<T>; }
-        const frame = new Frame<T>();
+        if (previous !== undefined) {
+            // The call site fixes the result type for this ID.
+            // @SuppressWarnings("unchecked-cast")
+            return previous as Frame<T>;
+        }
+        const frame = new Frame<T>(params, closures);
         this.frames.set(id, frame);
         return frame;
     }
-    compute<T>(id: int, factory: () => T): T { return factory(); }
+    compute<T>(id: int, factory: () => T): T {
+        const frame = this.scope<T>(id, 0, 0);
+        return frame.unchanged ? frame.cached : frame.recache(factory());
+    }
 }

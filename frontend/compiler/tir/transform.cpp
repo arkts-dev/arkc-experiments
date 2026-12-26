@@ -38,6 +38,15 @@
 
 namespace ark::es2panda::compiler {
 
+bool FunctionBody::Evaluate(tir::Value const *effect) const
+{
+    if (effect == nullptr || !code_.FallsThrough()) {
+        return false;
+    }
+    code_.statements.emplace_back(tir::Evaluate {effect});
+    return true;
+}
+
 bool FunctionBody::ReturnIf(tir::Value const *condition, tir::Value const *value) const
 {
     if (condition == nullptr || value == nullptr ||
@@ -70,6 +79,15 @@ bool DeferredClosure::Install(public_lib::Context *ctx)
     return true;
 }
 
+bool BodyTransforms::IsThunk(ir::AstNode const *node) const
+{
+    if (arguments.empty() || !node->IsExpression()) {
+        return false;
+    }
+    auto it = arguments.find(node->AsExpression());
+    return it != arguments.end() && it->second.thunk != nullptr;
+}
+
 Span<checker::Type *const> BodyTransforms::Prefix(checker::Signature const *signature) const
 {
     auto entry = prefixes.find(signature->Kind());
@@ -96,7 +114,7 @@ tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::Arrow
     } else if (inputs.Empty()) {
         return nullptr;
     }
-    auto prepared = PrepareClosure(ctx, source, prefix, outer, inputs, enclosing, receiver);
+    auto prepared = PrepareClosure(ctx, source, prefix, {enclosing, locals, outer, receiver, inputs});
     auto *relation = ctx->GetChecker()->Relation();
     if (!prepared || (prefix.Empty() ? !relation->IsSubtypeOf(prepared->physical, source->TsType())
                                      : !relation->IsRuntimeSubtypeOf(prepared->physical, source->TsType()))) {

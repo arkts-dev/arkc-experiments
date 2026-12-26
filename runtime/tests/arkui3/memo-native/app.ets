@@ -15,7 +15,7 @@
 
 module app
 
-import { memo, memo_entry, memo_intrinsic, memo_skip } from 'arkui.incremental.runtime.annotations';
+import { memo, memo_entry, memo_intrinsic, memo_skip, memo_wrap } from 'arkui.incremental.runtime.annotations';
 import { StateContext } from 'arkui.incremental.runtime.state';
 import { __context } from 'arkui.incremental.runtime.internals';
 import { produced, ordinary } from 'memo_callbacks_producer';
@@ -122,6 +122,36 @@ function methods(__memo_context: StateContext, __memo_id: int): int {
     return operation.read(41);
 }
 
+@memo
+function computed(@memo_wrap value: int): int { return value; }
+
+@memo
+function writtenArgument(value: int): int {
+    let count = value;
+    const result = computed(++count);
+    return result + count;
+}
+
+@memo_entry
+function mutate(__memo_context: StateContext, __memo_id: int): int {
+    return writtenArgument(20);
+}
+
+class Layout {
+    readonly bias: int;
+    constructor(bias: int) { this.bias = bias; }
+
+    @memo
+    measure(value: int): int {
+        return computed(value) + computed(this.bias) + computed(increment(value));
+    }
+}
+
+@memo_entry
+function measure(__memo_context: StateContext, __memo_id: int, layout: Layout, value: int): int {
+    return layout.measure(value);
+}
+
 function main(): void {
     const context = new StateContext();
     arktest.assertEQ(enter(context, 42), 42);
@@ -143,4 +173,8 @@ function main(): void {
     arktest.assertEQ(tracked(context, 12, 41), 42);
     arktest.assertEQ(conditional(context, 13, true, 42), 42);
     perform(context, 18, false);
+    arktest.assertEQ(mutate(context, 60), 42);
+    const layout = new Layout(3);
+    arktest.assertEQ(measure(context, 61, layout, 19), 42);
+    arktest.assertEQ(measure(context, 61, layout, 20), 44);
 }

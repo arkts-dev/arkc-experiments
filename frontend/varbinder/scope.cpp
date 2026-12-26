@@ -937,7 +937,7 @@ ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *
 {
     auto result = ArenaSet<Variable *> {allocator->Adapter()};
     auto scopes = ArenaSet<Scope *> {allocator->Adapter()};
-    root->IterateRecursivelyPreorder([&result, &scopes](ir::AstNode *ast) {
+    auto collect = [&result, &scopes](ir::AstNode const *ast) {
         if (ast->IsScopeBearer() && ast->Scope() != nullptr) {
             scopes.insert(ast->Scope());
             if (ast->Scope()->IsFunctionScope()) {
@@ -958,7 +958,13 @@ ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *
                 result.insert(variable);
             }
         }
-    });
+    };
+    // A deferred expression can consist of just the captured identifier.
+    if (root->IsIdentifier()) {
+        collect(root);
+    } else {
+        root->IterateRecursivelyPreorder(collect);
+    }
     return result;
 }
 

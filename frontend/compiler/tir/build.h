@@ -115,6 +115,7 @@ public:
     struct Parameter {
         varbinder::LocalVariable const *source;
         LocalBinding input;
+        bool written {};
     };
 
     FunctionBody(BodyBuilder const &builder, Span<Parameter const> params, Span<ir::Statement *const> statements);
@@ -131,6 +132,7 @@ public:
         return values.Bind(code_, initializer);
     }
 
+    bool Evaluate(tir::Value const *effect) const;
     bool BindReceiver(LocalBinding binding) const;
     bool ReturnIf(tir::Value const *condition, tir::Value const *value) const;
     // A transform can extend the inputs captured by nested bodies with its
@@ -159,12 +161,13 @@ struct BodyTransforms {
     std::unordered_map<ir::ScriptFunction const *, FunctionBody::Transform> bodies;
     // Entry points can already have explicit parameters supplying the inputs.
     std::unordered_map<ir::ScriptFunction const *, std::vector<varbinder::LocalVariable *>> explicitInputs;
-    std::unordered_set<ir::ScriptFunction const *> capturesInputs;
+    std::unordered_set<ir::AstNode const *> capturesInputs;
     std::unordered_map<ir::AstNode const *, Arguments> calls;
     // Replace a parameterless static call at its use site, including in lifted bodies.
     std::unordered_map<ir::CallExpression const *, std::function<tir::Value const *(Inputs)>> replacements;
     std::unordered_map<ir::Expression const *, Argument> arguments;
 
+    bool IsThunk(ir::AstNode const *node) const;
     Span<checker::Type *const> Prefix(checker::Signature const *signature) const;
 };
 

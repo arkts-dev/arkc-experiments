@@ -14,15 +14,37 @@
  */
 
 module arkui.incremental.runtime
-import { StateContext } from 'arkui.incremental.runtime.state';
-export class TestNode {}
+import { StateContext, Input } from 'arkui.incremental.runtime.state';
+import { memo, memo_intrinsic } from 'arkui.incremental.runtime.annotations';
+import { __context, __id } from 'arkui.incremental.runtime.internals';
+import { memoEntry2 } from 'arkui.incremental.runtime.memo.entry';
+import { TestNode } from 'arkui.incremental.runtime.memo.testing';
+export { StateContext } from 'arkui.incremental.runtime.state';
+export { TestNode } from 'arkui.incremental.runtime.memo.testing';
+
+export function mutableState<T>(value: T): Input<T> { return new Input<T>(value); }
+@memo
+export function remember<T>(make: () => T): T { return make(); }
+@memo
+export function rememberMutableState<T>(make: () => T): Input<T> { return mutableState<T>(make()); }
+
+@memo_intrinsic
+export function RepeatByArray<T>(items: Array<T>, key: (item: T, index: int) => int,
+                                 @memo draw: (item: T, index: int) => void): void {
+    for (let i = 0; i < items.length; i++) {
+        memoEntry2<T, int, void>(__context(), __id() + key(items[i], i), draw, items[i], i);
+    }
+}
+
 export class Manager {
-    updatableNode<T>(root: T, draw: (ctx: StateContext) => void): T {
-        draw(new StateContext());
+    updatableNode<T extends TestNode>(root: T, draw: (ctx: StateContext) => void): T {
+        const context = new StateContext();
+        context.node = root;
+        root.draw = () => { draw(context); };
         return root;
     }
 }
 export function initCurrentStateManager(enabled: boolean): void {}
 export function getCurrentStateManager(): Manager { return new Manager(); }
-export function testTick(root: TestNode): void {}
+export function testTick(root: TestNode): void { root.draw(); }
 export { memoEntry1 } from 'arkui.incremental.runtime.memo.entry';

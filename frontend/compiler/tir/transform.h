@@ -16,13 +16,12 @@
 #ifndef ES2PANDA_COMPILER_TIR_TRANSFORM_H
 #define ES2PANDA_COMPILER_TIR_TRANSFORM_H
 
+#include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/value.h"
 
-#include <optional>
 #include <unordered_map>
-#include <unordered_set>
 #include <variant>
 #include <vector>
 
@@ -50,7 +49,7 @@ tir::EntryLayout *CreateEntryLayout(public_lib::Context *ctx, ir::ScriptFunction
 
 struct PlannedCalls {
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
-    std::unordered_set<varbinder::Variable const *> shared;
+    LocalUsage locals;
     std::vector<std::variant<DeferredClosure, DeferredMethodReference>> closures;
 
     tir::Value const *BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
@@ -75,9 +74,6 @@ struct LiftedInputs {
 bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source, tir::Block &code, PlannedCalls &calls,
                       Span<varbinder::LocalVariable *const> leading, FunctionBody::Transform const &transform,
                       LiftedInputs *lifted = nullptr);
-bool BuildThunkBody(public_lib::Context *ctx, PreparedClosure const &closure, tir::Block &code, PlannedCalls &calls);
-std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::ScriptFunction *function,
-                                       PlannedCalls *calls = nullptr);
 
 }  // namespace ark::es2panda::compiler
 

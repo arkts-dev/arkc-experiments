@@ -519,8 +519,7 @@ static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *m
         }
     }
     PlannedCalls calls;
-    auto shared = FindSharedLocals(allocator, source);
-    calls.shared.insert(shared.begin(), shared.end());
+    calls.locals = AnalyzeLocals(source, transforms);
     if (!BuildAdaptedBody(ctx, source, code, calls, {leading.data(), leading.size()}, transform, &lifted) ||
         !calls.InstallClosures(ctx, ctx->entryLayouts)) {
         return false;
