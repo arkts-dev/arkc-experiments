@@ -1,4 +1,0 @@
-# Unified diff context lines contain a literal space even for blank lines.
-koalaui-*-arkruntime.patch whitespace=-blank-at-eol,-blank-at-eof
-koalaui-interop-ani-annotations.patch whitespace=-blank-at-eol,-blank-at-eof
-arkui3-0.4.13-device-force-context.patch whitespace=-blank-at-eol,-blank-at-eof

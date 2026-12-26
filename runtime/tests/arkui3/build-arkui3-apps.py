@@ -185,7 +185,8 @@ def main():
     if collect_profiles: profiles.mkdir(exist_ok=True)
     def profile(label):
         return str(profiles/(label+'-%m-%p.profraw')) if collect_profiles else os.devnull
-    env=os.environ.copy()
+    # Optional live-service tests must not opt in via a developer's shell.
+    env = {name: os.environ[name] for name in os.environ if not name.endswith('_API_KEY')}
     env.update({'PANDA_SDK_PATH':str(ROOT/'build/arkui3-toolchain'),'ARKUI3_SDK_ROOT':str(SDK),
                 'ARK_PATH':str(ark_build/'bin/ark'),'ARKLINK_PATH':str(ark_build/'bin/ark_link'),
                 'CMAKE_BUILD_PARALLEL_LEVEL':os.environ.get('BUILD_JOBS','24'),
