@@ -116,7 +116,7 @@ function BitVector_resize_Func_004() {
     bitVector.push(0);
     bitVector.push(1);
     bitVector.push(0);
-    let exceptionCheck = (e: Error): boolean | string => {
+    let exceptionCheck = (e: Throwable): boolean | string => {
         if (e instanceof Error) {
             return e.name == "BusinessError" &&
                 e.message === `The value of "length" is out of range. It must be >= 0. Received value is: -4` &&

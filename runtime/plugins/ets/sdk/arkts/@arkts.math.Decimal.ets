@@ -1336,7 +1336,7 @@ export class Decimal {
                 n += '0';
             }
             s = Math.sqrt(Utils.toNumber(n));
-            e = Math.floor((e + 1) / 2) - (e < 0 ? 1 : e % 2 );
+            e = Math.floor((e + 1) / 2) - (e < 0 ? 1.0 : e % 2);
             if (s == Infinity) {
                 n = '5e' + e;
             } else {
@@ -3475,7 +3475,7 @@ class Utils {
         // E.g. if within the word 3487563 the first rounding digit is 5,
         // then i = 4, k = 1000, rd = 3487563 % 1000 = 563
         k = Math.pow(10, LOG_BASE - i);
-        let rd = di < d.length ? d[di] % k | 0 : 0;
+        let rd = di < d.length ? d[di] % k | 0 : 0 as long;
         let r: boolean = false;
         if (repeating == undefined) {
             if (i < 3) {
@@ -3673,7 +3673,7 @@ class Utils {
             let roundUp = (rm != undefined && rm! < 4)
                 ? (rd || isTruncated) && (rm == 0 || rm == (x.s < 0 ? 3 : 2))
                 : rd > 5 || rd == 5 && (rm == 4 || isTruncated || rm == 6 &&
-                ((i > 0 ? j > 0 ? w / Math.pow(10, digits - j) : 0 : xdi - 1 >= 0 ? xd![xdi - 1] : NaN) % 10) & 1 ||
+                ((i > 0 ? j > 0 ? w / Math.pow(10, digits - j) : 0.0 : xdi - 1 >= 0 ? xd![xdi - 1] : NaN) % 10) & 1 ||
                 rm == (x.s < 0 ? 8 : 7));
 
             if (signDigits < 1 || !(xd![0])) {
@@ -3785,9 +3785,9 @@ class Utils {
         let qd = new Array<double>();
         q.digits = qd;
         let i: int;
-        for (i = 0; i < yL && yd[i] == (i < xL ? xd[i] || 0 : 0); i++);
+        for (i = 0; i < yL && yd[i] == (i < xL ? xd[i] : 0.0); i++);
 
-        if (i < yL && yd[i] > (i < xL ? xd[i] || 0 : 0)) {
+        if (i < yL && yd[i] > (i < xL ? xd[i] : 0.0)) {
             e--;
         }
         let sd: double;
@@ -3813,7 +3813,7 @@ class Utils {
                 sd++;
                 let t: double;
                 for (; (i < xL || k) && sd--; i++) {
-                    t = k * base + (i < xd.length ? (xd[i] || 0) : 0);
+                    t = k * base + (i < xd.length ? xd[i] : 0.0);
                     qd.push(t / ydv | 0);
                     k = t % ydv | 0;
                 }

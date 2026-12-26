@@ -17,7 +17,10 @@ import { collections } from "@arkts.collections";
 import { Decimal, DecimalConfig } from "@arkts.math.Decimal";
 
 function checkError(action: () => void, code: int, message: string): void {
-    arktest.expectThrow(action, (e: Error) => {
+    arktest.expectThrow(action, (e: Throwable) => {
+        if (!(e instanceof Error)) {
+            return false;
+        }
         arktest.assertEQ(e.name, "BusinessError");
         arktest.assertEQ(e.code, code);
         arktest.assertEQ(e.message, message);

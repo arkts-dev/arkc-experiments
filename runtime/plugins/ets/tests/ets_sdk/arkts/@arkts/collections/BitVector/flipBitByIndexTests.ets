@@ -74,7 +74,7 @@ function BitVector_flipBitByIndex_Func_002() {
     bitVector.push(1);
     bitVector.push(0);
 
-    let exceptionCheck = (e: Error): boolean | string => {
+    let exceptionCheck = (e: Throwable): boolean | string => {
         if (e instanceof Error) {
             return e.name == "BusinessError" && e.code === OutOfBoundsErrorCodeId &&
                 e.message === `The value of "index" is out of range. It must be >= 0 && <= 7. Received value is: 20`;
