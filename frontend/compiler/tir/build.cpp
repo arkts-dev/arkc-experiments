@@ -2498,7 +2498,7 @@ static tir::Value const *BuildUpdateValue(BodyBuilder const &body, ir::Expressio
                                             : BuildBigIntOperand(body, assignment->Right(), false);
         return right == nullptr ? nullptr : tir::ValueBuilder(body.ctx, expr).Binary(op, previous, right, operation);
     }
-    if (!width->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR)) {
+    if (!width->HasTypeFlag(checker::TypeFlag::NUMERIC | checker::TypeFlag::CHAR | checker::TypeFlag::BOOLEAN)) {
         return nullptr;
     }
     auto *from = checker->MaybeUnboxInRelation(previous->Type());
@@ -3838,8 +3838,50 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
     return relation->IsIdenticalTo(expr->TsType(), binding.Type()) ? value : values.Cast(value, expr->TsType());
 }
 
+static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &steps, varbinder::Scope *scope,
+                         varbinder::LocalVariable *binding, ir::AstNode const *origin, tir::Value const *input);
+
+// An unbraced arm does not introduce a scope. Reserve its bindings in
+// the enclosing block even if a constant condition discards that arm.
+static bool DeclareBranchLocals(BodyBuilder const &body, tir::Block &block, ir::Statement *arm)
+{
+    if (arm == nullptr) {
+        return true;
+    }
+    if (arm->IsIfStatement()) {
+        auto *branch = arm->AsIfStatement();
+        return DeclareBranchLocals(body, block, branch->Consequent()) &&
+               DeclareBranchLocals(body, block, branch->Alternate());
+    }
+    if (!arm->IsVariableDeclaration()) {
+        return true;
+    }
+    auto declare = [&](auto *id) {
+        if (id->IsOmittedExpression()) {
+            return true;
+        }
+        auto *slot = id->Variable()->AsLocalVariable();
+        return DeclareLocal(body, block.statements, block.scope, slot, id, nullptr);
+    };
+    for (auto *decl : arm->AsVariableDeclaration()->Declarators()) {
+        auto *id = decl->Id();
+        if (id->IsDestructuring()) {
+            auto const &elements = id->AsDestructuring()->Elements();
+            if (!std::all_of(elements.begin(), elements.end(), declare)) {
+                return false;
+            }
+        } else if (!declare(id)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool BodyBuilder::Branch(tir::Block &block, ir::IfStatement *statement) const
 {
+    if (!statement->Parent()->IsIfStatement() && !DeclareBranchLocals(*this, block, statement)) {
+        return false;
+    }
     auto *test = statement->Test();
     auto *allocator = ctx->Allocator();
     auto const known = test->IsBigIntLiteral() ? std::nullopt : checker::GetLiteralTruthiness(test);
@@ -3927,9 +3969,6 @@ bool BodyBuilder::For(tir::Block &block, ir::ForUpdateStatement *statement) cons
 
 static varbinder::LocalVariable *DeclareStorage(BodyBuilder const &body, varbinder::Scope *scope,
                                                 varbinder::LocalVariable *source);
-static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &steps, varbinder::Scope *scope,
-                         varbinder::LocalVariable *binding, ir::AstNode const *origin, tir::Value const *input);
-
 bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
 {
     auto *checker = ctx->GetChecker();
@@ -4236,6 +4275,9 @@ static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &s
         return true;
     }
     if (body.calls == nullptr || body.calls->locals.shared.count(binding) == 0) {
+        if (input == nullptr) {
+            input = body.ctx->Allocator()->New<tir::Value>(tir::Value {origin, tir::DefaultValue {binding->TsType()}});
+        }
         steps.emplace_back(tir::Evaluate {input, DeclareStorage(body, scope, binding)});
         return true;
     }
@@ -4265,6 +4307,23 @@ static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &s
     return true;
 }
 
+static bool InitializeLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &steps, varbinder::Scope *scope,
+                            ir::VariableDeclarator const *decl, ir::Expression const *id, tir::Value const *input)
+{
+    if (!decl->Parent()->Parent()->IsIfStatement()) {
+        return DeclareLocal(body, steps, scope, id->Variable()->AsLocalVariable(), id, input);
+    }
+    if (decl->Init() == nullptr) {
+        return true;
+    }
+    auto *write = StoreLocal(body, id, body.Binding(id), input);
+    if (write == nullptr) {
+        return false;
+    }
+    steps.emplace_back(tir::Evaluate {write});
+    return true;
+}
+
 static bool BuildDestructuringDeclaration(BodyBuilder const &body, ArenaVector<tir::Statement> &steps,
                                           varbinder::Scope *scope, ir::VariableDeclarator const *declaration)
 {
@@ -4289,7 +4348,7 @@ static bool BuildDestructuringDeclaration(BodyBuilder const &body, ArenaVector<t
         if (stored == nullptr) {
             return false;
         }
-        return DeclareLocal(body, steps, scope, target->Variable()->AsLocalVariable(), target, stored);
+        return InitializeLocal(body, steps, scope, declaration, target, stored);
     });
 }
 
@@ -4332,8 +4391,7 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
         }
         auto *init = decl->Init();
         auto *type = slot->TsType();
-        bool const shared = calls != nullptr && calls->locals.shared.count(slot) != 0;
-        tir::Value const *value;
+        tir::Value const *value = nullptr;
         if (init == nullptr) {
             // An uninhabited local has no default value and no reachable read.
             if (type->IsNeverType()) {
@@ -4342,12 +4400,11 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
             if (type->IsVoidType()) {
                 return false;
             }
-            value = shared ? nullptr : ctx->Allocator()->New<tir::Value>(tir::Value {decl, tir::DefaultValue {type}});
         } else {
             value = Operand(init, type);
         }
         if ((value == nullptr && init != nullptr) ||
-            !DeclareLocal(*this, steps, scope, slot->AsLocalVariable(), decl, value)) {
+            !InitializeLocal(*this, steps, scope, decl, decl->Id(), value)) {
             return false;
         }
     }
