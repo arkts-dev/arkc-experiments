@@ -909,7 +909,7 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     classDefinition->SetReferencedMethod(info->reference);
 
     auto captures = CreateLambdaStorage(ctx, classDefinition, info, &substitution);
-    auto *constructor = CreateFieldConstructor(checker, captures);
+    auto *constructor = CreateFieldConstructor(ctx, captures);
     classDefinition->EmplaceBody(constructor);
     constructor->SetParent(classDefinition);
 

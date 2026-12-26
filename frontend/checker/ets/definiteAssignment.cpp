@@ -1028,7 +1028,8 @@ bool AssignmentAnalysis::CheckClassProperty(const ir::AstNode *node, const ir::A
             return false;
         }
 
-        if (node->HasAnyModifier(ir::ModifierFlags::DEFINITE) || node->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
+        if (node->HasAnyModifier(ir::ModifierFlags::DEFINITE) ||
+            (node->IsClassProperty() && node->AsClassProperty()->BasePropertyVar() != nullptr)) {
             return false;
         }
 

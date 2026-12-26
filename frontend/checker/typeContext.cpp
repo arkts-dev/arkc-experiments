@@ -93,8 +93,4 @@ void GlobalTypeContext::CacheObjectInstantiation(ObjectType *source, const std::
     queries_.objectInstantiationMap_[source].emplace(key, value);
 }
 
-void GlobalTypeContext::ClearArrayInterning()
-{
-    interners_->arrays.clear();
-}
 }  // namespace ark::es2panda::checker

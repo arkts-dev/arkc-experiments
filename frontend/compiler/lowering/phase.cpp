@@ -22,6 +22,7 @@
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/ets/declGenPhase.h"
+#include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/enumLowering.h"
 #include "compiler/lowering/ets/exportAnonymousConst.h"
@@ -127,6 +128,7 @@ std::vector<Phase *> GetPhaseList()
         new SetJumpTargetPhase,
         new AnnotationCopyLowering,
         new CheckerPhase,
+        new FieldAccessorPhase,
         new SemanticLint,
         new LowerCheckedOptionalChains,
         new MetadataSerializationPhase,

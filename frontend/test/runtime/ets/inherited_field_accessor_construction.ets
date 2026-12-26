@@ -15,6 +15,9 @@
 
 
 interface AccessorContract<T> { value: T }
+class AccessorOwn implements AccessorContract<int> {
+    value: int = 11;
+}
 class AccessorStorage<T> {
     value: T;
     constructor(value: T) { this.value = value; }
@@ -42,6 +45,11 @@ function main(): void {
     arktest.assertEQ(first.value, "next");
     arktest.assertEQ(replaceNumber(second, 9), 7);
     arktest.assertEQ(second.value, 9);
+    let local = new AccessorOwn();
+    arktest.assertEQ(replaceNumber(local, 13), 11);
+    arktest.assertEQ(local.value, 13);
+    local.value = 15;
+    arktest.assertEQ(replaceNumber(local, 17), 15);
     let root = new AccessorStorage<string>("root");
     arktest.assertEQ(root.value, "root");
 }

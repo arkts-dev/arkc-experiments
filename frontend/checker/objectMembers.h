@@ -46,7 +46,6 @@ public:
     bool IsComplete(ObjectType const *object) const;
     void Insert(ObjectType const *object, PropertyType kind, varbinder::LocalVariable *variable,
                 util::StringView name = util::StringView {});
-    void Invalidate();
     static void ReplaceDeclarationSignature(Signature const *previous, Signature const *current);
 
 private:

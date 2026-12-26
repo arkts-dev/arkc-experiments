@@ -126,12 +126,12 @@ static void AddAnonClassFieldAndAccessors(public_lib::Context *ctx, ArenaVector<
     }
     SetSourceRangesRecursively(field, ifaceMethod->Range());
 
-    classBody.emplace_back(CreateFieldAccessor(ctx->GetChecker(), field, fieldType, isSetter));
+    classBody.emplace_back(CreateFieldAccessor(ctx, field, fieldType, isSetter));
     // LEGACY a single field cannot implement overloaded setters. The
     // generated class check diagnoses missing implementations even for
     // exported interfaces that never appear in an object literal.
     if (ifaceMethod->Overloads().size() == 1U) {
-        classBody.emplace_back(CreateFieldAccessor(ctx->GetChecker(), field, fieldType, !isSetter));
+        classBody.emplace_back(CreateFieldAccessor(ctx, field, fieldType, !isSetter));
     }
 }
 
@@ -324,9 +324,7 @@ static void TransformMethodBody(public_lib::Context *ctx, ir::AstNode *const bod
 static void AddMethodsFromLiteral(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &classBody,
                                   ir::ObjectExpression *const objectExpr)
 {
-    auto *checker = ctx->GetChecker();
     auto *allocator = ctx->Allocator();
-
     std::vector<CapturedVariable> capturedVariables {};
     auto &properties = objectExpr->Properties();
 
@@ -354,10 +352,10 @@ static void AddMethodsFromLiteral(public_lib::Context *ctx, ArenaVector<ir::AstN
 
             TransformMethodBody(ctx, function->Body(), objectExpr->TsType(), scope, capturedVariables);
 
-            auto *const funcExpr = checker->AllocNode<ir::FunctionExpression>(function);
+            auto *const funcExpr = ctx->AllocNode<ir::FunctionExpression>(function);
             funcExpr->SetRange(function->Range());
 
-            auto *const method = checker->AllocNode<ir::MethodDefinition>(
+            auto *const method = ctx->AllocNode<ir::MethodDefinition>(
                 ir::MethodDefinitionKind::METHOD, ident->Clone(allocator, nullptr), funcExpr,
                 ir::ModifierFlags::PUBLIC | ir::ModifierFlags::OVERRIDE, allocator, false);
             method->SetRange((*it)->Range());
@@ -437,11 +435,12 @@ static void AddTypedMembers(public_lib::Context *ctx, ArenaVector<ir::AstNode *>
     }
 }
 
-static void CheckImplementation(checker::Checker *checker, ir::ClassDeclaration *classDecl,
+static void CheckImplementation(public_lib::Context *ctx, ir::ClassDeclaration *classDecl,
                                 checker::ObjectType *templateSource)
 {
     auto *classDef = classDecl->Definition();
-    auto *allocator = checker->Allocator();
+    auto *checker = ctx->GetChecker();
+    auto *allocator = ctx->Allocator();
     // Remapping can instantiate inherited utility views of fresh parameters.
     // Validate those obligations only after normal header checking publishes
     // their bounds.
@@ -463,7 +462,7 @@ static void CheckImplementation(checker::Checker *checker, ir::ClassDeclaration 
                 return node;
             }
             auto *input = checker::TypeResolver(checker).Resolve(node->AsOpaqueTypeNode());
-            auto *replacement = checker->ProgramAllocNode<ir::OpaqueTypeNode>(
+            auto *replacement = ctx->AllocNode<ir::OpaqueTypeNode>(
                 input->Substitute(checker->Relation(), &substitution), allocator);
             replacement->SetParent(node->Parent());
             replacement->SetRange(node->Range());
@@ -579,9 +578,9 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     auto const original = isInterface ? decl->AsTSInterfaceDeclaration()->InternalName()
                                       : decl->AsClassDefinition()->InternalName();
     util::UString name(GenerateAnonClassName(ctx, original.Utf8(), literal != nullptr), allocator);
-    auto *classId = checker->ProgramAllocNode<ir::Identifier>(name.View(), allocator);
+    auto *classId = ctx->AllocNode<ir::Identifier>(name.View(), allocator);
 
-    auto *classDef = checker->ProgramAllocNode<ir::ClassDefinition>(
+    auto *classDef = ctx->AllocNode<ir::ClassDefinition>(
         allocator, classId, ir::ClassDefinitionModifiers::CLASS_DECL, ir::ModifierFlags::NONE);
 
     classDef->SetAnonymousModifier();
@@ -590,24 +589,24 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
         ClearTypesVariablesAndScopes(parameters);
         classDef->SetTypeParams(parameters);
     }
+    auto *base = ctx->AllocNode<ir::OpaqueTypeNode>(source, allocator);
     if (!isInterface) {
-        classDef->SetSuper(checker->ProgramAllocNode<ir::OpaqueTypeNode>(source, allocator));
+        classDef->SetSuper(base);
     } else {
-        auto *implements = checker->ProgramAllocNode<ir::TSClassImplements>(
-            checker->ProgramAllocNode<ir::OpaqueTypeNode>(source, allocator));
+        auto *implements = ctx->AllocNode<ir::TSClassImplements>(base);
         implements->SetParent(classDef);
         classDef->EmplaceImplements(implements);
 
-        auto *id = checker->ProgramAllocNode<ir::Identifier>(Signatures::INTERFACE_OBJ_LITERAL, allocator);
+        auto *id = ctx->AllocNode<ir::Identifier>(Signatures::INTERFACE_OBJ_LITERAL, allocator);
         id->SetAnnotationUsage();
-        auto *annotation = checker->ProgramAllocNode<ir::AnnotationUsage>(id, allocator);
+        auto *annotation = ctx->AllocNode<ir::AnnotationUsage>(id, allocator);
         annotation->AddModifiers(ir::ModifierFlags::ANNOTATION_USAGE);
         annotation->SetParent(classDef);
         id->SetParent(annotation);
         classDef->EmplaceAnnotation(annotation);
         SetSourceRangesRecursively(annotation, range);
     }
-    auto *classDecl = checker->ProgramAllocNode<ir::ClassDeclaration>(classDef, allocator);
+    auto *classDecl = ctx->AllocNode<ir::ClassDeclaration>(classDef, allocator);
     classDecl->SetRange(range);
     classDef->SetRange(range);
     classDef->SetOriginalNode(literal);
@@ -630,7 +629,7 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     } else if (literal != nullptr) {
         AddMethodsFromLiteral(ctx, classBody, literal);
     }
-    auto *constructor = CreateFieldConstructor(checker, readonlyFields);
+    auto *constructor = CreateFieldConstructor(ctx, readonlyFields);
     classBody.emplace_back(constructor);
 
     classDef->AddProperties(std::move(classBody));
@@ -643,7 +642,7 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     for (auto [parameter, type] : typeParameters) {
         parameter->Name()->Variable()->SetTsType(type);
     }
-    CheckImplementation(checker, classDecl, templateSource);
+    CheckImplementation(ctx, classDecl, templateSource);
     RefineSourceRanges(classDecl);
     if (checker->IsAnyError() || !ctx->ShouldEmit(constructor->Function())) {
         return classDecl;
@@ -877,8 +876,6 @@ static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker,
     // worklist includes those contracts and removes methods already implemented.
     // Only a field-only carrier can be generated here. Object literals supplying
     // methods use the per-expression implementation path instead.
-    // Retained opaque types may outlive a recheck cache. Request completed
-    // validation, rather than assuming a parent worklist was already populated.
     return checker->ValidateOverriding(classDef->TsType()->AsObjectType(), classDef->Start()).empty();
 }
 

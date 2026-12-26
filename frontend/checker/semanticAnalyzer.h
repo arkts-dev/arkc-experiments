@@ -65,12 +65,6 @@ public:
     bool DeferArgumentCheck(Type *source, Type *target, ir::Expression *value,
                             std::function<bool(Type *, Type *, ir::Expression *)> check);
 
-    void Reset()
-    {
-        ES2PANDA_ASSERT(flow_ == &rootFlow_ && bodyGraphs_ == nullptr);
-        rootFlow_ = FlowState(checker_);
-    }
-
     explicit SemanticAnalyzer(Checker *checker) : checker_(checker), rootFlow_(checker) {}
     ~SemanticAnalyzer() = default;
     NO_COPY_SEMANTIC(SemanticAnalyzer);

@@ -1813,7 +1813,6 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
                 bases.push_back(it->Function());
             }
         }
-        signature->Function()->AddModifiers(ir::ModifierFlags::OVERRIDE);
         isOverridingAnySignature = true;
     }
 
@@ -2000,50 +1999,6 @@ std::string Checker::GetAsyncImplName(ir::MethodDefinition *asyncMethod)
     ir::Identifier *asyncName = scriptFunc->Id();
     ES2PANDA_ASSERT_POS(asyncName != nullptr, asyncMethod->Start());
     return GetAsyncImplName(asyncName->Name());
-}
-
-ir::MethodDefinition *Checker::CreateMethod(const util::StringView &name, ir::ModifierFlags modifiers,
-                                            ir::ScriptFunctionFlags flags, ArenaVector<ir::Expression *> &&params,
-                                            varbinder::FunctionParamScope *paramScope, ir::TypeNode *returnType,
-                                            ir::AstNode *body)
-{
-    auto *nameId = ProgramAllocNode<ir::Identifier>(name, Allocator());
-
-    auto *scope = Allocator()->New<varbinder::FunctionScope>(Allocator(), paramScope);
-    // clang-format off
-
-    auto *const func = ProgramAllocNode<ir::ScriptFunction>(
-        Allocator(), ir::ScriptFunction::ScriptFunctionData {
-            // CC-OFFNXT(G.FMT.05-CPP) project codestyle clang format off
-            body, ir::FunctionSignature(nullptr, std::move(params), returnType), flags, modifiers});
-    // clang-format on
-    ES2PANDA_ASSERT(func != nullptr);
-    func->SetScope(scope);
-    func->SetIdent(nameId);
-    if (body != nullptr && body->IsBlockStatement()) {
-        body->AsBlockStatement()->SetScope(scope);
-    }
-    ES2PANDA_ASSERT(scope != nullptr);
-    scope->BindNode(func);
-    paramScope->BindNode(func);
-    scope->BindParamScope(paramScope);
-    paramScope->BindFunctionScope(scope);
-
-    if (!func->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        auto classDef = Binder()->GetScope()->AsClassScope()->Node()->AsClassDefinition();
-        Binder()->AddFunctionThisParam(func);
-        func->Scope()->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable->SetTsType(classDef->TsType());
-    }
-
-    auto *funcExpr = ProgramAllocNode<ir::FunctionExpression>(func);
-
-    auto *nameClone = nameId->Clone(Allocator(), nullptr);
-
-    auto kind = func->IsConstructor() ? ir::MethodDefinitionKind::CONSTRUCTOR : ir::MethodDefinitionKind::METHOD;
-    auto *method = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
-        Allocator(), kind, nameClone, funcExpr, modifiers, Allocator(), false);
-
-    return method;
 }
 
 std::vector<ConstraintCheckRecord> &Checker::PendingConstraintCheckRecords()

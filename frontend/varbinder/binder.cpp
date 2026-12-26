@@ -1039,25 +1039,7 @@ static void BindImports(Binder *binder)
 
 static void TraverseAST(Binder *binder)
 {
-    auto &stmts = binder->Program()->Ast()->StatementsForUpdates();
-    if (binder->Program()->Is<util::ModuleKind::SIMULT_MAIN>()) {
-        stmts.clear();
-        return;
-    }
-
-    const auto moduleClass = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
-        return stmt->IsClassDeclaration() && stmt->AsClassDeclaration()->Definition()->IsGlobal();
-    });
-    if (moduleClass != stmts.end()) {
-        const auto begin = std::find_if(stmts.rbegin(), stmts.rend(), [](const ir::Statement *stmt) {
-                               return stmt->IsResolvedImportDeclaration();
-                           }).base();
-
-        const auto index = std::distance(begin, moduleClass);
-        std::rotate(begin, begin + index, begin + index + 1);
-    }
-
-    for (auto *stmt : stmts) {
+    for (auto *stmt : binder->Program()->Ast()->Statements()) {
         if (!stmt->IsResolvedImportDeclaration()) {
             binder->ResolveReference(stmt);
         }

@@ -22,8 +22,18 @@
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 #include "public/public.h"
+#include "varbinder/variable.h"
 
 namespace ark::es2panda::ir {
+
+const ClassProperty *ClassProperty::Storage() const
+{
+    auto *slot = this;
+    while (auto *base = slot->BasePropertyVar()) {
+        slot = base->Declaration()->Node()->AsClassProperty();
+    }
+    return slot;
+}
 
 void ClassProperty::SetTypeAnnotation(TypeNode *typeAnnotation)
 {
@@ -283,15 +293,17 @@ ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *co
         value->SetParent(clone);
     }
     if (typeAnnotation != nullptr) {
-        typeAnnotation->SetTsType(typeAnnotation->TsType());
         typeAnnotation->SetParent(clone);
     }
 
-    if (HasAnnotations()) {
-        clone->SetAnnotations(Annotations());
+    for (auto *annotation : Annotations()) {
+        clone->EmplaceAnnotation(annotation->Clone(allocator, clone));
     }
 
-    clone->SetBasePropertyVar(BasePropertyVar());
+    if (auto *base = BasePropertyVar()) {
+        clone->SetBasePropertyVar(base);
+    }
+    clone->accessors_ = accessors_;
     clone->SetRange(Range());
 
     return clone;

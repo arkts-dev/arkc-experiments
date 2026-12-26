@@ -86,10 +86,8 @@ bool RuntimeType::SameDescriptor(RuntimeType const &other) const
 
 RuntimeType const &RuntimeTypeQuery::Intern(RuntimeType value, std::string const &name)
 {
-    // The borrowed hierarchy belongs to one immutable declaration version. Rechecking can produce a new
-    // version with the same emitted name. Keep old results alive without letting
-    // them supply the hierarchy of the replacement; compound views likewise
-    // retain the exact versioned members from which they were projected.
+    // Distinct hierarchies may have the same emitted name. A projection
+    // retains the exact declaration and members it was computed from.
     auto range = storage_.representations.equal_range(name);
     for (auto it = range.first; it != range.second; ++it) {
         auto const &previous = it->second;
@@ -633,15 +631,6 @@ RuntimeType const &RuntimeTypeQuery::ReadForUse(Type const *type, RuntimeTypeUse
 std::vector<RuntimeType const *> const &RuntimeTypeQuery::Records() const
 {
     return storage_.records;
-}
-
-void RuntimeTypeQuery::Invalidate()
-{
-    auto lock = Lock();
-    storage_.projections.clear();
-    storage_.erasedApplications.clear();
-    storage_.referenceCycles.clear();
-    storage_.layoutCycles.clear();
 }
 
 static void WalkAwaitedConstituents(GlobalTypeContext const &types, Type const *type,

@@ -81,11 +81,7 @@ ir::ClassProperty const *FieldStorage(varbinder::Variable const *field)
     if (node == nullptr || !node->IsClassProperty()) {
         return nullptr;
     }
-    auto *property = node->AsClassProperty();
-    while (property->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
-        property = property->BasePropertyVar()->Declaration()->Node()->AsClassProperty();
-    }
-    return property;
+    return node->AsClassProperty()->Storage();
 }
 
 FieldLayout FieldLayout::From(ir::ClassProperty const *slot)
@@ -1148,7 +1144,7 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             }
             bool const needsStore =
                 isStatic || init->hasInitializer ||
-                (slot->IsReferenceType() && !init->field->HasAnyModifier(ir::ModifierFlags::OVERRIDE));
+                (slot->IsReferenceType() && init->field->BasePropertyVar() == nullptr);
             if ((init->value != nullptr) != needsStore ||
                 (needsStore &&
                  (!VerifyValue(relation, function, locals, *init->value, init->hasInitializer ? nullptr : slot) ||

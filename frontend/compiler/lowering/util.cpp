@@ -25,7 +25,9 @@
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
@@ -37,6 +39,7 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/annotationUsage.h"
+#include "ir/statements/blockStatement.h"
 #include "ir/statements/functionDeclaration.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -67,6 +70,40 @@ ir::AnnotationUsage *CreateArkruntimeAnnotation(public_lib::Context *ctx, std::s
     auto *annotation = ctx->AllocNode<ir::AnnotationUsage>(reference, allocator);
     annotation->AddModifiers(ir::ModifierFlags::ANNOTATION_USAGE);
     return annotation;
+}
+
+ir::MethodDefinition *CreateBoundMethod(public_lib::Context *ctx, util::StringView name, ir::ModifierFlags modifiers,
+                                        ir::ScriptFunctionFlags flags, ArenaVector<ir::Expression *> &&params,
+                                        varbinder::FunctionParamScope *paramScope, ir::TypeNode *returnType,
+                                        ir::AstNode *body)
+{
+    auto *allocator = ctx->Allocator();
+    auto *scope = allocator->New<varbinder::FunctionScope>(allocator, paramScope);
+    auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
+    auto *function = ctx->AllocNode<ir::ScriptFunction>(
+        allocator, ir::ScriptFunction::ScriptFunctionData {
+                       body, ir::FunctionSignature(nullptr, std::move(params), returnType), flags, modifiers});
+    function->SetScope(scope);
+    function->SetIdent(id);
+    if (body != nullptr && body->IsBlockStatement()) {
+        body->AsBlockStatement()->SetScope(scope);
+    }
+    scope->BindNode(function);
+    paramScope->BindNode(function);
+    scope->BindParamScope(paramScope);
+    paramScope->BindFunctionScope(scope);
+
+    if (!function->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+        auto *binder = ctx->GetChecker()->Binder();
+        auto *owner = binder->GetScope()->AsClassScope()->Node()->AsClassDefinition();
+        binder->AddFunctionThisParam(function);
+        scope->Find(varbinder::Binder::MANDATORY_PARAM_THIS).variable->SetTsType(owner->TsType());
+    }
+
+    auto kind = function->IsConstructor() ? ir::MethodDefinitionKind::CONSTRUCTOR : ir::MethodDefinitionKind::METHOD;
+    return ctx->AllocNode<ir::MethodDefinition>(kind, id->Clone(allocator, nullptr),
+                                                ctx->AllocNode<ir::FunctionExpression>(function), modifiers, allocator,
+                                                false);
 }
 
 ir::Expression *CreateMethodReference(public_lib::Context *ctx, MethodInvocation invocation,

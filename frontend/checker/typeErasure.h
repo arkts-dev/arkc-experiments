@@ -87,7 +87,6 @@ public:
     // Enumeration requires the code-generation join barrier; emission may register
     // entries concurrently before that barrier. Values themselves are immutable.
     std::vector<RuntimeType const *> const &Records() const;
-    void Invalidate();
 
 private:
     friend class TypeRelation;

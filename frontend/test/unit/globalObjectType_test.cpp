@@ -1189,7 +1189,7 @@ TEST_F(GlobalObjectTypeTest, TypeViewsKeepIndependentInterners)
     EXPECT_TRUE(firstInserted);
     EXPECT_TRUE(secondInserted);
     EXPECT_NE(firstArray, secondArray);
-    first.ClearArrayInterning();
+    EXPECT_EQ(first.InternArray(element, true).first, firstArray);
     auto [stillSecond, inserted] = second.InternArray(secondElement, true);
     EXPECT_FALSE(inserted);
     EXPECT_EQ(stillSecond, secondArray);
@@ -6547,7 +6547,6 @@ TEST_F(GlobalObjectTypeTest, RuntimeProjectionInvalidationKeepsPublishedValuesAl
     checker::TypeParameter parameter(types, nullptr, types.GlobalTypes()->GlobalIntType());
     auto const &before = query.Get(&parameter);
     checker::TypeParameter replacement(types, nullptr, types.GlobalTypes()->GlobalLongType());
-    query.Invalidate();
     EXPECT_EQ(query.Get(&replacement).primitive, checker::TypeFlag::LONG);
     EXPECT_EQ(query.Get(&parameter).primitive, checker::TypeFlag::INT);
     EXPECT_EQ(before.primitive, checker::TypeFlag::INT);
@@ -6688,7 +6687,6 @@ TEST_F(GlobalObjectTypeTest, RuntimeProjectionDoesNotReuseAnEarlierDeclarationHi
     checker::RuntimeTypeQuery query(types);
     auto const &published = query.Get(before);
     EXPECT_TRUE(checker->Relation()->IsRuntimeSubtypeOf(before, parent));
-    query.Invalidate();
     auto const &replacement = query.Get(after);
     EXPECT_NE(&published, &replacement);
     EXPECT_TRUE(published == replacement);
@@ -6906,7 +6904,6 @@ TEST_F(GlobalObjectTypeTest, RecursiveUnionArrayProjectionDoesNotDependOnQueryRo
                             [&](auto *member) { return *member == query.Get(array); }));
     auto *matrix = checker->CreateArrayType(array, false);
     EXPECT_EQ(query.Get(matrix).rank, 2U);
-    query.Invalidate();
     EXPECT_EQ(query.Get(array).name.Mutf8(), arrayName);
     EXPECT_EQ(query.Get(alias).name.Mutf8(), aliasName);
     EXPECT_EQ(query.Get(matrix).rank, 2U);

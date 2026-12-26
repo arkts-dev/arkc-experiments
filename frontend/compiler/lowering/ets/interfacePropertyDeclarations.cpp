@@ -49,23 +49,22 @@
 
 namespace ark::es2panda::compiler {
 
-static ir::BlockStatement *CreateInterfacePropertyBody(checker::Checker *checker, bool isSetter, bool isOptional)
+static ir::BlockStatement *CreateInterfacePropertyBody(public_lib::Context *ctx, bool isSetter, bool isOptional)
 {
     if (!isOptional) {
         return nullptr;
     }
-    auto *allocator = checker->Allocator();
+    auto *allocator = ctx->Allocator();
     ArenaVector<ir::Statement *> statements(allocator->Adapter());
     if (isSetter) {
-        auto *name = checker->ProgramAllocNode<ir::Identifier>(Signatures::INVALID_STOREACCESS_ERROR, allocator);
+        auto *name = ctx->AllocNode<ir::Identifier>(Signatures::INVALID_STOREACCESS_ERROR, allocator);
         ArenaVector<ir::Expression *> arguments(allocator->Adapter());
-        auto *error = checker->ProgramAllocNode<ir::NewClassInstanceExpression>(name, std::move(arguments));
-        statements.push_back(checker->ProgramAllocNode<ir::ThrowStatement>(error));
+        auto *error = ctx->AllocNode<ir::NewClassInstanceExpression>(name, std::move(arguments));
+        statements.push_back(ctx->AllocNode<ir::ThrowStatement>(error));
     } else {
-        statements.push_back(checker->ProgramAllocNode<ir::ReturnStatement>(
-            checker->ProgramAllocNode<ir::UndefinedLiteral>()));
+        statements.push_back(ctx->AllocNode<ir::ReturnStatement>(ctx->AllocNode<ir::UndefinedLiteral>()));
     }
-    return checker->ProgramAllocNode<ir::BlockStatement>(allocator, std::move(statements));
+    return ctx->AllocNode<ir::BlockStatement>(allocator, std::move(statements));
 }
 
 static bool HasUndefinedAnnotation(const ir::TypeNode *annotation)
@@ -135,7 +134,7 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
     }
     auto *function = Context()->AllocNode<ir::ScriptFunction>(
         allocator, ir::ScriptFunction::ScriptFunctionData {
-                       CreateInterfacePropertyBody(Context()->GetChecker(), isSetter, isOptional && !isDeclare),
+                       CreateInterfacePropertyBody(Context(), isSetter, isOptional && !isDeclare),
                        ir::FunctionSignature(nullptr, std::move(parameters), resultType), functionFlags, flags});
     auto *method = Context()->AllocNode<ir::MethodDefinition>(
         isSetter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET,

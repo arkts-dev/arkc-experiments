@@ -38,7 +38,6 @@
 #include "checker/types/ets/wildcardType.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -101,16 +100,24 @@ using TypeSet = std::unordered_set<varbinder::Variable *>;
 static bool CheckDefaultTypeParameter(Checker *checker, const ir::TSTypeParameter *param, TypeSet &typeParameterDecls);
 static void SetUpTypeParameterConstraint(Checker *checker, ir::TSTypeParameter *param);
 
-struct Accessor final {
-    bool isGetter {false};
-    bool isSetter {false};
-    bool isExternal {false};
-};
+static bool HasInterfaceFieldAccessors(ir::ClassDefinition const *owner, ir::ClassProperty const *field)
+{
+    auto generated = [&](auto &&self, ir::MethodDefinition const *method) -> bool {
+        if (method->OriginalNode() == field && (method->IsGetter() || method->IsSetter())) {
+            return true;
+        }
+        return std::any_of(method->Overloads().begin(), method->Overloads().end(),
+                           [&](auto *overload) { return self(self, overload); });
+    };
+    return std::any_of(owner->Body().begin(), owner->Body().end(), [&](auto *node) {
+        return node->IsMethodDefinition() && generated(generated, node->AsMethodDefinition());
+    });
+}
 
 static void GetInterfacesOfClass(Checker *checker, ObjectType *type);
 static void GetInterfacesOfClass(Checker *checker, ObjectType *type, ArenaVector<ObjectType *> &interfaces);
-static void AddAccessorFlagsForOptionalPropInterface(Checker *checker, ObjectType *classType, ObjectType *interfaceType,
-                                                     ir::MethodDefinition *ifaceMethod);
+static void RecordDefaultAccessor(Checker *checker, ObjectType *classType, ObjectType *interfaceType,
+                                  ir::MethodDefinition *ifaceMethod);
 static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType);
 static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *type,
                                                const lexer::SourcePosition &pos);
@@ -1331,7 +1338,7 @@ static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType)
     for (auto *const &interface : interfaces) {
         for (auto *const &prop : interface->Methods(checker)) {
             ir::MethodDefinition *node = prop->Declaration()->Node()->AsMethodDefinition();
-            AddAccessorFlagsForOptionalPropInterface(checker, classType, interface, node);
+            RecordDefaultAccessor(checker, classType, interface, node);
             if (prop->TsType()->IsTypeError()) {
                 continue;
             }
@@ -1378,14 +1385,11 @@ static void CollectImplementedMethodsFromInterfaces(Checker *checker, ObjectType
 static void ValidateAbstractSignature(Checker *checker, std::vector<MethodType *>::iterator &it,
                                       std::vector<MethodType *> &abstractsToBeImplemented,
                                       const std::vector<Signature const *> &implementedSignatures,
-                                      bool &functionOverridden, Accessor &isGetSetExternal)
+                                      bool &functionOverridden)
 {
     auto remaining = (*it)->CallSignatures();
     for (auto abstractSignature = remaining.begin(); abstractSignature != remaining.end();) {
         bool foundSignature = false;
-        isGetSetExternal.isGetter = (*abstractSignature)->HasSignatureFlag(SignatureFlags::GETTER);
-        isGetSetExternal.isSetter = (*abstractSignature)->HasSignatureFlag(SignatureFlags::SETTER);
-        isGetSetExternal.isExternal = (*abstractSignature)->Function()->IsExternal();
         for (auto *const implemented : implementedSignatures) {
             auto *completed = ResolveInferredReturnType(checker, implemented);
             // A default belongs to its declaring interface's hierarchy. A
@@ -1435,65 +1439,78 @@ static void ValidateAbstractSignature(Checker *checker, std::vector<MethodType *
     }
 }
 
-static void ValidateNonOverriddenFunction(Checker *checker, ObjectType *classType,
-                                          std::vector<MethodType *>::iterator &it,
-                                          std::vector<MethodType *> &abstractsToBeImplemented, bool &functionOverridden,
-                                          const Accessor &isGetSet)
+static void ValidateFieldContract(Checker *checker, ObjectType *owner, varbinder::LocalVariable *field,
+                                  MethodType *contract)
 {
-    auto superClassType = classType->SuperType();
-    while (!functionOverridden && superClassType != nullptr) {
-        for (auto *field : superClassType->Fields(checker)) {
-            if (field->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC) || field->Name() != (*it)->Name() ||
-                field->HasFlag(varbinder::VariableFlags::PRIVATE)) {
-                continue;
-            }
-
-            if (checker->ReportInterfaceAccessorTypeMismatchIfNeeded(*it, (*it)->Name(),
-                                                                     field->Declaration()->Node()->Start())) {
-                it = abstractsToBeImplemented.erase(it);
-                functionOverridden = true;
-                break;
-            }
-
-            compiler::MaterializeInheritedFieldAccessors(checker, classType, superClassType, field, isGetSet.isGetter,
-                                                         isGetSet.isSetter);
-            it = abstractsToBeImplemented.erase(it);
-            functionOverridden = true;
-            break;
+    auto *node = field->Declaration()->Node();
+    auto *type = checker->GetTypeOfVariable(field);
+    if (type->IsTypeError()) {
+        return;
+    }
+    for (auto *signature : contract->CallSignatures()) {
+        if (!signature->HasSignatureFlag(SignatureFlags::GETTER) || signature->IsExtensionAccessor()) {
+            continue;
         }
-
-        superClassType = superClassType->SuperType();
+        auto *expected = ResolveInferredReturnType(checker, signature)->ReturnType();
+        bool compatible = type->IsNeverType() ||
+                          (type->IsPrimitiveType() || expected->IsPrimitiveType()
+                               ? checker->Relation()->IsIdenticalTo(type, expected)
+                               : checker->Relation()->IsSubtypeOf(type, expected));
+        if (!compatible) {
+            checker->LogError(diagnostic::CANNOT_IMPLEMENT_INCOMPATIBLE_RETURN,
+                              {field->Name(), type, owner, contract->Name(), expected, signature->Owner()},
+                              node->Start());
+            return;
+        }
+    }
+    for (auto *signature : contract->CallSignatures()) {
+        if (!signature->HasSignatureFlag(SignatureFlags::SETTER) || signature->IsExtensionAccessor() ||
+            signature->Params().size() != 1U) {
+            continue;
+        }
+        auto *expected = signature->Params().front()->TsType();
+        if (!checker->Relation()->IsIdenticalTo(type, expected)) {
+            checker->LogError(diagnostic::PROP_INCOMPAT, {type, expected, field->Name()}, node->Start());
+            return;
+        }
     }
 }
 
-static void ApplyModifiersAndRemoveImplementedAbstracts(Checker *checker, std::vector<MethodType *>::iterator &it,
-                                                        std::vector<MethodType *> &abstractsToBeImplemented,
-                                                        ObjectType *classType, bool &functionOverridden,
-                                                        const Accessor &isGetSetExternal)
+static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType *contract)
 {
-    for (auto *field : classType->Fields(checker)) {
-        if (field->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-            continue;
-        }
-
-        if (field->Name() == (*it)->Name()) {
-            if (checker->ReportInterfaceAccessorTypeMismatchIfNeeded(*it, (*it)->Name(),
-                                                                     field->Declaration()->Node()->Start())) {
-                // Spec 9.3.2: class field cannot implement interface property when getter/setter types differ.
-                it = abstractsToBeImplemented.erase(it);
-                functionOverridden = true;
-                break;
+    // Match the remaining signatures together, including both halves of a property.
+    ir::FieldAccessors required {contract->HasGetter(), contract->HasSetter()};
+    if (!required.getter && !required.setter) {
+        return false;
+    }
+    for (auto *storage = owner; storage != nullptr; storage = storage->SuperType()) {
+        for (auto *field : storage->Fields(checker)) {
+            if (field->Name() != contract->Name() || field->HasFlag(varbinder::VariableFlags::STATIC) ||
+                (storage != owner && field->HasFlag(varbinder::VariableFlags::PRIVATE))) {
+                continue;
             }
-
-            field->Declaration()->Node()->AddModifiers(isGetSetExternal.isGetter && isGetSetExternal.isSetter
-                                                          ? ir::ModifierFlags::GETTER_SETTER
-                                                      : isGetSetExternal.isGetter ? ir::ModifierFlags::GETTER
-                                                                                  : ir::ModifierFlags::SETTER);
-            it = abstractsToBeImplemented.erase(it);
-            functionOverridden = true;
-            break;
+            auto *property = field->Declaration()->Node()->AsClassProperty();
+            if (checker->ReportInterfaceAccessorTypeMismatchIfNeeded(contract, field->Name(), property->Start())) {
+                return true;
+            }
+            ValidateFieldContract(checker, owner, field, contract);
+            if (storage == owner) {
+                auto &accessors = property->InterfaceAccessors();
+                accessors.getter |= required.getter;
+                accessors.setter |= required.setter;
+            } else {
+                // Inherited storage can serve unrelated interfaces in different
+                // subclasses. Its declaration must not acquire either contract.
+                if (!field->HasFlag(varbinder::VariableFlags::PUBLIC)) {
+                    checker->LogError(diagnostic::INTERFACE_PROP_NOT_PUBLIC, {}, property->Start());
+                }
+                checker->CheckReadonlyClassPropertyInImplementedInterface(owner, field);
+                checker->RequireFieldAccessors({owner, storage, field, required.getter, required.setter});
+            }
+            return true;
         }
     }
+    return false;
 }
 
 static bool IsPropertyOptional(ir::ClassProperty *prop)
@@ -1532,7 +1549,7 @@ static void ValidateOptionalPropOverriding(Checker *checker, const std::vector<M
             }
             // Accessor-backed storage is validated through its method declarations.
             if (field->Name() == prop->Name() && !IsPropertyOptional(classProp) &&
-                !compiler::HasInterfaceFieldAccessors(classType->GetDeclNode()->AsClassDefinition(), classProp)) {
+                !HasInterfaceFieldAccessors(classType->GetDeclNode()->AsClassDefinition(), classProp)) {
                 checker->LogError(diagnostic::IFACE_INVALID_OVERRIDE,
                                   {field->Name(), classType->Name(),
                                    util::Helpers::GetContainingObjectName(prop->Variable()->Declaration()->Node())},
@@ -1550,32 +1567,15 @@ static void ValidateAbstractMethodsToBeImplemented(Checker *checker,
 {
     for (auto it = abstractsToBeImplemented.begin(); it != abstractsToBeImplemented.end();) {
         bool functionOverridden = false;
-        Accessor isGetSetExternal;
-
-        ValidateAbstractSignature(checker, it, abstractsToBeImplemented, implementedSignatures, functionOverridden,
-                                  isGetSetExternal);
-
+        ValidateAbstractSignature(checker, it, abstractsToBeImplemented, implementedSignatures, functionOverridden);
         if (functionOverridden) {
             continue;
         }
 
-        if (!isGetSetExternal.isGetter && !isGetSetExternal.isSetter) {
-            it++;
-            continue;
-        }
-
-        ApplyModifiersAndRemoveImplementedAbstracts(checker, it, abstractsToBeImplemented, classType,
-                                                    functionOverridden, isGetSetExternal);
-
-        if (functionOverridden) {
-            continue;
-        }
-
-        ValidateNonOverriddenFunction(checker, classType, it, abstractsToBeImplemented, functionOverridden,
-                                      isGetSetExternal);
-
-        if (!functionOverridden) {
-            it++;
+        if (MatchInterfaceField(checker, classType, *it)) {
+            it = abstractsToBeImplemented.erase(it);
+        } else {
+            ++it;
         }
     }
 }
@@ -1618,12 +1618,12 @@ static void MaybeReportErrorsForOverridingValidation(Checker *checker,
     }
 }
 
-static void AddAccessorFlagsForOptionalPropInterface(Checker *checker, ObjectType *classType, ObjectType *interfaceType,
-                                                     ir::MethodDefinition *ifaceMethod)
+static void RecordDefaultAccessor(Checker *checker, ObjectType *classType, ObjectType *interfaceType,
+                                  ir::MethodDefinition *ifaceMethod)
 {
-    // Since optional properties in interface have default implementation,
-    // Getter/Setter flags need manually add to class field to ensure correct overriding.
-    if (ifaceMethod->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || ifaceMethod->Function()->Body() == nullptr || classType == interfaceType) {
+    // An optional interface property has a default implementation.
+    if ((!ifaceMethod->IsGetter() && !ifaceMethod->IsSetter()) || classType == interfaceType ||
+        ifaceMethod->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || ifaceMethod->Function()->Body() == nullptr) {
         return;
     }
 
@@ -1633,8 +1633,9 @@ static void AddAccessorFlagsForOptionalPropInterface(Checker *checker, ObjectTyp
         }
 
         if (field->Name() == ifaceMethod->Id()->Name()) {
-            auto flags = ifaceMethod->IsGetter() ? ir::ModifierFlags::GETTER : ir::ModifierFlags::SETTER;
-            field->Declaration()->Node()->AddModifiers(flags);
+            auto &accessors = field->Declaration()->Node()->AsClassProperty()->InterfaceAccessors();
+            accessors.getter |= ifaceMethod->IsGetter();
+            accessors.setter |= ifaceMethod->IsSetter();
             break;
         }
     }
@@ -1657,7 +1658,7 @@ std::vector<MethodType *> const &Checker::ValidateOverriding(ObjectType *classTy
     }
 
     // Publish only the completed result; a worklist under validation is not a
-    // cached answer for another query or a lowering after recheck.
+    // cached answer for another query.
     auto computed = ComputeAbstractsForClass(this, Queries().cachedComputedAbstracts_, classType);
     auto &abstractsToBeImplemented = computed.first;
     std::vector<Signature const *> implementedSignatures;
@@ -1829,7 +1830,18 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
     }
     ValidateOverriding(classType, classDef->Start());
 
-    compiler::MaterializeInterfaceFieldAccessors(this, classType);
+    for (auto *variable : classType->Fields(this)) {
+        auto *field = variable->Declaration()->Node()->AsClassProperty();
+        if (!field->ImplementsProperty() || HasInterfaceFieldAccessors(classDef, field)) {
+            continue;
+        }
+        if (!variable->HasFlag(varbinder::VariableFlags::PUBLIC)) {
+            LogError(diagnostic::INTERFACE_PROP_NOT_PUBLIC, {}, field->Start());
+        }
+        CheckReadonlyClassPropertyInImplementedInterface(classType, variable);
+        const auto &accessors = field->InterfaceAccessors();
+        RequireFieldAccessors({classType, nullptr, variable, accessors.getter, accessors.setter});
+    }
     CheckClassElement(classDef);
 
     if (classType->SuperType() == nullptr) {

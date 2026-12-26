@@ -136,6 +136,23 @@ varbinder::LocalVariable *ObjectType::GetProperty(Checker *checker, util::String
         return res;
     }
 
+    // Source lookup cannot depend on the presence of ABI accessors. An
+    // inherited field wins over the interface's abstract or default methods
+    // unless a closer class declares its own method under that name.
+    if (superType_ != nullptr && (flags & PropertySearchFlags::SEARCH_IN_BASE) != 0 &&
+        (flags & PropertySearchFlags::SEARCH_INSTANCE_FIELD) != 0 &&
+        (flags & (PropertySearchFlags::IS_GETTER | PropertySearchFlags::IS_SETTER)) != 0) {
+        for (auto *owner = this; owner->superType_ != nullptr; owner = owner->superType_) {
+            if (owner->SearchOwnMethod(checker, name, flags) != nullptr) {
+                break;
+            }
+            auto *field = owner->superType_->GetOwnProperty(checker, PropertyType::INSTANCE_FIELD, name);
+            if (field != nullptr && !field->HasFlag(varbinder::VariableFlags::PRIVATE)) {
+                return field;
+            }
+        }
+    }
+
     if (auto *res = SearchMethods(checker, name, flags); res != nullptr) {
         return res;
     }

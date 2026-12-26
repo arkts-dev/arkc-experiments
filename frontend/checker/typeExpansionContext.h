@@ -49,12 +49,6 @@ public:
         Type const *const type_;
     };
 
-    void Reset()
-    {
-        std::lock_guard<std::mutex> lock(mtx_);
-        depths_.clear();
-    }
-
     bool CanExpand(Type const *const type)
     {
         // LEGACY per-declaration limit. A nominal application keeps its exact

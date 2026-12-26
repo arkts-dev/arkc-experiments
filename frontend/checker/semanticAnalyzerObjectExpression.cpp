@@ -484,7 +484,8 @@ static void CollectLateInitPropertyClass(Checker *checker, const ObjectType *obj
 {
     auto const &fields = objType->InstanceFields(checker);
     for (const auto &[propName, var] : fields) {
-        if (!var->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+        auto *node = var->Declaration()->Node();
+        if (!node->IsClassProperty() || !node->AsClassProperty()->Storage()->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
             continue;
         }
         props.insert({propName, const_cast<ObjectType *>(objType)});

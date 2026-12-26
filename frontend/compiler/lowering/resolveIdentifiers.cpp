@@ -15,6 +15,12 @@
 
 #include "resolveIdentifiers.h"
 
+#include <algorithm>
+#include <iterator>
+
+#include "ir/base/classDefinition.h"
+#include "ir/ets/module.h"
+#include "ir/statements/classDeclaration.h"
 #include "util/options.h"
 #include "varbinder/binder.h"
 
@@ -33,6 +39,30 @@ static void DumpAstOutput(parser::Program *program, [[maybe_unused]] const std::
 #else
     std::cout << program->Dump() << std::endl;
 #endif
+}
+
+// Keep the declaration order seen by later syntax readers independent of
+// the order in which the binder happens to resolve references.
+static void OrderModuleDeclarations(parser::Program *program)
+{
+    if (program->IsASTLowered()) {
+        return;
+    }
+    auto &statements = program->Ast()->StatementsForUpdates();
+    if (program->Is<util::ModuleKind::SIMULT_MAIN>()) {
+        statements.clear();
+        return;
+    }
+
+    auto first = std::find_if(statements.rbegin(), statements.rend(), [](auto *statement) {
+        return statement->IsResolvedImportDeclaration();
+    }).base();
+    auto global = std::find_if(first, statements.end(), [](auto *statement) {
+        return statement->IsClassDeclaration() && statement->AsClassDeclaration()->Definition()->IsGlobal();
+    });
+    if (global != statements.end() && first != global) {
+        std::rotate(first, global, std::next(global));
+    }
 }
 
 bool ResolveIdentifiers::Perform()
@@ -59,6 +89,9 @@ bool ResolveIdentifiers::Perform()
         return true;
     }
 
+    auto *program = Context()->parserProgram;
+    program->GetExternalDecls()->Visit(OrderModuleDeclarations);
+    OrderModuleDeclarations(program);
     varbinder->IdentifierAnalysis();
 
     return true;

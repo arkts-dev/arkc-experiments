@@ -180,7 +180,7 @@ bool Checker::IsVariableGetterSetterClassProperty(const varbinder::Variable *var
     }
     auto isProperty = [](varbinder::Decl const *declaration) {
         auto *node = declaration == nullptr ? nullptr : declaration->Node();
-        return node != nullptr && node->IsClassProperty() && node->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER);
+        return node != nullptr && node->IsClassProperty() && node->AsClassProperty()->ImplementsProperty();
     };
     if (var->Declaration() != nullptr) {
         return isProperty(var->Declaration());

@@ -24,7 +24,6 @@
 #include "checker/verifiedType.h"
 #include "ir/astNodeForwards.h"
 #include "util/diagnosticEngine.h"
-#include "util/nodeAllocator.h"
 #include "util/ustring.h"
 
 #include <cstddef>
@@ -63,6 +62,16 @@ struct Context;
 }  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::checker {
+
+// A field satisfies a property contract. An inherited field needs the
+// applied ancestor type to select the correct storage in the generated body.
+struct FieldImplementation final {
+    ObjectType *owner;
+    ObjectType *storageOwner;
+    varbinder::LocalVariable *field;
+    bool getter;
+    bool setter;
+};
 
 struct IteratorProtocol;
 struct SpreadInfo;
@@ -207,6 +216,7 @@ private:
     GlobalTypeContext &types_;
     ArenaAllocator *allocator_;
     TypeCheckRootContext root_;
+    std::vector<FieldImplementation> fieldImplementations_;
     varbinder::Binder *varbinder_ {};
     util::DiagnosticEngine &diagnosticEngine_;
 
@@ -378,11 +388,6 @@ public:
                                         const MaybeDiagnosticInfo &maybeErrorInfo = std::nullopt);
 
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    ir::MethodDefinition *CreateMethod(const util::StringView &name, ir::ModifierFlags modifiers,
-                                       ir::ScriptFunctionFlags flags, ArenaVector<ir::Expression *> &&params,
-                                       varbinder::FunctionParamScope *paramScope, ir::TypeNode *returnType,
-                                       ir::AstNode *body);
-
     // Helpers
     static std::string GetAsyncImplName(const util::StringView &name);
     static std::string GetAsyncImplName(ir::MethodDefinition *asyncMethod);
@@ -492,16 +497,14 @@ public:
     void CheckTypeParameterVariance(ir::ClassDefinition *classDef);
     void CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl);
 
-    template <typename T, typename... Args>
-    T *AllocNode(Args &&...args)
+    void RequireFieldAccessors(FieldImplementation implementation)
     {
-        return util::NodeAllocator::ForceSetParent<T>(Allocator(), std::forward<Args>(args)...);
+        fieldImplementations_.push_back(implementation);
     }
 
-    template <typename T, typename... Args>
-    T *ProgramAllocNode(Args &&...args)
+    std::vector<FieldImplementation> TakeFieldImplementations()
     {
-        return util::NodeAllocator::ForceSetParent<T>(Allocator(), std::forward<Args>(args)...);
+        return std::exchange(fieldImplementations_, {});
     }
 
     std::vector<ConstraintCheckRecord> &PendingConstraintCheckRecords();

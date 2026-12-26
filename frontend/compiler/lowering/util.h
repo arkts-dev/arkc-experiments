@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_UTIL_H
 #define ES2PANDA_COMPILER_LOWERING_UTIL_H
 
+#include "ir/astNodeFlags.h"
 #include "libarkbase/utils/span.h"
 #include "varbinder/binder.h"
 
@@ -29,6 +30,10 @@ namespace ark::es2panda::compiler {
 
 util::StringView ArkruntimeImportName(util::StringView name, ArenaAllocator *allocator);
 ir::AnnotationUsage *CreateArkruntimeAnnotation(public_lib::Context *ctx, std::string_view name);
+ir::MethodDefinition *CreateBoundMethod(public_lib::Context *ctx, util::StringView name, ir::ModifierFlags modifiers,
+                                        ir::ScriptFunctionFlags flags, ArenaVector<ir::Expression *> &&params,
+                                        varbinder::FunctionParamScope *paramScope, ir::TypeNode *returnType,
+                                        ir::AstNode *body);
 
 inline constexpr std::string_view const GENSYM_CORE = "gensym%%_";
 inline constexpr std::string_view const DUMMY_ID = "_";

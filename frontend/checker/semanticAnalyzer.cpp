@@ -543,13 +543,7 @@ static void CheckOverridenFieldImpl(ir::ClassProperty *st, Checker *checker, ir:
                           st->Start());
     }
 
-    st->AddModifiers(ir::ModifierFlags::OVERRIDE);
     st->SetBasePropertyVar(propVar);
-    if (propNode->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
-        st->AddModifiers(ir::ModifierFlags::DEFINITE);
-    } else {
-        st->ClearModifiers(ir::ModifierFlags::DEFINITE);
-    }
 }
 
 static bool CheckFieldInitializationInBody(ir::AstNode *body, ir::ClassProperty *st)
@@ -6450,8 +6444,7 @@ static lexer::SourcePosition OperandDiagnosticPosition(const ir::Expression *exp
     if (origin != nullptr) {
         const auto authored = origin->Start();
         if (authored.Program() != nullptr && authored.index != origin->End().index) {
-            // Rechecking can give a replacement its enclosing range, which is
-            // less precise than the original operand's source location.
+            // A replacement may carry the wider range of the enclosing expression.
             return authored;
         }
     }

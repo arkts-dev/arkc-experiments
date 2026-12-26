@@ -18,6 +18,7 @@
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "checker/types/signature.h"
+#include "compiler/lowering/util.h"
 #include "deserialization.h"
 #include "flatbuffers/flatbuffers.h"
 #include "generated/signatures.h"
@@ -162,21 +163,21 @@ ValueParamsInfo MetadataDeserializationPhase::CreateValueParams(
 
     const auto checker = ctx->GetChecker();
     auto valueParams = ArenaVector<ir::Expression *>(allocator->Adapter());
-
+    valueParams.reserve(fbValueParams->size());
     for (const auto &fbValueParam : *fbValueParams) {
-        auto id = checker->AllocNode<ir::Identifier>(fbValueParam->name()->string_view(), allocator);
+        auto id = ctx->AllocNode<ir::Identifier>(fbValueParam->name()->string_view(), allocator);
         ir::AnnotatedExpression *parameter = id;
         if (fbValueParam->rest()) {
-            parameter = checker->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, id);
+            parameter = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, id);
         }
-        auto *valueParam = checker->AllocNode<ir::ParameterExpression>(parameter, fbValueParam->optional(), allocator);
+        auto *valueParam = ctx->AllocNode<ir::ParameterExpression>(parameter, fbValueParam->optional(), allocator);
         valueParam->SetTypeAnnotation(CreateType(fbValueParam->type(), fbValueParam->type_type(), paramScope));
         auto [variable, unused] = paramScope->AddParamDecl(allocator, checker->Binder(), valueParam);
         valueParam->SetVariable(variable);
         valueParams.emplace_back(valueParam);
     }
 
-    return {valueParams, paramScope};
+    return {std::move(valueParams), paramScope};
 }
 
 TypeParamsInfo MetadataDeserializationPhase::CreateTypeParams(
@@ -238,7 +239,6 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
 {
     const auto ctx = Context();
     const auto allocator = ctx->Allocator();
-    const auto checker = ctx->GetChecker();
     const auto varBinder = ctx->GetChecker()->Binder();
     const auto classScope = classDef->Scope()->AsClassScope();
     const auto methodName = method.name()->string_view();
@@ -264,8 +264,8 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
     auto [valueParams, paramsScope] = CreateValueParams(method.value_params(), parentScope);
     auto *returnType = CreateType(method.return_type(), method.return_type_type(), paramsScope);
 
-    const auto methodDef = checker->CreateMethod(methodName, modifiers | ir::ModifierFlags::EXPORT, flags,
-                                                 std::move(valueParams), paramsScope, returnType, nullptr);
+    auto *methodDef = CreateBoundMethod(ctx, methodName, modifiers | ir::ModifierFlags::EXPORT, flags,
+                                        std::move(valueParams), paramsScope, returnType, nullptr);
 
     ReadCallableKind(ctx, methodDef->Function(), method.callable_kind());
     if (hasTypeParams) {

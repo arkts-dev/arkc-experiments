@@ -16,32 +16,33 @@
 #ifndef ES2PANDA_COMPILER_LOWERING_ETS_FIELD_ACCESSOR_CONSTRUCTION_H
 #define ES2PANDA_COMPILER_LOWERING_ETS_FIELD_ACCESSOR_CONSTRUCTION_H
 
+#include "compiler/lowering/phase.h"
+
 #include <vector>
 
 namespace ark::es2panda {
 namespace checker {
-class Checker;
-class ObjectType;
 class Type;
 }  // namespace checker
 namespace ir {
-class ClassDefinition;
 class ClassProperty;
 class MethodDefinition;
 }  // namespace ir
-namespace varbinder {
-class LocalVariable;
-}
 namespace compiler {
+class FieldAccessorPhase final : public Phase {
+public:
+    std::string_view Name() const override
+    {
+        return "FieldAccessorPhase";
+    }
+
+    bool Perform() override;
+};
+
 // Empty blocks establish scopes for generated constructors and accessors built in typed IR.
-ir::MethodDefinition *CreateFieldConstructor(checker::Checker *checker, std::vector<ir::ClassProperty *> const &fields);
-ir::MethodDefinition *CreateFieldAccessor(checker::Checker *checker, ir::ClassProperty *field, checker::Type *type,
+ir::MethodDefinition *CreateFieldConstructor(public_lib::Context *ctx, std::vector<ir::ClassProperty *> const &fields);
+ir::MethodDefinition *CreateFieldAccessor(public_lib::Context *ctx, ir::ClassProperty *field, checker::Type *type,
                                           bool setter);
-bool HasInterfaceFieldAccessors(ir::ClassDefinition const *owner, ir::ClassProperty const *field);
-void MaterializeInheritedFieldAccessors(checker::Checker *checker, checker::ObjectType *owner,
-                                        checker::ObjectType *storageOwner, varbinder::LocalVariable *field, bool getter,
-                                        bool setter);
-void MaterializeInterfaceFieldAccessors(checker::Checker *checker, checker::ObjectType *owner);
 }  // namespace compiler
 }  // namespace ark::es2panda
 

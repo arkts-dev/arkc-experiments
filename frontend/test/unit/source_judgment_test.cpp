@@ -32,8 +32,11 @@
 #include "checker/types/ets/unionType.h"
 #include "checker/types/ets/wildcardType.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/phase.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/ets/module.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "parser/program/program.h"
@@ -42,12 +45,72 @@
 #include <algorithm>
 #include <gtest/gtest.h>
 #include <sstream>
+#include <tuple>
 #include <type_traits>
 #include <vector>
 
 using GlobalObjectTypeTest = test::utils::CheckerTest;
 
 namespace ark::es2panda {
+
+TEST_F(GlobalObjectTypeTest, CheckingFieldsPreservesSyntaxUntilAccessorLowering)
+{
+    using Tree = std::vector<std::tuple<const ir::AstNode *, const ir::AstNode *, ir::ModifierFlags>>;
+    auto snapshot = [](const ir::AstNode *root) {
+        Tree result;
+        root->IterateRecursively([&](const ir::AstNode *node) {
+            result.emplace_back(node, node->Parent(), node->Modifiers());
+        });
+        return result;
+    };
+    public_lib::Context *context = nullptr;
+    Tree bound;
+    auto before = [&](public_lib::Context *ctx) {
+        context = ctx;
+        bound = snapshot(ctx->parserProgram->Ast());
+    };
+    ASSERT_TRUE(CheckSource("interface_field_ownership.ets", R"(
+        interface Contract { value: int }
+        class Own implements Contract { value: int = 1 }
+        class Storage<T> {
+            value: T;
+            constructor(v: T) { this.value = v; }
+        }
+        class Inherited extends Storage<int> implements Contract {
+            constructor() { super(2); }
+        }
+        class Base { id: int = 0 }
+        class Derived extends Base { id: int = 3 }
+    )", before));
+    ASSERT_FALSE(bound.empty());
+    EXPECT_EQ(bound, snapshot(Program()->Ast()));
+
+    auto phase = context->phaseManager->NextPhase();
+    ASSERT_NE(phase, nullptr);
+    ASSERT_EQ(phase->Name(), "FieldAccessorPhase");
+    ASSERT_TRUE(phase->Apply(context));
+    for (auto name : {"Own", "Inherited"}) {
+        auto *owner = FindClassType(Checker()->Binder(), name)->AsObjectType();
+        auto *definition = owner->GetDeclNode()->AsClassDefinition();
+        size_t groups = 0;
+        for (auto *member : definition->Body()) {
+            if (!member->IsMethodDefinition() || !member->AsMethodDefinition()->IsGetter()) {
+                continue;
+            }
+            ++groups;
+            auto *getter = member->AsMethodDefinition();
+            EXPECT_EQ(getter->Parent(), definition);
+            ASSERT_EQ(getter->Overloads().size(), 1U);
+            auto *setter = getter->Overloads().front();
+            EXPECT_TRUE(setter->IsSetter());
+            EXPECT_EQ(setter->Parent(), getter);
+            EXPECT_EQ(setter->OriginalNode(), getter->OriginalNode());
+            ASSERT_NE(getter->TsType(), nullptr);
+            EXPECT_TRUE(getter->TsType()->AsMethodType()->HasSetter());
+        }
+        EXPECT_EQ(groups, 1U) << name;
+    }
+}
 
 TEST_F(GlobalObjectTypeTest, SourceJudgmentsObeyEquivalenceAndPreorderLaws)
 {
@@ -844,7 +907,6 @@ TEST_F(GlobalObjectTypeTest, ErasedApplicationCanBeRetriedAfterRecursiveExpansio
     auto *checker = Checker();
     auto *box = FindClassType(checker->Binder(), "Box")->AsObjectType();
     auto *tuple = checker->CreateTupleType({box}, false);
-    checker::RuntimeTypeQuery(checker->Types()).Invalidate();
     checker::EffectiveTypeQuery erasure(checker);
     constexpr auto PARAMETER = checker::RuntimeTypeUse::DECLARATION_PARAMETER;
     {
@@ -873,7 +935,6 @@ TEST_F(GlobalObjectTypeTest, ErasedApplicationRetriesItsSuperclassArguments)
     auto *parent = FindClassType(checker->Binder(), "Parent")->AsObjectType();
     auto *child = FindClassType(checker->Binder(), "Child")->AsObjectType();
     auto *token = FindClassType(checker->Binder(), "Token");
-    checker::RuntimeTypeQuery(checker->Types()).Invalidate();
     checker::EffectiveTypeQuery erasure(checker);
     checker::Substitution arguments {{child->TypeArguments()[0]->AsTypeParameter(), token}};
     checker::ObjectType *super;

@@ -611,7 +611,7 @@ void Emitter::EmitDefaultFieldValue(pandasm::Field &classField, ir::Expression c
 
 void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external)
 {
-    if ((external && dependencies->fields.count(prop) == 0) || prop->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
+    if ((external && dependencies->fields.count(prop) == 0) || prop->BasePropertyVar() != nullptr) {
         return;
     }
 

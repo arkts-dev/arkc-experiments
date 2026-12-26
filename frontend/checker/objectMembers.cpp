@@ -241,8 +241,7 @@ ArenaVector<Signature const *> const &ObjectMemberQuery::Constructors(ObjectType
     if (base == nullptr || base == object) {
         result = DeclaredConstructors(checker_, node->AsClassDefinition());
     } else {
-        // A recheck can reuse the class AST for a different declaration. Substitute
-        // the original generic contract even on the first query of this application.
+        // Instantiate the original generic contract on the first query too.
         auto const &original = Constructors(base);
         result = storage_.allocator->New<ArenaVector<Signature const *>>(storage_.allocator->Adapter());
         auto substitution = BuildApplicationSubstitution(object);
@@ -293,20 +292,4 @@ void ObjectMemberQuery::ReplaceDeclarationSignature(Signature const *previous, S
     }
 }
 
-void ObjectMemberQuery::Invalidate()
-{
-    // Completed records belong to immutable type identities, including types
-    // retained as opaque inputs across recheck. Changed declarations acquire new
-    // type identities; resolving an old identity against the edited AST would
-    // silently replace its member facts. Keep completed results and discard only
-    // unfinished construction. Applications still validate their exact dependency.
-    for (auto entry = storage_.entries.begin(); entry != storage_.entries.end();) {
-        ES2PANDA_ASSERT(entry->second.active == nullptr);
-        if (entry->second.record == nullptr || !entry->second.record->complete) {
-            entry = storage_.entries.erase(entry);
-        } else {
-            ++entry;
-        }
-    }
-}
 }  // namespace ark::es2panda::checker

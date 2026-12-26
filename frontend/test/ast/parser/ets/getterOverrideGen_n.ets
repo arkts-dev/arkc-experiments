@@ -22,4 +22,4 @@ class AA implements A {
 }
 
 
-/* @@@ label Error Semantic error ESE0136: Method prop2(prop2: Int): undefined in AA not overriding any method */
+/* @@@ label Error Semantic error ESE0319: Type 'Int' is not compatible with type 'Object' at property 'prop2' */

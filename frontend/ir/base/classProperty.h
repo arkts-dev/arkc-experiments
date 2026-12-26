@@ -38,6 +38,13 @@ namespace ark::es2panda::ir {
 class Expression;
 class TypeNode;
 
+// An interface requirement can be satisfied by storage written as an
+// ordinary field. These roles are inferred, independent of source modifiers.
+struct FieldAccessors final {
+    bool getter {};
+    bool setter {};
+};
+
 class ClassProperty final : public AnnotationAllowed<ClassElement> {
 public:
     ClassProperty() = delete;
@@ -63,21 +70,33 @@ public:
 
     [[nodiscard]] TypeNode *TypeAnnotation() const noexcept
     {
-        return AsMutable<ClassProperty>()->typeAnnotation_;
+        return typeAnnotation_;
     }
 
     void SetTypeAnnotation(TypeNode *typeAnnotation);
 
     [[nodiscard]] varbinder::Variable *BasePropertyVar() const noexcept
     {
-        return AsMutable<ClassProperty>()->basePropertyVar_;
+        return basePropertyVar_;
     }
 
     void SetBasePropertyVar(varbinder::Variable *baseProperty)
     {
-        ES2PANDA_ASSERT((baseProperty != nullptr) == HasAnyModifier(ir::ModifierFlags::OVERRIDE));
-        this->AsMutable<ClassProperty>()->basePropertyVar_ = baseProperty;
+        ES2PANDA_ASSERT(baseProperty != nullptr && (basePropertyVar_ == nullptr || basePropertyVar_ == baseProperty));
+        basePropertyVar_ = baseProperty;
     }
+
+    FieldAccessors &InterfaceAccessors() noexcept
+    {
+        return accessors_;
+    }
+
+    bool ImplementsProperty() const noexcept
+    {
+        return accessors_.getter || accessors_.setter || HasAnyModifier(ModifierFlags::GETTER_SETTER);
+    }
+
+    const ClassProperty *Storage() const;
 
     [[nodiscard]] PrivateFieldKind ToPrivateFieldKind(bool const isStatic) const override
     {
@@ -135,8 +154,9 @@ private:
     bool DumpNamespaceForDeclGen(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;
 
-    TypeNode *typeAnnotation_;
-    varbinder::Variable *basePropertyVar_;
+    EPtr<TypeNode> typeAnnotation_;
+    EPtr<varbinder::Variable> basePropertyVar_;
+    FieldAccessors accessors_ {};
     bool isDefault_ = false;
     InitMode initMode_ = InitMode::NONE;
 };

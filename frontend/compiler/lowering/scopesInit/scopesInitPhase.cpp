@@ -644,6 +644,12 @@ static void AddOverload(ir::MethodDefinition *overload, varbinder::Variable *var
     overload->SetParent(currentNode);
 }
 
+static bool IsAccessorForField(const ir::MethodDefinition *method, const ir::AstNode *declaration)
+{
+    return declaration->IsClassProperty() && method->OriginalNode() == declaration &&
+           (method->IsGetter() || method->IsSetter());
+}
+
 void ScopesInitPhase::DeclareClassMethod(ir::MethodDefinition *method)
 {
     ES2PANDA_ASSERT(Binder()->GetScope()->IsClassScope() && method->AsMethodDefinition()->Function() != nullptr);
@@ -674,7 +680,7 @@ void ScopesInitPhase::DeclareClassMethod(ir::MethodDefinition *method)
     auto *previous = variable == nullptr ? nullptr : variable->Declaration()->Node();
     bool accessor = previous != nullptr && previous->IsMethodDefinition() &&
                     previous->AsMethodDefinition()->Function()->IsGetterOrSetter();
-    if (previous != nullptr && !accessor && !previous->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER)) {
+    if (previous != nullptr && !accessor && !IsAccessorForField(method, previous)) {
         Binder()->ThrowRedeclaration(methodName->Start(), methodName->Name(), variable->Declaration()->Type());
     }
 
@@ -796,8 +802,10 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *method)
                              ? varbinder::ResolveBindingOptions::ALL_STATIC
                              : varbinder::ResolveBindingOptions::ALL_NON_STATIC;
     auto *existing = curScope->FindLocal(methodName->Name(), options);
-    if (existing != nullptr && !existing->Declaration()->IsFunctionDecl() &&
-        !existing->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER)) {
+    // Bridges have no source binding. Their runtime descriptors are checked
+    // by the bridge phase, even when a field has the same source name.
+    if (method->BridgeDeclaration() == nullptr && existing != nullptr && !existing->Declaration()->IsFunctionDecl() &&
+        !IsAccessorForField(method, existing->Declaration()->Node())) {
         Binder()->ThrowRedeclaration(methodName->Start(), methodName->Name(), varbinder::DeclType::FUNC);
     }
 

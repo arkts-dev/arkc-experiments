@@ -47,7 +47,6 @@ struct PendingObjectHeader {
 };
 
 // Compilation-owned semantic storage, shared by checking and lowering.
-// Rechecking resets execution and invalidates semantic caches without replacing storage.
 // This owner contains no active checker, relation, scope, or diagnostic state.
 class GlobalTypeContext final {
 public:
@@ -70,7 +69,6 @@ public:
 
     // Structural construction only; representation is a runtime query.
     std::pair<ArrayType *, bool> InternArray(Type *element, bool isValueArray, bool readonly = false);
-    void ClearArrayInterning();
 
     ObjectType *FindObjectInstantiation(ObjectType *source, const std::string &key) const;
     void CacheObjectInstantiation(ObjectType *source, const std::string &key, ObjectType *value);

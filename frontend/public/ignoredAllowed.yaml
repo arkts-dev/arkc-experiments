@@ -59,6 +59,7 @@ ignored_list:
                 IsWarningsAsErrors, SetWarningsAsErrors, WasSetWarningsAsErrors]
       ObjectType: [GetOwnProperty, IsHeaderComplete, MarkHeaderResolved, AddReExport, ReExports]
       Identifier: [Accessors, SetAccessors, IsLabel]
+      ClassProperty: [InterfaceAccessors, ImplementsProperty, Storage]
       # Physical loop destinations are internal binding/lowering state.
       LabelledStatement: [ContinueTarget, SetContinueTarget]
       ForOfStatement: [Iterator, SetIterator]

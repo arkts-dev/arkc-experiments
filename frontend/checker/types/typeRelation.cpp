@@ -47,9 +47,8 @@ namespace ark::es2panda::checker {
 static bool IsUnresolvedRecursiveAlias(Type const *type);
 static bool HasSameNominalConstructor(ObjectType const *first, ObjectType const *second)
 {
-    // Recheck may reuse editable declaration syntax for a different completed
-    // semantic header. Applications and qualifiers retain their immutable
-    // declaration origin; an AST address alone is not a semantic identity.
+    // Applications and qualifiers retain their declaration origin. An AST
+    // address alone does not establish semantic identity.
     return first->GetConstOriginalBaseType() == second->GetConstOriginalBaseType();
 }
 

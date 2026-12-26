@@ -17,6 +17,7 @@
 #include "checker/declarations.h"
 #include "checker/objectMembers.h"
 #include "checker/scopeContext.h"
+#include "checker/semanticAnalyzer.h"
 #include "checker/types/ets/methodType.h"
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
@@ -38,85 +39,70 @@
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/ts/tsAsExpression.h"
+#include "public/public.h"
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
-using checker::Checker;
-using checker::ObjectType;
+using public_lib::Context;
 
-ir::MethodDefinition *CreateFieldConstructor(checker::Checker *checker, std::vector<ir::ClassProperty *> const &fields)
+static ir::BlockStatement *EmptyBody(Context *ctx)
 {
-    auto *allocator = checker->Allocator();
+    auto *allocator = ctx->Allocator();
+    return ctx->AllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
+}
+
+ir::MethodDefinition *CreateFieldConstructor(Context *ctx, std::vector<ir::ClassProperty *> const &fields)
+{
+    auto *allocator = ctx->Allocator();
     ArenaVector<ir::Expression *> params(allocator->Adapter());
+    params.reserve(fields.size());
     for (auto *property : fields) {
-        auto name = property->Id()->Name();
-        auto *parameter = checker->ProgramAllocNode<ir::Identifier>(name, allocator);
+        auto *parameter = ctx->AllocNode<ir::Identifier>(property->Id()->Name(), allocator);
         parameter->SetTypeAnnotation(property->TypeAnnotation()->Clone(allocator, parameter));
-        params.push_back(checker->ProgramAllocNode<ir::ParameterExpression>(parameter, false, allocator));
+        params.push_back(ctx->AllocNode<ir::ParameterExpression>(parameter, false, allocator));
     }
-    auto *body =
-        checker->ProgramAllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
-    auto *id = checker->ProgramAllocNode<ir::Identifier>(Signatures::CTOR, allocator);
     auto signature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
     auto flags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::EXPRESSION;
-    auto *func = checker->ProgramAllocNode<ir::ScriptFunction>(
+    auto *func = ctx->AllocNode<ir::ScriptFunction>(
         allocator,
-        ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), flags, ir::ModifierFlags::PUBLIC});
-    func->SetIdent(id);
-    return checker->ProgramAllocNode<ir::MethodDefinition>(
-        ir::MethodDefinitionKind::CONSTRUCTOR, id->Clone(allocator, nullptr),
-        checker->ProgramAllocNode<ir::FunctionExpression>(func), ir::ModifierFlags::NONE, allocator, false);
+        ir::ScriptFunction::ScriptFunctionData {EmptyBody(ctx), std::move(signature), flags, ir::ModifierFlags::PUBLIC});
+    func->SetIdent(ctx->AllocNode<ir::Identifier>(Signatures::CTOR, allocator));
+    return ctx->AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR,
+                                                ctx->AllocNode<ir::Identifier>(Signatures::CTOR, allocator),
+                                                ctx->AllocNode<ir::FunctionExpression>(func), ir::ModifierFlags::NONE,
+                                                allocator, false);
 }
 
-bool HasInterfaceFieldAccessors(ir::ClassDefinition const *owner, ir::ClassProperty const *field)
+static ir::BlockStatement *CreateFieldAccessorBody(Context *ctx, checker::ObjectType *storageOwner,
+                                                   ir::ClassProperty *field, bool setter)
 {
-    auto generated = [&](auto &&self, ir::MethodDefinition const *method) -> bool {
-        if (method->OriginalNode() == field && (method->IsGetter() || method->IsSetter())) {
-            return true;
-        }
-        return std::any_of(method->Overloads().begin(), method->Overloads().end(),
-                           [&](auto *overload) { return self(self, overload); });
-    };
-    return std::any_of(owner->Body().begin(), owner->Body().end(), [&](auto *node) {
-        return node->IsMethodDefinition() && generated(generated, node->AsMethodDefinition());
-    });
-}
-
-static ir::BlockStatement *CreateFieldAccessorBody(Checker *checker, ObjectType *storageOwner, ir::ClassProperty *field,
-                                                   bool setter)
-{
-    auto *allocator = checker->Allocator();
+    auto *allocator = ctx->Allocator();
     auto name = field->Id()->Name();
-    ArenaVector<ir::Statement *> statements(allocator->Adapter());
-    ir::Expression *receiver = checker->ProgramAllocNode<ir::ThisExpression>();
+    ir::Expression *receiver = ctx->AllocNode<ir::ThisExpression>();
     if (storageOwner != nullptr) {
-        // An annotated local would be narrowed back to this concrete class,
-        // recursively selecting this accessor. An ordinary checked upcast keeps
-        // the ancestor's static field view and its applied generic arguments.
-        auto *view = checker->ProgramAllocNode<ir::TSAsExpression>(
-            receiver, checker->ProgramAllocNode<ir::OpaqueTypeNode>(storageOwner, allocator), false);
-        view->SetOriginalNode(field);
-        receiver = view;
+        // Keep the applied ancestor view. Narrowing back to the concrete class
+        // here would recursively select the accessor we are building.
+        auto *base = ctx->AllocNode<ir::OpaqueTypeNode>(storageOwner, allocator);
+        receiver = ctx->AllocNode<ir::TSAsExpression>(receiver, base, false);
+        receiver->SetOriginalNode(field);
     }
-    auto *member = checker->ProgramAllocNode<ir::MemberExpression>(
-        receiver, checker->ProgramAllocNode<ir::Identifier>(name, allocator), ir::MemberExpressionKind::PROPERTY_ACCESS,
-        false, false);
+    auto *member = ctx->AllocNode<ir::MemberExpression>(receiver, ctx->AllocNode<ir::Identifier>(name, allocator),
+                                                        ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+    ArenaVector<ir::Statement *> statements(allocator->Adapter());
     if (setter) {
-        auto *assignment = checker->ProgramAllocNode<ir::AssignmentExpression>(
-            member, checker->ProgramAllocNode<ir::Identifier>(name, allocator),
-            lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-        statements.push_back(checker->ProgramAllocNode<ir::ExpressionStatement>(assignment));
+        auto *value = ctx->AllocNode<ir::Identifier>(name, allocator);
+        auto *assign = ctx->AllocNode<ir::AssignmentExpression>(member, value, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+        statements.push_back(ctx->AllocNode<ir::ExpressionStatement>(assign));
     } else {
-        statements.push_back(checker->ProgramAllocNode<ir::ReturnStatement>(member));
+        statements.push_back(ctx->AllocNode<ir::ReturnStatement>(member));
     }
-    return checker->ProgramAllocNode<ir::BlockStatement>(allocator, std::move(statements));
+    return ctx->AllocNode<ir::BlockStatement>(allocator, std::move(statements));
 }
 
-static ir::MethodDefinition *CreateFieldAccessorDeclaration(Checker *checker, ir::ClassProperty *field,
-                                                            checker::Type *type, bool setter, bool overrides,
-                                                            ir::BlockStatement *body)
+static ir::MethodDefinition *CreateFieldAccessorDeclaration(Context *ctx, ir::ClassProperty *field, checker::Type *type,
+                                                            bool setter, bool overrides, ir::BlockStatement *body)
 {
-    auto *allocator = checker->Allocator();
+    auto *allocator = ctx->Allocator();
     auto name = field->Id()->Name();
     auto modifiers = setter && field->HasAnyModifier(ir::ModifierFlags::READONLY) ? ir::ModifierFlags::PRIVATE
                                                                                   : ir::ModifierFlags::PUBLIC;
@@ -131,43 +117,42 @@ static ir::MethodDefinition *CreateFieldAccessorDeclaration(Checker *checker, ir
                  (setter ? ir::ScriptFunctionFlags::SETTER
                          : ir::ScriptFunctionFlags::GETTER | ir::ScriptFunctionFlags::HAS_RETURN);
     ArenaVector<ir::Expression *> parameters(allocator->Adapter());
+    auto *annotation = ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator);
     if (setter) {
-        auto *parameter = checker->ProgramAllocNode<ir::Identifier>(name, allocator);
-        parameter->SetTypeAnnotation(checker->ProgramAllocNode<ir::OpaqueTypeNode>(type, allocator));
-        parameters.push_back(checker->ProgramAllocNode<ir::ParameterExpression>(parameter, false, allocator));
+        auto *parameter = ctx->AllocNode<ir::Identifier>(name, allocator);
+        parameter->SetTypeAnnotation(annotation);
+        parameters.push_back(ctx->AllocNode<ir::ParameterExpression>(parameter, false, allocator));
     }
-    ir::TypeNode *annotation = setter ? nullptr : checker->ProgramAllocNode<ir::OpaqueTypeNode>(type, allocator);
     if (body == nullptr) {
         flags |= ir::ScriptFunctionFlags::EXTERNAL;
     }
-    auto *function = checker->ProgramAllocNode<ir::ScriptFunction>(
-        allocator, ir::ScriptFunction::ScriptFunctionData {
-                       body, ir::FunctionSignature(nullptr, std::move(parameters), annotation), flags, modifiers});
-    function->SetIdent(checker->ProgramAllocNode<ir::Identifier>(name, allocator));
+    auto signature = ir::FunctionSignature(nullptr, std::move(parameters), setter ? nullptr : annotation);
+    auto *function = ctx->AllocNode<ir::ScriptFunction>(
+        allocator, ir::ScriptFunction::ScriptFunctionData {body, std::move(signature), flags, modifiers});
+    function->SetIdent(ctx->AllocNode<ir::Identifier>(name, allocator));
     function->SetOriginalNode(field);
-    auto *method = checker->ProgramAllocNode<ir::MethodDefinition>(
-        setter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET,
-        checker->ProgramAllocNode<ir::Identifier>(name, allocator),
-        checker->ProgramAllocNode<ir::FunctionExpression>(function), modifiers, allocator, false);
+    auto kind = setter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET;
+    auto *method = ctx->AllocNode<ir::MethodDefinition>(kind, ctx->AllocNode<ir::Identifier>(name, allocator),
+                                                       ctx->AllocNode<ir::FunctionExpression>(function), modifiers,
+                                                       allocator, false);
     method->SetOriginalNode(field);
-    method->IterateRecursively(
-        [](ir::AstNode *node) { node->Iterate([node](ir::AstNode *child) { child->SetParent(node); }); });
     SetSourceRangesRecursively(method, field->Range());
     return method;
 }
 
-ir::MethodDefinition *CreateFieldAccessor(Checker *checker, ir::ClassProperty *field, checker::Type *type, bool setter)
+ir::MethodDefinition *CreateFieldAccessor(Context *ctx, ir::ClassProperty *field, checker::Type *type, bool setter)
 {
-    auto *allocator = checker->Allocator();
-    auto *body =
-        checker->ProgramAllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
-    return CreateFieldAccessorDeclaration(checker, field, type, setter, false, body);
+    return CreateFieldAccessorDeclaration(ctx, field, type, setter, false, EmptyBody(ctx));
 }
 
-static void BuildFieldAccessors(Checker *checker, ObjectType *owner, varbinder::LocalVariable *storage,
-                                ObjectType *storageOwner, bool getterOverride, bool setterOverride)
+static void BuildFieldAccessors(Context *ctx, const checker::FieldImplementation &implementation)
 {
+    auto *checker = ctx->GetChecker();
+    auto *owner = implementation.owner;
+    auto *storage = implementation.field;
     auto *definition = owner->GetDeclNode()->AsClassDefinition();
+    varbinder::GlobalScopeContext global(checker->Binder(), definition->Scope()->DeclaringProgram());
+    checker::FlowScope flow(checker->Analyzer());
     auto *scope = definition->Scope()->AsClassScope();
     auto lexical = varbinder::LexicalScope<varbinder::ClassScope>::Enter(checker->Binder(), scope);
     checker::ScopeContext checkingScope(checker, scope);
@@ -185,9 +170,9 @@ static void BuildFieldAccessors(Checker *checker, ObjectType *owner, varbinder::
         }
         auto *body = field->HasAnyModifier(ir::ModifierFlags::DECLARE)
                          ? nullptr
-                         : CreateFieldAccessorBody(checker, storageOwner, field, setter);
-        bool const overrides = setter ? setterOverride : getterOverride;
-        auto *method = CreateFieldAccessorDeclaration(checker, field, type, setter, overrides, body);
+                         : CreateFieldAccessorBody(ctx, implementation.storageOwner, field, setter);
+        bool const overrides = setter ? implementation.setter : implementation.getter;
+        auto *method = CreateFieldAccessorDeclaration(ctx, field, type, setter, overrides, body);
         method->SetParent(definition);
         ScopesInitPhase::RunExternalNode(method, checker->Binder());
         if (method->Parent() == definition) {
@@ -223,26 +208,12 @@ static void BuildFieldAccessors(Checker *checker, ObjectType *owner, varbinder::
     }
 }
 
-void MaterializeInheritedFieldAccessors(Checker *checker, ObjectType *owner, ObjectType *storageOwner,
-                                        varbinder::LocalVariable *field, bool getter, bool setter)
+bool FieldAccessorPhase::Perform()
 {
-    BuildFieldAccessors(checker, owner, field, storageOwner, getter, setter);
-}
-
-void MaterializeInterfaceFieldAccessors(Checker *checker, ObjectType *owner)
-{
-    for (auto *variable : owner->Fields(checker)) {
-        auto *field = variable->Declaration()->Node()->AsClassProperty();
-        if (!field->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER) ||
-            HasInterfaceFieldAccessors(owner->GetDeclNode()->AsClassDefinition(), field)) {
-            continue;
-        }
-        if (!variable->HasFlag(varbinder::VariableFlags::PUBLIC)) {
-            checker->LogError(diagnostic::INTERFACE_PROP_NOT_PUBLIC, {}, field->Start());
-        }
-        checker->CheckReadonlyClassPropertyInImplementedInterface(owner, variable);
-        BuildFieldAccessors(checker, owner, variable, nullptr, field->HasAnyModifier(ir::ModifierFlags::GETTER),
-                            field->HasAnyModifier(ir::ModifierFlags::SETTER));
+    auto *checker = Context()->GetChecker();
+    for (const auto &implementation : checker->TakeFieldImplementations()) {
+        BuildFieldAccessors(Context(), implementation);
     }
+    return !checker->IsAnyError();
 }
 }  // namespace ark::es2panda::compiler

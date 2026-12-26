@@ -309,7 +309,7 @@ static void HandleClassProperty(UnboxContext *uctx, ir::ClassProperty *prop)
     }
     // The slot of a late-initialized field must represent undefined even
     // for a numeric field. Its declared value type still governs every use.
-    if (prop->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
+    if (prop->Storage()->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
         propType = checker::CreateUnionType(uctx->checker, {propType, uctx->checker->GlobalUndefinedType()});
     }
     if (IsUnboxingApplicable(propType) && prop->Key()->IsIdentifier()) {
@@ -1002,7 +1002,7 @@ static tir::Statement LowerStatement(UnboxContext *ctx, tir::Statement const &st
         if (init->value != nullptr) {
             auto *value = ConvertValue(ctx, LowerValue(ctx, init->value), slot);
             lowered.value = ConvertValue(ctx, value, lowered.layout->storage);
-        } else if (slot->IsReferenceType() && !init->field->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
+        } else if (slot->IsReferenceType() && init->field->BasePropertyVar() == nullptr) {
             lowered.value = LowerStorageDefault(ctx, init->field, slot);
         }
         return lowered;

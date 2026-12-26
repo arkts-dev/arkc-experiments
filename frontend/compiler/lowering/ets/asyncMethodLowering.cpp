@@ -62,14 +62,12 @@ static void CreateFuncDecl(checker::Checker *checker, ir::MethodDefinition *func
 static ir::TypeReference *CreateAsyncImplMethodReturnTypeAnnotation(checker::Checker *checker,
                                                                     ir::ScriptFunction *asyncFunc)
 {
-    // Set impl method return type "Object" because it may return Promise as well as Promise parameter's type
-    auto *objectId =
-        checker->AllocNode<ir::Identifier>(compiler::Signatures::BUILTIN_OBJECT_CLASS, checker->Allocator());
+    auto *ctx = checker->Binder()->GetContext();
+    auto *allocator = ctx->Allocator();
+    auto *objectId = ctx->AllocNode<ir::Identifier>(compiler::Signatures::BUILTIN_OBJECT_CLASS, allocator);
     checker->Binder()->LookupTypeReference(objectId);
-
-    auto *returnTypeAnn = checker->AllocNode<ir::TypeReference>(
-        checker->AllocNode<ir::TypeReferencePart>(objectId, nullptr, nullptr, checker->Allocator()),
-        checker->Allocator());
+    auto *part = ctx->AllocNode<ir::TypeReferencePart>(objectId, nullptr, nullptr, allocator);
+    auto *returnTypeAnn = ctx->AllocNode<ir::TypeReference>(part, allocator);
     ES2PANDA_ASSERT(returnTypeAnn != nullptr);
     objectId->SetParent(returnTypeAnn->Part());
     returnTypeAnn->Part()->SetParent(returnTypeAnn);
@@ -97,6 +95,7 @@ static varbinder::FunctionParamScope *CopyAsyncParameters(
 {
     auto paramCtx = varbinder::LexicalScope<varbinder::FunctionParamScope>(checker->Binder());
 
+    outParams.reserve(params.size());
     for (auto *const it : params) {
         auto *const paramOld = it->AsParameterExpression();
 
@@ -167,8 +166,9 @@ static ir::MethodDefinition *CreateAsyncImplMethod(checker::Checker *checker, ir
         returnTypeAnn = CreateAsyncImplMethodReturnTypeAnnotation(checker, asyncFunc);
     }  // NOTE(vpukhov): #19874 - returnTypeAnn is not set
 
-    ir::MethodDefinition *implMethod =
-        checker->CreateMethod(implName.View(), modifiers, flags, std::move(params), paramScope, returnTypeAnn, body);
+    auto *ctx = checker->Binder()->GetContext();
+    auto *implMethod = CreateBoundMethod(ctx, implName.View(), modifiers, flags, std::move(params), paramScope,
+                                         returnTypeAnn, body);
     asyncFunc->SetBody(nullptr);
 
     if (returnTypeAnn != nullptr) {
