@@ -1418,7 +1418,7 @@ static bool InstallClosureCall(public_lib::Context *ctx, tir::Value const &alloc
     }
     tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, allocation.origin, type, constructor};
     ArenaVector<tir::Value const *> operands(arguments.begin(), arguments.end(), ctx->Allocator()->Adapter());
-    auto *call = ctx->Allocator()->New<tir::Value>(allocation.origin, tir::Call {site, std::move(operands)});
+    auto *call = tir::ValueBuilder(ctx, allocation.origin).CreateCall(site, std::move(operands));
     tir::ResolveAllocation(ctx, allocation, call);
     return true;
 }

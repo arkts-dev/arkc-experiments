@@ -124,7 +124,7 @@ tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::Arrow
         code.FallsThrough()) {
         return nullptr;
     }
-    auto *value = allocator->New<tir::Value>(source, tir::ClosureAllocation {source->TsType()});
+    auto *value = tir::ValueBuilder(ctx, source).CreateClosure(source->TsType());
     closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), value});
     return value;
 }

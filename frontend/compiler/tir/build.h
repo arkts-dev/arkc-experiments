@@ -19,6 +19,7 @@
 #include "compiler/lowering/phase.h"
 #include "generated/tokenType.h"
 #include "libarkbase/utils/span.h"
+#include "util/eheap.h"
 
 #include <cstdint>
 #include <functional>
@@ -42,9 +43,18 @@ class Statement;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::tir {
-struct CallSite;
+struct ArrayAccess;
+struct ArrayAllocation;
+struct ArrayCopy;
 struct Block;
+struct CallSite;
+struct Condition;
+struct Constant;
 struct EntryLayout;
+struct Field;
+struct ObjectLiteral;
+struct Sequence;
+struct StringConcat;
 struct Value;
 
 varbinder::LocalVariable *NewLocal(public_lib::Context *ctx, varbinder::Scope *scope, checker::Type const *type);
@@ -55,18 +65,58 @@ class ValueBuilder final {
 public:
     ValueBuilder(public_lib::Context *ctx, ir::AstNode const *origin) : ctx_(ctx), origin_(origin) {}
 
-    Value const *Read(varbinder::LocalVariable const *variable, checker::Type const *refinement = nullptr) const;
-    Value const *VirtualCall(checker::Signature const *method, Value const *receiver,
-                             Span<Value const *const> arguments = {}) const;
-    Value const *Element(Value const *array, Value const *index, Value const *store = nullptr) const;
-    Value const *Cast(Value const *input, checker::Type const *type) const;
-    Value const *Coalesce(varbinder::Scope *scope, Value const *left, Value const *right,
-                          checker::Type const *type) const;
     varbinder::LocalVariable *Bind(Block &block, Value const *initializer) const;
-    Value const *Int32(int32_t value) const;
-    Value const *Binary(lexer::TokenType op, Value const *left, Value const *right, checker::Type const *type) const;
+    Value const *CreateTemporary(Block &block, Value const *initializer) const;
+    Value const *CreateRead(varbinder::LocalVariable const *variable, checker::Type const *refinement = nullptr) const;
+    Value const *CreateWrite(varbinder::LocalVariable const *variable, Value const *input, bool postfix = false) const;
+    Value const *CreateFieldRead(Field field) const;
+    Value const *CreateDefault(checker::Type const *type) const;
+    Value const *CreateUninitializedReference(checker::Type const *type) const;
+    Value const *CreateTrap() const;
+
+    Value const *CreateConstant(Constant literal) const;
+    Value const *CreateInt32(int32_t value) const;
+    Value const *CreateBoolean(bool value) const;
+    Value const *CreateUndefined() const;
+    Value const *CreateUnary(lexer::TokenType op, Value const *input, checker::Type const *type) const;
+    Value const *CreateBinary(lexer::TokenType op, Value const *left, Value const *right,
+                              checker::Type const *type) const;
+    Value const *CreateAdd(Value const *left, Value const *right) const;
+    Value const *CreateInstanceOf(Value const *input, checker::Type const *target) const;
+    Value const *CreateSourceInstanceOf(Value const *input, checker::Type const *target) const;
+    Value const *CreateTypeOf(Value const *input) const;
+    Value const *CreateAwait(Value const *input, checker::Type const *type) const;
+    Value const *CreateNonNull(Value const *input, checker::Type const *type) const;
+    Value const *CreateBigIntToDouble(Value const *input) const;
+    Value const *CreateStringConversion(Value const *input, checker::Type const *parameter) const;
+    Value const *CreateStringConcat(StringConcat &&text) const;
+
+    Value const *CreateCast(Value const *input, checker::Type const *type) const;
+    Value const *CreateSourceCast(Value const *input, checker::Type const *type) const;
+    Value const *CreateConversion(Value const *input, checker::Type const *type) const;
+    Value const *CreateConditional(Condition const &condition, Value const *yes, Value const *no,
+                                   checker::Type const *type) const;
+    Value const *CreateCoalesce(varbinder::Scope *scope, Value const *left, Value const *right,
+                                checker::Type const *type) const;
+    Value const *CreateSequence(Sequence &&sequence) const;
+
+    Value const *CreateArray(ArrayAllocation array) const;
+    Value const *CreateArrayLiteral(checker::Type const *type, ArenaVector<Value const *> &&elements) const;
+    Value const *CreateArrayCopy(ArrayCopy copy) const;
+    Value const *CreateLength(Value const *array, checker::Type const *view) const;
+    Value const *CreateElement(Value const *array, Value const *index, Value const *store = nullptr) const;
+    Value const *CreateArrayAccess(ArrayAccess access) const;
+
+    Value const *CreateVirtualCall(checker::Signature const *method, Value const *receiver,
+                                   Span<Value const *const> arguments = {}) const;
+    Value const *CreateCall(CallSite const &site, ArenaVector<Value const *> &&inputs) const;
+    Value const *CreateClosure(checker::Type const *type) const;
+    Value const *CreateObjectLiteral(ObjectLiteral &&literal) const;
 
 private:
+    template <class Op>
+    Value const *Make(Op &&operation) const;
+
     public_lib::Context *ctx_;
     ir::AstNode const *origin_;
 };

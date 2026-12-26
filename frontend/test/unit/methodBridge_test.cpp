@@ -20,6 +20,7 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/signature.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
+#include "compiler/tir/build.h"
 #include "compiler/tir/value.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
@@ -211,9 +212,9 @@ TEST_F(MethodBridgeTest, VerifyAdapterOperandsBeforeEmission)
         auto const &call = std::get<tir::Call>(std::get<tir::Return>(body->code.statements.back()).value->operation);
         EXPECT_FALSE(tir::VerifyBody(relation, call.site.target->Function(), *body));
         ArenaVector<tir::Value const *> empty(context->Allocator()->Adapter());
-        tir::Value missingReceiver {function, tir::Call {call.site, std::move(empty)}};
+        auto *missingReceiver = tir::ValueBuilder(context, function).CreateCall(call.site, std::move(empty));
         auto invalid = body->code;
-        std::get<tir::Return>(invalid.statements.back()).value = &missingReceiver;
+        std::get<tir::Return>(invalid.statements.back()).value = missingReceiver;
         EXPECT_FALSE(tir::VerifyBody(relation, function, invalid));
         visited = true;
     });

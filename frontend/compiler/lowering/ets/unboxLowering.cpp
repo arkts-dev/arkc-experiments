@@ -32,6 +32,7 @@
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/util.h"
+#include "compiler/tir/build.h"
 #include "compiler/tir/value.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
@@ -467,6 +468,11 @@ static checker::Signature const *LowerCallSignature(UnboxContext *uctx, checker:
         });
 }
 
+static tir::ValueBuilder Values(UnboxContext *ctx, ir::AstNode const *origin)
+{
+    return {ctx->varbinder->GetContext(), origin};
+}
+
 // A checked reference cast and a change of storage are distinct. For example,
 // a parameter entering through an erased slot must pass the Int check before
 // the primitive implementation can read its payload.
@@ -479,19 +485,16 @@ static tir::Value const *ConvertValue(UnboxContext *ctx, tir::Value const *input
     }
 
     auto *origin = input->origin;
-    auto cast = [&](tir::Value const *value, checker::Type const *target) {
-        return ctx->allocator->New<tir::Value>(origin, tir::Cast {value, target});
-    };
+    auto values = Values(ctx, origin);
     if (source->IsVoidType()) {
-        return cast(input, type);
+        return values.CreateConversion(input, type);
     }
 
     using Kind = tir::CallSite::Kind;
     auto invoke = [&](Kind kind, checker::Signature const *method, checker::Type const *result) {
         ArenaVector<tir::Value const *> args(ctx->allocator->Adapter());
         args.push_back(input);
-        tir::Call call {{kind, origin, result, method}, std::move(args)};
-        return ctx->allocator->New<tir::Value>(origin, std::move(call));
+        return values.CreateCall({kind, origin, result, method}, std::move(args));
     };
     if (source->IsPrimitiveType() && type->IsPrimitiveType()) {
         if (relation->IsIdenticalTo(source, type)) {
@@ -506,11 +509,11 @@ static tir::Value const *ConvertValue(UnboxContext *ctx, tir::Value const *input
     } else if (type->IsPrimitiveType()) {
         auto *box = ctx->checker->MaybeBoxType(type)->AsObjectType();
         if (!relation->IsRuntimeSubtypeOf(source, box)) {
-            input = cast(input, box);
+            input = values.CreateConversion(input, box);
         }
         return invoke(Kind::VIRTUAL, UnboxMethod(ctx, type), type);
     }
-    return relation->IsRuntimeSubtypeOf(input->Type(), type) ? input : cast(input, type);
+    return relation->IsRuntimeSubtypeOf(input->Type(), type) ? input : values.CreateConversion(input, type);
 }
 
 // Flow refinement changes the type observed on a read, never the register
@@ -573,19 +576,20 @@ static tir::Field LowerField(UnboxContext *ctx, tir::Field const &field)
 
 static tir::Value const *LowerFieldRead(UnboxContext *ctx, ir::AstNode const *origin, tir::Field const &field)
 {
+    auto values = Values(ctx, origin);
     auto read = LowerField(ctx, field);
     auto *slot = tir::FieldStorage(field.variable);
     auto *type = slot->TsType();
     auto *relation = ctx->checker->Relation();
     if (relation->IsSubtypeOf(type, ctx->checker->GlobalNeverType())) {
-        auto *trap = ctx->allocator->New<tir::Value>(origin, tir::Trap {ctx->checker->GlobalNeverType()});
+        auto *trap = values.CreateTrap();
         if (read.receiver == nullptr) {
             return trap;
         }
         tir::Sequence sequence {ctx->allocator};
         sequence.code.statements.emplace_back(tir::Evaluate {read.receiver});
         sequence.result = trap;
-        return ctx->allocator->New<tir::Value>(origin, std::move(sequence));
+        return values.CreateSequence(std::move(sequence));
     }
 
     auto *parent = origin->Parent();
@@ -601,7 +605,7 @@ static tir::Value const *LowerFieldRead(UnboxContext *ctx, ir::AstNode const *or
             read.readCheck = tir::Field::ReadCheck::DEFINITE_ASSIGNMENT;
         }
     }
-    return ctx->allocator->New<tir::Value>(origin, read);
+    return values.CreateFieldRead(read);
 }
 
 static tir::Value const *LowerArrayAccess(UnboxContext *ctx, ir::AstNode const *origin, tir::ArrayAccess access)
@@ -623,7 +627,7 @@ static tir::Value const *LowerArrayAccess(UnboxContext *ctx, ir::AstNode const *
     } else {
         access.type = ctx->checker->GlobalIntType();
     }
-    return ctx->allocator->New<tir::Value>(origin, access);
+    return Values(ctx, origin).CreateArrayAccess(access);
 }
 
 static tir::CallSite LowerCallSite(UnboxContext *ctx, tir::CallSite site)
@@ -656,28 +660,29 @@ static tir::Value const *LowerArrayCopy(UnboxContext *ctx, ir::AstNode const *or
         return copy.input;
     }
     if (copy.calls) {
-        copy.calls->length = LowerCallSite(ctx, copy.calls->length);
-        copy.calls->element = LowerCallSite(ctx, copy.calls->element);
+        copy.calls = ctx->allocator->New<tir::ArrayCopy::Calls>(
+            tir::ArrayCopy::Calls {LowerCallSite(ctx, copy.calls->length), LowerCallSite(ctx, copy.calls->element)});
     }
     auto *element = copy.calls ? copy.calls->element.result : tir::ArrayElementType(ctx->checker, copy.input->Type());
     copy.element->SetTsType(const_cast<checker::Type *>(element));
     auto *result = tir::ArrayElementType(ctx->checker, copy.type);
     copy.converted = ConvertValue(ctx, LowerValue(ctx, copy.converted), result);
-    return ctx->allocator->New<tir::Value>(origin, copy);
+    return Values(ctx, origin).CreateArrayCopy(copy);
 }
 
 static tir::Value const *LowerStorageDefault(UnboxContext *ctx, ir::AstNode const *origin, checker::Type const *slot)
 {
+    auto values = Values(ctx, origin);
     auto *checker = ctx->checker;
     auto *relation = checker->Relation();
     if (slot->IsReferenceType()) {
         auto *undefined = checker->GlobalUndefinedType();
         if (relation->IsSubtypeOf(undefined, slot)) {
-            return ctx->allocator->New<tir::Value>(origin, tir::Constant {undefined, std::monostate {}});
+            return values.CreateUndefined();
         }
         auto *null = checker->GlobalNullType();
         if (relation->IsIdenticalTo(null, slot)) {
-            return ctx->allocator->New<tir::Value>(origin, tir::Constant {null, std::monostate {}});
+            return values.CreateConstant({null, std::monostate {}});
         }
         if (slot->IsObjectType() && slot->AsObjectType()->IsBoxedPrimitive()) {
             auto const &constructors = slot->AsObjectType()->ConstructSignatures(checker);
@@ -686,12 +691,11 @@ static tir::Value const *LowerStorageDefault(UnboxContext *ctx, ir::AstNode cons
             });
             if (ctor != constructors.end()) {
                 tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, origin, slot, *ctor};
-                return ctx->allocator->New<tir::Value>(
-                    origin,
-                    tir::Call {LowerCallSite(ctx, site), ArenaVector<tir::Value const *>(ctx->allocator->Adapter())});
+                ArenaVector<tir::Value const *> args(ctx->allocator->Adapter());
+                return values.CreateCall(LowerCallSite(ctx, site), std::move(args));
             }
         }
-        return ctx->allocator->New<tir::Value>(origin, tir::UninitializedReference {slot});
+        return values.CreateUninitializedReference(slot);
     }
 
     tir::Constant zero {slot, int64_t {0}};
@@ -702,7 +706,7 @@ static tir::Value const *LowerStorageDefault(UnboxContext *ctx, ir::AstNode cons
     } else if (slot->IsDoubleType() || slot->IsFloatType()) {
         zero.data = 0.0;
     }
-    return ctx->allocator->New<tir::Value>(origin, zero);
+    return values.CreateConstant(zero);
 }
 
 static tir::Evaluate LowerEvaluation(UnboxContext *ctx, tir::Evaluate statement)
@@ -710,7 +714,7 @@ static tir::Evaluate LowerEvaluation(UnboxContext *ctx, tir::Evaluate statement)
     if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
         auto *slot = *local;
         LowerLocalSlot(ctx, slot);
-        if (std::holds_alternative<tir::DefaultValue>(statement.value->operation)) {
+        if (statement.value->Is<tir::DefaultValue>()) {
             statement.value = LowerStorageDefault(ctx, statement.value->origin, slot->TsType());
         } else {
             statement.value = ConvertValue(ctx, LowerValue(ctx, statement.value), slot->TsType());
@@ -727,172 +731,8 @@ static tir::Evaluate LowerEvaluation(UnboxContext *ctx, tir::Evaluate statement)
     return statement;
 }
 
-static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
+static tir::Value const *LowerCall(UnboxContext *ctx, tir::ValueBuilder const &values, tir::Call const &call)
 {
-    if (auto *sequence = std::get_if<tir::Sequence>(&value->operation)) {
-        tir::Sequence result {ctx->allocator};
-        result.code = LowerBlock(ctx, sequence->code, nullptr);
-        result.result = LowerValue(ctx, sequence->result);
-        return ctx->allocator->New<tir::Value>(value->origin, std::move(result));
-    }
-    if (auto *read = std::get_if<tir::LocalRead>(&value->operation)) {
-        auto *slot = read->variable->TsType();
-        if (read->refinement == nullptr) {
-            return value->Type() == slot ? value : ctx->allocator->New<tir::Value>(value->origin, *read);
-        }
-        auto *type = LowerReadType(ctx, read->refinement, slot);
-        // A source refinement need not narrow the erased carrier. For example,
-        // a non-null T stored in Object can still erase to Any. Load the actual
-        // register type and check the refinement separately in that case.
-        if (slot->IsReferenceType() && !ctx->checker->Relation()->IsRuntimeSubtypeOf(type, slot)) {
-            auto *load = ctx->allocator->New<tir::Value>(value->origin, tir::LocalRead {read->variable});
-            return ctx->allocator->New<tir::Value>(value->origin, tir::Cast {load, type});
-        }
-        if (type == read->refinement) {
-            return value;
-        }
-        return ctx->allocator->New<tir::Value>(value->origin, tir::LocalRead {read->variable, type});
-    }
-    if (auto *write = std::get_if<tir::LocalWrite>(&value->operation)) {
-        auto *input = ConvertValue(ctx, LowerValue(ctx, write->value), write->variable->TsType());
-        tir::LocalWrite result {write->variable, input, write->postfix};
-        return ctx->allocator->New<tir::Value>(value->origin, result);
-    }
-    if (auto *field = std::get_if<tir::Field>(&value->operation)) {
-        return LowerFieldRead(ctx, value->origin, *field);
-    }
-    if (auto *array = std::get_if<tir::ArrayAllocation>(&value->operation)) {
-        auto *length = LowerValue(ctx, array->length);
-        auto *element = array->type->IsResizableArrayType() ? ctx->checker->GlobalAnyType()
-                                                            : tir::ArrayElementType(ctx->checker, array->type);
-        auto *fill = array->fill == nullptr ? nullptr : ConvertValue(ctx, LowerValue(ctx, array->fill), element);
-        return ctx->allocator->New<tir::Value>(value->origin,
-                                               tir::ArrayAllocation {array->type, length, fill, array->kind});
-    }
-    if (auto *literal = std::get_if<tir::ArrayLiteral>(&value->operation)) {
-        auto *element = tir::ArrayElementType(ctx->checker, literal->type);
-        ArenaVector<tir::Value const *> inputs(ctx->allocator->Adapter());
-        inputs.reserve(literal->elements.size());
-        for (auto *input : literal->elements) {
-            inputs.push_back(ConvertValue(ctx, LowerValue(ctx, input), element));
-        }
-        return ctx->allocator->New<tir::Value>(value->origin, tir::ArrayLiteral {literal->type, std::move(inputs)});
-    }
-    if (auto *array = std::get_if<tir::ArrayAccess>(&value->operation)) {
-        return LowerArrayAccess(ctx, value->origin, *array);
-    }
-    if (auto *copy = std::get_if<tir::ArrayCopy>(&value->operation)) {
-        return LowerArrayCopy(ctx, value->origin, *copy);
-    }
-    auto lowerOperand = [&](auto operation, auto *storage, auto *result) -> tir::Value const * {
-        auto *input = LowerValue(ctx, operation.operand);
-        if (input->Type()->IsNeverType()) {
-            return input;
-        }
-        operation.operand = storage == nullptr ? input : ConvertValue(ctx, input, storage);
-        operation.type = result;
-        return ctx->allocator->New<tir::Value>(value->origin, operation);
-    };
-    if (auto *unary = std::get_if<tir::Unary>(&value->operation)) {
-        return lowerOperand(*unary, unary->type, unary->type);
-    }
-    if (auto *conversion = std::get_if<tir::BigIntToDouble>(&value->operation)) {
-        return lowerOperand(*conversion, ctx->checker->GlobalBigIntType(), conversion->type);
-    }
-    if (auto *await = std::get_if<tir::Await>(&value->operation)) {
-        return lowerOperand(*await, ctx->checker->GlobalAnyType(), await->type);
-    }
-    if (auto *test = std::get_if<tir::InstanceOf>(&value->operation)) {
-        auto *boolean = ctx->checker->GlobalBooleanType();
-        return lowerOperand(*test, ctx->checker->GlobalAnyType(), boolean);
-    }
-    if (auto *text = std::get_if<tir::StringConversion>(&value->operation)) {
-        auto *storage = text->parameter->IsAnyType() ? nullptr : text->parameter;
-        return lowerOperand(*text, storage, text->type);
-    }
-    if (auto *tag = std::get_if<tir::TypeOf>(&value->operation)) {
-        auto *storage = tag->operand->Type()->IsVoidType() ? ctx->checker->GlobalUndefinedType() : nullptr;
-        return lowerOperand(*tag, storage, tag->type);
-    }
-    if (auto *binary = std::get_if<tir::Arithmetic>(&value->operation)) {
-        auto *type = ctx->checker->MaybeUnboxType(binary->type);
-        auto *left = ConvertValue(ctx, LowerValue(ctx, binary->left), type);
-        auto *right = ConvertValue(ctx, LowerValue(ctx, binary->right), type);
-        tir::Arithmetic result {binary->op, left, right, type};
-        return ctx->allocator->New<tir::Value>(value->origin, result);
-    }
-    if (std::holds_alternative<tir::Trap>(value->operation)) {
-        return value;
-    }
-    if (auto *constant = std::get_if<tir::Constant>(&value->operation)) {
-        auto *type = ctx->checker->MaybeUnboxType(constant->type);
-        if (type == constant->type) {
-            return value;
-        }
-        return ctx->allocator->New<tir::Value>(value->origin, tir::Constant {type, constant->data});
-    }
-    if (auto *text = std::get_if<tir::StringConcat>(&value->operation)) {
-        auto parts = text->parts;
-        auto *type = text->type;
-        for (auto *&part : parts) {
-            part = LowerValue(ctx, part);
-            if (part->Type()->IsNeverType()) {
-                type = part->Type();
-            }
-        }
-        return ctx->allocator->New<tir::Value>(value->origin,
-                                               tir::StringConcat {std::move(parts), type, text->operation});
-    }
-    if (auto *check = std::get_if<tir::NonNull>(&value->operation)) {
-        auto *operand = LowerValue(ctx, check->operand);
-        if (operand->Type()->IsNeverType()) {
-            return operand;
-        }
-        return ctx->allocator->New<tir::Value>(value->origin, tir::NonNull {operand, check->type});
-    }
-    if (auto *cast = std::get_if<tir::Cast>(&value->operation)) {
-        auto *operand = LowerValue(ctx, cast->operand);
-        if (cast->mode == tir::Cast::Mode::SOURCE_ASSERTION && operand->Type()->IsPrimitiveType() &&
-            !operand->Type()->IsVoidType()) {
-            operand = ConvertValue(ctx, operand, ctx->checker->MaybeBoxType(operand->Type()));
-        }
-        // A source cast can check undefined or function arity even when
-        // both sides erase to the same VM class.
-        if (operand->Type()->IsReferenceType() && cast->type->IsReferenceType()) {
-            return ctx->allocator->New<tir::Value>(value->origin, tir::Cast {operand, cast->type, cast->mode});
-        }
-        return ConvertValue(ctx, operand, cast->type);
-    }
-
-    if (auto *conditional = std::get_if<tir::Conditional>(&value->operation)) {
-        auto condition = LowerCondition(ctx, conditional->condition);
-        if (auto *predicate = std::get_if<tir::Condition::Predicate>(&condition.operation);
-            predicate != nullptr && predicate->operand->Type()->IsNeverType()) {
-            return predicate->operand;
-        }
-        auto *consequent = LowerValue(ctx, conditional->consequent);
-        auto *alternate = LowerValue(ctx, conditional->alternate);
-        auto *result = consequent->Type()->IsNeverType() && alternate->Type()->IsNeverType()
-                           ? ctx->checker->GlobalNeverType()
-                           : ctx->checker->MaybeUnboxType(conditional->type);
-        consequent = ConvertValue(ctx, consequent, result);
-        alternate = ConvertValue(ctx, alternate, result);
-        if (condition.NeverCompletes()) {
-            result = ctx->checker->GlobalNeverType();
-        }
-        return ctx->allocator->New<tir::Value>(value->origin,
-                                               tir::Conditional {condition, consequent, alternate, result});
-    }
-
-    if (std::holds_alternative<tir::ClosureAllocation>(value->operation) ||
-        std::holds_alternative<tir::ObjectLiteral>(value->operation)) {
-        auto const &allocations = ctx->varbinder->GetContext()->loweredAllocations;
-        auto it = allocations.find(value);
-        // The verifier rejects unresolved allocations before publication.
-        return it == allocations.end() ? value : LowerValue(ctx, it->second);
-    }
-
-    auto const &call = std::get<tir::Call>(value->operation);
     auto site = LowerCallSite(ctx, call.site);
     size_t const offset = site.HasReceiver() ? 1U : 0U;
     ES2PANDA_ASSERT(call.inputs.size() >= offset && call.inputs.size() <= site.ParameterCount() + offset);
@@ -912,7 +752,159 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     if (site.assignmentType != nullptr) {
         site.assignmentType = site.result->IsNeverType() ? nullptr : inputs.back()->Type();
     }
-    return ctx->allocator->New<tir::Value>(value->origin, tir::Call {site, std::move(inputs)});
+    return values.CreateCall(site, std::move(inputs));
+}
+
+static tir::Value const *LowerConditional(UnboxContext *ctx, tir::ValueBuilder const &values,
+                                          tir::Conditional const &branch)
+{
+    auto condition = LowerCondition(ctx, branch.condition);
+    if (auto *predicate = std::get_if<tir::Condition::Predicate>(&condition.operation);
+        predicate != nullptr && predicate->operand->Type()->IsNeverType()) {
+        return predicate->operand;
+    }
+    auto *yes = LowerValue(ctx, branch.consequent);
+    auto *no = LowerValue(ctx, branch.alternate);
+    auto *result = yes->Type()->IsNeverType() && no->Type()->IsNeverType() ? ctx->checker->GlobalNeverType()
+                                                                           : ctx->checker->MaybeUnboxType(branch.type);
+    yes = ConvertValue(ctx, yes, result);
+    no = ConvertValue(ctx, no, result);
+    return values.CreateConditional(condition, yes, no,
+                                    condition.NeverCompletes() ? ctx->checker->GlobalNeverType() : result);
+}
+
+static tir::Value const *LowerCast(UnboxContext *ctx, tir::ValueBuilder const &values, tir::Cast const &cast)
+{
+    auto *operand = LowerValue(ctx, cast.operand);
+    bool const assertion = cast.mode == tir::Cast::Mode::SOURCE_ASSERTION;
+    if (assertion && operand->Type()->IsPrimitiveType() && !operand->Type()->IsVoidType()) {
+        operand = ConvertValue(ctx, operand, ctx->checker->MaybeBoxType(operand->Type()));
+    }
+    // A source cast can check undefined or function arity even when
+    // both sides erase to the same VM class.
+    if (operand->Type()->IsReferenceType() && cast.type->IsReferenceType()) {
+        return assertion ? values.CreateSourceCast(operand, cast.type) : values.CreateConversion(operand, cast.type);
+    }
+    return ConvertValue(ctx, operand, cast.type);
+}
+
+static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
+{
+    auto values = Values(ctx, value->origin);
+    auto operand = [&](tir::Value const *source, checker::Type const *storage, auto create) {
+        auto *input = LowerValue(ctx, source);
+        if (input->Type()->IsNeverType()) {
+            return input;
+        }
+        return create(storage == nullptr ? input : ConvertValue(ctx, input, storage));
+    };
+    auto allocation = [&] {
+        auto const &allocations = ctx->varbinder->GetContext()->loweredAllocations;
+        auto it = allocations.find(value);
+        // The verifier rejects unresolved allocations before publication.
+        return it == allocations.end() ? value : LowerValue(ctx, it->second);
+    };
+    return value->Visit(
+        [&](tir::Sequence const &sequence) {
+            tir::Sequence result {ctx->allocator};
+            result.code = LowerBlock(ctx, sequence.code, nullptr);
+            result.result = LowerValue(ctx, sequence.result);
+            return values.CreateSequence(std::move(result));
+        },
+        [&](tir::LocalRead const &read) {
+            auto *slot = read.variable->TsType();
+            if (read.refinement == nullptr) {
+                return value->Type() == slot ? value : values.CreateRead(read.variable);
+            }
+            auto *type = LowerReadType(ctx, read.refinement, slot);
+            // A non-null T in an Object slot can still erase to Any. Load the
+            // actual register type and check the refinement separately.
+            if (slot->IsReferenceType() && !ctx->checker->Relation()->IsRuntimeSubtypeOf(type, slot)) {
+                return values.CreateConversion(values.CreateRead(read.variable), type);
+            }
+            return type == read.refinement ? value : values.CreateRead(read.variable, type);
+        },
+        [&](tir::LocalWrite const &write) {
+            auto *input = ConvertValue(ctx, LowerValue(ctx, write.value), write.variable->TsType());
+            return values.CreateWrite(write.variable, input, write.postfix);
+        },
+        [&](tir::Field const &field) { return LowerFieldRead(ctx, value->origin, field); },
+        [&](tir::ArrayAllocation const &array) {
+            auto *length = LowerValue(ctx, array.length);
+            auto *element = array.type->IsResizableArrayType() ? ctx->checker->GlobalAnyType()
+                                                               : tir::ArrayElementType(ctx->checker, array.type);
+            auto *fill = array.fill == nullptr ? nullptr : ConvertValue(ctx, LowerValue(ctx, array.fill), element);
+            return values.CreateArray({array.type, length, fill, array.kind});
+        },
+        [&](tir::ArrayLiteral const &literal) {
+            auto *element = tir::ArrayElementType(ctx->checker, literal.type);
+            ArenaVector<tir::Value const *> inputs(ctx->allocator->Adapter());
+            inputs.reserve(literal.elements.size());
+            for (auto *input : literal.elements) {
+                inputs.push_back(ConvertValue(ctx, LowerValue(ctx, input), element));
+            }
+            return values.CreateArrayLiteral(literal.type, std::move(inputs));
+        },
+        [&](tir::ArrayAccess const &access) { return LowerArrayAccess(ctx, value->origin, access); },
+        [&](tir::ArrayCopy const &copy) { return LowerArrayCopy(ctx, value->origin, copy); },
+        [&](tir::Arithmetic const &binary) {
+            auto *type = ctx->checker->MaybeUnboxType(binary.type);
+            auto *left = ConvertValue(ctx, LowerValue(ctx, binary.left), type);
+            auto *right = ConvertValue(ctx, LowerValue(ctx, binary.right), type);
+            return values.CreateBinary(binary.op, left, right, type);
+        },
+        [&](tir::Unary const &unary) {
+            return operand(unary.operand, unary.type,
+                           [&](auto *input) { return values.CreateUnary(unary.op, input, unary.type); });
+        },
+        [&](tir::BigIntToDouble const &conversion) {
+            return operand(conversion.operand, ctx->checker->GlobalBigIntType(),
+                           [&](auto *input) { return values.CreateBigIntToDouble(input); });
+        },
+        [&](tir::Await const &await) {
+            return operand(await.operand, ctx->checker->GlobalAnyType(),
+                           [&](auto *input) { return values.CreateAwait(input, await.type); });
+        },
+        [&](tir::InstanceOf const &test) {
+            return operand(test.operand, ctx->checker->GlobalAnyType(),
+                           [&](auto *input) { return values.CreateInstanceOf(input, test.target); });
+        },
+        [&](tir::StringConversion const &text) {
+            auto *storage = text.parameter->IsAnyType() ? nullptr : text.parameter;
+            return operand(text.operand, storage,
+                           [&](auto *input) { return values.CreateStringConversion(input, text.parameter); });
+        },
+        [&](tir::TypeOf const &tag) {
+            auto *storage = tag.operand->Type()->IsVoidType() ? ctx->checker->GlobalUndefinedType() : nullptr;
+            return operand(tag.operand, storage, [&](auto *input) { return values.CreateTypeOf(input); });
+        },
+        [&](tir::NonNull const &check) {
+            return operand(check.operand, nullptr,
+                           [&](auto *input) { return values.CreateNonNull(input, check.type); });
+        },
+        [&](tir::Constant const &constant) {
+            auto *type = ctx->checker->MaybeUnboxType(constant.type);
+            return type == constant.type ? value : values.CreateConstant({type, constant.data});
+        },
+        [&](tir::StringConcat const &text) {
+            auto parts = text.parts;
+            auto *type = text.type;
+            for (auto *&part : parts) {
+                part = LowerValue(ctx, part);
+                if (part->Type()->IsNeverType()) {
+                    type = part->Type();
+                }
+            }
+            return values.CreateStringConcat({std::move(parts), type, text.operation});
+        },
+        [&](tir::Cast const &cast) { return LowerCast(ctx, values, cast); },
+        [&](tir::Conditional const &branch) { return LowerConditional(ctx, values, branch); },
+        [&](tir::Call const &call) { return LowerCall(ctx, values, call); },
+        [&](tir::ClosureAllocation const &) { return allocation(); },
+        [&](tir::ObjectLiteral const &) { return allocation(); }, [&](tir::Trap const &) { return value; },
+        // Only LowerEvaluation can choose a default for a destination slot.
+        [](tir::DefaultValue const &) -> tir::Value const * { ES2PANDA_UNREACHABLE(); },
+        [](tir::UninitializedReference const &) -> tir::Value const * { ES2PANDA_UNREACHABLE(); });
 }
 
 void UnboxPhase::Setup()
@@ -1031,7 +1023,7 @@ static bool LowerBody(UnboxContext *ctx, ir::ScriptFunction *function)
     auto *checker = ctx->checker;
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->allocator->Adapter())};
     if (tir::HasUninhabitedParameter(checker->Relation(), function->Signature())) {
-        auto *trap = ctx->allocator->New<tir::Value>(function, tir::Trap {checker->GlobalNeverType()});
+        auto *trap = Values(ctx, function).CreateTrap();
         code.statements.emplace_back(tir::Evaluate {trap});
     } else if (existing != bodies.end()) {
         auto *result = function->IsDeclaredAsync() ? checker->GlobalAnyType() : function->Signature()->ReturnType();

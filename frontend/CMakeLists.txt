@@ -285,6 +285,7 @@ set(ES2PANDA_LIB_SRC
   compiler/core/functionCompiler.cpp
   compiler/core/targetTypeContext.cpp
   compiler/tir/build.cpp
+  compiler/tir/builder.cpp
   compiler/tir/call.cpp
   compiler/tir/transform.cpp
   compiler/tir/unionDispatch.cpp

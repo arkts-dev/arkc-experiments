@@ -246,10 +246,9 @@ static checker::Signature const *InstanceMethod(checker::Checker *checker, Type 
     return methods.front();
 }
 
-static tir::Value const *AddPosition(tir::ValueBuilder const &values, varbinder::LocalVariable *key, int32_t position,
-                                     Type *intType)
+static tir::Value const *AddPosition(tir::ValueBuilder const &values, varbinder::LocalVariable *key, int32_t position)
 {
-    return values.Binary(lexer::TokenType::PUNCTUATOR_PLUS, values.Read(key), values.Int32(position), intType);
+    return values.CreateAdd(values.CreateRead(key), values.CreateInt32(position));
 }
 
 // A checked method and its type arguments live in the compilation's type
@@ -298,7 +297,8 @@ struct MemoFrame {
             return nullptr;
         }
         auto *type = checker->GetNonNullishType(getter->ReturnType());
-        auto *value = body.values.Cast(body.values.VirtualCall(getter, frame), type);
+        auto *slots = body.values.CreateVirtualCall(getter, frame);
+        auto *value = body.values.CreateCast(slots, type);
         if (value == nullptr || !type->IsArrayType() || type->HasTypeFlag(checker::TypeFlag::READONLY)) {
             return nullptr;
         }
@@ -314,11 +314,12 @@ struct MemoFrame {
     tir::Value const *Load(tir::ValueBuilder const &values, varbinder::LocalVariable *array, int32_t slot,
                            tir::Value const *create, Type *type) const
     {
-        auto *slots = values.Read(array);
-        auto *index = values.Int32(slot);
-        auto *hit = values.Element(slots, index);
-        auto *miss = values.Element(slots, index, create);
-        return values.Cast(values.Coalesce(array->GetScope(), hit, miss, element), type);
+        auto *slots = values.CreateRead(array);
+        auto *index = values.CreateInt32(slot);
+        auto *hit = values.CreateElement(slots, index);
+        auto *miss = values.CreateElement(slots, index, create);
+        auto *cached = values.CreateCoalesce(array->GetScope(), hit, miss, element);
+        return values.CreateCast(cached, type);
     }
 };
 
@@ -341,17 +342,17 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache, Runtim
         return false;
     }
     auto const &values = body.values;
-    auto *id = AddPosition(values, body.leading[1], cache.position, checker->GlobalIntType());
+    auto *id = AddPosition(values, body.leading[1], cache.position);
     if (cache.tracked.size() != body.parameters.Size()) {
         return false;
     }
     auto count = std::count(cache.tracked.begin(), cache.tracked.end(), true) + (cache.receiver != nullptr);
-    std::array args {id, values.Int32(static_cast<int32_t>(count)), values.Int32(cache.count)};
-    auto *open = values.VirtualCall(scope, values.Read(context), {args.data(), args.size()});
+    std::array args {id, values.CreateInt32(static_cast<int32_t>(count)), values.CreateInt32(cache.count)};
+    auto *open = values.CreateVirtualCall(scope, values.CreateRead(context), {args.data(), args.size()});
     if (open == nullptr) {
         return false;
     }
-    auto *frame = values.Read(body.Bind(open));
+    auto *frame = values.CreateRead(body.Bind(open));
     std::vector<compiler::LocalBinding> reads;
     reads.reserve(body.parameters.Size());
     // State slots are dense. A skipped parameter keeps its invocation
@@ -363,8 +364,8 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache, Runtim
             return {};
         }
         auto *getter = InstanceMethod(checker, method->ReturnType(), "value", true);
-        std::array inputs {values.Int32(index++), input.Read(values)};
-        auto *state = values.VirtualCall(method, frame, {inputs.data(), inputs.size()});
+        std::array inputs {values.CreateInt32(index++), input.Read(values)};
+        auto *state = values.CreateVirtualCall(method, frame, {inputs.data(), inputs.size()});
         return getter == nullptr || state == nullptr ? compiler::LocalBinding {} :
                                                        compiler::LocalBinding {body.Bind(state), getter};
     };
@@ -385,7 +386,7 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache, Runtim
             return false;
         }
     }
-    if (!body.ReturnIf(values.VirtualCall(unchanged, frame), values.VirtualCall(cached, frame))) {
+    if (!body.ReturnIf(values.CreateVirtualCall(unchanged, frame), values.CreateVirtualCall(cached, frame))) {
         return false;
     }
     // A reassigned argument keeps invocation-local storage. Subscribe to its
@@ -400,8 +401,8 @@ static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache, Runtim
     }
     return body.EmitSource({reads.data(), reads.size()},
                            [&](auto *value) {
-                               return value == nullptr ? values.VirtualCall(recache, frame)
-                                                       : values.VirtualCall(recache, frame, {&value, 1});
+                               return value == nullptr ? values.CreateVirtualCall(recache, frame)
+                                                       : values.CreateVirtualCall(recache, frame, {&value, 1});
                            },
                            {inputs.data(), cache.count == 0 ? PREFIX_SIZE : inputs.size()});
 }
@@ -466,9 +467,9 @@ bool WrapCompute(public_lib::Context *ctx, Runtime &runtime, Transforms &transfo
             return nullptr;
         }
         tir::ValueBuilder values(ctx, source);
-        auto *id = AddPosition(values, inputs[1], position, checker->GlobalIntType());
-        std::array args {id, values.Cast(create, factory)};
-        return values.VirtualCall(compute, values.Read(inputs[0]), {args.data(), args.size()});
+        auto *id = AddPosition(values, inputs[1], position);
+        std::array args {id, values.CreateCast(create, factory)};
+        return values.CreateVirtualCall(compute, values.CreateRead(inputs[0]), {args.data(), args.size()});
     };
     return transforms.arguments.emplace(source, Transforms::Argument {wrap, factory}).second;
 }
@@ -652,7 +653,10 @@ struct Module {
                         return nullptr;
                     }
                     tir::ValueBuilder values(context, call);
-                    return name == "__key" ? values.Int32(key) : values.Read(inputs[name == "__id" ? 1 : 0]);
+                    if (name == "__key") {
+                        return values.CreateInt32(key);
+                    }
+                    return values.CreateRead(inputs[name == "__id" ? 1 : 0]);
                 });
         }
         for (auto const &frame : cached) {
@@ -669,8 +673,8 @@ struct Module {
                     return std::vector<tir::Value const *> {};
                 }
                 tir::ValueBuilder values(context, call);
-                auto *id = AddPosition(values, inputs[1], position, context->GetChecker()->GlobalIntType());
-                return std::vector<tir::Value const *> {values.Read(inputs[0]), id};
+                auto *id = AddPosition(values, inputs[1], position);
+                return std::vector<tir::Value const *> {values.CreateRead(inputs[0]), id};
             });
         }
         for (auto *call : intrinsics) {

@@ -18,6 +18,7 @@
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/tir/build.h"
 #include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "ir/astDump.h"
@@ -138,7 +139,7 @@ public:
     {
         tir::Constant token {intrin->TsType(),
                              tir::Constant::ClassToken {intrin->Arguments()[0]->AsStringLiteral()->Str()}};
-        return ctx->Allocator()->New<tir::Value>(intrin, token);
+        return tir::ValueBuilder(ctx, intrin).CreateConstant(token);
     }
 
 };
@@ -244,7 +245,7 @@ public:
     tir::Value const *Lower(public_lib::Context *ctx, IntrinsicNode const *intrin,
                             [[maybe_unused]] BuildOperand const &operand) const override
     {
-        return ctx->Allocator()->New<tir::Value>(intrin, tir::Trap {intrin->TsType()});
+        return tir::ValueBuilder(ctx, intrin).CreateTrap();
     }
 
 };
@@ -265,8 +266,7 @@ static tir::Value const *LowerRawArray(public_lib::Context *ctx, IntrinsicNode c
             return nullptr;
         }
     }
-    return ctx->Allocator()->New<tir::Value>(
-        intrin, tir::ArrayAllocation {type, length, fill, tir::ArrayAllocation::Kind::RAW});
+    return tir::ValueBuilder(ctx, intrin).CreateArray({type, length, fill, tir::ArrayAllocation::Kind::RAW});
 }
 
 class IntrinsicCreateRawFixedArray final : public IntrinsicInfo {

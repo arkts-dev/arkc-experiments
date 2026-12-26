@@ -184,7 +184,8 @@ struct ArrayCopy {
     checker::Type const *type;
     varbinder::LocalVariable *element;
     Value const *converted;
-    std::optional<Calls> calls {};
+    // Only copies from an indexed object need virtual length and element calls.
+    Calls const *calls {};
 };
 
 struct Arithmetic {
@@ -404,13 +405,27 @@ struct ClosureAllocation {
 };
 
 struct Value {
+private:
+    friend class ValueBuilder;
+
+    // The arena invokes the constructor on behalf of ValueBuilder.
+    struct Key {
+        explicit Key() = default;
+    };
+
+    template <class... Cases>
+    struct Visitor : Cases... {
+        using Cases::operator()...;
+    };
+
+public:
     using Operation = std::variant<LocalRead, LocalWrite, Field, ArrayAllocation, ArrayLiteral, ArrayAccess, ArrayCopy,
                                    Constant, DefaultValue, UninitializedReference, Trap, Arithmetic, Unary,
                                    BigIntToDouble, InstanceOf, TypeOf, StringConversion, Await, NonNull, Cast, Call,
                                    Conditional, Sequence, ObjectLiteral, ClosureAllocation, StringConcat>;
 
     template <class Op>
-    Value(ir::AstNode const *node, Op &&op)
+    Value(Key, ir::AstNode const *node, Op &&op)
         : origin(node), operation(std::forward<Op>(op)), type_(ResultType(operation))
     {
     }
@@ -420,6 +435,30 @@ struct Value {
 
     ir::AstNode const *const origin;
     Operation const operation;
+
+    template <class Op>
+    bool Is() const
+    {
+        return std::holds_alternative<Op>(operation);
+    }
+
+    template <class Op>
+    Op const *GetIf() const
+    {
+        return std::get_if<Op>(&operation);
+    }
+
+    template <class Op>
+    Op const &As() const
+    {
+        return std::get<Op>(operation);
+    }
+
+    template <class... Cases>
+    decltype(auto) Visit(Cases... cases) const
+    {
+        return std::visit(Visitor<Cases...> {std::move(cases)...}, operation);
+    }
 
     checker::Type const *Type() const
     {

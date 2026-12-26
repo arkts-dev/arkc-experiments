@@ -489,7 +489,7 @@ static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *m
     LiftedInputs lifted {{slots.data() + 1, slots.size() - 1}, self, {}};
     lifted.captures.emplace(self, LocalBinding {self});
     tir::ValueBuilder values(ctx, source);
-    auto *receiver = values.Read(self);
+    auto *receiver = values.CreateRead(self);
     auto *owner = function->Signature()->Owner();
     auto *transforms = ctx->bodyTransforms.get();
     bool const inherited = transforms != nullptr && transforms->capturesInputs.count(source) != 0;
@@ -503,7 +503,7 @@ static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *m
         if (field == nullptr) {
             return false;
         }
-        auto *load = allocator->New<tir::Value>(source, tir::Field {receiver, field});
+        auto *load = values.CreateFieldRead({receiver, field});
         auto *local = values.Bind(code, load);
         if (capture.source == nullptr) {
             leading.push_back(local);
@@ -784,8 +784,9 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value
     ArenaVector<tir::Value const *> arguments(layout.constructor->ArgCount(), nullptr, allocator->Adapter());
     tir::Sequence sequence {allocator};
     auto &steps = sequence.code.statements;
+    tir::ValueBuilder values(ctx, value->origin);
     for (auto const &capture : literal.captures) {
-        arguments[layout.parameters.at(capture.name)] = tir::ValueBuilder(ctx, value->origin).Read(capture.storage);
+        arguments[layout.parameters.at(capture.name)] = values.CreateRead(capture.storage);
     }
     for (auto const &property : literal.properties) {
         if (auto it = layout.parameters.find(property.name); it != layout.parameters.end()) {
@@ -794,13 +795,14 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value
         }
         if (receiver == nullptr) {
             auto *slot = tir::NewLocal(ctx, literal.scope, type);
-            receiver = tir::ValueBuilder(ctx, value->origin).Read(slot);
+            receiver = values.CreateRead(slot);
             steps.emplace_back(tir::Evaluate {nullptr, slot});
         }
         // An abstract base may supply a concrete field or an inherited setter.
         auto const &target = property.source->InitTarget();
         if (auto *setter = std::get_if<checker::Signature const *>(&target)) {
-            auto *call = tir::ValueBuilder(ctx, property.source).VirtualCall(*setter, receiver, {&property.input, 1});
+            auto *call =
+                tir::ValueBuilder(ctx, property.source).CreateVirtualCall(*setter, receiver, {&property.input, 1});
             if (call == nullptr) {
                 checker->LogError(diagnostic::POSTCOND_FAILED, {"object initializer"}, property.source->Start());
                 return;
@@ -818,19 +820,18 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value
     }
     for (auto &argument : arguments) {
         if (argument == nullptr) {
-            tir::Constant omitted {checker->GlobalUndefinedType(), std::monostate {}};
-            argument = allocator->New<tir::Value>(value->origin, omitted);
+            argument = values.CreateUndefined();
         }
     }
     tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, value->origin, type, layout.constructor};
-    auto *call = allocator->New<tir::Value>(value->origin, tir::Call {site, std::move(arguments)});
+    auto *call = values.CreateCall(site, std::move(arguments));
     if (steps.empty()) {
         tir::ResolveAllocation(ctx, *value, call);
         return;
     }
     std::get<tir::Evaluate>(steps.front()).value = call;
     sequence.result = receiver;
-    tir::ResolveAllocation(ctx, *value, allocator->New<tir::Value>(value->origin, std::move(sequence)));
+    tir::ResolveAllocation(ctx, *value, values.CreateSequence(std::move(sequence)));
 }
 
 static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker, ir::ClassDefinition *classDef)
