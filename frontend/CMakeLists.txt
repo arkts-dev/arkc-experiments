@@ -468,6 +468,7 @@ set(ES2PANDA_LIB_SRC
   parser/program/program.cpp
   parser/statementParser.cpp
   public/public.cpp
+  public/plugin.cpp
   checker/accessorResolution.cpp
   checker/declarations.cpp
   checker/signatureRelations.cpp

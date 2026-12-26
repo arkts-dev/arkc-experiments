@@ -286,8 +286,13 @@ Value const *ValueBuilder::CreateBinary(lexer::TokenType op, Value const *left, 
 Value const *ValueBuilder::CreateAdd(Value const *left, Value const *right) const
 {
     auto *checker = ctx_->GetChecker();
+    if (left == nullptr || right == nullptr) {
+        return nullptr;
+    }
     auto *type = checker->MaybeUnboxType(left->Type());
-    ES2PANDA_ASSERT(checker->Relation()->IsIdenticalTo(type, checker->MaybeUnboxType(right->Type())));
+    if (!type->IsIntType() || !checker->MaybeUnboxType(right->Type())->IsIntType()) {
+        return nullptr;
+    }
     return CreateBinary(lexer::TokenType::PUNCTUATOR_PLUS, left, right, type);
 }
 

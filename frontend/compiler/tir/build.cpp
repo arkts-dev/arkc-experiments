@@ -159,6 +159,11 @@ struct BodyBuilder {
         return adaptation == nullptr ? function->Scope() : adaptation->scope;
     }
 
+    BodyTransforms::Site TransformSite(ir::AstNode const *origin) const
+    {
+        return {Values(origin), Scope(), adaptation == nullptr ? BodyTransforms::Inputs {} : adaptation->leading};
+    }
+
     tir::Block NewBlock(varbinder::Scope *scope) const
     {
         return {adaptation == nullptr ? scope : adaptation->scope,
@@ -1173,11 +1178,11 @@ static tir::Value const *BuildArgument(BodyBuilder const &body, ir::Expression c
         return body.Operand(argument, type);
     }
     auto const &edit = it->second;
-    auto inputs = body.adaptation == nullptr ? BodyTransforms::Inputs {} : body.adaptation->leading;
-    auto inherited = transforms->capturesInputs.count(argument) != 0 ? inputs : BodyTransforms::Inputs {};
+    auto site = body.TransformSite(argument);
+    auto inherited = transforms->capturesInputs.count(argument) != 0 ? site.inputs : BodyTransforms::Inputs {};
     auto *input =
         edit.thunk == nullptr ? body.Operand(argument, type) : BuildThunk(body, argument, edit.thunk, inherited);
-    auto *result = input == nullptr ? nullptr : edit.wrap(inputs, input);
+    auto *result = input == nullptr ? nullptr : edit.wrap(site, input);
     return result != nullptr && body.ctx->GetChecker()->Relation()->IsSubtypeOf(result->Type(), type) ? result : nullptr;
 }
 
@@ -1192,17 +1197,17 @@ static bool AddImplicitArguments(BodyBuilder const &body, ir::AstNode const *ori
     if (it == transforms->calls.end()) {
         return false;
     }
-    auto arguments = it->second(body.adaptation->leading);
+    auto first = inputs.size();
+    it->second(body.TransformSite(origin), inputs);
     auto types = transforms->Prefix(source);
-    if (types.Size() != arguments.size() || types.Size() != source->Kind()->implicitArguments) {
+    if (types.Size() != inputs.size() - first || types.Size() != source->Kind()->implicitArguments) {
         return false;
     }
-    for (size_t i = 0; i < arguments.size(); ++i) {
-        auto *input = arguments[i];
+    for (size_t i = 0; i < types.Size(); ++i) {
+        auto *input = inputs[first + i];
         if (input == nullptr || !body.ctx->GetChecker()->Relation()->IsSubtypeOf(input->Type(), types[i])) {
             return false;
         }
-        inputs.push_back(input);
     }
     return true;
 }
@@ -1842,7 +1847,7 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
     if (auto *transforms = body.ctx->bodyTransforms.get(); transforms != nullptr && body.adaptation != nullptr) {
         auto replacement = transforms->replacements.find(call);
         if (replacement != transforms->replacements.end()) {
-            auto *value = replacement->second(body.adaptation->leading);
+            auto *value = replacement->second(body.TransformSite(call));
             auto *checker = body.ctx->GetChecker();
             if (value == nullptr || !call->Arguments().empty() ||
                 !target->HasSignatureFlag(checker::SignatureFlags::STATIC) || !target->Params().empty() ||
@@ -4668,6 +4673,11 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
     }
     FunctionBody body {builder, {bindings.data(), bindings.size()}, statements};
     return transform ? transform(body) : body.EmitSource();
+}
+
+varbinder::Scope *FunctionBody::Scope() const
+{
+    return builder_.Scope();
 }
 
 bool FunctionBody::BindReceiver(LocalBinding binding) const

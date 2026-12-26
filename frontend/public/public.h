@@ -41,11 +41,13 @@ class ImportCaches;
 class Parser;
 class Program;
 }  // namespace ark::es2panda::parser
+namespace ark::es2panda::plugin {
+struct CallableKind;
+}
 namespace ark::es2panda::checker {
 class Checker;
 class ArrowType;
 class GlobalTypeContext;
-struct CallableKind;
 class ObjectType;
 class MethodType;
 }  // namespace ark::es2panda::checker
@@ -147,8 +149,8 @@ struct Context final {
     bool validateParsedEdits = false;
     // Plugins register descriptors before binding. Imported and generated
     // headers can carry a resolved kind without spelling an annotation.
-    std::vector<checker::CallableKind const *> callableKinds;
-    std::unordered_map<ir::AstNode const *, checker::CallableKind const *> declaredCallableKinds;
+    std::vector<plugin::CallableKind const *> callableKinds;
+    std::unordered_map<ir::AstNode const *, plugin::CallableKind const *> declaredCallableKinds;
     std::shared_ptr<compiler::BodyTransforms const> bodyTransforms;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body const *> bodies;

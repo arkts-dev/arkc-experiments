@@ -85,19 +85,11 @@ def adapt_static_frontend(sdk):
 def build_plugin(build, output, *, node=False):
     """Compile the same native plugin for the SDK driver and the standalone compiler."""
     sources = [REPO.parent / 'memo-plugin/memo.cpp']
+    includes = ['-I', ROOT / 'frontend/public/include']
     if node:
         sources.append(REPO.parent / 'compiler-adapter.cpp')
-    commands = json.loads((build / 'compile_commands.json').read_text())
-    command = next(c for c in commands if c['file'].endswith('/checker/typeErasure.cpp'))
-    args = shlex.split(command['command'])
-    flags = []
-    it = iter(args[1:])
-    for arg in it:
-        if arg == '-isystem':
-            flags.extend([arg, next(it)])
-        elif arg.startswith(('-I', '-D')):
-            flags.append(arg)
-    subprocess.run([args[0], *flags, '-I/usr/include/node', '-std=c++17', '-fPIC', '-shared', '-O2',
+        includes.append('-I/usr/include/node')
+    subprocess.run([os.environ.get('CXX', 'c++'), *includes, '-std=c++17', '-fPIC', '-shared', '-O2',
                     *sources,
                     '-L' + str(build / 'lib'), '-les2panda-lib', '-lcrypto',
                     '-Wl,-rpath,' + str(build / 'lib'), '-o', str(output)], check=True)

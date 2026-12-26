@@ -1385,21 +1385,18 @@ TEST_F(GlobalObjectTypeTest, LazyObjectConstructionNeedsOnlyStorage)
 
 static void InstallTestCallableKind(public_lib::Context *context)
 {
-    static checker::CallableKind const special {
-        "special", 2U, [](ir::AstNode const *node) {
-            auto *parent = node->Parent();
-            return (node->IsFunctionType() && parent->IsTSTypeAliasDeclaration() &&
-                    parent->AsTSTypeAliasDeclaration()->Id()->Name().Is("Special")) ||
-                   (node->IsScriptFunction() && !node->AsScriptFunction()->IsArrow() &&
-                    node->AsScriptFunction()->Id()->Name().Is("special"));
-        }};
+    static plugin::CallableKind const special {
+        "special", 2U, [](plugin::QualifiedName annotation) { return annotation.name == "specialKind"; }};
     context->callableKinds.push_back(&special);
 }
 
 TEST_F(GlobalObjectTypeTest, CallableKindSurvivesInferenceAndMethodReferences)
 {
     ASSERT_TRUE(CheckSource("kind.ets", R"(
-        type Special<T> = (x: T) => T;
+        @Retention("SOURCE")
+        @interface specialKind {}
+        type Special<T> = @specialKind (x: T) => T;
+        @specialKind
         function special(x: int): int { return x; }
         function apply<T>(fn: Special<T>, x: T): T { return fn(x); }
         function test(): int {
@@ -1424,7 +1421,9 @@ TEST_F(GlobalObjectTypeTest, CallableKindSurvivesInferenceAndMethodReferences)
 TEST_F(GlobalObjectTypeTest, CallableKindIsIndependentOfErasedArity)
 {
     ASSERT_TRUE(CheckSource("kind.ets", R"(
-        type Special = () => int;
+        @Retention("SOURCE")
+        @interface specialKind {}
+        type Special = @specialKind () => int;
         type Plain = () => int;
         type Pair = (a: int, b: int) => int;
     )", InstallTestCallableKind));
@@ -3916,7 +3915,10 @@ TEST_F(GlobalObjectTypeTest, TypedStaticReferenceSuppliesTheProjectedCallbackSlo
     checker::Type *logical = nullptr;
     checker::Type *slot = nullptr;
     InitializeChecker("projected_reference.ets", R"(
-        type Special = (value: int) => int;
+        @Retention("SOURCE")
+        @interface specialKind {}
+        type Special = @specialKind (value: int) => int;
+        @specialKind
         function special(value: int): int { return value; }
         function accept(callback: Special, omitted: int = 0): int { return omitted; }
         class Tools { static prepare(): void {} }

@@ -16,14 +16,10 @@
 #ifndef ARKUI3_MEMO_H
 #define ARKUI3_MEMO_H
 
-#include <string_view>
-
-namespace ark::es2panda::public_lib {
-struct Context;
-}
+#include <arkts/plugin.h>
 
 namespace memo {
-void Parse(ark::es2panda::public_lib::Context *ctx, std::string_view module);
-bool Lower(ark::es2panda::public_lib::Context *ctx, bool trackContent);
+[[nodiscard]] bool Parse(es2panda_Context *context, std::string_view module);
+[[nodiscard]] bool Lower(es2panda_Context *context, bool trackContent);
 }  // namespace memo
 #endif

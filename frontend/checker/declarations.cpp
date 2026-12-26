@@ -30,18 +30,28 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
+#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
+#include "ir/ets/functionType.h"
 #include "ir/ets/parameterExpression.h"
+#include "ir/ets/typeReference.h"
+#include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/identifier.h"
+#include "ir/statements/annotationDeclaration.h"
+#include "ir/statements/annotationUsage.h"
 #include "ir/statements/returnStatement.h"
+#include "ir/statements/variableDeclaration.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
+#include "parser/program/program.h"
 #include "public/public.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
@@ -191,7 +201,73 @@ static bool AppendSignatureInfoParams(Checker *checker, SignatureInfo *signature
     return true;
 }
 
-CallableKind const *DeclaredCallableKind(Checker *checker, ir::AstNode const *node)
+bool MatchesAnnotation(ArenaVector<ir::AnnotationUsage *> const &annotations, plugin::AnnotationMatch match)
+{
+    for (auto *usage : annotations) {
+        auto *id = usage->GetBaseName();
+        auto *binding = id == nullptr ? nullptr : id->Variable();
+        auto *decl = binding == nullptr ? nullptr : binding->Declaration()->Node();
+        if (decl == nullptr || !decl->IsAnnotationDeclaration() || decl->Program() == nullptr) {
+            continue;
+        }
+        auto name = decl->AsAnnotationDeclaration()->GetBaseName()->Name().Utf8();
+        if (match({decl->Program()->ModuleName(), name})) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// A property or parameter annotation qualifies the outer callable only.
+// Getter and setter annotations apply to the value crossing the accessor.
+static bool QualifiesCallback(ir::AstNode const *node, plugin::AnnotationMatch match)
+{
+    auto *parent = node->Parent();
+    while (parent != nullptr && (parent->IsIdentifier() || parent->IsUnionType() || parent->IsVariableDeclarator())) {
+        parent = parent->Parent();
+    }
+    if (parent == nullptr) {
+        return false;
+    }
+    if (auto *parameter = compiler::ParameterForDefaultInitializer(parent)) {
+        parent = parameter;
+    }
+    if (parent->IsParameterExpression()) {
+        auto *owner = parent->Parent();
+        return MatchesAnnotation(parent->AsParameterExpression()->Annotations(), match) ||
+               (owner != nullptr && owner->IsScriptFunction() && owner->AsScriptFunction()->IsSetter() &&
+                MatchesAnnotation(owner->AsScriptFunction()->Annotations(), match));
+    }
+    if (parent->IsScriptFunction() && parent->AsScriptFunction()->IsGetter()) {
+        return MatchesAnnotation(parent->AsScriptFunction()->Annotations(), match);
+    }
+    if (parent->IsClassProperty()) {
+        return MatchesAnnotation(parent->AsClassProperty()->Annotations(), match);
+    }
+    if (parent->IsTSTypeAliasDeclaration()) {
+        return MatchesAnnotation(parent->AsTSTypeAliasDeclaration()->Annotations(), match);
+    }
+    return parent->IsVariableDeclaration() && MatchesAnnotation(parent->AsVariableDeclaration()->Annotations(), match);
+}
+
+static bool HasCallableAnnotation(ir::AstNode const *node, plugin::AnnotationMatch match)
+{
+    if (node->IsScriptFunction()) {
+        auto *function = node->AsScriptFunction();
+        auto *parent = node->Parent();
+        return !function->IsGetterOrSetter() &&
+               (MatchesAnnotation(function->Annotations(), match) ||
+                (parent != nullptr && parent->IsArrowFunctionExpression() &&
+                 MatchesAnnotation(parent->AsArrowFunctionExpression()->Annotations(), match)));
+    }
+    if (node->IsFunctionType()) {
+        return MatchesAnnotation(node->AsFunctionType()->Annotations(), match) || QualifiesCallback(node, match);
+    }
+    return node->IsTypeReference() &&
+           (MatchesAnnotation(node->AsTypeReference()->Annotations(), match) || QualifiesCallback(node, match));
+}
+
+plugin::CallableKind const *DeclaredCallableKind(Checker *checker, ir::AstNode const *node)
 {
     auto *context = checker->Binder()->GetContext();
     if (context == nullptr || context->callableKinds.empty()) {
@@ -202,7 +278,7 @@ CallableKind const *DeclaredCallableKind(Checker *checker, ir::AstNode const *no
         return declared->second;
     }
     for (auto *kind : context->callableKinds) {
-        if (kind->matches(node)) {
+        if (HasCallableAnnotation(node, kind->matches)) {
             return kind;
         }
     }

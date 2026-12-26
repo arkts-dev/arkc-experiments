@@ -388,7 +388,7 @@ static Type *ResolveNode(Checker *checker, ir::Tuple *node)
 
 // An annotation on a use of an alias qualifies only the outer callable.
 // Preserve the shared alias target, including the kinds of nested callbacks.
-static Type *QualifyCallable(Checker *checker, Type *type, CallableKind const *kind)
+static Type *QualifyCallable(Checker *checker, Type *type, plugin::CallableKind const *kind)
 {
     if (type->IsUnionType()) {
         std::vector<Type *> members;

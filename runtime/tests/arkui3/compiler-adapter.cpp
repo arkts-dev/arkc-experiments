@@ -14,21 +14,13 @@
  */
 
 #include "memo-plugin/memo.h"
-#include "checker/checker.h"
-#include "checker/typeErasure.h"
-#include "checker/typePrinter.h"
-#include "checker/types/type.h"
-#include "public/public.h"
 
 #include <node_api.h>
 
+#include <exception>
 #include <string>
 
-using namespace ark::es2panda;
-using checker::RuntimeType;
-using checker::RuntimeTypeQuery;
-using checker::Type;
-using checker::TypePrinter;
+namespace api = ark::es2panda::plugin;
 
 static void *ReadPeer(napi_env env, napi_value value)
 {
@@ -50,9 +42,9 @@ static void *ReadPeer(napi_env env, napi_value value)
     return nullptr;
 }
 
-static Type const *ReadType(napi_env env, napi_value value)
+static es2panda_Type const *ReadType(napi_env env, napi_value value)
 {
-    auto *type = static_cast<Type const *>(ReadPeer(env, value));
+    auto *type = static_cast<es2panda_Type const *>(ReadPeer(env, value));
     if (type == nullptr) {
         napi_throw_type_error(env, nullptr, "Expected a live compiler type pointer");
     }
@@ -67,26 +59,27 @@ static napi_value MemoHook(napi_env env, napi_callback_info info)
         napi_throw_type_error(env, nullptr, "Expected compiler context and hook options");
         return nullptr;
     }
-    auto *ctx = static_cast<public_lib::Context *>(ReadPeer(env, args[0]));
-    if (ctx == nullptr || ctx->allocator == nullptr) {
+    auto *ctx = static_cast<es2panda_Context *>(ReadPeer(env, args[0]));
+    if (ctx == nullptr) {
         napi_throw_type_error(env, nullptr, "Expected a live compiler context");
         return nullptr;
     }
     size_t length = 0;
     bool trackContent = false;
-    if (ctx->state == ES2PANDA_STATE_PARSED &&
-        napi_get_value_string_utf8(env, args[1], nullptr, 0, &length) == napi_ok) {
+    if (napi_get_value_string_utf8(env, args[1], nullptr, 0, &length) == napi_ok) {
         std::string module(length, '\0');
-        napi_get_value_string_utf8(env, args[1], module.data(), length + 1U, &length);
-        memo::Parse(ctx, module);
-    } else if (ctx->state == ES2PANDA_STATE_CHECKED &&
-               napi_get_value_bool(env, args[1], &trackContent) == napi_ok) {
-        if (!memo::Lower(ctx, trackContent) || ctx->GetChecker()->IsAnyError()) {
+        if (napi_get_value_string_utf8(env, args[1], module.data(), length + 1U, &length) != napi_ok ||
+            !memo::Parse(ctx, module)) {
+            napi_throw_error(env, nullptr, "Failed to register memo callables");
+            return nullptr;
+        }
+    } else if (napi_get_value_bool(env, args[1], &trackContent) == napi_ok) {
+        if (!memo::Lower(ctx, trackContent)) {
             napi_throw_error(env, nullptr, "Failed to lower memo callables");
             return nullptr;
         }
     } else {
-        napi_throw_type_error(env, nullptr, "Invalid compiler state or memo hook options");
+        napi_throw_type_error(env, nullptr, "Expected memo import path or tracking option");
         return nullptr;
     }
     napi_value result;
@@ -110,14 +103,11 @@ static napi_value Render(napi_env env, napi_callback_info info)
     if (napi_get_value_uint32(env, args[1], &mode) != napi_ok)
         return nullptr;
     try {
-        std::string text;
-        if (mode < 2) {
-            text = TypePrinter::ToString(type);
-        } else {
-            auto const &view = RuntimeTypeQuery(type->Domain()).Get(type);
-            auto const &base = view.kind == RuntimeType::Kind::ARRAY ? *view.members[0] : view;
-            text = (mode == 3 ? base.name : view.name).Utf8();
+        auto format = api::TypeFormat::SOURCE;
+        if (mode >= 2U) {
+            format = mode == 3U ? api::TypeFormat::ARRAY_BASE : api::TypeFormat::RUNTIME;
         }
+        auto text = api::FormatType(type, format);
         napi_value result;
         napi_create_string_utf8(env, text.data(), text.size(), &result);
         return result;
@@ -140,7 +130,7 @@ static napi_value Rank(napi_env env, napi_callback_info info)
     if (type == nullptr)
         return nullptr;
     napi_value result;
-    napi_create_uint32(env, RuntimeTypeQuery(type->Domain()).Get(type).rank, &result);
+    napi_create_uint32(env, api::ArrayRank(type), &result);
     return result;
 }
 

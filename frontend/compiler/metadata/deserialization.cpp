@@ -225,7 +225,7 @@ static void ReadCallableKind(public_lib::Context *ctx, ir::AstNode const *node, 
         return;
     }
     for (auto *kind : ctx->callableKinds) {
-        if (kind->annotation.Utf8() == name->string_view()) {
+        if (kind->name == name->string_view()) {
             ctx->declaredCallableKinds.emplace(node, kind);
             return;
         }

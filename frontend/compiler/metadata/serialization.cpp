@@ -233,7 +233,7 @@ Offset<> MetadataSerializationPhase::BuildTypeParameterType(FlatBufferBuilder &b
 static Offset<flatbuffers::String> CallableKindName(FlatBufferBuilder &builder, checker::Signature const *signature)
 {
     auto *kind = signature->Kind();
-    return kind == nullptr ? 0 : builder.CreateSharedString(std::string(kind->annotation));
+    return kind == nullptr ? 0 : builder.CreateSharedString(std::string(kind->name));
 }
 
 std::pair<Metadata::Type, Offset<>> MetadataSerializationPhase::BuildType(FlatBufferBuilder &builder, const Type *type)

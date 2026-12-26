@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_CHECKER_TYPES_SIGNATURE_H
 
 #include "type.h"
+#include "public/include/arkts/callable.h"
 #include "util/ustring.h"
 #include "varbinder/variableFlags.h"
 
@@ -64,14 +65,6 @@ varbinder::LocalVariable *GetParameterBinding(SignatureParameter const *paramete
 
 [[nodiscard]] Type *RestParameterContainer(Type *type);
 
-// A plugin owns one descriptor per callable kind for the lifetime of the compilation.
-// Source signatures exclude the implicit arguments required by its invocation interface.
-struct CallableKind final {
-    util::StringView annotation;
-    size_t implicitArguments;
-    bool (*matches)(ir::AstNode const *);
-};
-
 class SignatureInfo final {
 public:
     explicit SignatureInfo(const GlobalTypeContext &types);
@@ -89,7 +82,7 @@ public:
     SignatureInfo &operator=(SignatureInfo &&) = delete;
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
-    CallableKind const *kind {};
+    plugin::CallableKind const *kind {};
     ArenaVector<Type *> typeParams;
     uint32_t minArgCount {};
     EPtr<const SignatureParameter> restVar {};
@@ -191,7 +184,7 @@ public:
 
     [[nodiscard]] bool HasOpenRest() const;
     [[nodiscard]] bool HasSameParameterShape(Signature const *other) const;
-    [[nodiscard]] CallableKind const *Kind() const noexcept
+    [[nodiscard]] plugin::CallableKind const *Kind() const noexcept
     {
         return signatureInfo_->kind;
     }

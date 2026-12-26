@@ -15,157 +15,75 @@
 
 #include "memo.h"
 
-#include "checker/accessorResolution.h"
-#include "checker/checker.h"
-#include "checker/scopeContext.h"
-#include "checker/signatureMatch.h"
-#include "checker/types/ets/arrayType.h"
-#include "checker/types/ets/arrowType.h"
-#include "checker/types/ets/methodType.h"
-#include "checker/types/ets/objectType.h"
-#include "checker/types/ets/typeAliasType.h"
-#include "checker/types/ets/typeParameter.h"
-#include "checker/types/signature.h"
-#include "checker/types/type.h"
-#include "checker/types/typeRelation.h"
-#include "compiler/lowering/ets/defaultParametersLowering.h"
-#include "compiler/tir/build.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/base/classDefinition.h"
-#include "ir/base/classProperty.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/ets/functionType.h"
-#include "ir/ets/module.h"
-#include "ir/ets/parameterExpression.h"
-#include "ir/ets/resolvedImportDeclaration.h"
-#include "ir/ets/typeReference.h"
-#include "ir/expressions/arrowFunctionExpression.h"
-#include "ir/expressions/callExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/stringLiteral.h"
-#include "ir/module/importSpecifier.h"
-#include "ir/statements/annotationDeclaration.h"
-#include "ir/statements/annotationUsage.h"
-#include "ir/statements/variableDeclaration.h"
-#include "ir/ts/tsAsExpression.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/typeNode.h"
-#include "parser/parser.h"
-#include "parser/program/program.h"
-#include "public/public.h"
-#include "util/helpers.h"
-#include "varbinder/binder.h"
-#include "varbinder/scope.h"
-#include "varbinder/variable.h"
-
 #include <algorithm>
 #include <array>
 #include <memory>
 #include <openssl/sha.h>
 #include <string>
 #include <unordered_map>
-#include <utility>
 #include <vector>
 
-using namespace ark::es2panda;
-using checker::Type;
 namespace memo {
-
 namespace {
+namespace api = ark::es2panda::plugin;
+using api::Binding;
+using api::Body;
+using api::Call;
+using api::Function;
+using api::Local;
+using api::Method;
+using api::QualifiedName;
+using api::Type;
+using api::Value;
+using api::Values;
+
 constexpr size_t PREFIX_SIZE = 2;
+constexpr std::string_view STATE_MODULE = "arkui.incremental.runtime.state";
 
-template <class Node>
-bool Has(Node const *node, std::string_view name)
+bool Matches(QualifiedName annotation, std::string_view source, std::string_view sdk)
 {
-    if (!node->HasAnnotations()) {
-        return false;
-    }
-    for (auto *usage : node->Annotations()) {
-        auto *id = usage->GetBaseName();
-        auto *binding = id == nullptr ? nullptr : id->Variable();
-        auto *decl = binding == nullptr ? nullptr : binding->Declaration()->Node();
-        if (decl == nullptr || !decl->IsAnnotationDeclaration() || decl->Program() == nullptr) {
-            continue;
-        }
-        auto origin = decl->Program()->ModuleName();
-        auto label = decl->AsAnnotationDeclaration()->GetBaseName()->Name().Mutf8();
-        if (label == "Builder" && name == "memo" && origin.find("arkui.") == 0) {
-            return true;
-        }
-        if (origin != "arkui.incremental.runtime.annotations" && origin != "@koalaui.runtime") {
-            continue;
-        }
-        if (label == name || (label == "Memo" && name == "memo") ||
-            (label == "MemoIntrinsic" && name == "memo_intrinsic") ||
-            (label == "MemoEntry" && name == "memo_entry") || (label == "MemoStable" && name == "memo_stable") ||
-            (label == "MemoSkip" && name == "memo_skip") || (label == "MemoWrap" && name == "memo_wrap")) {
-            return true;
-        }
-    }
-    return false;
+    return (annotation.module == "arkui.incremental.runtime.annotations" || annotation.module == "@koalaui.runtime") &&
+           (annotation.name == source || annotation.name == sdk);
 }
 
-template <class Node>
-bool Annotated(Node const *node)
+bool IsIntrinsic(QualifiedName annotation)
 {
-    return Has(node, "memo") || Has(node, "memo_intrinsic");
+    return Matches(annotation, "memo_intrinsic", "MemoIntrinsic");
 }
 
-// An annotation on a parameter or field applies to its outer callback only.
-// The optional union and the local created for a default preserve that contract.
-bool IsMemo(ir::AstNode const *node)
+bool IsMemo(QualifiedName annotation)
 {
-    auto *parent = node->Parent();
-    if (node->IsScriptFunction()) {
-        auto *function = node->AsScriptFunction();
-        // Accessors keep their ordinary ABI. Their annotation describes the
-        // callback returned by the getter or accepted by the setter.
-        return !function->IsGetterOrSetter() &&
-               (Annotated(function) || (parent != nullptr && parent->IsArrowFunctionExpression() &&
-                                        Annotated(parent->AsArrowFunctionExpression())));
-    }
-    if (!node->IsFunctionType() && !node->IsTypeReference()) {
-        return false;
-    }
-    if (node->IsFunctionType() ? Annotated(node->AsFunctionType()) : Annotated(node->AsTypeReference())) {
-        return true;
-    }
-    while (parent != nullptr && (parent->IsIdentifier() || parent->IsUnionType() || parent->IsVariableDeclarator())) {
-        parent = parent->Parent();
-    }
-    if (parent == nullptr) {
-        return false;
-    }
-    if (auto *original = compiler::ParameterForDefaultInitializer(parent)) {
-        parent = original;
-    }
-    if (parent->IsParameterExpression()) {
-        if (Annotated(parent->AsParameterExpression())) {
-            return true;
-        }
-        auto *owner = parent->Parent();
-        return owner != nullptr && owner->IsScriptFunction() && owner->AsScriptFunction()->IsSetter() &&
-               Annotated(owner->AsScriptFunction());
-    }
-    return (parent->IsScriptFunction() && parent->AsScriptFunction()->IsGetter() &&
-            Annotated(parent->AsScriptFunction())) ||
-           (parent->IsClassProperty() && Annotated(parent->AsClassProperty())) ||
-           (parent->IsTSTypeAliasDeclaration() && Annotated(parent->AsTSTypeAliasDeclaration())) ||
-           (parent->IsVariableDeclaration() && Annotated(parent->AsVariableDeclaration()));
+    return Matches(annotation, "memo", "Memo") || IsIntrinsic(annotation) ||
+           (annotation.name == "Builder" && annotation.module.find("arkui.") == 0);
 }
 
-const checker::CallableKind MEMO {"memo", PREFIX_SIZE, IsMemo};
-
-bool Skip(parser::Program const *program)
+bool IsEntry(QualifiedName annotation)
 {
-    auto name = program->ModuleName();
+    return Matches(annotation, "memo_entry", "MemoEntry");
+}
+
+bool IsStable(QualifiedName annotation)
+{
+    return Matches(annotation, "memo_stable", "MemoStable");
+}
+
+bool Track(api::Parameter param, bool last, bool trackContent)
+{
+    auto skip = [](QualifiedName annotation) { return Matches(annotation, "memo_skip", "MemoSkip"); };
+    return !param.HasAnnotation(skip) && (trackContent || !last || param.Name() != "content");
+}
+
+const api::CallableKind MEMO {"memo", PREFIX_SIZE, IsMemo};
+
+bool Skip(std::string_view name)
+{
     if (name.empty()) {
         return true;
     }
-    for (auto prefix : {"@koalaui/compat", "@koalaui.compat", "@koalaui/common", "@koalaui.common",
-                        "@koalaui/harness", "@koalaui.harness", "@koalaui/runtime", "@koalaui.runtime",
-                        "arkui.incremental.runtime", "arkui.stateManagement.internals",
-                        "arkui.stateManagement.index", "arkui.stateManagement.runtime"}) {
+    for (auto prefix :
+         {"@koalaui/compat", "@koalaui.compat", "@koalaui/common", "@koalaui.common", "@koalaui/harness",
+          "@koalaui.harness", "@koalaui/runtime", "@koalaui.runtime", "arkui.incremental.runtime",
+          "arkui.stateManagement.internals", "arkui.stateManagement.index", "arkui.stateManagement.runtime"}) {
         if (name.find(prefix) == 0) {
             return true;
         }
@@ -173,30 +91,11 @@ bool Skip(parser::Program const *program)
     return false;
 }
 
-void ImportState(public_lib::Context *ctx, parser::Program *program, std::string_view module)
-{
-    auto *allocator = ctx->Allocator();
-    ArenaVector<ir::AstNode *> specifiers(allocator->Adapter());
-    for (auto name : {"__memo_context_type", "__memo_id_type"}) {
-        auto *local = ctx->AllocNode<ir::Identifier>(util::StringView(name), allocator);
-        auto *external = ctx->AllocNode<ir::Identifier>(util::StringView(name), allocator);
-        specifiers.push_back(ctx->AllocNode<ir::ImportSpecifier>(external, local));
-    }
-    auto path = util::UString(module, allocator).View();
-    auto *source = ctx->AllocNode<ir::StringLiteral>(path);
-    source->SetRange(program->Ast()->Range());
-    auto *declaration = ctx->parser->BuildImportDeclaration(ir::ImportKinds::ALL, std::move(specifiers), source, program);
-    declaration->SetParent(program->Ast());
-    declaration->SetRange(source->Range());
-    auto &statements = program->Ast()->StatementsForUpdates();
-    statements.insert(statements.begin(), declaration);
-}
-
 // The runtime uses the first 28 bits of this digest as a positional ID.
 // The counter is shared across files in a driver invocation.
 class Positions {
 public:
-    explicit Positions(parser::Program const *program) : file_(program->FileNameWithExtension().Utf8()) {}
+    explicit Positions(api::Module module) : file_(module.FileName()) {}
 
     int32_t Next(std::string_view name = {}) const
     {
@@ -217,63 +116,30 @@ private:
     std::string file_;
 };
 
-static checker::Signature const *InstanceMethod(checker::Checker *checker, Type *owner, util::StringView name,
-                                                bool getter = false)
+Value AddPosition(Values const &values, int32_t position)
 {
-    if (!owner->IsObjectType()) {
-        return nullptr;
-    }
-    auto *member = owner->AsObjectType()->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, name);
-    if (member == nullptr) {
-        return nullptr;
-    }
-    // A property read returns the getter's result. The generated call needs
-    // the applied getter signature itself.
-    if (member->TsType() == nullptr) {
-        checker->GetTypeOfVariable(member);
-    }
-    auto *type = member->TsType();
-    if (type == nullptr || !type->IsMethodType()) {
-        return nullptr;
-    }
-    if (getter) {
-        return checker::ResolveOrdinaryGetter(checker, type->AsMethodType(), member->Declaration()->Node()->Start());
-    }
-    auto const &methods = type->AsMethodType()->CallSignatures();
-    if (methods.size() != 1 || methods.front()->HasSignatureFlag(checker::SignatureFlags::GETTER)) {
-        return nullptr;
-    }
-    return methods.front();
+    return values.AddInt32(values.Read({values.Input(1)}), values.Int32(position));
 }
 
-static tir::Value const *AddPosition(tir::ValueBuilder const &values, varbinder::LocalVariable *key, int32_t position)
-{
-    return values.CreateAdd(values.CreateRead(key), values.CreateInt32(position));
-}
-
-// A checked method and its type arguments live in the compilation's type
-// domain. Reuse an application only for those exact immutable inputs.
 struct Runtime {
-    using Applications = std::unordered_map<Type const *, checker::Signature const *>;
-    std::unordered_map<checker::Signature const *, Applications> methods;
+    explicit Runtime(api::Types queries) : types(queries) {}
 
-    checker::Signature const *Apply(checker::Checker *checker, Type *owner, util::StringView name, Type *type)
+    api::Types types;
+    using Applications = std::unordered_map<Type, Method, Type::Hash>;
+    std::unordered_map<Method, Applications, Method::Hash> methods;
+
+    Method Apply(Type owner, std::string_view name, Type argument)
     {
-        auto *method = InstanceMethod(checker, owner, name);
-        if (method == nullptr || method->TypeParams().size() != 1 || type->IsVoidType() || type->IsNeverType()) {
-            return nullptr;
+        auto method = types.InstanceMethod(owner, name);
+        if (!method) {
+            return {};
         }
         auto &applied = methods[method];
-        if (auto it = applied.find(type); it != applied.end()) {
+        if (auto it = applied.find(argument); it != applied.end()) {
             return it->second;
         }
-        auto *parameter = method->TypeParams().front()->AsTypeParameter();
-        if (!checker->Relation()->IsSubtypeOf(type, parameter->GetConstraintType())) {
-            return nullptr;
-        }
-        checker::Substitution substitution {{parameter, type}};
-        auto *target = method->ApplyTypeArguments(checker->Relation(), &substitution);
-        applied.emplace(type, target);
+        auto target = types.Specialize(method, argument);
+        applied.emplace(argument, target);
         return target;
     }
 };
@@ -281,403 +147,288 @@ struct Runtime {
 // Each frame owns a fixed set of slots. Reuse an existing lambda or create
 // it on the first execution of that argument, even in a conditional branch.
 struct MemoFrame {
-    Type *contextType {};
     int32_t position {};
     bool cached {};
     std::vector<bool> tracked;
     int32_t count {};
-    varbinder::LocalVariable *receiver {};
-    Type *element {};
+    Local receiver;
+    Type element;
 
-    varbinder::LocalVariable *Open(compiler::FunctionBody const &body, Type *owner, tir::Value const *frame)
+    Local Open(Body const &body, api::Types const &types, Type owner, Value frame)
     {
-        auto *checker = body.ctx->GetChecker();
-        auto *getter = InstanceMethod(checker, owner, "lambdas", true);
-        if (getter == nullptr) {
-            return nullptr;
+        auto getter = types.Getter(owner, "lambdas");
+        auto array = types.NonNullish(getter.Result());
+        auto slot = array.MutableArrayElement();
+        if (!types.IsSubtype(types.Undefined(), slot) || !types.IsSubtype(types.Object(), slot)) {
+            return {};
         }
-        auto *type = checker->GetNonNullishType(getter->ReturnType());
-        auto *slots = body.values.CreateVirtualCall(getter, frame);
-        auto *value = body.values.CreateCast(slots, type);
-        if (value == nullptr || !type->IsArrayType() || type->HasTypeFlag(checker::TypeFlag::READONLY)) {
-            return nullptr;
-        }
-        auto *slot = type->AsArrayType()->ElementType();
-        if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), slot) ||
-            !checker->Relation()->IsSubtypeOf(checker->GlobalObjectType(), slot)) {
-            return nullptr;
-        }
-        element = checker->GetNonNullishType(slot);
-        return body.Bind(value);
+        element = types.NonNullish(slot);
+        return body.Bind(body.Cast(body.Invoke(getter, frame), array));
     }
 
-    tir::Value const *Load(tir::ValueBuilder const &values, varbinder::LocalVariable *array, int32_t slot,
-                           tir::Value const *create, Type *type) const
+    Value Load(Values const &values, int32_t slot, Value create, Type type) const
     {
-        auto *slots = values.CreateRead(array);
-        auto *index = values.CreateInt32(slot);
-        auto *hit = values.CreateElement(slots, index);
-        auto *miss = values.CreateElement(slots, index, create);
-        auto *cached = values.CreateCoalesce(array->GetScope(), hit, miss, element);
-        return values.CreateCast(cached, type);
+        auto slots = values.Read({values.Input(PREFIX_SIZE)});
+        auto index = values.Int32(slot);
+        auto hit = values.LoadElement(slots, index);
+        auto miss = values.StoreElement(slots, index, create);
+        return values.Cast(values.Coalesce(hit, miss, element), type);
     }
 };
 
-static bool Memoize(compiler::FunctionBody const &body, MemoFrame &cache, Runtime &runtime)
+bool Memoize(Body const &body, MemoFrame &cache, Runtime &runtime)
 {
-    auto *checker = body.ctx->GetChecker();
-    if (body.leading.Size() != PREFIX_SIZE) {
+    if (body.InputCount() != PREFIX_SIZE || cache.tracked.size() != body.ParameterCount()) {
         return false;
     }
-    auto *context = body.leading[0];
-    auto *scope = runtime.Apply(checker, context->TsType(), "scope", checker->MaybeBoxType(body.result));
-    if (scope == nullptr) {
+    auto context = body.Input(0);
+    auto scope = runtime.Apply(context.GetType(), "scope", runtime.types.Box(body.Result()));
+    auto owner = scope.Result();
+    auto unchanged = runtime.types.Getter(owner, "unchanged");
+    auto cached = runtime.types.Getter(owner, "cached");
+    auto recache = runtime.types.InstanceMethod(owner, "recache");
+    if (!scope || !unchanged || !cached || !recache) {
         return false;
     }
-    auto *owner = scope->ReturnType();
-    auto *unchanged = InstanceMethod(checker, owner, "unchanged", true);
-    auto *cached = InstanceMethod(checker, owner, "cached", true);
-    auto *recache = InstanceMethod(checker, owner, "recache");
-    if (unchanged == nullptr || cached == nullptr || recache == nullptr) {
+    auto id = AddPosition(body, cache.position);
+    auto count = std::count(cache.tracked.begin(), cache.tracked.end(), true) + static_cast<bool>(cache.receiver);
+    auto open = body.Invoke(scope, body.Read({context}),
+                            {id, body.Int32(static_cast<int32_t>(count)), body.Int32(cache.count)});
+    auto frame = body.Read({body.Bind(open)});
+    if (!frame) {
         return false;
     }
-    auto const &values = body.values;
-    auto *id = AddPosition(values, body.leading[1], cache.position);
-    if (cache.tracked.size() != body.parameters.Size()) {
-        return false;
-    }
-    auto count = std::count(cache.tracked.begin(), cache.tracked.end(), true) + (cache.receiver != nullptr);
-    std::array args {id, values.CreateInt32(static_cast<int32_t>(count)), values.CreateInt32(cache.count)};
-    auto *open = values.CreateVirtualCall(scope, values.CreateRead(context), {args.data(), args.size()});
-    if (open == nullptr) {
-        return false;
-    }
-    auto *frame = values.CreateRead(body.Bind(open));
-    std::vector<compiler::LocalBinding> reads;
-    reads.reserve(body.parameters.Size());
-    // State slots are dense. A skipped parameter keeps its invocation
-    // value and contributes neither a dependency nor a slot.
+    // A skipped parameter keeps its invocation value and contributes no slot.
     int32_t index = 0;
-    auto track = [&](compiler::LocalBinding input) -> compiler::LocalBinding {
-        auto *method = runtime.Apply(checker, owner, "param", input.Type());
-        if (method == nullptr) {
+    auto track = [&](Binding input) -> Binding {
+        auto method = runtime.Apply(owner, "param", input.GetType());
+        auto getter = runtime.types.Getter(method.Result(), "value");
+        if (!getter) {
             return {};
         }
-        auto *getter = InstanceMethod(checker, method->ReturnType(), "value", true);
-        std::array inputs {values.CreateInt32(index++), input.Read(values)};
-        auto *state = values.CreateVirtualCall(method, frame, {inputs.data(), inputs.size()});
-        return getter == nullptr || state == nullptr ? compiler::LocalBinding {} :
-                                                       compiler::LocalBinding {body.Bind(state), getter};
+        auto state = body.Invoke(method, frame, {body.Int32(index++), body.Read(input)});
+        return {body.Bind(state), getter};
     };
-    if (cache.receiver != nullptr && !body.BindReceiver(track({cache.receiver}))) {
+    if (cache.receiver && !body.BindReceiver(track({cache.receiver}))) {
         return false;
     }
-    for (auto const &parameter : body.parameters) {
-        auto read = cache.tracked[reads.size()] ? track(parameter.input) : parameter.input;
-        if (read.slot == nullptr) {
+    std::vector<Binding> reads;
+    reads.reserve(body.ParameterCount());
+    for (size_t i = 0; i < body.ParameterCount(); ++i) {
+        auto input = body.ParameterAt(i);
+        auto read = cache.tracked[i] ? track(input) : input;
+        if (!read) {
             return false;
         }
         reads.push_back(read);
     }
-    std::array<varbinder::LocalVariable *, PREFIX_SIZE + 1U> inputs {context, body.leading[1]};
+    Local slots;
     if (cache.count != 0) {
-        inputs[PREFIX_SIZE] = cache.Open(body, owner, frame);
-        if (inputs[PREFIX_SIZE] == nullptr) {
+        slots = cache.Open(body, runtime.types, owner, frame);
+        if (!slots) {
             return false;
         }
     }
-    if (!body.ReturnIf(values.CreateVirtualCall(unchanged, frame), values.CreateVirtualCall(cached, frame))) {
+    if (!body.ReturnIf(body.Invoke(unchanged, frame), body.Invoke(cached, frame))) {
         return false;
     }
     // A reassigned argument keeps invocation-local storage. Subscribe to its
     // initial value on a cache miss, before the first possible assignment.
     for (size_t i = 0; i < reads.size(); ++i) {
-        if (body.parameters[i].written && cache.tracked[i]) {
-            if (!body.Evaluate(reads[i].Read(values))) {
+        if (body.IsWritten(i) && cache.tracked[i]) {
+            if (!body.Evaluate(body.Read(reads[i]))) {
                 return false;
             }
-            reads[i] = body.parameters[i].input;
+            reads[i] = body.ParameterAt(i);
         }
     }
-    return body.EmitSource({reads.data(), reads.size()},
-                           [&](auto *value) {
-                               return value == nullptr ? values.CreateVirtualCall(recache, frame)
-                                                       : values.CreateVirtualCall(recache, frame, {&value, 1});
-                           },
-                           {inputs.data(), cache.count == 0 ? PREFIX_SIZE : inputs.size()});
-}
-
-static Type *MemoContext(public_lib::Context *ctx, parser::Program *program)
-{
-    auto *checker = ctx->GetChecker();
-    varbinder::GlobalScopeContext global(checker->Binder(), program);
-    checker::ScopeContext scope(checker, program->GlobalScope());
-    auto getType = [&](util::StringView name) -> Type * {
-        auto *binding = program->GlobalScope()->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
-        if (binding == nullptr) {
-            return nullptr;
-        }
-        auto *type = checker->GetTypeOfVariable(binding);
-        return type != nullptr && type->IsTypeAliasType() ? type->AsTypeAliasType()->GetTargetType() : type;
+    auto save = [&](Value result) {
+        return result ? body.Invoke(recache, frame, {result}) : body.Invoke(recache, frame);
     };
-    auto *key = getType("__memo_id_type");
-    auto *context = getType("__memo_context_type");
-    return key != nullptr && checker->MaybeUnboxType(key) == checker->GlobalIntType() && context != nullptr &&
-                   context->IsReferenceType()
-               ? context
-               : nullptr;
+    return slots ? body.EmitSource(reads, save, {context, body.Input(1), slots}) : body.EmitSource(reads, save);
 }
 
-using Transforms = compiler::BodyTransforms;
 using Frame = std::shared_ptr<MemoFrame>;
 
-bool Track(ir::ParameterExpression const *param, bool last, bool trackContent)
+bool EmitEntry(Body const &body)
 {
-    return !Has(param, "memo_skip") && (trackContent || !last || param->Ident()->Name() != "content");
+    return body.InputCount() == PREFIX_SIZE && body.EmitSource();
 }
 
-bool IsInternal(checker::Signature const *signature)
-{
-    if (!signature->HasFunction() || signature->Function()->Scope() == nullptr || signature->Owner() == nullptr) {
-        return false;
-    }
-    auto *owner = signature->Function()->Scope()->DeclaringProgram();
-    if (owner == nullptr || owner->ModuleName() != "arkui.incremental.runtime.internals" ||
-        owner->GlobalClass() != signature->Owner()->GetDeclNode()) {
-        return false;
-    }
-    auto name = signature->Function()->Id()->Name();
-    return name == "__key" || name == "__id" || name == "__context";
-}
-
-bool WrapCompute(public_lib::Context *ctx, Runtime &runtime, Transforms &transforms, Frame const &frame,
-                 ir::Expression *source, int32_t position)
-{
-    auto *type = source->TsType();
-    auto *checker = ctx->GetChecker();
-    auto *compute = runtime.Apply(checker, frame->contextType, "compute", type);
-    if (compute == nullptr || compute->MinArgCount() > 2 || compute->ArgCount() < 2 ||
-        !compute->Params()[1]->TsType()->IsArrowType() ||
-        !checker->Relation()->IsIdenticalTo(type, compute->ReturnType())) {
-        return false;
-    }
-    auto *factory = compute->Params()[1]->TsType()->AsArrowType();
-    auto wrap = [=](Transforms::Inputs inputs, auto *create) -> tir::Value const * {
-        if (inputs.Size() < PREFIX_SIZE) {
-            return nullptr;
-        }
-        tir::ValueBuilder values(ctx, source);
-        auto *id = AddPosition(values, inputs[1], position);
-        std::array args {id, values.CreateCast(create, factory)};
-        return values.CreateVirtualCall(compute, values.CreateRead(inputs[0]), {args.data(), args.size()});
-    };
-    return transforms.arguments.emplace(source, Transforms::Argument {wrap, factory}).second;
-}
-
-struct Module {
-    public_lib::Context *ctx;
-    Transforms &transforms;
+struct ModuleLowering {
+    api::Transforms &plan;
     std::shared_ptr<Runtime> runtime;
-    Type *state;
+    Type state;
     bool trackContent;
     Positions positions;
-    std::unordered_map<ir::ScriptFunction const *, Frame> frames {};
+    std::unordered_map<Function, Frame, Function::Hash> frames {};
     std::vector<Frame> cached {};
 
-    bool Entry(ir::ScriptFunction const *fn)
+    bool Entry(Function fn)
     {
-        auto *checker = ctx->GetChecker();
-        if (fn->Signature()->Kind() != nullptr) {
-            checker->LogTypeError("A memo entry cannot also take implicit arguments", fn->Start());
+        if (fn.Kind() != nullptr) {
+            plan.Error(fn, "A memo entry cannot also take implicit arguments");
             return false;
         }
-        varbinder::LocalVariable *context = nullptr;
-        varbinder::LocalVariable *id = nullptr;
-        for (auto *param : fn->Params()) {
-            auto *variable = param->AsParameterExpression()->Variable()->AsLocalVariable();
-            if (variable->Name() == "__memo_context") {
-                context = variable;
-            } else if (variable->Name() == "__memo_id") {
-                id = variable;
+        Local context;
+        Local id;
+        for (size_t i = 0; i < fn.ParameterCount(); ++i) {
+            auto param = fn.ParameterAt(i);
+            if (param.Name() == "__memo_context") {
+                context = param.Storage();
+            } else if (param.Name() == "__memo_id") {
+                id = param.Storage();
             }
         }
-        auto *relation = checker->Relation();
-        if (context == nullptr || !relation->IsSubtypeOf(context->TsType(), state)) {
-            checker->LogTypeError("A memo entry requires __memo_context of type __memo_context_type", fn->Start());
+        if (!plan.types.IsSubtype(context.GetType(), state)) {
+            plan.Error(fn, "A memo entry requires __memo_context of type __memo_context_type");
             return false;
         }
-        if (id == nullptr || !checker->MaybeUnboxType(id->TsType())->IsIntType()) {
-            checker->LogTypeError("A memo entry requires __memo_id of type int", fn->Start());
+        if (!plan.types.IsInt(id.GetType())) {
+            plan.Error(fn, "A memo entry requires __memo_id of type int");
             return false;
         }
-        transforms.explicitInputs[fn] = {context, id};
-        return true;
+        return plan.TransformBody(fn, EmitEntry, {context, id});
     }
 
-    bool Function(ir::ScriptFunction const *fn)
+    bool RegisterBody(Function fn)
     {
-        if (fn->Signature() == nullptr || fn->Body() == nullptr) {
+        bool entry = fn.HasAnnotation(IsEntry);
+        if (!entry && fn.Kind() != &MEMO) {
             return true;
         }
-        bool entry = Has(fn, "memo_entry");
-        if (!entry && fn->Signature()->Kind() != &MEMO) {
-            return true;
-        }
-        if (state == nullptr) {
-            ctx->GetChecker()->LogTypeError("Missing memo context or ID type", fn->Start());
-            return false;
-        }
-        if (entry && !Entry(fn)) {
+        if (!state) {
+            plan.Error(fn, "Missing memo context or ID type");
             return false;
         }
         auto frame = std::make_shared<MemoFrame>();
         frames.emplace(fn, frame);
-        frame->contextType = state;
-        if (entry || Has(fn, "memo_intrinsic")) {
-            transforms.bodies.emplace(
-                fn, [](auto const &body) { return body.leading.Size() == PREFIX_SIZE && body.EmitSource(); });
-            return true;
+        if (entry) {
+            return Entry(fn);
+        }
+        if (fn.HasAnnotation(IsIntrinsic)) {
+            return plan.TransformBody(fn, EmitEntry);
         }
 
-        if (!fn->IsArrow() && !fn->HasReceiver()) {
-            auto *owner = util::Helpers::GetContainingClassDefinition(fn);
-            if (owner != nullptr && !Has(owner, "memo_stable")) {
-                frame->receiver = compiler::LexicalReceiver(fn);
-            }
+        if (auto receiver = fn.DispatchReceiver(); receiver && !fn.OwnerHasAnnotation(IsStable)) {
+            frame->receiver = receiver;
         }
-        for (auto *param : fn->Params()) {
-            frame->tracked.push_back(Track(param->AsParameterExpression(), param == fn->Params().back(), trackContent));
+        for (size_t i = 0; i < fn.ParameterCount(); ++i) {
+            auto param = fn.ParameterAt(i);
+            frame->tracked.push_back(!param || Track(param, !fn.ParameterAt(i + 1U), trackContent));
         }
-        auto *signature = fn->Signature();
-        frame->tracked.resize(signature->ArgCount() + static_cast<size_t>(signature->HasRestParameter()), true);
         frame->cached = true;
         cached.push_back(frame);
-        transforms.bodies.emplace(
-            fn, [frame, runtime = runtime](auto const &body) { return Memoize(body, *frame, *runtime); });
-        return true;
+        return plan.TransformBody(
+            fn, [frame, runtime = runtime](Body const &body) { return Memoize(body, *frame, *runtime); });
     }
 
-    Frame Enclosing(ir::CallExpression const *call)
+    Frame Enclosing(Call call)
     {
-        // The enclosing call has already registered its lazy arguments in
-        // preorder. Only thunks that use the hidden inputs must capture them.
-        for (ir::AstNode const *node = call; node != nullptr; node = node->Parent()) {
-            if (transforms.IsThunk(node)) {
-                transforms.capturesInputs.insert(node);
-            }
-            if (!node->IsScriptFunction()) {
-                continue;
-            }
-            auto *fn = node->AsScriptFunction();
-            if (auto it = frames.find(fn); it != frames.end()) {
-                return it->second;
-            }
-            if (!fn->IsArrow()) {
-                break;
-            }
-            transforms.capturesInputs.insert(fn);
+        if (auto it = frames.find(plan.CaptureInputs(call)); it != frames.end()) {
+            return it->second;
         }
-        ctx->GetChecker()->LogTypeError("A memo call requires an enclosing memo function or entry", call->Start());
-        return nullptr;
+        plan.Error(call, "A memo call requires an enclosing memo function or entry");
+        return {};
     }
 
-    bool Arguments(ir::CallExpression *call, checker::Signature const *target, Frame const &frame)
+    bool WrapCompute(api::Argument source)
     {
-        std::vector<ir::Expression *> wrapped;
-        auto consider = [&](ir::Expression *arg, size_t index) {
-            auto *decl = index < target->ArgCount() ? target->Params()[index]->Declaration()->Node() : nullptr;
-            auto *param = decl != nullptr && decl->IsParameterExpression() ? decl->AsParameterExpression() : nullptr;
-            if (param != nullptr && !Track(param, index + 1U == target->ArgCount(), trackContent)) {
+        auto type = source.GetType();
+        auto compute = runtime->Apply(state, "compute", type);
+        auto factory = compute.ParameterType(1);
+        if (!factory.IsFunction() || !plan.types.Identical(type, compute.Result())) {
+            return false;
+        }
+        auto wrap = [compute, factory, position = positions.Next()](Values const &values, Value create) {
+            auto id = AddPosition(values, position);
+            return values.Invoke(compute, values.Read({values.Input(0)}), {id, values.Cast(create, factory)});
+        };
+        return plan.TransformArgument(source, wrap, factory);
+    }
+
+    bool Arguments(Call call, Frame const &frame)
+    {
+        std::vector<api::Argument> wrapped;
+        call.ForEachArgument([&](api::Argument arg, api::Parameter param, bool last) {
+            if (param && !Track(param, last, trackContent)) {
                 return;
             }
-            auto *value = arg->IsTSAsExpression() ? arg->AsTSAsExpression()->Expr() : arg;
-            if (value->IsArrowFunctionExpression() || value->IsObjectExpression() ||
-                (param != nullptr && Has(param, "memo_wrap"))) {
+            auto value = arg.WithoutCast();
+            auto wrap = [](QualifiedName annotation) { return Matches(annotation, "memo_wrap", "MemoWrap"); };
+            if (value.IsLambda() || value.IsObjectLiteral() || param.HasAnnotation(wrap)) {
                 wrapped.push_back(arg);
             }
-        };
-        size_t index = ir::GetExtensionReceiver(call) != nullptr || call->Factory() != nullptr ? 1U : 0U;
-        for (auto *arg : call->Arguments()) {
-            consider(arg, index++);
-        }
-        if (auto *trailing = call->TrailingLambda()) {
-            consider(trailing, target->ArgCount() - 1U);
-        }
+        });
+        // The runtime numbers the slots of one call from right to left.
         frame->count += static_cast<int32_t>(wrapped.size());
         auto slot = frame->count;
-        for (auto *arg : wrapped) {
+        for (auto arg : wrapped) {
             --slot;
-            if (arg->IsArrowFunctionExpression() && frame->cached) {
-                auto wrap = [context = ctx, frame, slot, arg](Transforms::Inputs inputs, auto *create) {
-                    return inputs.Size() <= PREFIX_SIZE
-                               ? nullptr
-                               : frame->Load({context, arg}, inputs[PREFIX_SIZE], slot, create, arg->TsType());
+            if (arg.IsLambda() && frame->cached) {
+                auto load = [frame, slot, type = arg.GetType()](Values const &values, Value create) {
+                    return frame->Load(values, slot, create, type);
                 };
-                transforms.arguments.emplace(arg, Transforms::Argument {wrap});
-            } else if (!WrapCompute(ctx, *runtime, transforms, frame, arg, positions.Next())) {
+                if (!plan.TransformArgument(arg, load)) {
+                    return false;
+                }
+            } else if (!WrapCompute(arg)) {
                 return false;
             }
         }
         return true;
     }
 
-    bool Run(parser::Program *program)
+    bool Run(api::Module module)
     {
         bool valid = true;
-        std::vector<ir::CallExpression *> intrinsics;
-        std::vector<std::pair<ir::CallExpression *, checker::Signature const *>> calls;
-        program->Ast()->IterateRecursively([&](ir::AstNode *node) {
-            if (node->IsScriptFunction()) {
-                valid &= Function(node->AsScriptFunction());
-            } else if (node->IsCallExpression()) {
-                auto *call = node->AsCallExpression();
-                if (call->Signature() != nullptr && IsInternal(call->Signature())) {
-                    intrinsics.push_back(call);
-                }
-                auto *target = call->ArrowView() != nullptr ? call->ArrowView()->ArrowSignature() : call->Signature();
-                if (target != nullptr && target->Kind() == &MEMO) {
-                    calls.emplace_back(call, target);
-                }
-            }
-        });
+        std::vector<Call> intrinsics;
+        std::vector<Call> calls;
+        module.Visit([&](Function fn) { valid &= RegisterBody(fn); },
+                     [&](Call call) {
+                         auto target = call.TopLevelTarget();
+                         if (target.module == "arkui.incremental.runtime.internals" &&
+                             (target.name == "__key" || target.name == "__id" || target.name == "__context")) {
+                             intrinsics.push_back(call);
+                         }
+                         if (call.Kind() == &MEMO) {
+                             calls.push_back(call);
+                         }
+                     });
         if (!valid) {
             return false;
         }
         // The ABI assigns keys before scopes, then visits calls in source order.
-        for (auto *call : intrinsics) {
-            auto name = call->Signature()->Function()->Id()->Name();
+        for (auto call : intrinsics) {
+            auto name = call.TopLevelTarget().name;
             auto key = name == "__key" ? positions.Next("__key") : 0;
-            transforms.replacements.emplace(
-                call, [context = ctx, call, name, key](Transforms::Inputs inputs) -> tir::Value const * {
-                    if (inputs.Size() < PREFIX_SIZE) {
-                        return nullptr;
-                    }
-                    tir::ValueBuilder values(context, call);
-                    if (name == "__key") {
-                        return values.CreateInt32(key);
-                    }
-                    return values.CreateRead(inputs[name == "__id" ? 1 : 0]);
-                });
+            auto replace = [name, key](Values const &values) {
+                if (values.InputCount() < PREFIX_SIZE) {
+                    return Value {};
+                }
+                return name == "__key" ? values.Int32(key) : values.Read({values.Input(name == "__id" ? 1 : 0)});
+            };
+            if (!plan.ReplaceStaticCall(call, replace)) {
+                return false;
+            }
         }
         for (auto const &frame : cached) {
             frame->position = positions.Next();
         }
-        for (auto const &[call, target] : calls) {
+        for (auto call : calls) {
             auto frame = Enclosing(call);
-            if (!frame || !Arguments(call, target, frame)) {
+            if (!frame || !Arguments(call, frame)) {
                 return false;
             }
-            auto position = positions.Next();
-            transforms.calls.emplace(call, [context = ctx, call = call, position](Transforms::Inputs inputs) {
-                if (inputs.Size() < PREFIX_SIZE) {
-                    return std::vector<tir::Value const *> {};
-                }
-                tir::ValueBuilder values(context, call);
-                auto *id = AddPosition(values, inputs[1], position);
-                return std::vector<tir::Value const *> {values.CreateRead(inputs[0]), id};
-            });
+            auto supply = [position = positions.Next()](Values const &values) {
+                return std::vector<Value> {values.Read({values.Input(0)}), AddPosition(values, position)};
+            };
+            if (!plan.SupplyImplicitArguments(call, supply)) {
+                return false;
+            }
         }
-        for (auto *call : intrinsics) {
+        // All lazy arguments are now known, including ones containing intrinsics.
+        for (auto call : intrinsics) {
             if (!Enclosing(call)) {
                 return false;
             }
@@ -685,73 +436,65 @@ struct Module {
         return true;
     }
 };
+
+Type MemoContext(api::Transforms const &plan, api::Module module)
+{
+    auto key = plan.LookupType(module, "__memo_id_type");
+    auto context = plan.LookupType(module, "__memo_context_type");
+    return plan.types.IsInt(key) && context.IsReference() ? context : Type {};
+}
 }  // namespace
 
-void Parse(public_lib::Context *ctx, std::string_view module)
+bool Parse(es2panda_Context *context, std::string_view module)
 {
-    ctx->callableKinds.push_back(&MEMO);
-    if (module.empty()) {
-        return;
+    if (!api::RegisterCallableKind(context, MEMO)) {
+        return false;
     }
-    std::vector<parser::Program *> programs;
-    compiler::ProgramsToBeEmittedSelector::Apply(ctx, [&](parser::Program *program) {
-        if (!Skip(program)) {
-            programs.push_back(program);
-        }
-        return true;
-    });
-    for (auto *program : programs) {
-        ImportState(ctx, program, module);
-    }
-    if (!programs.empty()) {
-        ctx->parser->ParseSources();
-    }
+    auto select = [](std::string_view name) { return !Skip(name); };
+    return module.empty() || api::ImportNames(context, select, module, {"__memo_context_type", "__memo_id_type"});
 }
 
-bool Lower(public_lib::Context *ctx, bool trackContent)
+bool Lower(es2panda_Context *context, bool trackContent)
 {
-    // Runtime modules already import their own dependencies. They can still
-    // define explicit entries and call callbacks with a memo signature.
-    Type *state = nullptr;
-    std::vector<parser::Program *> programs;
-    compiler::ProgramsToBeEmittedSelector::Apply(ctx, [&](parser::Program *program) {
-        programs.push_back(program);
-        if (state == nullptr && (!Skip(program) || program->ModuleName() == "arkui.incremental.runtime.state")) {
-            state = MemoContext(ctx, program);
+    return api::RegisterTransforms(context, [trackContent](api::Transforms &plan) {
+        auto modules = plan.Modules();
+        Type state;
+        for (auto module : modules) {
+            if (!Skip(module.Name()) || module.Name() == STATE_MODULE) {
+                state = MemoContext(plan, module);
+                if (state) {
+                    break;
+                }
+            }
+        }
+        if (!state) {
+            state = MemoContext(plan, plan.FindDependency(STATE_MODULE));
+        }
+        if (state && !plan.SetImplicitParameters(MEMO, {state, plan.types.Int()})) {
+            return false;
+        }
+        auto runtime = std::make_shared<Runtime>(plan.types);
+        for (auto module : modules) {
+            ModuleLowering lowering {plan, runtime, state, trackContent, Positions(module)};
+            if (!lowering.Run(module)) {
+                return false;
+            }
         }
         return true;
     });
-    if (state == nullptr) {
-        ctx->parserProgram->GetExternalDecls()->Visit([&](auto *program) {
-            if (state == nullptr && program->ModuleName() == "arkui.incremental.runtime.state") {
-                state = MemoContext(ctx, program);
-            }
-        });
-    }
-    auto transforms = std::make_shared<Transforms>();
-    if (state != nullptr) {
-        transforms->prefixes.emplace(&MEMO, std::vector<Type *> {state, ctx->GetChecker()->GlobalIntType()});
-    }
-    auto runtime = std::make_shared<Runtime>();
-    for (auto *program : programs) {
-        if (!Module {ctx, *transforms, runtime, state, trackContent, Positions(program)}.Run(program)) {
-            return false;
-        }
-    }
-    return compiler::RegisterTransforms(ctx, std::move(transforms));
 }
 }  // namespace memo
 
 extern "C" void memo_AfterParse(es2panda_Context *context)
 {
-    memo::Parse(reinterpret_cast<public_lib::Context *>(context), "arkui.incremental.runtime.state");
+    if (!memo::Parse(context, memo::STATE_MODULE)) {
+        ark::es2panda::plugin::Fail(context, "Failed to register memo callables");
+    }
 }
 
 extern "C" void memo_AfterCheck(es2panda_Context *context)
 {
-    auto *ctx = reinterpret_cast<public_lib::Context *>(context);
-    if (!memo::Lower(ctx, false)) {
-        ctx->errorMessage = "Failed to lower memo callables";
-        ctx->state = ES2PANDA_STATE_ERROR;
+    if (!memo::Lower(context, false)) {
+        ark::es2panda::plugin::Fail(context, "Failed to lower memo callables");
     }
 }

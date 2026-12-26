@@ -29,8 +29,11 @@
 #include <utility>
 #include <vector>
 
-namespace ark::es2panda::checker {
+namespace ark::es2panda::plugin {
 struct CallableKind;
+}
+
+namespace ark::es2panda::checker {
 class ArrowType;
 class Signature;
 class Type;
@@ -184,6 +187,7 @@ public:
         return values.Bind(code_, initializer);
     }
 
+    varbinder::Scope *Scope() const;
     bool Evaluate(tir::Value const *effect) const;
     bool BindReceiver(LocalBinding binding) const;
     bool ReturnIf(tir::Value const *condition, tir::Value const *value) const;
@@ -202,21 +206,26 @@ private:
 // their original evaluation context, after the enclosing frame is available.
 struct BodyTransforms {
     using Inputs = Span<varbinder::LocalVariable *const>;
-    using Arguments = std::function<std::vector<tir::Value const *>(Inputs)>;
+    struct Site {
+        tir::ValueBuilder values;
+        varbinder::Scope *scope;
+        Inputs inputs;
+    };
+    using Arguments = std::function<void(Site const &, ArenaVector<tir::Value const *> &)>;
     struct Argument {
-        std::function<tir::Value const *(Inputs, tir::Value const *)> wrap;
+        std::function<tir::Value const *(Site const &, tir::Value const *)> wrap;
         // A non-null function type requests lazy evaluation of the argument.
         checker::ArrowType *thunk {};
     };
 
-    std::unordered_map<checker::CallableKind const *, std::vector<checker::Type *>> prefixes;
+    std::unordered_map<plugin::CallableKind const *, std::vector<checker::Type *>> prefixes;
     std::unordered_map<ir::ScriptFunction const *, FunctionBody::Transform> bodies;
     // Entry points can already have explicit parameters supplying the inputs.
     std::unordered_map<ir::ScriptFunction const *, std::vector<varbinder::LocalVariable *>> explicitInputs;
     std::unordered_set<ir::AstNode const *> capturesInputs;
     std::unordered_map<ir::AstNode const *, Arguments> calls;
     // Replace a parameterless static call at its use site, including in lifted bodies.
-    std::unordered_map<ir::CallExpression const *, std::function<tir::Value const *(Inputs)>> replacements;
+    std::unordered_map<ir::CallExpression const *, std::function<tir::Value const *(Site const &)>> replacements;
     std::unordered_map<ir::Expression const *, Argument> arguments;
 
     bool IsThunk(ir::AstNode const *node) const;

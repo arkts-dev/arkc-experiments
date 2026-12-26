@@ -49,7 +49,7 @@ void TypePrinter::Print(Type const *type, std::stringstream &ss)
 void TypePrinter::Print(Signature const *signature, std::stringstream &ss, bool printAsMethod)
 {
     if (auto *kind = signature->Kind()) {
-        ss << "@" << kind->annotation.Utf8() << " ";
+        ss << "@" << kind->name << " ";
     }
     TypePrinter {}.PrintImpl(signature, ss, printAsMethod);
 }
@@ -81,7 +81,7 @@ void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
         if (type->IsArrowType()) {
             auto *signature = type->AsArrowType()->ArrowSignature();
             if (auto *kind = signature->Kind()) {
-                ss << "@" << kind->annotation.Utf8() << " ";
+                ss << "@" << kind->name << " ";
             }
             ss << "(";
             PrintImpl(signature, ss);

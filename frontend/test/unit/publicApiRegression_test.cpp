@@ -20,6 +20,7 @@
 #include "ir/expressions/identifier.h"
 #include "parser/program/program.h"
 #include "public/es2panda_lib.h"
+#include "public/include/arkts/plugin.h"
 #include "public/public.h"
 #include "test/utils/panda_executable_path_getter.h"
 #include "util/diagnosticEngine.h"
@@ -102,6 +103,32 @@ private:
     es2panda_Config *config_ = nullptr;
 };
 
+TEST_F(ParsedApiTest, CallableRegistrationEndsBeforeBinding)
+{
+    static constexpr plugin::CallableKind KIND {"test", 1U, [](plugin::QualifiedName) { return false; }};
+    static constexpr auto DUPLICATE = KIND;
+    EXPECT_TRUE(plugin::RegisterCallableKind(context_, KIND));
+    EXPECT_FALSE(plugin::RegisterCallableKind(context_, DUPLICATE));
+    EXPECT_FALSE(plugin::RegisterTransforms(context_, [](plugin::Transforms &) {
+        ADD_FAILURE() << "Transforms must see checked declarations";
+        return true;
+    }));
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
+    static constexpr plugin::CallableKind LATE {"late", 1U, KIND.matches};
+    EXPECT_FALSE(plugin::RegisterCallableKind(context_, LATE));
+    EXPECT_FALSE(plugin::ImportNames(context_, [](std::string_view) { return true; }, "unused", {"name"}));
+    EXPECT_TRUE(plugin::RegisterTransforms(context_, [](plugin::Transforms &plan) {
+        EXPECT_FALSE(plan.SetImplicitParameters(LATE, {plan.types.Int()}));
+        EXPECT_FALSE(plan.SetImplicitParameters(KIND, {}));
+        EXPECT_FALSE(plan.SetImplicitParameters(KIND, {plugin::Type {}}));
+        EXPECT_TRUE(plan.SetImplicitParameters(KIND, {plan.types.Int()}));
+        EXPECT_FALSE(plan.SetImplicitParameters(KIND, {plan.types.Int()}));
+        return true;
+    }));
+    EXPECT_FALSE(plugin::RegisterTransforms(context_, [](plugin::Transforms &) { return true; }));
+}
+
 TEST_F(ParsedApiTest, ParsedReturnEditIsBoundAndEmitted)
 {
     auto *body = PickBody();
@@ -151,6 +178,55 @@ protected:
         ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
     }
 };
+
+TEST_F(PublicApiRegressionTest, TypedBodyRegistrationIsAtomicAndDeferred)
+{
+    bool emitted = false;
+    auto transform = [&](plugin::Body const &body) {
+        EXPECT_FALSE(emitted);
+        emitted = true;
+        EXPECT_EQ(body.ParameterCount(), 2U);
+        EXPECT_EQ(body.InputCount(), 1U);
+        EXPECT_EQ(body.Input(0).GetType(), body.ParameterAt(0).GetType());
+        EXPECT_FALSE(body.Input(1));
+        EXPECT_FALSE(body.AddInt32(body.Int32(1), {}));
+        EXPECT_FALSE(body.Bind({}));
+        bool ok = body.EmitSource({}, [&](plugin::Value result) {
+            EXPECT_FALSE(body.EmitSource());
+            EXPECT_FALSE(body.Bind(body.Int32(1)));
+            return result;
+        });
+        EXPECT_FALSE(body.EmitSource());
+        return ok;
+    };
+    auto install = [&](plugin::Transforms &plan) {
+        plugin::Function pick;
+        auto find = [&](plugin::Function fn) {
+            if (fn.ParameterAt(0).Name() == "first" && fn.ParameterAt(1).Name() == "second") {
+                pick = fn;
+            }
+        };
+        for (auto module : plan.Modules()) {
+            module.Visit(find, [](plugin::Call) {});
+        }
+        if (!pick) {
+            return false;
+        }
+        EXPECT_FALSE(plan.TransformBody(pick, transform, {plugin::Local {}}));
+        bool ok = plan.TransformBody(pick, transform, {pick.ParameterAt(0).Storage()});
+        EXPECT_FALSE(plan.TransformBody(pick, transform));
+        return ok;
+    };
+    EXPECT_FALSE(plugin::RegisterTransforms(context_, [&](plugin::Transforms &plan) {
+        EXPECT_TRUE(install(plan));
+        return false;
+    }));
+    ASSERT_TRUE(plugin::RegisterTransforms(context_, install));
+    EXPECT_FALSE(emitted);
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_TRUE(emitted);
+}
 
 TEST_F(PublicApiRegressionTest, RepeatedCheckRequestDoesNotRepeatSourceLint)
 {
