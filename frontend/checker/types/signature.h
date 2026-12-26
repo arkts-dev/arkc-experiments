@@ -63,6 +63,13 @@ varbinder::LocalVariable *GetParameterBinding(SignatureParameter const *paramete
 
 [[nodiscard]] Type *RestParameterContainer(Type *type);
 
+// A plugin owns one descriptor per callable kind for the lifetime of the compilation.
+// Source signatures exclude the implicit arguments required by its invocation interface.
+struct CallableKind final {
+    util::StringView annotation;
+    size_t implicitArguments;
+};
+
 class SignatureInfo final {
 public:
     explicit SignatureInfo(const GlobalTypeContext &types);
@@ -80,6 +87,7 @@ public:
     SignatureInfo &operator=(SignatureInfo &&) = delete;
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
+    CallableKind const *kind {};
     ArenaVector<Type *> typeParams;
     uint32_t minArgCount {};
     EPtr<const SignatureParameter> restVar {};
@@ -181,7 +189,16 @@ public:
 
     [[nodiscard]] bool HasOpenRest() const;
     [[nodiscard]] bool HasSameParameterShape(Signature const *other) const;
+    [[nodiscard]] CallableKind const *Kind() const noexcept
+    {
+        return signatureInfo_->kind;
+    }
+
     [[nodiscard]] size_t InvocationArity() const;
+    [[nodiscard]] size_t RuntimeInvocationArity() const
+    {
+        return InvocationArity() + (Kind() == nullptr ? 0U : Kind()->implicitArguments);
+    }
 
     // Finite source call positions, including tuple-rest elements. Array rest
     // contributes no finite suffix. ArgCount() remains the declaration prefix.

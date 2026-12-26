@@ -42,6 +42,7 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
+#include "public/public.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
 
@@ -190,10 +191,15 @@ static bool AppendSignatureInfoParams(Checker *checker, SignatureInfo *signature
     return true;
 }
 
-SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::TSTypeParameterDeclaration *typeParams,
+SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::AstNode const *node,
+                                    ir::TSTypeParameterDeclaration *typeParams,
                                     ArenaVector<ir::Expression *> const &params)
 {
     auto *const signatureInfo = checker->CreateSignatureInfo();
+    auto *context = checker->Binder()->GetContext();
+    if (context != nullptr && context->callableKind != nullptr) {
+        signatureInfo->kind = context->callableKind(node);
+    }
     if (!InitializeSignatureTypeParameters(checker, signatureInfo, typeParams)) {
         return nullptr;
     }
@@ -273,7 +279,7 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, Signatur
             func->Scope()->ParamScope()->Params().front()->SetTsType(util::Helpers::GetContainingObjectType(func));
         }
     }
-    auto *signatureInfo = ComposeSignatureInfo(checker, func->TypeParams(), func->Params());
+    auto *signatureInfo = ComposeSignatureInfo(checker, func, func->TypeParams(), func->Params());
 
     Type *returnType = func->GetPreferredReturnType() != nullptr
                            ? func->GetPreferredReturnType()
@@ -281,6 +287,9 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, Signatur
 
     bool const implicitReceiver = lambdaContext != nullptr && lambdaContext->IsExtensionFunction() && !func->HasReceiver();
     if (lambdaContext != nullptr && signatureInfo != nullptr) {
+        if (signatureInfo->kind == nullptr) {
+            signatureInfo->kind = lambdaContext->Kind();
+        }
         CompleteLambdaParameters(checker, func, signatureInfo, lambdaContext, implicitReceiver);
     }
     auto *signature = ComposeSignature(checker, func, signatureInfo, returnType, nameVar, implicitReceiver);

@@ -64,7 +64,8 @@ private:
 Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
                                   varbinder::Variable *nameVar, bool implicitReceiver = false);
 Type *ComposeReturnType(Checker *checker, ir::TypeNode *typeAnnotation, bool isAsync);
-SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::TSTypeParameterDeclaration *typeParams,
+SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::AstNode const *node,
+                                    ir::TSTypeParameterDeclaration *typeParams,
                                     ArenaVector<ir::Expression *> const &params);
 void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func,
                             Signature const *lambdaContext = nullptr);

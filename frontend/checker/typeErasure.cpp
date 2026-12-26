@@ -550,7 +550,7 @@ RuntimeType const &RuntimeTypeQuery::Read(Type const *type)
         if (type->IsTupleType())
             return Read(type->AsTupleType()->GetWrapperType());
         if (type->IsArrowType()) {
-            auto arity = type->AsArrowType()->ArrowSignature()->InvocationArity();
+            auto arity = type->AsArrowType()->ArrowSignature()->RuntimeInvocationArity();
             return Read(types_.GlobalTypes()->GlobalFunctionBuiltinType(arity));
         }
         ES2PANDA_ASSERT(type->IsObjectType());
@@ -986,7 +986,7 @@ static void CollectFunctionArities(ReferenceCastCheck &check, Type const *type, 
         return;
     }
     if (type->IsArrowType()) {
-        auto arity = type->AsArrowType()->ArrowSignature()->InvocationArity();
+        auto arity = type->AsArrowType()->ArrowSignature()->RuntimeInvocationArity();
         if (arity >= GlobalTypesHolder::FUNCTION_N_ARITY) {
             check.functionArities.push_back(arity);
             return;

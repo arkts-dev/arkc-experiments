@@ -287,7 +287,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/voidType.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/differenceType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/module/importDeclaration.yaml
-    ${LIBGEN_DIR}/gen/headers/checker/types/ets/stringType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/astNodeFlags.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/literal.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/literals/charLiteral.yaml
@@ -382,7 +381,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/varbinder/scope.yaml
     ${LIBGEN_DIR}/gen/headers/varbinder/binder.yaml
     ${LIBGEN_DIR}/gen/headers/varbinder/declaration.yaml
-    ${LIBGEN_DIR}/gen/headers/varbinder/recordTable.yaml
     ${LIBGEN_DIR}/gen/headers/checker/checker.yaml
     ${LIBGEN_DIR}/gen/headers/checker/verifiedType.yaml
     ${LIBGEN_DIR}/gen/headers/parser/parserFlags.yaml

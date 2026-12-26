@@ -45,6 +45,7 @@ namespace ark::es2panda::checker {
 class Checker;
 class ArrowType;
 class GlobalTypeContext;
+struct CallableKind;
 class ObjectType;
 class MethodType;
 }  // namespace ark::es2panda::checker
@@ -141,6 +142,8 @@ struct Context final {
     ArenaAllocator *allocator = nullptr;
     compiler::CompileQueue *queue = nullptr;
     std::vector<util::Plugin> const *plugins = nullptr;
+    // Installed before checking. Resolve only explicit kinds on bound declarations and function types.
+    checker::CallableKind const *(*callableKind)(ir::AstNode const *) = nullptr;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body *> bodies;
     // Physical entries are keyed by declaration. Two parameters with the

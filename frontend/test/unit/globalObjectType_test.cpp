@@ -75,6 +75,7 @@
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
 #include "public/es2panda_lib.h"
 #include "public/public.h"
 #include "test/utils/checker_test.h"
@@ -1381,6 +1382,71 @@ TEST_F(GlobalObjectTypeTest, LazyObjectConstructionNeedsOnlyStorage)
     EXPECT_EQ(field->TsType(), Checker()->GlobalIntBuiltinType());
     EXPECT_TRUE(field->Declaration()->Node()->AsClassProperty()->TsType()->IsIntType());
     EXPECT_TRUE(checker::ObjectMemberQuery(&consumer).IsComplete(representation));
+}
+
+static void InstallTestCallableKind(public_lib::Context *context)
+{
+    context->callableKind = [](ir::AstNode const *node) -> checker::CallableKind const * {
+        static checker::CallableKind const special {"special", 2U};
+        auto *parent = node->Parent();
+        if (node->IsFunctionType() && parent->IsTSTypeAliasDeclaration() &&
+            parent->AsTSTypeAliasDeclaration()->Id()->Name().Is("Special")) {
+            return &special;
+        }
+        if (node->IsScriptFunction() && !node->AsScriptFunction()->IsArrow() &&
+            node->AsScriptFunction()->Id()->Name().Is("special")) {
+            return &special;
+        }
+        return nullptr;
+    };
+}
+
+TEST_F(GlobalObjectTypeTest, CallableKindSurvivesInferenceAndMethodReferences)
+{
+    ASSERT_TRUE(CheckSource("kind.ets", R"(
+        type Special<T> = (x: T) => T;
+        function special(x: int): int { return x; }
+        function apply<T>(fn: Special<T>, x: T): T { return fn(x); }
+        function test(): int {
+            const fn: Special<int> = special;
+            return apply(fn, apply((x: int): int => x, 1));
+        }
+    )", InstallTestCallableKind));
+    ASSERT_FALSE(Checker()->IsAnyError());
+    size_t arrows = 0;
+    Program()->Ast()->IterateRecursively([&](ir::AstNode *node) {
+        if (node->IsArrowFunctionExpression()) {
+            auto *signature = node->AsArrowFunctionExpression()->Function()->Signature();
+            ASSERT_NE(signature->Kind(), nullptr);
+            EXPECT_EQ(signature->InvocationArity(), 1U);
+            EXPECT_EQ(signature->RuntimeInvocationArity(), 3U);
+            ++arrows;
+        }
+    });
+    EXPECT_EQ(arrows, 1U);
+}
+
+TEST_F(GlobalObjectTypeTest, CallableKindIsIndependentOfErasedArity)
+{
+    ASSERT_TRUE(CheckSource("kind.ets", R"(
+        type Special = () => int;
+        type Plain = () => int;
+        type Pair = (a: int, b: int) => int;
+    )", InstallTestCallableKind));
+    auto *special = FindTypeAlias(Checker(), "Special");
+    auto *plain = FindTypeAlias(Checker(), "Plain");
+    auto *pair = FindTypeAlias(Checker(), "Pair");
+    ASSERT_NE(special, nullptr);
+    ASSERT_NE(plain, nullptr);
+    ASSERT_NE(pair, nullptr);
+    auto *relation = Checker()->Relation();
+    EXPECT_FALSE(relation->IsIdenticalTo(special, plain));
+    EXPECT_FALSE(relation->IsSubtypeOf(plain, special));
+    EXPECT_FALSE(relation->IsSubtypeOf(special, plain));
+    EXPECT_NE(checker::TypePrinter::ToString(special).find("@special"), std::string::npos);
+    checker::RuntimeTypeQuery query(Checker()->Types());
+    EXPECT_TRUE(query.Get(special).SameDescriptor(query.Get(pair)));
+    EXPECT_FALSE(query.Get(special).SameDescriptor(query.Get(plain)));
 }
 
 TEST_F(GlobalObjectTypeTest, ArrowConstructionUsesExplicitCheckingOperation)

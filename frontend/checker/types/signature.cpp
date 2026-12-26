@@ -62,6 +62,7 @@ varbinder::LocalVariable *GetParameterBinding(SignatureParameter const *paramete
 
 SignatureInfo::SignatureInfo(const SignatureInfo *other) : SignatureInfo(other->Domain())
 {
+    kind = other->kind;
     typeParams = other->typeParams;
     minArgCount = other->minArgCount;
     params = other->params;
@@ -119,7 +120,8 @@ bool Signature::HasOpenRest() const
 
 bool Signature::HasSameParameterShape(Signature const *other) const
 {
-    return ArgCount() == other->ArgCount() && HasRestParameter() == other->HasRestParameter() &&
+    return Kind() == other->Kind() && ArgCount() == other->ArgCount() &&
+           HasRestParameter() == other->HasRestParameter() &&
            HasOpenRest() == other->HasOpenRest() && FixedParameterCount() == other->FixedParameterCount();
 }
 
@@ -310,6 +312,7 @@ Signature const *Signature::Substitute(TypeRelation *relation, const Substitutio
         }
         newSigInfo = allocator->New<SignatureInfo>(checker->Types());
         ES2PANDA_ASSERT(newSigInfo != nullptr);
+        newSigInfo->kind = Kind();
         newSigInfo->minArgCount = signatureInfo_->minArgCount;
         newSigInfo->restVar = signatureInfo_->restVar;
         newSigInfo->typeParams.insert(newSigInfo->typeParams.end(), signatureInfo_->typeParams.begin(),

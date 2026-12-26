@@ -637,7 +637,7 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
                 });
             const bool hasAnnotatedReturn = (lambda->ReturnTypeAnnotation() != nullptr);
             if (allParamsAnnotated && hasAnnotatedReturn) {
-                auto *sigInfo = checker::ComposeSignatureInfo(this, lambda->TypeParams(), lambda->Params());
+                auto *sigInfo = checker::ComposeSignatureInfo(this, lambda, lambda->TypeParams(), lambda->Params());
                 ES2PANDA_ASSERT(sigInfo != nullptr);
 
                 checker::Type *returnType =

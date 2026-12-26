@@ -1057,7 +1057,7 @@ checker::Type *NodeChecker::Check(ir::FunctionType *node)
     checker->CheckAnnotations(node);
     checker->CheckFunctionSignatureAnnotations(node->Params(), node->TypeParams(), node->ReturnType());
 
-    auto *signatureInfo = checker::ComposeSignatureInfo(checker, node->TypeParams(), node->Params());
+    auto *signatureInfo = checker::ComposeSignatureInfo(checker, node, node->TypeParams(), node->Params());
     if (signatureInfo == nullptr) {
         ES2PANDA_ASSERT(GetChecker()->IsAnyError());
         return node->SetTsType(checker->GlobalTypeError());
@@ -1860,7 +1860,8 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
         bool const shortened = !context->HasRestParameter() && context->IsExtensionFunction() == lambda->HasReceiver() &&
                                params.size() < context->ArgCount() &&
                                (params.empty() || !params.back()->AsParameterExpression()->IsRestParameter());
-        if (receiver || shortened || MatchesLambdaParameters(lambda, context)) {
+        bool const matches = receiver || shortened || MatchesLambdaParameters(lambda, context);
+        if (matches) {
             ApplyLambdaContext(checker, lambda, context);
         } else {
             // A mismatched parameter list cannot give types to unannotated parameters.
@@ -1872,7 +1873,9 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
                 }
             }
         }
-        checker::BuildFunctionSignature(checker, lambda, receiver || shortened ? context : nullptr);
+        // An implicit receiver is valid only on a trailing lambda.
+        bool const useContext = matches && (receiver || context->IsExtensionFunction() == lambda->HasReceiver());
+        checker::BuildFunctionSignature(checker, lambda, useContext ? context : nullptr);
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         return true;
     }
@@ -1885,8 +1888,10 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
         }
         ArgumentInferenceScope::Trial conversions(checker->Analyzer());
         InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
-        ApplyLambdaContext(checker, expr->Function(), ct->AsArrowType()->ArrowSignature());
-        checker::BuildFunctionSignature(checker, expr->Function());
+        auto *context = ct->AsArrowType()->ArrowSignature();
+        ApplyLambdaContext(checker, lambda, context);
+        checker::BuildFunctionSignature(checker, lambda, context->IsExtensionFunction() == lambda->HasReceiver()
+                                                             ? context : nullptr);
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
         if (specificTypeMatchCtx.ValidMatchStatus()) {
             conversions.Commit();
