@@ -389,6 +389,15 @@ private:
                     LogError(diagnostic::CHAR_TO_STR_CONVERSION, {}, expr->Start());
                 } else if (inputs_[i]->IsNumberLiteral() || inputs_[i]->IsBooleanLiteral()) {
                     tmpStr += inputs_[i]->ToString();
+                } else if (inputs_[i]->IsBigIntLiteral()) {
+                    auto parsed = ParseBigIntLiteral(inputs_[i]->AsBigIntLiteral()->Str());
+                    if (!parsed) {
+                        return nullptr;
+                    }
+                    if (parsed->first) {
+                        tmpStr += '-';
+                    }
+                    tmpStr += parsed->second;
                 } else if (inputs_[i]->IsStringLiteral()) {
                     tmpStr += inputs_[i]->AsStringLiteral()->Str().Utf8();
                 } else {

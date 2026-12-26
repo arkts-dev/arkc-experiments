@@ -31,6 +31,7 @@
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsEnumMember.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
 #include "schemaMetadataGenerated.h"
 #include "serialization.h"
 
@@ -207,7 +208,8 @@ Offset<> MetadataSerializationPhase::BuildCompoundType(FlatBufferBuilder &builde
 Offset<> MetadataSerializationPhase::BuildRefType(FlatBufferBuilder &builder, const checker::ObjectType *type)
 {
     auto *declaration = type->GetDeclNode();
-    ES2PANDA_ASSERT(declaration->IsClassDefinition());
+    auto name = declaration->IsClassDefinition() ? declaration->AsClassDefinition()->InternalName()
+                                                : declaration->AsTSInterfaceDeclaration()->InternalName();
     std::vector<uint8_t> argumentKinds;
     std::vector<Offset<>> arguments;
     for (auto *argument : type->TypeArguments()) {
@@ -216,7 +218,7 @@ Offset<> MetadataSerializationPhase::BuildRefType(FlatBufferBuilder &builder, co
         arguments.push_back(value);
     }
     return Metadata::CreateTypeRef(
-               builder, builder.CreateSharedString(std::string(declaration->AsClassDefinition()->InternalName())),
+               builder, builder.CreateSharedString(std::string(name)),
                builder.CreateVector(argumentKinds), builder.CreateVector(arguments),
                type->IsResizableArrayType() && type->HasTypeFlag(checker::TypeFlag::READONLY))
         .Union();

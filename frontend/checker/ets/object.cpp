@@ -950,6 +950,10 @@ static void SetUpTypeParameterConstraint(Checker *checker, ir::TSTypeParameter *
     if (param->Constraint() != nullptr) {
         SetUpReferencedTypeParameterConstraints(checker, param, param->Constraint(), paramScope, localTypeParams);
         auto *constraintType = checker::TypeResolver(checker).Resolve(param->Constraint());
+        // Loading members of the bound can complete this same generic signature.
+        if (paramType->GetConstraintType() != nullptr) {
+            return;
+        }
         if (constraintType == paramType) {
             checker->LogError(diagnostic::TYPE_PARAM_CIRCULAR_CONSTRAINT, {param->Name()->Name().Utf8()},
                               param->Constraint()->Start());
