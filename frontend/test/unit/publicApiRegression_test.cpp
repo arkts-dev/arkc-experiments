@@ -16,6 +16,7 @@
 #include "generated/diagnostic.h"
 #include "gtest/gtest.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "parser/program/program.h"
 #include "public/es2panda_lib.h"
@@ -181,6 +182,24 @@ TEST_F(PublicApiRegressionTest, CheckedOptionalSelectors)
     EXPECT_TRUE(root->IsAnyChild([](auto *node) {
         return node->IsIdentifier() && node->AsIdentifier()->Name() == "length";
     }));
+}
+
+TEST_F(PublicApiRegressionTest, MaterializedClosureKeepsItsCallAsParent)
+{
+    auto *source = SourceProgram();
+    ASSERT_NE(source, nullptr);
+    auto *call = source->Ast()->FindChild([](ir::AstNode *node) {
+        if (!node->IsCallExpression()) {
+            return false;
+        }
+        const auto &args = node->AsCallExpression()->Arguments();
+        return !args.empty() && args.back()->IsArrowFunctionExpression();
+    });
+    ASSERT_NE(call, nullptr);
+    EXPECT_EQ(call->AsCallExpression()->TrailingLambda(), nullptr);
+    EXPECT_EQ(call->AsCallExpression()->Arguments().back()->Parent(), call);
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
 }
 
 TEST_F(PublicApiRegressionTest, CheckedClassCallReachesAssembly)

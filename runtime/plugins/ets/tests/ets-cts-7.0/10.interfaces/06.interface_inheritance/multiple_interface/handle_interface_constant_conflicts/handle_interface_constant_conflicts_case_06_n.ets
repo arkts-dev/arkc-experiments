@@ -19,7 +19,9 @@ desc: >-
     undefined) causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0136: Method CONSTANT(): null|undefined in TestClass not overriding any method
+    Semantic error ESE985118: Class member CONSTANT with type null|undefined in TestClass cannot implement CONSTANT
+    with type null property from interface InterfaceA because the implementing return type is not compatible
+    with the interface return type.
 ---*/
 
 interface InterfaceA {

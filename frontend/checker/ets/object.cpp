@@ -1449,26 +1449,30 @@ static void ValidateFieldContract(Checker *checker, ObjectType *owner, varbinder
         return;
     }
     for (auto *signature : contract->CallSignatures()) {
-        // An optional writable property must accept undefined. A readonly
-        // getter can return a narrower reference type.
-        if (contract->HasSetter() && signature->Function()->HasAnyModifier(ir::ModifierFlags::OPTIONAL) &&
-            !checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
-            checker->LogError(diagnostic::IFACE_INVALID_OVERRIDE,
-                              {field->Name(), owner->Name(), signature->Owner()->Name()}, node->Start());
-            return;
-        }
         if (!signature->HasSignatureFlag(SignatureFlags::GETTER) || signature->IsExtensionAccessor()) {
             continue;
         }
         auto *expected = ResolveInferredReturnType(checker, signature)->ReturnType();
+        // Report an incompatible value type even if the storage also
+        // rejects writes of undefined through the interface.
+        bool const missingUndefined = contract->HasSetter() &&
+                                      signature->Function()->HasAnyModifier(ir::ModifierFlags::OPTIONAL) &&
+                                      !checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type);
+        if (missingUndefined) {
+            checker->LogError(diagnostic::IFACE_INVALID_OVERRIDE,
+                              {field->Name(), owner->Name(), signature->Owner()->Name()}, node->Start());
+        }
+        auto *required = missingUndefined ? checker->RemoveUndefinedType(expected) : expected;
         bool compatible = type->IsNeverType() ||
-                          (type->IsPrimitiveType() || expected->IsPrimitiveType()
-                               ? checker->Relation()->IsIdenticalTo(type, expected)
-                               : checker->Relation()->IsSubtypeOf(type, expected));
+                          (type->IsPrimitiveType() || required->IsPrimitiveType()
+                               ? checker->Relation()->IsIdenticalTo(type, required)
+                               : checker->Relation()->IsSubtypeOf(type, required));
         if (!compatible) {
             checker->LogError(diagnostic::CANNOT_IMPLEMENT_INCOMPATIBLE_RETURN,
                               {field->Name(), type, owner, contract->Name(), expected, signature->Owner()},
                               node->Start());
+        }
+        if (!compatible || missingUndefined) {
             return;
         }
     }
@@ -1510,9 +1514,8 @@ static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType 
             } else {
                 // Inherited storage can serve unrelated interfaces in different
                 // subclasses. Its declaration must not acquire either contract.
-                if (!field->HasFlag(varbinder::VariableFlags::PUBLIC)) {
-                    checker->LogError(diagnostic::INTERFACE_PROP_NOT_PUBLIC, {}, property->Start());
-                }
+                // A subclass can implement a public operation using its
+                // protected storage. The original field stays protected.
                 checker->CheckReadonlyClassPropertyInImplementedInterface(owner, field);
                 checker->RequireFieldAccessors({owner, storage, field, required.getter, required.setter});
             }

@@ -19,7 +19,9 @@ desc: >-
     (number and boolean) causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0136: Method CONSTANT(): Boolean|Double in TestClass not overriding any method
+    Semantic error ESE985118: Class member CONSTANT with type Boolean|Double in TestClass cannot implement CONSTANT
+    with type Boolean property from interface InterfaceA because the implementing return type is not compatible
+    with the interface return type.
 ---*/
 
 interface InterfaceA {

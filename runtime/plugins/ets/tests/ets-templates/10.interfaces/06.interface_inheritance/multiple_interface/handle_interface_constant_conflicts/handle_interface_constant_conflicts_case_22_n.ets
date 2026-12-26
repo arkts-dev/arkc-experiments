@@ -19,7 +19,9 @@ desc: >-
     causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0136: Method CONSTANT(): String|undefined in TestClass not overriding any method
+    Semantic error ESE985118: Class member CONSTANT with type undefined|String in TestClass cannot implement CONSTANT
+    with type String property from interface InterfaceA because the implementing return type is not compatible
+    with the interface return type.
 ---*/
 
 interface InterfaceA {

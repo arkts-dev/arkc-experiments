@@ -5321,15 +5321,8 @@ checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
         return st->Local()->TsType();
     }
 
-    ir::ResolvedImportDeclaration *importDecl = nullptr;
-    if (st->Parent()->IsResolvedImportDeclaration()) {
-        importDecl = st->Parent()->AsResolvedImportDeclaration();
-    } else if (st->Parent()->IsReExportDeclaration()) {
-        importDecl = st->Parent()->AsReExportDeclaration()->GetResolvedImportDeclarations();
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
-
+    ES2PANDA_ASSERT(st->Parent()->IsResolvedImportDeclaration());
+    auto *importDecl = st->Parent()->AsResolvedImportDeclaration();
     return checker->GetImportNamespaceType(importDecl, st->Local()->AsIdentifier());
 }
 

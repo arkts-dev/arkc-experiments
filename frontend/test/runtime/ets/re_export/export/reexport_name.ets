@@ -17,3 +17,12 @@ tags: [not-a-test, compile-only]
 files: ['./export_name.ets']
 ---*/
 export {add} from "./export_name.ets"
+
+// This private declaration and the forwarded export have different targets.
+function add(a: number, b: number): number {
+    return a - b;
+}
+
+export function localDifference(a: number, b: number): number {
+    return add(a, b);
+}

@@ -741,7 +741,8 @@ void ScopesInitPhase::VisitReExportDeclaration(ir::ReExportDeclaration *reExport
     if (!reExport->GetResolvedImportDeclarations()->IsValid()) {
         return;
     }
-    // A re-export owns the import syntax but introduces no local import.
+    // Visit specifiers directly. A named namespace introduces its qualifier
+    // here, while selective exports are resolved by ValidateReexports.
     Iterate(reExport->GetResolvedImportDeclarations());
 }
 

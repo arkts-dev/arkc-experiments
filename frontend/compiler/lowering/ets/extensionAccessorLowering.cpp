@@ -78,8 +78,8 @@ static void LowerClassCall(public_lib::Context *context, ir::CallExpression *cal
     auto name = construction == nullptr ? Signatures::STATIC_INVOKE_METHOD : Signatures::STATIC_INSTANTIATE_METHOD;
     auto *property = context->AllocNode<ir::Identifier>(name, context->Allocator());
     property->SetRange(source->Range());
-    // Keep the callable group intact for plugin rechecking. The selected
-    // signature can name an inherited implementation of that group.
+    // The checked hook needs the full group even when the selected
+    // signature belongs to a base class.
     auto *callee = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
         context->Allocator(), source, property, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     callee->SetRange(source->Range());
@@ -109,6 +109,7 @@ static void LowerTrailingArgument(public_lib::Context *context, ir::CallExpressi
     auto &args = call->Arguments();
     auto count = call->Signature()->ArgCount();
     ES2PANDA_ASSERT(args.size() < count);
+    args.reserve(count);
     while (args.size() + 1U < count) {
         auto *missing = context->AllocNode<ir::UndefinedLiteral>();
         missing->SetParent(call);
@@ -117,6 +118,7 @@ static void LowerTrailingArgument(public_lib::Context *context, ir::CallExpressi
         args.push_back(missing);
     }
     call->SetTrailingLambda(nullptr);
+    trailing->SetParent(call);
     args.push_back(trailing);
 }
 

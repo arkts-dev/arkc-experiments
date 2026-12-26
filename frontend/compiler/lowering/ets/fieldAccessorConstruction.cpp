@@ -40,6 +40,7 @@
 #include "ir/ts/tsAsExpression.h"
 #include "public/public.h"
 #include "varbinder/binder.h"
+#include "varbinder/variableFlags.h"
 
 namespace ark::es2panda::compiler {
 using public_lib::Context;
@@ -164,13 +165,16 @@ static void BuildFieldAccessors(Context *ctx, const checker::FieldImplementation
     auto *type = checker->GetTypeOfVariable(storage);
     std::vector<ir::MethodDefinition *> added;
     for (bool setter : {false, true}) {
+        bool const overrides = setter ? implementation.setter : implementation.getter;
+        if (!overrides && storage->HasFlag(varbinder::VariableFlags::PROTECTED)) {
+            continue;
+        }
         if (group != nullptr && (setter ? group->HasSetter() : group->HasGetter())) {
             continue;
         }
         auto *body = field->HasAnyModifier(ir::ModifierFlags::DECLARE)
                          ? nullptr
                          : CreateFieldAccessorBody(ctx, implementation.storageOwner, field, setter);
-        bool const overrides = setter ? implementation.setter : implementation.getter;
         auto *method = CreateFieldAccessorDeclaration(ctx, field, type, setter, overrides, body);
         method->SetParent(definition);
         ScopesInitPhase::RunExternalNode(method, checker->Binder());

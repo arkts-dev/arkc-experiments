@@ -16,7 +16,7 @@
 files: ['./export/reexport_name.ets']
 ---*/
 
-import {add as ADD} from "./export/reexport_name.ets"
+import {add as ADD, localDifference} from "./export/reexport_name.ets"
 
 function add(a: number, b: number) {
     return a + b + 1;
@@ -24,5 +24,6 @@ function add(a: number, b: number) {
 
 function main() {
     arktest.assertEQ(ADD(5, 3), 8);
+    arktest.assertEQ(localDifference(5, 3), 2);
     arktest.assertEQ(add(5, 3), 9);
 }

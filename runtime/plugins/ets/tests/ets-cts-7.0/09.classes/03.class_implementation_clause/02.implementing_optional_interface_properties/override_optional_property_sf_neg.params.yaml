@@ -20,7 +20,6 @@ cases:
           - 'Semantic error ESE985118: Class member n with type Int in C cannot implement n with type Double|undefined
             property from interface I because the implementing return type is not compatible with the interface return
             type.'
-          - 'Semantic error ESE0136: Method n(): Int in C not overriding any method'
           - "Semantic error ESE79074: Property 'n' must be optional in 'C', which is originally declared in 'I'."
 
     - decl: |-
@@ -34,7 +33,6 @@ cases:
           - 'Semantic error ESE985118: Class member n with type Int in C cannot implement n with type Double|undefined
             property from interface I because the implementing return type is not compatible with the interface return
             type.'
-          - 'Semantic error ESE0136: Method n(): Int in C not overriding any method'
           - "Semantic error ESE79074: Property 'n' must be optional in 'C', which is originally declared in 'I'."
 
     - decl: |-
@@ -44,4 +42,3 @@ cases:
           - 'Semantic error ESE985118: Class member n with type Int|Double|undefined in C cannot implement n with type
             Double|undefined property from interface I because the implementing return type is not compatible with the
             interface return type.'
-          - 'Semantic error ESE0136: Method n(): Int|Double|undefined in C not overriding any method'

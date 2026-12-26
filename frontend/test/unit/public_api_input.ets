@@ -22,6 +22,12 @@ function stringify(value: Object): string { return String(value); }
 
 function redundantCast(value: string): string { return value as string; }
 
+function invoke(name: string, callback: () => void): void { callback(); }
+
+function capture(value: string): void {
+    invoke("test") { stringify(value); }
+}
+
 function pick(first: int, second: int): int {
     const saved = second;
     return first;

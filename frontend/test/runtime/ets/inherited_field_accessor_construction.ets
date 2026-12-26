@@ -22,6 +22,11 @@ class AccessorStorage<T> {
     value: T;
     constructor(value: T) { this.value = value; }
 }
+class ProtectedStorage {
+    protected value: int = 20;
+    read(): int { return this.value; }
+}
+class ProtectedImplementation extends ProtectedStorage implements AccessorContract<int> {}
 class AccessorFirst extends AccessorStorage<string> implements AccessorContract<string> {
     constructor(value: string) { super(value); }
 }
@@ -50,6 +55,11 @@ function main(): void {
     arktest.assertEQ(local.value, 13);
     local.value = 15;
     arktest.assertEQ(replaceNumber(local, 17), 15);
+    let inherited = new ProtectedImplementation();
+    let view: AccessorContract<int> = inherited;
+    arktest.assertEQ(view.value, 20);
+    arktest.assertEQ(replaceNumber(inherited, 21), 20);
+    arktest.assertEQ(inherited.read(), 21);
     let root = new AccessorStorage<string>("root");
     arktest.assertEQ(root.value, "root");
 }

@@ -19,7 +19,9 @@ desc: >-
     (number[] and string[]) causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE0136: Method CONSTANT(): Array<Double>|Array<String> in TestClass not overriding any method
+    Semantic error ESE985118: Class member CONSTANT with type Array<Double>|Array<String> in TestClass cannot implement CONSTANT
+    with type Array<Double> property from interface InterfaceA because the implementing return type is not compatible
+    with the interface return type.
 ---*/
 
 interface InterfaceA {

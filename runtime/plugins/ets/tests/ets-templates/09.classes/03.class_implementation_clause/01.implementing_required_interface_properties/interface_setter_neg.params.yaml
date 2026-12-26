@@ -47,7 +47,7 @@ cases:
           }
       doc: incorrect field type
       expected_out:
-          - 'Semantic error ESE0136: Method f(f: Boolean): undefined in C not overriding any method'
+          - "Semantic error ESE0319: Type 'Boolean' is not compatible with type 'Int' at property 'f'"
 
     - decl: |-
           interface I {

@@ -340,10 +340,6 @@ bool Identifier::CheckDeclarationsPart2(const ir::AstNode *parent) const
         return true;
     }
 
-    if (parent->IsReExportDeclaration()) {
-        return true;
-    }
-
     if (parent->IsTSTypeAliasDeclaration()) {
         return true;
     }

@@ -945,9 +945,11 @@ void Binder::HandleCustomNodes(ir::AstNode *childNode)
         case ir::AstNodeType::TS_ENUM_DECLARATION: {
             return ResolveEnumDeclaration(childNode->AsTSEnumDeclaration());
         }
-        case ir::AstNodeType::EXPORT_NAMED_DECLARATION: {
-            break;
-        }
+        case ir::AstNodeType::EXPORT_NAMED_DECLARATION:
+        case ir::AstNodeType::REEXPORT_STATEMENT:
+            // ValidateReexports resolves forwarded names without installing
+            // the nested import's bindings in the current module.
+            return;
         case ir::AstNodeType::RESOLVED_IMPORT_DECLARATION: {
             return BuildImportDeclaration(childNode->AsResolvedImportDeclaration());
         }
