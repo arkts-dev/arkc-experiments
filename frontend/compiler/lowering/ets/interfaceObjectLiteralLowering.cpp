@@ -70,6 +70,7 @@
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -78,6 +79,7 @@ namespace ark::es2panda::compiler {
 static constexpr std::string_view OBJECT_LITERAL_SUFFIX = "$ObjectLiteral";
 
 using ReadonlyFields = std::vector<ir::ClassProperty *>;
+using LiteralTypeParameters = std::vector<std::pair<ir::TSTypeParameter *, checker::Type *>>;
 
 using CapturedVariable = std::tuple<varbinder::Variable const *, util::StringView const, ir::Identifier *>;
 
@@ -375,7 +377,8 @@ static void AddMethodsFromLiteral(public_lib::Context *ctx, ArenaVector<ir::AstN
 // Only declarations enter class binding. The executable input stays attached to
 // its checked arrow, including references to locals and selected call targets.
 static void AddTypedMembers(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &members,
-                            ir::ObjectExpression *literal, tir::ObjectLiteral const &inputs, ReadonlyFields &fields)
+                            ir::ObjectExpression *literal, tir::ObjectLiteral const &inputs, ReadonlyFields &fields,
+                            LiteralTypeParameters &typeParameters)
 {
     auto *allocator = ctx->Allocator();
     for (auto *element : literal->Properties()) {
@@ -400,6 +403,10 @@ static void AddTypedMembers(public_lib::Context *ctx, ArenaVector<ir::AstNode *>
         auto *types = source->TypeParams() == nullptr ? nullptr : source->TypeParams()->Clone(allocator, nullptr);
         if (types != nullptr) {
             ClearTypesVariablesAndScopes(types);
+            ES2PANDA_ASSERT(types->Params().size() == signature->TypeParams().size());
+            for (size_t i = 0; i < types->Params().size(); ++i) {
+                typeParameters.emplace_back(types->Params()[i], signature->TypeParams()[i]);
+            }
         }
         auto *result = ctx->AllocNode<ir::OpaqueTypeNode>(signature->ReturnType(), allocator);
         auto *block = ctx->AllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
@@ -611,8 +618,9 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     if (isInterface) {
         FillAnonClassBody(ctx, classBody, source, readonlyFields);
     }
+    LiteralTypeParameters typeParameters;
     if (inputs != nullptr) {
-        AddTypedMembers(ctx, classBody, literal, *inputs, readonlyFields);
+        AddTypedMembers(ctx, classBody, literal, *inputs, readonlyFields, typeParameters);
     } else if (literal != nullptr) {
         AddMethodsFromLiteral(ctx, classBody, literal);
     }
@@ -624,6 +632,11 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
     compiler::ScopesInitPhase::RunExternalNode(classDecl, varBinder);
     varBinder->ResolveReference(classDecl);
 
+    // The physical method and the checked arrow are one declaration.
+    // Its opaque signature and typed body both use the arrow's type parameters.
+    for (auto [parameter, type] : typeParameters) {
+        parameter->Name()->Variable()->SetTsType(type);
+    }
     CheckImplementation(checker, classDecl, templateSource);
     RefineSourceRanges(classDecl);
     if (checker->IsAnyError() || !ctx->ShouldEmit(constructor->Function())) {
