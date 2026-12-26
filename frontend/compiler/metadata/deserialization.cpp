@@ -286,7 +286,6 @@ ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefini
     var->AddFlag(varbinder::VariableFlags::METHOD);
     methodDef->Id()->SetVariable(var);
     classDef->EmplaceBody(methodDef);
-    methodDef->SetParent(classDef);
     return methodDef;
 }
 
@@ -496,7 +495,6 @@ bool MetadataDeserializationPhase::PerformForProgram(parser::Program *program)
             const auto classPropDecl = CreateField(classDef, fieldName, *type, modifiers);
 
             classDef->EmplaceBody(classPropDecl);
-            classPropDecl->SetParent(classDef);
         }
     }
 

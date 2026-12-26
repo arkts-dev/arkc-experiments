@@ -24,7 +24,7 @@ namespace ark::es2panda::ir {
 void ReturnStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (argument_ != nullptr) {
-        argument_ = TransformChild(argument_, cb)->AsExpression();
+        argument_ = cb(argument_)->AsExpression();
     }
 }
 

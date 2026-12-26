@@ -105,10 +105,10 @@ bool ArrayExpression::ConvertibleToArrayPattern()
 void ArrayExpression::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&element : VectorIterationGuard(elements_)) {
-        element = TransformChild(element, cb)->AsExpression();
+        element = cb(element)->AsExpression();
     }
     if (auto *annotation = TypeAnnotation()) {
-        SetTsTypeAnnotation(TransformChild(annotation, cb)->AsExpression()->AsTypeNode());
+        SetTsTypeAnnotation(cb(annotation)->AsExpression()->AsTypeNode());
     }
 }
 

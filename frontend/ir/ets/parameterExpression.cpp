@@ -127,12 +127,12 @@ void ParameterExpression::SetVariable(varbinder::Variable *const variable) noexc
 void ParameterExpression::TransformChildren(const NodeTransformer &cb)
 {
     if (IsRestParameter()) {
-        SetSpread(TransformChild(Spread(), cb)->AsRestElement());
+        SetSpread(cb(Spread())->AsRestElement());
     } else {
-        SetIdent(TransformChild(Ident(), cb)->AsIdentifier());
+        SetIdent(cb(Ident())->AsIdentifier());
     }
     if (auto *initializer = Initializer()) {
-        SetInitializer(TransformChild(initializer, cb)->AsExpression());
+        SetInitializer(cb(initializer)->AsExpression());
     }
     TransformAnnotations(cb);
 }

@@ -46,14 +46,6 @@ interface NodeTraverser {
     void Do(ir.AstNode e2p_node);
 };
 
-interface NodeTransformer {
-    ir.AstNode Do(ir.AstNode e2p_node);
-};
-
-interface NodePredicate {
-    boolean Do(ir.AstNode e2p_node);
-};
-
 interface PropertyProcessor {
     varbinder.Variable Do(varbinder.Variable e2p_variable, checker.Type e2p_type);
 };

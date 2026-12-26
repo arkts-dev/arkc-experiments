@@ -437,11 +437,11 @@ typedef struct es2panda_Config es2panda_Config;
 #### 3. Pointers to a function are represented as an interface with a single `Do` method whose signature matches that of the target function.
 ```c++
 // C++
-typedef es2panda_AstNode *(*NodeTransformer)(es2panda_AstNode *);
+typedef void (*NodeTraverser)(es2panda_AstNode *);
 
 // IDL
-interface NodeTransformer {
-    AstNode Do(AstNode e2p_node);
+interface NodeTraverser {
+    void Do(ir.AstNode e2p_node);
 };
 ```
 

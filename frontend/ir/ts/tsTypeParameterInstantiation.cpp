@@ -58,7 +58,7 @@ TSTypeParameterInstantiation *TSTypeParameterInstantiation::Clone(ArenaAllocator
 void TSTypeParameterInstantiation::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&param : params_) {
-        param = TransformChild(param, cb)->AsExpression()->AsTypeNode();
+        param = cb(param)->AsExpression()->AsTypeNode();
     }
 }
 

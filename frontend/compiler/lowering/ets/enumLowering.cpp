@@ -103,7 +103,6 @@ static ir::MethodDefinition *MakeMethodDef(public_lib::Context *ctx, ir::ClassDe
 
     auto *const methodDef = ctx->AllocNode<ir::MethodDefinition>(
         ir::MethodDefinitionKind::METHOD, identClone, functionExpr, function->Modifiers(), ctx->Allocator(), false);
-    methodDef->SetParent(enumClass);
     enumClass->EmplaceBody(methodDef);
 
     return methodDef;
@@ -241,7 +240,6 @@ void EnumLoweringPhase::CreateEnumItemFields(const ir::TSEnumDeclaration *enumDe
         auto *field = AllocNode<ir::ClassProperty>(id, init, type, flags, Allocator(), false);
         field->SetRange(member->Range());
         field->SetOrigEnumMember(member);
-        field->SetParent(enumClass);
         enumClass->EmplaceBody(field);
     }
 }
@@ -303,7 +301,6 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *cons
         AllocNode<ir::Identifier>(PARAM_VALUE, Allocator()), nullptr, CreateType(enumType, enumDecl, classDef),
         ir::ModifierFlags::PRIVATE | ir::ModifierFlags::READONLY, Allocator(), false);
     classDef->EmplaceBody(payload);
-    payload->SetParent(classDef);
     if (!enumDecl->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         CreateCCtorForEnumClass(classDef);
     }
@@ -340,7 +337,6 @@ void EnumLoweringPhase::CreateCCtorForEnumClass(ir::ClassDefinition *const enumC
         AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::METHOD, identClone, funcExpr,
                                         ir::ModifierFlags::PRIVATE | ir::ModifierFlags::STATIC, Allocator(), false);
     ES2PANDA_ASSERT(methodDef != nullptr);
-    methodDef->SetParent(enumClass);
     enumClass->EmplaceBody(methodDef);
 }
 
@@ -412,7 +408,6 @@ void EnumLoweringPhase::CreateCtorForEnumClass(ir::ClassDefinition *const enumCl
     auto *const identClone = func->Id()->Clone(Allocator(), nullptr);
     auto *const methodDef = AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, identClone, funcExpr,
                                                             ir::ModifierFlags::PRIVATE, Allocator(), false);
-    methodDef->SetParent(enumClass);
     enumClass->EmplaceBody(methodDef);
 }
 
@@ -470,7 +465,6 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateEnumClass(ir::TSEnumDeclaration *
         auto *directory = AllocNode<ir::ClassProperty>(
             items, CreateEnumItemsArray(enumDecl, enumClass), type,
             ir::ModifierFlags::STATIC | ir::ModifierFlags::PRIVATE | ir::ModifierFlags::READONLY, Allocator(), false);
-        directory->SetParent(enumClass);
         enumClass->EmplaceBody(directory);
     }
 

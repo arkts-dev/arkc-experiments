@@ -37,7 +37,7 @@ void BlockStatement::TransformChildren(const NodeTransformer &cb)
 {
     // Append-only callbacks are supported. A push can reallocate the buffer.
     for (size_t i = 0; i < statements_.size(); ++i) {
-        auto *statement = TransformChild(statements_[i], cb)->AsStatement();
+        auto *statement = cb(statements_[i])->AsStatement();
         statements_[i] = statement;
     }
 }

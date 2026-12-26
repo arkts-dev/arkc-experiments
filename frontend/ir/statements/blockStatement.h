@@ -65,22 +65,6 @@ public:
         ReplaceChildren(statements_, std::move(statementList));
     }
 
-    void AddStatements(const ArenaVector<Statement *> &statementList)
-    {
-        auto &statements = AstNode::AsMutable<BlockStatement>()->statements_;
-
-        for (auto statement : statementList) {
-            statement->SetParent(this);
-            statements.emplace_back(statement);
-        }
-    }
-
-    void ClearStatements()
-    {
-        auto &statements = AstNode::AsMutable<BlockStatement>()->statements_;
-        statements.clear();
-    }
-
     void AddStatement(Statement *statement)
     {
         statement->SetParent(this);

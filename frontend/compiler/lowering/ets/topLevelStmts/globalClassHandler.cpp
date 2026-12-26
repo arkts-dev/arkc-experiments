@@ -69,7 +69,6 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)
             statement->AddModifiers(ir::ModifierFlags::EXPORT);
         }
         classDef->EmplaceBody(statement);
-        statement->SetParent(classDef);
     }
     ns->StatementsForUpdates().clear();
     return classDecl;
@@ -150,7 +149,6 @@ void GlobalClassHandler::LowerMembers(ir::Module *module, ir::ClassDeclaration *
             module->AddStatement(nested);
         } else {
             classDef->EmplaceBody(nested);
-            nested->SetParent(classDef);
         }
     }
     if (staticBlock == nullptr || program_->IsDeclarationModule()) {
@@ -214,7 +212,6 @@ ir::ClassStaticBlock *GlobalClassHandler::AddStaticBlock(ir::ClassDefinition *cl
     staticBlock->AddModifiers(ir::ModifierFlags::STATIC);
     staticBlock->SetRange({classDef->Start(), classDef->Start()});
     classDef->EmplaceBody(staticBlock);
-    staticBlock->SetParent(classDef);
     return staticBlock;
 }
 

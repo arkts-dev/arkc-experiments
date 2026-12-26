@@ -66,7 +66,16 @@ static void MergeNamespaces(ir::Module *module, public_lib::Context *ctx)
         } else if (ns->HasAnnotations()) {
             first->SetAnnotations(std::move(ns->AnnotationsForUpdate()));
         }
-        first->AddStatements(ns->Statements());
+        auto &statements = ns->StatementsForUpdates();
+        if (first->Statements().empty()) {
+            first->SetStatements(std::move(statements));
+        } else {
+            for (auto *member : statements) {
+                first->AddStatement(member);
+            }
+            statements.clear();
+        }
+        ns->SetParent(nullptr);
         return true;
     };
     auto &body = module->StatementsForUpdates();

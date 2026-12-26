@@ -51,15 +51,15 @@ void CallExpression::SetArguments(ArenaVector<Expression *> &&argumentsList)
 
 void CallExpression::TransformChildren(const NodeTransformer &cb)
 {
-    callee_ = TransformChild(callee_, cb)->AsExpression();
+    callee_ = cb(callee_)->AsExpression();
     if (typeParams_ != nullptr) {
-        typeParams_ = TransformChild(typeParams_, cb)->AsTSTypeParameterInstantiation();
+        typeParams_ = cb(typeParams_)->AsTSTypeParameterInstantiation();
     }
     for (auto *&argument : VectorIterationGuard(arguments_)) {
-        argument = TransformChild(argument, cb)->AsExpression();
+        argument = cb(argument)->AsExpression();
     }
     if (trailingLambda_ != nullptr) {
-        trailingLambda_ = TransformChild(trailingLambda_, cb)->AsArrowFunctionExpression();
+        trailingLambda_ = cb(trailingLambda_)->AsArrowFunctionExpression();
     }
 }
 

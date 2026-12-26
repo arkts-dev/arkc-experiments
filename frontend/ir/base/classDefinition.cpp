@@ -38,14 +38,9 @@
 
 namespace ark::es2panda::ir {
 
-void ClassDefinition::SetCtor(MethodDefinition *ctor)
-{
-    this->AsMutable<ClassDefinition>()->ctor_ = ctor;
-}
-
 void ClassDefinition::SetTypeParams(TSTypeParameterDeclaration *typeParams)
 {
-    this->AsMutable<ClassDefinition>()->typeParams_ = typeParams;
+    ReplaceChild(typeParams_, typeParams);
 }
 
 void ClassDefinition::SetOrigEnumDecl(TSEnumDeclaration *origEnumDecl)
@@ -56,16 +51,6 @@ void ClassDefinition::SetOrigEnumDecl(TSEnumDeclaration *origEnumDecl)
 void ClassDefinition::SetAnonClass(ClassDeclaration *anonClass)
 {
     this->AsMutable<ClassDefinition>()->anonClass_ = anonClass;
-}
-
-void ClassDefinition::SetSuperClass(Expression *superClass)
-{
-    this->AsMutable<ClassDefinition>()->superClass_ = superClass;
-}
-
-void ClassDefinition::SetSuperTypeParams(TSTypeParameterInstantiation *superTypeParams)
-{
-    this->AsMutable<ClassDefinition>()->superTypeParams_ = superTypeParams;
 }
 
 void ClassDefinition::SetScope(varbinder::LocalScope *scope)
@@ -85,22 +70,8 @@ void ClassDefinition::SetInternalName(util::StringView internalName)
 
 void ClassDefinition::EmplaceBody(AstNode *body)
 {
-    auto newNode = this->AsMutable<ClassDefinition>();
-    newNode->body_.emplace_back(body);
-}
-
-void ClassDefinition::ClearBody()
-{
-    auto newNode = this->AsMutable<ClassDefinition>();
-    newNode->body_.clear();
-}
-
-void ClassDefinition::SetValueBody(AstNode *body, size_t index)
-{
-    auto newNode = this->AsMutable<ClassDefinition>();
-    auto &arenaVector = newNode->body_;
-    ES2PANDA_ASSERT(arenaVector.size() > index);
-    arenaVector[index] = body;
+    body_.push_back(body);
+    body->SetParent(this);
 }
 
 [[nodiscard]] const ArenaVector<AstNode *> &ClassDefinition::Body()
@@ -117,45 +88,13 @@ void ClassDefinition::SetValueBody(AstNode *body, size_t index)
 
 void ClassDefinition::EmplaceImplements(TSClassImplements *implements)
 {
-    auto newNode = this->AsMutable<ClassDefinition>();
-    newNode->implements_.emplace_back(implements);
-}
-
-void ClassDefinition::ClearImplements()
-{
-    auto newNode = this->AsMutable<ClassDefinition>();
-    newNode->implements_.clear();
-}
-
-void ClassDefinition::SetValueImplements(TSClassImplements *implements, size_t index)
-{
-    auto newNode = this->AsMutable<ClassDefinition>();
-    auto &arenaVector = newNode->implements_;
-    ES2PANDA_ASSERT(arenaVector.size() > index);
-    arenaVector[index] = implements;
-}
-
-void ClassDefinition::SetImplements(ArenaVector<TSClassImplements *> &&implementsList)
-{
-    auto newNode = this->AsMutable<ClassDefinition>();
-    auto &implements = newNode->implements_;
-    implements = std::move(implementsList);
-
-    for (auto *implement : implements) {
-        implement->SetParent(newNode);
-    }
+    implements_.push_back(implements);
+    implements->SetParent(this);
 }
 
 [[nodiscard]] const ArenaVector<TSClassImplements *> &ClassDefinition::Implements()
 {
-    auto newNode = this->AsMutable<ClassDefinition>();
-    return newNode->implements_;
-}
-
-[[nodiscard]] ArenaVector<TSClassImplements *> &ClassDefinition::ImplementsForUpdate()
-{
-    auto newNode = this->AsMutable<ClassDefinition>();
-    return newNode->implements_;
+    return implements_;
 }
 
 const FunctionExpression *ClassDefinition::Ctor() const
@@ -180,71 +119,34 @@ bool ClassDefinition::HasMatchingPrivateKey(const util::StringView &name) const
     });
 }
 
-void ClassDefinition::TransformBase(const NodeTransformer &cb)
-{
-    auto const ident = Ident();
-    if (ident != nullptr) {
-        if (auto *transformedNode = cb(ident); ident != transformedNode) {
-            ident->SetTransformedNode(transformedNode);
-            SetIdent(transformedNode->AsIdentifier());
-        }
-    }
-
-    auto const typeParam = TypeParams();
-    if (typeParam != nullptr) {
-        if (auto *transformedNode = cb(typeParam); typeParam != transformedNode) {
-            typeParam->SetTransformedNode(transformedNode);
-            SetTypeParams(transformedNode->AsTSTypeParameterDeclaration());
-        }
-    }
-
-    auto const superClass = SuperClass();
-    if (superClass != nullptr) {
-        if (auto *transformedNode = cb(superClass); superClass != transformedNode) {
-            superClass->SetTransformedNode(transformedNode);
-            SetSuperClass(transformedNode->AsExpression());
-        }
-    }
-
-    auto const superTypeParam = SuperTypeParams();
-    if (superTypeParam != nullptr) {
-        if (auto *transformedNode = cb(superTypeParam); superTypeParam != transformedNode) {
-            superTypeParam->SetTransformedNode(transformedNode);
-            SetSuperTypeParams(transformedNode->AsTSTypeParameterInstantiation());
-        }
-    }
-}
-
 void ClassDefinition::TransformChildren(const NodeTransformer &cb)
 {
-    TransformBase(cb);
-
-    auto const &implement = Implements();
-    for (size_t ix = 0; ix < implement.size(); ix++) {
-        if (auto *transformedNode = cb(implement[ix]); implement[ix] != transformedNode) {
-            implement[ix]->SetTransformedNode(transformedNode);
-            SetValueImplements(transformedNode->AsTSClassImplements(), ix);
-        }
+    if (ident_ != nullptr) {
+        ident_ = cb(ident_)->AsIdentifier();
     }
-
+    if (typeParams_ != nullptr) {
+        typeParams_ = cb(typeParams_)->AsTSTypeParameterDeclaration();
+    }
+    if (superClass_ != nullptr) {
+        superClass_ = cb(superClass_)->AsExpression();
+    }
+    if (superTypeParams_ != nullptr) {
+        superTypeParams_ = cb(superTypeParams_)->AsTSTypeParameterInstantiation();
+    }
+    for (size_t i = 0; i < implements_.size(); ++i) {
+        auto *next = cb(implements_[i])->AsTSClassImplements();
+        ES2PANDA_ASSERT(implements_.size() > i);
+        implements_[i] = next;
+    }
     TransformAnnotations(cb);
-
-    auto const &ctor = Ctor();
-    if (ctor != nullptr) {
-        if (auto *transformedNode = cb(ctor); ctor != transformedNode) {
-            ctor->SetTransformedNode(transformedNode);
-            SetCtor(transformedNode->AsMethodDefinition());
-        }
+    if (ctor_ != nullptr) {
+        ctor_ = cb(ctor_)->AsMethodDefinition();
     }
-
-    // Survives adding new elements to the end
-    // NOLINTNEXTLINE(modernize-loop-convert)
-    auto const &body = Body();
-    for (size_t ix = 0; ix < body.size(); ix++) {
-        if (auto *transformedNode = cb(body[ix]); body[ix] != transformedNode) {
-            body[ix]->SetTransformedNode(transformedNode);
-            SetValueBody(transformedNode, ix);
-        }
+    // A callback can append members and reallocate the buffer.
+    for (size_t i = 0; i < body_.size(); ++i) {
+        auto *next = cb(body_[i]);
+        ES2PANDA_ASSERT(body_.size() > i);
+        body_[i] = next;
     }
 }
 
@@ -293,11 +195,7 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
 
 void ClassDefinition::SetIdent(ir::Identifier *ident) noexcept
 {
-    auto newNode = this->AsMutable<ClassDefinition>();
-    newNode->ident_ = ident;
-    if (ident != nullptr) {
-        ident->SetParent(this);
-    }
+    ReplaceChild(ident_, ident);
 }
 
 void ClassDefinition::Dump(ir::AstDumper *dumper) const
@@ -308,7 +206,7 @@ void ClassDefinition::Dump(ir::AstDumper *dumper) const
     auto ctor = AsMutable<ClassDefinition>()->ctor_;
     dumper->Add({{"id", AstDumper::Nullish(Ident())},
                  {"typeParameters", AstDumper::Optional(TypeParams())},
-                 {"superClass", AstDumper::Nullish(SuperClass())},
+                 {"superClass", AstDumper::Nullish(Super())},
                  {"superTypeParameters", AstDumper::Optional(SuperTypeParams())},
                  {"implements", Implements()},
                  {"annotations", AstDumper::Optional(Annotations())},
@@ -479,9 +377,9 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
         dumper->Add("> ");
     }
 
-    if (SuperClass() != nullptr) {
+    if (Super() != nullptr) {
         dumper->Add(" extends ");
-        SuperClass()->Dump(dumper);
+        Super()->Dump(dumper);
     }
 
     DumpItems(dumper, " implements ", Implements());

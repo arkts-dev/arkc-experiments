@@ -54,7 +54,7 @@ void TSTypeParameterDeclaration::TransformChildren(const NodeTransformer &cb)
     // A transform replaces its current slot only. The declaration's list
     // length and order are fixed at construction.
     for (auto *&param : VectorIterationGuard(params_)) {
-        param = TransformChild(param, cb)->AsTSTypeParameter();
+        param = cb(param)->AsTSTypeParameter();
     }
 }
 

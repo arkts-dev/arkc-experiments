@@ -23,7 +23,7 @@ namespace ark::es2panda::ir {
 
 void ReExportDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    import_ = TransformChild(import_, cb)->AsResolvedImportDeclaration();
+    import_ = cb(import_)->AsResolvedImportDeclaration();
 }
 
 void ReExportDeclaration::Iterate(const NodeTraverser &cb) const

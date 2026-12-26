@@ -42,6 +42,8 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/statements/blockStatement.h"
+#include "ir/statements/expressionStatement.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "parser/program/program.h"
@@ -52,6 +54,7 @@
 #include <sstream>
 #include <tuple>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 using GlobalObjectTypeTest = test::utils::CheckerTest;
@@ -102,7 +105,7 @@ TEST_F(GlobalObjectTypeTest, TypeArgumentsOutliveTheirBuilderAndCloneIndependent
     }
     auto *previous = view[2];
     auto *next = previous->Clone(Allocator(), nullptr);
-    copy->TransformChildren([&](ir::AstNode *child) { return child == previous ? next : child; });
+    copy->RewriteChildren([&](ir::AstNode *child) { return child == previous ? next : child; });
     EXPECT_EQ(view[2], next);
     EXPECT_EQ(previous->Parent(), nullptr);
     EXPECT_EQ(next->Parent(), copy);
@@ -123,7 +126,7 @@ TEST_F(GlobalObjectTypeTest, TypeParameterSlotsRetainOrderAndProvenance)
     auto *second = copy->Params().back();
     auto *replacement = first->Clone(Allocator(), nullptr);
     size_t visited = 0;
-    copy->TransformChildren([&](ir::AstNode *child) -> ir::AstNode * {
+    copy->RewriteChildren([&](ir::AstNode *child) -> ir::AstNode * {
         EXPECT_EQ(child, visited == 0 ? first : second);
         ++visited;
         return child == first ? replacement : child;
@@ -138,8 +141,65 @@ TEST_F(GlobalObjectTypeTest, TypeParameterSlotsRetainOrderAndProvenance)
     EXPECT_EQ(original->Params().front()->Parent(), original);
     EXPECT_NE(first, original->Params().front());
     auto before = EHeap::AllocatedSize();
-    copy->TransformChildren([](ir::AstNode *child) { return child; });
+    copy->RewriteChildren([](ir::AstNode *child) { return child; });
     EXPECT_EQ(EHeap::AllocatedSize(), before);
+}
+
+TEST_F(GlobalObjectTypeTest, DirectAndRecursiveReplacementsAdoptBeforeDescent)
+{
+    ASSERT_TRUE(CheckSource("slots.ets", "function f(): void { f(); }"));
+    auto *node = Program()->Ast()->FindChild([](auto *n) {
+        return n->IsExpressionStatement() && n->AsExpressionStatement()->GetExpression()->IsCallExpression();
+    });
+    ASSERT_NE(node, nullptr);
+    auto *stmt = node->AsExpressionStatement()->Clone(Allocator(), nullptr);
+    auto *old = stmt->GetExpression();
+    auto *found = std::as_const(*stmt).FindChild([](auto *child) {
+        static_assert(std::is_const_v<std::remove_pointer_t<decltype(child)>>);
+        return child->IsCallExpression();
+    });
+    static_assert(std::is_same_v<decltype(found), const ir::AstNode *>);
+    EXPECT_EQ(found, old);
+    auto *call = old->Clone(Allocator(), nullptr)->AsCallExpression();
+    stmt->RewriteChildren([&](ir::AstNode *child) {
+        EXPECT_EQ(child, old);
+        return call;
+    });
+    EXPECT_EQ(stmt->GetExpression(), call);
+    EXPECT_EQ(old->Parent(), nullptr);
+    EXPECT_EQ(call->Parent(), stmt);
+    EXPECT_EQ(call->OriginalNode(), old);
+
+    auto *next = call->Clone(Allocator(), nullptr);
+    bool descended = false;
+    stmt->TransformChildrenRecursivelyPreorder([&](ir::AstNode *child) -> ir::AstNode * {
+        if (child == call) {
+            return next;
+        }
+        if (child == next->Callee()) {
+            EXPECT_EQ(next->Parent(), stmt);
+            EXPECT_EQ(next->OriginalNode(), call);
+            descended = true;
+        }
+        return child;
+    });
+    EXPECT_TRUE(descended);
+    EXPECT_EQ(call->Parent(), nullptr);
+
+    ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
+    auto *block = Allocator()->New<ir::BlockStatement>(Allocator(), std::move(statements));
+    block->AddStatement(stmt);
+    auto *extra = stmt->Clone(Allocator(), nullptr);
+    std::vector<ir::AstNode *> visits;
+    block->RewriteChildren([&](ir::AstNode *child) {
+        visits.push_back(child);
+        if (child == stmt) {
+            block->AddStatement(extra);
+        }
+        return child;
+    });
+    EXPECT_EQ(visits, (std::vector<ir::AstNode *> {stmt, extra}));
+    EXPECT_EQ(extra->Parent(), block);
 }
 
 TEST_F(GlobalObjectTypeTest, EmptyAnnotationReadsDoNotAllocate)
@@ -190,7 +250,7 @@ TEST_F(GlobalObjectTypeTest, OverloadReferencesAreNotOwnedChildren)
     std::vector<ir::AstNode *> read;
     group->Iterate([&](auto *child) { read.push_back(child); });
     std::vector<ir::AstNode *> visited;
-    group->TransformChildren([&](auto *child) {
+    group->RewriteChildren([&](auto *child) {
         visited.push_back(child);
         return child;
     });
@@ -207,7 +267,7 @@ TEST_F(GlobalObjectTypeTest, OverloadReferencesAreNotOwnedChildren)
     EXPECT_EQ(copy->Overloads().back()->BaseOverloadMethod(), copy);
 
     auto *replacement = prototype->Clone(Allocator(), nullptr);
-    group->TransformChildren([&](ir::AstNode *child) { return child == owned ? replacement : child; });
+    group->RewriteChildren([&](ir::AstNode *child) { return child == owned ? replacement : child; });
     EXPECT_EQ(owned->Parent(), nullptr);
     EXPECT_EQ(owned->BaseOverloadMethod(), nullptr);
     EXPECT_FALSE(owned->Function()->IsOverload());

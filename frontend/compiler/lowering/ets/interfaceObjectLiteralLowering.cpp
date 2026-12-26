@@ -594,7 +594,6 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
         classDef->SetSuper(base);
     } else {
         auto *implements = ctx->AllocNode<ir::TSClassImplements>(base);
-        implements->SetParent(classDef);
         classDef->EmplaceImplements(implements);
 
         auto *id = ctx->AllocNode<ir::Identifier>(Signatures::INTERFACE_OBJ_LITERAL, allocator);

@@ -103,8 +103,6 @@ typedef struct es2panda_DiagnosticStorage es2panda_DiagnosticStorage;
 typedef struct es2panda_Path es2panda_Path;
 typedef struct es2panda_Options es2panda_Options;
 typedef void (*NodeTraverser)(es2panda_AstNode *);
-typedef es2panda_AstNode *(*NodeTransformer)(es2panda_AstNode *);
-typedef bool (*NodePredicate)(es2panda_AstNode *);
 typedef es2panda_Variable *(*PropertyProcessor)(es2panda_Variable *, es2panda_Type *);
 typedef void (*PropertyTraverser)(const es2panda_Variable *);
 typedef void (*ClassBuilder)(es2panda_AstNode **nodes, size_t size);

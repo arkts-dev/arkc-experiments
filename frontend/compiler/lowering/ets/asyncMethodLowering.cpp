@@ -297,7 +297,7 @@ bool AsyncMethodLowering::PerformForProgram(parser::Program *program)
 {
     checker::Checker *const checker = Context()->GetChecker();
 
-    ir::NodeTransformer handleClassAsyncMethod = [checker](ir::AstNode *const ast) {
+    auto handleClassAsyncMethod = [checker](ir::AstNode *const ast) {
         if (ast->IsClassDefinition()) {
             UpdateClassDefintion(checker, ast->AsClassDefinition());
         }

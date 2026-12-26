@@ -3189,44 +3189,6 @@ change_types:
   - es2panda_arg:
       name: '|arg_name|'
       type:
-        name: "NodeTransformer"
-      max_ptr_depth: 0
-      min_ptr_depth: 0
-    new_args:
-      - name: '|arg_name|'
-        type:
-          name: NodeTransformer
-          ptr_depth: 0
-        namespace: ''
-    cast:
-      expression: >-
-        std::function<ir::AstNode *(ir::AstNode *)> |arg_name|E2p =
-        [|arg_name|](ir::AstNode *traverserLambdaNode)
-        {return reinterpret_cast<ir::AstNode *>(|arg_name|(reinterpret_cast<es2panda_AstNode *>(traverserLambdaNode)));};
-      var_name: '|arg_name|E2p'
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
-        name: NodePredicate
-      max_ptr_depth: 0
-      min_ptr_depth: 0
-    new_args:
-      - name: '|arg_name|'
-        type:
-          name: NodePredicate
-          ptr_depth: 0
-        namespace: ''
-    cast:
-      expression: >-
-        std::function<bool(ir::AstNode *)> |arg_name|E2p =
-        [|arg_name|](ir::AstNode *traverserLambdaNode)
-        {return |arg_name|(reinterpret_cast<es2panda_AstNode *>(traverserLambdaNode));};
-      var_name: '|arg_name|E2p'
-
-  - es2panda_arg:
-      name: '|arg_name|'
-      type:
         name: PropertyProcesser
         namespace: checker
       max_ptr_depth: 0

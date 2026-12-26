@@ -23,7 +23,7 @@ namespace ark::es2panda::ir {
 void UnionType::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&type : VectorIterationGuard(types_)) {
-        type = TransformChild(type, cb)->AsExpression()->AsTypeNode();
+        type = cb(type)->AsExpression()->AsTypeNode();
     }
     TransformAnnotations(cb);
 }

@@ -102,10 +102,10 @@ void MethodDefinition::Iterate(const NodeTraverser &cb) const
 
 void MethodDefinition::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *key = TransformChild(Key(), cb); key != Key()) {
+    if (auto *key = cb(Key()); key != Key()) {
         SetKey(key->AsExpression());
     }
-    if (auto *value = TransformChild(Value(), cb); value != Value()) {
+    if (auto *value = cb(Value()); value != Value()) {
         SetValue(value->AsExpression());
     }
 
@@ -118,7 +118,7 @@ void MethodDefinition::TransformChildren(const NodeTransformer &cb)
         if (overload->Parent() != this) {
             continue;
         }
-        auto *next = TransformChild(overload, cb)->AsMethodDefinition();
+        auto *next = cb(overload)->AsMethodDefinition();
         if (next != overload) {
             DetachOverload(overload);
             AttachOverload(next);

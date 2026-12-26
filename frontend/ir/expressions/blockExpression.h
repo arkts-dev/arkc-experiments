@@ -46,35 +46,6 @@ public:
         return statements_;
     }
 
-    void SetStatements(ArenaVector<Statement *> &&statementList)
-    {
-        statements_ = std::move(statementList);
-
-        for (auto *statement : statements_) {
-            statement->SetParent(this);
-        }
-    }
-
-    void AddStatements(ArenaVector<ir::Statement *> const &statements)
-    {
-        std::copy_if(statements.begin(), statements.end(), std::back_inserter(statements_),
-                     [this](ir::Statement *statement) {
-                         if (statement != nullptr) {
-                             statement->SetParent(this);
-                             return true;
-                         };
-                         return false;  // CC-OFF(G.FMT.02) project code style
-                     });
-    }
-
-    void AddStatement(ir::Statement *statement)
-    {
-        if (statement != nullptr) {
-            statement->SetParent(this);
-            statements_.emplace_back(statement);
-        }
-    }
-
     [[nodiscard]] BlockExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override

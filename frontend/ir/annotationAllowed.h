@@ -56,7 +56,7 @@ public:
     {
         if (annotations_ != nullptr) {
             for (auto *&annotation : *annotations_) {
-                annotation = this->TransformChild(annotation, cb)->AsAnnotationUsage();
+                annotation = cb(annotation)->AsAnnotationUsage();
             }
         }
     }

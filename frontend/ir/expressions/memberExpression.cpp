@@ -99,8 +99,8 @@ bool MemberExpression::IsPrivateReference() const noexcept
 
 void MemberExpression::TransformChildren(const NodeTransformer &cb)
 {
-    object_ = TransformChild(object_, cb)->AsExpression();
-    property_ = TransformChild(property_, cb)->AsExpression();
+    object_ = cb(object_)->AsExpression();
+    property_ = cb(property_)->AsExpression();
 }
 
 void MemberExpression::Iterate(const NodeTraverser &cb) const

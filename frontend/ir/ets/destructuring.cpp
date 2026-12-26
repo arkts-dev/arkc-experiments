@@ -24,7 +24,7 @@ namespace ark::es2panda::ir {
 void Destructuring::TransformChildren(const NodeTransformer &cb)
 {
     for (auto *&element : VectorIterationGuard(elements_)) {
-        element = TransformChild(element, cb)->AsExpression();
+        element = cb(element)->AsExpression();
     }
 }
 

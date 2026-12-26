@@ -1395,8 +1395,6 @@ module Es2pandaLibApi
       es2panda_CodeGen
       es2panda_VReg
       NodeTraverser
-      NodeTransformer
-      NodePredicate
       es2panda_Config
       es2panda_Context
       PropertyProcessor

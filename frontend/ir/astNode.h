@@ -49,9 +49,31 @@ inline constexpr char const CLONE_ALLOCATION_ERROR[] = "Unsuccessful allocation 
 class AstNode;
 class TypeNode;
 
-using NodeTransformer = std::function<AstNode *(AstNode *)>;
 using NodeTraverser = std::function<void(AstNode *)>;
-using NodePredicate = std::function<bool(AstNode *)>;
+
+// Slots only receive a callback from their owner. This keeps replacement
+// semantics identical for a direct rewrite and for a recursive traversal.
+class NodeTransformer final {
+public:
+    NO_COPY_SEMANTIC(NodeTransformer);
+    NO_MOVE_SEMANTIC(NodeTransformer);
+
+    AstNode *operator()(AstNode *child) const
+    {
+        return apply_(child);
+    }
+
+private:
+    friend class AstNode;
+
+    // The slot walk is synchronous. Borrow even a large visitor on the stack.
+    template <typename F>
+    explicit NodeTransformer(const F &apply) : apply_(std::cref(apply))
+    {
+    }
+
+    std::function<AstNode *(AstNode *)> apply_;
+};
 
 enum class AstNodeType : uint8_t {
 /* CC-OFFNXT(G.PRE.02,G.PRE.09) name part*/
@@ -387,6 +409,12 @@ public:
     virtual void Iterate(const NodeTraverser &cb) const = 0;
 
     template <typename F>
+    void RewriteChildren(const F &cb)
+    {
+        TransformChildren(NodeTransformer([&](AstNode *child) { return TransformChild(child, cb); }));
+    }
+
+    template <typename F>
     void TransformChildrenRecursively(const F &cb)
     {
         TransformChildrenRecursivelyPostorder(cb);
@@ -395,19 +423,15 @@ public:
     template <typename F>
     void TransformChildrenRecursivelyPreorder(const F &cb)
     {
-        TransformChildren([&](AstNode *child) {
-            auto *replacement = TransformChild(child, cb);
-            replacement->TransformChildrenRecursivelyPreorder(cb);
-            return replacement;
-        });
+        PreTransformChildrenRecursively(cb, [](AstNode *) {});
     }
 
     template <typename F>
     void TransformChildrenRecursivelyPostorder(const F &cb)
     {
-        TransformChildren([&](AstNode *child) {
+        RewriteChildren([&](AstNode *child) {
             child->TransformChildrenRecursivelyPostorder(cb);
-            return TransformChild(child, cb);
+            return cb(child);
         });
     }
 
@@ -415,14 +439,12 @@ public:
     void PreTransformChildrenRecursively(const F1 &pre, const F2 &post)
     {
         static_assert(std::is_same_v<std::invoke_result_t<F2, ir::AstNode *>, void>);
-        NodeTransformer visit = [&](AstNode *child) {
-            auto *owner = child->Parent();
-            auto *replacement = owner == nullptr ? pre(child) : owner->TransformChild(child, pre);
-            replacement->TransformChildren(visit);
+        TransformChildren(NodeTransformer([&](AstNode *child) {
+            auto *replacement = TransformChild(child, pre);
+            replacement->PreTransformChildrenRecursively(pre, post);
             post(replacement);
             return replacement;
-        };
-        TransformChildren(visit);
+        }));
     }
 
     template <typename F>
@@ -452,33 +474,21 @@ public:
     }
 
     template <typename F>
-    AstNode *FindChild(const F &cb) const
+    AstNode *FindChild(const F &cb)
     {
-        AstNode *found = nullptr;
-        std::function<void(AstNode *)> hcb = [&](AstNode *child) {
-            if (found != nullptr) {
-                return;
-            }
-            if (cb(child)) {
-                found = child;
-                return;
-            }
-            child->Iterate(hcb);
-        };
-        Iterate(hcb);
-        return found;
+        return FindChildOf(*this, cb);
+    }
+
+    template <typename F>
+    const AstNode *FindChild(const F &cb) const
+    {
+        return FindChildOf(*this, cb);
     }
 
     template <typename F>
     bool IsAnyChild(const F &cb) const
     {
         return FindChild(cb) != nullptr;
-    }
-
-    // Preserved for the API bindings
-    bool IsAnyChild(const NodePredicate &cb) const
-    {
-        return IsAnyChild<NodePredicate>(cb);
     }
 
     virtual void Dump(ir::AstDumper *dumper) const = 0;
@@ -537,6 +547,25 @@ protected:
         }
     }
 
+private:
+    template <typename Node, typename F>
+    static Node *FindChildOf(Node &root, const F &match)
+    {
+        Node *found = nullptr;
+        NodeTraverser visit = [&](Node *child) {
+            if (found != nullptr) {
+                return;
+            }
+            if (match(child)) {
+                found = child;
+                return;
+            }
+            child->Iterate(visit);
+        };
+        root.Iterate(visit);
+        return found;
+    }
+
     // Replace one ordinary child. A callback can wrap the old child and
     // adopt it into the replacement. It cannot change the enclosing list.
     template <typename F>
@@ -552,6 +581,7 @@ protected:
         return replacement;
     }
 
+protected:
     AstNode *AsMutable() const
     {
         return const_cast<AstNode *>(this);

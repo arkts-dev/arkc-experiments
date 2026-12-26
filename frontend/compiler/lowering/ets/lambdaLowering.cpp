@@ -544,7 +544,6 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
         allocator, ir::MethodDefinitionKind::METHOD, calleeNameClone, funcExpr, modifierFlags, allocator, false);
     if (info->calleeClass != nullptr) {
         info->calleeClass->Definition()->EmplaceBody(method);
-        method->SetParent(info->calleeClass->Definition());
     } else {
         info->calleeInterface->Body()->Body().emplace_back(method);
         method->SetParent(info->calleeInterface->Body());
@@ -707,7 +706,6 @@ static std::vector<ir::ClassProperty *> CreateLambdaStorage(public_lib::Context 
         auto *field =
             ctx->AllocNode<ir::ClassProperty>(id, nullptr, annotation, ir::ModifierFlags::PUBLIC, allocator, false);
         definition->EmplaceBody(field);
-        field->SetParent(definition);
         fields.push_back(field);
     };
     if (info->receiverType != nullptr) {
@@ -742,7 +740,6 @@ static ir::ScriptFunction *AddClosureMethod(public_lib::Context *ctx, ir::ClassD
                                                         ctx->AllocNode<ir::FunctionExpression>(function), modifiers,
                                                         allocator, false);
     method->SetDefaultAccessModifier(true);
-    method->SetParent(definition);
     definition->EmplaceBody(method);
     return function;
 }
@@ -846,7 +843,6 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
                                             ir::ModifierFlags::PUBLIC | ir::ModifierFlags::FINAL);
     auto *implements =
         ctx->AllocNode<ir::TSClassImplements>(ctx->AllocNode<ir::OpaqueTypeNode>(fnInterface, allocator));
-    implements->SetParent(classDefinition);
     classDefinition->EmplaceImplements(implements);
     auto *classDeclaration = ctx->AllocNode<ir::ClassDeclaration>(classDefinition, allocator);
     if (info->isFunctionAsync) {
@@ -911,7 +907,6 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     auto captures = CreateLambdaStorage(ctx, classDefinition, info, &substitution);
     auto *constructor = CreateFieldConstructor(ctx, captures);
     classDefinition->EmplaceBody(constructor);
-    constructor->SetParent(classDefinition);
 
     LambdaClassInvokeInfo invoke {signature, callee, classDefinition, &substitution};
     auto *invokeFunction = CreateLambdaClassInvokeMethod(ctx, info, &invoke);

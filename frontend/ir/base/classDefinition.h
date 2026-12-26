@@ -165,11 +165,7 @@ public:
 
     void SetSuper(Expression *superClass)
     {
-        auto newNode = this->AsMutable<ClassDefinition>();
-        newNode->superClass_ = superClass;
-        if (newNode->superClass_ != nullptr) {
-            newNode->superClass_->SetParent(this);
-        }
+        ReplaceChild(superClass_, superClass);
     }
 
     [[nodiscard]] bool IsGlobal() const noexcept
@@ -339,7 +335,6 @@ public:
         return AsMutable<ClassDefinition>()->superTypeParams_;
     }
 
-    void SetSuperTypeParams(TSTypeParameterInstantiation *superTypeParams);
 
     // ekkoruse: dangerous count for cache here
     [[nodiscard]] static int LocalTypeCounter() noexcept
@@ -376,7 +371,6 @@ public:
     bool HasNativeMethod() const;
     bool HasMatchingPrivateKey(const util::StringView &name) const;
 
-    void TransformBase(const NodeTransformer &cb);
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
 
@@ -407,19 +401,12 @@ public:
     void SetModifiers(ClassDefinitionModifiers modifiers);
 
     void EmplaceBody(AstNode *body);
-    void ClearBody();
-    void SetValueBody(AstNode *body, size_t index);
     const ArenaVector<AstNode *> &Body();
     [[nodiscard]] ArenaVector<AstNode *> &BodyForUpdate();
 
     void EmplaceImplements(TSClassImplements *implements);
-    void ClearImplements();
-    void SetValueImplements(TSClassImplements *implements, size_t index);
-    void SetImplements(ArenaVector<TSClassImplements *> &&implementsList);
     const ArenaVector<TSClassImplements *> &Implements();
-    ArenaVector<TSClassImplements *> &ImplementsForUpdate();
 
-    void SetCtor(MethodDefinition *ctor);
     void SetTypeParams(TSTypeParameterDeclaration *typeParams);
     void SetOrigEnumDecl(TSEnumDeclaration *origEnumDecl);
     void SetAnonClass(ClassDeclaration *anonClass);
@@ -440,20 +427,7 @@ protected:
         }
     }
 
-public:
 private:
-    void SetSuperClass(Expression *superClass);
-
-    [[nodiscard]] Expression *SuperClass()
-    {
-        return AsMutable<ClassDefinition>()->superClass_;
-    }
-
-    [[nodiscard]] const Expression *SuperClass() const
-    {
-        return AsMutable<ClassDefinition>()->superClass_;
-    }
-
     // This method is needed by OHOS CI code checker
     void DumpBody(ir::SrcDumper *dumper) const;
     void DumpGlobalClass(ir::SrcDumper *dumper) const;
