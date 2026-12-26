@@ -397,7 +397,7 @@ void CodeGen::EmitEvaluation(tir::Evaluate const &statement)
         StoreField(statement.value->origin, field->variable, receiver);
     } else if (local != nullptr) {
         auto *decl = (*local)->Declaration();
-        StoreAccumulator(decl != nullptr ? decl->Node() : statement.value->origin, RegisterFor(*local));
+        DefineLocal(decl != nullptr ? decl->Node() : statement.value->origin, *local);
     }
 }
 
@@ -572,6 +572,14 @@ VReg CodeGen::StoreError(const ir::AstNode *node)
     SetAccumulatorType(Checker()->GlobalBuiltinThrowableType());
     SetVRegType(error, GetAccumulatorType());
     return error;
+}
+
+void CodeGen::DefineLocal(ir::AstNode const *origin, varbinder::LocalVariable const *binding)
+{
+    StoreAccumulator(origin, RegisterFor(binding));
+    if (IsDebug() && binding->Declaration() != nullptr) {
+        debugInfo_.definitions_.emplace(insns_.back(), binding);
+    }
 }
 
 void CodeGen::StoreAccumulator(const ir::AstNode *const node, const VReg vreg)

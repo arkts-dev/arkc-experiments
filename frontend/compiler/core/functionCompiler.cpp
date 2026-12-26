@@ -49,7 +49,7 @@ struct PendingExit {
 };
 
 struct JumpLabels {
-    ir::AstNode const *origin;
+    tir::JumpTarget const *target;
     Label *breakTo;
     Label *continueTo;
     JumpLabels const *parent;
@@ -74,7 +74,7 @@ static bool CompileLoop(CodeGen *etsg, tir::Loop const &loop, JumpLabels const *
 {
     auto *exit = etsg->AllocLabel();
     auto *next = etsg->AllocLabel();
-    JumpLabels current {loop.origin, exit, next, parent};
+    JumpLabels current {loop.target, exit, next, parent};
     bool const postTest = loop.test == tir::Loop::Test::AFTER_BODY;
     auto *start = postTest || loop.update != nullptr ? etsg->AllocLabel() : next;
     etsg->SetLabel(loop.origin, start);
@@ -109,7 +109,7 @@ static bool CompileSwitch(CodeGen *etsg, tir::Switch const &sw, JumpLabels const
     }
 
     auto *exit = etsg->AllocLabel();
-    JumpLabels current {origin, exit, nullptr, parent};
+    JumpLabels current {sw.target, exit, nullptr, parent};
     std::vector<Label *> caseLabels(sw.cases.size());
     for (auto *&label : caseLabels) {
         label = etsg->AllocLabel();
@@ -151,7 +151,7 @@ static bool CompileSwitch(CodeGen *etsg, tir::Switch const &sw, JumpLabels const
 static void CompileExit(CodeGen *etsg, PendingExit exit, JumpLabels const *targets)
 {
     for (auto *scope = targets; scope != nullptr; scope = scope->parent) {
-        if (exit.jump != nullptr && scope->origin == exit.jump->target) {
+        if (exit.jump != nullptr && scope->target == exit.jump->target) {
             auto *target = exit.jump->kind == tir::Jump::Kind::BREAK ? scope->breakTo : scope->continueTo;
             ES2PANDA_ASSERT(target != nullptr);
             etsg->Branch(exit.origin, target);
@@ -204,7 +204,7 @@ static bool CompileTry(CodeGen *etsg, tir::Try const &region, JumpLabels const *
     std::vector<PendingExit> pending;
     bool const resumes = region.finalizer && region.finalizer->FallsThrough();
     auto *replacement = region.finalizer && !resumes ? normal : nullptr;
-    JumpLabels inside {origin, nullptr, nullptr, parent, resumes ? &pending : nullptr, replacement};
+    JumpLabels inside {nullptr, nullptr, nullptr, parent, resumes ? &pending : nullptr, replacement};
     CatchTable *cleanup = nullptr;
     bool fallsThrough;
     {
@@ -233,7 +233,7 @@ static bool CompileTry(CodeGen *etsg, tir::Try const &region, JumpLabels const *
                 etsg->AllocateLocal(handler.binding);
             }
             etsg->SetAccumulatorType(handler.type);
-            etsg->StoreAccumulator(handler.origin, etsg->RegisterFor(handler.binding));
+            etsg->DefineLocal(handler.origin, handler.binding);
             if (CompileBlock(etsg, handler.body, &inside)) {
                 fallsThrough = true;
                 etsg->Branch(origin, normal);
@@ -327,7 +327,7 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
         if (auto *label = std::get_if<tir::Labelled const *>(&statement)) {
             auto const &region = **label;
             auto *exit = etsg->AllocLabel();
-            JumpLabels current {region.origin, exit, nullptr, targets};
+            JumpLabels current {region.target, exit, nullptr, targets};
             bool const fallsThrough = CompileBlock(etsg, region.body, &current);
             etsg->SetLabel(region.origin, exit);
             if (!fallsThrough && !region.hasBreak) {
@@ -398,11 +398,12 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
                 return false;
             }
         }
-        if (ret.resultEscapes && ret.value == nullptr && etsg->IsAsync()) {
+        bool const escapes = ret.ReplacedOn() == nullptr;
+        if (escapes && ret.value == nullptr && etsg->IsAsync()) {
             etsg->LoadAccumulatorUndefined(ret.origin);
         }
-        auto *result = !ret.resultEscapes || etsg->ReturnType()->IsVoidType() ? nullptr : etsg->GetAccumulatorType();
-        CompileExit(etsg, {ret.origin, nullptr, result, nullptr, ret.resultEscapes}, targets);
+        auto *result = !escapes || etsg->ReturnType()->IsVoidType() ? nullptr : etsg->GetAccumulatorType();
+        CompileExit(etsg, {ret.origin, nullptr, result, nullptr, escapes}, targets);
         return false;
     }
     return true;

@@ -57,6 +57,11 @@ public:
         metadataEnabled_ = true;
     }
 
+    void SetDebugInfo(bool enabled)
+    {
+        options_->SetDebugInfo(enabled);
+    }
+
     static void SetUpTestCase();
 
     checker_alias::Checker *Checker()

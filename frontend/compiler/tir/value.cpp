@@ -41,7 +41,6 @@
 
 #include <algorithm>
 #include <type_traits>
-#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 
@@ -359,14 +358,37 @@ static bool IsLocal(ir::ScriptFunction const *function, std::unordered_set<varbi
 }
 
 using Locals = std::unordered_set<varbinder::Variable const *>;
-struct JumpTarget {
-    bool hasBreak;
+
+struct ActiveTarget {
+    JumpTarget const *id;
+    ActiveTarget *parent;
     bool canContinue;
+    bool sawBreak {};
 };
 
 struct ControlTargets {
     checker::Type const *const returnType;
-    std::unordered_map<ir::AstNode const *, JumpTarget> jumps;
+    ActiveTarget *top {};
+    FinalizerPath const *finalizers {};
+
+    ActiveTarget *Find(JumpTarget const *id) const
+    {
+        for (auto *scope = top; scope != nullptr; scope = scope->parent) {
+            if (scope->id == id) {
+                return scope;
+            }
+        }
+        return nullptr;
+    }
+
+    bool Enter(ActiveTarget &scope)
+    {
+        if (scope.id == nullptr || Find(scope.id) != nullptr) {
+            return false;
+        }
+        top = &scope;
+        return true;
+    }
 };
 
 static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
@@ -664,7 +686,7 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
     return value.Visit(
         [&](Sequence const &sequence) {
             auto inner = locals;
-            ControlTargets targets {nullptr, {}};
+            ControlTargets targets {nullptr};
             return sequence.result != nullptr && VerifyStatements(relation, function, sequence.code, inner, targets) &&
                    VerifyValue(relation, function, inner, *sequence.result);
         },
@@ -883,12 +905,13 @@ void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Blo
 }
 
 static bool VerifySwitch(checker::TypeRelation *relation, ir::ScriptFunction const *function, Switch const &selection,
-                         Locals locals, ControlTargets &targets)
+                         Locals locals, ControlTargets targets)
 {
+    ActiveTarget scope {selection.target, targets.top, false};
     if (selection.origin == nullptr || selection.scope == nullptr ||
         !std::holds_alternative<varbinder::LocalVariable *>(selection.discriminant.destination) ||
         !VerifyEvaluation(relation, function, locals, selection.discriminant, selection.scope) ||
-        !targets.jumps.emplace(selection.origin, JumpTarget {selection.hasBreak, false}).second) {
+        !targets.Enter(scope)) {
         return false;
     }
     bool hasDefault = false;
@@ -909,8 +932,7 @@ static bool VerifySwitch(checker::TypeRelation *relation, ir::ScriptFunction con
             return false;
         }
     }
-    targets.jumps.erase(selection.origin);
-    return !hasDefault || selection.exhaustive;
+    return selection.hasBreak == scope.sawBreak && (!hasDefault || selection.exhaustive);
 }
 
 static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
@@ -933,10 +955,22 @@ static bool VerifyBlock(checker::TypeRelation *relation, ir::ScriptFunction cons
 }
 
 static bool VerifyTry(checker::TypeRelation *relation, ir::ScriptFunction const *function, Try const &region,
-                      Locals &locals, ControlTargets &targets)
+                      Locals &locals, ControlTargets targets)
 {
     if (region.origin == nullptr || (region.handlers.empty() && !region.finalizer) ||
-        !VerifyBlock(relation, function, region.body, locals, targets)) {
+        region.finalizer.has_value() != (region.path != nullptr)) {
+        return false;
+    }
+    // A finalizer can replace exits from the protected region and its
+    // handlers. Its own exits are subject only to enclosing finalizers.
+    if (region.finalizer) {
+        if (region.path->outer != targets.finalizers ||
+            !VerifyBlock(relation, function, *region.finalizer, locals, targets)) {
+            return false;
+        }
+        targets.finalizers = region.path;
+    }
+    if (!VerifyBlock(relation, function, region.body, locals, targets)) {
         return false;
     }
     auto *error = relation->GetChecker()->GlobalBuiltinThrowableType();
@@ -949,7 +983,16 @@ static bool VerifyTry(checker::TypeRelation *relation, ir::ScriptFunction const 
         }
         locals.erase(handler.binding);
     }
-    return !region.finalizer || VerifyBlock(relation, function, *region.finalizer, locals, targets);
+    return true;
+}
+
+template <typename Region>
+static bool VerifyRegion(checker::TypeRelation *relation, ir::ScriptFunction const *function, Region const &region,
+                         Locals &locals, ControlTargets targets)
+{
+    ActiveTarget scope {region.target, targets.top, std::is_same_v<Region, Loop>};
+    return region.origin != nullptr && targets.Enter(scope) &&
+           VerifyBlock(relation, function, region.body, locals, targets) && scope.sawBreak == region.hasBreak;
 }
 
 static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &block,
@@ -963,24 +1006,18 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             continue;
         }
         if (auto *label = std::get_if<Labelled const *>(&operation)) {
-            if (*label == nullptr || (*label)->origin == nullptr || !(*label)->origin->IsLabelledStatement() ||
-                !targets.jumps.emplace((*label)->origin, JumpTarget {(*label)->hasBreak, false}).second ||
-                !VerifyBlock(relation, function, (*label)->body, locals, targets)) {
+            if (*label == nullptr || !VerifyRegion(relation, function, **label, locals, targets)) {
                 return false;
             }
-            targets.jumps.erase((*label)->origin);
             continue;
         }
         if (auto *loop = std::get_if<Loop const *>(&operation)) {
-            if (*loop == nullptr || (*loop)->origin == nullptr ||
-                !targets.jumps.emplace((*loop)->origin, JumpTarget {(*loop)->hasBreak, true}).second ||
-                ((*loop)->test == Loop::Test::AFTER_BODY && (*loop)->update != nullptr) ||
+            if (*loop == nullptr || ((*loop)->test == Loop::Test::AFTER_BODY && (*loop)->update != nullptr) ||
                 ((*loop)->condition && !VerifyCondition(relation, function, locals, *(*loop)->condition)) ||
                 ((*loop)->update != nullptr && !VerifyValue(relation, function, locals, *(*loop)->update)) ||
-                !VerifyBlock(relation, function, (*loop)->body, locals, targets)) {
+                !VerifyRegion(relation, function, **loop, locals, targets)) {
                 return false;
             }
-            targets.jumps.erase((*loop)->origin);
             continue;
         }
         if (auto *selection = std::get_if<Switch const *>(&operation)) {
@@ -996,11 +1033,12 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
             continue;
         }
         if (auto *jump = std::get_if<Jump>(&operation)) {
-            auto target = targets.jumps.find(jump->target);
-            if (jump->origin == nullptr || target == targets.jumps.end() ||
-                !(jump->kind == Jump::Kind::BREAK ? target->second.hasBreak : target->second.canContinue)) {
+            auto *target = targets.Find(jump->target);
+            if (jump->origin == nullptr || target == nullptr ||
+                (jump->kind == Jump::Kind::CONTINUE && !target->canContinue)) {
                 return false;
             }
+            target->sawBreak |= jump->kind == Jump::Kind::BREAK;
             continue;
         }
         if (auto *branch = std::get_if<If const *>(&operation)) {
@@ -1014,11 +1052,12 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
         }
         if (auto *ret = std::get_if<Return>(&operation)) {
             auto *type = targets.returnType;
-            if (type == nullptr || ret->origin == nullptr ||
-                (ret->resultEscapes && ret->value == nullptr && !function->IsDeclaredAsync() && !type->IsVoidType()) ||
+            bool const escapes = ret->ReplacedOn() == nullptr;
+            if (type == nullptr || ret->origin == nullptr || (!escapes && ret->ReplacedOn() != targets.finalizers) ||
+                (escapes && ret->value == nullptr && !function->IsDeclaredAsync() && !type->IsVoidType()) ||
                 (ret->value != nullptr &&
                  (!VerifyValue(relation, function, locals, *ret->value) ||
-                  (ret->resultEscapes && !type->IsVoidType() && !Fits(relation, ret->value->Type(), type))))) {
+                  (escapes && !type->IsVoidType() && !Fits(relation, ret->value->Type(), type))))) {
                 return false;
             }
             continue;
@@ -1110,7 +1149,7 @@ bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *funct
     Locals locals;
     auto *result =
         function->IsDeclaredAsync() ? relation->GetChecker()->GlobalAnyType() : function->Signature()->ReturnType();
-    ControlTargets targets {result, {}};
+    ControlTargets targets {result};
     if (code.scope != function->Scope() || !VerifyBlock(relation, function, code, locals, targets)) {
         return false;
     }

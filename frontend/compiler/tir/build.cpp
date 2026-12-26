@@ -115,7 +115,8 @@ struct BodyBuilder {
     PlannedCalls *calls {};
 
     struct JumpScope {
-        ir::AstNode const *target;
+        ir::AstNode const *source;
+        tir::JumpTarget const *target;
         JumpScope const *parent;
         bool &hasBreak;
     };
@@ -135,6 +136,14 @@ struct BodyBuilder {
         }
     };
     Adaptation *adaptation {};
+    tir::FinalizerPath const *finalizers {};
+
+    BodyBuilder WithTarget(JumpScope const &scope) const
+    {
+        auto nested = *this;
+        nested.targets = &scope;
+        return nested;
+    }
 
     tir::ValueBuilder Values(ir::AstNode const *origin) const
     {
@@ -652,8 +661,8 @@ static bool AppendIndexedSpread(BodyBuilder const &body, tir::Block &block, ir::
     auto *update = values.CreateWrite(cursor, values.CreateAdd(index, values.CreateInt32(1)));
     tir::Block iteration {nullptr, ArenaVector<tir::Statement>(allocator->Adapter())};
     iteration.statements.emplace_back(tir::Evaluate {append});
-    block.statements.emplace_back(allocator->New<tir::Loop>(
-        tir::Loop {spread, tir::Loop::Test::BEFORE_BODY, test, std::move(iteration), update}));
+    block.statements.emplace_back(allocator->New<tir::Loop>(tir::Loop {
+        spread, allocator->New<tir::JumpTarget>(), tir::Loop::Test::BEFORE_BODY, test, std::move(iteration), update}));
     return true;
 }
 
@@ -675,7 +684,7 @@ static tir::Value const *IteratorElement(BodyBuilder const &body, tir::Block &st
     // before the value is read or converted.
     auto empty = [&] { return tir::Block {nullptr, ArenaVector<tir::Statement>(allocator->Adapter())}; };
     auto finish = empty();
-    finish.statements.emplace_back(tir::Jump {loop.origin, loop.origin, tir::Jump::Kind::BREAK});
+    finish.statements.emplace_back(tir::Jump {loop.origin, loop.target, tir::Jump::Kind::BREAK});
     tir::Condition test {loop.origin, tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, done}};
     step.statements.emplace_back(allocator->New<tir::If>(tir::If {test, std::move(finish), empty()}));
     loop.hasBreak = true;
@@ -831,7 +840,7 @@ static tir::Value const *BuildUnionLoop(BodyBuilder const &body, tir::Block &ent
     loop.body.statements.emplace_back(tir::Evaluate {initial, element});
     auto arrays = body.NewBlock(loop.body.scope);
     auto done = body.NewBlock(loop.body.scope);
-    done.statements.emplace_back(tir::Jump {origin, origin, tir::Jump::Kind::BREAK});
+    done.statements.emplace_back(tir::Jump {origin, loop.target, tir::Jump::Kind::BREAK});
     tir::Condition finished {origin,
                              tir::Comparison {lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL, index, end, integer}};
     arrays.statements.emplace_back(
@@ -866,7 +875,8 @@ static bool AppendIterableSpread(BodyBuilder const &body, tir::Block &block, ir:
     }
     auto empty = [&] { return tir::Block {nullptr, ArenaVector<tir::Statement>(allocator->Adapter())}; };
     auto appendLoop = [&](tir::Block &entry, auto read) {
-        tir::Loop loop {spread, tir::Loop::Test::BEFORE_BODY, std::nullopt, empty(), nullptr};
+        tir::Loop loop {spread, allocator->New<tir::JumpTarget>(), tir::Loop::Test::BEFORE_BODY, std::nullopt, empty(),
+                        nullptr};
         auto *value = read(entry, loop);
         auto *insert = value == nullptr ? nullptr : append(value);
         if (insert == nullptr) {
@@ -3776,9 +3786,10 @@ bool BodyBuilder::Loop(tir::Block &block, ir::LoopStatement *source, ir::Express
         return false;
     }
     auto *allocator = ctx->Allocator();
-    auto *loop = allocator->New<tir::Loop>(tir::Loop {source, position, condition, NewBlock(source->Scope()), step});
-    JumpScope scope {source, targets, loop->hasBreak};
-    if (enters && !BodyBuilder {ctx, function, root, calls, &scope, adaptation}.FillBlock(loop->body, body)) {
+    auto *loop = allocator->New<tir::Loop>(
+        tir::Loop {source, allocator->New<tir::JumpTarget>(), position, condition, NewBlock(source->Scope()), step});
+    JumpScope scope {source, loop->target, targets, loop->hasBreak};
+    if (enters && !WithTarget(scope).FillBlock(loop->body, body)) {
         return false;
     }
     block.statements.emplace_back(loop);
@@ -3846,7 +3857,9 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
     auto *allocator = ctx->Allocator();
     auto *region = allocator->New<tir::Block>(NewBlock(decls));
     auto iteration = NewBlock(declares ? variable->GetScope() : statement->Scope());
-    tir::Loop loop {statement, tir::Loop::Test::BEFORE_BODY, std::nullopt, std::move(iteration), nullptr};
+    tir::Loop loop {
+        statement, allocator->New<tir::JumpTarget>(), tir::Loop::Test::BEFORE_BODY, std::nullopt, std::move(iteration),
+        nullptr};
     auto *element = bound->IsUnionType()  ? BuildUnionLoop(*this, *region, loop, input, bound->AsUnionType(), protocol)
                     : protocol == nullptr ? BuildIndexedLoop(*this, *region, loop, input, bound)
                                           : BuildIteratorLoop(*this, *region, loop, *protocol, input);
@@ -3862,8 +3875,8 @@ bool BodyBuilder::ForOf(tir::Block &block, ir::ForOfStatement *statement) const
     } else if (!StoreValue(*this, loop.body, lhs->AsExpression(), variable->TsType(), element)) {
         return false;
     }
-    JumpScope scope {statement, targets, loop.hasBreak};
-    if (!BodyBuilder {ctx, function, root, calls, &scope, adaptation}.Statement(loop.body, statement->Body())) {
+    JumpScope scope {statement, loop.target, targets, loop.hasBreak};
+    if (!WithTarget(scope).Statement(loop.body, statement->Body())) {
         return false;
     }
     region->statements.emplace_back(allocator->New<tir::Loop>(std::move(loop)));
@@ -3887,12 +3900,13 @@ bool BodyBuilder::Switch(tir::Block &block, ir::SwitchStatement *statement) cons
     auto *scope = adaptation == nullptr ? statement->Scope() : adaptation->scope;
     auto *slot = tir::NewLocal(ctx, scope, tag->Type());
     auto *selection = allocator->New<tir::Switch>(tir::Switch {statement,
+                                                               allocator->New<tir::JumpTarget>(),
                                                                scope,
                                                                {tag, slot},
                                                                ArenaVector<tir::Switch::Case>(allocator->Adapter()),
                                                                statement->IsExhaustive()});
-    JumpScope region {statement, targets, selection->hasBreak};
-    BodyBuilder builder {ctx, function, root, calls, &region, adaptation};
+    JumpScope region {statement, selection->target, targets, selection->hasBreak};
+    auto builder = WithTarget(region);
     auto *checker = ctx->GetChecker();
     auto *saved = Values(source).CreateRead(slot);
     auto *left = checker->MaybeUnboxInRelation(slot->TsType());
@@ -3926,7 +3940,12 @@ bool BodyBuilder::Try(tir::Block &block, ir::TryStatement *statement) const
     auto *allocator = ctx->Allocator();
     auto *region = allocator->New<tir::Try>(
         tir::Try {statement, NewBlock(block.scope), ArenaVector<tir::Try::Catch>(allocator->Adapter()), std::nullopt});
-    if (!FillBlock(region->body, statement->Block())) {
+    auto protectedRegion = *this;
+    if (statement->FinallyBlock() != nullptr) {
+        region->path = allocator->New<tir::FinalizerPath>(tir::FinalizerPath {finalizers});
+        protectedRegion.finalizers = region->path;
+    }
+    if (!protectedRegion.FillBlock(region->body, statement->Block())) {
         return false;
     }
     for (auto *clause : statement->CatchClauses()) {
@@ -3945,7 +3964,7 @@ bool BodyBuilder::Try(tir::Block &block, ir::TryStatement *statement) const
                           Values(clause).CreateRead(physical))) {
             return false;
         }
-        if (!FillBlock(handler.body, clause->Body())) {
+        if (!protectedRegion.FillBlock(handler.body, clause->Body())) {
             return false;
         }
     }
@@ -3968,12 +3987,12 @@ bool BodyBuilder::Jump(tir::Block &block, ir::Statement *statement) const
         target = target->AsLabelledStatement()->ContinueTarget();
     }
     for (auto *scope = targets; scope != nullptr; scope = scope->parent) {
-        if (scope->target == target) {
+        if (scope->source == target) {
             if (isBreak) {
                 scope->hasBreak = true;
             }
             block.statements.emplace_back(
-                tir::Jump {statement, target, isBreak ? tir::Jump::Kind::BREAK : tir::Jump::Kind::CONTINUE});
+                tir::Jump {statement, scope->target, isBreak ? tir::Jump::Kind::BREAK : tir::Jump::Kind::CONTINUE});
             return true;
         }
     }
@@ -4014,10 +4033,11 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
         return true;
     }
     if (statement->IsLabelledStatement()) {
-        auto *region = ctx->Allocator()->New<tir::Labelled>(tir::Labelled {statement, NewBlock(block.scope)});
-        JumpScope scope {statement, targets, region->hasBreak};
-        BodyBuilder builder {ctx, function, root, calls, &scope, adaptation};
-        if (!builder.FillBlock(region->body, statement->AsLabelledStatement()->Body())) {
+        auto *allocator = ctx->Allocator();
+        auto *region = allocator->New<tir::Labelled>(
+            tir::Labelled {statement, allocator->New<tir::JumpTarget>(), NewBlock(block.scope)});
+        JumpScope scope {statement, region->target, targets, region->hasBreak};
+        if (!WithTarget(scope).FillBlock(region->body, statement->AsLabelledStatement()->Body())) {
             return false;
         }
         block.statements.emplace_back(region);
@@ -4082,7 +4102,18 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
                 return false;
             }
         }
-        block.statements.emplace_back(tir::Return {statement, result, escapes});
+        if (!escapes && finalizers == nullptr && result != nullptr && !result->Type()->IsNeverType()) {
+            // Flow can exclude completion even when the value has a wider
+            // type. A never operand already terminates the return itself.
+            block.statements.emplace_back(tir::Evaluate {result});
+            block.statements.emplace_back(tir::Evaluate {Values(statement).CreateTrap()});
+            return true;
+        }
+        tir::Return exit {statement, result};
+        if (!escapes) {
+            exit.replacedOn_ = finalizers;
+        }
+        block.statements.emplace_back(exit);
         return true;
     }
     if (statement->IsThrowStatement()) {

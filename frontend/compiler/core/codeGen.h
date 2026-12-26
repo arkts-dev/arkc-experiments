@@ -65,7 +65,10 @@ class LabelPair;
 
 class DebugInfo final {
 public:
-    explicit DebugInfo(SArenaAllocator *allocator) : variableDebugInfo_(allocator->Adapter()) {};
+    explicit DebugInfo(SArenaAllocator *allocator)
+        : variableDebugInfo_(allocator->Adapter()), definitions_(allocator->Adapter())
+    {
+    }
     DEFAULT_COPY_SEMANTIC(DebugInfo);
     DEFAULT_MOVE_SEMANTIC(DebugInfo);
     ~DebugInfo() = default;
@@ -85,10 +88,17 @@ public:
         return entryOrigin_;
     }
 
+    varbinder::LocalVariable const *Definition(IRNode const *ins) const
+    {
+        auto it = definitions_.find(ins);
+        return it == definitions_.end() ? nullptr : it->second;
+    }
+
 private:
     friend class CodeGen;
 
     SArenaVector<const varbinder::Scope *> variableDebugInfo_;
+    SArenaUnorderedMap<IRNode const *, varbinder::LocalVariable const *> definitions_;
     const ir::AstNode *entryOrigin_ {};
 };
 
@@ -261,6 +271,7 @@ public:
 
     [[nodiscard]] VReg StoreError(const ir::AstNode *node);
     void StoreAccumulator(const ir::AstNode *node, VReg vreg);
+    void DefineLocal(ir::AstNode const *origin, varbinder::LocalVariable const *binding);
     void LoadAccumulator(const ir::AstNode *node, VReg vreg);
     [[nodiscard]] IRNode *AllocMov(const ir::AstNode *node, VReg vd, VReg vs);
     [[nodiscard]] IRNode *AllocMov(const ir::AstNode *node, OutVReg vd, VReg vs);

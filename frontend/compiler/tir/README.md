@@ -78,21 +78,21 @@ source locations emit the same instructions and exception tables. Debug lines,
 scope ranges and diagnostics may differ. Keep source links for these consumers.
 Carry source-derived runtime facts, including memo keys, explicitly in TIR.
 
-* Today jump targets use AST identity. Give them body-local identities before
-  allowing generated or cloned regions to share an origin. Track source and
-  generated declarations separately when resolving literals and closures.
-* The verifier trusts some completion facts, including whether a return can
-  escape a finalizer. Preserve the checker proof or verify it against the new
-  enclosing regions after a control-flow rewrite. Test a forged suppressed return.
+* Loops, switches and labelled blocks own independent jump targets. Verification
+  checks the active stack, continuation kind and observed breaks. A transformation
+  that duplicates a region must also remap its internal jumps.
+* A conditional finalizer can replace just one of several pending returns.
+  Checked construction records the proof on that return. Verification requires
+  the same enclosing finalizer chain, including when nested in a handler.
+  A rewrite that changes the tested conditions must reestablish the proof.
 * The queue checks for missing typed bodies when syntax has a body. A module
   check should also distinguish generated implementations from legitimate
   bodyless imports and declarations. Verify unique physical entries and report
   the owner and phase of missing or unresolved work.
 * The last AST hook sees restored syntax. Editing it does not rebuild a verified
   body. Keep declaration layout stable through emission. [Debug emission](../core/emitter.cpp)
-  still uses syntax parents for variable visibility. Retain the defining store,
-  catch binding and spill-adjusted register information before reducing an origin
-  to a span.
+  records each local and catch binding at its defining store. Visibility starts
+  when that store or its spill move reaches the final register.
 
 ## Related designs
 

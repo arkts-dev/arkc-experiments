@@ -3187,7 +3187,7 @@ TEST_F(GlobalObjectTypeTest, TypedSwitchPreservesSearchOrderAndTargets)
         } else {
             EXPECT_TRUE(selection.FallsThrough());
             auto &jump = std::get<tir::Jump>(cases.front().body.statements.front());
-            EXPECT_EQ(jump.target, selection.origin);
+            EXPECT_EQ(jump.target, selection.target);
             jump.kind = tir::Jump::Kind::CONTINUE;
             EXPECT_FALSE(tir::VerifyBody(relation, function, copy));
         }
@@ -3243,11 +3243,21 @@ TEST_F(GlobalObjectTypeTest, TypedLoopExitsRequireAnEnclosingTarget)
         auto *branch = std::get<tir::If const *>(inner->body.statements.front());
         auto const &next = std::get<tir::Jump>(branch->consequent.statements.front());
         EXPECT_EQ(next.kind, tir::Jump::Kind::CONTINUE);
-        EXPECT_EQ(next.target, outer.origin);
-        EXPECT_EQ(std::get<tir::Jump>(inner->body.statements.back()).target, inner->origin);
+        EXPECT_EQ(next.target, outer.target);
+        EXPECT_EQ(std::get<tir::Jump>(inner->body.statements.back()).target, inner->target);
         auto &exit = std::get<tir::Jump>(outer.body.statements.back());
-        EXPECT_EQ(exit.target, label.origin);
-        exit.target = inner->origin;
+        EXPECT_EQ(exit.target, label.target);
+        label.origin = inner->origin;
+        outer.origin = inner->origin;
+        EXPECT_TRUE(tir::VerifyBody(relation, function, copy));
+        auto *id = outer.target;
+        outer.target = label.target;
+        EXPECT_FALSE(tir::VerifyBody(relation, function, copy));
+        outer.target = id;
+        outer.hasBreak = true;
+        EXPECT_FALSE(tir::VerifyBody(relation, function, copy));
+        outer.hasBreak = false;
+        exit.target = inner->target;
         EXPECT_FALSE(tir::VerifyBody(relation, function, copy));
         ++seen;
     }
@@ -4612,7 +4622,7 @@ TEST_F(GlobalObjectTypeTest, TypedLoopAndSwitchKeepTheirActualDestinations)
             auto *selection = std::get<tir::Switch const *>(label->body.statements.front());
             EXPECT_FALSE(selection->hasBreak);
             auto const &jump = std::get<tir::Jump>(selection->cases.front().body.statements.front());
-            EXPECT_EQ(jump.target, label->origin);
+            EXPECT_EQ(jump.target, label->target);
             EXPECT_TRUE(selection->cases[1].miss->NeverCompletes());
         } else {
             continue;
@@ -5219,9 +5229,19 @@ TEST_F(GlobalObjectTypeTest, TypedReturnEffectsFollowTheCheckedFinallyPaths)
         if (function->Id()->Name() == "choose") {
             auto const &region = *std::get<tir::Try const *>(body->code.statements.front());
             auto const &replaced = std::get<tir::Return>(region.body.statements.front());
-            EXPECT_FALSE(replaced.resultEscapes);
+            ASSERT_NE(region.path, nullptr);
+            EXPECT_EQ(replaced.ReplacedOn(), region.path);
             ASSERT_NE(replaced.value, nullptr);
             EXPECT_TRUE(Checker()->MaybeUnboxType(replaced.value->Type())->IsIntType());
+            auto copy = body->code;
+            auto unprotected = region;
+            copy.statements.front() = &unprotected;
+            unprotected.finalizer->statements.front() = replaced;
+            EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, copy));
+            unprotected = region;
+            tir::FinalizerPath unrelated {nullptr};
+            unprotected.path = &unrelated;
+            EXPECT_FALSE(tir::VerifyBody(Checker()->Relation(), function, copy));
         } else if (function->Id()->Name() == "guarded") {
             auto const &effect = std::get<tir::Evaluate>(body->code.statements.back());
             EXPECT_TRUE(effect.value->Is<tir::Trap>());
@@ -5556,6 +5576,86 @@ TEST_F(GlobalObjectTypeTest, BackendRegistersBelongToEachJob)
     });
     EXPECT_TRUE(exercised);
     ASSERT_NE(output, nullptr);
+}
+
+TEST_F(GlobalObjectTypeTest, DebugStoresSurviveSpillingAndSharedOrigins)
+{
+    std::string source = "function pressure(input: int): int {\n";
+    // Force stores beyond the eight-bit register range.
+    for (size_t i = 0; i < 265U; ++i) {
+        source += "let slot" + std::to_string(i) + ": int = input;\n";
+    }
+    source += R"(
+        try {
+            if (input < 0) { throw new Error("negative"); }
+            return slot264;
+        } catch (failure) {
+            return slot0;
+        }
+    })";
+    bool exercised = false;
+    auto output = RunCheckerWithCustomFunc("debug_stores.ets", source, [&](ir::AstNode *node) {
+        if (!node->IsScriptFunction() || node->AsScriptFunction()->Id() == nullptr ||
+            node->AsScriptFunction()->Id()->Name() != "pressure") {
+            return;
+        }
+        auto *function = node->AsScriptFunction();
+        auto *ctx = Program()->Binder()->GetContext();
+        auto *body = ctx->bodies.at(function);
+        auto copy = body->code;
+        auto region = *std::get<tir::Try const *>(copy.statements.back());
+        region.origin = function;
+        region.handlers.front().origin = function;
+        copy.statements.back() = &region;
+        tir::Body moved {nullptr, std::move(copy)};
+        ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, moved));
+
+        compiler::CompileJob original(ctx, function->Scope(), body);
+        SetDebugInfo(true);
+        compiler::CompileJob debug(ctx, function->Scope(), &moved);
+        SetDebugInfo(false);
+        original.Run();
+        debug.Run();
+        auto const &a = *original.GetProgramElement()->Function();
+        auto const &b = *debug.GetProgramElement()->Function();
+        ASSERT_EQ(a.ins.size(), b.ins.size());
+        EXPECT_EQ(a.regsNum, b.regsNum);
+        bool differentLine = false;
+        for (size_t i = 0; i < a.ins.size(); ++i) {
+            EXPECT_EQ(a.ins[i].ToString(), b.ins[i].ToString());
+            EXPECT_EQ(a.ins[i].IsDevirtual(), b.ins[i].IsDevirtual());
+            differentLine |= a.ins[i].insDebug.LineNumber() != b.ins[i].insDebug.LineNumber();
+        }
+        EXPECT_TRUE(differentLine);
+        ASSERT_EQ(a.catchBlocks.size(), 1U);
+        ASSERT_EQ(b.catchBlocks.size(), 1U);
+        auto const &before = a.catchBlocks.front();
+        auto const &after = b.catchBlocks.front();
+        EXPECT_EQ(before.exceptionRecord, after.exceptionRecord);
+        EXPECT_EQ(before.tryBeginLabel, after.tryBeginLabel);
+        EXPECT_EQ(before.tryEndLabel, after.tryEndLabel);
+        EXPECT_EQ(before.catchBeginLabel, after.catchBeginLabel);
+        EXPECT_EQ(before.catchEndLabel, after.catchEndLabel);
+
+        size_t checked = 0;
+        for (auto const &local : b.localVariableDebug) {
+            if (local.name != "slot264" && local.name != "failure" && local.name != "slot0") {
+                continue;
+            }
+            ASSERT_LT(local.start, b.ins.size());
+            EXPECT_GT(local.length, 0U);
+            EXPECT_LE(local.start + local.length, b.ins.size());
+            EXPECT_EQ(b.ins[local.start].Def(), static_cast<size_t>(local.reg)) << local.name;
+            if (local.name == "failure") {
+                EXPECT_GT(local.reg, 255);
+            }
+            ++checked;
+        }
+        EXPECT_EQ(checked, 3U);
+        exercised = true;
+    });
+    EXPECT_TRUE(exercised);
+    ASSERT_NE(output, nullptr) << GetAnyError().Message();
 }
 
 TEST_F(GlobalObjectTypeTest, ConcurrentEmissionRetainsGenericAndFinalizerProtocols)

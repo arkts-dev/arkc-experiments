@@ -928,12 +928,12 @@ static tir::Statement LowerStatement(UnboxContext *ctx, tir::Statement const &st
             }
             cases.push_back({clause.origin, miss, lower(clause.body)});
         }
-        return allocator->New<tir::Switch>(tir::Switch {source.origin, source.scope, discriminant, std::move(cases),
-                                                        source.exhaustive, source.hasBreak});
+        return allocator->New<tir::Switch>(tir::Switch {source.origin, source.target, source.scope, discriminant,
+                                                        std::move(cases), source.exhaustive, source.hasBreak});
     }
     if (auto *label = std::get_if<tir::Labelled const *>(&statement)) {
         return allocator->New<tir::Labelled>(
-            tir::Labelled {(*label)->origin, lower((*label)->body), (*label)->hasBreak});
+            tir::Labelled {(*label)->origin, (*label)->target, lower((*label)->body), (*label)->hasBreak});
     }
     if (auto *loop = std::get_if<tir::Loop const *>(&statement)) {
         auto const &source = **loop;
@@ -942,8 +942,8 @@ static tir::Statement LowerStatement(UnboxContext *ctx, tir::Statement const &st
             condition = LowerCondition(ctx, *condition);
         }
         auto *update = source.update == nullptr ? nullptr : LowerValue(ctx, source.update);
-        return allocator->New<tir::Loop>(
-            tir::Loop {source.origin, source.test, condition, lower(source.body), update, source.hasBreak});
+        return allocator->New<tir::Loop>(tir::Loop {source.origin, source.target, source.test, condition,
+                                                    lower(source.body), update, source.hasBreak});
     }
     if (auto *region = std::get_if<tir::Try const *>(&statement)) {
         auto const &source = **region;
@@ -959,7 +959,7 @@ static tir::Statement LowerStatement(UnboxContext *ctx, tir::Statement const &st
             finalizer = lower(*source.finalizer);
         }
         return allocator->New<tir::Try>(
-            tir::Try {source.origin, std::move(body), std::move(handlers), std::move(finalizer)});
+            tir::Try {source.origin, std::move(body), std::move(handlers), std::move(finalizer), source.path});
     }
     if (auto *branch = std::get_if<tir::If const *>(&statement)) {
         return allocator->New<tir::If>(tir::If {LowerCondition(ctx, (*branch)->condition), lower((*branch)->consequent),
@@ -971,8 +971,9 @@ static tir::Statement LowerStatement(UnboxContext *ctx, tir::Statement const &st
             return *ret;
         }
         auto *value = LowerValue(ctx, ret->value);
-        return tir::Return {ret->origin, ret->resultEscapes ? ConvertValue(ctx, value, resultType) : value,
-                            ret->resultEscapes};
+        auto exit = *ret;
+        exit.value = ret->ReplacedOn() == nullptr ? ConvertValue(ctx, value, resultType) : value;
+        return exit;
     }
     if (auto *thrown = std::get_if<tir::Throw>(&statement)) {
         auto *type = ctx->checker->GlobalBuiltinThrowableType();

@@ -35,6 +35,10 @@ class ObjectType;
 class TypeRelation;
 }
 
+namespace ark::es2panda::compiler {
+struct BodyBuilder;
+}
+
 namespace ark::es2panda::ir {
 class BlockStatement;
 class ClassProperty;
@@ -317,11 +321,26 @@ struct Evaluate {
     std::variant<std::monostate, varbinder::LocalVariable *, Field> destination {};
 };
 
+struct FinalizerPath {
+    FinalizerPath const *outer;
+};
+
 struct Return {
+    Return(ir::AstNode const *source, Value const *operand) : origin(source), value(operand) {}
+
     ir::AstNode const *origin;
     Value const *value;
-    // A finalizer can replace the pending return. The operand still executes.
-    bool resultEscapes {true};
+
+    FinalizerPath const *ReplacedOn() const
+    {
+        return replacedOn_;
+    }
+
+private:
+    friend struct compiler::BodyBuilder;
+    // The checker can prove replacement for just one path through a
+    // conditional finalizer. Only checked construction can record that fact.
+    FinalizerPath const *replacedOn_ {};
 };
 
 struct Throw {
@@ -341,10 +360,14 @@ struct Loop;
 struct Switch;
 struct Try;
 
+// One arena identity per region, shared by its checked and physical forms.
+// Synthetic regions can have identical source locations.
+struct JumpTarget final {};
+
 struct Jump {
     enum class Kind { BREAK, CONTINUE };
     ir::AstNode const *origin;
-    ir::AstNode const *target;
+    JumpTarget const *target;
     Kind kind;
 };
 
@@ -494,6 +517,7 @@ StaticInitializerPlan PlanStaticInitializer(ir::ScriptFunction const *function);
 
 struct Labelled {
     ir::AstNode const *origin;
+    JumpTarget const *target;
     Block body;
     bool hasBreak {};
 };
@@ -513,6 +537,7 @@ struct Switch {
     };
 
     ir::AstNode const *origin;
+    JumpTarget const *target;
     varbinder::Scope *scope;
     Evaluate discriminant;
     ArenaVector<Case> cases;
@@ -534,6 +559,7 @@ struct Try {
     Block body;
     ArenaVector<Catch> handlers;
     std::optional<Block> finalizer;
+    FinalizerPath const *path {};
 
     bool FallsThrough() const;
 };
@@ -541,6 +567,7 @@ struct Try {
 struct Loop {
     enum class Test { BEFORE_BODY, AFTER_BODY };
     ir::AstNode const *origin;
+    JumpTarget const *target;
     Test test;
     std::optional<Condition> condition;
     Block body;

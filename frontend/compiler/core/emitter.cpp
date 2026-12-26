@@ -25,10 +25,7 @@
 #include "es2panda.h"
 #include "generated/isa.h"
 #include "generated/signatures.h"
-#include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
 #include "ir/irnode.h"
-#include "ir/statements/variableDeclarator.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/es2pandaMacros.h"
@@ -252,42 +249,27 @@ void FunctionEmitter::GenScopeVariableInfo(pandasm::Function *func, const varbin
         }
     }
 
-    if (iter == lastIter || *iter == cg_->ScopeInsnRange(scope).second) {
+    if (iter == lastIter) {
         return;
     }
 
     uint32_t start = count;
-
-    auto checkNodeIsValid = [](const ir::AstNode *node) { return node != nullptr && node != FIRST_NODE_OF_FUNCTION; };
-    // NOTE(dslynko, #19090): need to track start location for each local variable
-    std::unordered_map<const varbinder::Variable *, uint32_t> varsStarts;
-    for (const auto *scopeEnd = cg_->ScopeInsnRange(scope).second; iter != lastIter && *iter != scopeEnd;
-         ++iter, ++count) {
-        const auto *node = (*iter)->Node();
-        if (!checkNodeIsValid(node)) {
-            continue;
+    VariablesStartsMap varsStarts;
+    varbinder::LocalVariable const *pending = nullptr;
+    auto *end = cg_->ScopeInsnRange(scope).second;
+    for (; iter != lastIter; ++iter, ++count) {
+        if (auto *binding = cg_->Debuginfo().Definition(*iter)) {
+            pending = binding;
         }
-        auto *parent = node->Parent();
-        if (!checkNodeIsValid(parent)) {
-            continue;
+        // A spilled store writes a scratch register. The following move
+        // makes the value visible in the binding's final register.
+        if (pending != nullptr &&
+            IsVariableFirstDefByInsn(*iter, cg_->RegisterFor(pending), cg_->GetSpillDebugOffset())) {
+            varsStarts.emplace(pending, count);
+            pending = nullptr;
         }
-
-        const varbinder::Variable *var = nullptr;
-        if (parent->IsVariableDeclarator()) {
-            var = parent->AsVariableDeclarator()->Id()->Variable();
-            // Start local variable range from the first instruction that writes to the variable's vreg.
-            // This avoids marking temporary argument-preparation instructions as variable-visible.
-            int spillOffset = cg_->GetSpillDebugOffset();
-            if (var == nullptr || !var->IsLocalVariable() || var->LexicalBound() ||
-                !IsVariableFirstDefByInsn(*iter, cg_->RegisterFor(var->AsLocalVariable()), spillOffset)) {
-                continue;
-            }
-        } else if (parent->IsCatchClause()) {
-            var = node->Variable();
-        }
-
-        if (var != nullptr && varsStarts.count(var) == 0) {
-            varsStarts.emplace(var, count);
+        if (*iter == end) {
+            break;
         }
     }
     ES2PANDA_ASSERT(iter != lastIter);
