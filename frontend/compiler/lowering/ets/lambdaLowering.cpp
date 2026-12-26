@@ -49,12 +49,9 @@
 #include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
-#include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/blockExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/thisExpression.h"
 #include "ir/opaqueTypeNode.h"
@@ -67,11 +64,9 @@
 #include "ir/statements/returnStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
-#include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ts/tsNonNullExpression.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
@@ -88,6 +83,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace ark::es2panda::compiler {
@@ -1410,35 +1406,39 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
     return closure;
 }
 
-tir::Value const *CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
-                                Span<tir::Value const *const> captureOperands)
+static bool InstallClosureCall(public_lib::Context *ctx, tir::Value &destination, ir::ClassDeclaration *closure,
+                               Span<tir::Value const *const> arguments)
 {
+    ES2PANDA_ASSERT(std::holds_alternative<tir::ClosureAllocation>(destination.operation));
+    auto *type = closure->Definition()->TsType()->AsObjectType();
+    auto *constructor = SelectClosureConstructor(ctx->GetChecker(), destination.origin, type, arguments,
+                                                 [](tir::Value const *argument) { return argument->Type(); });
+    if (constructor == nullptr) {
+        return false;
+    }
+    tir::CallSite allocation {tir::CallSite::Kind::CONSTRUCT, destination.origin, type, constructor};
+    ArenaVector<tir::Value const *> operands(arguments.begin(), arguments.end(), ctx->Allocator()->Adapter());
+    destination.operation = tir::Call {allocation, std::move(operands)};
+    return true;
+}
+
+bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
+                   tir::Value &destination, Span<tir::Value const *const> captureOperands)
+{
+    ES2PANDA_ASSERT(destination.origin == prepared.source);
     auto *checker = ctx->GetChecker();
-    auto *source = prepared.source;
     if (captureOperands.Size() != prepared.captures.size() ||
         !std::equal(captureOperands.begin(), captureOperands.end(), prepared.captures.begin(),
                     [relation = checker->Relation()](auto *operand, auto const &capture) {
                         return operand != nullptr && operand->Type() != nullptr &&
                                relation->IsSubtypeOf(operand->Type(), capture.binding.StorageType());
                     })) {
-        return nullptr;
+        return false;
     }
 
     LambdaInfo info;
     auto *closure = PublishClosure(ctx, prepared, code, info);
-    if (closure == nullptr) {
-        return nullptr;
-    }
-    auto *type = closure->Definition()->TsType()->AsObjectType();
-    auto *constructor = SelectClosureConstructor(checker, source, type, captureOperands,
-                                                 [](tir::Value const *operand) { return operand->Type(); });
-    if (constructor == nullptr) {
-        return nullptr;
-    }
-    auto *allocator = ctx->Allocator();
-    tir::CallSite allocation {tir::CallSite::Kind::CONSTRUCT, source, type, constructor};
-    ArenaVector<tir::Value const *> operands(captureOperands.begin(), captureOperands.end(), allocator->Adapter());
-    return allocator->New<tir::Value>(tir::Value {source, tir::Call {allocation, std::move(operands)}});
+    return closure != nullptr && InstallClosureCall(ctx, destination, closure, captureOperands);
 }
 
 static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda)
@@ -1636,10 +1636,10 @@ ir::MethodDefinition *ReferencedMethod(ir::Expression const *expression)
     return decl != nullptr && decl->IsMethodDefinition() ? decl->AsMethodDefinition() : nullptr;
 }
 
-tir::Value const *BuildMethodReference(public_lib::Context *ctx, parser::Program *program,
-                                       ir::Expression const *expression, ir::MethodDefinition *target,
-                                       tir::Value const *receiver, tir::EntryLayout const *layout)
+bool BuildMethodReference(public_lib::Context *ctx, parser::Program *program, tir::Value &destination,
+                          ir::MethodDefinition *target, tir::Value const *receiver, tir::EntryLayout const *layout)
 {
+    auto *expression = destination.origin->AsExpression();
     auto *checker = ctx->GetChecker();
     auto *source = MethodReferenceExpression(expression);
     checker::ScopeContext checking(checker, program->GlobalScope());
@@ -1652,19 +1652,10 @@ tir::Value const *BuildMethodReference(public_lib::Context *ctx, parser::Program
     auto info = GenerateLambdaInfoForFunctionReference(ctx, source, target);
     auto *closure = CreateLambdaClass(ctx, physical, target, &info, expression->Range(), nullptr, {});
     if (checker->IsAnyError()) {
-        return nullptr;
+        return false;
     }
     Span<tir::Value const *const> arguments {&receiver, receiver == nullptr ? 0U : 1U};
-    auto *type = closure->Definition()->TsType()->AsObjectType();
-    auto *constructor = SelectClosureConstructor(checker, expression, type, arguments,
-                                                 [](tir::Value const *argument) { return argument->Type(); });
-    if (constructor == nullptr) {
-        return nullptr;
-    }
-    auto *allocator = ctx->Allocator();
-    ArenaVector<tir::Value const *> operands(arguments.begin(), arguments.end(), allocator->Adapter());
-    return allocator->New<tir::Value>(tir::Value {
-        expression, tir::Call {{tir::CallSite::Kind::CONSTRUCT, expression, type, constructor}, std::move(operands)}});
+    return InstallClosureCall(ctx, destination, closure, arguments);
 }
 
 static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::AstNode *node)

@@ -148,8 +148,7 @@ Signature const *Signature::WithReturnType(Type *type) const
     if (type == returnType_) {
         return this;
     }
-    auto *result = Domain().Allocator()->New<Signature>(signatureInfo_, type, func_, flags_, ownerObj_, ownerVar_, internalName_);
-    return result;
+    return Domain().Allocator()->New<Signature>(signatureInfo_, type, func_, flags_, ownerObj_, ownerVar_, internalName_);
 }
 
 Signature const *Signature::WithInferredReturnType(TypeRelation *relation, Signature const *definition) const
@@ -205,10 +204,12 @@ Signature const *Signature::MapTypes(const std::function<Type *(Type *, size_t)>
         }
     }
     auto *returnType = result(ReturnType());
-    if (info != nullptr) {
-        return allocator->New<Signature>(info, returnType, func_, flags_, ownerObj_, ownerVar_, internalName_);
+    if (info == nullptr) {
+        return WithReturnType(returnType);
     }
-    return WithReturnType(returnType);
+    // This private copy has no other writer. Publish it directly, as for a shared shape.
+    SignatureInfo const *shape = info;
+    return allocator->New<Signature>(shape, returnType, func_, flags_, ownerObj_, ownerVar_, internalName_);
 }
 
 util::StringView Signature::InternalName() const
@@ -293,9 +294,9 @@ Signature const *Signature::Substitute(TypeRelation *relation, const Substitutio
         if (!apply || TypeParams().empty()) {
             return this;
         }
-        auto *info = Domain().Allocator()->New<SignatureInfo>(signatureInfo_);
-        info->typeParams.clear();
-        return Domain().Allocator()->New<Signature>(info, returnType_, func_, flags_, ownerObj_, ownerVar_, internalName_);
+        SignatureInfo info(signatureInfo_);
+        info.typeParams.clear();
+        return Domain().Allocator()->New<Signature>(&info, returnType_, func_, flags_, ownerObj_, ownerVar_, internalName_);
     }
     auto *checker = relation->GetChecker();
     auto *allocator = checker->Allocator();
@@ -317,6 +318,7 @@ Signature const *Signature::Substitute(TypeRelation *relation, const Substitutio
         newSigInfo->restVar = signatureInfo_->restVar;
         newSigInfo->typeParams.insert(newSigInfo->typeParams.end(), signatureInfo_->typeParams.begin(),
                                       signatureInfo_->typeParams.begin() + typeParamIndex);
+        newSigInfo->params.reserve(Params().size());
         newSigInfo->params.insert(newSigInfo->params.end(), signatureInfo_->params.begin(),
                                   signatureInfo_->params.begin() + paramIndex);
     };
@@ -371,14 +373,11 @@ Signature const *Signature::Substitute(TypeRelation *relation, const Substitutio
             application.begin(), application.end(), allocator->Adapter());
     }
     auto *newReturnType = returnType_->Substitute(relation, substitution);
-    if (newSigInfo == nullptr && newReturnType == returnType_) {
-        return this;
-    }
-
     if (newSigInfo == nullptr) {
-        return allocator->New<Signature>(signatureInfo_, newReturnType, func_, flags_, ownerObj_, ownerVar_, internalName_);
+        return WithReturnType(newReturnType);
     }
-    return allocator->New<Signature>(newSigInfo, newReturnType, func_, flags_, ownerObj_, ownerVar_, internalName_);
+    SignatureInfo const *shape = newSigInfo;
+    return allocator->New<Signature>(shape, newReturnType, func_, flags_, ownerObj_, ownerVar_, internalName_);
 }
 
 }  // namespace ark::es2panda::checker

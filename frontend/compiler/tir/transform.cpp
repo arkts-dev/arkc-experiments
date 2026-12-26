@@ -26,7 +26,6 @@
 #include "compiler/tir/transform.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -70,16 +69,11 @@ bool DeferredClosure::Install(public_lib::Context *ctx)
 {
     tir::ValueBuilder values(ctx, closure.source);
     std::vector<tir::Value const *> captures;
+    captures.reserve(closure.captures.size());
     for (auto const &entry : closure.captures) {
         captures.push_back(entry.binding.ReadStorage(values));
     }
-    auto *operand = CommitClosure(ctx, closure, std::move(code), {captures.data(), captures.size()});
-    if (operand == nullptr) {
-        return false;
-    }
-    ES2PANDA_ASSERT(std::holds_alternative<tir::ClosureAllocation>(destination->operation));
-    destination->operation = operand->operation;
-    return true;
+    return CommitClosure(ctx, closure, std::move(code), *destination, {captures.data(), captures.size()});
 }
 
 bool BodyTransforms::IsThunk(ir::AstNode const *node) const
@@ -148,11 +142,8 @@ bool PlannedCalls::InstallClosures(public_lib::Context *context, EntryParameters
             auto &reference = std::get<DeferredMethodReference>(item);
             origin = reference.value->origin;
             auto layout = entries.find(reference.target->Function());
-            auto *allocation =
-                BuildMethodReference(context, reference.program, origin->AsExpression(), reference.target,
-                                     reference.receiver, layout == entries.end() ? nullptr : layout->second);
-            if (allocation != nullptr) {
-                reference.value->operation = allocation->operation;
+            if (BuildMethodReference(context, reference.program, *reference.value, reference.target, reference.receiver,
+                                     layout == entries.end() ? nullptr : layout->second)) {
                 continue;
             }
         }
@@ -195,6 +186,7 @@ tir::EntryLayout *CreateEntryLayout(public_lib::Context *context, ir::ScriptFunc
     auto *allocator = context->Allocator();
     auto *layout = allocator->New<tir::EntryLayout>(
         tir::EntryLayout {ArenaVector<varbinder::LocalVariable *>(allocator->Adapter())});
+    layout->leading.reserve(types.Size());
     for (auto *type : types) {
         auto *decl = allocator->New<varbinder::ParameterDecl>(util::StringView {});
         auto *slot = allocator->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::LOCAL);

@@ -53,7 +53,6 @@
 #include "ir/base/spreadElement.h"
 #include "ir/ets/destructuring.h"
 #include "ir/ets/genericInstantiatedNode.h"
-#include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -73,7 +72,6 @@
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/sequenceExpression.h"
-#include "ir/expressions/templateLiteral.h"
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/expressions/updateExpression.h"
@@ -457,15 +455,16 @@ void BuildBridgeBody(public_lib::Context *ctx, ir::ScriptFunction *function, che
 {
     auto *allocator = ctx->Allocator();
     auto *scope = function->Scope();
-    tir::CallSite site {tir::CallSite::Kind::VIRTUAL, function, target->ReturnType(), target};
+    auto entry = ctx->entryLayouts.find(function);
+    auto *physical = entry == ctx->entryLayouts.end() ? target : entry->second->Apply(target);
+    tir::CallSite site {tir::CallSite::Kind::VIRTUAL, function, physical->ReturnType(), physical};
     tir::Call call {site, ArenaVector<tir::Value const *>(allocator->Adapter())};
     call.inputs.reserve(site.ParameterCount() + 1U);
     call.inputs.push_back(ReadThis(ctx, function, function));
     // A bridge forwards the caller's hidden arguments unchanged. Only the
     // source parameters can require adaptation to a specialized type.
-    if (auto it = ctx->entryLayouts.find(function); it != ctx->entryLayouts.end()) {
-        call.site.target = it->second->Apply(target);
-        for (auto *input : it->second->leading) {
+    if (entry != ctx->entryLayouts.end()) {
+        for (auto *input : entry->second->leading) {
             call.inputs.push_back(tir::ValueBuilder(ctx, function).Read(input));
         }
     }

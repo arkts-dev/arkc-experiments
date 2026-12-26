@@ -14,9 +14,7 @@
  */
 
 #include "checker/checker.h"
-#include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
-#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/globalTypesHolder.h"
@@ -28,7 +26,6 @@
 #include "generated/diagnostic.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/intrinsicNode.h"
-#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
@@ -42,17 +39,17 @@ checker::Signature const *PrependParameters(checker::Signature const *source,
                                             Span<varbinder::LocalVariable *const> parameters)
 {
     auto *allocator = source->Domain().Allocator();
-    auto *info = allocator->New<checker::SignatureInfo>(source->GetSignatureInfo());
+    checker::SignatureInfo info(source->GetSignatureInfo());
     // The projected header already contains the implicit parameters.
-    info->kind = nullptr;
-    info->minArgCount += parameters.Size();
+    info.kind = nullptr;
+    info.minArgCount += parameters.Size();
     auto const offset = static_cast<size_t>(source->IsExtensionFunction());
-    info->params.insert(info->params.begin() + offset, parameters.Size(), nullptr);
+    info.params.insert(info.params.begin() + offset, parameters.Size(), nullptr);
     for (size_t i = 0; i < parameters.Size(); ++i) {
-        info->params[i + offset] = allocator->New<checker::SignatureParameter>(parameters[i]);
+        info.params[i + offset] = allocator->New<checker::SignatureParameter>(parameters[i]);
     }
     auto *function = source->HasFunction() ? source->Function() : nullptr;
-    return allocator->New<checker::Signature>(info, source->ReturnType(), function, source->Flags(), source->Owner(),
+    return allocator->New<checker::Signature>(&info, source->ReturnType(), function, source->Flags(), source->Owner(),
                                               source->OwnerVar());
 }
 
@@ -183,10 +180,10 @@ SourceCall SourceCall::From(ir::CallExpression const *expr)
     auto *signature = expr->Signature();
     auto *callee = expr->Callee();
     ES2PANDA_ASSERT(signature != nullptr && !callee->TsType()->IsArrowType());
-    auto build = [expr, signature](Kind kind, ir::Expression const *receiver = nullptr,
-                                   checker::Type const *receiverType = nullptr) {
+    auto build = [expr, signature](Kind kind, ir::Expression const *object = nullptr,
+                                   checker::Type const *objectType = nullptr) {
         return SourceCall {{kind, expr, expr->TsType(), signature, expr->UncheckedType()}, Operands(expr->Arguments()),
-                           receiver, receiverType};
+                           object, objectType};
     };
     if (signature->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
         return build(Kind::STATIC);

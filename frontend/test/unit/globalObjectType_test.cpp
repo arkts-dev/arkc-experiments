@@ -58,12 +58,9 @@
 #include "es2panda.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/spreadElement.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/unionType.h"
-#include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
-#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/memberExpression.h"
@@ -80,9 +77,7 @@
 #include "public/public.h"
 #include "test/utils/checker_test.h"
 #include "test/utils/metadata_test.h"
-#include "util/arktsconfig.h"
 #include "util/eheap.h"
-#include "util/generateBin.h"
 #include "util/helpers.h"
 #include "varbinder/binder.h"
 
@@ -90,6 +85,7 @@
 #include <atomic>
 #include <gtest/gtest.h>
 #include <thread>
+#include <variant>
 #include <vector>
 
 using GlobalObjectTypeTest = test::utils::CheckerTest;
@@ -3688,7 +3684,9 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     auto *read = tir::ValueBuilder(context, arrows[2]).Read(slots[0]);
     invalid.statements.emplace_back(tir::Return {arrows[2], read});
     // A missing constructor operand must fail before publishing either method.
-    EXPECT_EQ(compiler::CommitClosure(context, *reader, std::move(invalid)), nullptr);
+    tir::Value missing {arrows[2], tir::ClosureAllocation {arrows[2]->TsType()}};
+    EXPECT_FALSE(compiler::CommitClosure(context, *reader, std::move(invalid), missing));
+    EXPECT_TRUE(std::holds_alternative<tir::ClosureAllocation>(missing.operation));
     auto prepared = PrepareUnboundClosure(context, source, {prefix.data(), prefix.size()});
     ASSERT_TRUE(prepared);
     ASSERT_EQ(prepared->bodyInputs.Size(), 2U);
@@ -3697,7 +3695,9 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     EXPECT_EQ(prepared->bodyInputs[1]->TsType(), prefix[1]);
 
     tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
-    EXPECT_EQ(compiler::CommitClosure(context, *prepared, std::move(code)), nullptr);
+    tir::Value closure {source, tir::ClosureAllocation {sourceType}};
+    EXPECT_FALSE(compiler::CommitClosure(context, *prepared, std::move(code), closure));
+    EXPECT_TRUE(std::holds_alternative<tir::ClosureAllocation>(closure.operation));
     EXPECT_EQ(context->Names().NextTemporary(), temporary + 1U);
     EXPECT_EQ(binder->FunctionScopes().size(), functions);
     EXPECT_EQ(Program()->GlobalClass()->Body().size(), members);
@@ -3705,12 +3705,11 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
 
     auto *id = tir::ValueBuilder(context, source).Read(prepared->bodyInputs[1]);
     code.statements.emplace_back(tir::Return {source, id});
-    auto *closure = compiler::CommitClosure(context, *prepared, std::move(code));
-    ASSERT_NE(closure, nullptr);
-    auto *allocation = std::get_if<tir::Call>(&closure->operation);
+    ASSERT_TRUE(compiler::CommitClosure(context, *prepared, std::move(code), closure));
+    auto *allocation = std::get_if<tir::Call>(&closure.operation);
     ASSERT_NE(allocation, nullptr);
     EXPECT_EQ(allocation->site.kind, tir::CallSite::Kind::CONSTRUCT);
-    EXPECT_TRUE(Checker()->Relation()->IsRuntimeSubtypeOf(closure->Type(), prepared->physical));
+    EXPECT_TRUE(Checker()->Relation()->IsRuntimeSubtypeOf(closure.Type(), prepared->physical));
     EXPECT_EQ(binder->Program(), Program());
     EXPECT_EQ(source->TsType(), sourceType);
     EXPECT_EQ(source->Function()->Signature(), sourceSignature);
@@ -3719,7 +3718,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     EXPECT_EQ(prepared->implementation->Signature()->ArgCount(), 2U);
     EXPECT_EQ(ReturnedValue(*context->bodies.at(prepared->implementation)), id);
 
-    varbinder::LocalVariable *invoke = closure->Type()->AsObjectType()->InstanceMethods(Checker()).at("invoke");
+    varbinder::LocalVariable *invoke = closure.Type()->AsObjectType()->InstanceMethods(Checker()).at("invoke");
     auto *adapter = invoke->Declaration()->Node()->AsMethodDefinition()->Function();
     auto *result = ReturnedValue(*context->bodies.at(adapter));
     ASSERT_NE(result, nullptr);
@@ -3781,13 +3780,13 @@ TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
     tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
     auto *value = tir::ValueBuilder(context, source).Read(prepared->parameters[0]);
     code.statements.emplace_back(tir::Return {source, value});
-    auto *closure = compiler::CommitClosure(context, *prepared, std::move(code), {});
-    ASSERT_NE(closure, nullptr);
+    tir::Value closure {source, tir::ClosureAllocation {source->TsType()}};
+    ASSERT_TRUE(compiler::CommitClosure(context, *prepared, std::move(code), closure));
     EXPECT_EQ(source->Function()->Signature(), signature);
     EXPECT_EQ(prepared->implementation->Signature()->MinArgCount(), 4U);
     EXPECT_EQ(prepared->implementation->Signature()->ArgCount(), 4U);
 
-    varbinder::LocalVariable *unsafe = closure->Type()->AsObjectType()->InstanceMethods(Checker()).at("unsafeCall");
+    varbinder::LocalVariable *unsafe = closure.Type()->AsObjectType()->InstanceMethods(Checker()).at("unsafeCall");
     auto *adapter = unsafe->Declaration()->Node()->AsMethodDefinition()->Function();
     compiler::UnboxPhase unbox;
     ASSERT_TRUE(unbox.Apply(context));
