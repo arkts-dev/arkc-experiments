@@ -72,18 +72,34 @@ wider carrier. A discarded call must perform any required check.
    elements and field reads. A source assertion and a required storage conversion
    have different elimination rules.
 3. Recompute the obligation in `VerifyCallResult` from the declaration and result
-   using the same checker rule. Check applied refinements separately. This covers
-   ordinary calls and both virtual accessors used by an indexed spread.
+   using [the same checker rule](../../checker/ets/typeCheckingHelpers.cpp).
+   Check applied refinements separately. This covers ordinary calls and both
+   virtual accessors used by an indexed spread.
 4. Perform the check at the producing operation, before any primitive consumer.
    A separate traversal becomes useful only if a later transformation can
    invalidate this decision or a measured optimization needs a wider view.
 
-### Source provenance and remaining gaps
+Unboxing shares one `FieldLayout` per defining storage slot. A definite-assignment
+check tests the loaded slot before any guard on the narrower declared value.
+The verifier checks the layout against the binding and reconstructs the required
+initialization and narrowing checks. Local reads carry their refinement checks
+too. An uninitialized reference can only fill its own storage slot.
+
+For a fixed array, compare the actual runtime element descriptor with the source
+element type before checking the result. A recursive array can be writable
+through a wider view. [Reading or spreading it](../../test/runtime/ets/recursive_array_erasure_read_guard.ets)
+must reject an incompatible element before it reaches the next consumer.
+
+### Source provenance and emission
 
 The design goal is that two otherwise identical physical bodies with different
 source locations emit the same instructions and exception tables. Debug lines,
 scope ranges and diagnostics may differ. Keep source links for these consumers.
 Carry source-derived runtime facts, including memo keys, explicitly in TIR.
+
+The sign of a floating zero belongs to its typed constant. Integer widening
+uses the value that reaches the conversion. A synthetic read may have a
+negative literal as its source location without acquiring its sign.
 
 * Loops, switches and labelled blocks own independent jump targets. Verification
   checks the active stack, continuation kind and observed breaks. A transformation

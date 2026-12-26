@@ -1773,3 +1773,27 @@ created, or `1`, the value after the write in the same iteration?
 **Implementation.** Classic `for` captures the value at closure creation.
 A mutable `for ... of` binding is shared with closures from its own
 iteration. Both behaviors are preserved when constructing typed bodies.
+
+## 86. When should an invalid write to an erased recursive array throw?
+
+```ets
+type Item = string | FixedArray<Item>;
+function overwrite(items: FixedArray<Object>): void { items[0] = new Object(); }
+function count(...items: FixedArray<Object>): int { return items.length; }
+
+let items: FixedArray<Item> = ["ok"];
+overwrite(items);
+count(...items);
+```
+
+**Open.** Does the [array store rule](runtime/plugins/ets/doc/spec_700/7_expressions.rst#L509)
+require `ArrayStoreError` at the write even when the runtime descriptor
+cannot distinguish `Item` from `Object`? Should the language restrict the
+writable conversion in this case?
+
+**Implementation.** The current descriptor permits the write. A subsequent
+read as `Item` throws `ClassCastError`, even when its result is discarded.
+Spreading the array [copies its elements](runtime/plugins/ets/doc/spec_700/7_expressions.rst#L2350)
+and applies the same check before passing the copy to `count`. Previously
+the spread bypassed the check. The [runtime regression](frontend/test/runtime/ets/recursive_array_erasure_read_guard.ets)
+covers both reads and the spread.

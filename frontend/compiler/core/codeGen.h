@@ -49,6 +49,7 @@ struct Arithmetic;
 struct Condition;
 struct Evaluate;
 struct Field;
+struct FieldLayout;
 struct Constant;
 struct SourceCall;
 struct Call;
@@ -256,7 +257,6 @@ public:
     [[nodiscard]] const checker::Checker *Checker() const noexcept;
     [[nodiscard]] const checker::Type *ReturnType() const noexcept;
     [[nodiscard]] bool IsAsync() const noexcept;
-    [[nodiscard]] const checker::ObjectType *ContainingObjectType() const noexcept;
     Emitter *Emitter() const;
     detail::EmitterDependencies *Dependencies() const
     {
@@ -280,8 +280,7 @@ public:
     void AllocateLocal(varbinder::LocalVariable const *variable);
     [[nodiscard]] VReg RegisterFor(const varbinder::LocalVariable *variable) const;
 
-
-    void StoreField(const ir::AstNode *node, const varbinder::Variable *field, VReg receiver = VReg::Invalid());
+    void StoreField(const ir::AstNode *node, tir::FieldLayout const &field, VReg receiver = VReg::Invalid());
 
     [[nodiscard]] VReg GetThisReg() const;
 
@@ -373,7 +372,7 @@ public:
 
     void LoadAccumulatorChar(const ir::AstNode *node, char16_t value);
 
-    void ApplyReadType(const ir::AstNode *node, const checker::Type *slot, const checker::Type *type);
+    void ApplyReadType(const ir::AstNode *node, const checker::Type *slot, const checker::Type *type, bool guard);
     void ApplyConversionCast(const ir::AstNode *node, const checker::Type *targetType);
     void ApplyConversion(const ir::AstNode *node, const checker::Type *targetType);
     void ApplyCast(const ir::AstNode *node, const checker::Type *targetType);
@@ -519,7 +518,7 @@ private:
 
     const VReg dummyReg_ = VReg::RegStart();
 
-    util::StringView FieldReference(ir::ClassProperty const *property, VReg receiver);
+    util::StringView FieldReference(tir::FieldLayout const &field, VReg receiver);
     util::StringView AssemblerReference(util::StringView ref);
 
     util::StringView AssemblerSignatureReference(util::StringView ref);
@@ -616,7 +615,6 @@ private:
 
     VReg acc_ {};
     const checker::Type *targetType_ {};
-    const checker::ObjectType *containingObjectType_ {};
 };
 
 }  // namespace ark::es2panda::compiler

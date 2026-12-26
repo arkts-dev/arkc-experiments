@@ -25,6 +25,7 @@
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeResolver.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/intersectionType.h"
@@ -320,14 +321,32 @@ Type *Checker::GetTypeOfVariable(varbinder::Variable *const var)
     return GetTypeFromVariableDeclaration(this, var);
 }
 
-// Determine if unchecked cast is needed and yield guaranteed source type
+bool Checker::NeedsErasureGuard(Type const *carrier, Type const *result)
+{
+    return carrier != result &&
+           (!Relation()->IsRuntimeSubtypeOf(carrier, result) ||
+            (!Relation()->IsDisjointFromUndefined(carrier) && Relation()->IsDisjointFromUndefined(result)));
+}
+
 Type *Checker::GuaranteedTypeForUncheckedCast(Type *base, Type const *substituted)
 {
-    if (Relation()->IsRuntimeSubtypeOf(base, substituted) &&
-        (Relation()->IsDisjointFromUndefined(base) || !Relation()->IsDisjointFromUndefined(substituted))) {
+    return NeedsErasureGuard(base, substituted) ? base : nullptr;
+}
+
+Type *Checker::GuaranteedTypeForUncheckedArrayRead(Type const *array, Type const *result)
+{
+    auto *element = const_cast<Type *>(array->AsArrayType()->ElementType());
+    RuntimeTypeQuery query(array->Domain());
+    auto const &slot = query.GetArrayElement(array);
+    if (slot.kind == RuntimeType::Kind::PRIMITIVE) {
         return nullptr;
     }
-    return base;
+    // Recursive arrays may have a wider descriptor than their source view.
+    // A write through that wider view can invalidate the next typed read.
+    if (!TypeRelation::IsRuntimeSubtypeOf(array->Domain(), slot, query.Get(element))) {
+        element = GlobalAnyType();
+    }
+    return GuaranteedTypeForUncheckedCast(element, result);
 }
 
 // Determine if substituted property access requires cast from erased type

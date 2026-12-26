@@ -88,6 +88,56 @@ ir::ClassProperty const *FieldStorage(varbinder::Variable const *field)
     return property;
 }
 
+FieldLayout FieldLayout::From(ir::ClassProperty const *slot)
+{
+    return {slot,
+            util::Helpers::GetContainingObjectType(slot),
+            slot->Id()->Name(),
+            slot->TsType(),
+            slot->Id()->Variable()->TsType(),
+            slot->HasAnyModifier(ir::ModifierFlags::STATIC),
+            slot->HasAnyModifier(ir::ModifierFlags::DEFINITE),
+            slot->HasAnyModifier(ir::ModifierFlags::READONLY)};
+}
+
+bool FieldLayout::Matches(varbinder::Variable const *variable) const
+{
+    if (variable == nullptr || declaration == nullptr || declaration != FieldStorage(variable) || owner == nullptr ||
+        storage == nullptr || declared == nullptr) {
+        return false;
+    }
+    auto expected = From(declaration);
+    return owner == expected.owner && name == expected.name && storage == expected.storage &&
+           declared == expected.declared && isStatic == expected.isStatic && definite == expected.definite &&
+           readonly == expected.readonly;
+}
+
+Field::ReadCheck Field::RequiredCheck(checker::TypeRelation *relation) const
+{
+    if (!layout->storage->IsReferenceType()) {
+        return ReadCheck::NONE;
+    }
+    if (checkInitialization && relation->IsDisjointFromUndefined(layout->storage)) {
+        return ReadCheck::STATIC_INITIALIZATION;
+    }
+    return layout->definite ? ReadCheck::DEFINITE_ASSIGNMENT : ReadCheck::NONE;
+}
+
+checker::Type const *Field::ReadCarrier() const
+{
+    return readCheck == ReadCheck::DEFINITE_ASSIGNMENT ? layout->declared : layout->storage;
+}
+
+bool NeedsReadGuard(checker::TypeRelation *relation, checker::Type const *carrier, checker::Type const *result)
+{
+    // A refinement can narrow the source type without changing its descriptor.
+    // Reading undefined itself also requires a check of the loaded reference.
+    return result->IsReferenceType() &&
+           (result->IsUndefinedType() ||
+            (carrier != result &&
+             (!relation->IsSubtypeOf(carrier, result) || relation->GetChecker()->NeedsErasureGuard(carrier, result))));
+}
+
 checker::Type const *ArrayElementType(checker::Checker const *checker, checker::Type const *array)
 {
     auto *element = checker->GetElementTypeOfArray(array);
@@ -276,7 +326,8 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
         return false;
     }
     auto *declaration = target->Function()->Signature();
-    if (declaration == nullptr || target->ArgCount() != declaration->ArgCount() ||
+    if (declaration == nullptr || call.primitiveCast != site.IsPrimitiveCast() ||
+        target->ArgCount() != declaration->ArgCount() ||
         target->HasRestParameter() != declaration->HasRestParameter() ||
         target->HasSignatureFlag(checker::SignatureFlags::STATIC) !=
             declaration->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
@@ -398,39 +449,22 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
                              Locals &locals, ControlTargets &targets);
 
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
-                        std::unordered_set<varbinder::Variable const *> const &locals, Value const &value);
+                        std::unordered_set<varbinder::Variable const *> const &locals, Value const &value,
+                        checker::Type const *initializing = nullptr);
 
 static bool VerifyField(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Field const &field)
 {
-    if (field.variable == nullptr || field.type == nullptr) {
+    if (field.type == nullptr || field.layout == nullptr || !field.layout->Matches(field.variable)) {
         return false;
     }
-    auto *slot = FieldStorage(field.variable);
-    if (slot == nullptr || slot->TsType() == nullptr) {
-        return false;
-    }
-    auto *owner = util::Helpers::GetContainingObjectType(slot);
-    if (owner == nullptr) {
-        return false;
-    }
-    auto *type = slot->TsType();
-    if (field.readCheck != Field::ReadCheck::NONE && !type->IsReferenceType()) {
-        return false;
-    }
-    if (field.readCheck == Field::ReadCheck::STATIC_INITIALIZATION &&
-        (field.receiver != nullptr || !relation->IsDisjointFromUndefined(type))) {
-        return false;
-    }
-    if (field.readCheck == Field::ReadCheck::DEFINITE_ASSIGNMENT &&
-        !slot->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
-        return false;
-    }
-    if (slot->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+    auto *type = field.layout->storage;
+    if (field.layout->isStatic) {
         return field.receiver == nullptr && relation->IsIdenticalTo(type, field.type);
     }
-    return field.receiver != nullptr && VerifyValue(relation, function, locals, *field.receiver) &&
-           Fits(relation, field.receiver->Type(), owner) &&
+    return field.receiver != nullptr && !field.checkInitialization &&
+           VerifyValue(relation, function, locals, *field.receiver) &&
+           Fits(relation, field.receiver->Type(), field.layout->owner) &&
            (type->IsReferenceType() ? field.type->IsReferenceType() : relation->IsIdenticalTo(type, field.type));
 }
 
@@ -464,7 +498,8 @@ static bool VerifyArrayAccess(checker::TypeRelation *relation, ir::ScriptFunctio
                Fits(relation, store->value->Type(), element) &&
                (stops ? array.type->IsNeverType() : relation->IsIdenticalTo(array.type, store->value->Type()));
     }
-    return (read->unchecked == nullptr || (element->IsReferenceType() && read->unchecked->IsReferenceType())) &&
+    auto *guard = relation->GetChecker()->GuaranteedTypeForUncheckedArrayRead(array.arrayType, element);
+    return read->unchecked == guard &&
            (stops ? array.type->IsNeverType() : relation->IsIdenticalTo(array.type, element));
 }
 
@@ -497,7 +532,8 @@ static bool VerifyArrayCopy(checker::TypeRelation *relation, ir::ScriptFunction 
         }
     }
     auto *source = copy.calls ? copy.calls->element.result : ArrayElementType(checker, copy.input->Type());
-    if (!relation->IsIdenticalTo(copy.element->TsType(), source)) {
+    auto *guard = copy.calls ? nullptr : checker->GuaranteedTypeForUncheckedArrayRead(input, source);
+    if (copy.unchecked != guard || !relation->IsIdenticalTo(copy.element->TsType(), source)) {
         return false;
     }
     auto inner = locals;
@@ -619,23 +655,25 @@ static bool VerifyEvaluation(checker::TypeRelation *relation, ir::ScriptFunction
                              std::unordered_set<varbinder::Variable const *> &locals, Evaluate const &statement,
                              varbinder::Scope const *scope)
 {
-    if (statement.value == nullptr || !VerifyValue(relation, function, locals, *statement.value)) {
+    auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination);
+    auto *initializing = local != nullptr && *local != nullptr ? (*local)->TsType() : nullptr;
+    if (statement.value == nullptr || !VerifyValue(relation, function, locals, *statement.value, initializing)) {
         return false;
     }
     if (auto *field = std::get_if<Field>(&statement.destination)) {
-        if (field->readCheck != Field::ReadCheck::NONE || !VerifyField(relation, function, locals, *field)) {
+        if (field->readCheck != Field::ReadCheck::NONE || field->guard || field->checkInitialization ||
+            !VerifyField(relation, function, locals, *field)) {
             return false;
         }
-        auto *slot = FieldStorage(field->variable);
+        auto *slot = field->layout;
         // An explicit write to a readonly static slot is permitted during
         // initialization of its declaring class, including module storage.
-        bool const readonlyStatic = field->receiver == nullptr && slot->HasAnyModifier(ir::ModifierFlags::READONLY);
-        bool const ownsInitialization =
-            function->IsStaticBlock() && slot->Parent() == function->Signature()->Owner()->GetDeclNode();
-        if ((readonlyStatic && !ownsInitialization) || !Fits(relation, statement.value->Type(), slot->TsType())) {
+        bool const readonlyStatic = slot->isStatic && slot->readonly;
+        bool const ownsInitialization = function->IsStaticBlock() && slot->owner == function->Signature()->Owner();
+        if ((readonlyStatic && !ownsInitialization) || !Fits(relation, statement.value->Type(), slot->storage)) {
             return false;
         }
-    } else if (auto *local = std::get_if<varbinder::LocalVariable *>(&statement.destination)) {
+    } else if (local != nullptr) {
         auto *slot = *local;
         if (slot == nullptr || slot->TsType() == nullptr ||
             (scope != nullptr ? slot->GetScope() != scope : slot->Declaration() != nullptr) ||
@@ -676,7 +714,8 @@ static bool VerifyArrayAllocation(checker::TypeRelation *relation, ir::ScriptFun
 }
 
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
-                        std::unordered_set<varbinder::Variable const *> const &locals, Value const &value)
+                        std::unordered_set<varbinder::Variable const *> const &locals, Value const &value,
+                        checker::Type const *initializing)
 {
     auto *type = value.Type();
     if (value.origin == nullptr || type == nullptr || type->IsTypeError() ||
@@ -696,12 +735,15 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         },
         [&](Constant const &constant) { return VerifyConstant(relation->GetChecker(), constant); },
         [&](Trap const &) { return type->IsNeverType(); },
-        [&](UninitializedReference const &) { return type->IsReferenceType(); },
+        [&](UninitializedReference const &) { return type == initializing && type->IsReferenceType(); },
         [&](LocalRead const &read) {
             if (!IsLocal(function, locals, read.variable)) {
                 return false;
             }
             auto *slot = read.variable->TsType();
+            if (read.guard != NeedsReadGuard(relation, slot, type)) {
+                return false;
+            }
             return slot->IsReferenceType() ? type->IsReferenceType() && relation->IsRuntimeSubtypeOf(type, slot)
                                            : relation->IsIdenticalTo(slot, type);
         },
@@ -709,7 +751,10 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
             return IsLocal(function, locals, write.variable) && valid(write.value) &&
                    Fits(relation, write.value->Type(), write.variable->TsType());
         },
-        [&](Field const &field) { return VerifyField(relation, function, locals, field); },
+        [&](Field const &field) {
+            return VerifyField(relation, function, locals, field) && field.readCheck == field.RequiredCheck(relation) &&
+                   field.guard == NeedsReadGuard(relation, field.ReadCarrier(), field.type);
+        },
         [&](ArrayAllocation const &array) { return VerifyArrayAllocation(relation, function, locals, array); },
         [&](ArrayLiteral const &literal) {
             if (!type->IsArrayType() && !type->IsResizableArrayType()) {
@@ -1092,7 +1137,8 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
         if (auto *init = std::get_if<InitializeField>(&operation)) {
             bool const isStatic = function->IsStaticBlock();
             if (targets.returnType == nullptr || (!isStatic && !function->IsConstructor()) || init->field == nullptr ||
-                init->field->HasAnyModifier(ir::ModifierFlags::STATIC) != isStatic ||
+                init->layout == nullptr || !init->layout->Matches(init->field->Key()->Variable()) ||
+                init->layout->isStatic != isStatic ||
                 init->field->Parent() != function->Signature()->Owner()->GetDeclNode()) {
                 return false;
             }
@@ -1101,11 +1147,12 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
                 return false;
             }
             bool const needsStore =
-                isStatic || init->field->Value() != nullptr ||
+                isStatic || init->hasInitializer ||
                 (slot->IsReferenceType() && !init->field->HasAnyModifier(ir::ModifierFlags::OVERRIDE));
             if ((init->value != nullptr) != needsStore ||
-                (needsStore && (!VerifyValue(relation, function, locals, *init->value) ||
-                                !Fits(relation, init->value->Type(), slot)))) {
+                (needsStore &&
+                 (!VerifyValue(relation, function, locals, *init->value, init->hasInitializer ? nullptr : slot) ||
+                  !Fits(relation, init->value->Type(), init->layout->storage)))) {
                 return false;
             }
             continue;

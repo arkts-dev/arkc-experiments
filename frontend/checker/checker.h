@@ -262,7 +262,9 @@ public:
     void InitializeBuiltins(varbinder::Binder *varbinder);
     bool StartChecker([[maybe_unused]] varbinder::Binder *varbinder, const util::Options &options);
     Type *GetTypeOfVariable([[maybe_unused]] varbinder::Variable *var);
+    bool NeedsErasureGuard(Type const *carrier, Type const *result);
     Type *GuaranteedTypeForUncheckedCast(Type *base, Type const *substituted);
+    Type *GuaranteedTypeForUncheckedArrayRead(Type const *array, Type const *result);
     Type *GuaranteedTypeForUncheckedCallReturn(Signature const *sig);
     Type *GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *prop);
 

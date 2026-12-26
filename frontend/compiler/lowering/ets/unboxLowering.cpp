@@ -518,8 +518,7 @@ static tir::Value const *ConvertValue(UnboxContext *ctx, tir::Value const *input
 
 // Flow refinement changes the type observed on a read, never the register
 // holding the local. The runtime type query projects nested array elements.
-template <typename Type>
-static Type *LowerReadType(UnboxContext *ctx, Type *checked, checker::Type *slot)
+static checker::Type const *LowerReadType(UnboxContext *ctx, checker::Type const *checked, checker::Type const *slot)
 {
     return slot->IsPrimitiveType() ? slot : ctx->checker->MaybeBoxType(checked);
 }
@@ -560,26 +559,37 @@ static tir::Condition LowerCondition(UnboxContext *ctx, tir::Condition condition
     return condition;
 }
 
-static tir::Field LowerField(UnboxContext *ctx, tir::Field const &field)
+static tir::FieldLayout const *LowerFieldLayout(UnboxContext *ctx, varbinder::Variable const *variable)
 {
-    auto *slot = const_cast<ir::ClassProperty *>(tir::FieldStorage(field.variable));
-    HandleDeclarationNode(ctx, slot);
-    if (field.receiver == nullptr) {
-        return {nullptr, field.variable, slot->TsType()};
+    auto *slot = const_cast<ir::ClassProperty *>(tir::FieldStorage(variable));
+    if (auto it = ctx->fields.find(slot); it != ctx->fields.end()) {
+        return it->second;
     }
-    auto *receiver = LowerValue(ctx, field.receiver);
-    receiver = ConvertValue(ctx, receiver, util::Helpers::GetContainingObjectType(slot));
-    auto *type =
-        LowerReadType(ctx, field.type != nullptr ? field.type : slot->Id()->Variable()->TsType(), slot->TsType());
-    return {receiver, field.variable, type};
+    HandleDeclarationNode(ctx, slot);
+    auto *layout = ctx->allocator->New<tir::FieldLayout>(tir::FieldLayout::From(slot));
+    ctx->fields.emplace(slot, layout);
+    return layout;
+}
+
+static tir::Field LowerField(UnboxContext *ctx, tir::Field field)
+{
+    auto *layout = LowerFieldLayout(ctx, field.variable);
+    field.layout = layout;
+    if (field.receiver != nullptr) {
+        field.receiver = ConvertValue(ctx, LowerValue(ctx, field.receiver), layout->owner);
+        auto *type = field.type != nullptr ? field.type : layout->declared;
+        field.type = LowerReadType(ctx, type, layout->storage);
+    } else {
+        field.type = layout->storage;
+    }
+    return field;
 }
 
 static tir::Value const *LowerFieldRead(UnboxContext *ctx, ir::AstNode const *origin, tir::Field const &field)
 {
     auto values = Values(ctx, origin);
     auto read = LowerField(ctx, field);
-    auto *slot = tir::FieldStorage(field.variable);
-    auto *type = slot->TsType();
+    auto *type = read.layout->storage;
     auto *relation = ctx->checker->Relation();
     if (relation->IsSubtypeOf(type, ctx->checker->GlobalNeverType())) {
         auto *trap = values.CreateTrap();
@@ -592,14 +602,8 @@ static tir::Value const *LowerFieldRead(UnboxContext *ctx, ir::AstNode const *or
         return values.CreateSequence(std::move(sequence));
     }
 
-    if (type->IsReferenceType()) {
-        if (field.readCheck == tir::Field::ReadCheck::STATIC_INITIALIZATION &&
-            relation->IsDisjointFromUndefined(type)) {
-            read.readCheck = tir::Field::ReadCheck::STATIC_INITIALIZATION;
-        } else if (slot->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
-            read.readCheck = tir::Field::ReadCheck::DEFINITE_ASSIGNMENT;
-        }
-    }
+    read.readCheck = read.RequiredCheck(relation);
+    read.guard = tir::NeedsReadGuard(relation, read.ReadCarrier(), read.type);
     return values.CreateFieldRead(read);
 }
 
@@ -612,8 +616,9 @@ static tir::Value const *LowerArrayAccess(UnboxContext *ctx, ir::AstNode const *
     access.receiver = ConvertValue(ctx, receiver, access.arrayType);
     if (auto *read = std::get_if<tir::ArrayAccess::Element>(&access.operation)) {
         read->index = LowerValue(ctx, read->index);
-        access.type = read->index->Type()->IsNeverType() ? ctx->checker->GlobalNeverType()
-                                                         : tir::ArrayElementType(ctx->checker, access.arrayType);
+        auto *element = tir::ArrayElementType(ctx->checker, access.arrayType);
+        read->unchecked = ctx->checker->GuaranteedTypeForUncheckedArrayRead(access.arrayType, element);
+        access.type = read->index->Type()->IsNeverType() ? ctx->checker->GlobalNeverType() : element;
     } else if (auto *store = std::get_if<tir::ArrayAccess::Store>(&access.operation)) {
         store->index = LowerValue(ctx, store->index);
         auto *element = tir::ArrayElementType(ctx->checker, access.arrayType);
@@ -660,6 +665,9 @@ static tir::Value const *LowerArrayCopy(UnboxContext *ctx, ir::AstNode const *or
         copy.calls = &*calls;
     }
     auto *element = copy.calls ? copy.calls->element.result : tir::ArrayElementType(ctx->checker, copy.input->Type());
+    if (!copy.calls) {
+        copy.unchecked = ctx->checker->GuaranteedTypeForUncheckedArrayRead(copy.input->Type(), element);
+    }
     copy.element->SetTsType(const_cast<checker::Type *>(element));
     auto *result = tir::ArrayElementType(ctx->checker, copy.type);
     copy.converted = ConvertValue(ctx, LowerValue(ctx, copy.converted), result);
@@ -720,9 +728,8 @@ static tir::Evaluate LowerEvaluation(UnboxContext *ctx, tir::Evaluate statement)
     statement.value = LowerValue(ctx, statement.value);
     if (auto *field = std::get_if<tir::Field>(&statement.destination)) {
         *field = LowerField(ctx, *field);
-        auto *slot = tir::FieldStorage(field->variable);
         statement.value = ConvertValue(ctx, statement.value, field->type);
-        statement.value = ConvertValue(ctx, statement.value, slot->TsType());
+        statement.value = ConvertValue(ctx, statement.value, field->layout->storage);
     }
     return statement;
 }
@@ -815,16 +822,18 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         },
         [&](tir::LocalRead const &read) {
             auto *slot = read.variable->TsType();
-            if (read.refinement == nullptr) {
-                return value->Type() == slot ? value : values.CreateRead(read.variable);
-            }
-            auto *type = LowerReadType(ctx, read.refinement, slot);
+            auto *type = read.refinement == nullptr ? slot : LowerReadType(ctx, read.refinement, slot);
+            auto *relation = ctx->checker->Relation();
             // A non-null T in an Object slot can still erase to Any. Load the
             // actual register type and check the refinement separately.
-            if (slot->IsReferenceType() && !ctx->checker->Relation()->IsRuntimeSubtypeOf(type, slot)) {
+            if (slot != type && slot->IsReferenceType() && !relation->IsRuntimeSubtypeOf(type, slot)) {
                 return values.CreateConversion(values.CreateRead(read.variable), type);
             }
-            return type == read.refinement ? value : values.CreateRead(read.variable, type);
+            bool const guard = tir::NeedsReadGuard(relation, slot, type);
+            if (value->Type() == type && read.guard == guard) {
+                return value;
+            }
+            return values.CreatePhysicalRead(read.variable, read.refinement == nullptr ? nullptr : type, guard);
         },
         [&](tir::LocalWrite const &write) {
             auto *input = ConvertValue(ctx, LowerValue(ctx, write.value), write.variable->TsType());
@@ -987,14 +996,16 @@ static tir::Statement LowerStatement(UnboxContext *ctx, tir::Statement const &st
     }
     if (auto *init = std::get_if<tir::InitializeField>(&statement)) {
         HandleDeclarationNode(ctx, init->field);
+        auto lowered = *init;
+        lowered.layout = LowerFieldLayout(ctx, init->field->Key()->Variable());
         auto *slot = init->field->TsType();
-        auto *value = init->value;
-        if (value != nullptr) {
-            value = ConvertValue(ctx, LowerValue(ctx, value), slot);
+        if (init->value != nullptr) {
+            auto *value = ConvertValue(ctx, LowerValue(ctx, init->value), slot);
+            lowered.value = ConvertValue(ctx, value, lowered.layout->storage);
         } else if (slot->IsReferenceType() && !init->field->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
-            value = LowerStorageDefault(ctx, init->field, slot);
+            lowered.value = LowerStorageDefault(ctx, init->field, slot);
         }
-        return tir::InitializeField {init->field, value};
+        return lowered;
     }
     if (auto *evaluation = std::get_if<tir::Evaluate>(&statement)) {
         return LowerEvaluation(ctx, *evaluation);

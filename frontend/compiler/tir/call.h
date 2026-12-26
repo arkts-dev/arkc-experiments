@@ -70,6 +70,7 @@ struct CallSite {
 
     size_t ParameterCount() const;
     checker::Type const *ParameterType(size_t index) const;
+    bool IsPrimitiveCast() const;
 };
 
 // Function objects implement the same erased interface that callers invoke.

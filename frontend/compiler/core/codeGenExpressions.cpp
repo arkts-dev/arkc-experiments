@@ -34,22 +34,8 @@
 #include "generated/isa.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
-#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/base/spreadElement.h"
-#include "ir/base/templateElement.h"
-#include "ir/ets/module.h"
-#include "ir/expression.h"
-#include "ir/expressions/binaryExpression.h"
-#include "ir/expressions/callExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/memberExpression.h"
-#include "ir/expressions/templateLiteral.h"
-#include "ir/expressions/unaryExpression.h"
-#include "ir/statement.h"
-#include "ir/ts/tsInterfaceDeclaration.h"
 #include "libarkbase/compat/macros.h"
 #include "parser/program/program.h"
 #include "public/public.h"
@@ -94,27 +80,13 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
       scopeInsnRanges_(allocator->Adapter()),
       sa_(this),
       ra_(this, spiller),
-      rra_(this, spiller),
-      containingObjectType_(util::Helpers::GetContainingObjectType(RootNode()))
+      rra_(this, spiller)
 {
     const auto *emissionProgram = context->parserProgram;
     if (context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
         emissionProgram = topScope_->DeclaringProgram();
     }
     dependencies_ = Emitter()->DependenciesForProgram(emissionProgram);
-}
-
-static bool IsNegativeZeroUnaryLiteral(const ir::AstNode *node)
-{
-    if (node == nullptr || !node->IsUnaryExpression()) {
-        return false;
-    }
-    auto *const unary = node->AsUnaryExpression();
-    if (unary->OperatorType() != lexer::TokenType::PUNCTUATOR_MINUS || !unary->Argument()->IsNumberLiteral()) {
-        return false;
-    }
-    const auto *const literal = unary->Argument()->AsNumberLiteral();
-    return literal->Number().CanGetValue<int64_t>() && literal->Number().GetValue<int64_t>() == 0;
 }
 
 void CodeGen::SetAccumulatorType(const checker::Type *type)
@@ -144,11 +116,6 @@ bool CodeGen::IsAsync() const noexcept
      * for compatibility with existing logic
      */
     return RootNode()->AsScriptFunction()->IsDeclaredAsync();
-}
-
-const checker::ObjectType *CodeGen::ContainingObjectType() const noexcept
-{
-    return containingObjectType_;
 }
 
 Emitter *CodeGen::Emitter() const
@@ -183,19 +150,6 @@ IRNode *CodeGen::EmitCallInstruction(const ir::AstNode *node, util::StringView n
         default:
             return Rra().Emit<Range>(node, first, count, name, first);
     }
-}
-
-static bool IsPrimitiveCast(tir::CallSite const &site)
-{
-    if (site.kind != tir::CallSite::Kind::STATIC || site.target->ArgCount() != 1 || site.target->HasRestParameter() ||
-        !site.target->HasFunction() || !site.target->Params().front()->TsType()->IsPrimitiveType() ||
-        !site.target->Owner()->IsBoxedPrimitive()) {
-        return false;
-    }
-    auto name = site.target->Function()->Id()->Name();
-    return name == Signatures::BYTE_CAST || name == Signatures::SHORT_CAST || name == Signatures::INT_CAST ||
-           name == Signatures::LONG_CAST || name == Signatures::FLOAT_CAST || name == Signatures::DOUBLE_CAST ||
-           name == Signatures::CHAR_CAST;
 }
 
 static void EmitPrimitiveCast(CodeGen *codegen, ir::AstNode const *origin, checker::Type const *result)
@@ -394,7 +348,7 @@ void CodeGen::EmitEvaluation(tir::Evaluate const &statement)
         return;
     }
     if (field != nullptr) {
-        StoreField(statement.value->origin, field->variable, receiver);
+        StoreField(statement.value->origin, *field->layout, receiver);
     } else if (local != nullptr) {
         auto *decl = (*local)->Declaration();
         DefineLocal(decl != nullptr ? decl->Node() : statement.value->origin, *local);
@@ -417,7 +371,7 @@ void CodeGen::EmitValue(tir::Value const &value)
         },
         [&](tir::LocalRead const &read) {
             LoadAccumulator(origin, RegisterFor(read.variable));
-            ApplyReadType(origin, read.variable->TsType(), value.Type());
+            ApplyReadType(origin, read.variable->TsType(), value.Type(), read.guard);
         },
         [&](tir::LocalWrite const &write) {
             RegScope scope(this);
@@ -510,7 +464,7 @@ void CodeGen::EmitValue(tir::Value const &value)
 
 void CodeGen::EmitCall(tir::Call const &call)
 {
-    if (IsPrimitiveCast(call.site)) {
+    if (call.primitiveCast) {
         auto *operand = call.inputs.front();
         EmitValue(*operand);
         return EmitPrimitiveCast(this, operand->origin, call.site.result);
@@ -679,22 +633,21 @@ util::StringView CodeGen::AssemblerReference(checker::Signature const *sig)
     return AssemblerSignatureReference(sig->InternalName());  // simplify
 }
 
-util::StringView CodeGen::FieldReference(ir::ClassProperty const *property, [[maybe_unused]] VReg receiver)
+util::StringView CodeGen::FieldReference(tir::FieldLayout const &field, [[maybe_unused]] VReg receiver)
 {
-    ES2PANDA_ASSERT(property != nullptr);
-    ES2PANDA_ASSERT(receiver.IsInvalid() == property->HasAnyModifier(ir::ModifierFlags::STATIC));
-    ES2PANDA_ASSERT(property->TsType() != nullptr);
-    Emitter()->AddDependence(Dependencies(), property);
-    std::string ref(ToAssemblerType(util::Helpers::GetContainingObjectType(property)).Utf8());
-    ref.append(Signatures::METHOD_SEPARATOR).append(property->Id()->Name().Utf8());
+    ES2PANDA_ASSERT(field.declaration != nullptr);
+    ES2PANDA_ASSERT(receiver.IsInvalid() == field.isStatic);
+    ES2PANDA_ASSERT(field.storage != nullptr);
+    Emitter()->AddDependence(Dependencies(), field.declaration);
+    std::string ref(ToAssemblerType(field.owner).Utf8());
+    ref.append(Signatures::METHOD_SEPARATOR).append(field.name.Utf8());
     return util::StringView(*ProgElement()->Strings().emplace(std::move(ref)).first);
 }
 
-void CodeGen::StoreField(ir::AstNode const *node, varbinder::Variable const *field, VReg receiver)
+void CodeGen::StoreField(ir::AstNode const *node, tir::FieldLayout const &field, VReg receiver)
 {
-    auto *property = tir::FieldStorage(field);
-    auto name = FieldReference(property, receiver);
-    auto *type = property->TsType();
+    auto name = FieldReference(field, receiver);
+    auto *type = field.storage;
     ApplyConversion(node, type);
     if (receiver.IsInvalid()) {
         if (type->IsReferenceType()) {
@@ -719,7 +672,7 @@ void CodeGen::EmitField(ir::AstNode const *origin, tir::Field const &read)
     auto receiver = VReg::Invalid();
     if (read.receiver != nullptr) {
         auto *local = read.receiver->GetIf<tir::LocalRead>();
-        if (local != nullptr && local->refinement == nullptr) {
+        if (local != nullptr && local->refinement == nullptr && !local->guard) {
             receiver = RegisterFor(local->variable);
         } else {
             EmitValue(*read.receiver);
@@ -730,9 +683,8 @@ void CodeGen::EmitField(ir::AstNode const *origin, tir::Field const &read)
         }
     }
 
-    auto *property = tir::FieldStorage(read.variable);
-    auto name = FieldReference(property, receiver);
-    auto *type = property->TsType();
+    auto name = FieldReference(*read.layout, receiver);
+    auto *type = read.layout->storage;
     if (receiver.IsInvalid()) {
         if (type->IsReferenceType()) {
             Sa().Emit<LdstaticObj>(origin, name);
@@ -761,9 +713,9 @@ void CodeGen::EmitField(ir::AstNode const *origin, tir::Field const &read)
         EmitNullishException(origin);
         SetLabel(origin, defined);
         LoadAccumulator(origin, value);
-        SetAccumulatorType(property->Id()->Variable()->TsType());
+        SetAccumulatorType(read.layout->declared);
     }
-    ApplyReadType(origin, GetAccumulatorType(), read.type);
+    ApplyReadType(origin, GetAccumulatorType(), read.type, read.guard);
 }
 
 void CodeGen::CreateBigIntObject(const ir::AstNode *node, VReg arg0, std::string_view signature)
@@ -954,14 +906,11 @@ static bool IsInvocationInterface(checker::Type const *source, checker::Type con
     return runtime.Get(source) == runtime.Get(target);
 }
 
-void CodeGen::ApplyReadType(const ir::AstNode *node, const checker::Type *slot, const checker::Type *type)
+void CodeGen::ApplyReadType(const ir::AstNode *node, const checker::Type *slot, const checker::Type *type, bool guard)
 {
     if (type->IsReferenceType()) {
         SetAccumulatorType(slot);
-        // A refinement can have a wider declaration slot. An undefined
-        // read still needs its carrier check even for identical source types.
-        auto *relation = Checker()->Relation();
-        if (type->IsUndefinedType() || !relation->IsSubtypeOf(slot, type) || !relation->IsRuntimeSubtypeOf(slot, type)) {
+        if (guard) {
             CheckedReferenceNarrowing(node, type);
         }
     } else if (type->IsPrimitiveType()) {
@@ -1277,9 +1226,6 @@ void CodeGen::CastToShort([[maybe_unused]] const ir::AstNode *node)
 void CodeGen::CastToDouble(const ir::AstNode *node)
 {
     auto typeKind = checker::Checker::TypeKind(GetAccumulatorType());
-    const bool preserveNegativeZero = IsNegativeZeroUnaryLiteral(node);
-    bool needsNegate = false;
-
     switch (typeKind) {
         case checker::TypeFlag::DOUBLE: {
             return;
@@ -1293,12 +1239,10 @@ void CodeGen::CastToDouble(const ir::AstNode *node)
         case checker::TypeFlag::SHORT:
         case checker::TypeFlag::INT: {
             Sa().Emit<I32tof64>(node);
-            needsNegate = preserveNegativeZero;
             break;
         }
         case checker::TypeFlag::LONG: {
             Sa().Emit<I64tof64>(node);
-            needsNegate = preserveNegativeZero;
             break;
         }
         case checker::TypeFlag::FLOAT: {
@@ -1314,9 +1258,6 @@ void CodeGen::CastToDouble(const ir::AstNode *node)
         }
     }
 
-    if (needsNegate) {
-        Sa().Emit<FnegWide>(node);
-    }
     SetAccumulatorType(Checker()->GlobalDoubleType());
 }
 
@@ -2344,7 +2285,7 @@ void CodeGen::EmitArrayCopy(ir::AstNode const *node, tir::ArrayCopy const &copy)
             MoveAccToReg(node);
             EmitInvocation(copy.calls->element, first, 2U);
         } else {
-            LoadArrayElement(node, source, copy.element->TsType(), nullptr);
+            LoadArrayElement(node, source, copy.element->TsType(), copy.unchecked);
         }
         StoreAccumulator(node, RegisterFor(copy.element));
         EmitValue(*copy.converted);

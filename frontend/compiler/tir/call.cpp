@@ -24,6 +24,7 @@
 #include "compiler/tir/call.h"
 #include "compiler/tir/value.h"
 #include "generated/diagnostic.h"
+#include "generated/signatures.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -172,6 +173,20 @@ SourceCall AccessorCall::View() const
     auto *receiver = site_.HasReceiver() ? member_->Object() : nullptr;
     auto *receiverType = site_.HasReceiver() ? compiler::GetMemberReceiverType(member_) : nullptr;
     return {site_, {arguments_.data(), count_}, receiver, receiverType};
+}
+
+bool CallSite::IsPrimitiveCast() const
+{
+    if (kind != Kind::STATIC || !target->HasFunction() || target->ArgCount() != 1 || target->HasRestParameter() ||
+        !target->Params().front()->TsType()->IsPrimitiveType() || target->Owner() == nullptr ||
+        !target->Owner()->IsBoxedPrimitive() || target->Function()->Id() == nullptr) {
+        return false;
+    }
+    using compiler::Signatures;
+    auto name = target->Function()->Id()->Name();
+    return name == Signatures::BYTE_CAST || name == Signatures::SHORT_CAST || name == Signatures::INT_CAST ||
+           name == Signatures::LONG_CAST || name == Signatures::FLOAT_CAST || name == Signatures::DOUBLE_CAST ||
+           name == Signatures::CHAR_CAST;
 }
 
 SourceCall SourceCall::From(ir::CallExpression const *expr)

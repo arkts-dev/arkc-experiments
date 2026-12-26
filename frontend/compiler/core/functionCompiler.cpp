@@ -370,9 +370,8 @@ static bool CompileTypedStatements(CodeGen *etsg, ArenaVector<tir::Statement> co
                 if (etsg->GetAccumulatorType()->IsNeverType() && !init->value->Is<tir::UninitializedReference>()) {
                     return false;
                 }
-                auto receiver =
-                    init->field->HasAnyModifier(ir::ModifierFlags::STATIC) ? VReg::Invalid() : etsg->GetThisReg();
-                etsg->StoreField(init->field, init->field->Key()->Variable(), receiver);
+                auto receiver = init->layout->isStatic ? VReg::Invalid() : etsg->GetThisReg();
+                etsg->StoreField(init->field, *init->layout, receiver);
             }
             continue;
         }

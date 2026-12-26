@@ -4284,16 +4284,7 @@ static checker::Type *AdjustMemberType(Checker *checker, ir::MemberExpression *e
     } else if (expr->PropVar() != nullptr && !Checker::IsVariableGetterSetter(expr->PropVar())) {
         uncheckedType = checker->GuaranteedTypeForUncheckedPropertyAccess(expr->PropVar());
     } else if (expr->IsComputed() && objType->IsArrayType()) {
-        auto *element = objType->AsArrayType()->ElementType();
-        RuntimeTypeQuery query(objType->Domain());
-        auto const &slot = query.GetArrayElement(objType);
-        // A recursive descriptor may use a wider reference carrier. Reads still
-        // need the source element's guard after writes through a broader view.
-        if (slot.kind != RuntimeType::Kind::PRIMITIVE &&
-            !TypeRelation::IsRuntimeSubtypeOf(objType->Domain(), slot, query.Get(element))) {
-            element = checker->GlobalAnyType();
-        }
-        uncheckedType = checker->GuaranteedTypeForUncheckedCast(element, type);
+        uncheckedType = checker->GuaranteedTypeForUncheckedArrayRead(objType, type);
     } else if (expr->IsComputed() && objType->IsTupleType()) {
         if (!checker->ValidateTupleIndex(objType->AsTupleType(), expr, false)) {
             return checker->InvalidateType(expr);

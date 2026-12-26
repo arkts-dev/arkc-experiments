@@ -20,8 +20,10 @@
 #include "compiler/lowering/phase.h"
 
 #include <unordered_set>
+#include <unordered_map>
 
 namespace ark::es2panda::tir {
+struct FieldLayout;
 struct Value;
 }
 
@@ -42,6 +44,7 @@ struct UnboxContext final {
     ArenaAllocator *allocator;
     std::unordered_set<ir::AstNode *> handled;
     std::unordered_set<tir::Value const *> resolving;
+    std::unordered_map<ir::ClassProperty const *, tir::FieldLayout const *> fields;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 // NOLINTEND(cppcoreguidelines-pro-type-member-init)

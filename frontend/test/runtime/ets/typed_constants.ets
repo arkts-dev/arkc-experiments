@@ -21,6 +21,8 @@ function large(): long { return identity<long>(9007199254740993); }
 function narrow(): byte { return 127; }
 function half(): float { return identity<float>(0.5f); }
 function negativeZero(): double { return -0.0; }
+function negativeZeroLiteral(): double { return -0; }
+function widenInteger(value: int): double { return -value; }
 function boxed(): Object { return 17; }
 function letter(): char { return identity<char>(c'λ'); }
 function empty(): string | null { return null; }
@@ -31,6 +33,9 @@ function main(): void {
     arktest.assertEQ(narrow(), 127);
     arktest.assertEQ(half(), 0.5f);
     arktest.assertEQ(1.0 / negativeZero(), Double.NEGATIVE_INFINITY);
+    arktest.assertEQ(1.0 / negativeZeroLiteral(), Double.NEGATIVE_INFINITY);
+    arktest.assertEQ(1.0 / widenInteger(0), Double.POSITIVE_INFINITY);
+    arktest.assertEQ(widenInteger(7), -7.0);
     arktest.assertTrue(boxed() instanceof Int);
     arktest.assertEQ(letter(), c'λ');
     arktest.assertTrue(empty() === null);

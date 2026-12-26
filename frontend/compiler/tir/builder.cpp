@@ -62,6 +62,13 @@ Value const *ValueBuilder::CreateRead(varbinder::LocalVariable const *variable, 
     return Make(LocalRead {variable, refinement});
 }
 
+Value const *ValueBuilder::CreatePhysicalRead(varbinder::LocalVariable const *variable, checker::Type const *refinement,
+                                              bool guard) const
+{
+    ES2PANDA_ASSERT(variable != nullptr);
+    return Make(LocalRead {variable, refinement, guard});
+}
+
 Value const *ValueBuilder::CreateWrite(varbinder::LocalVariable const *variable, Value const *input, bool postfix) const
 {
     ES2PANDA_ASSERT(variable != nullptr && input != nullptr);
@@ -123,7 +130,7 @@ Value const *ValueBuilder::CreateCall(CallSite const &site, ArenaVector<Value co
 {
     ES2PANDA_ASSERT(site.target != nullptr && site.result != nullptr);
     ctx_->GetChecker()->Types().CheckDomain(site.target->Domain());
-    return Make(Call {site, std::move(inputs)});
+    return Make(Call {site, std::move(inputs), site.IsPrimitiveCast()});
 }
 
 Value const *ValueBuilder::CreateClosure(checker::Type const *type) const

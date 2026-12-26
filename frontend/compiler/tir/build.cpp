@@ -1881,9 +1881,7 @@ static tir::Value const *BuildFieldRead(BodyBuilder const &body, ir::AstNode con
         bool const checkedByUse =
             parent != nullptr && (parent->IsMemberExpression() ||
                                   (parent->IsCallExpression() && parent->AsCallExpression()->Callee() == origin));
-        if (!checkedByUse) {
-            field.readCheck = tir::Field::ReadCheck::STATIC_INITIALIZATION;
-        }
+        field.checkInitialization = !checkedByUse;
     }
     return body.Values(origin).CreateFieldRead(field);
 }

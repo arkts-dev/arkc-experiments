@@ -68,6 +68,8 @@ public:
     varbinder::LocalVariable *Bind(Block &block, Value const *initializer) const;
     Value const *CreateTemporary(Block &block, Value const *initializer) const;
     Value const *CreateRead(varbinder::LocalVariable const *variable, checker::Type const *refinement = nullptr) const;
+    Value const *CreatePhysicalRead(varbinder::LocalVariable const *variable, checker::Type const *refinement,
+                                    bool guard) const;
     Value const *CreateWrite(varbinder::LocalVariable const *variable, Value const *input, bool postfix = false) const;
     Value const *CreateFieldRead(Field field) const;
     Value const *CreateDefault(checker::Type const *type) const;

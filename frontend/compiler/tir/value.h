@@ -108,7 +108,10 @@ struct LocalRead {
     // Unboxing rebuilds a plain read if the slot changes representation.
     // A flow refinement can require an additional check.
     checker::Type const *refinement {};
+    bool guard {};
 };
+
+bool NeedsReadGuard(checker::TypeRelation *relation, checker::Type const *carrier, checker::Type const *result);
 
 struct LocalWrite {
     varbinder::LocalVariable const *variable;
@@ -120,6 +123,22 @@ struct LocalWrite {
 // A field override initializes the inherited slot. Substitution changes
 // the type exposed at the use site. The storage declaration stays the same.
 ir::ClassProperty const *FieldStorage(varbinder::Variable const *field);
+
+// One physical layout per defining slot. The declaration is retained for
+// dependency tracking and verification. Reads and writes share the layout.
+struct FieldLayout {
+    ir::ClassProperty const *declaration;
+    checker::ObjectType const *owner;
+    util::StringView name;
+    checker::Type const *storage;
+    checker::Type const *declared;
+    bool isStatic;
+    bool definite;
+    bool readonly;
+
+    static FieldLayout From(ir::ClassProperty const *slot);
+    bool Matches(varbinder::Variable const *variable) const;
+};
 
 struct Field {
     // Checked static reads request an initialization check unless the use
@@ -133,6 +152,12 @@ struct Field {
     // unboxing. An applied receiver may supply a distinct use-site type.
     checker::Type const *type {};
     ReadCheck readCheck {ReadCheck::NONE};
+    bool checkInitialization {};
+    bool guard {};
+    FieldLayout const *layout {};
+
+    ReadCheck RequiredCheck(checker::TypeRelation *relation) const;
+    checker::Type const *ReadCarrier() const;
 };
 
 checker::Type const *ArrayElementType(checker::Checker const *checker, checker::Type const *array);
@@ -192,6 +217,8 @@ struct ArrayCopy {
     Value const *converted;
     // Only copies from an indexed object need virtual length and element calls.
     Calls const *calls {};
+    // A fixed array may have a wider runtime element descriptor.
+    checker::Type const *unchecked {};
 };
 
 struct Arithmetic {
@@ -264,6 +291,7 @@ struct Cast {
 struct Call {
     CallSite site;
     ArenaVector<Value const *> inputs;
+    bool primitiveCast {};
 };
 
 std::string_view BigIntOperator(lexer::TokenType op);
@@ -351,6 +379,8 @@ struct Throw {
 struct InitializeField {
     ir::ClassProperty *field;
     Value const *value;  // Lowering fills in any default that requires a store.
+    FieldLayout const *layout {};
+    bool hasInitializer {value != nullptr};
 };
 
 struct Block;
