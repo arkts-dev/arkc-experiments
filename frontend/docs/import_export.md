@@ -305,68 +305,35 @@ As it has been mentioned above, renaming inside selective export is still under 
 
 ### 6.5. Re-export
 
-In addition to exporting what is declared in the module, it is possible to re-export declarations that are part of other module's export. Only limited re-export possibilities are currently supported. It is possible to re-export a particular declaration or all declarations from a module.
+A re-export forwards an export from another module. For example, these
+three modules expose the same function under two names.
 
-Syntax:
-```
-reExportDirective:
-'export' ('*' | selectiveBindings) 'from' importPath;
-```
+```ets
+// source.ets
+export function add(a: int, b: int): int { return a + b; }
 
-    ```
-    //export.ets
-    export function foo(): void {}
+// middle.ets
+export {add as sum} from "./source"
 
-    //re-export.ets
-    export {foo} from "./export"
-    ```
-
-When re-exporting, new names can be given. This action is similar to importing but with the opposite direction.
-
-```
-export {foo as f} from "./export"
+// caller.ets
+import {sum} from "./middle"
 ```
 
+The selective directive introduces neither `add` nor `sum` into the lexical
+scope of `middle.ets`. A private function named `sum` there can have its
+own implementation. Callers importing `sum` still get `source.add`.
 
-A brief description how it works:
+`ReExportDeclaration` owns its `ResolvedImportDeclaration`, which owns the
+specifiers. A structural walk visits each of these nodes. The binder handles
+the enclosing export and skips ordinary import binding for its child.
+`ValidateReexports` resolves the selected names and checks for ambiguity.
+`FindExport` follows a module and requested name through aliases and wildcard
+exports. An explicit export takes precedence over a wildcard. Reaching the
+same declaration along several paths does not introduce an ambiguity.
 
- * The specifiers will be parsed in the *Parser::ParseExport* method, which calls the *Parser::ParseNamedSpecifiers* method just like in case of selective export directives or the *Parser::ParseNamespaceSpecifiers* method.
- * It will resolve the importPath in the same way as in the case of import declarations.
- * Instead of storing this specifiers in an *ExportNamedDeclaration* AST node, it will create an *ResolvedImportDeclaration* node passing the specifiers and the resolved path.
- * An *ReExportDeclaration* AST node will be created, which will contains this *ResolvedImportDeclaration* node and the current program path which contains the reexport directive.
- * So the binder's BuildImportDeclaration method will be called for every ResolvedImportDeclaration nodes which will import these foreign bindings specified in the specifiers and insert it to the appropriate global scope's variable map, retrieving the *ReExportDeclaration* nodes, making sure that the specifiers are not available in the place where the reexport directive is.
- * In case of '*',  ```import * as A from '...'```, the compiler create for re-exports an **ObjectType** each. If there is a call to a member within *A*, and cannot find it, the search will be extended with *SearchReExportsType* function that finds the right 'ObjectType' if it exists.
-
-**Improvement possibilities**
-
-Currently, re-export is a bit tweaked. See the following example, that is a typical usage of re-export:
-
-```
-// C.ets
-export let a = 3
-
-// B.ets
-export {a} from "./C.ets"
-
-// A.ets
-import {a} from "./B.ets"
-```
-
-On a very high level view, the engine copies the path of C.ets (that is defined in B.ets for re-export", and creates a direct import call to C.ets from A.ets. The following code symbolizes it:
-
-```
-// C.ets
-export let a = 3
-
-// B.ets
-export {a} from "./C.ets"
-
-// A.ets
-import {a} from "./C.ets"  <---- here, a direct import call is executed to C.ets, that works, but not correct.
-```
-
-Instead, B.ets should import all variables from C.ets and all re-exported variables should be stored in a separated re-exported-variables variable map in B. These variables are not visible in B.ets (for usage) since they are treated for re-export only. After that, A.ets can import all exported variables from B.ets including re-exported-variables.
-
+The existing `export * as ns from "./source"` form also makes `ns` available
+in the forwarding module. [Question 87](../../OPEN_LANGUAGE_QUESTIONS.md#87-should-a-namespace-re-export-introduce-a-local-name)
+records the open language decision.
 
 ### 6.6. Type exports
 

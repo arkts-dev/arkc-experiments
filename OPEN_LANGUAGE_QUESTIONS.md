@@ -324,6 +324,37 @@ The checker accepts this pair.
 overload alongside the inherited setter? The checker currently accepts
 `derived.item = undefined` through the inherited setter in that case.
 
+**Open.** Should a wider field implement a setter-only interface?
+
+```ets
+class Item {}
+interface Sink { set item(value: Item) }
+class Wide implements Sink { item: Object = new Item() }
+```
+
+The checker rejects the field with ESE0319. A generated setter with the
+field's parameter type would have a different signature under question 80.
+A distinct adapter accepting exactly `Item` could store every permitted
+value. Should that adaptation require a user-written setter? Keeping the
+exact parameter rule avoids adding an implicit overload.
+
+**Open.** May a field return a narrower reference type for a readonly
+interface property?
+
+```ets
+interface Label { readonly name?: string }
+class Present implements Label { readonly name: string = "present" }
+```
+
+The checker accepts this. Every read through `Label` produces a value of
+type `string | undefined`, and the interface grants no writes. The
+[field declaration rule](runtime/plugins/ets/doc/spec/9_classes.rst#field-declarations)
+says the field type and each interface property type must be the same.
+Should we allow covariance for readonly reference results, as we do for
+a getter, or require the exact type for all field implementations?
+Question 63 settles when a default accessor exists. It leaves the result
+type of an explicit implementation open.
+
 ## 20. Overloads with equal emitted parameters and distinct returns
 
 **Decision.** Decided.
@@ -596,7 +627,7 @@ skips the label for `E.A` even if both have the same payload.
    passes `1` in `take(Code.A)` even when the loaded enum defines
    `Code.A = 2`. An explicit
    `Code.A.valueOf()` reads `2`. Both conversions should read the loaded
-   member. [Enum conversion lowering](frontend/compiler/lowering/ets/implicitConversionLowering.cpp)
+   member. [Original enum conversion lowering](https://github.com/arkts-dev/arkc-experiments/blob/ac6158c7391807e97e0fb3515114baf9ef7b880c/frontend/compiler/lowering/ets/implicitConversionLowering.cpp)
 2. The compiler accepts `enum Other { B = Code.A }` by copying the value
    when both enums are in one source file. Moving `Code` to an imported
    module makes the same initializer fail. Checking this expression must
@@ -1797,3 +1828,23 @@ Spreading the array [copies its elements](runtime/plugins/ets/doc/spec_700/7_exp
 and applies the same check before passing the copy to `count`. Previously
 the spread bypassed the check. The [runtime regression](frontend/test/runtime/ets/recursive_array_erasure_read_guard.ets)
 covers both reads and the spread.
+
+## 87. Should a namespace re-export introduce a local name?
+
+```ets
+export * as lib from "./source"
+function use(): void { lib.f() }
+```
+
+The compiler allows the call. The [namespace re-export test](frontend/test/runtime/ets/re_export_class/re_export_class.ets)
+relies on local access to the qualifier. A consumer importing `lib` from
+this module also gets the namespace.
+
+In contrast, `export {f as g} from "./source"` makes `g` available only
+to importers. A call to `g()` inside the forwarding module needs an
+independent local declaration or import. The
+[re-export syntax](runtime/plugins/ets/doc/spec/13_modules.rst)
+permits both forms and describes qualification of exports.
+
+**Open.** Should local access to a namespace qualifier require an explicit
+import as well? Until that decision the qualifier keeps its current behavior.

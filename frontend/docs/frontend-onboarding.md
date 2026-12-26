@@ -103,7 +103,9 @@ end
 - Define preconditions and postconditions for lowering phases.
 - Use AST traversal/transformation APIs (`Iterate*`, `TransformChildren*`).
 - Create nodes with allocator helpers (`AllocNode<T>()`).
-- Rebind and re-check lowered subtrees instead of manually assigning scope/type internals.
+- Bind and check newly generated declarations in their lexical scope. Preserve the selected
+  signatures and flow facts of existing operands. Never rerun source phases to repair a mutation.
+- Follow the [AST ownership rules](ast-ownership.md) for cloning, moving and replacing children.
 
 ## AST Verifier Rules
 

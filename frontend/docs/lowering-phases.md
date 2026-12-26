@@ -1,4 +1,8 @@
-## Phases in `es2panda` as of 2024.10.20
+## Selected phases in `es2panda`
+
+Examples illustrate transformations. See [GetPhaseList](../compiler/lowering/phase.cpp)
+for execution order and [AST ownership](ast-ownership.md) for what each
+phase can read and change.
 
 - `plugins-after-parse`: call compiler plugins that work immediately after parsing, if any.
 
@@ -70,9 +74,11 @@ declare class A  {
 }
 ```
 
-- `ScopesInitPhase`: create `Scope` structures for all scopes; create `Variable` structures for every class name, function name and variable name in the program
+- `ScopesInitPhase` creates lexical scopes and declaration bindings.
 
-- `OptionalLowering`: handle `a?.f` constructions
+- `OptionalLowering` evaluates the receiver once and splits the nullish case
+  from the selector. The checker can skip an unreachable selector.
+  The following example illustrates the control flow.
 ```
 c?.f()
 ```
@@ -81,8 +87,6 @@ is replaced by
 ({let gensym$_1 = c;
   ((gensym$_1 == null) ? undefined : gensym$_1.f())})
 ```
-
-- `StructLowering`: something to do with struct definitions, but those are not supported by the parser yet
 
 - `ExpressionLambdaConstruction`: handle lambdas with expression bodies
 ```
@@ -115,10 +119,16 @@ interface I {
   `fromValue(value)` searches by payload in reverse declaration order.
   `values()` returns a new fixed array of the same instances in declaration order.
 
-- `ResolveIdentifiers`: assign variables to all identifier usages.
+- `ResolveIdentifiers` normalizes the module before binding lexical names.
+  Member lookup and overload resolution can still require type information.
 
-- `CheckerPhase`: assign types to all nodes that need to have a type. Subsequent phases are started under the assumption that all
-nodes have appropriate type
+- `CheckerPhase` records semantic facts on the bound occurrences. It leaves
+  syntax intact. A skipped operand can lack a type.
+
+- `FieldAccessorPhase` creates the methods needed for fields that implement
+  interface properties, including inherited storage. It binds and checks
+  the new methods before lint, metadata serialization and declaration generation.
+  See [AST ownership](ast-ownership.md) for the phase and hook contracts.
 
 - Typed body construction applies enum payload conversions and converts conditional arms before merging their results.
 - Checked plugin and native API clients retain the normalized optional selector tree. Plugin-free compilation lowers the checked chain in typed bodies.

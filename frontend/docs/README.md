@@ -2,6 +2,8 @@
 
 - `docs/frontend-onboarding.md`: frontend onboarding, workflow, rules, and test strategy.
 - `docs/cheatsheet.md`: practical compile/run/disasm cheat sheet.
+- [AST ownership](ast-ownership.md) covers phase boundaries, structural edits, semantic facts and lifetimes.
+- [AST verification](ast-verification.md) reports interpreter coverage, object sizes and paired compiler measurements.
 - [Type judgments and erased dispatch](type-judgments.md): source relations, conversions and Ark bridge contracts.
 - [Mutable state in semantic types](type-mutability.md): complete writable-field inventory, construction lifetimes, and const-state cleanup.
 - `docs/lowering-phases.md`: lowering phase overview and examples.
