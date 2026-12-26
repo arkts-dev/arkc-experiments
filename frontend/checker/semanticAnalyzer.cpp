@@ -6633,6 +6633,10 @@ checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
 
         ValidateNamespaceProperty(checker, prop, baseType->AsObjectType(), expr->Right());
         expr->Right()->SetVariable(prop);
+        if (!expr->Right()->IsAnnotationUsage() && prop->Declaration() != nullptr &&
+            prop->Declaration()->IsAnnotationDecl()) {
+            return checker->TypeError(expr, diagnostic::ANNOTATION_AS_TYPE, expr->Start());
+        }
         return checker->GetTypeOfVariable(prop);
     }
 

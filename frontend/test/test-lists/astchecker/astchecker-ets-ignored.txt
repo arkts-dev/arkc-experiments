@@ -75,9 +75,6 @@ ast/parser/ts/InvalidStatements.ts
 #30971
 ast/compiler/ets/nagative_trailingLambda_abort.ets
 
-#32155
-ast/compiler/ets/annotation_new.ets
-
 # NOTE: package tests - should be removed or modified
 ast/compiler/ets/namespace_tests/src01.ets
 ast/parser/ets/typenode_clone_comprehensive.ets
