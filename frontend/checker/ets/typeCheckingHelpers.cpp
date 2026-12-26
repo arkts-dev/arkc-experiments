@@ -1194,7 +1194,9 @@ static bool IsValidAnnotationPropInitializer(Checker *checker, ir::Expression *i
         return false;
     }
     auto *member = var->Declaration()->Node()->AsClassProperty()->OriginEnumMember();
-    return member != nullptr && member->Init()->IsLiteral();
+    // Binary metadata can declare an enum member without its initializer.
+    auto *literal = member == nullptr ? nullptr : member->Init();
+    return literal != nullptr && literal->IsLiteral();
 }
 
 static bool IsAnnotationFieldType(Checker *checker, Type *type)
