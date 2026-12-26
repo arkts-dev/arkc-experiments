@@ -209,6 +209,8 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
         }
     }
 
+    // A settled promise may still suspend the caller. Release the mutex
+    // before every await so another job on this worker can use the socket.
     async read(buffer: DataBuffer, offset: int): Promise<int> {
         this.mutex.lock()
         try {
@@ -230,93 +232,88 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
                 return toCopy
             }
 
-            // Try wsRecv — if would block, poll socket fd until readable then retry
-            return await this.recvWithPoll(buffer, offset)
+            const capacity = buffer.length() - offset
+            if (capacity <= 0) return 0
+
+            // Try wsRecv in a loop. When it would block (n===0), yield to the
+            // event loop and wait for onSocketReadable to signal data is available.
+            let attempts = 0
+            while (attempts < 1000) {
+                const n = this.curl.wsRecv(this.recvBuffer.address(), this.recvBuffer.length(), this.metaBuffer.address())
+
+                if (n > 0) {
+                    const flags = this.metaBuffer.readInt32(0)
+                    if (WebSocketStream.debug) {
+                        console.log(`[WebSocket] wsRecv returned ${n} bytes, flags=${flags}`)
+                    }
+                    if ((flags & CurlWS.CLOSE) !== 0) {
+                        throw new Error("Close frame received")
+                    }
+
+                    // Control frames: never surface to the caller. Answer PING with a
+                    // PONG carrying the same payload so the peer doesn't time us out.
+                    if ((flags & CurlWS.PING) !== 0) {
+                        try {
+                            if (n > this.sendBuffer.length()) {
+                                this.sendBuffer.close()
+                                this.sendBuffer = new DirectBuffer(n)
+                            }
+                            this.sendBuffer.copyFrom(this.recvBuffer, 0, 0, n)
+                            this.curl.wsSend(this.sendBuffer.address(), n, 0, CurlWS.PONG)
+                        } catch (e) {
+                            if (WebSocketStream.debug) console.log(`[WebSocket] PONG send failed: ${e}`)
+                        }
+                        continue
+                    }
+                    if ((flags & CurlWS.PONG) !== 0) {
+                        continue
+                    }
+
+                    const toCopy = Math.min(n, capacity).toInt()
+                    buffer.copyFrom(this.recvBuffer, 0, offset, toCopy)
+
+                    if (n > toCopy) {
+                        const leftover = n - toCopy
+                        if (this.pendingBuffer.length() < leftover) {
+                            this.pendingBuffer.close()
+                            this.pendingBuffer = new DirectBuffer(leftover)
+                        }
+                        this.pendingBuffer.copyFrom(this.recvBuffer, toCopy, 0, leftover)
+                        this.pendingOffset = 0
+                        this.pendingSize = leftover
+                    }
+                    return toCopy
+                }
+
+                if (n < 0) {
+                    const code = 0 - n
+                    if (code === CurlCode.CURLE_RECV_ERROR.valueOf()) {
+                        throw new Error("Connection closed")
+                    }
+                    throw new Error(`wsRecv failed: ${code} (${Curl.strerror(code)})`)
+                }
+
+                // n === 0: would block. Suspend until onSocketReadable fires. That only
+                // fires on POLLIN (client.ets multiPoll), and curl_ws_recv drains the
+                // socket each call — so we resume on genuinely new data, not a spin.
+                if (this.closed) {
+                    throw new Error("Connection closed")
+                }
+                this.mutex.unlock()
+                try {
+                    await this.waitForReadable()
+                } finally {
+                    this.mutex.lock()
+                }
+                if (this.closed) {
+                    throw new Error("Connection closed")
+                }
+                attempts++
+            }
+            throw new Error("read: too many attempts")
         } finally {
             this.mutex.unlock()
         }
-    }
-
-    private async recvWithPoll(buffer: DataBuffer, offset: int): Promise<int> {
-        const capacity = buffer.length() - offset
-        if (capacity <= 0) return 0
-
-        // Try wsRecv in a loop. When it would block (n===0), yield to the
-        // event loop and wait for onSocketReadable to signal data is available.
-        let attempts = 0
-        while (attempts < 1000) {
-            const n = this.curl.wsRecv(this.recvBuffer.address(), this.recvBuffer.length(), this.metaBuffer.address())
-
-            if (n > 0) {
-                const flags = this.metaBuffer.readInt32(0)
-                if (WebSocketStream.debug) {
-                    console.log(`[WebSocket] wsRecv returned ${n} bytes, flags=${flags}`)
-                }
-                if ((flags & CurlWS.CLOSE) !== 0) {
-                    throw new Error("Close frame received")
-                }
-
-                // Control frames: never surface to the caller. Answer PING with a
-                // PONG carrying the same payload so the peer doesn't time us out.
-                if ((flags & CurlWS.PING) !== 0) {
-                    try {
-                        if (n > this.sendBuffer.length()) {
-                            this.sendBuffer.close()
-                            this.sendBuffer = new DirectBuffer(n)
-                        }
-                        this.sendBuffer.copyFrom(this.recvBuffer, 0, 0, n)
-                        this.curl.wsSend(this.sendBuffer.address(), n, 0, CurlWS.PONG)
-                    } catch (e) {
-                        if (WebSocketStream.debug) console.log(`[WebSocket] PONG send failed: ${e}`)
-                    }
-                    continue
-                }
-                if ((flags & CurlWS.PONG) !== 0) {
-                    continue
-                }
-
-                const toCopy = Math.min(n, capacity).toInt()
-                buffer.copyFrom(this.recvBuffer, 0, offset, toCopy)
-
-                if (n > toCopy) {
-                    const leftover = n - toCopy
-                    if (this.pendingBuffer.length() < leftover) {
-                        this.pendingBuffer.close()
-                        this.pendingBuffer = new DirectBuffer(leftover)
-                    }
-                    this.pendingBuffer.copyFrom(this.recvBuffer, toCopy, 0, leftover)
-                    this.pendingOffset = 0
-                    this.pendingSize = leftover
-                }
-                return toCopy
-            }
-
-            if (n < 0) {
-                const code = 0 - n
-                if (code === CurlCode.CURLE_RECV_ERROR.valueOf()) {
-                    throw new Error("Connection closed")
-                }
-                throw new Error(`wsRecv failed: ${code} (${Curl.strerror(code)})`)
-            }
-
-            // n === 0: would block. Suspend until onSocketReadable fires. That only
-            // fires on POLLIN (client.ets multiPoll), and curl_ws_recv drains the
-            // socket each call — so we resume on genuinely new data, not a spin.
-            if (this.closed) {
-                throw new Error("Connection closed")
-            }
-            this.mutex.unlock()
-            try {
-                await this.waitForReadable()
-            } finally {
-                this.mutex.lock()
-            }
-            if (this.closed) {
-                throw new Error("Connection closed")
-            }
-            attempts++
-        }
-        throw new Error("recvWithPoll: too many attempts")
     }
 
     /**
@@ -338,7 +335,15 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
         })
     }
 
-    async write(buffer: DataBuffer, offset: int, count: int): Promise<int> {
+    write(buffer: DataBuffer, offset: int, count: int): Promise<int> {
+        return this.sendWithPoll(buffer, offset, count, CurlWS.BINARY)
+    }
+
+    writeText(buffer: DataBuffer, offset: int, count: int): Promise<int> {
+        return this.sendWithPoll(buffer, offset, count, CurlWS.TEXT)
+    }
+
+    private async sendWithPoll(buffer: DataBuffer, offset: int, count: int, frameType: int): Promise<int> {
         this.mutex.lock()
         try {
             if (this.socketFd <= 0 || this.closed) {
@@ -354,67 +359,41 @@ export class WebSocketStream implements WebSocketStreamInterface, RawSocketHandl
             }
             this.sendBuffer.copyFrom(buffer, offset, 0, length)
 
-            return await this.sendWithPoll(length, CurlWS.BINARY)
-        } finally {
-            this.mutex.unlock()
-        }
-    }
+            let sent = 0
+            let attempts = 0
+            while (sent < length && attempts < 1000) {
+                const remaining = length - sent
+                const n = this.curl.wsSend(this.sendBuffer.address() + sent, remaining, 0, frameType)
+                if (WebSocketStream.debug) console.log(`[WebSocket] sendWithPoll: wsSend returned ${n}, sent=${sent}/${length}`)
 
-    async writeText(buffer: DataBuffer, offset: int, count: int): Promise<int> {
-        this.mutex.lock()
-        try {
-            if (this.socketFd <= 0 || this.closed) {
-                throw new Error("Not connected")
-            }
-            const available = buffer.length() - offset
-            if (available <= 0 || count <= 0) return 0
-            const length = Math.min(count, available).toInt()
-
-            if (length > this.sendBuffer.length()) {
-                this.sendBuffer.close()
-                this.sendBuffer = new DirectBuffer(length)
-            }
-            this.sendBuffer.copyFrom(buffer, offset, 0, length)
-
-            return await this.sendWithPoll(length, CurlWS.TEXT)
-        } finally {
-            this.mutex.unlock()
-        }
-    }
-
-    private async sendWithPoll(totalLength: int, frameType: int): Promise<int> {
-        let sent = 0
-        let attempts = 0
-        while (sent < totalLength && attempts < 1000) {
-            const remaining = totalLength - sent
-            const n = this.curl.wsSend(this.sendBuffer.address() + sent, remaining, 0, frameType)
-            if (WebSocketStream.debug) console.log(`[WebSocket] sendWithPoll: wsSend returned ${n}, sent=${sent}/${totalLength}`)
-
-            if (n > 0) {
-                sent += n
-                continue
-            }
-
-            if (n < 0) {
-                const code = 0 - n
-                if (code === CurlCode.CURLE_AGAIN.valueOf()) {
-                    // Would block — yield and retry
-                } else {
-                    throw new Error(`wsSend failed: ${code} (${Curl.strerror(code)})`)
+                if (n > 0) {
+                    sent += n
+                    continue
                 }
+
+                if (n < 0) {
+                    const code = 0 - n
+                    if (code === CurlCode.CURLE_AGAIN.valueOf()) {
+                        // Would block — yield and retry
+                    } else {
+                        throw new Error(`wsSend failed: ${code} (${Curl.strerror(code)})`)
+                    }
+                }
+                // n === 0 or CURLE_AGAIN: yield to event loop, wait briefly
+                this.mutex.unlock()
+                try {
+                    await this.waitForWritable()
+                } finally {
+                    this.mutex.lock()
+                }
+                if (this.closed) throw new Error("Connection closed")
+                attempts++
             }
-            // n === 0 or CURLE_AGAIN: yield to event loop, wait briefly
+            if (sent === 0) throw new Error("sendWithPoll: failed to send any data")
+            return sent
+        } finally {
             this.mutex.unlock()
-            try {
-                await this.waitForWritable()
-            } finally {
-                this.mutex.lock()
-            }
-            if (this.closed) throw new Error("Connection closed")
-            attempts++
         }
-        if (sent === 0) throw new Error("sendWithPoll: failed to send any data")
-        return sent
     }
 
     /** Yield to event loop for a brief moment when send would block */
