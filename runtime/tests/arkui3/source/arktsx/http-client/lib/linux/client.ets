@@ -1108,21 +1108,18 @@ export class HttpStream implements ByteStream, HttpStreamInterface {
             if (this.statusCode !== 0 || this.eof || this.closing || this.cancelled) {
                 return this.statusCode
             }
-            // Create promise if not already created
-            if (this.statusCodePromise === undefined) {
-                this.statusCodePromise = new Promise<int>((resolve, reject) => {
+            // Starting the transfer releases the mutex. A fast response can
+            // resolve the promise and clear the shared slot before we return.
+            let pending = this.statusCodePromise
+            if (pending === undefined) {
+                pending = new Promise<int>((resolve, reject) => {
                     this.statusCodeResolve = resolve
                     this.statusCodeReject = reject
                 })
+                this.statusCodePromise = pending
             }
-            // Ensure request is started so we can get a status code
-            try {
-                this.ensureStarted()
-            } catch (error) {
-                // ensureStarted already called rejectStatusCode, just rethrow
-                throw error
-            }
-            return this.statusCodePromise!
+            this.ensureStarted()
+            return pending
         } finally {
             this.mutex.unlock()
         }

@@ -14,6 +14,7 @@
  */
 
 import { Assert, Async } from "@koalaui/harness"
+import { CurlEasy, CurlMCode } from "arktsx.curl"
 import { Libc } from "arktsx.libc"
 import { IOArrayBuffer } from "arktsx.io"
 import {
@@ -29,8 +30,27 @@ const DEFAULT_TIMEOUT = 30000
 // Default retry count for test requests
 const DEFAULT_RETRIES = 3
 
+// Complete the transfer while getStatusCode has released the stream lock.
+class ImmediateClient extends HttpClient {
+    override addCurlHandle(curl: CurlEasy): CurlMCode {
+        this.getStream(curl.ptr)!.complete(0)
+        return CurlMCode.CURLM_OK
+    }
+}
+
 export async function testHttpClient(): Promise<void> {
     await Async.suite("HttpClient Tests", async () => {
+        await Async.test("status resolves before request startup returns", async () => {
+            const client = new ImmediateClient()
+            try {
+                const response = await client.Get("http://127.0.0.1/")
+                const code = await response.getStatusCode()
+                Assert.isTrue(code === 0, "A transfer completed without headers has no HTTP status")
+            } finally {
+                client.shutdown()
+            }
+        })
+
         await Async.test("HttpClient should connect to HTTP URL and read response", async () => {
             const client = new HttpClient()
             Assert.isDefined(client, "HttpClient should be created")
