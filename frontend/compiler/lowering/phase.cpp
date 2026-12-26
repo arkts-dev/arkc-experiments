@@ -196,34 +196,6 @@ PhaseManager::~PhaseManager()
     DestroyPhaseList(phases_);
 }
 
-PhaseManager::PhaseManager(public_lib::Context *context) : context_(context), phases_(GetPhaseList()) {}
-
-std::vector<Phase *> PhaseManager::AllPhases()
-{
-    return phases_;
-}
-
-std::vector<Phase *> PhaseManager::RebindPhases()
-{
-    return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME});
-}
-
-std::vector<Phase *> PhaseManager::GetSubPhases(const std::vector<std::string_view> &phaseNames)
-{
-    std::vector<Phase *> phases;
-    for (auto &phaseName : phaseNames) {
-        for (auto phase : phases_) {
-            if (phase->Name() == phaseName) {
-                phases.emplace_back(phase);
-            }
-        }
-    }
-    return phases;
-}
-
-std::vector<Phase *> PhaseManager::RecheckPhases()
-{
-    return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME, SetJumpTargetPhase::NAME, CheckerPhase::NAME});
-}
+PhaseManager::PhaseManager() : phases_(GetPhaseList()) {}
 
 }  // namespace ark::es2panda::compiler

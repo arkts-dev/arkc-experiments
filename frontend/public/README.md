@@ -8,10 +8,11 @@ Automatic export of ArkTS public classes and methods into C API.
 
 A native plugin borrows the compiler context for the duration of a hook. Only the driver may advance or release it.
 For clients that create their own context, `ProceedToState` advances the compiler to at least the requested stage. Earlier stages are never replayed.
-Complete source edits by the checked stage. From `ES2PANDA_STATE_LOWERED` onward the AST is an inspection view.
-A function can retain its original source even when the compiler emits a separate typed body.
-Constructing or updating syntax, changing links, inserting imports or requesting a recheck at this stage
-reports an error and prevents further emission. Read access and diagnostic queries remain available.
+Complete syntax edits in the parsed stage. Binding consumes the declarations and closes
+public writes. Attempts to construct or update syntax, change links or insert imports
+from the bound stage onward report an error and prevent emission. A checked hook can
+register typed transformations. The final hook can inspect source even when the
+compiler emits a separate typed body.
 
 ## Frontend Review Guardrails
 

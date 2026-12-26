@@ -27,8 +27,6 @@ class AnnotationUsage;
 
 namespace ark::es2panda::compiler {
 
-class PhaseManager;
-
 util::StringView ArkruntimeImportName(util::StringView name, ArenaAllocator *allocator);
 ir::AnnotationUsage *CreateArkruntimeAnnotation(public_lib::Context *ctx, std::string_view name);
 
@@ -44,10 +42,6 @@ util::UString GenName(public_lib::Context *context);
 void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept;
 void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &range);
 [[nodiscard]] bool IsSyntheticIdentifier(const ir::AstNode *node) noexcept;
-
-// Rerun varbinder and checker on the node; false means processing stopped before completion.
-bool Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::Checker *checker,
-             ir::AstNode *node);
 
 // NOTE: used to get the declaration from identifier in Plugin API
 ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node);

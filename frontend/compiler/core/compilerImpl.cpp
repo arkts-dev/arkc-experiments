@@ -280,7 +280,7 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     context->config = &config;
     context->config->options = &unit.options;
 
-    auto phaseManager = compiler::PhaseManager(context);
+    compiler::PhaseManager phaseManager;
     context->phaseManager = &phaseManager;
 
     context->queue = compilerImpl->Queue();
@@ -332,7 +332,7 @@ void CompilerImpl::DumpAsm(const ark::pandasm::Program *prog)
 std::string CompilerImpl::GetPhasesList()
 {
     std::stringstream ss;
-    auto phaseManager = compiler::PhaseManager(nullptr);
+    compiler::PhaseManager phaseManager;
     while (auto phase = phaseManager.NextPhase()) {
         ss << " " << phase->Name() << std::endl;
     }

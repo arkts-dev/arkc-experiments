@@ -318,12 +318,6 @@ public:
 
     void ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scope);
 
-    void CleanUp()
-    {
-        CleanScopes();
-        InitImplicitThisParam();
-    }
-
 private:
     void RegisterRecord(ir::ClassDefinition *definition);
     void RegisterRecord(ir::TSInterfaceDeclaration *declaration);

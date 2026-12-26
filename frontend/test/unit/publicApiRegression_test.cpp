@@ -17,8 +17,6 @@
 #include "gtest/gtest.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/stringLiteral.h"
-#include "ir/statements/variableDeclarator.h"
 #include "parser/program/program.h"
 #include "public/es2panda_lib.h"
 #include "public/public.h"
@@ -33,7 +31,7 @@
 
 namespace ark::es2panda::checker::test {
 
-class PublicApiRegressionTest : public testing::Test {
+class ParsedApiTest : public testing::Test {
 protected:
     void SetUp() override
     {
@@ -48,8 +46,8 @@ protected:
         context_ = api_->CreateContextSimultaneousMode(config_, 1, &source);
         ASSERT_NE(context_, nullptr);
         ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_NEW);
-        context_ = api_->ProceedToState(context_, ES2PANDA_STATE_CHECKED);
-        ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
+        context_ = api_->ProceedToState(context_, ES2PANDA_STATE_PARSED);
+        ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_PARSED);
     }
 
     void TearDown() override
@@ -103,7 +101,26 @@ private:
     es2panda_Config *config_ = nullptr;
 };
 
-TEST_F(PublicApiRegressionTest, ProgramRecheckDoesNotRepeatSourceLint)
+TEST_F(ParsedApiTest, BindingClosesSyntaxConstruction)
+{
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_BOUND);
+    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_BOUND);
+    EXPECT_EQ(api_->CreateBlockStatement(context_, nullptr, 0U), nullptr);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
+    EXPECT_TRUE(HasErrorDiagnostic());
+}
+
+class PublicApiRegressionTest : public ParsedApiTest {
+protected:
+    void SetUp() override
+    {
+        ASSERT_NO_FATAL_FAILURE(ParsedApiTest::SetUp());
+        context_ = api_->ProceedToState(context_, ES2PANDA_STATE_CHECKED);
+        ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
+    }
+};
+
+TEST_F(PublicApiRegressionTest, RepeatedCheckRequestDoesNotRepeatSourceLint)
 {
     auto *context = reinterpret_cast<public_lib::Context *>(context_);
     auto *source = SourceProgram();
@@ -116,33 +133,9 @@ TEST_F(PublicApiRegressionTest, ProgramRecheckDoesNotRepeatSourceLint)
     };
     ASSERT_EQ(redundantCasts(), 1);
 
-    source->SetProgramModified(true);
-    api_->AstNodeRecheck(context_, api_->ProgramAst(context_, api_->ContextProgram(context_)));
-
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_CHECKED);
     EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
     EXPECT_EQ(redundantCasts(), 1);
-}
-
-TEST_F(PublicApiRegressionTest, FailedProgramRecheckPreventsAssembly)
-{
-    auto *context = reinterpret_cast<public_lib::Context *>(context_);
-    auto *source = SourceProgram();
-    ASSERT_NE(source, nullptr);
-    auto *declaration = source->Ast()->FindChild([](ir::AstNode *node) {
-        return node->IsVariableDeclarator();
-    });
-    ASSERT_NE(declaration, nullptr);
-    auto *invalid = context->allocator->New<ir::StringLiteral>(util::StringView {"not an int"});
-    invalid->SetParent(declaration);
-    declaration->AsVariableDeclarator()->SetInit(invalid);
-    source->SetProgramModified(true);
-
-    api_->AstNodeRecheck(context_, api_->ProgramAst(context_, api_->ContextProgram(context_)));
-    EXPECT_TRUE(context->diagnosticEngine->IsAnyError());
-    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
-    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
-    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
-    EXPECT_TRUE(context->output.empty());
 }
 
 TEST_F(PublicApiRegressionTest, CheckedOptionalSelectors)
@@ -159,14 +152,8 @@ TEST_F(PublicApiRegressionTest, CheckedOptionalSelectors)
     }));
 }
 
-TEST_F(PublicApiRegressionTest, RebindClassCall)
+TEST_F(PublicApiRegressionTest, CheckedClassCallReachesAssembly)
 {
-    auto *source = SourceProgram();
-    ASSERT_NE(source, nullptr);
-    source->SetProgramModified(true);
-
-    api_->AstNodeRecheck(context_, api_->ProgramAst(context_, api_->ContextProgram(context_)));
-    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
     context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
     EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
 }
@@ -185,7 +172,7 @@ protected:
         auto **declarators = api_->VariableDeclarationDeclarators(context_, statements[0], &count);
         ASSERT_EQ(count, 1U);
         auto *second = api_->VariableDeclaratorInit(context_, declarators[0]);
-        replacement = api_->AstNodeClone(context_, second, returnStatement);
+        replacement = second;
         ASSERT_NE(replacement, nullptr);
     }
 
@@ -194,16 +181,18 @@ protected:
     es2panda_AstNode *replacement = nullptr;
 };
 
-TEST_F(ReturnEditTest, CheckedReturnCanBeEditedAndRechecked)
+TEST_F(ReturnEditTest, CheckedReturnRejectsEditingBeforeAssembly)
 {
+    auto *original = api_->ReturnStatementArgument(context_, returnStatement);
+    ASSERT_NE(original, replacement);
     api_->ReturnStatementSetArgument(context_, returnStatement, replacement);
-    ASSERT_EQ(api_->ReturnStatementArgument(context_, returnStatement), replacement);
-    api_->AstNodeRecheck(context_, replacement);
-    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_CHECKED);
-    ASSERT_FALSE(HasErrorDiagnostic());
-    EXPECT_STREQ(api_->AstNodeDumpEtsSrcConst(context_, returnStatement), "return second;");
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
+    EXPECT_TRUE(HasErrorDiagnostic());
+    EXPECT_EQ(api_->ReturnStatementArgument(context_, returnStatement), original);
+    EXPECT_STREQ(api_->AstNodeDumpEtsSrcConst(context_, returnStatement), "return first;");
     context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
-    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
+    EXPECT_TRUE(reinterpret_cast<public_lib::Context *>(context_)->output.empty());
 }
 
 TEST_F(ReturnEditTest, LoweredReturnRejectsEditingAndRemainsReadable)
@@ -223,31 +212,6 @@ TEST_F(ReturnEditTest, LoweredReturnRejectsEditingAndRemainsReadable)
     EXPECT_TRUE(HasErrorDiagnostic());
     EXPECT_EQ(api_->ReturnStatementArgument(context_, returnStatement), original);
     EXPECT_STREQ(api_->AstNodeDumpEtsSrcConst(context_, returnStatement), "return first;");
-}
-
-TEST_F(PublicApiRegressionTest, LoweredSubtreeRejectsRecheck)
-{
-    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_LOWERED);
-    ASSERT_EQ(api_->ContextState(context_), ES2PANDA_STATE_LOWERED);
-    auto *body = PickBody();
-    ASSERT_NE(body, nullptr);
-    size_t count = 0;
-    auto **statements = api_->BlockStatementStatements(context_, body, &count);
-    ASSERT_EQ(count, 2U);
-    auto *returnStatement = statements[1];
-    auto *argument = api_->ReturnStatementArgument(context_, returnStatement);
-    ASSERT_NE(argument, nullptr);
-    ASSERT_FALSE(HasErrorDiagnostic());
-
-    api_->AstNodeRecheck(context_, argument);
-    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
-    EXPECT_TRUE(HasErrorDiagnostic());
-    EXPECT_EQ(api_->ReturnStatementArgument(context_, returnStatement), argument);
-    EXPECT_STREQ(api_->AstNodeDumpEtsSrcConst(context_, returnStatement), "return first;");
-
-    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
-    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
-    EXPECT_TRUE(reinterpret_cast<public_lib::Context *>(context_)->output.empty());
 }
 
 TEST_F(PublicApiRegressionTest, BorrowedContextCannotRunAssembly)
@@ -283,7 +247,7 @@ TEST_F(PublicApiRegressionTest, AssembledContextCanReleaseCompilerMemory)
     EXPECT_FALSE(HasErrorDiagnostic());
 }
 
-TEST_F(PublicApiRegressionTest, BlockStatementArrayRoundTripsInOrder)
+TEST_F(ParsedApiTest, BlockStatementArrayRoundTripsInOrder)
 {
     auto *first = api_->CreateBlockStatement(context_, nullptr, 0U);
     auto *second = api_->CreateBlockStatement(context_, nullptr, 0U);

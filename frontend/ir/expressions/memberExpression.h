@@ -209,15 +209,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        uncheckedType_ = nullptr;
-        receiverType_ = nullptr;
-        accessors_ = nullptr;
-        componentTypeMemberAccessors_.reset();
-    }
-
 protected:
     MemberExpression(MemberExpression const &other)
         : MaybeOptionalExpression(other),

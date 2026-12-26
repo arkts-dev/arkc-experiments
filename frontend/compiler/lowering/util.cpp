@@ -27,9 +27,6 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/intrinsicNode.h"
-#include "ir/ets/module.h"
-#include "ir/ets/reExportDeclaration.h"
-#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
@@ -45,8 +42,6 @@
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
-#include "parser/parser.h"
-#include "parser/program/program.h"
 #include "util/helpers.h"
 #include "util/nodeAllocator.h"
 #include "util/ustring.h"
@@ -213,174 +208,6 @@ void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
     if (!node->IsTypeReference()) {
         node->Iterate(ClearTypesVariablesAndScopes);
     }
-}
-
-static void ResetGlobalClass(parser::Program *prog)
-{
-    for (auto *statement : prog->Ast()->Statements()) {
-        if (statement->IsClassDeclaration() && statement->AsClassDeclaration()->Definition()->IsGlobal()) {
-            prog->SetGlobalClass(statement->AsClassDeclaration()->Definition());
-            break;
-        }
-    }
-}
-
-static void ClearHelper(parser::Program *prog)
-{
-    prog->RemoveAstChecked();
-    ResetGlobalClass(prog);
-    prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
-    prog->Ast()->ClearScope();
-}
-
-// Rerun varbinder on the node. (First clear typesVariables and scopes)
-static varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::Binder *varBinder, ir::AstNode *node)
-{
-    if (node->IsProgram()) {
-        auto program = node->AsModule()->Program();
-        ES2PANDA_ASSERT(program == phaseManager->Context()->parserProgram);
-
-        program->GetExternalDecls()->Visit([](auto *extProg) { ClearHelper(extProg); });
-
-        ClearHelper(program);
-
-        varBinder->CleanUp();
-        for (auto *phase : phaseManager->RebindPhases()) {
-            auto *ctx = phaseManager->Context();
-            if (!phase->Apply(ctx)) {
-                phaseManager->Context()->state = ES2PANDA_STATE_ERROR;
-                return nullptr;
-            }
-        }
-
-        return varBinder->TopScope();
-    }
-
-    auto *scope = NearestScope(node->Parent());
-    if (scope == nullptr) {
-        phaseManager->Context()->state = ES2PANDA_STATE_ERROR;
-        return nullptr;
-    }
-    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-
-    ClearTypesVariablesAndScopes(node);
-    ScopesInitPhase::RunExternalNode(node, varBinder);
-    varBinder->ResolveReferencesForScopeWithContext(node, scope);
-
-    return scope;
-}
-
-static void MarkDependentPrograms(public_lib::Context *ctx, parser::Program *program)
-{
-    // An ABC may supply several modules with no source filename. Use the same
-    // resolved imports as the binder, including forwarded declarations.
-    const auto *imports = ctx->parser->GetImportPathManager();
-    std::map<parser::Program *, std::vector<parser::Program *>> importers;
-    std::vector<parser::Program *> modified;
-    auto collect = [&](parser::Program *current) {
-        if (current->IsProgramModified()) {
-            modified.push_back(current);
-            return;
-        }
-        auto record = [&](const ir::ResolvedImportDeclaration *decl) {
-            if (auto *dependency = imports->SearchResolved(decl->ImportInfo())) {
-                importers[dependency].push_back(current);
-            }
-        };
-        for (auto *stmt : current->Ast()->Statements()) {
-            if (stmt->IsResolvedImportDeclaration()) {
-                record(stmt->AsResolvedImportDeclaration());
-            }
-        }
-        for (auto *decl : current->Exports().reExports) {
-            record(decl->GetResolvedImportDeclarations());
-        }
-    };
-    collect(program);
-    program->GetExternalDecls()->Visit(collect);
-    while (!modified.empty()) {
-        auto *current = modified.back();
-        modified.pop_back();
-        for (auto *dependent : importers[current]) {
-            if (!dependent->IsProgramModified()) {
-                dependent->SetProgramModified(true);
-                modified.push_back(dependent);
-            }
-        }
-    }
-}
-
-static varbinder::Binder *RebindPrograms(public_lib::Context *ctx, parser::Program *program)
-{
-    auto *binder = ctx->Allocator()->New<varbinder::Binder>(ctx);
-    binder->SetProgram(program);
-    program->SetBinder(binder);
-    std::set<varbinder::Binder *> previous;
-    program->GetExternalDecls()->Visit([&](parser::Program *dependency) {
-        if (!dependency->IsASTLowered() && dependency->IsProgramModified()) {
-            ClearHelper(dependency);
-        } else {
-            previous.insert(dependency->Binder());
-        }
-        // A previously untouched method can first be requested during recheck.
-        // Its parameter scope must use the binder that entered its owner's scope.
-        dependency->SetBinder(binder);
-    });
-    for (auto *old : previous) {
-        for (auto *scope : old->FunctionScopes()) {
-            auto *owner = scope->Node()->Program();
-            if (owner != nullptr && !owner->IsProgramModified()) {
-                binder->FunctionScopes().push_back(scope);
-            }
-        }
-    }
-    return binder;
-}
-
-static bool RecheckProgram(PhaseManager *phaseManager, parser::Program *program)
-{
-    auto ctx = phaseManager->Context();
-    MarkDependentPrograms(ctx, program);
-    if (!program->IsProgramModified()) {
-        return true;
-    }
-
-    auto *binder = RebindPrograms(ctx, program);
-    ClearHelper(program);
-
-    auto *checker = ctx->GetChecker();
-    checker->ResetForRecheck();
-    checker->Initialize(binder);
-
-    for (auto *phase : phaseManager->RecheckPhases()) {
-        if (!phase->Apply(ctx)) {
-            ctx->state = ES2PANDA_STATE_ERROR;
-            return false;
-        }
-    }
-    return true;
-}
-
-// Rerun varbinder and checker on the node.
-bool Recheck(PhaseManager *phaseManager, varbinder::Binder *varBinder, checker::Checker *checker,
-             ir::AstNode *node)
-{
-    RefineSourceRanges(node);
-    if (node->IsProgram()) {
-        return RecheckProgram(phaseManager, node->AsModule()->Program());
-    }
-
-    auto *scope = Rebind(phaseManager, varBinder, node);
-    if (scope == nullptr) {
-        phaseManager->Context()->state = ES2PANDA_STATE_ERROR;
-        return false;
-    }
-
-    checker::FlowScope flow(checker->Analyzer());
-    auto scopeCtx = checker::ScopeContext(checker, scope);
-
-    checker->Analyzer().CheckNode(node);
-    return true;
 }
 
 // NOTE: used to get the declaration from identifier in Plugin API

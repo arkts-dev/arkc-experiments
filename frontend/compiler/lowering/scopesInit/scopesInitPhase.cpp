@@ -538,7 +538,7 @@ bool ScopesInitPhase::Perform()
     ES2PANDA_ASSERT(Context()->parserProgram->Binder()->TopScope() == nullptr);
 
     auto runIfNecessary = [this](auto *program) {
-        if (program->IsASTLowered() || !program->IsProgramModified()) {
+        if (program->IsASTLowered()) {
             return;
         }
         program->Binder()->InitTopScope();

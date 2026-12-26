@@ -48,10 +48,7 @@ struct ConstraintCheckRecord {
     std::vector<lexer::SourcePosition> parameterPositions {};
 };
 
-// Owns the current checking execution. Deferred constraints still span
-// declarations; recursive return assumptions belong to the active body stack. Recheck
-// discards this execution state without retaining earlier checkers.
-// Shared type/query storage is owned separately by GlobalTypeContext.
+// Per-checker execution state. GlobalTypeContext owns the shared type and query storage.
 class TypeCheckRootContext final {
 public:
     TypeCheckRootContext(Checker *checker, ArenaAllocator *allocator);
@@ -66,7 +63,6 @@ private:
     friend class FunctionBodyCheck;
     friend class AliasTargetConstruction;
 
-    void ResetExecution(Checker *checker);
     enum UtilityType : std::uint_fast8_t { AWAITED, RETURN_TYPE, TOTAL };
 
     bool checkingSource_ {false};

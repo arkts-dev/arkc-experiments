@@ -48,12 +48,6 @@ public:
         return returnType_;
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        returnType_ = nullptr;
-    }
-
     void TransformChildren(const NodeTransformer &cb) override;
     void SetReturnType(checker::Type *type) noexcept
     {

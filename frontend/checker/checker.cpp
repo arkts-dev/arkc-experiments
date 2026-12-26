@@ -14,10 +14,8 @@
  */
 
 #include "checker.h"
-#include "checker/objectMembers.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
-#include "checker/typeErasure.h"
 #include "checker/types/typeRelation.h"
 #include "ir/base/scriptFunction.h"
 #include "parser/program/program.h"
@@ -185,52 +183,5 @@ bool InferMatchContext::IsInRange(const util::DiagnosticBase &errorLog) const no
     auto const errorIndex = pos->index;
 
     return ctxStart <= errorIndex && errorIndex <= ctxEnd;
-}
-}  // namespace ark::es2panda::checker
-
-namespace ark::es2panda::checker {
-void Checker::ResetForRecheck()
-{
-    ES2PANDA_ASSERT(root_.constraintCheckScopesCount_ == 0);
-    root_.ResetExecution(this);
-    types_.ClearArrayInterning();
-    RuntimeTypeQuery(types_).Invalidate();
-    ObjectMemberQuery(this).Invalidate();
-    // Backend registrations still describe unchanged lowered declarations.
-    // Semantic answers are recomputed against the edited bindings.
-    Queries().objectInstantiationMap_.clear();
-    auto invalidated = [](ir::AstNode const *declaration) {
-        auto *program = declaration == nullptr ? nullptr : declaration->Program();
-        return program != nullptr && program->IsProgramModified() && !program->IsASTLowered();
-    };
-    // Unchanged declarations can still refer to an application whose type
-    // arguments are known and whose ancestors have never been requested.
-    auto &pending = types_.pendingObjectHeaders_;
-    pending.erase(std::remove_if(pending.begin(), pending.end(), [&](auto const &entry) {
-        return invalidated(entry.source->GetDeclNode());
-    }), pending.end());
-    Queries().tupleInstantiationCacheMap_.clear();
-    Queries().unionInstantiationCacheMap_.clear();
-    Queries().intersectionInstantiationCacheMap_.clear();
-    Queries().differences_.clear();
-    Queries().cachedComputedAbstracts_.clear();
-    auto &constructors = root_.implicitSuperConstructors_;
-    for (auto it = constructors.begin(); it != constructors.end();) {
-        if (invalidated(it->first)) {
-            it = constructors.erase(it);
-        } else {
-            ++it;
-        }
-    }
-    auto &overrides = Queries().overrides_;
-    for (auto it = overrides.begin(); it != overrides.end();) {
-        if (invalidated(it->first)) {
-            it = overrides.erase(it);
-            continue;
-        }
-        auto &bases = it->second;
-        bases.erase(std::remove_if(bases.begin(), bases.end(), invalidated), bases.end());
-        ++it;
-    }
 }
 }  // namespace ark::es2panda::checker

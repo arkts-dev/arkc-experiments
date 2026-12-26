@@ -448,12 +448,6 @@ public:
         }
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        ClearClassModifiers(ClassDefinitionModifiers::CLASSDEFINITION_CHECKED);
-    }
-
     void SetScope(varbinder::LocalScope *scope);
     void SetModifiers(ClassDefinitionModifiers modifiers);
 

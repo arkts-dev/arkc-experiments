@@ -179,7 +179,7 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
     SetProgram(program);
 
     program->GetExternalDecls()->Visit([this](auto *extProg) {
-        if (extProg->IsASTLowered() || !extProg->IsProgramModified()) {
+        if (extProg->IsASTLowered()) {
             return;
         }
         varbinder::GlobalScopeContext global(Binder(), extProg);
@@ -187,7 +187,6 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
 
         CheckProgram(extProg, Binder()->GetContext()->IsCompilationInput(extProg) ||
                                   extProg->template Is<util::ModuleKind::METADATA_DECL>());
-        extProg->SetProgramModified(false);
     });
 
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());

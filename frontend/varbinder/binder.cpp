@@ -1147,7 +1147,7 @@ void Binder::BuildProgram()
     Program()->Records().Clear();
     auto *prelude = BuildPrelude();
     const auto bindImports = [this, prelude](parser::Program *program) {
-        if (program->IsASTLowered() || !program->IsProgramModified()) {
+        if (program->IsASTLowered()) {
             return;
         }
         GlobalScopeContext scope(this, program);
@@ -1169,7 +1169,7 @@ void Binder::BuildProgram()
 void Binder::BuildExternalProgram(parser::Program *extProgram)
 {
     GlobalScopeContext global(this, extProgram);
-    if (!extProgram->IsASTLowered() && extProgram->IsProgramModified()) {
+    if (!extProgram->IsASTLowered()) {
         extProgram->Records().Clear();
         TraverseAST(this);
     }

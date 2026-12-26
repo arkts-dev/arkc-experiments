@@ -339,13 +339,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        SetSignature(nullptr);
-        SetPreferredReturnType(nullptr);
-        SetWasChecked(false);
-    }
     bool WasChecked() const
     {
         return wasChecked_;

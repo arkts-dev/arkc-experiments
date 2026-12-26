@@ -33,7 +33,7 @@ CI_STEPS = ["build", "full", "plugin", "linker", "probes", "jit-smoke",
 MODULES = ["libes2panda-lib.so", "libes2panda-public.so"]
 EXCLUSIONS = {
     "cpp-unit-tests": "No Ninja tests/gtests or C++ unit-test runner is invoked.",
-    "frontend-c-api-tests": "Includes recheck: its C plugin calls es2panda_GetImpl and AstNodeRecheck.",
+    "frontend-c-api-tests": "The coverage profile excludes the native frontend API tests.",
     "interop-and-declgen-tests": "No interop, hybrid, or declaration-generator suite is invoked.",
     "lsp-tests": "No LSP suite or test executable is invoked.",
 }

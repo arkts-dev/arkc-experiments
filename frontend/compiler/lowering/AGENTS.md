@@ -35,7 +35,7 @@ compiler/lowering/
 
 Prefer **CreateFormatted*** + **Gensym** for full statements/expressions; use **AllocNode** / **ArenaAllocator::New** for single nodes or small trees. Set `SetParent`/`SetRange` on new nodes, then re-bind/re-check as needed (see below).
 
-## Re-binding and Re-checking New Nodes After Checker
+## Binding and checking generated declarations
 
 Post-checker phases that **create new AST nodes** must run **scope setup, identifier binding, and type checking** on them. Options (all in `compiler/lowering/util.h` / `util.cpp`):
 
@@ -44,8 +44,6 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 | **CheckLoweredNode(varBinder, checker, node)** | **Brand-new subtree** (no existing type/binding); full bind + check | RefineSourceRanges → RunExternalNode → ResolveReferencesForScopeWithContext → enter the bound scope and start a fresh FlowScope → node->Check(checker). No ClearTypesVariablesAndScopes. Optional CheckedInitializers attach existing checked expressions after binding. |
 | **BindLoweredNode(varBinder, node)** | Binding only, no type check | RefineSourceRanges → RunExternalNode → ResolveReferencesForScopeWithContext; optional CheckedInitializers then publish temporary types and attach checked source inputs. |
 | **Manual**: scope + RunExternalNode + ResolveReferences + Check | Custom binding or checking order | LexicalScope::Enter; RunExternalNode; ResolveReferencesForScope or WithContext; enter the bound scope and start a fresh FlowScope; node->Check(checker). See objectLiteralLowering, lambdaLowering. |
-| **Rebind(phaseManager, varBinder, node)** | **Existing node**: clear then re-bind (for Program: CleanUp + RebindPhases) | Program: clear externals, ClearHelper, varBinder->CleanUp, RebindPhases. Else: ClearTypesVariablesAndScopes → RunExternalNode → ResolveReferencesForScopeWithContext. Returns scope. |
-| **Recheck(phaseManager, varBinder, checker, node)** | **Existing node**: full re-bind + re-check (subtree rewritten) | RefineSourceRanges; if Program then RecheckProgram; else Rebind, enter the bound scope, start a fresh FlowScope and check the node. Reserved for public AST edits; compiler lowerings use explicit generated-node binding. |
 
 **RunExternalNode** builds scope for a new subtree. **ResolveReferencesForScope(WithContext)** resolves its identifiers. Attach the subtree to its destination before binding. Before **Check**, enter the bound scope using **ScopeContext** and start a fresh **FlowScope**. The checker derives the enclosing declaration from the bound syntax.
 

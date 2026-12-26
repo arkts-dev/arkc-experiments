@@ -235,7 +235,7 @@ struct CAPI_EXPORT es2panda_Impl {
     void (*ReservedManualSlot59)(void);
     void (*ReservedManualSlot60)(void);
     void (*ReservedManualSlot61)(void);
-    void (*AstNodeRecheck)(es2panda_Context *ctx, es2panda_AstNode *node);
+    void (*ReservedManualSlot62)(void);
     void (*ReservedManualSlot63)(void);
     void (*ReservedManualSlot64)(void);
     es2panda_AstNode *(*DeclarationFromIdentifier)(es2panda_Context *ctx, es2panda_AstNode *node);

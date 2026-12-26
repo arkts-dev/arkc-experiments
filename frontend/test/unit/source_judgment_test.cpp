@@ -479,7 +479,7 @@ TEST_F(GlobalObjectTypeTest, VerifyVisibilityOfBoundUnionMembers)
         });
 }
 
-TEST_F(GlobalObjectTypeTest, ClonedUnionBindingsSurviveIndependentCleanup)
+TEST_F(GlobalObjectTypeTest, ClonedUnionBindingsHaveIndependentStorage)
 {
     InitializeChecker("cloned_union_bindings.ets", R"(
         class CloneFirst { get item(): int { return 1; } }
@@ -500,13 +500,14 @@ TEST_F(GlobalObjectTypeTest, ClonedUnionBindingsSurviveIndependentCleanup)
                           ASSERT_EQ(copied.size(), 2);
                           EXPECT_EQ(copied[0], first);
                           EXPECT_EQ(copied[1], second);
-                          copy->CleanUp();
-                          EXPECT_TRUE(copy->GetComponentTypeMemberAccessors().empty());
+                          EXPECT_NE(copied.data(), bindings.data());
+                          copy->AddComponentTypeMemberAccessor(Allocator(), first.first, first.second);
+                          EXPECT_EQ(copy->GetComponentTypeMemberAccessors().size(), 3);
                           EXPECT_EQ(original->GetComponentTypeMemberAccessors()[0], first);
                           EXPECT_EQ(original->GetComponentTypeMemberAccessors()[1], second);
                           auto *otherCopy = original->Clone(Allocator(), nullptr);
-                          otherCopy->CleanUp();
-                          EXPECT_TRUE(otherCopy->GetComponentTypeMemberAccessors().empty());
+                          EXPECT_EQ(otherCopy->GetComponentTypeMemberAccessors().size(), 2);
+                          EXPECT_NE(otherCopy->GetComponentTypeMemberAccessors().data(), bindings.data());
                           EXPECT_EQ(original->GetComponentTypeMemberAccessors().size(), 2);
                       });
 }
@@ -528,7 +529,9 @@ TEST_F(GlobalObjectTypeTest, CallClonesRetainCheckedInvocationMetadata)
                           EXPECT_EQ(copy->Signature(), original->Signature());
                           EXPECT_EQ(copy->UncheckedType(), original->UncheckedType());
                           EXPECT_TRUE(copy->HasTrailingComma());
-                          copy->CleanUp();
+                          copy->SetArrowView(nullptr);
+                          copy->SetSignature(nullptr);
+                          copy->SetUncheckedType(nullptr);
                           EXPECT_EQ(copy->ArrowView(), nullptr);
                           EXPECT_EQ(copy->Signature(), nullptr);
                           EXPECT_EQ(copy->UncheckedType(), nullptr);
@@ -595,7 +598,7 @@ TEST_F(GlobalObjectTypeTest, UnionCallsRetainEachCheckedGenericApplication)
             auto copied = copy->GetComponentTypeMemberAccessors();
             EXPECT_EQ(copied[0], bindings[0]);
             EXPECT_EQ(copied[1], bindings[1]);
-            copy->CleanUp();
+            EXPECT_NE(copied.data(), bindings.data());
             EXPECT_EQ(member->GetComponentTypeMemberAccessors().size(), 2);
         });
 }
@@ -892,8 +895,6 @@ TEST_F(GlobalObjectTypeTest, ErasedApplicationRetriesItsSuperclassArguments)
     util::DiagnosticEngine diagnostics;
     checker::Checker reader(checker->Types(), diagnostics);
     ASSERT_EQ(parent->GetDeclNode()->Program(), Program());
-    Program()->SetProgramModified(false);
-    reader.ResetForRecheck();
     EXPECT_EQ(reader.GetSuperType(super), checker->GlobalObjectType());
     EXPECT_TRUE(super->IsHeaderComplete());
     auto const &interfaces = checker->GetInterfaces(applied->AsObjectType());

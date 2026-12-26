@@ -242,7 +242,7 @@ TEST_F(MethodBridgeImportTest, OnlyTheOwningModuleEmitsClassesAndBridges)
     }
 }
 
-TEST_F(MethodBridgeImportTest, RecheckBindsPreviouslyUnusedBinaryMembers)
+TEST_F(MethodBridgeImportTest, SourceReferenceBindsBinaryMembers)
 {
     ASSERT_NO_FATAL_FAILURE(CompileProducer(R"(
         module cold.provider
@@ -260,7 +260,7 @@ TEST_F(MethodBridgeImportTest, RecheckBindsPreviouslyUnusedBinaryMembers)
     std::ofstream(consumerPath) << R"(
         module cold.client
         import { Cold } from "@provider";
-        export function accept(): int { return 7; }
+        export function accept(input: Cold): int { return 7; }
     )";
 
     auto *api = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
@@ -294,27 +294,9 @@ TEST_F(MethodBridgeImportTest, RecheckBindsPreviouslyUnusedBinaryMembers)
         }
     });
     ASSERT_NE(fetch, nullptr);
-    ASSERT_EQ(fetch->Scope(), nullptr);
     auto *accept = findFunction(sources.begin()->second, "accept");
     ASSERT_NE(accept, nullptr);
-
-    static char cold[] = "Cold";
-    static char input[] = "input";
-    auto *name = api->CreateIdentifier2(context.get(), cold, nullptr);
-    auto *part = api->CreateETSTypeReferencePart(context.get(), name, nullptr, nullptr);
-    auto *type = api->CreateETSTypeReference(context.get(), part);
-    auto *id = api->CreateIdentifier2(context.get(), input, type);
-    auto *parameter = api->CreateETSParameterExpression(context.get(), id, false);
-    auto *function = reinterpret_cast<es2panda_AstNode *>(accept);
-    api->AstNodeSetParent(context.get(), name, part);
-    api->AstNodeSetParent(context.get(), part, type);
-    api->AstNodeSetParent(context.get(), type, id);
-    api->AstNodeSetParent(context.get(), id, parameter);
-    api->AstNodeSetParent(context.get(), parameter, function);
-    api->ScriptFunctionSetParams(context.get(), function, &parameter, 1);
-    api->AstNodeRecheck(context.get(), api->ProgramAst(context.get(), api->ContextProgram(context.get())));
-
-    ASSERT_EQ(api->ContextState(context.get()), ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(accept->Signature(), nullptr);
     EXPECT_NE(fetch->Scope(), nullptr);
     EXPECT_NE(fetch->Signature(), nullptr);
     api->ProceedToState(context.get(), ES2PANDA_STATE_ASM_GENERATED);

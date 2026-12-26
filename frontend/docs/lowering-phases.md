@@ -466,6 +466,7 @@ Ordered string comparisons remain binary expressions through lowering. Code gene
   declarations. `DeclGenPhase` supplies the source declaration text for the
   module's binary annotation.
 
-- `plugins-after-lowering` permits inspection only. Complete all AST edits by the checked hook.
-  Mutating the tree or requesting a recheck at this stage puts the context in the error state.
+- Finish public syntax edits in the parse hook. Binding closes public AST writes.
+  The checked hook supports typed transformations and the lowered hook supports
+  inspection. A rejected edit puts the context in the error state.
 

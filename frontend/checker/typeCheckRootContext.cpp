@@ -27,19 +27,4 @@ TypeCheckRootContext::TypeCheckRootContext(Checker *checker, ArenaAllocator *all
 
 TypeCheckRootContext::~TypeCheckRootContext() = default;
 
-void TypeCheckRootContext::ResetExecution(Checker *checker)
-{
-    ES2PANDA_ASSERT(aliasTargetConstruction_ == nullptr);
-    builtinsInitialized_ = false;
-    analyzer_.Reset();
-    relation_ = std::make_unique<TypeRelation>(checker);
-    expansion_.Reset();
-    typeStack_.clear();
-    bodyCheck_ = nullptr;
-    for (auto &typeCache : cachedUtilityTypes_) {
-        typeCache.clear();
-    }
-    pendingConstraintCheckRecords_.clear();
-    constraintCheckScopesCount_ = 0;
-}
 }  // namespace ark::es2panda::checker

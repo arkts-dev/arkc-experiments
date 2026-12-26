@@ -149,12 +149,6 @@ void TSTypeAliasDeclaration::EmplaceTypeParamterTypes(checker::Type *typeParamTy
     newNode->typeParamTypes_.emplace_back(typeParamTypes);
 }
 
-void TSTypeAliasDeclaration::ClearTypeParamterTypes()
-{
-    auto newNode = this->AsMutable<TSTypeAliasDeclaration>();
-    newNode->typeParamTypes_.clear();
-}
-
 void TSTypeAliasDeclaration::SetValueTypeParamterTypes(checker::Type *typeParamTypes, size_t index)
 {
     auto newNode = this->AsMutable<TSTypeAliasDeclaration>();

@@ -192,17 +192,12 @@ using PhaseForMetadataBasedPrograms = PhaseForSelectedPrograms<ProgramsByKindSel
 
 class PhaseManager final {
 public:
-    explicit PhaseManager(public_lib::Context *context);
+    PhaseManager();
 
     NO_COPY_SEMANTIC(PhaseManager);
     NO_MOVE_SEMANTIC(PhaseManager);
 
     ~PhaseManager();
-
-    public_lib::Context *Context()
-    {
-        return context_;
-    }
 
     void Reset()
     {
@@ -225,17 +220,8 @@ public:
         return nullptr;
     }
 
-    std::vector<Phase *> AllPhases();
-    std::vector<Phase *> RebindPhases();
-    std::vector<Phase *> RecheckPhases();
-
-    std::vector<Phase *> GetSubPhases(const std::vector<std::string_view> &phaseNames);
-
 private:
     size_t next_ {0};
-
-    public_lib::Context *context_ {nullptr};
-
     std::vector<Phase *> phases_;
 };
 

@@ -71,21 +71,6 @@ void AstNode::SetTransformedNode(AstNode *transformedNode)
     }
 }
 
-void AstNode::CleanUp()
-{
-    SetVariable(nullptr);
-    if (IsScopeBearer()) {
-        ClearScope();
-    }
-    if (IsTyped()) {
-        this->AsTyped()->SetTsType(nullptr);
-        this->AsTyped()->SetPreferredType(nullptr);
-    }
-    if (IsExpression()) {
-        AsExpression()->SetConditionValue(std::nullopt);
-    }
-}
-
 // NOTE: For readonly parameter type
 void AstNode::AddModifiers(ModifierFlags const flags) noexcept
 {

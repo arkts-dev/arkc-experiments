@@ -94,14 +94,7 @@ public:
         v->Accept(this);
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        ClearTypeParamterTypes();
-    }
-
     void EmplaceTypeParamterTypes(checker::Type *typeParamTypes);
-    void ClearTypeParamterTypes();
     void SetValueTypeParamterTypes(checker::Type *typeParamTypes, size_t index);
     [[nodiscard]] ArenaVector<checker::Type *> &TypeParamterTypesForUpdate();
 

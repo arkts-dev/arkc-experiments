@@ -163,13 +163,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        target_ = nullptr;
-        operationType_ = nullptr;
-    }
-
     void CleanCheckInformation() override;
 
 protected:

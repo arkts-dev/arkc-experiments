@@ -240,7 +240,7 @@ extern "C" const es2panda_Options *ConfigGetOptions(es2panda_Config *config)
 static void InitializeContext(Context *res)
 {
     res->importCaches = res->config->importCaches;
-    res->phaseManager = new compiler::PhaseManager(res);
+    res->phaseManager = new compiler::PhaseManager();
     res->queue = new compiler::CompileQueue(res->config->options->GetThread());
 
     res->parser = new parser::Parser(res, parser::ParserStatus::NO_OPTS);
@@ -652,9 +652,8 @@ extern "C" void AstNodeForEach(es2panda_AstNode *ast, void (*func)(es2panda_AstN
     node->IterateRecursively([=](ir::AstNode *child) { func(reinterpret_cast<es2panda_AstNode *>(child), arg); });
 }
 
-// After lowering, source nodes are available for inspection, but emission
-// can already depend on a verified typed body. Rechecking an edit here
-// cannot replay the consumed lowering phases.
+// Binding consumes the parsed declarations. Later hooks may inspect the
+// source and register typed transformations, but cannot edit those declarations.
 static bool CanModifyAst(es2panda_Context *context, es2panda_AstNode *modified = nullptr)
 {
     auto *ctx = reinterpret_cast<Context *>(context);
@@ -666,10 +665,8 @@ static bool CanModifyAst(es2panda_Context *context, es2panda_AstNode *modified =
         ctx->errorMessage = "The compiler context has been released.";
         return false;
     }
-    if (ctx->state >= ES2PANDA_STATE_LOWERED || ctx->bodyTransforms != nullptr || !ctx->entryLayouts.empty()) {
-        auto const *message = ctx->state >= ES2PANDA_STATE_LOWERED
-                                  ? "The syntax tree is read-only after lowering."
-                                  : "The syntax tree is read-only after a typed transformation.";
+    if (ctx->state >= ES2PANDA_STATE_BOUND) {
+        auto const *message = "The syntax tree is read-only after binding.";
         ctx->state = ES2PANDA_STATE_ERROR;
         auto pos = modified != nullptr ? reinterpret_cast<ir::AstNode *>(modified)->Start() : lexer::SourcePosition {};
         ctx->GetChecker()->LogTypeError(message, pos);
@@ -702,29 +699,6 @@ extern "C" const es2panda_DiagnosticStorage *GetPluginWarnings(es2panda_Context 
     return GetDiagnostics(context, util::DiagnosticType::PLUGIN_WARNING);
 }
 
-extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
-{
-    if (!CanModifyAst(ctx, node)) {
-        return;
-    }
-    ES2PANDA_PERF_SCOPE("@Recheck");
-    auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
-    auto context = reinterpret_cast<Context *>(ctx);
-    auto varbinder = context->parserProgram->Binder();
-    auto checker = context->GetChecker();
-    auto phaseManager = context->phaseManager;
-    if (E2pNode->IsScriptFunction() ||
-        E2pNode->FindChild([](ir::AstNode *n) { return n->IsScriptFunction(); }) != nullptr) {
-        while (!E2pNode->IsProgram()) {
-            E2pNode = E2pNode->Parent();
-        }
-    }
-    const bool completed = compiler::Recheck(phaseManager, varbinder, checker, E2pNode);
-    context->state =
-        completed && !context->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
-    return;
-}
-
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"
 
 // Keep the pinned plugin's for-of ABI. The syntax tree has only synchronous loops.
@@ -754,15 +728,6 @@ extern "C" bool ForOfStatementIsAwaitConst([[maybe_unused]] es2panda_Context *co
     return false;
 }
 
-// Opaque annotations retain semantic terms. The legacy clone slot shares the
-// term; compiler-owned type construction is not a plugin copy operation.
-extern "C" es2panda_Type *TypeClone(es2panda_Context *context, es2panda_Type *classInstance)
-{
-    auto *checker = reinterpret_cast<Context *>(context)->GetChecker();
-    checker->Types().CheckType(reinterpret_cast<checker::Type *>(classInstance));
-    return classInstance;
-}
-
 // The legacy C handle carries no const qualifier. It remains an observation of
 // an immutable semantic record; no mutable C++ signature escapes this boundary.
 extern "C" es2panda_Signature *ScriptFunctionSignature([[maybe_unused]] es2panda_Context *context,
@@ -781,9 +746,6 @@ extern "C" void CallExpressionSetTrailingBlock(es2panda_Context *context, es2pan
         return;
     }
     auto *call = reinterpret_cast<ir::CallExpression *>(classInstance);
-    if (auto *program = const_cast<parser::Program *>(call->Program()); program != nullptr) {
-        program->SetProgramModified(true);
-    }
     if (block == nullptr) {
         call->SetTrailingLambda(nullptr);
         return;
@@ -993,7 +955,7 @@ es2panda_Impl g_impl = {
     nullptr,  // ReservedManualSlot59
     nullptr,  // ReservedManualSlot60
     nullptr,  // ReservedManualSlot61
-    AstNodeRecheck,
+    nullptr,  // ReservedManualSlot62
     nullptr,  // ReservedManualSlot63
     nullptr,  // ReservedManualSlot64
     DeclarationFromIdentifier,

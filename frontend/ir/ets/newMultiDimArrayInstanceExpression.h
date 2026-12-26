@@ -92,12 +92,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        signature_ = nullptr;
-    }
-
     void ClearPreferredType();
     void CleanCheckInformation() override;
 

@@ -319,7 +319,6 @@ public:
 
     void AddModuleSource(Program *source)
     {
-        source->moduleOwner_ = this;
         moduleSources_.push_back(source);
     }
 
@@ -363,10 +362,6 @@ public:
         return Is<util::ModuleKind::SOURCE_DECL>() || Is<util::ModuleKind::CACHE_DECL>();
     }
 
-    void SetASTChecked();
-    void RemoveAstChecked();
-    bool IsASTChecked();
-
     void MarkASTAsLowered()
     {
         isASTlowered_ = true;
@@ -381,16 +376,6 @@ public:
     bool IsMetadataLoadedIfApplicable() const
     {
         return !Is<ModuleKind::METADATA_DECL>() || ast_ != nullptr;
-    }
-
-    void SetProgramModified(bool isModified)
-    {
-        moduleOwner_->isModified_ = isModified;
-    }
-
-    bool IsProgramModified() const
-    {
-        return moduleOwner_->isModified_;
     }
 
     bool IsBuiltSimultaneously() const;
@@ -471,9 +456,6 @@ private:
     mutable ArenaString *cachedRelativePath_ {nullptr};
 
     bool isASTlowered_ {};
-    // Positions refer to individual files, but binding and checking operate on the merged module.
-    Program *moduleOwner_ {this};
-    bool isModified_ {true};
     bool isBuiltSimultaneously_ {false};
 
     NolintsCollectionMap etsnolintCollection_;
@@ -492,7 +474,6 @@ private:
 #ifndef NDEBUG
     uint32_t poisonValue_ {POISON_VALUE};
 #endif
-    bool isAstChecked_ {false};
 };
 
 template <util::ModuleKind KIND>

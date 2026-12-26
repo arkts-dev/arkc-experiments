@@ -108,7 +108,7 @@ The following table records **own writable fields only**. Every descendant also 
 
 ## Const handles still reach mutable objects
 
-`Type::domain_` is a fixed `const GlobalTypeContext &` binding; it is not an assignable field. The context owns mutable caches and construction services with a compilation/recheck lifetime. It is outside this field count.
+`Type::domain_` is a fixed `const GlobalTypeContext &` binding; it is not an assignable field. The context owns mutable caches and construction services with a compilation lifetime. It is outside this field count.
 
 Constness here is shallow. A const pointer or a const vector of `Type *` does not freeze the referenced type. Likewise, const declaration pointers, `Type::variable_`, enum value-expression pointers, and `Signature`'s function/binding links lead to AST or binder metadata that lowerings and checking can update. `StringView` and other handles also refer to separately owned storage. The inventory distinguishes fixed field identity from the mutability of those reachable objects.
 

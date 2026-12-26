@@ -63,8 +63,6 @@ module Es2pandaLibApi
              'es2panda_Context *context, es2panda_AstNode *left, es2panda_AstNode *right, es2panda_AstNode *body, bool isAwait')
     add.call('ForOfStatementIsAwaitConst', 'bool ',
              'es2panda_Context *context, es2panda_AstNode *classInstance')
-    add.call('TypeClone', 'es2panda_Type *',
-             'es2panda_Context *context, es2panda_Type *classInstance')
     add.call('AstNodeName', 'char const *', 'es2panda_AstNode *ast')
     add.call('AstNodeIsStaticConst', 'bool ',
              'es2panda_Context *context, es2panda_AstNode *classInstance')

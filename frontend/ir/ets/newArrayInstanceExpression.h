@@ -107,12 +107,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        defaultConstructorSignature_ = nullptr;
-    }
-
     void ClearPreferredType();
     void CleanCheckInformation() override;
 

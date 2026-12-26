@@ -57,8 +57,8 @@ matter when changing the pipeline.
   recorded during checked construction. Deferred lowering consumes those inputs.
 * Memo positions, state and recaching belong to the plugin. A fresh lambda may
   take a callable kind from context. An existing callable keeps its convention.
-  Transforming a typed body never requires a second source check. Test this by
-  counting recheck entries independently of compile timings.
+  The checked hook transforms typed bodies. The public driver cannot replay
+  source checking or edit a bound tree.
 
 ### Erasure guards
 

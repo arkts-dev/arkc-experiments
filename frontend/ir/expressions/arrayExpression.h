@@ -94,12 +94,6 @@ public:
         optional_ = optional;
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        SetPreferredType(nullptr);
-    }
-
     void CleanCheckInformation() override;
 
     [[nodiscard]] ArrayExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;

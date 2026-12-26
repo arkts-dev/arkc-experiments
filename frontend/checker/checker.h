@@ -509,7 +509,6 @@ public:
 
     void WrongContextErrorClassifyByType(ir::Identifier *ident);
 
-    void ResetForRecheck();
     bool BuiltinsInitialized() const noexcept
     {
         return root_.builtinsInitialized_;

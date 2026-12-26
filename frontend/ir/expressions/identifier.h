@@ -204,12 +204,6 @@ public:
 
     std::string ToString() const override;
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        accessors_ = nullptr;
-    }
-
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);

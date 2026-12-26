@@ -114,13 +114,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        SetPreferredType(nullptr);
-        ClearInitialization();
-    }
-
     void CleanCheckInformation() override;
 
     void ClearInitialization() noexcept

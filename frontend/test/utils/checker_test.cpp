@@ -57,7 +57,7 @@ bool CheckerTest::CheckSource(std::string_view fileName, std::string_view src, c
     ctx->sourceFile = input_.get();
     ctx->allocator = Allocator();
     ctx->diagnosticEngine = &diagnosticEngine_;
-    phaseManager_ = std::make_unique<compiler_alias::PhaseManager>(ctx);
+    phaseManager_ = std::make_unique<compiler_alias::PhaseManager>();
     ctx->phaseManager = phaseManager_.get();
     parser_ = std::make_unique<parser_alias::Parser>(ctx, parser_alias::ParserStatus::NO_OPTS);
     ctx->parser = parser_.get();

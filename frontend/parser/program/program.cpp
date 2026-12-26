@@ -224,26 +224,10 @@ bool Program::NodeContainsNolint(const ir::AstNode *node, Warnings warning)
     return nodeEtsnolints->second.find(warning) != nodeEtsnolints->second.end();
 }
 
-void Program::SetASTChecked()
-{
-    isAstChecked_ = true;
-}
-
-void Program::RemoveAstChecked()
-{
-    isAstChecked_ = false;
-}
-
-bool Program::IsASTChecked()
-{
-    return isAstChecked_;
-}
-
 void Program::Clear()
 {
     ResetAst();
     RemoveASTLowered();
-    SetProgramModified(true);
     exports_ = {};
     records_.Clear();
     Binder()->CleanScopes();

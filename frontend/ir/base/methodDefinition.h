@@ -199,15 +199,12 @@ public:
         v->Accept(this);
     }
 
-    void CleanUp() override;
-
     void EmplaceOverloads(MethodDefinition *overloads);
     void ClearOverloads();
     void SetValueOverloads(MethodDefinition *overloads, size_t index);
     [[nodiscard]] ArenaVector<MethodDefinition *> &OverloadsForUpdate();
 
 private:
-    void ResetOverloads();
     bool DumpNamespaceForDeclGen(ir::SrcDumper *dumper) const;
     void DumpPrefixForDeclGen(ir::SrcDumper *dumper) const;
     bool FilterForDeclGen() const;

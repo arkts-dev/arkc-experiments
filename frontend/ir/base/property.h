@@ -52,12 +52,6 @@ public:
         target_ = target;
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        target_ = {};
-    }
-
     Property() = delete;
     ~Property() override = default;
 

@@ -26,7 +26,6 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/srcDump.h"
-#include "ir/ts/tsInterfaceBody.h"
 
 namespace ark::es2panda::ir {
 
@@ -390,49 +389,6 @@ MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNo
     }
 
     return clone;
-}
-
-void MethodDefinition::ResetOverloads()
-{
-    auto baseOverloadMethod = BaseOverloadMethod();
-    SetBaseOverloadMethod(nullptr);
-    for (auto *overload : Overloads()) {
-        overload->CleanUp();
-    }
-    ClearOverloads();
-
-    if ((Function() == nullptr) || !Function()->IsOverload()) {
-        return;
-    }
-
-    Function()->ClearFlag(ir::ScriptFunctionFlags::OVERLOAD);
-    /*
-     * if this method and it's baseOverloadMethod are in two different files,
-     * no need to move it to the body of baseOverloadMethod's contianing class in cleanup.
-     */
-    if (ir::TopStatement(this) != ir::TopStatement(baseOverloadMethod)) {
-        return;
-    }
-
-    auto parent = baseOverloadMethod->Parent();
-    ES2PANDA_ASSERT(parent->IsClassDefinition() || parent->IsTSInterfaceBody());
-    auto &body =
-        parent->IsClassDefinition() ? parent->AsClassDefinition()->Body() : parent->AsTSInterfaceBody()->Body();
-
-    for (auto *elem : body) {
-        if (elem == this) {
-            return;
-        }
-    }
-
-    parent->IsClassDefinition() ? parent->AsClassDefinition()->EmplaceBody(this)
-                                : parent->AsTSInterfaceBody()->Body().push_back(this);
-}
-
-void MethodDefinition::CleanUp()
-{
-    AstNode::CleanUp();
-    ResetOverloads();
 }
 
 void MethodDefinition::EmplaceOverloads(MethodDefinition *overloads)

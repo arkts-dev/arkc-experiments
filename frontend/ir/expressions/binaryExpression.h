@@ -178,12 +178,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanUp() override
-    {
-        AstNode::CleanUp();
-        operationType_ = nullptr;
-    }
-
     void CleanCheckInformation() override;
 
 private:

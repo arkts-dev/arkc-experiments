@@ -76,7 +76,6 @@
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
-#include "public/es2panda_lib.h"
 #include "public/public.h"
 #include "test/utils/checker_test.h"
 #include "test/utils/metadata_test.h"
@@ -1083,8 +1082,8 @@ TEST_F(GlobalObjectTypeTest, InstalledCheckerDoesNotDependOnPhase)
     checker::Checker otherChecker(Allocator(), diagnostics);
     public_lib::Context first;
     public_lib::Context second;
-    compiler::PhaseManager firstPhases(&first);
-    compiler::PhaseManager secondPhases(&second);
+    compiler::PhaseManager firstPhases;
+    compiler::PhaseManager secondPhases;
     first.phaseManager = &firstPhases;
     second.phaseManager = &secondPhases;
     first.SetChecker(Checker());
@@ -1490,7 +1489,7 @@ TEST_F(GlobalObjectTypeTest, SelectedOverloadDoesNotReplaceBinding)
     EXPECT_TRUE(checked);
 }
 
-TEST_F(GlobalObjectTypeTest, RecheckRetainsOverridesForUnchangedPrograms)
+TEST_F(GlobalObjectTypeTest, GenericOverridesReferToOriginalDeclarations)
 {
     InitializeChecker("override_lifetime.ets", R"(
         interface Consumer<T> { consume(value: T): string; }
@@ -1507,34 +1506,12 @@ TEST_F(GlobalObjectTypeTest, RecheckRetainsOverridesForUnchangedPrograms)
     ASSERT_NE(program, nullptr);
     ASSERT_EQ(derived->Function()->Program(), program);
     EXPECT_TRUE(checker->Overrides(derived->Function(), base->Function()));
-    program->SetProgramModified(false);
-    checker->ResetForRecheck();
-    EXPECT_TRUE(checker->Overrides(derived->Function(), base->Function()));
-    program->SetProgramModified(true);
-    checker->ResetForRecheck();
-    EXPECT_FALSE(checker->Overrides(derived->Function(), base->Function()));
     EXPECT_FALSE(checker->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, ProgramRecheckKeepsOneCheckingOwner)
+TEST_F(GlobalObjectTypeTest, MovedLoopJumpsUseTheirCurrentParent)
 {
-    InitializeChecker("_.ets", "class A { value: int = 1; }\n", [](public_lib::Context *context) {
-        auto *checker = context->GetChecker();
-        auto *integer = checker->GlobalIntType();
-        auto *program = context->parserProgram;
-        for (size_t i = 0; i < 3U; ++i) {
-            program->SetProgramModified(true);
-            ASSERT_TRUE(compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
-            EXPECT_EQ(context->GetChecker(), checker);
-            EXPECT_EQ(checker->GlobalIntType(), integer);
-            EXPECT_FALSE(checker->IsAnyError());
-        }
-    });
-}
-
-TEST_F(GlobalObjectTypeTest, ProgramRecheckResolvesMovedLoopJumps)
-{
-    InitializeChecker("jump_recheck.ets", R"(
+    InitializeChecker("jump_targets.ets", R"(
         function run(values: int[]): void {
             for (const value of values) {
                 if (value == 0) { continue; }
@@ -1563,161 +1540,8 @@ TEST_F(GlobalObjectTypeTest, ProgramRecheckResolvesMovedLoopJumps)
         loops[1]->SetBody(movedBody);
         EXPECT_EQ(continued->AsContinueStatement()->Target(), loops[1]);
         EXPECT_EQ(broken->AsBreakStatement()->Target(), loops[1]);
-        program->SetProgramModified(true);
-        auto *checker = context->GetChecker();
-        ASSERT_TRUE(compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
-        EXPECT_EQ(continued->AsContinueStatement()->Target(), loops[1]);
-        EXPECT_EQ(broken->AsBreakStatement()->Target(), loops[1]);
-        EXPECT_FALSE(checker->IsAnyError());
+        EXPECT_FALSE(context->GetChecker()->IsAnyError());
     });
-}
-
-TEST_F(GlobalObjectTypeTest, RecheckResolvesOpaqueNominalInput)
-{
-    bool checked = false;
-    InitializeChecker("_.ets", R"(
-        class OpaqueItem { value: int = 1; }
-        function makeOpaqueItem(): OpaqueItem { return { value: 1 }; }
-    )",
-                      [&](public_lib::Context *context) {
-                          auto *checker = context->GetChecker();
-                          auto *program = context->parserProgram;
-                          auto *before = FindClassType(program->Binder(), "OpaqueItem")->AsObjectType();
-                          auto *input = before;
-                          auto *oldBinding = input->Variable();
-                          auto *annotation = checker->Allocator()->New<ir::OpaqueTypeNode>(input, checker->Allocator());
-                          ir::ScriptFunction *function = nullptr;
-                          program->Ast()->IterateRecursively([&](ir::AstNode *node) {
-                              if (node->IsScriptFunction() && node->AsScriptFunction()->Id() != nullptr &&
-                                  node->AsScriptFunction()->Id()->Name().Is("makeOpaqueItem")) {
-                                  function = node->AsScriptFunction();
-                              }
-                          });
-                          ASSERT_NE(function, nullptr);
-                          function->SetReturnTypeAnnotation(annotation);
-                          annotation->SetParent(function);
-                          for (size_t i = 0; i < 3U; ++i) {
-                              program->SetProgramModified(true);
-                              ASSERT_TRUE(
-                                  compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
-                              auto *current = FindClassType(program->Binder(), "OpaqueItem");
-                              EXPECT_EQ(annotation->TsType(), current);
-                              EXPECT_EQ(function->Signature()->ReturnType(), current);
-                              EXPECT_NE(current, input);
-                              EXPECT_EQ(input->Variable(), oldBinding);
-                              EXPECT_FALSE(checker->IsAnyError());
-                          }
-                          checked = true;
-                      });
-    EXPECT_TRUE(checked);
-}
-
-TEST_F(GlobalObjectTypeTest, RecheckResolvesCompoundOpaqueInputs)
-{
-    bool checked = false;
-    InitializeChecker(
-        "_.ets", R"(
-        class OpaqueValue { value: int = 1; }
-        class OpaqueBox<T> { value: T | undefined = undefined; }
-        function opaqueInputArray(x: OpaqueValue[]): OpaqueValue[] { return x; }
-        function opaqueInputUnion(x: OpaqueValue | undefined): OpaqueValue | undefined { return x; }
-        function opaqueInputTuple(x: [OpaqueValue, OpaqueValue]): [OpaqueValue, OpaqueValue] { return x; }
-        function opaqueInputBox(x: OpaqueBox<OpaqueValue>): OpaqueBox<OpaqueValue> { return x; }
-        function opaqueInputGeneric<T>(x: T): T { return x; }
-        function opaqueInputReadonly(x: readonly Array<OpaqueValue>): readonly Array<OpaqueValue> { return x; }
-        function opaqueInputArrow(x: (p: OpaqueValue) => OpaqueValue): (p: OpaqueValue) => OpaqueValue { return x; }
-    )",
-        [&](public_lib::Context *context) {
-            auto *checker = context->GetChecker();
-            auto *program = context->parserProgram;
-            std::vector<ir::ScriptFunction *> functions;
-            program->Ast()->IterateRecursively([&](ir::AstNode *node) {
-                if (node->IsScriptFunction() && node->AsScriptFunction()->Id() != nullptr &&
-                    node->AsScriptFunction()->Id()->Name().StartsWith("opaqueInput")) {
-                    functions.push_back(node->AsScriptFunction());
-                }
-            });
-            ASSERT_EQ(functions.size(), 7U);
-            for (auto *function : functions) {
-                auto *input = function->Signature()->ReturnType();
-                auto *annotation = checker->Allocator()->New<ir::OpaqueTypeNode>(input, checker->Allocator());
-                function->SetReturnTypeAnnotation(annotation);
-                annotation->SetParent(function);
-            }
-            for (size_t i = 0; i < 3U; ++i) {
-                program->SetProgramModified(true);
-                ASSERT_TRUE(compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
-                for (auto *function : functions) {
-                    auto *signature = function->Signature();
-                    EXPECT_TRUE(
-                        checker->Relation()->IsIdenticalTo(signature->ReturnType(), signature->Params()[0]->TsType()))
-                        << function->Id()->Name().Utf8();
-                }
-                EXPECT_FALSE(checker->IsAnyError());
-            }
-            checked = true;
-        });
-    EXPECT_TRUE(checked);
-}
-
-TEST_F(GlobalObjectTypeTest, RecheckDoesNotRetypeDetachedOrNestedReturns)
-{
-    bool checked = false;
-    InitializeChecker(
-        "_.ets", R"(
-        function inferenceSource() { return 1; }
-        function inferenceReplacement() {
-            const nested = () => false;
-            return "updated";
-        }
-    )",
-        [&](public_lib::Context *context) {
-            auto *checker = context->GetChecker();
-            auto *program = context->parserProgram;
-            ir::ScriptFunction *source = nullptr;
-            ir::ScriptFunction *replacement = nullptr;
-            program->Ast()->IterateRecursively([&](ir::AstNode *node) {
-                if (!node->IsScriptFunction() || node->AsScriptFunction()->Id() == nullptr) {
-                    return;
-                }
-                auto *function = node->AsScriptFunction();
-                if (function->Id()->Name().Is("inferenceSource")) {
-                    source = function;
-                } else if (function->Id()->Name().Is("inferenceReplacement")) {
-                    replacement = function;
-                }
-            });
-            ASSERT_NE(source, nullptr);
-            ASSERT_NE(replacement, nullptr);
-            ir::ReturnStatement *detached = nullptr;
-            source->Body()->IterateRecursively([&](ir::AstNode *node) {
-                if (node->IsReturnStatement()) {
-                    detached = node->AsReturnStatement();
-                }
-            });
-            ASSERT_NE(detached, nullptr);
-            auto *oldType = detached->ReturnType();
-            ASSERT_NE(oldType, nullptr);
-            source->SetBody(replacement->Body()->Clone(checker->Allocator(), source));
-            for (size_t i = 0; i < 3U; ++i) {
-                program->SetProgramModified(true);
-                ASSERT_TRUE(compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
-                EXPECT_EQ(detached->ReturnType(), oldType);
-                EXPECT_TRUE(source->Signature()->ReturnType()->IsStringType());
-                size_t nestedReturns = 0;
-                source->Body()->IterateRecursively([&](ir::AstNode *node) {
-                    if (node->IsReturnStatement() && util::Helpers::GetContainingFunction(node) != source) {
-                        EXPECT_EQ(node->AsReturnStatement()->ReturnType(),
-                                  util::Helpers::GetContainingFunction(node)->Signature()->ReturnType());
-                        ++nestedReturns;
-                    }
-                });
-                EXPECT_EQ(nestedReturns, 1U);
-                EXPECT_FALSE(checker->IsAnyError());
-            }
-            checked = true;
-        });
-    EXPECT_TRUE(checked);
 }
 
 TEST_F(GlobalObjectTypeTest, PropertySpecializationDoesNotRebindSharedTypes)
@@ -1883,11 +1707,11 @@ TEST_F(GlobalObjectTypeTest, MemberSpecializationLeavesBodiesUnchecked)
     EXPECT_TRUE(checked);
 }
 
-TEST_F(GlobalObjectTypeTest, RecheckDoesNotRetargetExistingTypeParameters)
+TEST_F(GlobalObjectTypeTest, TypeParameterCopiesRetainTheirOwnDeclaration)
 {
     bool checked = false;
     InitializeChecker(
-        "_.ets", "class ParameterIdentityProbe<T> { value: T | undefined = undefined; }\n", [&](public_lib::Context *context) {
+        "_.ets", "class ParameterIdentityProbe<T> {} class Other<T> {}\n", [&](public_lib::Context *context) {
             auto *checker = context->GetChecker();
             auto *program = context->parserProgram;
             auto *before = FindClassType(program->Binder(), "ParameterIdentityProbe")->AsObjectType();
@@ -1896,9 +1720,7 @@ TEST_F(GlobalObjectTypeTest, RecheckDoesNotRetargetExistingTypeParameters)
             auto *copy = checker->Allocator()->New<checker::TypeParameter>(checker->Types(), original, true);
             EXPECT_EQ(copy->GetOriginal(), original);
 
-            program->SetProgramModified(true);
-            ASSERT_TRUE(compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
-            auto *after = FindClassType(program->Binder(), "ParameterIdentityProbe")->AsObjectType();
+            auto *after = FindClassType(program->Binder(), "Other")->AsObjectType();
             ASSERT_EQ(after->TypeArguments().size(), 1U);
             auto *replacement = after->TypeArguments()[0]->AsTypeParameter();
             EXPECT_NE(replacement, original);
@@ -2041,65 +1863,6 @@ TEST_F(GlobalObjectTypeTest, RolledBackWarningDoesNotUseSuppression)
         EXPECT_EQ(warnings.front()->GetId(), diagnostic::UNUSED_WARNING_SUPPRESSION.Id());
         EXPECT_FALSE(engine->IsAnyError());
     });
-}
-
-TEST_F(GlobalObjectTypeTest, RecheckCastWarningsDoNotDependOnScheduler)
-{
-    InitializeChecker("_.ets", "function f(x: Object): \"yes\" { return x as Array<int>; }\n",
-                      [](public_lib::Context *context) {
-        auto *checker = context->GetChecker();
-        auto *program = context->parserProgram;
-        auto warningCount = [&]() {
-            const auto &warnings = context->diagnosticEngine->GetDiagnosticStorage(util::DiagnosticType::WARNING);
-            return std::count_if(warnings.begin(), warnings.end(), [](const auto &warning) {
-                return warning->GetId() == diagnostic::UNCHECKED_CAST.Id();
-            });
-        };
-        ASSERT_EQ(warningCount(), 1);
-        EXPECT_FALSE(checker->IsCheckingSource());
-        context->diagnosticEngine->ClearDiagnostics();
-        auto *scheduled = context->phaseManager->CurrentPhase();
-        context->phaseManager->Reset();
-        program->SetProgramModified(true);
-        bool checked = compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast());
-        // Restore the driver's position after checking independently of its scheduler.
-        while (auto *phase = context->phaseManager->NextPhase()) {
-            if (phase == scheduled) {
-                break;
-            }
-        }
-        EXPECT_TRUE(checked);
-        EXPECT_EQ(warningCount(), 1);
-        EXPECT_FALSE(checker->IsCheckingSource());
-    });
-}
-
-TEST_F(GlobalObjectTypeTest, RecheckDiscardsExecutionButPreservesStorage)
-{
-    auto *checker = Checker();
-    auto *element = checker->GlobalIntType();
-    auto *array = checker->Types().InternArray(element, true).first;
-    checker::RuntimeTypeQuery query(checker->Types());
-    auto const *descriptor = &query.Get(array);
-    auto *object = Allocator()->New<checker::ObjectType>(checker->Types(), Allocator(), "A", "A", nullptr,
-                                                         checker::ObjectFlags::CLASS);
-    checker->Types().CacheObjectInstantiation(object, "stale", object);
-    checker::TypeStackElement entry(checker, element, std::nullopt, lexer::SourcePosition {}, true);
-    ASSERT_FALSE(entry.HasTypeError());
-    entry.SetElementType(element);
-    checker->Analyzer().State().EndPath();
-
-    checker->ResetForRecheck();
-
-    EXPECT_EQ(checker->GlobalIntType(), element);
-    auto *rechecked = checker->Types().InternArray(element, true).first;
-    EXPECT_EQ(&query.Get(rechecked), descriptor);
-    EXPECT_EQ(checker->Types().FindObjectInstantiation(object, "stale"), nullptr);
-    EXPECT_EQ(entry.GetElementType(), nullptr);
-    EXPECT_TRUE(checker->Analyzer().State().HasNormalContinuation());
-    std::stringstream assembly;
-    assembly << descriptor->name;
-    EXPECT_EQ(assembly.str(), "i32[]");
 }
 
 TEST_F(GlobalObjectTypeTest, FunctionBodiesSeeParametersWithoutOwningTheirBindings)
@@ -6140,10 +5903,10 @@ TEST_F(GlobalObjectTypeTest, LoweringReplacesSignaturesWithoutEditingSharedRecor
     EXPECT_FALSE(Checker()->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, LegacyCloneProducesCheckedArrowAnnotations)
+TEST_F(GlobalObjectTypeTest, GeneratedAnnotationsKeepCheckedCallableTypes)
 {
     bool checked = false;
-    InitializeChecker("legacy_arrow_annotation.ets", R"(
+    InitializeChecker("checked_arrow_annotation.ets", R"(
         function consume(callback: (value: int) => int): int { return callback(1); }
     )", [&](public_lib::Context *context) {
         auto *declaration = context->parserProgram->Ast()->FindChild([](ir::AstNode *node) {
@@ -6154,22 +5917,19 @@ TEST_F(GlobalObjectTypeTest, LegacyCloneProducesCheckedArrowAnnotations)
         auto *function = declaration->AsScriptFunction();
         auto *arrow = function->Signature()->Params()[0]->TsType();
         ASSERT_TRUE(arrow->IsArrowType());
-        auto const *api = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
-        ASSERT_NE(api, nullptr);
-        auto *apiContext = reinterpret_cast<es2panda_Context *>(context);
-        auto *copy = api->TypeClone(apiContext, reinterpret_cast<es2panda_Type *>(arrow));
-        ASSERT_NE(copy, nullptr);
-        auto *node = reinterpret_cast<ir::AstNode *>(api->CreateOpaqueTypeNode(apiContext, copy));
-        ASSERT_NE(node, nullptr);
-        auto *resolved = checker::TypeResolver(context->GetChecker()).Resolve(node->AsOpaqueTypeNode());
+        auto resolve = [&](checker::Type *type) {
+            auto *node = context->AllocNode<ir::OpaqueTypeNode>(type, context->Allocator());
+            return checker::TypeResolver(context->GetChecker()).Resolve(node);
+        };
+        auto *resolved = resolve(arrow);
+        ASSERT_NE(resolved, nullptr);
         EXPECT_TRUE(context->GetChecker()->Relation()->IsIdenticalTo(arrow, resolved));
 
         auto *method = function->Id()->Variable()->TsType()->AsMethodType();
-        auto *methodCopy = reinterpret_cast<checker::Type *>(
-            api->TypeClone(apiContext, reinterpret_cast<es2panda_Type *>(method)));
-        ASSERT_NE(methodCopy, nullptr);
-        ASSERT_TRUE(methodCopy->IsMethodType());
-        EXPECT_EQ(methodCopy->AsMethodType()->CallSignatures(), method->CallSignatures());
+        auto *resolvedMethod = resolve(method);
+        ASSERT_NE(resolvedMethod, nullptr);
+        ASSERT_TRUE(resolvedMethod->IsMethodType());
+        EXPECT_EQ(resolvedMethod->AsMethodType()->CallSignatures(), method->CallSignatures());
         checked = true;
     });
     EXPECT_TRUE(checked);
@@ -7238,72 +6998,16 @@ TEST_F(GlobalObjectTypeTest, PublishedVarianceDoesNotReadMutableDeclarationSynta
     EXPECT_FALSE(checker->IsAnyError());
 }
 
-TEST_F(GlobalObjectTypeTest, RecheckKeepsCompletedMemberRecordsForEarlierTypeIdentities)
-{
-    bool checked = false;
-    InitializeChecker(
-        "member_recheck.ets", R"(
-        class MutableShape { value: int = 1; }
-        function read(value: MutableShape): int { return value.value; }
-    )",
-        [&](public_lib::Context *context) {
-            auto *checker = context->GetChecker();
-            auto *program = context->parserProgram;
-            auto *previous = FindClassType(checker->Binder(), "MutableShape")->AsObjectType();
-            auto const &members = previous->InstanceFields(checker);
-            auto *originalType = members.at("value")->TsType();
-            auto *field = members.at("value")->Declaration()->Node()->AsClassProperty();
-            auto *annotation =
-                checker->ProgramAllocNode<ir::OpaqueTypeNode>(checker->GlobalBuiltinStringType(), Allocator());
-            annotation->SetParent(field);
-            annotation->SetRange(field->Range());
-            field->SetTypeAnnotation(annotation);
-            auto *value = checker->ProgramAllocNode<ir::StringLiteral>("changed");
-            value->SetParent(field);
-            value->SetRange(field->Range());
-            field->SetValue(value);
-            auto *reader = program->Ast()
-                               ->FindChild([](ir::AstNode *node) {
-                                   return node->IsScriptFunction() && node->AsScriptFunction()->Id() != nullptr &&
-                                          node->AsScriptFunction()->Id()->Name() == "read";
-                               })
-                               ->AsScriptFunction();
-            auto *result =
-                checker->ProgramAllocNode<ir::OpaqueTypeNode>(checker->GlobalBuiltinStringType(), Allocator());
-            result->SetParent(reader);
-            result->SetRange(reader->Range());
-            reader->SetReturnTypeAnnotation(result);
-            program->SetProgramModified(true);
-            ASSERT_TRUE(compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
-            auto *current = FindClassType(checker->Binder(), "MutableShape")->AsObjectType();
-            ASSERT_NE(current, previous);
-            EXPECT_FALSE(checker->Relation()->IsIdenticalTo(previous, current));
-            EXPECT_FALSE(checker->Relation()->IsIdenticalTo(current, previous));
-            EXPECT_EQ(previous->InstanceFields(checker).at("value")->TsType(), originalType);
-            EXPECT_EQ(members.at("value")->TsType(), originalType);
-            EXPECT_TRUE(checker->Relation()->IsSubtypeOf(current->InstanceFields(checker).at("value")->TsType(),
-                                                         checker->GlobalBuiltinStringType()));
-            EXPECT_FALSE(checker->IsAnyError());
-            checked = true;
-        });
-    EXPECT_TRUE(checked);
-}
-
 TEST_F(GlobalObjectTypeTest, ColdConstructorLookupUsesTheOriginalGenericDeclaration)
 {
     InitializeChecker(
-        "constructor_recheck.ets", "class Boxed<T> { constructor(value: T) {} }", [&](public_lib::Context *context) {
+        "constructor_lookup.ets", "class Boxed<T> { constructor(value: T) {} }", [&](public_lib::Context *context) {
             auto *checker = context->GetChecker();
-            auto *program = context->parserProgram;
             auto *base = FindClassType(checker->Binder(), "Boxed")->AsObjectType();
             ArenaVector<checker::Type *> arguments({checker->GlobalBuiltinStringType()}, Allocator()->Adapter());
             auto *box = checker::InstantiateType(checker, base, std::move(arguments), base->GetDeclNode()->Start())
                             ->AsObjectType();
             checker::ObjectMemberQuery(checker).Resolve(box);
-            program->SetProgramModified(true);
-            ASSERT_TRUE(compiler::Recheck(context->phaseManager, program->Binder(), checker, program->Ast()));
-            auto *current = FindClassType(checker->Binder(), "Boxed")->AsObjectType();
-            ASSERT_NE(base, current);
             auto const &constructors = box->ConstructSignatures(checker);
             ASSERT_EQ(constructors.size(), 1U);
             ASSERT_EQ(constructors.front()->ArgCount(), 1U);
@@ -7426,17 +7130,14 @@ TEST_F(GlobalObjectTypeTest, SubstitutionPreservesTheVarianceExemptionOnAParamet
     EXPECT_FALSE(fresh->AllowsUnsafeVariance());
 }
 
-TEST_F(GlobalObjectTypeTest, AbstractValidationOwnsParentQueriesAfterRecheck)
+TEST_F(GlobalObjectTypeTest, AbstractValidationCanRepeatParentQueries)
 {
-    ASSERT_TRUE(CheckSource("abstract_query_recheck.ets", R"(
+    ASSERT_TRUE(CheckSource("abstract_query.ets", R"(
 abstract class AbstractQueryParent { abstract read(): int; }
 abstract class AbstractQueryChild extends AbstractQueryParent { read(): int { return 7; } }
 )"));
     auto *checker = Checker();
     auto *child = FindClassType(checker->Binder(), "AbstractQueryChild")->AsObjectType();
-    // Reset invalidates constructor selection as well as override queries.
-    // The invalidated program cannot be lowered until it has been checked again.
-    checker->ResetForRecheck();
     EXPECT_TRUE(checker->ValidateOverriding(child, child->GetDeclNode()->Start()).empty());
     EXPECT_TRUE(checker->ValidateOverriding(child, child->GetDeclNode()->Start()).empty());
 }
