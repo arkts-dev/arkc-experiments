@@ -73,8 +73,7 @@ public:
 
     void SetCallee(Expression *callee) noexcept
     {
-        callee_ = callee;
-        callee_->SetParent(this);
+        ReplaceChild(callee_, callee);
     }
 
     [[nodiscard]] const TSTypeParameterInstantiation *TypeParams() const noexcept
@@ -98,6 +97,14 @@ public:
     }
 
     void SetArguments(ArenaVector<Expression *> &&argumentsList);
+
+    void ClearResolution() noexcept
+    {
+        signature_ = nullptr;
+        arrowView_ = nullptr;
+        factory_ = nullptr;
+        uncheckedType_ = nullptr;
+    }
 
     [[nodiscard]] bool HasTrailingComma() const noexcept
     {

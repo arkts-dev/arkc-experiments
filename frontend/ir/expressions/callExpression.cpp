@@ -46,12 +46,7 @@ Expression *GetExtensionReceiver(CallExpression *call)
 
 void CallExpression::SetArguments(ArenaVector<Expression *> &&argumentsList)
 {
-    auto &arguments = this->Arguments();
-    arguments = std::move(argumentsList);
-
-    for (auto *argument : arguments) {
-        argument->SetParent(this);
-    }
+    ReplaceChildren(arguments_, std::move(argumentsList));
 }
 
 void CallExpression::TransformChildren(const NodeTransformer &cb)
@@ -165,18 +160,12 @@ CallExpression *CallExpression::Clone(ArenaAllocator *const allocator, AstNode *
 
 void CallExpression::SetTypeParams(TSTypeParameterInstantiation *typeParams) noexcept
 {
-    typeParams_ = typeParams;
-    if (typeParams_ != nullptr) {
-        typeParams_->SetParent(this);
-    }
+    ReplaceChild(typeParams_, typeParams);
 }
 
 void CallExpression::SetTrailingLambda(ArrowFunctionExpression *lambda) noexcept
 {
-    trailingLambda_ = lambda;
-    if (trailingLambda_ != nullptr) {
-        trailingLambda_->SetParent(this);
-    }
+    ReplaceChild(trailingLambda_, lambda);
 }
 
 bool CallExpression::IsExtensionAccessorCall()

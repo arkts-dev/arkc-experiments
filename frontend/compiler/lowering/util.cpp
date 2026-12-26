@@ -27,6 +27,7 @@
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/typeReference.h"
@@ -37,6 +38,7 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/expressions/objectExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
@@ -218,7 +220,6 @@ ir::AstNode *RefineSourceRanges(ir::AstNode *node)
     return node;
 }
 
-// Function to clear expression node types and identifier node variables (for correct re-binding and re-checking)
 void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
 {
     if (node->IsOpaqueTypeNode()) {
@@ -237,7 +238,13 @@ void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
         node->AsIdentifier()->SetVariable(nullptr);
         node->AsIdentifier()->SetAccessors(nullptr);
     } else if (node->IsMemberExpression()) {
-        node->AsMemberExpression()->SetAccessors(nullptr);
+        node->AsMemberExpression()->ClearResolution();
+    } else if (node->IsCallExpression()) {
+        node->AsCallExpression()->ClearResolution();
+    } else if (node->IsObjectExpression()) {
+        node->AsObjectExpression()->ClearInitialization();
+    } else if (node->IsProperty()) {
+        node->AsProperty()->SetInitTarget({});
     }
     // Labels carry control destinations, not variable bindings. Their copied
     // bodies must undergo ordinary scope/variable cleanup too: retaining those

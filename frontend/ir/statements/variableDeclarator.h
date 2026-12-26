@@ -56,8 +56,7 @@ public:
 
     void SetInit(Expression *init)
     {
-        init_ = init;
-        init_->SetParent(this);
+        ReplaceChild(init_, init);
     }
 
     Expression *Id()

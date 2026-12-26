@@ -24,10 +24,7 @@ namespace ark::es2panda::ir {
 void ReturnStatement::TransformChildren(const NodeTransformer &cb)
 {
     if (argument_ != nullptr) {
-        if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
-            argument_->SetTransformedNode(transformedNode);
-            argument_ = transformedNode->AsExpression();
-        }
+        argument_ = TransformChild(argument_, cb)->AsExpression();
     }
 }
 
@@ -55,10 +52,7 @@ void ReturnStatement::Dump(ir::SrcDumper *dumper) const
 
 void ReturnStatement::SetArgument(Expression *arg)
 {
-    argument_ = arg;
-    if (argument_ != nullptr) {
-        argument_->SetParent(this);
-    }
+    ReplaceChild(argument_, arg);
 }
 
 ReturnStatement *ReturnStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)

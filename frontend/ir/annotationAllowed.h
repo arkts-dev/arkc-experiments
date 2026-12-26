@@ -45,21 +45,18 @@ public:
     void ClearAnnotations()
     {
         if (annotations_ != nullptr) {
+            for (auto *annotation : *annotations_) {
+                this->DetachChild(annotation);
+            }
             annotations_->clear();
         }
     }
 
     void TransformAnnotations(const NodeTransformer &cb)
     {
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        if (node->annotations_ != nullptr && !node->annotations_->empty()) {
-            auto &annotations = *node->annotations_;
-            for (size_t ix = 0; ix < annotations.size(); ix++) {
-                if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
-                    annotations[ix]->SetTransformedNode(transformedNode);
-                    transformedNode->SetParent(this);
-                    annotations[ix] = transformedNode->AsAnnotationUsage();
-                }
+        if (annotations_ != nullptr) {
+            for (auto *&annotation : *annotations_) {
+                annotation = this->TransformChild(annotation, cb)->AsAnnotationUsage();
             }
         }
     }
@@ -112,11 +109,7 @@ public:
             ClearAnnotations();
             return;
         }
-        auto &annotations = AnnotationsForUpdate();
-        annotations = std::move(annotationList);
-        for (auto *annotation : annotations) {
-            annotation->SetParent(this);
-        }
+        this->ReplaceChildren(AnnotationsForUpdate(), std::move(annotationList));
     }
 
     void SetAnnotations(ArenaVector<ir::AnnotationUsage *> const &annotationList)
@@ -130,7 +123,7 @@ public:
             return;
         }
         ArenaAllocator allocator;
-        annotations.clear();
+        ClearAnnotations();
         annotations.reserve(annotationList.size());
         for (auto *annotation : annotationList) {
             annotations.emplace_back(annotation->Clone(&allocator, this));

@@ -49,10 +49,7 @@ public:
 
     void SetDiscriminant(Expression *discriminant) noexcept
     {
-        if (discriminant != nullptr) {
-            discriminant->SetParent(this);
-        }
-        discriminant_ = discriminant;
+        ReplaceChild(discriminant_, discriminant);
     }
 
     [[nodiscard]] const ArenaVector<SwitchCaseStatement *> &Cases() const noexcept

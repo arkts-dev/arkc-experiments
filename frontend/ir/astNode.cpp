@@ -42,20 +42,6 @@ bool AstNode::IsProgram() const
     return program != nullptr && program->Ast() == this;
 }
 
-AstNode *AstNode::TransformChild(AstNode *child, const NodeTransformer &cb)
-{
-    auto *replacement = cb(child);
-    if (replacement != child) {
-        ES2PANDA_ASSERT(replacement != nullptr);
-        if (child->Parent() == this) {
-            child->SetParent(nullptr);
-        }
-        replacement->SetOriginalNode(child);
-        replacement->SetParent(this);
-    }
-    return replacement;
-}
-
 bool AstNode::IsScopeBearer() const noexcept
 {
     return false;
@@ -101,7 +87,6 @@ void AstNode::AddModifiers(ModifierFlags const flags) noexcept
     if (!All(Modifiers(), flags)) {
         FlagsField::Set(FlagsField::Decode(AsMutable()->bitFields_) | static_cast<uint64_t>(flags),
                         &(AsMutable()->bitFields_));
-
     }
 }
 
@@ -110,7 +95,6 @@ void AstNode::ClearModifiers(ModifierFlags const flags) noexcept
     if (Any(Modifiers(), flags)) {
         FlagsField::Set(FlagsField::Decode(AsMutable()->bitFields_) & ~static_cast<uint64_t>(flags),
                         &(AsMutable()->bitFields_));
-
     }
 }
 

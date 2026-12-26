@@ -58,8 +58,7 @@ public:
 
     void SetConsequent(Statement *consequent) noexcept
     {
-        consequent_ = consequent;
-        consequent->SetParent(this);
+        ReplaceChild(consequent_, consequent);
     }
 
     [[nodiscard]] Statement *Alternate() noexcept
@@ -74,10 +73,7 @@ public:
 
     void SetAlternate(Statement *alternate) noexcept
     {
-        if (alternate != nullptr) {
-            alternate->SetParent(this);
-        }
-        alternate_ = alternate;
+        ReplaceChild(alternate_, alternate);
     }
 
     void TransformChildren(const NodeTransformer &cb) override;

@@ -89,11 +89,7 @@ public:
 
     void SetKey(Expression *key)
     {
-        key_ = key;
-
-        if (key != nullptr) {
-            key->SetParent(this);
-        }
+        ReplaceChild(key_, key);
     }
 
     [[nodiscard]] const Expression *Value() const noexcept
@@ -108,14 +104,7 @@ public:
 
     void SetValue(Expression *value) noexcept
     {
-        if (Value() == value) {
-            return;
-        }
-
-        if (value != nullptr) {
-            value->SetParent(this);
-        }
-        this->value_ = value;
+        ReplaceChild(value_, value);
     }
 
     [[nodiscard]] PropertyKind Kind() const noexcept

@@ -72,20 +72,12 @@ public:
 
     void SetRight(Expression *const expr) noexcept
     {
-        right_ = expr;
-
-        if (right_ != nullptr) {
-            right_->SetParent(this);
-        }
+        ReplaceChild(right_, expr);
     }
 
     void SetLeft(Expression *const expr) noexcept
     {
-        left_ = expr;
-
-        if (left_ != nullptr) {
-            left_->SetParent(this);
-        }
+        ReplaceChild(left_, expr);
     }
 
     [[nodiscard]] const Expression *Result() const noexcept

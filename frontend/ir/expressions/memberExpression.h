@@ -100,14 +100,12 @@ public:
 
     void SetObject(Expression *object) noexcept
     {
-        object_ = object;
-        object_->SetParent(this);
+        ReplaceChild(object_, object);
     }
 
     void SetProperty(Expression *prop) noexcept
     {
-        property_ = prop;
-        property_->SetParent(this);
+        ReplaceChild(property_, prop);
     }
 
     [[nodiscard]] Expression *Property() noexcept
@@ -159,6 +157,16 @@ public:
     void SetAccessors(checker::AccessorResolution const *accessors) noexcept
     {
         accessors_ = accessors;
+    }
+
+    void ClearResolution() noexcept
+    {
+        accessors_ = nullptr;
+        receiverType_ = nullptr;
+        uncheckedType_ = nullptr;
+        if (componentTypeMemberAccessors_ != nullptr) {
+            componentTypeMemberAccessors_->clear();
+        }
     }
 
     // The checked receiver facet is independent of all source facts retained by

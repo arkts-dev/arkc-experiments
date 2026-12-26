@@ -35,7 +35,7 @@ namespace ark::es2panda::ir {
 
 void ScriptFunction::SetBody(AstNode *body)
 {
-    this->AsMutable<ScriptFunction>()->body_ = body;
+    ReplaceChild(body_, body);
 }
 
 checker::Signature const *ScriptFunction::BridgeDeclaration() const noexcept
@@ -85,12 +85,7 @@ void ScriptFunction::EmplaceParams(Expression *params)
 
 void ScriptFunction::SetParams(ArenaVector<Expression *> &&paramsList)
 {
-    auto &params = this->AsMutable<ScriptFunction>()->irSignature_.Params();
-    params = std::move(paramsList);
-
-    for (auto *param : params) {
-        param->SetParent(this);
-    }
+    ReplaceChildren(irSignature_.Params(), std::move(paramsList));
 }
 
 void ScriptFunction::ClearParams()

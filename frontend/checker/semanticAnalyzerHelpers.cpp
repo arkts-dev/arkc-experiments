@@ -576,13 +576,18 @@ static void DiscardTrialFacts(Checker *checker, ir::AstNode *node, bool inArrow)
         node->AsProperty()->SetInitTarget({});
     } else if (node->IsCallExpression()) {
         auto *call = node->AsCallExpression();
-        call->SetSignature(nullptr);
-        call->SetArrowView(nullptr);
-        call->SetFactory(nullptr);
-        call->SetUncheckedType(nullptr);
+        call->ClearResolution();
         if (inArrow && call->Callee()->IsIdentifier()) {
             DiscardCalleeSelection(call->Callee()->AsIdentifier());
         }
+    } else if (node->IsMemberExpression()) {
+        auto *member = node->AsMemberExpression();
+        member->ClearResolution();
+        if (!member->IsComputed() && member->Property()->IsIdentifier()) {
+            member->Property()->SetVariable(nullptr);
+        }
+    } else if (node->IsIdentifier()) {
+        node->AsIdentifier()->SetAccessors(nullptr);
     } else if (inArrow && node->IsVariableDeclarator()) {
         auto *id = node->AsVariableDeclarator()->Id();
         if (id->IsIdentifier() && id->Variable() != nullptr) {

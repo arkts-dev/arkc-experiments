@@ -195,7 +195,6 @@ public:
 
     void EmplaceOverloads(MethodDefinition *overloads);
     void ClearOverloads();
-    void SetValueOverloads(MethodDefinition *overloads, size_t index);
     [[nodiscard]] ArenaVector<MethodDefinition *> &OverloadsForUpdate();
 
 private:

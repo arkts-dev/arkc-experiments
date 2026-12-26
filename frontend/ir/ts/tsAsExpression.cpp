@@ -28,10 +28,9 @@ Expression *TSAsExpression::Expr() noexcept
 
 void TSAsExpression::SetExpr(Expression *expr) noexcept
 {
-    expression_ = expr;
-    if (expression_ != nullptr) {
-        SetStart(expression_->Start());
-        expression_->SetParent(this);
+    ReplaceChild(expression_, expr);
+    if (expr != nullptr) {
+        SetStart(expr->Start());
     }
 }
 

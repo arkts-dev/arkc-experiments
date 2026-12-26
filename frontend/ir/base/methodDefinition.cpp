@@ -107,23 +107,19 @@ void MethodDefinition::Iterate(const NodeTraverser &cb) const
 
 void MethodDefinition::TransformChildren(const NodeTransformer &cb)
 {
-    auto *key = Key();
-    if (auto *transformedNode = cb(key); key != transformedNode) {
-        key->SetTransformedNode(transformedNode);
-        SetKey(transformedNode->AsExpression());
+    if (auto *key = TransformChild(Key(), cb); key != Key()) {
+        SetKey(key->AsExpression());
+    }
+    if (auto *value = TransformChild(Value(), cb); value != Value()) {
+        SetValue(value->AsExpression());
     }
 
-    auto *value = Value();
-    if (auto *transformedNode = cb(value); value != transformedNode) {
-        value->SetTransformedNode(transformedNode);
-        SetValue(transformedNode->AsExpression());
-    }
-
-    auto const &overloads = Overloads();
-    for (size_t ix = 0; ix < overloads.size(); ix++) {
-        if (auto *transformedNode = cb(overloads[ix]); overloads[ix] != transformedNode) {
-            overloads[ix]->SetTransformedNode(transformedNode);
-            SetValueOverloads(transformedNode->AsMethodDefinition(), ix);
+    // A selected overload can point at a member owned by another class.
+    // Transform only the declarations that Iterate exposes as children.
+    for (size_t i = 0; i < overloads_.size(); ++i) {
+        auto *overload = overloads_[i];
+        if (overload->Parent() == this) {
+            overloads_[i] = TransformChild(overload, cb)->AsMethodDefinition();
         }
     }
 }
@@ -384,8 +380,14 @@ MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNo
         clone->SetBridge(Bridge());
     }
 
-    for (auto *const overloads : Overloads()) {
-        clone->AddOverload(overloads->Clone(allocator, clone));
+    clone->SetRange(Range());
+    clone->overloads_.reserve(Overloads().size());
+    for (auto *overload : Overloads()) {
+        if (overload->Parent() == this) {
+            clone->AddOverload(overload->Clone(allocator, clone));
+        } else {
+            clone->EmplaceOverloads(overload);
+        }
     }
 
     return clone;
@@ -401,14 +403,6 @@ void MethodDefinition::ClearOverloads()
 {
     auto newNode = this->AsMutable<MethodDefinition>();
     newNode->overloads_.clear();
-}
-
-void MethodDefinition::SetValueOverloads(MethodDefinition *overloads, size_t index)
-{
-    auto newNode = this->AsMutable<MethodDefinition>();
-    auto &arenaVector = newNode->overloads_;
-    ES2PANDA_ASSERT(arenaVector.size() > index);
-    arenaVector[index] = overloads;
 }
 
 [[nodiscard]] ArenaVector<MethodDefinition *> &MethodDefinition::OverloadsForUpdate()

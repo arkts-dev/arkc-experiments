@@ -44,6 +44,8 @@ std::vector<varbinder::ClassScope *> DiffClassScopes(varbinder::Scope *base, var
 ir::Identifier *Gensym(public_lib::Context *context);
 util::UString GenName(public_lib::Context *context);
 [[nodiscard]] std::string GenNameString(public_lib::Context *context);
+// Prepare a generated subtree or copy for binding in its new scope. Preserve
+// captured type references and opaque types supplied by the lowering.
 void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept;
 void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &range);
 [[nodiscard]] bool IsSyntheticIdentifier(const ir::AstNode *node) noexcept;

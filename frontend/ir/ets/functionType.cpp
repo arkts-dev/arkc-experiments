@@ -24,12 +24,7 @@
 namespace ark::es2panda::ir {
 void FunctionType::SetParams(ArenaVector<Expression *> &&paramsList)
 {
-    auto &params = AsMutable<FunctionType>()->signature_.Params();
-    params = std::move(paramsList);
-
-    for (auto *param : params) {
-        param->SetParent(this);
-    }
+    ReplaceChildren(signature_.Params(), std::move(paramsList));
 }
 
 void FunctionType::SetTypeParams(TSTypeParameterDeclaration *typeParams)

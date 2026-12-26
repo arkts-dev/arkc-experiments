@@ -672,6 +672,7 @@ static bool CanModifyAst(es2panda_Context *context, es2panda_AstNode *modified =
         ctx->GetChecker()->LogTypeError(message, pos);
         return false;
     }
+    ctx->validateParsedEdits = true;
     return true;
 }
 

@@ -28,6 +28,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace ark::es2panda::checker {
 class Checker;
@@ -391,58 +392,37 @@ public:
         TransformChildrenRecursivelyPostorder(cb);
     }
 
-    // Preserved for the API bindings
-    void TransformChildrenRecursively(const NodeTransformer &cb)
-    {
-        return TransformChildrenRecursively<NodeTransformer>(cb);
-    }
-
     template <typename F>
     void TransformChildrenRecursivelyPreorder(const F &cb)
     {
-        std::function<AstNode *(AstNode *)> hcb = [&](AstNode *child) {
-            AstNode *res = cb(child);
-            res->TransformChildren(hcb);
-            return res;
-        };
-        TransformChildren(hcb);
+        TransformChildren([&](AstNode *child) {
+            auto *replacement = TransformChild(child, cb);
+            replacement->TransformChildrenRecursivelyPreorder(cb);
+            return replacement;
+        });
     }
 
     template <typename F>
     void TransformChildrenRecursivelyPostorder(const F &cb)
     {
-        std::function<AstNode *(AstNode *)> hcb = [&](AstNode *child) {
-            child->TransformChildren(hcb);
-            return cb(child);
-        };
-        TransformChildren(hcb);
+        TransformChildren([&](AstNode *child) {
+            child->TransformChildrenRecursivelyPostorder(cb);
+            return TransformChild(child, cb);
+        });
     }
 
     template <typename F1, typename F2>
     void PreTransformChildrenRecursively(const F1 &pre, const F2 &post)
     {
-        static_assert(std::is_convertible_v<std::invoke_result_t<F1, ir::AstNode *>, ir::AstNode *>);
         static_assert(std::is_same_v<std::invoke_result_t<F2, ir::AstNode *>, void>);
-        std::function<AstNode *(AstNode *)> hcb = [&](AstNode *child) {
-            AstNode *upd = pre(child);
-            upd->TransformChildren(hcb);
-            post(upd);
-            return upd;
+        NodeTransformer visit = [&](AstNode *child) {
+            auto *owner = child->Parent();
+            auto *replacement = owner == nullptr ? pre(child) : owner->TransformChild(child, pre);
+            replacement->TransformChildren(visit);
+            post(replacement);
+            return replacement;
         };
-        TransformChildren(hcb);
-    }
-
-    template <typename F1, typename F2>
-    void PostTransformChildrenRecursively(const F1 &pre, const F2 &post)
-    {
-        static_assert(std::is_same_v<std::invoke_result_t<F1, ir::AstNode *>, void>);
-        static_assert(std::is_convertible_v<std::invoke_result_t<F2, ir::AstNode *>, ir::AstNode *>);
-        std::function<AstNode *(AstNode *)> hcb = [&](AstNode *child) {
-            pre(child);
-            child->TransformChildren(hcb);
-            return post(child);
-        };
-        TransformChildren(hcb);
+        TransformChildren(visit);
     }
 
     template <typename F>
@@ -520,9 +500,57 @@ public:
     AstNode *OriginalNode() const noexcept;
 
 protected:
+    // A lowering may already have moved the previous child into a wrapper.
+    // Only the owner of the old edge can detach it.
+    void DetachChild(AstNode *child) noexcept
+    {
+        if (child != nullptr && child->Parent() == this) {
+            child->SetParent(nullptr);
+        }
+    }
+
+    template <typename Slot, typename T>
+    void ReplaceChild(Slot &slot, T *child) noexcept
+    {
+        if (slot == child) {
+            return;
+        }
+        DetachChild(slot);
+        slot = child;
+        if (child != nullptr) {
+            child->SetParent(this);
+        }
+    }
+
+    template <typename T>
+    void ReplaceChildren(ArenaVector<T *> &children, ArenaVector<T *> &&replacement)
+    {
+        if (&children == &replacement) {
+            return;
+        }
+        for (auto *child : children) {
+            DetachChild(child);
+        }
+        children = std::move(replacement);
+        for (auto *child : children) {
+            child->SetParent(this);
+        }
+    }
+
     // Replace one ordinary child. A callback can wrap the old child and
     // adopt it into the replacement. It cannot change the enclosing list.
-    AstNode *TransformChild(AstNode *child, const NodeTransformer &cb);
+    template <typename F>
+    AstNode *TransformChild(AstNode *child, const F &cb)
+    {
+        auto *replacement = cb(child);
+        if (replacement != child) {
+            ES2PANDA_ASSERT(replacement != nullptr);
+            DetachChild(child);
+            replacement->SetOriginalNode(child);
+            replacement->SetParent(this);
+        }
+        return replacement;
+    }
 
     AstNode *AsMutable() const
     {

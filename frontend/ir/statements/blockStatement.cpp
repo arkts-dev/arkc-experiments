@@ -36,15 +36,10 @@ BlockStatement::BlockStatement([[maybe_unused]] ArenaAllocator *allocator, Arena
 
 void BlockStatement::TransformChildren(const NodeTransformer &cb)
 {
-    // This will survive pushing element to the back of statements_ in the process
-    auto const &constStatements = Statements();
-    for (size_t index = 0; index < constStatements.size(); index++) {
-        auto statement = constStatements[index];
-        if (auto *transformedNode = cb(statement); statement != transformedNode) {
-            statement->SetTransformedNode(transformedNode);
-            auto &statements = AstNode::AsMutable<BlockStatement>()->statements_;
-            statements[index] = transformedNode->AsStatement();
-        }
+    // Append-only callbacks are supported. A push can reallocate the buffer.
+    for (size_t i = 0; i < statements_.size(); ++i) {
+        auto *statement = TransformChild(statements_[i], cb)->AsStatement();
+        statements_[i] = statement;
     }
 }
 

@@ -33,12 +33,14 @@
 #include "checker/types/ets/wildcardType.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/phase.h"
+#include "compiler/lowering/util.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/module.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "parser/program/program.h"
@@ -132,6 +134,41 @@ TEST_F(GlobalObjectTypeTest, ArenaDeallocationCountsBytes)
     EXPECT_EQ(EHeap::FreedSize() - before, COUNT * sizeof(uint64_t));
 }
 #endif
+
+TEST_F(GlobalObjectTypeTest, OverloadReferencesAreNotOwnedChildren)
+{
+    ASSERT_TRUE(CheckSource("overload_ownership.ets", "class Methods { run(): void {} }"));
+    auto *node = Program()->Ast()->FindChild([](auto *n) {
+        return n->IsMethodDefinition() && n->AsMethodDefinition()->Id() != nullptr &&
+               n->AsMethodDefinition()->Id()->Name() == "run";
+    });
+    ASSERT_NE(node, nullptr);
+    auto *method = node->AsMethodDefinition();
+    auto *owner = method->Parent();
+    auto *group = method->Clone(Allocator(), nullptr);
+    group->EmplaceOverloads(method);
+    auto *owned = method->Clone(Allocator(), group);
+    group->AddOverload(owned);
+
+    std::vector<ir::AstNode *> read;
+    group->Iterate([&](auto *child) { read.push_back(child); });
+    std::vector<ir::AstNode *> visited;
+    group->TransformChildren([&](auto *child) {
+        visited.push_back(child);
+        return child;
+    });
+    EXPECT_EQ(read, visited);
+    ASSERT_EQ(visited.size(), 3U);
+    EXPECT_EQ(visited.back(), owned);
+
+    auto *copy = group->Clone(Allocator(), nullptr);
+    ASSERT_EQ(copy->Overloads().size(), 2U);
+    EXPECT_EQ(copy->Overloads().front(), method);
+    EXPECT_EQ(method->Parent(), owner);
+    EXPECT_NE(copy->Overloads().back(), owned);
+    EXPECT_EQ(copy->Overloads().back()->Parent(), copy);
+    EXPECT_EQ(copy->Overloads().back()->BaseOverloadMethod(), copy);
+}
 
 TEST_F(GlobalObjectTypeTest, CheckingFieldsPreservesSyntaxUntilAccessorLowering)
 {
@@ -651,6 +688,11 @@ TEST_F(GlobalObjectTypeTest, ClonedUnionBindingsHaveIndependentStorage)
                           auto *otherCopy = original->Clone(Allocator(), nullptr);
                           EXPECT_EQ(otherCopy->GetComponentTypeMemberAccessors().size(), 2);
                           EXPECT_NE(otherCopy->GetComponentTypeMemberAccessors().data(), bindings.data());
+                          compiler::ClearTypesVariablesAndScopes(otherCopy);
+                          EXPECT_EQ(otherCopy->GetComponentTypeMemberAccessors().size(), 0);
+                          EXPECT_EQ(otherCopy->ReceiverType(), nullptr);
+                          EXPECT_EQ(otherCopy->Accessors(), nullptr);
+                          EXPECT_EQ(otherCopy->Property()->Variable(), nullptr);
                           EXPECT_EQ(original->GetComponentTypeMemberAccessors().size(), 2);
                       });
 }
@@ -672,9 +714,10 @@ TEST_F(GlobalObjectTypeTest, CallClonesRetainCheckedInvocationMetadata)
                           EXPECT_EQ(copy->Signature(), original->Signature());
                           EXPECT_EQ(copy->UncheckedType(), original->UncheckedType());
                           EXPECT_TRUE(copy->HasTrailingComma());
-                          copy->SetArrowView(nullptr);
-                          copy->SetSignature(nullptr);
-                          copy->SetUncheckedType(nullptr);
+                          compiler::ClearTypesVariablesAndScopes(copy);
+                          EXPECT_EQ(copy->Callee()->Variable(), nullptr);
+                          EXPECT_TRUE(copy->HasTrailingComma());
+                          EXPECT_NE(original->Callee()->Variable(), nullptr);
                           EXPECT_EQ(copy->ArrowView(), nullptr);
                           EXPECT_EQ(copy->Signature(), nullptr);
                           EXPECT_EQ(copy->UncheckedType(), nullptr);

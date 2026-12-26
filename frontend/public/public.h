@@ -144,6 +144,7 @@ struct Context final {
     ArenaAllocator *allocator = nullptr;
     compiler::CompileQueue *queue = nullptr;
     std::vector<util::Plugin> const *plugins = nullptr;
+    bool validateParsedEdits = false;
     // Plugins register descriptors before binding. Imported and generated
     // headers can carry a resolved kind without spelling an annotation.
     std::vector<checker::CallableKind const *> callableKinds;

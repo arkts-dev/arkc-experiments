@@ -4884,12 +4884,7 @@ checker::Type *NodeChecker::CheckMember(ir::MemberExpression *expr, Type *extrac
         return expr->TsType();
     }
     ES2PANDA_ASSERT(!expr->IsOptional());
-    expr->SetAccessors(nullptr);
-    expr->SetReceiverType(nullptr);
-    expr->uncheckedType_ = nullptr;
-    if (expr->componentTypeMemberAccessors_ != nullptr) {
-        expr->componentTypeMemberAccessors_->clear();
-    }
+    expr->ClearResolution();
     Checker *checker = GetChecker();
     if (checker->IsCheckingSource() && expr->Object()->IsSuperExpression() &&
         IsExpressionInClassPropertyInitializer(expr)) {

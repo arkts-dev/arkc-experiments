@@ -78,9 +78,6 @@ module Es2pandaLibApi
           arguments += ', char *multilineString' if suffix == 'TemplateLiteral'
           return_type = data.constructor_type.lib_type_to_str
           add.call("Create#{suffix}", return_type, context + arguments)
-          if data.updater_allowed
-            add.call("Update#{suffix}", return_type, context + ', es2panda_AstNode *original' + arguments)
-          end
         end
         data.class_methods&.each do |method|
           cast = data.call_cast['call_var_str']

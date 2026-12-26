@@ -61,7 +61,7 @@ public:
 
     void SetArgument(Expression *arg)
     {
-        argument_ = arg;
+        ReplaceChild(argument_, arg);
     }
 
     [[nodiscard]] UnaryExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;

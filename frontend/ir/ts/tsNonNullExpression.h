@@ -41,8 +41,7 @@ public:
 
     void SetExpr(Expression *expr) noexcept
     {
-        expr_ = expr;
-        expr->SetParent(this);
+        ReplaceChild(expr_, expr);
     }
 
     void TransformChildren(const NodeTransformer &cb) override;

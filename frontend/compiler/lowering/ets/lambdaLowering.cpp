@@ -1222,16 +1222,30 @@ static PreparedClosure CreateClosureImplementation(public_lib::Context *ctx, ir:
                             std::move(captures)};
 }
 
-static ir::ClassDefinition *ClosureOwner(ir::Expression const *source, parser::Program *program)
+static ir::ClassDefinition *ClosureOwner(ir::ScriptFunction const *enclosing, parser::Program *program)
 {
-    auto *owner = const_cast<ir::ClassDefinition *>(util::Helpers::GetContainingClassDefinition(source));
-    auto *lexicalOwner = util::Helpers::GetContainingObjectType(source);
-    if (lexicalOwner != nullptr && lexicalOwner->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
-        // The helper captures the checked interface receiver as an operand.
-        // Its implementation entry belongs to the emitting module.
-        owner = program->GlobalClass();
+    // An object method can be materialized after an outer function handed
+    // its body to TIR. Its lexical scopes still lead to the declaring class.
+    for (varbinder::Scope *scope = enclosing->Scope(); scope != nullptr; scope = scope->Parent()) {
+        if (scope->IsGlobalScope() || scope->IsModuleScope()) {
+            return program->GlobalClass();
+        }
+        auto *node = scope->Node();
+        if (!scope->IsClassScope() || node == nullptr) {
+            continue;
+        }
+        if (node->IsTSInterfaceDeclaration()) {
+            // Capture the interface receiver and emit the helper in the module.
+            return program->GlobalClass();
+        }
+        if (node->IsClassDefinition()) {
+            auto *owner = node->AsClassDefinition();
+            return !owner->IsLocal() && owner->Parent() != nullptr && owner->Parent()->IsClassDeclaration()
+                       ? owner
+                       : nullptr;
+        }
     }
-    return owner != nullptr && !owner->IsLocal() && owner->Parent()->IsClassDeclaration() ? owner : nullptr;
+    return nullptr;
 }
 
 static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context *ctx, ir::Expression const *source,
@@ -1251,7 +1265,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
         sourceSignature->ReturnType()->IsTypeError()) {
         return std::nullopt;
     }
-    auto *owner = ClosureOwner(source, program);
+    auto *owner = ClosureOwner(enclosing, program);
     if (owner == nullptr) {
         return std::nullopt;
     }
@@ -1302,8 +1316,11 @@ std::optional<PreparedClosure> PrepareGeneratedClosure(public_lib::Context *ctx,
                                                        checker::ArrowType const *type, std::vector<Capture> captures)
 {
     auto *program = enclosing->Scope()->DeclaringProgram();
-    auto *owner = ClosureOwner(source, program);
-    if (owner == nullptr || !ctx->IsCompilationInput(program)) {
+    if (program == nullptr || !ctx->IsCompilationInput(program)) {
+        return std::nullopt;
+    }
+    auto *owner = ClosureOwner(enclosing, program);
+    if (owner == nullptr) {
         return std::nullopt;
     }
     return CreateClosureImplementation(ctx, source, type->ArrowSignature(), owner, {}, {}, nullptr,

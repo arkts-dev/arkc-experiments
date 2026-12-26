@@ -44,8 +44,7 @@ public:
 
     void SetTest(Expression *expr) noexcept
     {
-        test_ = expr;
-        test_->SetParent(this);
+        ReplaceChild(test_, expr);
     }
 
     [[nodiscard]] const Expression *Consequent() const noexcept
@@ -60,8 +59,7 @@ public:
 
     void SetConsequent(Expression *expr) noexcept
     {
-        consequent_ = expr;
-        consequent_->SetParent(this);
+        ReplaceChild(consequent_, expr);
     }
 
     [[nodiscard]] const Expression *Alternate() const noexcept
@@ -76,8 +74,7 @@ public:
 
     void SetAlternate(Expression *expr) noexcept
     {
-        alternate_ = expr;
-        alternate_->SetParent(this);
+        ReplaceChild(alternate_, expr);
     }
 
     [[nodiscard]] ConditionalExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;

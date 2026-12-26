@@ -609,10 +609,6 @@ module Es2pandaLibApi
     end
 
     attr_reader :is_change_type
-
-    def updater_allowed
-      @is_ast_node
-    end
   end
 
   class Type
@@ -762,15 +758,6 @@ module Es2pandaLibApi
       class_type = Type.new(add_base_namespace(OpenStruct.new({ 'name' => name, 'ptr_depth' => 1 })),
                             class_base_namespace, 'constructor')
       class_type.constructor_cast
-    end
-
-    def updater_allowed
-      name = class_name
-      class_arg = Arg.new(OpenStruct.new({ 'name' => 'empty',
-                                           'type' =>
-                                           add_base_namespace(OpenStruct.new({ 'name' => name, 'ptr_depth' => 1 })) }),
-                          class_base_namespace)
-      class_arg.updater_allowed
     end
 
     def usings_map

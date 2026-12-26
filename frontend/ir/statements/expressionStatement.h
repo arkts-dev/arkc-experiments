@@ -38,10 +38,7 @@ public:
 
     void SetExpression(Expression *expr)
     {
-        expression_ = expr;
-        if (expression_ != nullptr) {
-            expression_->SetParent(this);
-        }
+        ReplaceChild(expression_, expr);
     }
 
     void TransformChildren(const NodeTransformer &cb) override;

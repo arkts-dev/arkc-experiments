@@ -177,14 +177,14 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
     <%= arg.lib_cast["expression"] %>
 % end
     auto *ctx = reinterpret_cast<Context *>(context);
-    auto *ctxAllocator = ctx->allocator;
 % if classData.constructor_type().lib_type_to_str() == "es2panda_AstNode *"
     auto *astNode = (<%= classData.constructor_cast["start"]
     %><%= constructor["args"]&.map { |arg| arg.lib_cast["var_name"] }&.join(", ") %>)<%=
         classData.constructor_cast["end"] %>;
     return reinterpret_cast<<%= classData.constructor_type().lib_type_to_str()
                %>>(astNode);
-% elsif
+% else
+    auto *ctxAllocator = ctx->allocator;
     return reinterpret_cast<<%= classData.constructor_type().lib_type_to_str()
     %>>(<%= classData.constructor_cast["start"]
     %><%= constructor["args"]&.map { |arg| arg.lib_cast["var_name"] }&.join(", ") %>)<%=
@@ -193,64 +193,6 @@ extern "C" <%= classData.constructor_type().lib_type_to_str()
 }
 
 % end # Create export
-% if classData.updater_allowed() && Es2pandaLibApi.abi_enabled?("Update" + className + constructor["overload"])
-
-/* Updater */
-extern "C" <%= classData.constructor_type().lib_type_to_str()
-%><%= Es2pandaLibApi.abi_export_name("Update" + className + constructor["overload"])
-%>([[maybe_unused]] es2panda_Context *context, es2panda_AstNode *original
-<%= constructor["args"]&.map { |arg|  if arg.lib_args_to_str.strip() != "" then
-", " + "[[maybe_unused]] " + arg.lib_args_to_str end }&.join("") %>)
-{
-    if (!CanModifyAst(context, original)) {
-        return nullptr;
-    }
-% constructor["args"]&.each do |arg|
-    <%= arg.lib_cast["expression"] %>
-% end
-    auto *ctx = reinterpret_cast<Context *>(context);
-    auto *ctxAllocator = ctx->allocator;
-    auto newE2pNode =  <%= classData.constructor_cast["start"]
-    %><%= constructor["args"]&.map { |arg| arg.lib_cast["var_name"] }&.join(", ") %><%=
-        classData.constructor_cast["end"] %>;
-    auto *e2pOriginal = reinterpret_cast<ir::AstNode *>(original);
-    newE2pNode->SetOriginalNode(e2pOriginal);
-    newE2pNode->SetParent(e2pOriginal->Parent());
-    newE2pNode->SetRange(e2pOriginal->Range());
-% if className + constructor["overload"] == "MethodDefinition"
-    for (auto overload : e2pOriginal->AsMethodDefinition()->Overloads()) {
-        overload->SetBaseOverloadMethod(newE2pNode);
-    }
-    newE2pNode->AsMethodDefinition()->SetBaseOverloadMethod(e2pOriginal->AsMethodDefinition()->BaseOverloadMethod());
-    if (e2pOriginal->AsMethodDefinition()->BaseOverloadMethod() != nullptr) {
-        auto originalOverloads = e2pOriginal->AsMethodDefinition()->BaseOverloadMethod()->Overloads();
-        for (auto &overload : originalOverloads) {
-            if (overload == e2pOriginal) {
-                overload = newE2pNode;
-            }
-        }
-        e2pOriginal->AsMethodDefinition()->BaseOverloadMethod()->SetOverloads(std::move(originalOverloads));
-    }
-    auto oriOverloads = e2pOriginal->AsMethodDefinition()->Overloads();
-    newE2pNode->AsMethodDefinition()->SetOverloads(std::move(oriOverloads));
-
-% end
-% if className == "AssignmentExpression"
-    if (e2pOriginal->AsAssignmentExpression()->IsIgnoreConstAssign()) {
-        newE2pNode->SetIgnoreConstAssign();
-    }
-% end
-% if className == "AssignmentExpression"
-    if (e2pOriginal->AsAssignmentExpression()->IsIgnoreConstAssign()) {
-        newE2pNode->SetIgnoreConstAssign();
-    }
-% end
-    return reinterpret_cast<<%= classData.constructor_type().lib_type_to_str()
-    %>>(newE2pNode);
-}
-
-%end    # updater end
-
 % end   # constructors end
 
 % classData.class_methods&.each_with_index do |method_info, index|

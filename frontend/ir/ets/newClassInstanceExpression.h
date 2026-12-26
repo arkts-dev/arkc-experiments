@@ -70,11 +70,7 @@ public:
 
     void SetArguments(ArenaVector<ir::Expression *> &&argumentsList)
     {
-        arguments_ = std::move(argumentsList);
-
-        for (auto *argument : arguments_) {
-            argument->SetParent(this);
-        }
+        ReplaceChildren(arguments_, std::move(argumentsList));
     }
 
     [[nodiscard]] checker::Signature const *Signature() const noexcept

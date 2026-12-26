@@ -63,8 +63,8 @@ ignored_list:
       # Physical loop destinations are internal binding/lowering state.
       LabelledStatement: [ContinueTarget, SetContinueTarget]
       ForOfStatement: [Iterator, SetIterator]
-      MemberExpression: [Accessors, SetAccessors, ReceiverType, SetReceiverType]
-      CallExpression: [ArrowView, SetArrowView, TrailingLambda, SetTrailingLambda]
+      MemberExpression: [Accessors, SetAccessors, ReceiverType, SetReceiverType, ClearResolution]
+      CallExpression: [ArrowView, SetArrowView, TrailingLambda, SetTrailingLambda, ClearResolution]
       GenericInstantiatedNode: [TypeParams, GetExpression]
       # Checked predicate evidence and type mutation are internal semantic state.
       Expression: [SetTsType, ConditionValue, SetConditionValue]

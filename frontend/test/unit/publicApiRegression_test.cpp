@@ -101,6 +101,37 @@ private:
     es2panda_Config *config_ = nullptr;
 };
 
+TEST_F(ParsedApiTest, ParsedReturnEditIsBoundAndEmitted)
+{
+    auto *body = PickBody();
+    ASSERT_NE(body, nullptr);
+    size_t count = 0;
+    auto **statements = api_->BlockStatementStatements(context_, body, &count);
+    ASSERT_EQ(count, 2U);
+    auto *original = api_->ReturnStatementArgument(context_, statements[1]);
+    char name[] = "saved";
+    auto *replacement = api_->CreateIdentifier2(context_, name, nullptr);
+    ASSERT_NE(replacement, nullptr);
+    api_->ReturnStatementSetArgument(context_, statements[1], replacement);
+    EXPECT_EQ(api_->AstNodeParent(context_, original), nullptr);
+    EXPECT_EQ(api_->AstNodeParent(context_, replacement), statements[1]);
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_ASM_GENERATED);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ASM_GENERATED);
+}
+
+TEST_F(ParsedApiTest, SharedStatementFailsBeforeBinding)
+{
+    auto *body = PickBody();
+    ASSERT_NE(body, nullptr);
+    size_t count = 0;
+    auto **statements = api_->BlockStatementStatements(context_, body, &count);
+    ASSERT_EQ(count, 2U);
+    api_->BlockStatementAddStatement(context_, body, statements[1]);
+    context_ = api_->ProceedToState(context_, ES2PANDA_STATE_BOUND);
+    EXPECT_EQ(api_->ContextState(context_), ES2PANDA_STATE_ERROR);
+    EXPECT_TRUE(HasErrorDiagnostic());
+}
+
 TEST_F(ParsedApiTest, BindingClosesSyntaxConstruction)
 {
     context_ = api_->ProceedToState(context_, ES2PANDA_STATE_BOUND);
@@ -264,6 +295,15 @@ TEST_F(ParsedApiTest, BlockStatementArrayRoundTripsInOrder)
     ASSERT_NE(output, nullptr);
     EXPECT_EQ(output[0], first);
     EXPECT_EQ(output[1], second);
+    EXPECT_EQ(api_->AstNodeParent(context_, first), block);
+    EXPECT_EQ(api_->AstNodeParent(context_, second), block);
+
+    std::swap(output[0], output[1]);
+    auto *again = api_->BlockStatementStatements(context_, block, &length);
+    ASSERT_EQ(length, statements.size());
+    ASSERT_NE(again, nullptr);
+    EXPECT_EQ(again[0], first);
+    EXPECT_EQ(again[1], second);
 }
 
 }  // namespace ark::es2panda::checker::test

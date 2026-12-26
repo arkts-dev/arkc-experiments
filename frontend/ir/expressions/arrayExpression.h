@@ -71,7 +71,7 @@ public:
 
     void SetElements(ArenaVector<Expression *> &&elements) noexcept
     {
-        elements_ = std::move(elements);
+        ReplaceChildren(elements_, std::move(elements));
     }
 
     [[nodiscard]] bool IsDeclaration() const noexcept

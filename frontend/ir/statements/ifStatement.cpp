@@ -22,8 +22,7 @@
 namespace ark::es2panda::ir {
 void IfStatement::SetTest(Expression *test)
 {
-    test_ = test;
-    test->SetParent(this);
+    ReplaceChild(test_, test);
 }
 
 void IfStatement::TransformChildren(const NodeTransformer &cb)
