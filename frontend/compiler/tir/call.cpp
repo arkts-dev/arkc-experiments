@@ -110,22 +110,25 @@ checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpr
     return nullptr;
 }
 
-checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallExpression const *call)
+checker::Signature const *ProjectCallTarget(public_lib::Context *ctx, ir::AstNode const *origin,
+                                            checker::Signature const *source)
 {
-    auto *source = call->Signature();
-    if (source == nullptr || source->Kind() != nullptr || ctx->entryLayouts.empty() || !source->HasFunction()) {
+    if (!source->HasFunction() || (source->Kind() == nullptr && ctx->entryLayouts.empty())) {
         return source;
     }
     auto it = ctx->entryLayouts.find(source->Function());
     if (it == ctx->entryLayouts.end()) {
-        return source;
+        if (source->Kind() == nullptr) {
+            return source;
+        }
+    } else {
+        auto const required = source->Kind() == nullptr ? 0U : source->Kind()->implicitArguments;
+        if (it->second->leading.size() == required) {
+            return it->second->Apply(source);
+        }
     }
-    auto const &layout = *it->second;
-    if (!layout.leading.empty()) {
-        ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"projected source call"}, call->Start());
-        return nullptr;
-    }
-    return layout.Apply(source);
+    ctx->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"projected source call"}, origin->Start());
+    return nullptr;
 }
 
 static CallSite::Kind AccessorDispatch(ir::Expression const *access, checker::Signature const *target)

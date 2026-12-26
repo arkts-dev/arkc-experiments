@@ -37,6 +37,7 @@ class ObjectType;
 class MethodType;
 class Signature;
 class SignatureInfo;
+struct CallableKind;
 
 // An active body cannot supply its own inferred result to a recursive use.
 class FunctionBodyCheck final {
@@ -64,6 +65,7 @@ private:
 Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
                                   varbinder::Variable *nameVar, bool implicitReceiver = false);
 Type *ComposeReturnType(Checker *checker, ir::TypeNode *typeAnnotation, bool isAsync);
+CallableKind const *DeclaredCallableKind(Checker *checker, ir::AstNode const *node);
 SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::AstNode const *node,
                                     ir::TSTypeParameterDeclaration *typeParams,
                                     ArenaVector<ir::Expression *> const &params);

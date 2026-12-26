@@ -254,7 +254,10 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
             if (boxingFactory || index == source->ArgCount()) {
                 return MaybeRecursivelyUnboxType(uctx, type);
             }
-            return normalizeSlot(type, declaration->Params()[index]->TsType(),
+            // The required declaration of a bridge may already have its
+            // implicit slots installed if its owner was lowered first.
+            auto offset = declaration->ArgCount() - source->ArgCount();
+            return normalizeSlot(type, declaration->Params()[index + offset]->TsType(),
                                  checker::RuntimeTypeUse::DECLARATION_PARAMETER);
         },
         [&](checker::Type *type) {

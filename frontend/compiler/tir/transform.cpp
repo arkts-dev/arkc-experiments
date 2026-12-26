@@ -15,7 +15,10 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
+#include "checker/signatureMatch.h"
+#include "checker/signatureRelations.h"
 #include "checker/types/ets/arrowType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/core/runtimeTypeEncoding.h"
@@ -202,6 +205,37 @@ tir::EntryLayout *CreateEntryLayout(public_lib::Context *context, ir::ScriptFunc
     return layout;
 }
 
+// Source overload checks cannot see the types of implicit parameters
+// until the plugin has registered its invocation convention.
+static bool CheckEntryOverloads(checker::Checker *checker, BodyTransforms const &transforms,
+                                ir::MethodDefinition const *method)
+{
+    if (method->Overloads().empty() || method->TsType() == nullptr || !method->TsType()->IsMethodType()) {
+        return true;
+    }
+    auto const &group = method->TsType()->AsMethodType()->CallSignatures();
+    if (std::none_of(group.begin(), group.end(), [](auto *entry) { return entry->Kind() != nullptr; })) {
+        return true;
+    }
+    for (size_t i = 1; i < group.size(); ++i) {
+        auto *current = group[i];
+        for (size_t j = 0; j < i; ++j) {
+            auto *other = group[j];
+            if (current->Kind() == other->Kind()) {
+                continue;
+            }
+            checker::RuntimeSignature a(current, transforms.Prefix(current));
+            checker::RuntimeSignature b(other, transforms.Prefix(other));
+            if (checker::RuntimeSignatureParametersIdentical(a, b)) {
+                checker->LogError(diagnostic::FUNCTION_REDECL_BY_ASM_SIG, {method->Id()->Name().Utf8()},
+                                  current->Function()->Start());
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 // A declaration has one physical entry, even when it is only referenced as a
 // value. Substituted calls reuse its implicit slots and keep their applied types.
 bool RegisterTransforms(public_lib::Context *context, std::shared_ptr<BodyTransforms> transforms)
@@ -254,6 +288,9 @@ bool RegisterTransforms(public_lib::Context *context, std::shared_ptr<BodyTransf
     };
     bool valid = ProgramsToBeEmittedSelector::Apply(context, [&](parser::Program *program) {
         return !program->Ast()->IsAnyChild([&](ir::AstNode const *node) {
+            if (node->IsMethodDefinition()) {
+                return !CheckEntryOverloads(context->GetChecker(), *transforms, node->AsMethodDefinition());
+            }
             if (node->IsScriptFunction()) {
                 return !prepare(node->AsScriptFunction()->Signature());
             }
@@ -264,7 +301,14 @@ bool RegisterTransforms(public_lib::Context *context, std::shared_ptr<BodyTransf
                 return !prepare(node->AsNewClassInstanceExpression()->Signature());
             }
             if (node->IsMemberExpression()) {
-                auto *access = node->AsMemberExpression()->Accessors();
+                auto *member = node->AsMemberExpression();
+                for (auto const &binding : member->GetComponentTypeMemberAccessors()) {
+                    auto *method = std::get_if<checker::SignatureMatch const *>(&binding.second);
+                    if (method != nullptr && !prepare((*method)->applied)) {
+                        return true;
+                    }
+                }
+                auto *access = member->Accessors();
                 if (access != nullptr && (!prepare(access->Getter()) || !prepare(access->Setter()))) {
                     return true;
                 }

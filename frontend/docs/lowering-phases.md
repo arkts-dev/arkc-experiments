@@ -177,6 +177,9 @@ becomes
 - `plugins-after-check` sees the selected signatures. A typed plugin can register
   input slots, body transformations and argument operations while retaining
   the checked call and its trailing lambda. Syntax plugins receive normalized calls.
+  The compiler checks overloads and inherited methods against their physical
+  signatures once the plugin supplies implicit parameter types. Generated bridges
+  forward these parameters together with the converted source arguments.
 
 - `BuildTypedBodies` translates checked functions to typed IR. It preserves the
   selected overload and applied types, evaluates receivers before arguments, and
@@ -358,7 +361,9 @@ the `for of` loop converts to
 
 Union member reads, writes, and calls use typed branches that select the applicable receiver.
 Each branch uses the field, accessor, or method resolved by the checker for that type. The receiver
-and any operands shared by the branches are evaluated only once.
+and any operands shared by the branches are evaluated only once. All arms of a union call
+must agree on the callable kind so the compiler can evaluate implicit arguments once,
+after the receiver and before the visible arguments.
 
 - Array and tuple literals retain their checked element types through code generation. Rest arguments use the same construction operations. A source spread requires a fresh copy. Only its generated copy expression needs checking, and the original call keeps its selected overload.
 

@@ -38,6 +38,7 @@
 #include "ir/ets/module.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
@@ -113,15 +114,17 @@ bool IsMemo(ir::AstNode const *node)
 {
     auto *parent = node->Parent();
     if (node->IsScriptFunction()) {
-        bool annotated = Annotated(node->AsScriptFunction()) ||
-                         (parent != nullptr && parent->IsArrowFunctionExpression() &&
-                          Annotated(parent->AsArrowFunctionExpression()));
-        return annotated;
+        auto *function = node->AsScriptFunction();
+        // Accessors keep their ordinary ABI. Their annotation describes the
+        // callback returned by the getter or accepted by the setter.
+        return !function->IsGetterOrSetter() &&
+               (Annotated(function) || (parent != nullptr && parent->IsArrowFunctionExpression() &&
+                                        Annotated(parent->AsArrowFunctionExpression())));
     }
-    if (!node->IsFunctionType()) {
+    if (!node->IsFunctionType() && !node->IsTypeReference()) {
         return false;
     }
-    if (Annotated(node->AsFunctionType())) {
+    if (node->IsFunctionType() ? Annotated(node->AsFunctionType()) : Annotated(node->AsTypeReference())) {
         return true;
     }
     while (parent != nullptr && (parent->IsIdentifier() || parent->IsUnionType() || parent->IsVariableDeclarator())) {
@@ -133,11 +136,19 @@ bool IsMemo(ir::AstNode const *node)
     if (auto *original = compiler::ParameterForDefaultInitializer(parent)) {
         parent = original;
     }
-    bool annotated = (parent->IsParameterExpression() && Annotated(parent->AsParameterExpression())) ||
-                     (parent->IsClassProperty() && Annotated(parent->AsClassProperty())) ||
-                     (parent->IsTSTypeAliasDeclaration() && Annotated(parent->AsTSTypeAliasDeclaration())) ||
-                     (parent->IsVariableDeclaration() && Annotated(parent->AsVariableDeclaration()));
-    return annotated;
+    if (parent->IsParameterExpression()) {
+        if (Annotated(parent->AsParameterExpression())) {
+            return true;
+        }
+        auto *owner = parent->Parent();
+        return owner != nullptr && owner->IsScriptFunction() && owner->AsScriptFunction()->IsSetter() &&
+               Annotated(owner->AsScriptFunction());
+    }
+    return (parent->IsScriptFunction() && parent->AsScriptFunction()->IsGetter() &&
+            Annotated(parent->AsScriptFunction())) ||
+           (parent->IsClassProperty() && Annotated(parent->AsClassProperty())) ||
+           (parent->IsTSTypeAliasDeclaration() && Annotated(parent->AsTSTypeAliasDeclaration())) ||
+           (parent->IsVariableDeclaration() && Annotated(parent->AsVariableDeclaration()));
 }
 
 const checker::CallableKind MEMO {"memo", PREFIX_SIZE, IsMemo};

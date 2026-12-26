@@ -24,7 +24,7 @@ def main(build):
         runtime = [build / 'bin/ark', f'--boot-panda-files={build}/plugins/ets/etsstdlib.abc',
                    '--load-runtimes=ets', '--compiler-enable-jit=false', '--compiler-enable-osr=false']
 
-        def compile_module(name, sources, dependencies=None, *flags):
+        def compile_module(name, sources, dependencies=None, *flags, errors=None, contains=''):
             options = {'baseUrl': tmp, 'dependencies': dependencies or {}}
             project = {'extends': str(build / 'bin/arktsconfig.json'), 'compilerOptions': options,
                        'files': [str(path) for path in sources]}
@@ -32,18 +32,18 @@ def main(build):
             config.write_text(json.dumps(project))
             abc = root / f'{name}.abc'
             command = [*compiler, f'--arktsconfig={config}', f'--output={abc}', *flags]
-            if name == 'negative':
+            if errors:
                 result = subprocess.run(command, cwd=root, env=env, text=True, capture_output=True)
                 diagnostics = result.stdout + result.stderr
-                if (result.returncode <= 0 or diagnostics.count('ESE0046') != 2 or '@memo' not in diagnostics
-                        or 'ESE0131' not in diagnostics or 'ESE0136' not in diagnostics):
-                    raise AssertionError(diagnostics)
+                if (result.returncode <= 0 or contains not in diagnostics
+                        or any(diagnostics.count(code) != count for code, count in errors.items())):
+                    raise AssertionError(f'Expected {errors} in {name}\n{diagnostics}')
             else:
                 subprocess.run(command, cwd=root, env=env, check=True)
             return abc
 
         sources = [FIXTURES / f'{name}.ets' for name in (
-            'annotations', 'state', 'runtime', 'callback', 'internals', 'node', 'testing')]
+            'annotations', 'state', 'runtime', 'callback', 'internals', 'node', 'testing', 'dispatch')]
         sources.extend(HERE / 'memo-binary' / f'{name}.ets' for name in (
             'cached-provider', 'cached-declaration', 'entries', 'owned-declaration',
             'producer', 'omitted-provider', 'callable-provider', 'computed-provider', 'computed-declaration',
@@ -63,11 +63,17 @@ def main(build):
         # Run the same callers against the checked sources and the embedded declarations.
         source = compile_module('source', sources + clients)
         client = compile_module('client', clients, dependencies)
-        for files in ([source], [f'--panda-files={provider}', client]):
+        linked = root / 'linked.abc'
+        subprocess.run([build / 'bin/ark_link', '--output', linked, '--', provider, client],
+                       cwd=root, env=env, check=True)
+        for files in ([source], [f'--panda-files={provider}', client], [linked]):
             for module in ('app', 'memo_callable_client', 'memo_contextual_callback', 'memo_entry_client',
                            'memo_callbacks_consumer', 'memo_mixed', 'memo_repeat'):
                 subprocess.run([*runtime, *files, f'{module}::main'], cwd=root, env=env, check=True)
-        compile_module('negative', [FIXTURES / 'negative.ets'], dependencies)
+        compile_module('negative', [FIXTURES / 'negative.ets'], dependencies,
+                       errors={'ESE0046': 2, 'ESE0091': 1, 'ESE0131': 1, 'ESE0136': 1, 'ESE0244': 1}, contains='@memo')
+        compile_module('overload', [FIXTURES / 'overload.ets'], dependencies, errors={'ESE0131': 1})
+        compile_module('override', [FIXTURES / 'override.ets'], dependencies, errors={'ESE293850': 1})
 
         # The metadata-only provider must retain both the method and argument kinds.
         header = compile_module('header', [FIXTURES / 'metadata.ets'], dependencies, '--emit-metadata')

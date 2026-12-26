@@ -27,6 +27,18 @@ function check(): void {
     wantsPlain(decorated);
 }
 
+final class Plain { run(): int { return 1; } }
+final class Memo { @memo run(): int { return 2; } }
+
+@memo
+function mixed(receiver: Plain | Memo): int {
+    return receiver.run();
+}
+
+class Invalid {
+    @memo get action(): (x: int) => int { return ordinary; }
+}
+
 function collision(@memo action: () => int): void {}
 function collision(action: (x: int, y: int) => int): void {}
 class Base {

@@ -17,6 +17,7 @@ module app
 
 import { memo, memo_entry, memo_intrinsic, memo_skip, memo_wrap } from 'arkui.incremental.runtime.annotations';
 import { StateContext } from 'arkui.incremental.runtime.state';
+import { Mapper, Increment, Base, Property, BaseAction, Handler, select, Left, Right } from 'memo_dispatch';
 import { __context } from 'arkui.incremental.runtime.internals';
 import { produced, ordinary } from 'memo_callbacks_producer';
 import { renderLocals, renderNested, renderOptional } from 'memo_callable_provider';
@@ -152,8 +153,42 @@ function measure(__memo_context: StateContext, __memo_id: int, layout: Layout, v
     return layout.measure(value);
 }
 
+class Twice extends Base<int> {
+    @memo override transform(value: int): int { return value * 2; }
+}
+
+class PlainAction extends BaseAction {
+    action(): int { return 1; }
+}
+
+@memo
+function half(): int { return 21; }
+
+function add(left: int, right: int): int { return left + right; }
+
+@memo
+function chooseReceiver(model: Left | Right): int {
+    // @SuppressWarnings("union-call")
+    return model.render((x: int): int => x + 1);
+}
+
+@memo_entry
+function dispatch(__memo_context: StateContext, __memo_id: int, mapper: Mapper<int>, base: Base<int>,
+                  action: BaseAction): int {
+    arktest.assertEQ(chooseReceiver(new Left()) + chooseReceiver(new Right()), 42);
+    const plainHandler: Handler<int> = (v: int): int => v + 1;
+    arktest.assertEQ(plainHandler(41), 42);
+    arktest.assertEQ(select(half) + select(add), 42);
+    const property = new Property();
+    property.action = (value: int): int => base.transform(value);
+    const plain = new PlainAction();
+    arktest.assertEQ(plain.action() + action.action(), 42);
+    return property.action(mapper.map(20));
+}
+
 function main(): void {
     const context = new StateContext();
+    arktest.assertEQ(dispatch(context, 151, new Increment(), new Twice(), new PlainAction()), 42);
     arktest.assertEQ(enter(context, 42), 42);
     arktest.assertEQ(enter(context, 42), 42);
     arktest.assertEQ(runs, 1);

@@ -2419,10 +2419,9 @@ static bool ValidateUnionCallInputs(Checker *checker, CallSite const &call,
     auto *first = applications.front().applied;
     for (auto const &application : applications) {
         auto *signature = application.applied;
-        // Rest packing currently precedes union dispatch. Keep one identical
-        // applied packet layout; per-receiver packing is a separate lowering
-        // change. Parameter conversions and declaration ABI remain distinct.
-        if (signature->HasRestParameter() != first->HasRestParameter() ||
+        // Implicit inputs and the rest container are built once before
+        // dispatch. Each receiver can still have its own parameter conversions.
+        if (signature->Kind() != first->Kind() || signature->HasRestParameter() != first->HasRestParameter() ||
             (signature->HasRestParameter() &&
              (signature->ArgCount() != first->ArgCount() ||
               !relation->IsIdenticalTo(signature->RestVar()->TsType(), first->RestVar()->TsType())))) {

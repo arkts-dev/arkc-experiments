@@ -531,6 +531,34 @@ static Type *ResolveNode(Checker *checker, ir::Tuple *node)
     return node->SetTsType(checker->CreateTupleType(std::move(typeList), readonly, node->Start()));
 }
 
+// An annotation on a use of an alias qualifies only the outer callable.
+// Preserve the shared alias target, including the kinds of nested callbacks.
+static Type *QualifyCallable(Checker *checker, Type *type, CallableKind const *kind)
+{
+    if (type->IsUnionType()) {
+        std::vector<Type *> members;
+        bool changed = false;
+        for (auto *member : type->AsUnionType()->ConstituentTypes()) {
+            auto *qualified = QualifyCallable(checker, member, kind);
+            changed |= qualified != member;
+            members.push_back(qualified);
+        }
+        return changed ? CreateUnionType(checker, std::move(members)) : type;
+    }
+    if (!type->IsArrowType()) {
+        return type;
+    }
+    auto *signature = type->AsArrowType()->ArrowSignature();
+    if (signature->Kind() == kind) {
+        return type;
+    }
+    auto *info = checker->Allocator()->New<SignatureInfo>(signature->GetSignatureInfo());
+    info->kind = kind;
+    Signature qualified(info, signature->ReturnType(), nullptr, signature->Flags(), signature->Owner(),
+                        signature->OwnerVar());
+    return checker->CreateArrowType(&qualified);
+}
+
 static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
 {
     if (node->TsType() != nullptr) {
@@ -542,7 +570,11 @@ static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
     }
 
     type = ApplyTypeAnnotations(checker, node, type);
-
+    if (type->IsArrowType() || type->IsUnionType()) {
+        if (auto *kind = DeclaredCallableKind(checker, node)) {
+            type = QualifyCallable(checker, type, kind);
+        }
+    }
     return node->SetTsType(type);
 }
 

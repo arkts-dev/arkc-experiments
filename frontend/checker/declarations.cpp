@@ -191,25 +191,30 @@ static bool AppendSignatureInfoParams(Checker *checker, SignatureInfo *signature
     return true;
 }
 
+CallableKind const *DeclaredCallableKind(Checker *checker, ir::AstNode const *node)
+{
+    auto *context = checker->Binder()->GetContext();
+    if (context == nullptr || context->callableKinds.empty()) {
+        return nullptr;
+    }
+    auto declared = context->declaredCallableKinds.find(node);
+    if (declared != context->declaredCallableKinds.end()) {
+        return declared->second;
+    }
+    for (auto *kind : context->callableKinds) {
+        if (kind->matches(node)) {
+            return kind;
+        }
+    }
+    return nullptr;
+}
+
 SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::AstNode const *node,
                                     ir::TSTypeParameterDeclaration *typeParams,
                                     ArenaVector<ir::Expression *> const &params)
 {
     auto *const signatureInfo = checker->CreateSignatureInfo();
-    auto *context = checker->Binder()->GetContext();
-    if (context != nullptr && !context->callableKinds.empty()) {
-        auto declared = context->declaredCallableKinds.find(node);
-        if (declared != context->declaredCallableKinds.end()) {
-            signatureInfo->kind = declared->second;
-        } else {
-            for (auto *kind : context->callableKinds) {
-                if (kind->matches(node)) {
-                    signatureInfo->kind = kind;
-                    break;
-                }
-            }
-        }
-    }
+    signatureInfo->kind = DeclaredCallableKind(checker, node);
     if (!InitializeSignatureTypeParameters(checker, signatureInfo, typeParams)) {
         return nullptr;
     }
@@ -382,6 +387,15 @@ static void CheckOverload(Checker *checker, MethodType const *method, Signature 
     }
     for (auto *signature : signatures) {
         if (HasInvalidParameter(signature)) {
+            continue;
+        }
+        // A caller cannot select an overload by its own implicit inputs.
+        // Compare emitted keys across kinds once their layouts are known.
+        if (signature->Kind() != overload->Kind()) {
+            if (VisibleParametersIdentical(checker->Relation(), signature, overload)) {
+                checker->LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {method->Name().Utf8()}, position);
+                return;
+            }
             continue;
         }
         // Results and source fixed/rest syntax cannot distinguish overloads

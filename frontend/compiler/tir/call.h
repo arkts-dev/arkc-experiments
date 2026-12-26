@@ -86,8 +86,9 @@ checker::Signature const *InvocationEntry(checker::Checker *checker, size_t arit
 // Only a matching complete prototype can replace the selected instance entry.
 checker::Signature const *PrimitiveEntry(checker::Checker *checker, ir::CallExpression const *call);
 
-// Returns null until all physical callback arguments are available.
-checker::Signature const *ProjectSourceCall(public_lib::Context *ctx, ir::CallExpression const *call);
+// Project the selected declaration after checking its source operands.
+checker::Signature const *ProjectCallTarget(public_lib::Context *ctx, ir::AstNode const *origin,
+                                            checker::Signature const *source);
 
 // The builder borrows the checked argument list while constructing a typed call.
 struct SourceCall {

@@ -962,8 +962,12 @@ bool SignatureIsIdenticalTo(TypeRelation *relation, Signature const *source, Sig
 
 bool SignatureParametersIdentical(TypeRelation *relation, Signature const *first, Signature const *second)
 {
-    if (first->Kind() != second->Kind() || first->ArgCount() != second->ArgCount() ||
-        first->HasRestParameter() != second->HasRestParameter() ||
+    return first->Kind() == second->Kind() && VisibleParametersIdentical(relation, first, second);
+}
+
+bool VisibleParametersIdentical(TypeRelation *relation, Signature const *first, Signature const *second)
+{
+    if (first->ArgCount() != second->ArgCount() || first->HasRestParameter() != second->HasRestParameter() ||
         first->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
             second->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
         return false;

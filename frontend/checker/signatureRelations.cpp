@@ -21,10 +21,12 @@
 #include <cstddef>
 
 namespace ark::es2panda::checker {
-RuntimeSignature::RuntimeSignature(Signature const *signature)
+RuntimeSignature::RuntimeSignature(Signature const *signature, Span<Type *const> leading)
     : header(signature->HasFunction() ? signature->Function()->Signature() : signature),
       declaration(header->HasFunction() && header->Function()->BridgeDeclaration() != nullptr
-                      ? header->Function()->BridgeDeclaration() : header)
+                      ? header->Function()->BridgeDeclaration()
+                      : header),
+      implicit(leading)
 {
 }
 
@@ -41,13 +43,21 @@ Type const *RuntimeParameterType(Signature const *signature, size_t index)
 
 static bool HaveSameRuntimeParameterCount(RuntimeSignature const &first, RuntimeSignature const &second)
 {
-    auto count = RuntimeParameterCount(first.header);
-    return count == RuntimeParameterCount(second.header) && count == RuntimeParameterCount(first.declaration) &&
-           count == RuntimeParameterCount(second.declaration);
+    auto left = RuntimeParameterCount(first.header);
+    auto right = RuntimeParameterCount(second.header);
+    return left + first.implicit.Size() == right + second.implicit.Size() &&
+           left == RuntimeParameterCount(first.declaration) && right == RuntimeParameterCount(second.declaration);
 }
 
 static RuntimeType const &RuntimeParameter(RuntimeTypeQuery &query, RuntimeSignature const &view, size_t index)
 {
+    auto offset = static_cast<size_t>(view.header->IsExtensionFunction());
+    if (index >= offset && !view.implicit.Empty()) {
+        if (index - offset < view.implicit.Size()) {
+            return query.Get(view.implicit[index - offset], RuntimeTypeUse::DECLARATION_PARAMETER);
+        }
+        index -= view.implicit.Size();
+    }
     auto *original = RuntimeParameterType(view.declaration, index);
     auto const &slot = query.Get(original, RuntimeTypeUse::DECLARATION_PARAMETER);
     if (view.header == view.declaration) {
@@ -78,7 +88,7 @@ bool RuntimeSignatureParametersIdentical(RuntimeSignature const &first, RuntimeS
     // These are emitted key comparisons, including error-recovery spellings.
     // Equal keys do not establish a source relation or prove an invalid type.
     RuntimeTypeQuery query(first.header->Domain());
-    for (size_t index = 0; index < RuntimeParameterCount(first.header); ++index) {
+    for (size_t index = 0; index < RuntimeParameterCount(first.header) + first.implicit.Size(); ++index) {
         if (!RuntimeParameter(query, first, index).SameDescriptor(RuntimeParameter(query, second, index))) {
             return false;
         }
@@ -88,12 +98,15 @@ bool RuntimeSignatureParametersIdentical(RuntimeSignature const &first, RuntimeS
 
 bool RuntimeSignatureIsIdenticalTo(Signature const *first, Signature const *second)
 {
-    RuntimeSignature left(first);
-    RuntimeSignature right(second);
+    return RuntimeSignatureIsIdenticalTo(RuntimeSignature(first), RuntimeSignature(second));
+}
+
+bool RuntimeSignatureIsIdenticalTo(RuntimeSignature const &left, RuntimeSignature const &right)
+{
     if (!RuntimeSignatureParametersIdentical(left, right)) {
         return false;
     }
-    RuntimeTypeQuery query(first->Domain());
+    RuntimeTypeQuery query(left.header->Domain());
     return RuntimeResult(query, left).SameDescriptor(RuntimeResult(query, right));
 }
 

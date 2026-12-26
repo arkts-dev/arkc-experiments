@@ -26,6 +26,7 @@
 #include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/util.h"
 #include "compiler/tir/build.h"
+#include "compiler/tir/transform.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
@@ -253,10 +254,20 @@ static bool SourceImplementationOverrides(checker::Checker *checker, Signature c
     return checker::MethodCanOverride(checker, base, implementation);
 }
 
-static bool SameEntry(Signature const *first, Signature const *second)
+static bool SameEntry(checker::Checker *checker, Signature const *first, Signature const *second)
 {
-    return first->Function()->Id()->Name() == second->Function()->Id()->Name() && SameMethodRole(first, second) &&
-           checker::RuntimeSignatureIsIdenticalTo(first, second);
+    if (first->Function()->Id()->Name() != second->Function()->Id()->Name() || !SameMethodRole(first, second)) {
+        return false;
+    }
+    if (first->Kind() == second->Kind()) {
+        return checker::RuntimeSignatureIsIdenticalTo(first, second);
+    }
+    auto *transforms = checker->Binder()->GetContext()->bodyTransforms.get();
+    if (transforms == nullptr) {
+        return false;
+    }
+    return checker::RuntimeSignatureIsIdenticalTo(checker::RuntimeSignature(first, transforms->Prefix(first)),
+                                                  checker::RuntimeSignature(second, transforms->Prefix(second)));
 }
 
 static Signature const *FindEntry(checker::Checker *checker, ObjectType const *owner, Signature const *required)
@@ -266,7 +277,7 @@ static Signature const *FindEntry(checker::Checker *checker, ObjectType const *o
     if (found != methods.end() && found->second->TsType()->IsMethodType()) {
         for (auto *method : found->second->TsType()->AsMethodType()->CallSignatures()) {
             if (IsInstanceEntry(method) && method->Owner()->GetDeclNode() == owner->GetDeclNode() &&
-                SameEntry(method, required)) {
+                SameEntry(checker, method, required)) {
                 return method;
             }
         }
@@ -274,10 +285,11 @@ static Signature const *FindEntry(checker::Checker *checker, ObjectType const *o
     return nullptr;
 }
 
-static BridgePlan const *FindBridge(DeclarationPlan const &plan, Signature const *required)
+static BridgePlan const *FindBridge(checker::Checker *checker, DeclarationPlan const &plan, Signature const *required)
 {
-    auto it = std::find_if(plan.bridges.begin(), plan.bridges.end(),
-                           [required](auto const &bridge) { return SameEntry(bridge.requirement, required); });
+    auto it = std::find_if(plan.bridges.begin(), plan.bridges.end(), [checker, required](auto const &bridge) {
+        return SameEntry(checker, bridge.requirement, required);
+    });
     return it != plan.bridges.end() ? &*it : nullptr;
 }
 
@@ -293,7 +305,7 @@ void BridgePlanner::CheckEntry(DeclarationPlan &plan, ObjectType const *type, Me
                                    : node->Start();
         checker_->LogError(diagnostic::BRIDGE_MEMBER_CONFLICT, {entry->Function()->Id()->Name(), owner}, position);
     };
-    if (auto *existing = FindBridge(plan, entry)) {
+    if (auto *existing = FindBridge(checker_, plan, entry)) {
         if (!SameImplementation(checker_, existing->implementation.signature, target)) {
             conflict(type);
         }
@@ -321,7 +333,7 @@ void BridgePlanner::CheckEntry(DeclarationPlan &plan, ObjectType const *type, Me
             shadowsClassEntry = true;
             break;
         }
-        if (auto *bridge = FindBridge(Plan(base), entry)) {
+        if (auto *bridge = FindBridge(checker_, Plan(base), entry)) {
             auto substitution = checker::BuildApplicationSubstitution(base);
             auto *inherited = bridge->implementation.signature->Substitute(checker_->Relation(), &substitution);
             if (!SourceImplementationOverrides(checker_, target, inherited)) {
@@ -346,7 +358,7 @@ void BridgePlanner::CheckEntry(DeclarationPlan &plan, ObjectType const *type, Me
     if (!shadowsClassEntry && !type->IsInterface() && required.owner->IsInterface()) {
         auto methods = checker::MostSpecificInterfaceMethods(checker_, Span<ObjectType const *const>(ancestors),
                                                               required.owner, entry);
-        if (methods.size() == 1 && FindBridge(Plan(methods.front().owner), entry) != nullptr &&
+        if (methods.size() == 1 && FindBridge(checker_, Plan(methods.front().owner), entry) != nullptr &&
             checker::MethodCanOverride(checker_, methods.front().signature, target)) {
             return;
         }
@@ -505,10 +517,23 @@ static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition,
     if (checker->IsAnyError()) {
         return;
     }
+    if (auto *kind = plan.requirement->Kind()) {
+        context->declaredCallableKinds.emplace(method->Function(), kind);
+    }
     checker::BuildMethodSignature(checker, method);
     constraints.TryCheckConstraints();
     if (checker->IsAnyError()) {
         return;
+    }
+    if (method->Function()->Signature()->Kind() != nullptr) {
+        auto *layout = context->bodyTransforms == nullptr
+                           ? nullptr
+                           : CreateEntryLayout(context, method->Function(), *context->bodyTransforms);
+        if (layout == nullptr) {
+            checker->LogError(diagnostic::POSTCOND_FAILED, {"bridge entry"}, method->Start());
+            return;
+        }
+        context->entryLayouts.emplace(method->Function(), layout);
     }
     if (hasBody) {
         auto *target = implementation->ApplyTypeArguments(checker->Relation(), &substitution);
@@ -594,7 +619,7 @@ DeclarationPlan const &BridgePlanner::Plan(ObjectType const *receiver)
                 }
                 MethodDeclaration contract {owner, required};
                 plan.bindings.push_back({contract, *implementation});
-                if (implementation->owner->IsInterface() || !SameEntry(required, implementation->signature)) {
+                if (implementation->owner->IsInterface() || !SameEntry(checker_, required, implementation->signature)) {
                     CheckEntry(plan, type, contract, *implementation, ancestors);
                 }
                 if (checker_->IsAnyError()) {
