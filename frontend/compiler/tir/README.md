@@ -92,10 +92,10 @@ Carry source-derived runtime facts, including memo keys, explicitly in TIR.
   Checked construction records the proof on that return. Verification requires
   the same enclosing finalizer chain, including when nested in a handler.
   A rewrite that changes the tested conditions must reestablish the proof.
-* The queue checks for missing typed bodies when syntax has a body. A module
-  check should also distinguish generated implementations from legitimate
-  bodyless imports and declarations. Verify unique physical entries and report
-  the owner and phase of missing or unresolved work.
+* The binder registers executable scopes, including generated implementations
+  without source bodies. The queue checks the whole list before scheduling.
+  Each entry must match its verified signature, descriptor, parameter order
+  and implicit slots. Bodyless declarations and imports use record emission.
 * The last AST hook sees restored syntax. Editing it does not rebuild a verified
   body. Keep declaration layout stable through emission. [Debug emission](../core/emitter.cpp)
   records each local and catch binding at its defining store. Visibility starts

@@ -595,7 +595,17 @@ struct Loop {
 
 // The source stays outside AST lowering while its operations are lowered here.
 struct Body {
+private:
+    struct Entry {
+        checker::Signature const *signature {};
+        util::StringView name {};
+    };
+
+public:
     Body(ir::BlockStatement *syntax, Block block) : source(syntax), code(std::move(block)) {}
+    Body(ir::BlockStatement *syntax, Block block, Entry entry) : source(syntax), code(std::move(block)), entry_(entry)
+    {
+    }
 
     NO_COPY_SEMANTIC(Body);
     NO_MOVE_SEMANTIC(Body);
@@ -603,6 +613,12 @@ struct Body {
     // Declarations generated with typed code have no source body to restore.
     ir::BlockStatement *const source;
     Block const code;
+
+    static bool Publish(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
+    bool MatchesEntry(public_lib::Context const *context, ir::ScriptFunction const *function) const;
+
+private:
+    Entry const entry_ {};
 };
 
 void ResolveAllocation(public_lib::Context *context, Value const &allocation, Value const *implementation);

@@ -5615,6 +5615,85 @@ TEST_F(GlobalObjectTypeTest, EmissionRequiresATypedBody)
     EXPECT_NE(GetAnyError().Message().find("typed function body"), std::string::npos);
 }
 
+TEST_F(GlobalObjectTypeTest, EmissionRequiresGeneratedBodiesEvenWithoutSyntax)
+{
+    bool removed = false;
+    auto output = RunCheckerWithCustomFunc("generated.ets", R"(
+        interface Entry<T> { read(value: T): T }
+        class Reader implements Entry<int> {
+            read(value: int): int { return value; }
+        }
+    )",
+                                           [&](ir::AstNode *node) {
+                                               if (!node->IsMethodDefinition() ||
+                                                   node->AsMethodDefinition()->BridgeDeclaration() == nullptr) {
+                                                   return;
+                                               }
+                                               auto *ctx = Program()->Binder()->GetContext();
+                                               auto *function = node->AsMethodDefinition()->Function();
+                                               auto it = ctx->bodies.find(function);
+                                               ASSERT_NE(it, ctx->bodies.end());
+                                               EXPECT_EQ(it->second->source, nullptr);
+                                               EXPECT_FALSE(function->HasBody());
+                                               ctx->bodies.erase(it);
+                                               removed = true;
+                                           });
+    ASSERT_TRUE(removed);
+    EXPECT_EQ(output, nullptr);
+    ASSERT_TRUE(Checker()->IsAnyError());
+    EXPECT_NE(GetAnyError().Message().find("missing typed function body"), std::string::npos);
+}
+
+TEST_F(GlobalObjectTypeTest, StaticAndInstanceMethodsUseDistinctTables)
+{
+    auto output = RunCheckerWithCustomFunc("dispatch.ets", R"(
+        class A {
+            static f(x: int): int { return x; }
+            f(x: int): int { return -x; }
+        }
+    )",
+                                           [](ir::AstNode *) {});
+    ASSERT_NE(output, nullptr) << GetAnyError().Message();
+    bool found = false;
+    for (auto const &[name, method] : output->functionInstanceTable) {
+        if (name.find(".A.f:") != std::string::npos) {
+            EXPECT_EQ(output->functionStaticTable.count(name), 1U);
+            found = true;
+        }
+    }
+    EXPECT_TRUE(found);
+}
+
+TEST_F(GlobalObjectTypeTest, EmissionRejectsDuplicateEntries)
+{
+    auto output =
+        RunCheckerWithCustomFunc("duplicate.ets", "function run(): int { return 7; }", [&](ir::AstNode *node) {
+            if (node->IsScriptFunction() && node->AsScriptFunction()->Id() != nullptr &&
+                node->AsScriptFunction()->Id()->Name() == "run") {
+                Program()->Binder()->FunctionScopes().push_back(node->AsScriptFunction()->Scope());
+            }
+        });
+    EXPECT_EQ(output, nullptr);
+    ASSERT_TRUE(Checker()->IsAnyError());
+    EXPECT_NE(GetAnyError().Message().find("duplicate typed entry"), std::string::npos);
+}
+
+TEST_F(GlobalObjectTypeTest, EmissionRejectsSwappedSlotsOfTheSameType)
+{
+    auto output = RunCheckerWithCustomFunc(
+        "swapped.ets", "function sub(x: int, y: int): int { return x - y; }", [&](ir::AstNode *node) {
+            if (node->IsScriptFunction() && node->AsScriptFunction()->Id() != nullptr &&
+                node->AsScriptFunction()->Id()->Name() == "sub") {
+                auto &params = node->AsScriptFunction()->Scope()->ParamScope()->Params();
+                ASSERT_EQ(params.size(), 2U);
+                std::swap(params[0], params[1]);
+            }
+        });
+    EXPECT_EQ(output, nullptr);
+    ASSERT_TRUE(Checker()->IsAnyError());
+    EXPECT_NE(GetAnyError().Message().find("incompatible typed entry"), std::string::npos);
+}
+
 TEST_F(GlobalObjectTypeTest, BackendRegistersBelongToEachJob)
 {
     bool exercised = false;

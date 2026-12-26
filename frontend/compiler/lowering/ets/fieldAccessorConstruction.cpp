@@ -206,8 +206,14 @@ static void BuildFieldAccessors(Checker *checker, ObjectType *owner, varbinder::
     // normally bound functions, retaining the unchanged functions' signatures.
     root->SetTsType(nullptr);
     binding->SetTsType(nullptr);
-    for (auto *method : added) {
-        checker->Binder()->ResolveReferencesForScopeWithContext(method, scope);
+    // Resolving a new group visits its overloads, including the setter.
+    // An existing group was already bound, so visit only the additions.
+    if (root == added.front()) {
+        checker->Binder()->ResolveReferencesForScopeWithContext(root, scope);
+    } else {
+        for (auto *method : added) {
+            checker->Binder()->ResolveReferencesForScopeWithContext(method, scope);
+        }
     }
     root->SetTsType(checker::BuildMethodSignature(checker, root));
     checker::ObjectMemberQuery(checker).Insert(owner, checker::PropertyType::INSTANCE_METHOD,

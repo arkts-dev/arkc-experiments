@@ -222,7 +222,7 @@ static uint32_t ComputeAccessFlags(const ir::ScriptFunction *scriptFunc, bool ha
         ES2PANDA_ASSERT(methodDef != nullptr);
         accessFlags |= TranslateModifierFlags(methodDef->Modifiers());
     }
-    if (scriptFunc->HasRestParameter()) {
+    if (scriptFunc->Signature()->HasRestParameter()) {
         accessFlags |= ACC_VARARGS;
     }
     if (scriptFunc->BridgeDeclaration() != nullptr) {
@@ -335,7 +335,8 @@ void FunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)
 
 void Emitter::GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptFunction const *scriptFunc, bool external)
 {
-    bool const hasImplementation = scriptFunc->HasBody() || Context()->bodies.count(scriptFunc) != 0;
+    // Imports may have source for a default interface method but no local code.
+    bool const hasImplementation = Context()->bodies.count(scriptFunc) != 0 || (external && scriptFunc->HasBody());
     if (!external && hasImplementation) {
         return;
     }

@@ -16,6 +16,7 @@
 #include "checker/checker.h"
 #include "compiler/core/compileQueue.h"
 #include "compiler/core/emitter.h"
+#include "compiler/tir/value.h"
 #include "ir/base/scriptFunction.h"
 #include "parser/program/program.h"
 #include "public/public.h"
@@ -23,6 +24,7 @@
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 
+#include <unordered_map>
 #include <utility>
 
 namespace ark::es2panda::compiler {
@@ -50,8 +52,56 @@ CompileQueue::~CompileQueue()
     }
 }
 
+// The binder registers executable scopes, including generated methods
+// without a syntax body. Bodyless declarations are emitted as records.
+static bool VerifyEntries(public_lib::Context *context)
+{
+    auto reject = [&](ir::ScriptFunction const *function, std::string message) {
+        message += " before emission of " + function->Scope()->InternalName().Mutf8();
+        context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {message}, function->Start());
+        return false;
+    };
+    // The assembler has separate static and instance tables. Their mangled
+    // names exclude the implicit receiver and can legitimately coincide.
+    std::unordered_map<util::StringView, ir::ScriptFunction const *> statics;
+    std::unordered_map<util::StringView, ir::ScriptFunction const *> instances;
+    auto entriesFor = [&](ir::ScriptFunction const *function) -> auto &
+    {
+        return function->Signature()->HasSignatureFlag(checker::SignatureFlags::STATIC) ? statics : instances;
+    };
+    for (auto *scope : context->parserProgram->Binder()->FunctionScopes()) {
+        auto *function = scope->Node()->AsScriptFunction();
+        if (!context->ShouldEmit(function)) {
+            continue;
+        }
+        auto it = context->bodies.find(function);
+        if (it == context->bodies.end() || it->second == nullptr) {
+            return reject(function, "missing typed function body");
+        }
+        if (scope != function->Scope() || !it->second->MatchesEntry(context, function)) {
+            return reject(function, "incompatible typed entry");
+        }
+        if (!entriesFor(function).emplace(scope->InternalName(), function).second) {
+            return reject(function, "duplicate typed entry");
+        }
+    }
+    if (statics.size() + instances.size() != context->bodies.size()) {
+        for (auto const &[function, body] : context->bodies) {
+            auto const &entries = entriesFor(function);
+            auto it = entries.find(function->Scope()->InternalName());
+            if (context->ShouldEmit(function) && (it == entries.end() || it->second != function)) {
+                return reject(function, "unscheduled typed entry");
+            }
+        }
+    }
+    return true;
+}
+
 bool CompileQueue::CompileFunctions(public_lib::Context *context)
 {
+    if (!VerifyEntries(context)) {
+        return false;
+    }
     auto *emitter = context->emitter;
     uint32_t index = 0;
     for (const auto &buffer : context->contextLiterals) {
@@ -65,14 +115,7 @@ bool CompileQueue::CompileFunctions(public_lib::Context *context)
         if (!context->ShouldEmit(function)) {
             continue;
         }
-        auto it = context->bodies.find(function);
-        auto const *body = it == context->bodies.end() ? nullptr : it->second;
-        if (function->HasBody() && body == nullptr) {
-            context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"typed function body"}, function->Start());
-            jobs_.clear();
-            return false;
-        }
-        jobs_.emplace_back(context, scope, body);
+        jobs_.emplace_back(context, scope, context->bodies.at(function));
         // Keep at most one instruction arena per encoder, including the caller.
         if (jobs_.size() == threads_.size() + 1U) {
             EncodeBatch(emitter);

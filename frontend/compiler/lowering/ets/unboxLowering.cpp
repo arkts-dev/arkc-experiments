@@ -1038,14 +1038,9 @@ static bool LowerBody(UnboxContext *ctx, ir::ScriptFunction *function)
     if (checker->IsAnyError()) {
         return false;
     }
-    if (!tir::VerifyBody(checker->Relation(), function, code)) {
+    if (!tir::Body::Publish(context, function, std::move(code))) {
         checker->LogError(diagnostic::POSTCOND_FAILED, {"typed function body"}, function->Start());
         return false;
-    }
-    if (existing == bodies.end()) {
-        tir::InstallBody(context, function, std::move(code));
-    } else {
-        existing->second = ctx->allocator->New<tir::Body>(existing->second->source, std::move(code));
     }
     return true;
 }

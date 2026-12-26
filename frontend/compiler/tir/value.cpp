@@ -276,7 +276,10 @@ static bool VerifyCall(checker::TypeRelation *relation, Call const &call)
         return false;
     }
     auto *declaration = target->Function()->Signature();
-    if (declaration == nullptr || target->ArgCount() != declaration->ArgCount()) {
+    if (declaration == nullptr || target->ArgCount() != declaration->ArgCount() ||
+        target->HasRestParameter() != declaration->HasRestParameter() ||
+        target->HasSignatureFlag(checker::SignatureFlags::STATIC) !=
+            declaration->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
         return false;
     }
     auto const supplied = call.inputs.size() - offset;
@@ -903,6 +906,11 @@ void ResolveAllocation(public_lib::Context *context, Value const &allocation, Va
 
 void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
 {
+    if (context->bodies.count(function) != 0) {
+        context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"duplicate typed function body"},
+                                        function->Start());
+        return;
+    }
     auto *source = function->Body() == nullptr ? nullptr : function->Body()->AsBlockStatement();
     auto *body = context->Allocator()->New<Body>(source, std::move(code));
     [[maybe_unused]] auto const inserted = context->bodies.emplace(function, body);
@@ -1171,6 +1179,73 @@ bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *funct
     }
     return (!function->IsConstructor() || VerifyConstructor(function, code)) &&
            (function->IsDeclaredAsync() || function->Signature()->ReturnType()->IsVoidType() || !code.FallsThrough());
+}
+
+bool Body::Publish(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
+{
+    auto *checker = context->GetChecker();
+    if (!VerifyBody(checker->Relation(), function, code)) {
+        return false;
+    }
+    auto it = context->bodies.find(function);
+    if (it == context->bodies.end() && (function->Body() == nullptr || !function->Body()->IsBlockStatement() ||
+                                        !HasUninhabitedParameter(checker->Relation(), function->Signature()))) {
+        return false;
+    }
+    auto *source = it == context->bodies.end() ? function->Body()->AsBlockStatement() : it->second->source;
+    Entry entry {function->Signature(), function->Scope()->InternalName()};
+    auto *body = context->Allocator()->New<Body>(source, std::move(code), entry);
+    if (it == context->bodies.end()) {
+        // An uninhabited function can be lowered directly to a trap.
+        context->bodies.emplace(function, body);
+        function->SetBody(nullptr);
+    } else {
+        it->second = body;
+    }
+    return true;
+}
+
+bool Body::MatchesEntry(public_lib::Context const *context, ir::ScriptFunction const *function) const
+{
+    auto *signature = entry_.signature;
+    if (signature == nullptr || signature != function->Signature() || code.scope != function->Scope() ||
+        entry_.name.Empty() || entry_.name != function->Scope()->InternalName() ||
+        signature->MinArgCount() > signature->ArgCount()) {
+        return false;
+    }
+    auto const &slots = function->Scope()->ParamScope()->Params();
+    auto const receiver = signature->HasSignatureFlag(checker::SignatureFlags::STATIC) ? 0U : 1U;
+    if (slots.size() != receiver + signature->ArgCount() + static_cast<size_t>(signature->HasRestParameter())) {
+        return false;
+    }
+    if (receiver != 0U) {
+        if (slots.front() == nullptr) {
+            return false;
+        }
+        auto *type = slots.front()->TsType();
+        if (type == nullptr || !type->IsReferenceType() || &type->Domain() != &signature->Domain()) {
+            return false;
+        }
+    }
+    // The encoder iterates binder slots while calls use the signature.
+    // Compare binding identities as well as types to catch same-width swaps.
+    for (size_t i = 0; i + receiver < slots.size(); ++i) {
+        auto *parameter = i < signature->ArgCount() ? signature->Params()[i] : signature->RestVar();
+        auto *slot = slots[receiver + i];
+        if (parameter == nullptr || slot == nullptr || checker::GetParameterBinding(parameter) != slot ||
+            parameter->TsType() != slot->TsType()) {
+            return false;
+        }
+    }
+    if (auto it = context->entryLayouts.find(function); it != context->entryLayouts.end()) {
+        auto const &leading = it->second->leading;
+        auto const offset = receiver + static_cast<size_t>(signature->IsExtensionFunction());
+        if (offset + leading.size() > slots.size() ||
+            !std::equal(leading.begin(), leading.end(), slots.begin() + offset)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 }  // namespace ark::es2panda::tir
