@@ -19,7 +19,7 @@ import { InvalidJobOperationError } from "arkruntime";
 let timeoutCheckPassed = false;
 arktest.expectThrow(() => {
     setTimeout(() => {}, 1);
-}, (e: Error) => {
+}, (e: Throwable) => {
     return e instanceof InvalidJobOperationError;
 });
 timeoutCheckPassed = true;
@@ -28,7 +28,7 @@ timeoutCheckPassed = true;
 let intervalCheckPassed = false;
 arktest.expectThrow(() => {
     setInterval(() => {}, 1);
-}, (e: Error) => {
+}, (e: Throwable) => {
     return e instanceof InvalidJobOperationError;
 });
 intervalCheckPassed = true;

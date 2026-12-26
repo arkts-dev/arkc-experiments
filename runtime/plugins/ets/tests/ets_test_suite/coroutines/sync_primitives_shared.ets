@@ -16,13 +16,13 @@
 function guardReleasesOnException(): void {
     let mutex = new Mutex();
     let marker = new Error("guard callback");
-    arktest.expectThrow(() => { mutex.lockGuard(() => { throw marker; }); }, (e: Error) => e === marker);
-    arktest.expectThrow(() => { mutex.unlock(); }, (e: Error) => e instanceof IllegalLockStateError);
+    arktest.expectThrow(() => { mutex.lockGuard(() => { throw marker; }); }, (e: Throwable) => e === marker);
+    arktest.expectThrow(() => { mutex.unlock(); }, (e: Throwable) => e instanceof IllegalLockStateError);
 
     let calls = 0;
     mutex.lockGuard(() => { ++calls; });
     arktest.assertEQ(calls, 1);
-    arktest.expectThrow(() => { mutex.unlock(); }, (e: Error) => e instanceof IllegalLockStateError);
+    arktest.expectThrow(() => { mutex.unlock(); }, (e: Throwable) => e instanceof IllegalLockStateError);
 }
 
 async function asyncQueueWakeups(): Promise<void> {

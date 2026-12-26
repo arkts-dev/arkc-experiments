@@ -20,7 +20,7 @@ const waiter = new PromiseWithResolvers<void>();
 const count = new AtomicInt(0);
 
 async function testUnhandledPromiseRejection(): Promise<void> {
-    StdProcess.on('unhandledPromiseRejection', (reason: Error, obj: Object): void => {
+    StdProcess.on('unhandledPromiseRejection', (reason: Throwable, obj: Object): void => {
         arktest.assertTrue(obj instanceof Promise, 'The object should be of type Promise');
         arktest.assertEQ(reason.message, rejectionReason);
         if (count.fetchAdd(1) + 1 == REJECTION_COUNT) {
@@ -44,13 +44,13 @@ async function testUnhandledPromiseRejection(): Promise<void> {
         res('promise3 resolve');
     }).then(() => {
         throw new Error('promise3.then error');
-    }).catch((e: Error) => {
+    }).catch((e: Throwable) => {
         throw new Error(rejectionReason);
     });
 
     new Promise<string>((res, rej) => {
         rej(new Error('promise4 reject'));
-    }).catch((e: Error) => {
+    }).catch((e: Throwable) => {
         throw new Error(rejectionReason);
     });
 

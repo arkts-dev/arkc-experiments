@@ -29,5 +29,5 @@ function main(): void {
             await Promise.resolve(0);
             throw error;
         });
-    }, (e: Error) => e === error);
+    }, (e: Throwable) => e === error);
 }

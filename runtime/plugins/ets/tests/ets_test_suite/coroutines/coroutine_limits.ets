@@ -21,7 +21,7 @@ function checkLimit(create: () => void): void {
     for (let i = 0; i < LIMIT; i++) {
         create();
     }
-    arktest.expectThrow(create, (e: Error) => e instanceof CoroutinesLimitExceedError);
+    arktest.expectThrow(create, (e: Throwable) => e instanceof CoroutinesLimitExceedError);
     Coroutine.Schedule();
 }
 
@@ -34,7 +34,7 @@ function asyncLimitTest(): void {
     for (let i = 0; i < LIMIT; i++) {
         suspend();
     }
-    arktest.expectThrow(() => { suspend().awaitSync(); }, (e: Error) => e instanceof CoroutinesLimitExceedError);
+    arktest.expectThrow(() => { suspend().awaitSync(); }, (e: Throwable) => e instanceof CoroutinesLimitExceedError);
     Coroutine.Schedule();
 }
 

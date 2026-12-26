@@ -16,21 +16,21 @@
 import { Coroutine } from "arkruntime";
 
 function testUnhandledRejectionObserverRegistration(): void {
-    StdProcess.on('unhandledPromiseRejection', (reason: Error, obj: Object): void => {
+    StdProcess.on('unhandledPromiseRejection', (reason: Throwable, obj: Object): void => {
         arktest.assertTrue(obj instanceof Promise, 'The object should be of type Promise');
         arktest.assertEQ(reason.message, 'get unhandled promise rejection');
     });
 
-    StdProcess.on('unhandledPromiseRejection', (reason: Error, obj: Object): void => {
+    StdProcess.on('unhandledPromiseRejection', (reason: Throwable, obj: Object): void => {
         arktest.assertTrue(obj instanceof Promise, 'The object should be of type Promise');
         arktest.assertEQ(reason.message, 'get unhandled promise rejection');
     });
 
-    let observer1 = (reason: Error, obj: Object): void => {
+    let observer1 = (reason: Throwable, obj: Object): void => {
         arktest.assertTrue(false, 'Promise handler that have been removed using off will no longer be triggered');
     };
 
-    let observer2 = (reason: Error, obj: Object): void => {
+    let observer2 = (reason: Throwable, obj: Object): void => {
         arktest.assertTrue(obj instanceof Promise, 'The object should be of type Promise');
         arktest.assertEQ(reason.message, 'get unhandled promise rejection');
     };
