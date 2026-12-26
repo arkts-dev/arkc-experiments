@@ -44,6 +44,7 @@ void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensi
 Type *GetReturnOperandType(Checker *checker, ir::ScriptFunction const *function, Type *returnType);
 void ApplyReturnType(Checker *checker, ir::ReturnStatement *statement, Type *type);
 void DiscardExpressionTrial(Checker *checker, ir::Expression *expression);
+void DiscardIncompleteTypes(Checker *checker, ir::AstNode *node);
 
 Type *InferReturnTypeFromBody(Checker *checker, ir::ScriptFunction *function, FunctionExits const &exits);
 void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc);

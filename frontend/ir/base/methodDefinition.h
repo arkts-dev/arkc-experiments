@@ -174,12 +174,6 @@ public:
 
     void SetAsyncPairMethod(MethodDefinition *const asyncPairMethod);
 
-    [[nodiscard]] bool HasOverload(MethodDefinition *overload) noexcept
-    {
-        auto const overloads = Overloads();
-        return std::find(overloads.begin(), overloads.end(), overload) != overloads.end();
-    }
-
     ScriptFunction *Function();
     const ScriptFunction *Function() const;
     PrivateFieldKind ToPrivateFieldKind(bool isStatic) const override;

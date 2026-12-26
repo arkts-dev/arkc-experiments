@@ -163,7 +163,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanCheckInformation() override;
 
 protected:
     AssignmentExpression(AssignmentExpression const &other) : Expression(static_cast<Expression const &>(other))

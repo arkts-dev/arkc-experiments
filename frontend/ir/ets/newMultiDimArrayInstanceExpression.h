@@ -92,9 +92,6 @@ public:
         v->Accept(this);
     }
 
-    void ClearPreferredType();
-    void CleanCheckInformation() override;
-
 private:
     ir::TypeNode *typeReference_;
     ArenaVector<ir::Expression *> dimensions_;

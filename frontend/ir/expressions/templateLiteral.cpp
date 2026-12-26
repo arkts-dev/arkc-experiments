@@ -26,6 +26,8 @@ TemplateLiteral::TemplateLiteral([[maybe_unused]] Tag const tag, TemplateLiteral
       quasis_(allocator->Adapter()),
       expressions_(allocator->Adapter())
 {
+    quasis_.reserve(other.quasis_.size());
+    expressions_.reserve(other.expressions_.size());
     for (auto *quasy : other.quasis_) {
         quasis_.emplace_back(quasy->Clone(allocator, this));
     }
@@ -98,17 +100,4 @@ void TemplateLiteral::Dump(ir::SrcDumper *dumper) const
     dumper->Add("`");
 }
 
-void TemplateLiteral::CleanCheckInformation()
-{
-    SetVariable(nullptr);
-    SetPreferredType(nullptr);
-    SetTsType(nullptr);
-    for (auto *it : VectorIterationGuard(expressions_)) {
-        it->CleanCheckInformation();
-    }
-
-    for (auto *it : VectorIterationGuard(quasis_)) {
-        it->CleanCheckInformation();
-    }
-}
 }  // namespace ark::es2panda::ir

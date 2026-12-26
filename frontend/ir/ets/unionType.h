@@ -31,11 +31,6 @@ public:
         return AsMutable<UnionType>()->types_;
     }
 
-    void SetValueTypes(TypeNode *type, size_t index) const
-    {
-        AsMutable<UnionType>()->types_[index] = type;
-    }
-
     void SetTypes(ArenaVector<TypeNode *> &&typesList)
     {
         auto newNode = AsMutable<UnionType>();

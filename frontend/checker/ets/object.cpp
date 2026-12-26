@@ -818,10 +818,11 @@ bool Checker::ValidateTypeParameterConstraints(ir::TSTypeParameterDeclaration co
         }
 
         auto *const constraintType = checker::TypeResolver(this).Resolve(typeParam->Constraint());
-        // Validation should not leave partially resolved constraint types cached on the AST.
-        // The real constraint setup runs later and must recompute types after dependency ordering
-        // has been established.
-        typeParam->Constraint()->CleanCheckInformation();
+        // The ordered constraint pass must resolve incomplete and erroneous
+        // terms again after their dependencies are available.
+        if (constraintType == nullptr || ContainsTypeError(constraintType)) {
+            DiscardIncompleteTypes(this, typeParam->Constraint());
+        }
 
         if (constraintType != nullptr && constraintType->IsTypeError()) {
             isValid = false;
@@ -2278,9 +2279,9 @@ static bool IsExpressionInClassProperty(ir::Expression const *expr)
 static Type *TryResolveTypeFromAncestors(ir::Expression *node, std::string_view msg, Checker *checker)
 {
     if (ir::AstNode *ancestor = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::OBJECT_EXPRESSION)) {
-        ES2PANDA_ASSERT(ancestor->AsObjectExpression()->PreferredType() != nullptr &&
-                        ancestor->AsObjectExpression()->PreferredType()->IsObjectType());
-        return ancestor->AsObjectExpression()->PreferredType()->AsObjectType();
+        auto *expected = checker->ExpectedType(ancestor);
+        ES2PANDA_ASSERT(expected != nullptr && expected->IsObjectType());
+        return expected->AsObjectType();
     }
 
     if (auto *containingClass = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION);
@@ -2383,9 +2384,9 @@ Type *Checker::CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classTyp
     if (util::Helpers::IsStaticMemberUse(node)) {
         if (ir::AstNode *ancestor = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::OBJECT_EXPRESSION);
             ancestor != nullptr) {
-            ES2PANDA_ASSERT(ancestor->AsObjectExpression()->PreferredType() != nullptr &&
-                            ancestor->AsObjectExpression()->PreferredType()->IsObjectType());
-            return ancestor->AsObjectExpression()->PreferredType()->AsObjectType();
+            auto *expected = ExpectedType(ancestor);
+            ES2PANDA_ASSERT(expected != nullptr && expected->IsObjectType());
+            return expected->AsObjectType();
         }
 
         LogError(diagnostic::CTOR_REF_IN_STATIC_CTX, {msg}, node->Start());

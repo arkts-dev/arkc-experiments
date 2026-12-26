@@ -25,28 +25,14 @@ namespace ark::es2panda::ir {
 
 class ReExportDeclaration final : public Statement {
 public:
-    explicit ReExportDeclaration(ResolvedImportDeclaration *etsImportDeclarations,
-                                 const std::vector<std::string> &userPaths, util::StringView programPath,
-                                 ArenaAllocator *allocator);
+    explicit ReExportDeclaration(ResolvedImportDeclaration *import)
+        : Statement(AstNodeType::REEXPORT_STATEMENT), import_(import)
+    {
+    }
 
     ResolvedImportDeclaration *GetResolvedImportDeclarations() const
     {
-        return AsMutable<ReExportDeclaration>()->etsImportDeclarations_;
-    }
-
-    ResolvedImportDeclaration *GetResolvedImportDeclarations()
-    {
-        return AsMutable<ReExportDeclaration>()->etsImportDeclarations_;
-    }
-
-    const ArenaVector<util::StringView> &GetUserPaths() const
-    {
-        return AsMutable<ReExportDeclaration>()->userPaths_;
-    }
-
-    util::StringView const &GetProgramPath() const
-    {
-        return AsMutable<ReExportDeclaration>()->programPath_;
+        return import_;
     }
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -56,21 +42,13 @@ public:
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
 
-
-
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);
     }
 
-protected:
-    void SetResolvedImportDeclarations(ResolvedImportDeclaration *etsImportDeclarations);
-
 private:
-    // NOTE(rsipka): this should use a singular name
-    ResolvedImportDeclaration *etsImportDeclarations_;
-    ArenaVector<util::StringView> userPaths_;
-    util::StringView programPath_;
+    EPtr<ResolvedImportDeclaration> import_;
 };
 }  // namespace ark::es2panda::ir
 

@@ -25,19 +25,13 @@
 
 namespace ark::es2panda::ir {
 
-void ParameterExpression::SetRequiredParams(size_t extraValue)
-{
-    this->AsMutable<ParameterExpression>()->extraValue_ = extraValue;
-}
-
-void ParameterExpression::SetLexerSaved(util::StringView savedLexer)
-{
-    this->AsMutable<ParameterExpression>()->savedLexer_ = savedLexer;
-}
-
 void ParameterExpression::SetSpread(SpreadElement *spread)
 {
-    this->AsMutable<ParameterExpression>()->spread_ = spread;
+    spread_ = spread;
+    if (spread != nullptr) {
+        spread->SetParent(this);
+        ident_ = spread->Argument()->AsIdentifier();
+    }
 }
 
 ParameterExpression::ParameterExpression(AnnotatedExpression *const identOrSpread, bool isOptional,
@@ -130,37 +124,16 @@ void ParameterExpression::SetVariable(varbinder::Variable *const variable) noexc
     Ident()->SetVariable(variable);
 }
 
-util::StringView ParameterExpression::LexerSaved() const noexcept
-{
-    return AsMutable<ParameterExpression>()->savedLexer_;
-}
-
 void ParameterExpression::TransformChildren(const NodeTransformer &cb)
 {
-    auto const spread = Spread();
-    auto const ident = Ident();
-    auto newNode = AsMutable<ParameterExpression>();
     if (IsRestParameter()) {
-        if (auto *transformedNode = cb(spread); spread != transformedNode) {
-            spread->SetTransformedNode(transformedNode);
-            SetSpread(transformedNode->AsRestElement());
-        }
-        newNode->ident_ = Spread()->Argument()->AsIdentifier();
+        SetSpread(TransformChild(Spread(), cb)->AsRestElement());
     } else {
-        if (auto *transformedNode = cb(ident); ident != transformedNode) {
-            ident->SetTransformedNode(transformedNode);
-            SetIdent(transformedNode->AsIdentifier());
-        }
+        SetIdent(TransformChild(Ident(), cb)->AsIdentifier());
     }
-
-    auto const initializer = Initializer();
-    if (initializer != nullptr) {
-        if (auto *transformedNode = cb(initializer); initializer != transformedNode) {
-            initializer->SetTransformedNode(transformedNode);
-            SetInitializer(transformedNode->AsExpression());
-        }
+    if (auto *initializer = Initializer()) {
+        SetInitializer(TransformChild(initializer, cb)->AsExpression());
     }
-
     TransformAnnotations(cb);
 }
 
@@ -270,11 +243,8 @@ ParameterExpression *ParameterExpression::Clone(ArenaAllocator *const allocator,
         clone->SetParent(parent);
     }
 
-    clone->SetRequiredParams(GetRequiredParams());
-
-    if (HasAnnotations()) {
-        clone->SetAnnotations(Annotations());
-    }
+    clone->SetRange(Range());
+    clone->SetAnnotations(Annotations());
 
     return clone;
 }

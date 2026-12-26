@@ -98,19 +98,4 @@ NewArrayInstanceExpression *NewArrayInstanceExpression::Clone(ArenaAllocator *co
     return clone;
 }
 
-void NewArrayInstanceExpression::ClearPreferredType()
-{
-    SetPreferredType(nullptr);
-    SetTsType(nullptr);
-}
-
-void NewArrayInstanceExpression::CleanCheckInformation()
-{
-    SetPreferredType(nullptr);
-    SetTsType(nullptr);
-    if (dimension_ != nullptr) {
-        dimension_->CleanCheckInformation();
-    }
-}
-
 }  // namespace ark::es2panda::ir

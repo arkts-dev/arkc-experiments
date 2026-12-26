@@ -30,7 +30,6 @@ ObjectExpression::ObjectExpression([[maybe_unused]] Tag const tag, ObjectExpress
                                    ArenaAllocator *const allocator)
     : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator), properties_(allocator->Adapter())
 {
-    SetPreferredType(other.PreferredType());
     constructor_ = other.constructor_;
     mapEntries_ = other.mapEntries_;
     isDeclaration_ = other.isDeclaration_;
@@ -178,24 +177,4 @@ void ObjectExpression::Dump(ir::SrcDumper *dumper) const
     dumper->Add("}");
 }
 
-void ObjectExpression::CleanCheckInformation()
-{
-    std::function<void(ir::AstNode *)> clearType = [&](ir::AstNode *node) {
-        if (node->IsObjectExpression()) {
-            node->AsObjectExpression()->ClearInitialization();
-        } else if (node->IsProperty()) {
-            node->AsProperty()->SetInitTarget({});
-        }
-        if (node->IsOpaqueTypeNode()) {
-            return;
-        }
-        if (node->IsTyped()) {
-            node->AsTyped()->SetPreferredType(nullptr);
-            node->AsTyped()->SetTsType(nullptr);
-        }
-        node->Iterate([&](ir::AstNode *child) { clearType(child); });
-    };
-
-    clearType(this);
-}
 }  // namespace ark::es2panda::ir

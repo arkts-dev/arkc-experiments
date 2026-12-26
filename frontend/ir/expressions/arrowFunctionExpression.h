@@ -55,7 +55,6 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
-    void CleanCheckInformation() override;
     bool IsVarFromSubscope(const varbinder::Variable *var) const;
 
     void Accept(ASTVisitorT *v) override

@@ -72,11 +72,6 @@ public:
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
 
-    void CleanCheckInformation() override
-    {
-        Iterate([&](auto *childNode) { childNode->CleanCheckInformation(); });
-    }
-
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);

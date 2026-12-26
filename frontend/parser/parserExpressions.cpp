@@ -63,26 +63,11 @@ class FunctionContext;
 
 using namespace std::literals::string_literals;
 
-static std::string GetArgumentsSourceView(lexer::Lexer *lexer, const util::StringView::Iterator &lexerPos)
-{
-    std::string value = lexer->SourceView(lexerPos.Index(), lexer->Save().Iterator().Index()).Mutf8();
-    while (!value.empty() && value.back() == ' ') {
-        value.pop_back();
-    }
-
-    if (!value.empty() && (value.back() == ')' || value.back() == ',')) {
-        value.pop_back();
-    }
-
-    return value;
-}
-
 ir::Expression *Parser::ParseFunctionParameterExpression(ir::AnnotatedExpression *const paramIdent, bool isOptional)
 {
     ir::ParameterExpression *paramExpression;
     ES2PANDA_ASSERT(paramIdent != nullptr);
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-        auto const lexerPos = Lexer()->Save().Iterator();
         Lexer()->NextToken();  // eat '='
 
         if (paramIdent->IsRestElement()) {
@@ -110,8 +95,6 @@ ir::Expression *Parser::ParseFunctionParameterExpression(ir::AnnotatedExpression
         paramExpression = AllocNode<ir::ParameterExpression>(paramIdent->AsIdentifier(), defaultValue, Allocator());
         ES2PANDA_ASSERT(paramExpression != nullptr);
 
-        std::string value = GetArgumentsSourceView(Lexer(), lexerPos);
-        paramExpression->SetLexerSaved(util::UString(value, Allocator()).View());
         paramExpression->SetRange({paramIdent->Start(), paramExpression->Initializer()->End()});
 
         if (paramIdent->TypeAnnotation() == nullptr && defaultValue != nullptr) {
@@ -958,24 +941,22 @@ ir::Expression *Parser::ParseAwaitExpression()
 
 ir::Expression *Parser::ParseArrayOrDestructuringExpression(const ExpressionParseFlags flags)
 {
-    auto *parsedArrayOrDestructuring = Parser::ParseArrayExpressionImpl(flags, true);
-
-    if (parsedArrayOrDestructuring->IsArrayPattern()) {
-        return AllocNode<ir::Destructuring>(parsedArrayOrDestructuring->Elements());
+    auto *array = ParseArrayExpressionImpl(flags, true);
+    auto &elements = array->Elements();
+    if (array->IsArrayPattern()) {
+        auto *pattern = AllocNode<ir::Destructuring>(std::move(elements));
+        pattern->SetRange(array->Range());
+        return pattern;
     }
 
-    auto arrayElements = parsedArrayOrDestructuring->Elements();
-    if (std::any_of(arrayElements.begin(), arrayElements.end(),
-                    [](const ir::AstNode *node) { return node->IsOmittedExpression(); })) {
-        LogError(diagnostic::OMITTED_ELEMENTS_NOT_SUPPORTED_IN_ARRAYS, {}, parsedArrayOrDestructuring->Start());
-        ArenaVector<ir::Expression *> elements(Allocator()->Adapter());
-        std::copy_if(arrayElements.begin(), arrayElements.end(), std::back_inserter(elements),
-                     [](const ir::AstNode *node) { return !node->IsOmittedExpression(); });
-        auto *const newArrayNode = AllocNode<ir::ArrayExpression>(std::move(elements), Allocator());
-        return newArrayNode;
+    auto end = std::remove_if(elements.begin(), elements.end(), [](const ir::Expression *element) {
+        return element->IsOmittedExpression();
+    });
+    if (end != elements.end()) {
+        LogError(diagnostic::OMITTED_ELEMENTS_NOT_SUPPORTED_IN_ARRAYS, {}, array->Start());
+        elements.erase(end, elements.end());
     }
-
-    return parsedArrayOrDestructuring;
+    return array;
 }
 
 ir::ArrayExpression *Parser::ParseArrayExpression(ExpressionParseFlags flags)

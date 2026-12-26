@@ -185,7 +185,7 @@ void ScriptFunction::SetIdent(Identifier *id) noexcept
 ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent)
 {
     ArenaVector<ir::Expression *> params {allocator->Adapter()};
-    ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
+    params.reserve(Params().size());
     for (auto *param : Params()) {
         params.push_back(param->Clone(allocator, nullptr)->AsExpression());
     }
@@ -207,10 +207,8 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
         clone->SetParent(parent);
     }
 
-    // Clone annotations if any
-    if (HasAnnotations()) {
-        clone->SetAnnotations(Annotations());
-    }
+    clone->SetRange(Range());
+    clone->SetAnnotations(Annotations());
 
     return clone;
 }

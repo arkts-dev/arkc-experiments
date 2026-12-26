@@ -94,7 +94,6 @@ public:
         optional_ = optional;
     }
 
-    void CleanCheckInformation() override;
 
     [[nodiscard]] ArrayExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 

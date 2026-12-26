@@ -21,7 +21,6 @@
 #include "libarkbase/utils/span.h"
 #include "varbinder/variable.h"
 
-#include <optional>
 #include <utility>
 #include <variant>
 
@@ -213,8 +212,8 @@ protected:
     MemberExpression(MemberExpression const &other)
         : MaybeOptionalExpression(other),
           kind_(other.kind_),
-          accessors_(other.accessors_),
           computed_(other.computed_),
+          accessors_(other.accessors_),
           uncheckedType_(other.uncheckedType_),
           receiverType_(other.receiverType_)
     {
@@ -224,11 +223,11 @@ private:
     EPtr<Expression> object_ = nullptr;
     EPtr<Expression> property_ = nullptr;
     MemberExpressionKind const kind_;
-    EPtr<checker::AccessorResolution const> accessors_ {nullptr};
     bool const computed_;
+    EPtr<checker::AccessorResolution const> accessors_ {nullptr};
     EPtr<checker::Type> uncheckedType_ {};
     EPtr<checker::Type> receiverType_ {};
-    std::optional<ComponentTypeMemberAccessors> componentTypeMemberAccessors_ {};
+    EPtr<ComponentTypeMemberAccessors> componentTypeMemberAccessors_ {};
 };
 }  // namespace ark::es2panda::ir
 

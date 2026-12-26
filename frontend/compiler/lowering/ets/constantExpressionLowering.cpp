@@ -378,7 +378,7 @@ private:
     ir::Literal *Calculate(ir::TemplateLiteral *expr)
     {
         std::string tmpStr {};
-        auto quasis = expr->Quasis();
+        auto const &quasis = expr->Quasis();
         auto const num = std::max(inputs_.size(), quasis.size());
         for (std::size_t i = 0U; i < num; i++) {
             if (i < quasis.size()) {

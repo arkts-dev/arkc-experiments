@@ -107,9 +107,6 @@ public:
         v->Accept(this);
     }
 
-    void ClearPreferredType();
-    void CleanCheckInformation() override;
-
 private:
     ir::TypeNode *typeReference_;
     ir::Expression *dimension_;

@@ -341,7 +341,7 @@ static bool IsInsideObjectLiteralMethod(const ir::AstNode *ast)
     return false;
 }
 
-static ObjectType *GetObjectLiteralMethodThisType(const ir::AstNode *ast)
+static ObjectType *GetObjectLiteralMethodThisType(Checker *checker, const ir::AstNode *ast)
 {
     if (!IsInsideObjectLiteralMethod(ast)) {
         return nullptr;
@@ -352,7 +352,7 @@ static ObjectType *GetObjectLiteralMethodThisType(const ir::AstNode *ast)
         return nullptr;
     }
 
-    auto *preferredType = ancestor->AsObjectExpression()->PreferredType();
+    auto *preferredType = checker->ExpectedType(ancestor);
     if (preferredType == nullptr) {
         return nullptr;
     }
@@ -997,8 +997,8 @@ checker::Type *NodeChecker::Check(ir::SpreadElement *expr)
         return expr->TsType();
     }
 
-    if (expr->PreferredType() != nullptr) {
-        expr->Argument()->SetPreferredType(expr->PreferredType());
+    if (auto *expected = checker->ExpectedType(expr)) {
+        checker->Expect(expr->Argument(), expected);
     }
 
     auto const exprType = checker->Analyzer().CheckNode(expr->Argument());
@@ -1215,7 +1215,7 @@ Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpressio
 
     if (calleeObj->IsResizableArrayType() && expr->GetArguments().size() == 2U &&
         expr->GetArguments()[1]->IsArrowFunctionExpression()) {
-        expr->GetArguments()[1]->SetPreferredType(calleeObj->AsResizableArrayType()->ElementType());
+        checker->Expect(expr->GetArguments()[1], calleeObj->AsResizableArrayType()->ElementType());
         if (!checker->ValidateResizableArrayDimension(expr->GetArguments()[0])) {
             return checker->InvalidateType(expr);
         }
@@ -1255,7 +1255,7 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
             return expr->SetTsType(checker->GlobalTypeError());
         }
         if (expr->GetArguments().size() > 1) {
-            expr->GetArguments()[1]->SetPreferredType(type->AsArrayType()->ElementType());
+            checker->Expect(expr->GetArguments()[1], type->AsArrayType()->ElementType());
         }
         for (auto arg : expr->GetArguments()) {
             checker->Analyzer().CheckNode(arg);
@@ -1415,14 +1415,14 @@ static std::vector<std::pair<Type *, ir::Expression *>> GetElementTypes(Checker 
 {
     std::vector<std::pair<Type *, ir::Expression *>> elementTypes {};
 
-    auto *const exprPreferredType = expr->PreferredType();
+    auto *const exprPreferredType = checker->ExpectedType(expr);
     auto *const exprTupleType = exprPreferredType->IsTupleType() ? exprPreferredType->AsTupleType() : nullptr;
     checker::Type *elemPreferredType =
         exprPreferredType->IsTupleType() ? nullptr : checker->GetElementTypeOfArray(exprPreferredType);
 
     for (auto *element : expr->Elements()) {
         if (element->IsSpreadElement()) {
-            element->SetPreferredType(exprPreferredType);
+            checker->Expect(element, exprPreferredType);
             AddSpreadElementTypes(checker, element->AsSpreadElement(), elementTypes);
             continue;
         }
@@ -1437,7 +1437,7 @@ static std::vector<std::pair<Type *, ir::Expression *>> GetElementTypes(Checker 
             elemPreferredType = exprTupleType->GetTypeAtIndex(idx);
         }
 
-        element->SetPreferredType(elemPreferredType);
+        checker->Expect(element, elemPreferredType);
         elementTypes.emplace_back(checker->Analyzer().CheckNode(element), element);
     }
 
@@ -1510,7 +1510,7 @@ static bool CheckArrayExpressionElements(Checker *checker, ir::ArrayExpression *
                                               [](auto &pair) { return pair.first->IsTypeError(); });
 
     for (std::size_t idx = 0; idx < arrayExprElementTypes.size(); ++idx) {
-        allElementsAssignable &= CheckElement(checker, arrayExpr->PreferredType(), arrayExprElementTypes, idx);
+        allElementsAssignable &= CheckElement(checker, checker->ExpectedType(arrayExpr), arrayExprElementTypes, idx);
     }
 
     return allElementsAssignable;
@@ -1567,7 +1567,7 @@ static bool CheckArrayLiteralCandidate(Checker *checker, ir::ArrayExpression *li
     FlowScope trial(analyzer, analyzer.State().ForkForTrial());
     ArgumentInferenceScope::Trial conversions(analyzer);
     InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, literal->Range(), false);
-    literal->SetPreferredType(candidate);
+    checker->Expect(literal, candidate);
     bool valid = CheckArrayClass(checker, candidate, literal) &&
                  ValidArrayExprSizeForTupleSize(checker, candidate, literal) &&
                  CheckArrayExpressionElements(checker, literal) && diagnostics.ValidMatchStatus();
@@ -1618,16 +1618,15 @@ static Type *GetPreferredTypeFromArraySupertypes(Checker *checker, Type *origina
 
 static Type *ExtractArrayPreferredType(Checker *checker, ir::ArrayExpression *expr)
 {
-    Type *preferredType = GetPreferredTypeFromArraySupertypes(checker, expr->PreferredType());
-
+    auto *expected = checker->ExpectedType(expr);
+    auto *preferredType = GetPreferredTypeFromArraySupertypes(checker, expected);
     if (preferredType == nullptr) {
-        preferredType = GetAppropriatePreferredType(expr->PreferredType(), &Type::IsAnyArrayOrTupleType);
+        preferredType = GetAppropriatePreferredType(expected, &Type::IsAnyArrayOrTupleType);
     }
-
-    if (expr->PreferredType() != nullptr && expr->PreferredType()->IsUnionType()) {
-        if (auto *picked = SelectPreferredTypeForLiteral(checker, expr, expr->PreferredType()->AsUnionType())) {
+    if (expected != nullptr && expected->IsUnionType()) {
+        if (auto *picked = SelectPreferredTypeForLiteral(checker, expr, expected->AsUnionType())) {
             preferredType = picked;
-            expr->SetPreferredType(preferredType);
+            checker->Expect(expr, picked);
         }
     }
 
@@ -1644,7 +1643,7 @@ static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpr
     Type *preferredType = ExtractArrayPreferredType(checker, expr);
 
     if (!IsArrayExpressionValidInitializerForType(checker, preferredType)) {
-        checker->LogError(diagnostic::UNEXPECTED_ARRAY, {expr->PreferredType()}, expr->Start());
+        checker->LogError(diagnostic::UNEXPECTED_ARRAY, {checker->ExpectedType(expr)}, expr->Start());
         return checker->InvalidateType(expr);
     }
 
@@ -1654,7 +1653,7 @@ static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpr
             preferredType = InferPreferredTypeFromElements(checker, expr);
         }
 
-        expr->SetPreferredType(preferredType);
+        checker->Expect(expr, preferredType);
     }
 
     if (preferredType == nullptr) {
@@ -1892,8 +1891,7 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
             return true;
         }
         specificTypeMatchCtx.Discard();
-        checker->Analyzer().DiscardUnreachableChecks(expr);
-        expr->CleanCheckInformation();
+        DiscardExpressionTrial(checker, expr);
         // Failed contextual alternatives own no executable exits or refinements.
         checker->Analyzer().State() = entry;
     }
@@ -2022,9 +2020,9 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     checker->Analyzer().State().RestoreFlowFacts(std::move(lambdaFacts));
 
     bool bodyChecked = false;
-    if (expr->PreferredType() != nullptr &&
-        (expr->PreferredType()->IsArrowType() || expr->PreferredType()->IsUnionType())) {
-        bodyChecked = TryInferPreferredType(expr, expr->PreferredType(), checker);
+    auto *expected = checker->ExpectedType(expr);
+    if (expected != nullptr && (expected->IsArrowType() || expected->IsUnionType())) {
+        bodyChecked = TryInferPreferredType(expr, expected, checker);
     } else {
         checker::BuildFunctionSignature(checker, expr->Function());
     }
@@ -2042,8 +2040,7 @@ checker::Type *NodeChecker::Check(ir::ArrowFunctionExpression *expr)
     }
     // An arrow implementing an object literal method receives the method's parameters directly.
     // A function value receives boxed arguments through invoke and builds its own rest array.
-    if ((expr->PreferredType() == nullptr || !expr->PreferredType()->IsMethodType()) &&
-        !CheckRestArrayClass(checker, signature, expr)) {
+    if ((expected == nullptr || !expected->IsMethodType()) && !CheckRestArrayClass(checker, signature, expr)) {
         return checker->InvalidateType(expr);
     }
     auto *funcType = checker->CreateArrowType(signature);
@@ -2187,7 +2184,7 @@ static void ValidateNamespaceProperty(Checker *checker, varbinder::Variable *pro
         } else if (auto *parent = ident->Parent();
                    parent->IsMemberExpression() && parent->AsMemberExpression()->Object()->IsSuperExpression()) {
             checker->LogError(diagnostic::SUPER_NOT_ACCESSIBLE, {ident->Name()}, ident->Start());
-            const_cast<ir::AstNode *>(parent)->AsMemberExpression()->SetPreferredType(checker->GlobalTypeError());
+            checker->Expect(parent, checker->GlobalTypeError());
             return;
         }
     }
@@ -2211,7 +2208,7 @@ static void ValidateNamespaceProperty(Checker *checker, varbinder::Variable *pro
         !parent->AsClassDefinition()->HasAnyModifier(ir::ModifierFlags::DECLARE) && !isExported) {
         checker->LogError(diagnostic::NOT_EXPORTED, {ident->Name(), target->Name()}, ident->Start());
         if (auto *identParent = ident->Parent(); identParent->IsMemberExpression()) {
-            const_cast<ir::AstNode *>(identParent)->AsMemberExpression()->SetPreferredType(checker->GlobalTypeError());
+            checker->Expect(identParent, checker->GlobalTypeError());
         }
     }
 }
@@ -3261,9 +3258,9 @@ static checker::Type *HandleSubstitution(Checker *checker, ir::AssignmentExpress
         checker->ModifyPreferredType(arrayExpr, skipContextualTyping ? nullptr : leftType);
     } else if (expr->Right()->IsArrowFunctionExpression() && (leftType->IsArrowType() || leftType->IsUnionType())) {
         auto *preferredType = GetAppropriatePreferredType(leftType, [](Type *type) { return type->IsArrowType(); });
-        expr->Right()->SetPreferredType(preferredType != nullptr ? preferredType : leftType);
+        checker->Expect(expr->Right(), preferredType != nullptr ? preferredType : leftType);
     } else if (expr->Right()->IsObjectExpression()) {
-        expr->Right()->AsObjectExpression()->SetPreferredType(leftType);
+        checker->Expect(expr->Right(), leftType);
     } else {
         checker->SetPreferredTypeForExpression(expr->Left(), expr->Right(), leftType);
     }
@@ -3802,7 +3799,7 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
 checker::Type *NodeChecker::Check(ir::ChainExpression *chain)
 {
     auto *expression = chain->GetExpression();
-    expression->SetPreferredType(chain->PreferredType());
+    GetChecker()->Expect(expression, GetChecker()->ExpectedType(chain));
     return chain->SetTsType(GetChecker()->Analyzer().CheckNode(expression));
 }
 
@@ -3849,9 +3846,10 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
     checker->CheckTruthinessOfType(expr->Test());
     auto diagnosticFacts = state.Facts();
     auto known = TryResolveConditionalTestValue(checker, expr->Test());
+    auto *expected = checker->ExpectedType(expr);
     auto visit = [&](ir::Expression *branch, bool whenTrue) -> Type * {
-        if (expr->PreferredType() != nullptr) {
-            branch->SetPreferredType(expr->PreferredType());
+        if (expected != nullptr) {
+            checker->Expect(branch, expected);
         }
         if (branch->IsChainExpression() && !whenTrue && known == true) {
             state.RestoreFlowFacts(diagnosticFacts);
@@ -3888,7 +3886,6 @@ checker::Type *NodeChecker::Check(ir::ConditionalExpression *expr)
         return expr->SetTsType(type == nullptr ? checker->GlobalNeverType() : checker->GetNormalizedType(type));
     }
 
-    auto *expected = expr->PreferredType();
     auto *relation = checker->Relation();
     if (expected != nullptr && checker->MaybeUnboxType(expected)->HasTypeFlag(TypeFlag::NUMERIC) &&
         relation->IsAssignableTo(consequentType, expected) && relation->IsAssignableTo(alternateType, expected)) {
@@ -4890,7 +4887,9 @@ checker::Type *NodeChecker::CheckMember(ir::MemberExpression *expr, Type *extrac
     expr->SetAccessors(nullptr);
     expr->SetReceiverType(nullptr);
     expr->uncheckedType_ = nullptr;
-    expr->componentTypeMemberAccessors_.reset();
+    if (expr->componentTypeMemberAccessors_ != nullptr) {
+        expr->componentTypeMemberAccessors_->clear();
+    }
     Checker *checker = GetChecker();
     if (checker->IsCheckingSource() && expr->Object()->IsSuperExpression() &&
         IsExpressionInClassPropertyInitializer(expr)) {
@@ -5045,7 +5044,7 @@ checker::Type *NodeChecker::Check(ir::ThisExpression *expr)
     } else {
         expr->SetVariable(nullptr);
         auto *thisContextType = util::Helpers::GetContainingObjectType(expr);
-        if (auto *objectLiteralThisType = GetObjectLiteralMethodThisType(expr); objectLiteralThisType != nullptr) {
+        if (auto *objectLiteralThisType = GetObjectLiteralMethodThisType(checker, expr); objectLiteralThisType != nullptr) {
             // In object literal methods, ArkTS spec requires `this` to be the object literal type.
             thisContextType = objectLiteralThisType;
         }
@@ -5267,7 +5266,7 @@ checker::Type *NodeChecker::Check(ir::NumberLiteral *expr)
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
-    return expr->SetTsType(NumberLiteralType(GetChecker(), expr, expr->PreferredType()));
+    return expr->SetTsType(NumberLiteralType(GetChecker(), expr, GetChecker()->ExpectedType(expr)));
 }
 
 checker::Type *NodeChecker::Check(ir::StringLiteral *expr)
@@ -5950,7 +5949,7 @@ static Type *CheckReturnOperand(Checker *checker, ir::ScriptFunction *function, 
     if (argument->IsMemberExpression()) {
         checker->SetArrayPreferredTypeForNestedMemberExpressions(argument->AsMemberExpression(), preferred);
     } else {
-        argument->SetPreferredType(preferred);
+        checker->Expect(argument, preferred);
     }
     Type *type = checker->Analyzer().CheckNode(argument);
     if (annotation != nullptr && annotation->IsTSThisType() && !function->HasReceiver() &&
@@ -6496,10 +6495,10 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
     FORWARD_TYPE_ERROR(checker, targetType, expr);
 
     auto *castExpr = expr->Expr();
-    castExpr->SetPreferredType(targetType);
+    checker->Expect(castExpr, targetType);
     if (castExpr->IsNumberLiteral() && targetType->IsTypeParameter()) {
         // Check the literal against the erased carrier of the explicit assertion.
-        castExpr->SetPreferredType(const_cast<Type *>(checker->Relation()->GetConversionBound(targetType)));
+        checker->Expect(castExpr, const_cast<Type *>(checker->Relation()->GetConversionBound(targetType)));
     }
 
     auto const sourceType = checker->Analyzer().CheckNode(castExpr);

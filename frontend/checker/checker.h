@@ -217,6 +217,7 @@ private:
     ArenaAllocator *allocator_;
     TypeCheckRootContext root_;
     std::vector<FieldImplementation> fieldImplementations_;
+    std::unordered_map<const ir::AstNode *, Type *> expectedTypes_;
     varbinder::Binder *varbinder_ {};
     util::DiagnosticEngine &diagnosticEngine_;
 
@@ -496,6 +497,11 @@ public:
     // Covariant and contravariant
     void CheckTypeParameterVariance(ir::ClassDefinition *classDef);
     void CheckTypeParameterVariance(ir::TSInterfaceDeclaration *ifaceDecl);
+
+    // A contextual input belongs to the current checking operation. It
+    // neither proves a result type nor travels with a syntax clone.
+    Type *ExpectedType(const ir::AstNode *node) const;
+    void Expect(const ir::AstNode *node, Type *type);
 
     void RequireFieldAccessors(FieldImplementation implementation)
     {

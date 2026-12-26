@@ -66,9 +66,6 @@ public:
     [[nodiscard]] const Expression *Initializer() const noexcept;
     [[nodiscard]] Expression *Initializer() noexcept;
 
-    void SetLexerSaved(util::StringView savedLexer);
-    [[nodiscard]] util::StringView LexerSaved() const noexcept;
-
     [[nodiscard]] varbinder::Variable *Variable() const noexcept;
     void SetVariable(varbinder::Variable *variable) noexcept;
 
@@ -90,21 +87,17 @@ public:
 
     void SetInitializer(Expression *initExpr) noexcept
     {
-        this->AsMutable<ParameterExpression>()->initializer_ = initExpr;
-        ES2PANDA_ASSERT(IsOptional() || Initializer() == nullptr);
+        ES2PANDA_ASSERT(IsOptional() || initExpr == nullptr);
+        initializer_ = initExpr;
+        if (initExpr != nullptr) {
+            initExpr->SetParent(this);
+        }
     }
 
     [[nodiscard]] bool IsRestParameter() const noexcept
     {
         return Spread() != nullptr;
     }
-
-    [[nodiscard]] std::size_t GetRequiredParams() const noexcept
-    {
-        return AsMutable<ParameterExpression>()->extraValue_;
-    }
-
-    void SetRequiredParams(std::size_t const extraValue);
 
     [[nodiscard]] ParameterExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
@@ -123,8 +116,6 @@ private:
     EPtr<Identifier> ident_;
     EPtr<Expression> initializer_ = nullptr;
     EPtr<SpreadElement> spread_ = nullptr;
-    util::StringView savedLexer_ = "";
-    std::size_t extraValue_ = 0U;
     bool isOptional_ = false;
 };
 }  // namespace ark::es2panda::ir

@@ -18,6 +18,8 @@
 
 #include "ir/statements/annotationUsage.h"
 
+#include <utility>
+
 namespace ark::es2panda::ir {
 
 template <typename T>
@@ -31,26 +33,19 @@ public:
 
     [[nodiscard]] bool HasAnnotations() const noexcept
     {
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        return node->annotations_ != nullptr && !node->annotations_->empty();
+        return annotations_ != nullptr && !annotations_->empty();
     }
 
     void EmplaceAnnotation(AnnotationUsage *source)
     {
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        if (node->annotations_ == nullptr) {
-            ES2PANDA_ASSERT(allocator_ != nullptr);
-            node->annotations_ = allocator_->New<ArenaVector<AnnotationUsage *>>(allocator_->Adapter());
-        }
         source->SetParent(this);
-        node->annotations_->emplace_back(source);
+        AnnotationsForUpdate().push_back(source);
     }
 
     void ClearAnnotations()
     {
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        if (node->annotations_ != nullptr) {
-            node->annotations_->clear();
+        if (annotations_ != nullptr) {
+            annotations_->clear();
         }
     }
 
@@ -93,134 +88,85 @@ public:
 
     [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &AnnotationsForUpdate()
     {
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        ES2PANDA_ASSERT(node->annotations_ != nullptr);
-        return *node->annotations_;
+        if (annotations_ == nullptr) {
+            annotations_ = ArenaAllocator::New<ArenaVector<AnnotationUsage *>>();
+        }
+        return *annotations_;
     }
 
-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations()
+    // The generated C getter uses the non-const overload and returns a snapshot.
+    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> const &Annotations()
     {
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        if (node->annotations_ == nullptr) {
-            ES2PANDA_ASSERT(allocator_ != nullptr);
-            node->annotations_ = allocator_->New<ArenaVector<AnnotationUsage *>>(allocator_->Adapter());
-        }
-        return *node->annotations_;
+        return std::as_const(*this).Annotations();
     }
 
     [[nodiscard]] ArenaVector<ir::AnnotationUsage *> const &Annotations() const
     {
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        if (node->annotations_ != nullptr) {
-            return *node->annotations_;
-        }
-        ES2PANDA_ASSERT(emptyAnnotations_ != nullptr);
-        emptyAnnotations_->clear();
-        return *emptyAnnotations_;
+        static const ArenaVector<AnnotationUsage *> empty;
+        return annotations_ != nullptr ? *annotations_ : empty;
     }
 
     void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotationList)
     {
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        if (!annotationList.empty()) {
-            if (node->annotations_ == nullptr) {
-                ES2PANDA_ASSERT(allocator_ != nullptr);
-                node->annotations_ = allocator_->New<ArenaVector<AnnotationUsage *>>(allocator_->Adapter());
-            }
-            auto &annotations = *node->annotations_;
-            annotations = std::move(annotationList);
-            for (auto *annotation : annotations) {
-                annotation->SetParent(this);
-            }
-        } else if (node->annotations_ != nullptr) {
-            node->annotations_->clear();
+        if (annotationList.empty()) {
+            ClearAnnotations();
+            return;
+        }
+        auto &annotations = AnnotationsForUpdate();
+        annotations = std::move(annotationList);
+        for (auto *annotation : annotations) {
+            annotation->SetParent(this);
         }
     }
 
     void SetAnnotations(ArenaVector<ir::AnnotationUsage *> const &annotationList)
     {
-        ES2PANDA_ASSERT(!annotationList.empty());
-        auto *node = AstNode::AsMutable<AnnotationAllowed<T>>();
-        if (node->annotations_ == nullptr) {
-            ES2PANDA_ASSERT(allocator_ != nullptr);
-            node->annotations_ = allocator_->New<ArenaVector<AnnotationUsage *>>(allocator_->Adapter());
-        } else {
-            node->annotations_->clear();
+        if (annotationList.empty()) {
+            ClearAnnotations();
+            return;
         }
-        for (auto *anno : annotationList) {
-            node->annotations_->emplace_back(anno->Clone(allocator_, this));
+        auto &annotations = AnnotationsForUpdate();
+        if (&annotations == &annotationList) {
+            return;
+        }
+        ArenaAllocator allocator;
+        annotations.clear();
+        annotations.reserve(annotationList.size());
+        for (auto *annotation : annotationList) {
+            annotations.emplace_back(annotation->Clone(&allocator, this));
         }
     }
 
 protected:
-    explicit AnnotationAllowed(Expression const &other, ArenaAllocator *allocator) : T(other)
-    {
-        InitClass(allocator);
-    }
-    explicit AnnotationAllowed(AstNodeType const type, ArenaAllocator *const allocator) : T(type)
-    {
-        InitClass(allocator);
-    }
-    explicit AnnotationAllowed(AstNodeType const type, ArenaVector<AnnotationUsage *> &&annotations,
-                               ArenaAllocator *const allocator)
+    explicit AnnotationAllowed(Expression const &other, ArenaAllocator *) : T(other) {}
+    explicit AnnotationAllowed(AstNodeType const type, ArenaAllocator *) : T(type) {}
+    explicit AnnotationAllowed(AstNodeType const type, ArenaVector<AnnotationUsage *> &&annotations, ArenaAllocator *)
         : T(type)
     {
-        annotations_ = allocator->New<ArenaVector<AnnotationUsage *>>(allocator->Adapter());
-        *annotations_ = std::move(annotations);
-        InitClass(allocator);
+        SetAnnotations(std::move(annotations));
     }
-    explicit AnnotationAllowed(AstNodeType const type, TypeNode *typeAnnotation, ArenaAllocator *const allocator)
+    explicit AnnotationAllowed(AstNodeType const type, TypeNode *typeAnnotation, ArenaAllocator *)
         : T(type, typeAnnotation)
     {
-        InitClass(allocator);
     }
-    explicit AnnotationAllowed(AstNodeType const type, ModifierFlags const flags, ArenaAllocator *const allocator)
-        : T(type, flags)
-    {
-        InitClass(allocator);
-    }
+    explicit AnnotationAllowed(AstNodeType const type, ModifierFlags const flags, ArenaAllocator *) : T(type, flags) {}
     explicit AnnotationAllowed(AstNodeType const type, Expression *const key, Expression *const value,
                                ModifierFlags const modifiers, ArenaAllocator *const allocator, bool const isComputed)
         : T(type, key, value, modifiers, allocator, isComputed)
     {
-        InitClass(allocator);
     }
-
     explicit AnnotationAllowed(ArenaAllocator *const allocator, ArenaVector<Statement *> &&statementList)
         : T(allocator, std::move(statementList))
     {
-        InitClass(allocator);
     }
 
     AnnotationAllowed(AnnotationAllowed const &other) : T(static_cast<T const &>(other))
     {
-        if (other.annotations_ != nullptr && !other.annotations_->empty()) {
-            ES2PANDA_ASSERT(allocator_ != nullptr);
-            annotations_ = allocator_->New<ArenaVector<AnnotationUsage *>>(allocator_->Adapter());
-            for (auto *anno : *other.annotations_) {
-                annotations_->emplace_back(anno->Clone(allocator_, this));
-            }
-        }
+        SetAnnotations(other.Annotations());
     }
 
 private:
     EPtr<ArenaVector<AnnotationUsage *>> annotations_ = nullptr;
-
-    // #33459 improper memory management
-    static inline ArenaAllocator *allocator_ = nullptr;
-    static inline ArenaVector<AnnotationUsage *> *emptyAnnotations_ = nullptr;
-    static inline size_t lastEHeapId_ = static_cast<size_t>(-1);
-
-    static void InitClass(ArenaAllocator *alloc)
-    {
-        ES2PANDA_ASSERT(alloc != nullptr);
-        auto const heapId = EHeap::DeprecatedId();
-        if (lastEHeapId_ != heapId) {
-            lastEHeapId_ = heapId;
-            allocator_ = alloc;
-            emptyAnnotations_ = allocator_->New<ArenaVector<AnnotationUsage *>>(allocator_->Adapter());
-        }
-    }
 };
 }  // namespace ark::es2panda::ir
 

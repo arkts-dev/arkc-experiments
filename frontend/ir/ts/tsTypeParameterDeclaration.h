@@ -53,35 +53,6 @@ public:
         return AsMutable<TSTypeParameterDeclaration>()->params_;
     }
 
-    void SetParams(ArenaVector<TSTypeParameter *> &&paramsList)
-    {
-        auto newNode = AsMutable<TSTypeParameterDeclaration>();
-        auto &params = newNode->params_;
-        params = std::move(paramsList);
-
-        for (auto *param : params) {
-            param->SetParent(newNode);
-        }
-    }
-
-    void AddParam(TSTypeParameter *param)
-    {
-        ES2PANDA_ASSERT(param != nullptr);
-        if (RequiredParams() == Params().size() && param->DefaultType() == nullptr) {
-            SetRequiredParams(RequiredParams() + 1);
-        }
-        auto newNode = reinterpret_cast<TSTypeParameterDeclaration *>(this->AsMutable());
-        newNode->params_.emplace_back(param);
-    }
-
-    void SetValueParams(TSTypeParameter *source, size_t index)
-    {
-        auto newNode = reinterpret_cast<TSTypeParameterDeclaration *>(this->AsMutable());
-        auto &arenaVector = newNode->params_;
-        ES2PANDA_ASSERT(arenaVector.size() > index);
-        arenaVector[index] = source;
-    }
-
     size_t RequiredParams() const
     {
         return AsMutable<TSTypeParameterDeclaration>()->requiredParams_;
@@ -100,8 +71,6 @@ public:
     }
 
 private:
-
-    void SetRequiredParams(size_t source);
 
     ArenaVector<TSTypeParameter *> params_;
     varbinder::LocalScope *scope_ {nullptr};

@@ -58,7 +58,7 @@ protected:
             if (expectedType != nullptr) {
                 expectedType = checker->MaybeBoxType(expectedType);
             }
-            arg->SetPreferredType(expectedType);
+            checker->Expect(arg, expectedType);
             hasError |= checker->Analyzer().CheckNode(arg)->IsTypeError();
         }
         return !hasError;

@@ -280,7 +280,9 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *cons
         flags.isLocal ? baseClassDefinitionFlag | ir::ClassDefinitionModifiers::LOCAL : baseClassDefinitionFlag,
         enumDecl->HasAnyModifier(ir::ModifierFlags::DECLARE) ? ir::ModifierFlags::FINAL | ir::ModifierFlags::DECLARE
                                                              : ir::ModifierFlags::FINAL);
-    classDef->SetAnnotations(std::move(enumDecl->Annotations()));
+    if (enumDecl->HasAnnotations()) {
+        classDef->SetAnnotations(std::move(enumDecl->AnnotationsForUpdate()));
+    }
     classDef->SetSuper(superClass);
     auto *classDecl = AllocNode<ir::ClassDeclaration>(classDef, Allocator());
 

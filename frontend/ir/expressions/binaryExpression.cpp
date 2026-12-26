@@ -88,16 +88,4 @@ BinaryExpression *BinaryExpression::Clone(ArenaAllocator *const allocator, AstNo
     return clone;
 }
 
-void BinaryExpression::CleanCheckInformation()
-{
-    SetVariable(nullptr);
-    SetPreferredType(nullptr);
-    SetTsType(nullptr);
-    if (left_ != nullptr) {
-        left_->CleanCheckInformation();
-    }
-    if (right_ != nullptr) {
-        right_->CleanCheckInformation();
-    }
-}
 }  // namespace ark::es2panda::ir

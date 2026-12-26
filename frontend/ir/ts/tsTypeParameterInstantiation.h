@@ -42,15 +42,6 @@ public:
         return params_;
     }
 
-    void SetParams(ArenaVector<TypeNode *> &&params)
-    {
-        params_ = std::move(params);
-
-        for (auto *param : params_) {
-            param->SetParent(this);
-        }
-    }
-
     [[nodiscard]] TSTypeParameterInstantiation *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb) override;

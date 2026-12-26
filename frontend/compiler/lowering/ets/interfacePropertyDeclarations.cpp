@@ -145,6 +145,7 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
     method->SetParent(field->Parent());
     if (field->HasAnnotations()) {
         ArenaVector<ir::AnnotationUsage *> annotations(allocator->Adapter());
+        annotations.reserve(field->Annotations().size());
         for (auto *annotationUsage : field->Annotations()) {
             auto *copy = annotationUsage->Clone(allocator, function)->AsAnnotationUsage();
             ClearTypesVariablesAndScopes(copy);

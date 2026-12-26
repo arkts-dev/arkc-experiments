@@ -743,7 +743,8 @@ void ScopesInitPhase::VisitReExportDeclaration(ir::ReExportDeclaration *reExport
     if (!reExport->GetResolvedImportDeclarations()->IsValid()) {
         return;
     }
-    Iterate(reExport);
+    // A re-export owns the import syntax but introduces no local import.
+    Iterate(reExport->GetResolvedImportDeclarations());
 }
 
 void ScopesInitPhase::VisitParameterExpression(ir::ParameterExpression *paramExpr)

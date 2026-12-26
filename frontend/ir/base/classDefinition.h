@@ -97,11 +97,7 @@ public:
           ctor_(ctor),
           superClass_(superClass),
           body_(std::move(body)),
-          modifiers_(modifiers),
-          capturedVars_(body_.get_allocator()),
-          localVariableIsNeeded_(body_.get_allocator()),
-          localIndex_(classCounter_++),
-          localPrefix_("$" + std::to_string(localIndex_))
+          modifiers_(modifiers)
     {
     }
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
@@ -111,11 +107,7 @@ public:
           ident_(ident),
           implements_(allocator->Adapter()),
           body_(std::move(body)),
-          modifiers_(modifiers),
-          capturedVars_(allocator->Adapter()),
-          localVariableIsNeeded_(allocator->Adapter()),
-          localIndex_(classCounter_++),
-          localPrefix_("$" + std::to_string(localIndex_))
+          modifiers_(modifiers)
     {
     }
 
@@ -125,11 +117,7 @@ public:
           ident_(ident),
           implements_(allocator->Adapter()),
           body_(allocator->Adapter()),
-          modifiers_(modifiers),
-          capturedVars_(allocator->Adapter()),
-          localVariableIsNeeded_(allocator->Adapter()),
-          localIndex_(classCounter_++),
-          localPrefix_("$" + std::to_string(localIndex_))
+          modifiers_(modifiers)
     {
     }
 
@@ -309,8 +297,11 @@ public:
             prop->SetParent(this);
         }
 
-        auto newNode = AsMutable()->AsClassDefinition();
-        newNode->body_.insert(newNode->body_.end(), body.begin(), body.end());
+        if (body_.empty()) {
+            body_ = std::move(body);
+        } else {
+            body_.insert(body_.end(), body.begin(), body.end());
+        }
     }
 
     [[nodiscard]] const ArenaVector<AstNode *> &Body() const noexcept
@@ -358,7 +349,7 @@ public:
 
     [[nodiscard]] int LocalIndex() const noexcept
     {
-        return AsMutable<ClassDefinition>()->localIndex_;
+        return localIndex_;
     }
 
     [[nodiscard]] MethodReference const &ReferencedMethod() const noexcept
@@ -369,40 +360,6 @@ public:
     void SetReferencedMethod(MethodReference reference)
     {
         reference_ = reference;
-    }
-
-    [[nodiscard]] const std::string &LocalPrefix() const noexcept
-    {
-        return AsMutable<ClassDefinition>()->localPrefix_;
-    }
-
-    bool CaptureVariable(varbinder::Variable *var)
-    {
-        auto newNode = AsMutable()->AsClassDefinition();
-        return newNode->capturedVars_.insert(var).second;
-    }
-
-    bool AddToLocalVariableIsNeeded(varbinder::Variable *var)
-    {
-        auto newNode = AsMutable()->AsClassDefinition();
-        return newNode->localVariableIsNeeded_.insert(var).second;
-    }
-
-    bool IsLocalVariableNeeded(varbinder::Variable *var) const
-    {
-        auto const newNode = AsMutable()->AsClassDefinition();
-        return newNode->localVariableIsNeeded_.find(var) != newNode->localVariableIsNeeded_.end();
-    }
-
-    [[nodiscard]] const ArenaSet<varbinder::Variable *> &CapturedVariables() const noexcept
-    {
-        return AsMutable<ClassDefinition>()->capturedVars_;
-    }
-
-    bool EraseCapturedVariable(varbinder::Variable *var)
-    {
-        auto newNode = AsMutable()->AsClassDefinition();
-        return newNode->capturedVars_.erase(var) != 0;
     }
 
     ir::TSEnumDeclaration *OrigEnumDecl() const
@@ -416,9 +373,7 @@ public:
     }
 
     const FunctionExpression *Ctor() const;
-    bool HasPrivateMethod() const;
     bool HasNativeMethod() const;
-    bool HasComputedInstanceField() const;
     bool HasMatchingPrivateKey(const util::StringView &name) const;
 
     void TransformBase(const NodeTransformer &cb);
@@ -515,13 +470,10 @@ private:
     EPtr<Expression> superClass_ {};
     ArenaVector<AstNode *> body_;
     ClassDefinitionModifiers modifiers_;
-    ArenaSet<varbinder::Variable *> capturedVars_;
-    ArenaSet<varbinder::Variable *> localVariableIsNeeded_;
     EPtr<TSEnumDeclaration> origEnumDecl_ {};
     EPtr<ClassDeclaration> anonClass_ {nullptr};
     static std::atomic<int> classCounter_;
-    int localIndex_ {};
-    std::string localPrefix_ {};
+    const int localIndex_ {classCounter_++};
     MethodReference reference_;
 };
 

@@ -54,11 +54,6 @@ public:
         return elements_.size();
     }
 
-    void SetValueTypes(Expression *expr, size_t index) const
-    {
-        AsMutable<Destructuring>()->elements_[index] = expr;
-    }
-
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;

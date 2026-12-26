@@ -23,38 +23,14 @@
 
 namespace ark::es2panda::ir {
 
-void ReExportDeclaration::SetResolvedImportDeclarations(ResolvedImportDeclaration *etsImportDeclarations)
-{
-    this->AsMutable<ReExportDeclaration>()->etsImportDeclarations_ = etsImportDeclarations;
-}
-
-ReExportDeclaration::ReExportDeclaration(ResolvedImportDeclaration *etsImportDeclarations,
-                                         const std::vector<std::string> &userPaths, util::StringView programPath,
-                                         ArenaAllocator *allocator)
-    : Statement(AstNodeType::REEXPORT_STATEMENT),
-      etsImportDeclarations_(etsImportDeclarations),
-      userPaths_(allocator->Adapter()),
-      programPath_(programPath)
-{
-    for (const auto &path : userPaths) {
-        userPaths_.emplace_back(util::UString(path, allocator).View());
-    }
-}
-
 void ReExportDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    auto const etsImportDecl = GetResolvedImportDeclarations();
-    if (etsImportDecl != nullptr) {
-        if (auto *transformedNode = cb(etsImportDecl); etsImportDecl != transformedNode) {
-            etsImportDecl->SetTransformedNode(transformedNode);
-            SetResolvedImportDeclarations(transformedNode->AsResolvedImportDeclaration());
-        }
-    }
+    import_ = TransformChild(import_, cb)->AsResolvedImportDeclaration();
 }
 
 void ReExportDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    GetResolvedImportDeclarations()->Iterate(cb);
+    cb(import_);
 }
 
 void ReExportDeclaration::Dump(ir::AstDumper *dumper) const

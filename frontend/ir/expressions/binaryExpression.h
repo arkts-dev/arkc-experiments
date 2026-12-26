@@ -178,7 +178,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanCheckInformation() override;
 
 private:
     EPtr<Expression> left_ = nullptr;

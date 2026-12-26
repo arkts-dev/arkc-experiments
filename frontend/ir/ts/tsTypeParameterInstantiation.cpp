@@ -26,6 +26,7 @@ TSTypeParameterInstantiation::TSTypeParameterInstantiation([[maybe_unused]] Tag 
                                                            ArenaAllocator *const allocator)
     : Expression(static_cast<Expression const &>(other)), params_(allocator->Adapter())
 {
+    params_.reserve(other.params_.size());
     for (auto *param : other.params_) {
         params_.emplace_back(param->Clone(allocator, this));
     }
@@ -44,11 +45,8 @@ TSTypeParameterInstantiation *TSTypeParameterInstantiation::Clone(ArenaAllocator
 
 void TSTypeParameterInstantiation::TransformChildren(const NodeTransformer &cb)
 {
-    for (auto *&it : VectorIterationGuard(params_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformedNode);
-            it = static_cast<TypeNode *>(transformedNode);
-        }
+    for (auto *&param : VectorIterationGuard(params_)) {
+        param = TransformChild(param, cb)->AsExpression()->AsTypeNode();
     }
 }
 

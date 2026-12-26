@@ -130,10 +130,7 @@ public:
     AstNode() = delete;
     NO_MOVE_SEMANTIC(AstNode);
 
-    bool IsProgram() const
-    {
-        return AsMutable()->parent_ == nullptr;
-    }
+    bool IsProgram() const;
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define DECLARE_IS_CHECKS(nodeType, className)                                               \
@@ -522,9 +519,11 @@ public:
     void SetOriginalNode(AstNode *originalNode) noexcept;
     AstNode *OriginalNode() const noexcept;
 
-    virtual void CleanCheckInformation();
-
 protected:
+    // Replace one ordinary child. A callback can wrap the old child and
+    // adopt it into the replacement. It cannot change the enclosing list.
+    AstNode *TransformChild(AstNode *child, const NodeTransformer &cb);
+
     AstNode *AsMutable() const
     {
         return const_cast<AstNode *>(this);

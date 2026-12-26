@@ -236,8 +236,8 @@ private:
     bool IsDeclaration() const;
 
     EPtr<checker::AccessorResolution const> accessors_ {nullptr};
-    util::StringView name_;
     IdentifierFlags flags_ {IdentifierFlags::NONE};
+    util::StringView name_;
 };
 }  // namespace ark::es2panda::ir
 

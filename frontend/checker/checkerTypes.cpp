@@ -106,6 +106,21 @@ void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
     root_.builtinsInitialized_ = true;
 }
 
+Type *Checker::ExpectedType(const ir::AstNode *node) const
+{
+    auto found = expectedTypes_.find(node);
+    return found == expectedTypes_.end() ? nullptr : found->second;
+}
+
+void Checker::Expect(const ir::AstNode *node, Type *type)
+{
+    if (type == nullptr) {
+        expectedTypes_.erase(node);
+    } else {
+        expectedTypes_.insert_or_assign(node, type);
+    }
+}
+
 bool Checker::StartChecker(varbinder::Binder *varbinder, const util::Options &options)
 {
     if (options.IsParseOnly()) {
@@ -113,13 +128,15 @@ bool Checker::StartChecker(varbinder::Binder *varbinder, const util::Options &op
     }
 
     struct SourceCheckScope {
-        bool &active;
-        bool previous;
+        Checker &checker;
         ~SourceCheckScope()
         {
-            active = previous;
+            checker.root_.checkingSource_ = false;
+            decltype(expectedTypes_) {}.swap(checker.expectedTypes_);
         }
-    } scope {root_.checkingSource_, std::exchange(root_.checkingSource_, true)};
+    } scope {*this};
+    ES2PANDA_ASSERT(!root_.checkingSource_);
+    root_.checkingSource_ = true;
 
     auto *binder = varbinder;
     InitializeBuiltins(binder);

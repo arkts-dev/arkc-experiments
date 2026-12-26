@@ -63,21 +63,6 @@ void NewMultiDimArrayInstanceExpression::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-void NewMultiDimArrayInstanceExpression::ClearPreferredType()
-{
-    SetPreferredType(nullptr);
-    SetTsType(nullptr);
-}
-
-void NewMultiDimArrayInstanceExpression::CleanCheckInformation()
-{
-    SetPreferredType(nullptr);
-    SetTsType(nullptr);
-    for (auto *dim : dimensions_) {
-        dim->CleanCheckInformation();
-    }
-}
-
 NewMultiDimArrayInstanceExpression::NewMultiDimArrayInstanceExpression(NewMultiDimArrayInstanceExpression const &other,
                                                                        ArenaAllocator *const allocator)
     : Expression(static_cast<Expression const &>(other)),
@@ -86,6 +71,7 @@ NewMultiDimArrayInstanceExpression::NewMultiDimArrayInstanceExpression(NewMultiD
 {
     typeReference_ = other.typeReference_->Clone(allocator, this);
 
+    dimensions_.reserve(other.dimensions_.size());
     for (auto *const dimension : other.dimensions_) {
         dimensions_.emplace_back(dimension->Clone(allocator, this)->AsExpression());
     }

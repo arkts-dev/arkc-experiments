@@ -1757,7 +1757,7 @@
   ["ExpressionTsTypeConst","6f67e6ed5b0c26128bec9d8d2f24c1f37e2ecbd799bb948379fb61ea504e1245","retired"],
   ["ExpressionTsType","c1a683eba7ce41be3870d41e1b6b64af347c431c03580bbc0de9fcb00a1c94af","retired"],
   ["ExpressionSetTsType","bb9cd2de6b66b587d00ed84b5a596c143e8dfdc909892c9b3cc0bebf1fb3e27d","retired"],
-  ["ExpressionPreferredTypeConst","e333ae414334ed8960f4ee7327bf3d9b797f450f5493e489a13c1f99146faa90"],
+  ["ExpressionPreferredTypeConst","e333ae414334ed8960f4ee7327bf3d9b797f450f5493e489a13c1f99146faa90","retired"],
   ["ExpressionSetPreferredType","8b33e241db60f17f493cbfa8dac28f4dc0cdff67864890eb6d3732295393ea7d","retired"],
   ["AnnotatedExpressionSetTypeAnnotation","56986dd2e7bc5450b16be4df04afbd54be657053d8cb7de756367fdf8feebb16","retired"],
   ["AnnotatedExpressionTypeAnnotationConst","aa6f2e369d9d9d8ae6483e1a7c8e1ac17012109f98ab08626e7062cf7109c815","retired"],

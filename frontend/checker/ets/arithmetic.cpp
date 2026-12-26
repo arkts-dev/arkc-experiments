@@ -511,7 +511,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
                               ? GetNormalizedType(GetNonNullishType(leftType))
                               : leftType;
         if (CanContextualizeIntegerLiteral(this, preferred, right->AsNumberLiteral()->Number())) {
-            right->SetPreferredType(preferred);
+            Expect(right, preferred);
         }
     }
     if (shortCircuit && !rightEntry.reachable) {

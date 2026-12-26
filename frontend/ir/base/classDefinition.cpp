@@ -164,34 +164,17 @@ const FunctionExpression *ClassDefinition::Ctor() const
     return newNode->ctor_ != nullptr ? newNode->ctor_->Value()->AsFunctionExpression() : nullptr;
 }
 
-bool ClassDefinition::HasPrivateMethod() const
-{
-    auto const body = Body();
-    return std::any_of(body.cbegin(), body.cend(), [](auto const *element) {
-        return element->IsMethodDefinition() && ir::AsClassElement(element)->IsPrivateElement();
-    });
-}
-
 bool ClassDefinition::HasNativeMethod() const
 {
-    auto const body = Body();
+    auto const &body = Body();
     return std::any_of(body.cbegin(), body.cend(), [](auto const *element) {
         return element->IsMethodDefinition() && element->AsMethodDefinition()->HasAnyModifier(ir::ModifierFlags::NATIVE);
     });
 }
 
-bool ClassDefinition::HasComputedInstanceField() const
-{
-    auto const body = Body();
-    return std::any_of(body.cbegin(), body.cend(), [](auto *element) {
-        return element->IsClassProperty() && ir::AsClassElement(element)->IsComputed() &&
-               !(ir::AsClassElement(element)->Modifiers() & ir::ModifierFlags::STATIC);
-    });
-}
-
 bool ClassDefinition::HasMatchingPrivateKey(const util::StringView &name) const
 {
-    auto const body = Body();
+    auto const &body = Body();
     return std::any_of(body.cbegin(), body.cend(), [&name](auto *element) {
         return ir::AsClassElement(element)->IsPrivateElement() && ir::AsClassElement(element)->Id()->Name() == name;
     });

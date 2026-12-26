@@ -170,11 +170,6 @@ ir::Module *Parser::ParseGlobalScript(lexer::SourcePosition startLoc, ArenaVecto
     if (InAmbientContext()) {
         etsModule->AddModifiers(ir::ModifierFlags::DECLARE);
     }
-    for (auto topLevelStatement : topLevelStatements) {
-        if (topLevelStatement->IsReExportDeclaration()) {
-            topLevelStatement->AsReExportDeclaration()->GetResolvedImportDeclarations()->SetParent(etsModule);
-        }
-    }
     return etsModule;
 }
 
@@ -823,8 +818,7 @@ ir::Statement *Parser::CreateReExportDeclarationNode(ir::ResolvedImportDeclarati
         LogError(diagnostic::RE_EXPORTING_LOCAL_BINDINGS_IS_NOT_ALLOWED, {}, startLoc);
         return AllocBrokenStatement(startLoc);
     }
-    auto reExport = AllocNode<ir::ReExportDeclaration>(reExportDeclaration, std::vector<std::string>(),
-                                                       GetProgram()->AbsoluteName(), Allocator());
+    auto *reExport = AllocNode<ir::ReExportDeclaration>(reExportDeclaration);
     ES2PANDA_ASSERT(reExport != nullptr);
     reExport->AddModifiers(modifiers);
     reExport->SetRange(reExportDeclaration->Range());
@@ -2077,7 +2071,7 @@ ir::FunctionDeclaration *Parser::ParseTopLevelAccessor(ir::ModifierFlags modifie
     ES2PANDA_ASSERT(func != nullptr);
     func->SetStart(startLoc);
 
-    auto params = func->Params();
+    auto const &params = func->Params();
     bool hasReceiver = !params.empty() && params[0]->IsParameterExpression() &&
                        params[0]->AsParameterExpression()->Ident()->IsReceiver();
 

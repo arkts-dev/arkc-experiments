@@ -391,32 +391,24 @@ ir::TypeNode *Parser::ConvertToOptionalUnionType(ir::TypeNode *typeAnno)
         return nullptr;
     }
 
-    // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-    if (!typeAnno->IsUnionType()) {
-        ArenaVector<ir::TypeNode *> types(Allocator()->Adapter());
-        types.push_back(typeAnno);
-        types.push_back(AllocNode<ir::UndefinedType>(Allocator()));
-        types.back()->SetRange(typeAnno->Range());
-        auto *newTypeAnno = AllocNode<ir::UnionType>(std::move(types), Allocator());
-        ES2PANDA_ASSERT(newTypeAnno != nullptr);
-        newTypeAnno->SetRange(typeAnno->Range());
-        return newTypeAnno;
-    }
-
-    auto unionTypes = typeAnno->AsUnionType()->Types();
-    for (const auto &type : unionTypes) {
-        if (type->IsUndefinedType()) {
+    ArenaVector<ir::TypeNode *> types(Allocator()->Adapter());
+    if (typeAnno->IsUnionType()) {
+        auto const &members = typeAnno->AsUnionType()->Types();
+        if (std::any_of(members.begin(), members.end(), [](auto *type) { return type->IsUndefinedType(); })) {
             return typeAnno;
         }
+        types.reserve(members.size() + 1U);
+        types.insert(types.end(), members.begin(), members.end());
+    } else {
+        types.reserve(2U);
+        types.push_back(typeAnno);
     }
-
-    ArenaVector<ir::TypeNode *> types(typeAnno->AsUnionType()->Types(), Allocator()->Adapter());
-    types.push_back(AllocNode<ir::UndefinedType>(Allocator()));
-    types.back()->SetRange(typeAnno->Range());
-    auto *newTypeAnno = AllocNode<ir::UnionType>(std::move(types), Allocator());
-    ES2PANDA_ASSERT(newTypeAnno != nullptr);
-    newTypeAnno->SetRange(typeAnno->Range());
-    return newTypeAnno;
+    auto *undefined = AllocNode<ir::UndefinedType>(Allocator());
+    undefined->SetRange(typeAnno->Range());
+    types.push_back(undefined);
+    auto *result = AllocNode<ir::UnionType>(std::move(types), Allocator());
+    result->SetRange(typeAnno->Range());
+    return result;
 }
 
 void Parser::ValidateFieldModifiers(ir::ModifierFlags modifiers, bool optionalField, ir::Expression *initializer,

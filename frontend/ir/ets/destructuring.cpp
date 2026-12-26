@@ -23,18 +23,14 @@ namespace ark::es2panda::ir {
 
 void Destructuring::TransformChildren(const NodeTransformer &cb)
 {
-    auto const &elements = Elements();
-    for (size_t ix = 0; ix < elements.size(); ix++) {
-        if (auto *transformedNode = cb(elements[ix]); elements[ix] != transformedNode) {
-            elements[ix]->SetTransformedNode(transformedNode);
-            SetValueTypes(static_cast<Expression *>(transformedNode), ix);
-        }
+    for (auto *&element : VectorIterationGuard(elements_)) {
+        element = TransformChild(element, cb)->AsExpression();
     }
 }
 
 void Destructuring::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *expr : AsMutable<Destructuring>()->elements_) {
+    for (auto *expr : VectorIterationGuard(elements_)) {
         cb(expr);
     }
 }
@@ -59,12 +55,14 @@ void Destructuring::Dump(ir::SrcDumper *dumper) const
 Destructuring *Destructuring::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
     ArenaVector<Expression *> varList(allocator->Adapter());
+    varList.reserve(Elements().size());
 
     for (auto *const param : Elements()) {
         varList.emplace_back(param->Clone(allocator, nullptr)->AsExpression());
     }
 
-    auto *const clone = allocator->New<Destructuring>(varList);
+    auto *const clone = allocator->New<Destructuring>(std::move(varList));
+    clone->SetRange(Range());
 
     for (auto *param : clone->Elements()) {
         param->SetParent(clone);

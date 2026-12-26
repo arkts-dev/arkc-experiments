@@ -97,16 +97,4 @@ TSAsExpression *TSAsExpression::Clone(ArenaAllocator *const allocator, AstNode *
     return clone;
 }
 
-void TSAsExpression::CleanCheckInformation()
-{
-    SetVariable(nullptr);
-    SetPreferredType(nullptr);
-    SetTsType(nullptr);
-    if (expression_ != nullptr) {
-        expression_->CleanCheckInformation();
-    }
-    if (TypeAnnotation() != nullptr) {
-        TypeAnnotation()->CleanCheckInformation();
-    }
-}
 }  // namespace ark::es2panda::ir

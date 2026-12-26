@@ -114,7 +114,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanCheckInformation() override;
 
     void ClearInitialization() noexcept
     {

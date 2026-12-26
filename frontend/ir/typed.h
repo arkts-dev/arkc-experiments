@@ -56,16 +56,6 @@ public:
         return tsType;
     }
 
-    [[nodiscard]] checker::Type *PreferredType() const noexcept
-    {
-        return preferredType_;
-    }
-
-    checker::Type *SetPreferredType(checker::Type *type) noexcept
-    {
-        return (preferredType_ = type);
-    }
-
     bool IsTyped() const override
     {
         return true;
@@ -75,12 +65,11 @@ protected:
     explicit Typed(AstNodeType const type) : T(type) {}
     explicit Typed(AstNodeType const type, ModifierFlags const flags) : T(type, flags) {}
 
-    // NOTE: when cloning node its type is not copied but removed empty so that it can be re-checked further.
+    // A syntax copy has no checked type until it is resolved in its new context.
     Typed(Typed const &other) : T(static_cast<T const &>(other)) {}
 
 private:
     EPtr<checker::Type> tsType_ {};
-    EPtr<checker::Type> preferredType_ {};  // used by the checker to supply information from context
 };
 
 class TypedAstNode : public Typed<AstNode> {

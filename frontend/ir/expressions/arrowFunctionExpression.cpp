@@ -99,59 +99,6 @@ ArrowFunctionExpression *ArrowFunctionExpression::Clone(ArenaAllocator *const al
     return clone;
 }
 
-static void ResetArrowSignature(ScriptFunction *function)
-{
-    for (auto *param : function->Params()) {
-        if (!param->IsParameterExpression()) {
-            continue;
-        }
-        auto *ident = param->AsParameterExpression()->Ident();
-        if (ident->TypeAnnotation() == nullptr && ident->Variable() != nullptr) {
-            ident->Variable()->SetTsType(nullptr);
-            ident->SetTsType(nullptr);
-        }
-    }
-    function->SetPreferredReturnType(nullptr);
-    function->SetSignature(nullptr);
-}
-
-void ArrowFunctionExpression::CleanCheckInformation()
-{
-    auto reset = [](AstNode *node) {
-        if (node->IsArrowFunctionExpression()) {
-            ResetArrowSignature(node->AsArrowFunctionExpression()->Function());
-        }
-        if (node->IsVariableDeclarator()) {
-            auto *id = node->AsVariableDeclarator()->Id();
-            if (id->IsIdentifier() && id->Variable() != nullptr) {
-                id->Variable()->SetTsType(nullptr);
-            }
-        }
-        if (node->IsOpaqueTypeNode() || !node->IsTyped()) {
-            return;
-        }
-        node->AsTyped()->SetPreferredType(nullptr);
-        node->AsTyped()->SetTsType(nullptr);
-        if (node->IsExpression()) {
-            node->AsExpression()->SetConditionValue(std::nullopt);
-        }
-        if (node->IsIdentifier() && node->Parent()->IsCallExpression() &&
-            node->Parent()->AsCallExpression()->Callee() == node) {
-            auto *variable = node->Variable();
-            auto *declaration = variable != nullptr ? variable->Declaration() : nullptr;
-            // Keep lexical value bindings. Rechecking can select another call
-            // signature, but a local variable's declaration does not change.
-            if (declaration == nullptr || !variable->HasFlag(varbinder::VariableFlags::LOCAL) ||
-                (!declaration->IsParameterDecl() && !declaration->IsVarDecl() &&
-                 !declaration->IsLetOrConstDecl() && !declaration->IsReadonlyDecl())) {
-                node->AsTyped()->SetVariable(nullptr);
-            }
-        }
-    };
-    IterateRecursivelyPostorder(reset);
-    reset(this);
-}
-
 bool ArrowFunctionExpression::IsVarFromSubscope(const varbinder::Variable *var) const
 {
     // The parameter scope's and the function scope's common ancestor lives outside the function, so we have to check

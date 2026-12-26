@@ -556,57 +556,33 @@ bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression
         return false;
     }
 
-    if ((init->IsMemberExpression()) && (annotationType != nullptr)) {
-        SetArrayPreferredTypeForNestedMemberExpressions(init->AsMemberExpression(), annotationType);
+    if (annotationType == nullptr) {
+        return true;
     }
-
-    if (init->IsArrayExpression() && (annotationType != nullptr)) {
+    if (init->IsMemberExpression()) {
+        SetArrayPreferredTypeForNestedMemberExpressions(init->AsMemberExpression(), annotationType);
+    } else if (init->IsArrayExpression()) {
         if (annotationType->IsTupleType() &&
             !IsArrayExprSizeValidForTuple(init->AsArrayExpression(), annotationType->AsTupleType())) {
             return false;
         }
-
-        init->AsArrayExpression()->SetPreferredType(annotationType);
-    }
-
-    if (init->IsObjectExpression() && annotationType != nullptr) {
-        init->SetPreferredType(PreferredObjectTypeFromAnnotation(annotationType));
-    }
-
-    if (init->IsNewArrayInstanceExpression() && annotationType != nullptr) {
-        init->SetPreferredType(annotationType);
-    }
-    if (init->IsNewMultiDimArrayInstanceExpression() && annotationType != nullptr) {
-        init->SetPreferredType(annotationType);
-    }
-    if (init->IsNumberLiteral() && annotationType != nullptr) {
-        auto *numberLiteral = init->AsNumberLiteral();
-        // 15.7.1 allows assignment-like contextual typing for integer constants, but an
-        // unsuffixed floating-point literal keeps its default 'double' type here and a
-        // suffixed one must keep its declared floating type. Overload resolution handles
-        // floating-point literal preference separately via invocation context.
-        if (!numberLiteral->Number().IsReal()) {
-            init->SetPreferredType(annotationType);
+        Expect(init, annotationType);
+    } else if (init->IsObjectExpression()) {
+        Expect(init, PreferredObjectTypeFromAnnotation(annotationType));
+    } else if (init->IsConditionalExpression() || init->IsArrowFunctionExpression() ||
+               init->IsNewArrayInstanceExpression() || init->IsNewMultiDimArrayInstanceExpression()) {
+        // Use the resolved annotation so callbacks see applied alias arguments.
+        Expect(init, annotationType);
+    } else if (init->IsNumberLiteral() && !init->AsNumberLiteral()->Number().IsReal()) {
+        // Assignment-like context sizes integers. Real literals keep their written precision.
+        Expect(init, annotationType);
+    } else if (init->IsBinaryExpression()) {
+        auto *binary = init->AsBinaryExpression();
+        if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING &&
+            !binary->Right()->IsLiteral()) {
+            Expect(binary->Right(), annotationType);
         }
     }
-    if (init->IsBinaryExpression() && annotationType != nullptr) {
-        auto *binExpr = init->AsBinaryExpression();
-        if (binExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING &&
-            !binExpr->Right()->IsLiteral()) {
-            binExpr->Right()->SetPreferredType(annotationType);
-        }
-    }
-    if (init->IsConditionalExpression() && annotationType != nullptr) {
-        init->SetPreferredType(annotationType);
-    }
-
-    if (annotationType != nullptr && init->IsArrowFunctionExpression()) {
-        // Context comes from the resolved application, including alias substitutions.
-        // Walking its declaration syntax loses applied arguments and leaks the
-        // alias's original parameters into the lambda signature.
-        init->SetPreferredType(annotationType);
-    }
-
     return true;
 }
 
@@ -756,7 +732,7 @@ void Checker::SetArrayPreferredTypeForNestedMemberExpressions(ir::MemberExpressi
     for (size_t i = 0; i < dimensions; ++i) {
         type = CreateResizableArrayType(type);
     }
-    base->SetPreferredType(type);
+    Expect(base, type);
 }
 
 static bool CheckMinimumTypeArgsPresent(Checker *checker, const ir::TSTypeAliasDeclaration *typeAliasNode,
@@ -1461,7 +1437,7 @@ bool Checker::CheckNumberOfTypeArguments(ObjectType *const type, ir::TSTypeParam
 void Checker::ModifyPreferredType(ir::ArrayExpression *const arrayExpr, Type *const newPreferredType)
 {
     // After modifying the preferred type of an array expression, it needs to be rechecked at the call site
-    arrayExpr->SetPreferredType(newPreferredType);
+    Expect(arrayExpr, newPreferredType);
     arrayExpr->SetTsType(nullptr);
 
     for (auto *const element : arrayExpr->Elements()) {

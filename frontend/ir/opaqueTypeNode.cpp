@@ -53,6 +53,5 @@ void OpaqueTypeNode::Dump(ir::SrcDumper *dumper) const
     dumper->Add(checker::TypePrinter::ToString(TsType()));
 }
 
-void OpaqueTypeNode::CleanCheckInformation() {}
 
 }  // namespace ark::es2panda::ir

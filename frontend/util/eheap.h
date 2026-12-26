@@ -20,6 +20,7 @@
 #include "libarkbase/mem/arena_allocator.h"
 #include "libarkbase/mem/arena_allocator_stl_adapter.h"
 
+#include <limits>
 #include <vector>
 #include <queue>
 #include <deque>
@@ -161,12 +162,6 @@ public:
     using EPtr = T *;
 #endif  // defined(NDEBUG) || defined(PANDA_FAST_VERIFY)
 
-    // #33459 temporary API for improper memory management cases
-    static size_t DeprecatedId()
-    {
-        return gHeapId_;
-    }
-
     EHeap() = delete;
     ~EHeap() = delete;
 
@@ -241,7 +236,6 @@ private:
     friend class EAllocator;
 
     static EHeapSpace *gEHeapSpace_;
-    static size_t gHeapId_;  // #33459 temporary API for improper memory management cases
 };
 
 template <typename T>
@@ -291,6 +285,9 @@ public:
     [[nodiscard]] static std::enable_if_t<is_unbounded_array_v<T>, std::remove_extent_t<T> *> New(size_t size)
     {
         using ElementType = std::remove_extent_t<T>;
+        if (UNLIKELY(size > std::numeric_limits<size_t>::max() / sizeof(ElementType))) {
+            EHeap::OOMAction();
+        }
         void *p = Alloc(sizeof(ElementType) * size);
         if (UNLIKELY(p == nullptr)) {
             ES2PANDA_UNREACHABLE();
@@ -411,9 +408,9 @@ public:
     }
 
     // NOLINTNEXTLINE(readability-identifier-naming)
-    void deallocate([[maybe_unused]] pointer p, [[maybe_unused]] size_type n)
+    void deallocate(pointer p, size_type n)
     {
-        EHeap::Free(p, n);
+        EHeap::Free(p, sizeof(T) * n);
     }
 
     template <typename U, typename... Args>

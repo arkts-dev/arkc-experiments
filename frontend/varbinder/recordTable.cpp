@@ -52,7 +52,7 @@ static util::StringView RecordName(const ir::AstNode *node, const ir::Identifier
     util::UString name(owner, allocator);
     name.Append(compiler::Signatures::METHOD_SEPARATOR);
     if (node->IsClassDefinition() && node->AsClassDefinition()->IsLocal()) {
-        name.Append(node->AsClassDefinition()->LocalPrefix());
+        name.Append("$" + std::to_string(node->AsClassDefinition()->LocalIndex()));
     }
     name.Append(id->Name());
     return name.View();

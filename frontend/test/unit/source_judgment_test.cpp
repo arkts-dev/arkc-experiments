@@ -37,8 +37,10 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/module.h"
+#include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
 #include "parser/program/program.h"
 #include "test/utils/checker_test.h"
 
@@ -52,6 +54,84 @@
 using GlobalObjectTypeTest = test::utils::CheckerTest;
 
 namespace ark::es2panda {
+
+TEST_F(GlobalObjectTypeTest, ExpectedTypesBelongToCheckingOnly)
+{
+    ASSERT_TRUE(CheckSource("expectations.ets", R"(
+        function values(): int[] {
+            let result: int[] = [1, 2];
+            return result;
+        }
+    )"));
+    auto *node = Program()->Ast()->FindChild([](auto *candidate) { return candidate->IsArrayExpression(); });
+    ASSERT_NE(node, nullptr);
+    auto *array = node->AsArrayExpression();
+    ASSERT_NE(array->TsType(), nullptr);
+    EXPECT_EQ(Checker()->ExpectedType(array), nullptr);
+    Checker()->Expect(array, array->TsType());
+    auto *copy = array->Clone(Allocator(), nullptr);
+    EXPECT_FALSE(copy->IsProgram());
+    EXPECT_EQ(Checker()->ExpectedType(copy), nullptr);
+    EXPECT_EQ(Checker()->ExpectedType(array), array->TsType());
+    Checker()->Expect(array, nullptr);
+    EXPECT_EQ(Checker()->ExpectedType(array), nullptr);
+}
+
+TEST_F(GlobalObjectTypeTest, TypeParameterSlotsRetainOrderAndProvenance)
+{
+    ASSERT_TRUE(CheckSource("parameter_slots.ets", "class Pair<A, B> {}"));
+    auto *node = Program()->Ast()->FindChild([](auto *n) { return n->IsTSTypeParameterDeclaration(); });
+    ASSERT_NE(node, nullptr);
+    auto *original = node->AsTSTypeParameterDeclaration();
+    auto *copy = original->Clone(Allocator(), nullptr);
+    ASSERT_EQ(copy->Params().size(), 2U);
+    EXPECT_TRUE(Program()->Ast()->IsProgram());
+    EXPECT_FALSE(copy->IsProgram());
+    auto *first = copy->Params().front();
+    auto *second = copy->Params().back();
+    auto *replacement = first->Clone(Allocator(), nullptr);
+    size_t visited = 0;
+    copy->TransformChildren([&](ir::AstNode *child) -> ir::AstNode * {
+        EXPECT_EQ(child, visited == 0 ? first : second);
+        ++visited;
+        return child == first ? replacement : child;
+    });
+    EXPECT_EQ(visited, 2U);
+    EXPECT_EQ(copy->Params().front(), replacement);
+    EXPECT_EQ(copy->Params().back(), second);
+    EXPECT_EQ(replacement->OriginalNode(), first);
+    EXPECT_EQ(replacement->Parent(), copy);
+    EXPECT_EQ(first->Parent(), nullptr);
+    EXPECT_FALSE(first->IsProgram());
+    EXPECT_EQ(original->Params().front()->Parent(), original);
+    EXPECT_NE(first, original->Params().front());
+    auto before = EHeap::AllocatedSize();
+    copy->TransformChildren([](ir::AstNode *child) { return child; });
+    EXPECT_EQ(EHeap::AllocatedSize(), before);
+}
+
+TEST_F(GlobalObjectTypeTest, EmptyAnnotationReadsDoNotAllocate)
+{
+    ASSERT_TRUE(CheckSource("annotation_reads.ets", "class Empty {}"));
+    auto *owner = FindClassType(Checker()->Binder(), "Empty")->AsObjectType()->GetDeclNode()->AsClassDefinition();
+    ASSERT_FALSE(owner->HasAnnotations());
+    auto before = EHeap::AllocatedSize();
+    EXPECT_TRUE(owner->Annotations().empty());
+    EXPECT_TRUE(std::as_const(*owner).Annotations().empty());
+    EXPECT_EQ(EHeap::AllocatedSize(), before);
+}
+
+#ifndef NDEBUG
+TEST_F(GlobalObjectTypeTest, ArenaDeallocationCountsBytes)
+{
+    auto adapter = EAllocatorAdapter<uint64_t> {};
+    constexpr size_t COUNT = 9;
+    auto *entries = adapter.allocate(COUNT);
+    auto before = EHeap::FreedSize();
+    adapter.deallocate(entries, COUNT);
+    EXPECT_EQ(EHeap::FreedSize() - before, COUNT * sizeof(uint64_t));
+}
+#endif
 
 TEST_F(GlobalObjectTypeTest, CheckingFieldsPreservesSyntaxUntilAccessorLowering)
 {

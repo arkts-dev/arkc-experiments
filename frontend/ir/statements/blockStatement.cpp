@@ -51,9 +51,9 @@ void BlockStatement::TransformChildren(const NodeTransformer &cb)
 AstNode *BlockStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
     ArenaVector<Statement *> statements(allocator->Adapter());
-
+    statements.reserve(Statements().size());
     for (auto *statement : Statements()) {
-        statements.push_back(statement->Clone(allocator, parent)->AsStatement());
+        statements.push_back(statement->Clone(allocator, nullptr)->AsStatement());
     }
 
     auto retVal = util::NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator, allocator, std::move(statements));

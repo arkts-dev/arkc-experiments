@@ -823,8 +823,7 @@ bool Checker::IsValueArray(ir::TypeReferencePart *part)
 static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAnnotation)
 {
     if (returnTypeAnnotation->IsUnionType()) {
-        auto types = returnTypeAnnotation->AsUnionType()->Types();
-        for (auto type : types) {
+        for (auto *type : returnTypeAnnotation->AsUnionType()->Types()) {
             if (CheckAndLogInvalidThisUsage(checker, type, diagnostic::NOT_ALLOWED_THIS_IN_UNION_TYPE)) {
                 return;
             }
@@ -833,8 +832,7 @@ static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAn
         return;
     }
     if (returnTypeAnnotation->IsTuple()) {
-        auto types = returnTypeAnnotation->AsTuple()->GetTupleTypeAnnotationsList();
-        for (auto type : types) {
+        for (auto *type : returnTypeAnnotation->AsTuple()->GetTupleTypeAnnotationsList()) {
             if (CheckAndLogInvalidThisUsage(checker, type, diagnostic::NOT_ALLOWED_THIS_IN_TUPLE_TYPE)) {
                 return;
             }
@@ -1134,7 +1132,7 @@ static void HandleAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno, 
     }
 
     const auto &targetMap = GetAnnotationTargetMap();
-    const auto elements = value->AsArrayExpression()->Elements();
+    const auto &elements = value->AsArrayExpression()->Elements();
     ArenaVector<ir::AnnotationTargets> targets(checker->Allocator()->Adapter());
     std::unordered_set<ir::AnnotationTargets> seenTargets;
 
@@ -1266,7 +1264,7 @@ static void ValidateAnnotationArgumentProperty(Checker *checker, ir::ClassProper
 
     auto *declaredType = declaredProperty->TsType();
     if (declaredType != nullptr) {
-        value->SetPreferredType(declaredType);
+        checker->Expect(value, declaredType);
     }
 
     Type *valueType = checker->Analyzer().CheckNode(value);

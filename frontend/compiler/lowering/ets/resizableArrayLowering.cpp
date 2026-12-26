@@ -53,7 +53,7 @@ static ir::TypeReference *ConvertToResizableArrayType(ir::TSArrayType *node, pub
         if (annotationStart.index < range.start.index) {
             range.start = annotationStart;
         }
-        typeAnnotation->SetAnnotations(std::move(node->Annotations()));
+        typeAnnotation->SetAnnotations(std::move(node->AnnotationsForUpdate()));
     }
     typeAnnotation->SetRange(range);
     auto modifiers = node->Modifiers();

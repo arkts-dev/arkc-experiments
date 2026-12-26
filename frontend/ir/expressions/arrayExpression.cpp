@@ -31,11 +31,11 @@ ArrayExpression::ArrayExpression([[maybe_unused]] Tag const tag, ArrayExpression
                                  ArenaAllocator *const allocator)
     : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator), elements_(allocator->Adapter())
 {
-    SetPreferredType(other.PreferredType());
     isDeclaration_ = other.isDeclaration_;
     trailingComma_ = other.trailingComma_;
     optional_ = other.optional_;
 
+    elements_.reserve(other.elements_.size());
     for (auto *element : other.elements_) {
         elements_.emplace_back(element->Clone(allocator, this)->AsExpression());
     }
@@ -105,18 +105,11 @@ bool ArrayExpression::ConvertibleToArrayPattern()
 
 void ArrayExpression::TransformChildren(const NodeTransformer &cb)
 {
-    for (auto *&it : VectorIterationGuard(elements_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformedNode);
-            it = transformedNode->AsExpression();
-        }
+    for (auto *&element : VectorIterationGuard(elements_)) {
+        element = TransformChild(element, cb)->AsExpression();
     }
-
-    if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformedNode);
-            SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
-        }
+    if (auto *annotation = TypeAnnotation()) {
+        SetTsTypeAnnotation(TransformChild(annotation, cb)->AsExpression()->AsTypeNode());
     }
 }
 
@@ -149,17 +142,6 @@ void ArrayExpression::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add("]");
-}
-
-void ArrayExpression::CleanCheckInformation()
-{
-    SetPreferredType(nullptr);
-    SetTsType(nullptr);
-    for (auto *element : elements_) {
-        element->CleanCheckInformation();
-        SetPreferredType(nullptr);
-        element->SetTsType(nullptr);
-    }
 }
 
 }  // namespace ark::es2panda::ir

@@ -22,14 +22,9 @@
 namespace ark::es2panda::ir {
 void UnionType::TransformChildren(const NodeTransformer &cb)
 {
-    auto const &types = Types();
-    for (size_t ix = 0; ix < types.size(); ix++) {
-        if (auto *transformedNode = cb(types[ix]); types[ix] != transformedNode) {
-            types[ix]->SetTransformedNode(transformedNode);
-            SetValueTypes(static_cast<TypeNode *>(transformedNode), ix);
-        }
+    for (auto *&type : VectorIterationGuard(types_)) {
+        type = TransformChild(type, cb)->AsExpression()->AsTypeNode();
     }
-
     TransformAnnotations(cb);
 }
 
@@ -63,6 +58,7 @@ void UnionType::Dump(ir::SrcDumper *dumper) const
 UnionType *UnionType::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
     ArenaVector<ir::TypeNode *> types(allocator->Adapter());
+    types.reserve(Types().size());
     for (auto *it : Types()) {
         auto *type = it->Clone(allocator, nullptr);
         types.push_back(type);

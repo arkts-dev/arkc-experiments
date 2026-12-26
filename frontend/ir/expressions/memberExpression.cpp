@@ -27,6 +27,8 @@
 #include "memberExpression.h"
 #include "util/es2pandaMacros.h"
 
+#include <algorithm>
+
 namespace ark::es2panda::ir {
 MemberExpression::MemberExpression([[maybe_unused]] Tag const tag, MemberExpression const &other,
                                    ArenaAllocator *allocator)
@@ -34,9 +36,10 @@ MemberExpression::MemberExpression([[maybe_unused]] Tag const tag, MemberExpress
 {
     object_ = other.object_ != nullptr ? other.object_->Clone(allocator, this)->AsExpression() : nullptr;
     property_ = other.property_ != nullptr ? other.property_->Clone(allocator, this)->AsExpression() : nullptr;
-    if (other.componentTypeMemberAccessors_.has_value()) {
-        auto const &bindings = *other.componentTypeMemberAccessors_;
-        componentTypeMemberAccessors_.emplace(bindings.begin(), bindings.end(), allocator->Adapter());
+    auto bindings = other.GetComponentTypeMemberAccessors();
+    if (!bindings.Empty()) {
+        componentTypeMemberAccessors_ =
+            allocator->New<ComponentTypeMemberAccessors>(bindings.begin(), bindings.end(), allocator->Adapter());
     }
 }
 
@@ -63,7 +66,7 @@ void MemberExpression::SubstituteAccessTypes(checker::TypeRelation *relation, ch
             accessors_ = receiverType_->Domain().Allocator()->New<checker::AccessorResolution>(getter, setter);
         }
     }
-    if (!componentTypeMemberAccessors_.has_value()) {
+    if (componentTypeMemberAccessors_ == nullptr) {
         return;
     }
     // Checked calls in a moved union operation keep the type arguments of
@@ -78,12 +81,10 @@ void MemberExpression::SubstituteAccessTypes(checker::TypeRelation *relation, ch
         auto *allocator = match.source->Domain().Allocator();
         Span<checker::Type *const> arguments;
         if (!match.typeArguments.empty()) {
-            auto *types = allocator->New<ArenaVector<checker::Type *>>(allocator->Adapter());
-            types->reserve(match.typeArguments.size());
-            for (auto *typeArgument : match.typeArguments) {
-                types->push_back(typeArgument->Substitute(relation, &substitution));
-            }
-            arguments = {types->data(), types->size()};
+            auto *types = allocator->New<checker::Type *[]>(match.typeArguments.size());
+            std::transform(match.typeArguments.begin(), match.typeArguments.end(), types,
+                           [&](auto *argument) { return argument->Substitute(relation, &substitution); });
+            arguments = {types, match.typeArguments.size()};
         }
         auto *source = match.source->Substitute(relation, &substitution);
         auto *applied = match.applied->Substitute(relation, &substitution);
@@ -98,15 +99,8 @@ bool MemberExpression::IsPrivateReference() const noexcept
 
 void MemberExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(object_); object_ != transformedNode) {
-        object_->SetTransformedNode(transformedNode);
-        object_ = transformedNode->AsExpression();
-    }
-
-    if (auto *transformedNode = cb(property_); property_ != transformedNode) {
-        property_->SetTransformedNode(transformedNode);
-        property_ = transformedNode->AsExpression();
-    }
+    object_ = TransformChild(object_, cb)->AsExpression();
+    property_ = TransformChild(property_, cb)->AsExpression();
 }
 
 void MemberExpression::Iterate(const NodeTraverser &cb) const
@@ -193,15 +187,15 @@ std::string MemberExpression::ToString() const
 void MemberExpression::AddComponentTypeMemberAccessor(ArenaAllocator *allocator, checker::Type *type,
                                                       MemberAccessor accessor)
 {
-    if (!componentTypeMemberAccessors_.has_value()) {
-        componentTypeMemberAccessors_.emplace(allocator->Adapter());
+    if (componentTypeMemberAccessors_ == nullptr) {
+        componentTypeMemberAccessors_ = allocator->New<ComponentTypeMemberAccessors>(allocator->Adapter());
     }
     componentTypeMemberAccessors_->emplace_back(type, accessor);
 }
 
 MemberExpression::ComponentAccessorView MemberExpression::GetComponentTypeMemberAccessors() const
 {
-    if (!componentTypeMemberAccessors_.has_value()) {
+    if (componentTypeMemberAccessors_ == nullptr) {
         return {};
     }
     return {componentTypeMemberAccessors_->data(), componentTypeMemberAccessors_->size()};

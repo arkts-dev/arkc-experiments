@@ -49,13 +49,6 @@ public:
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
 
-    void CleanCheckInformation() override
-    {
-        if (expression_ != nullptr) {
-            expression_->CleanCheckInformation();
-        }
-    }
-
     void Accept(ASTVisitorT *v) override
     {
         v->Accept(this);

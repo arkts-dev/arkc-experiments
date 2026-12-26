@@ -27,14 +27,10 @@ void TSTypeParameterDeclaration::SetScope(varbinder::LocalScope *source)
     this->AsMutable<TSTypeParameterDeclaration>()->scope_ = source;
 }
 
-void TSTypeParameterDeclaration::SetRequiredParams(size_t source)
-{
-    this->AsMutable<TSTypeParameterDeclaration>()->requiredParams_ = source;
-}
-
 TSTypeParameterDeclaration *TSTypeParameterDeclaration::Clone(ArenaAllocator *allocator, AstNode *parent)
 {
     ArenaVector<TSTypeParameter *> clonedParams(allocator->Adapter());
+    clonedParams.reserve(Params().size());
     for (auto *param : Params()) {
         clonedParams.push_back(param->Clone(allocator, nullptr)->AsTSTypeParameter());
     }
@@ -55,12 +51,10 @@ TSTypeParameterDeclaration *TSTypeParameterDeclaration::Clone(ArenaAllocator *al
 
 void TSTypeParameterDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    auto const params = Params();
-    for (size_t ix = 0; ix < params.size(); ix++) {
-        if (auto *transformedNode = cb(params[ix]); params[ix] != transformedNode) {
-            params[ix]->SetTransformedNode(transformedNode);
-            SetValueParams(transformedNode->AsTSTypeParameter(), ix);
-        }
+    // A transform replaces its current slot only. The declaration's list
+    // length and order are fixed at construction.
+    for (auto *&param : VectorIterationGuard(params_)) {
+        param = TransformChild(param, cb)->AsTSTypeParameter();
     }
 }
 

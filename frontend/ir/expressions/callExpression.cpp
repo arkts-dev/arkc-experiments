@@ -56,30 +56,15 @@ void CallExpression::SetArguments(ArenaVector<Expression *> &&argumentsList)
 
 void CallExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(callee_); callee_ != transformedNode) {
-        callee_->SetTransformedNode(transformedNode);
-        callee_ = transformedNode->AsExpression();
-    }
-
+    callee_ = TransformChild(callee_, cb)->AsExpression();
     if (typeParams_ != nullptr) {
-        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
-            typeParams_->SetTransformedNode(transformedNode);
-            typeParams_ = transformedNode->AsTSTypeParameterInstantiation();
-        }
+        typeParams_ = TransformChild(typeParams_, cb)->AsTSTypeParameterInstantiation();
     }
-
-    for (auto *&it : VectorIterationGuard(arguments_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformedNode);
-            it = transformedNode->AsExpression();
-        }
+    for (auto *&argument : VectorIterationGuard(arguments_)) {
+        argument = TransformChild(argument, cb)->AsExpression();
     }
-
     if (trailingLambda_ != nullptr) {
-        if (auto *transformedNode = cb(trailingLambda_); trailingLambda_ != transformedNode) {
-            trailingLambda_->SetTransformedNode(transformedNode);
-            trailingLambda_ = transformedNode->AsArrowFunctionExpression();
-        }
+        trailingLambda_ = TransformChild(trailingLambda_, cb)->AsArrowFunctionExpression();
     }
 }
 
@@ -156,6 +141,7 @@ CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *cons
     callee_ = other.callee_->Clone(allocator, this)->AsExpression();
     typeParams_ = other.typeParams_ != nullptr ? other.typeParams_->Clone(allocator, this) : nullptr;
 
+    arguments_.reserve(other.arguments_.size());
     for (auto *const argument : other.arguments_) {
         arguments_.emplace_back(argument->Clone(allocator, this)->AsExpression());
     }

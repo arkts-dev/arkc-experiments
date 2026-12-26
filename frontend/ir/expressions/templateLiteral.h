@@ -80,7 +80,6 @@ public:
         v->Accept(this);
     }
 
-    void CleanCheckInformation() override;
 
 private:
     ArenaVector<TemplateElement *> quasis_;

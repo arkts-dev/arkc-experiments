@@ -42,7 +42,9 @@
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
+#include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -532,43 +534,105 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     return match;
 }
 
-static void ClearTrialTypes(ir::AstNode *node)
+static void DiscardArrowSignature(ir::ScriptFunction *function)
+{
+    for (auto *param : function->Params()) {
+        if (!param->IsParameterExpression()) {
+            continue;
+        }
+        auto *ident = param->AsParameterExpression()->Ident();
+        if (ident->TypeAnnotation() == nullptr && ident->Variable() != nullptr) {
+            ident->Variable()->SetTsType(nullptr);
+            ident->SetTsType(nullptr);
+        }
+    }
+    function->SetPreferredReturnType(nullptr);
+    function->SetSignature(nullptr);
+}
+
+static void DiscardCalleeSelection(ir::Identifier *id)
+{
+    auto *variable = id->Variable();
+    auto *decl = variable == nullptr ? nullptr : variable->Declaration();
+    // A selected overload depends on the argument types. A lexical value
+    // binding still denotes the same parameter or local after a failed trial.
+    if (decl == nullptr || !variable->HasFlag(varbinder::VariableFlags::LOCAL) ||
+        (!decl->IsParameterDecl() && !decl->IsVarDecl() && !decl->IsLetOrConstDecl() && !decl->IsReadonlyDecl())) {
+        id->SetVariable(nullptr);
+    }
+}
+
+static void DiscardTrialFacts(Checker *checker, ir::AstNode *node, bool inArrow)
 {
     if (node->IsOpaqueTypeNode()) {
         return;
     }
-    if (node->IsObjectExpression()) {
+    if (node->IsArrowFunctionExpression()) {
+        inArrow = true;
+        DiscardArrowSignature(node->AsArrowFunctionExpression()->Function());
+    } else if (node->IsObjectExpression()) {
         node->AsObjectExpression()->ClearInitialization();
     } else if (node->IsProperty()) {
         node->AsProperty()->SetInitTarget({});
-    }
-    if (node->IsArrowFunctionExpression()) {
-        node->CleanCheckInformation();
-        return;
+    } else if (node->IsCallExpression()) {
+        auto *call = node->AsCallExpression();
+        call->SetSignature(nullptr);
+        call->SetArrowView(nullptr);
+        call->SetFactory(nullptr);
+        call->SetUncheckedType(nullptr);
+        if (inArrow && call->Callee()->IsIdentifier()) {
+            DiscardCalleeSelection(call->Callee()->AsIdentifier());
+        }
+    } else if (inArrow && node->IsVariableDeclarator()) {
+        auto *id = node->AsVariableDeclarator()->Id();
+        if (id->IsIdentifier() && id->Variable() != nullptr) {
+            id->Variable()->SetTsType(nullptr);
+        }
     }
     if (node->IsTyped()) {
+        checker->Expect(node, nullptr);
         node->AsTyped()->SetTsType(nullptr);
-        node->AsTyped()->SetPreferredType(nullptr);
     }
     if (node->IsExpression()) {
         node->AsExpression()->SetConditionValue(std::nullopt);
     }
-    node->Iterate(ClearTrialTypes);
+    node->Iterate([&](ir::AstNode *child) { DiscardTrialFacts(checker, child, inArrow); });
+}
+
+void DiscardIncompleteTypes(Checker *checker, ir::AstNode *node)
+{
+    if (node->IsOpaqueTypeNode()) {
+        return;
+    }
+    // Generated calls may contain already checked source operands whose
+    // narrowing is unavailable in the generated scope.
+    if (node->IsArrowFunctionExpression() || node->IsObjectExpression()) {
+        DiscardTrialFacts(checker, node, false);
+        return;
+    }
+    if (node->IsTyped()) {
+        auto *type = node->AsTyped()->TsType();
+        if (type != nullptr && !ContainsTypeError(type) && checker->ExpectedType(node) == nullptr) {
+            return;
+        }
+        checker->Expect(node, nullptr);
+        node->AsTyped()->SetTsType(nullptr);
+        if (node->IsExpression()) {
+            node->AsExpression()->SetConditionValue(std::nullopt);
+        }
+    }
+    node->Iterate([&](ir::AstNode *child) { DiscardIncompleteTypes(checker, child); });
 }
 
 void DiscardExpressionTrial(Checker *checker, ir::Expression *expression)
 {
     checker->Analyzer().DiscardUnreachableChecks(expression);
     if (checker->IsCheckingSource()) {
-        // LEGACY candidate checking caches types in source expressions. In
-        // take(done(x = undefined)), a rejected candidate can cache done's
-        // result while its trial flow state discards the write. The next
-        // candidate must check the nested argument again to see the write.
-        ClearTrialTypes(expression);
+        // A nested assignment must run in the next candidate's flow state,
+        // even if its type was already known in the rejected candidate.
+        DiscardTrialFacts(checker, expression, false);
     } else {
-        // Lowerings also check generated expressions containing already checked
-        // source operands. Their saved types include the original flow facts.
-        expression->CleanCheckInformation();
+        DiscardIncompleteTypes(checker, expression);
     }
 }
 

@@ -296,9 +296,7 @@ ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *co
         typeAnnotation->SetParent(clone);
     }
 
-    for (auto *annotation : Annotations()) {
-        clone->EmplaceAnnotation(annotation->Clone(allocator, clone));
-    }
+    clone->SetAnnotations(Annotations());
 
     if (auto *base = BasePropertyVar()) {
         clone->SetBasePropertyVar(base);

@@ -163,16 +163,4 @@ AssignmentExpression *AssignmentExpression::Clone(ArenaAllocator *const allocato
     return clone;
 }
 
-void AssignmentExpression::CleanCheckInformation()
-{
-    SetVariable(nullptr);
-    SetPreferredType(nullptr);
-    SetTsType(nullptr);
-    if (left_ != nullptr) {
-        left_->CleanCheckInformation();
-    }
-    if (right_ != nullptr) {
-        right_->CleanCheckInformation();
-    }
-}
 }  // namespace ark::es2panda::ir

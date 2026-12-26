@@ -52,27 +52,6 @@
 
 namespace ark::es2panda::checker {
 
-static bool ValidatePreferredType(Checker *checker, ir::ObjectExpression *expr)
-{
-    auto preferredType = expr->PreferredType();
-    if (preferredType == nullptr) {
-        checker->LogError(diagnostic::CLASS_COMPOSITE_UNKNOWN_TYPE, {}, expr->Start());
-        return false;
-    }
-
-    if (preferredType->IsTypeError()) {
-        //  Don't need to duplicate error message for a single error.
-        return false;
-    }
-
-    if (!preferredType->IsObjectType()) {
-        checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {preferredType}, expr->Start());
-        return false;
-    }
-
-    return true;
-}
-
 static bool IsMap(Checker *checker, const ObjectType *type)
 {
     return checker->IsTypeIdenticalTo(type->GetOriginalBaseType(),
@@ -146,7 +125,7 @@ static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, Object
     auto *relation = checker->Relation();
     auto checkArgument = [&](ir::Expression *argument, size_t index) {
         auto *target = initializer != nullptr ? initializer->Params()[index]->TsType() : args[index];
-        argument->SetPreferredType(target);
+        checker->Expect(argument, target);
         Type *source = checker->Analyzer().CheckNode(argument);
         AssignmentContext(relation, argument, source, target, argument->Start(),
                           {{diagnostic::TYPE_MISMATCH_AT_IDX, {source, target, index + 1}}});
@@ -286,18 +265,6 @@ static bool IsObjectTypeCompatibleWithLiteral(Checker *checker, ir::ObjectExpres
     return CheckObjectLiteralCompatibility(checker, expr, potentialObjType);
 }
 
-static checker::ObjectType *ResolveObjectTypeFromPreferredType(ir::ObjectExpression *expr)
-{
-    // Assume not null, checked by caller in Check()
-    checker::Type *preferredType = expr->PreferredType();
-
-    if (preferredType->IsObjectType()) {
-        return preferredType->AsObjectType();
-    }
-
-    return nullptr;
-}
-
 static void CheckObjectExprProps(Checker *checker, const ir::ObjectExpression *expr,
                                  checker::ObjectType *objectTypeForProperties,
                                  checker::PropertySearchFlags searchFlags);
@@ -317,13 +284,6 @@ static checker::Type *HandleInterfaceType(Checker *checker, ir::ObjectExpression
 static checker::Type *CheckObjectExprBaseOnObjectType(Checker *checker, ir::ObjectExpression *expr,
                                                      checker::ObjectType *objType)
 {
-    if (objType == nullptr) {
-        if (!expr->PreferredType()->IsUnionType()) {
-            checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {expr->PreferredType()}, expr->Start());
-        }
-        return checker->GlobalTypeError();
-    }
-
     if (objType->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
         return HandleInterfaceType(checker, expr, objType);
     }
@@ -391,7 +351,7 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
         // below and supplies its own conversion obligations.
         FlowScope flow(analyzer, analyzer.State().ForkForTrial());
         ArgumentInferenceScope::Trial conversions(analyzer);
-        expr->SetPreferredType(potentialObjType);
+        checker->Expect(expr, potentialObjType);
         InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
         CheckObjectExprBaseOnObjectType(checker, expr, potentialObjType);
 
@@ -400,25 +360,25 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
         }
         specificTypeMatchCtx.Discard();
         DiscardExpressionTrial(checker, expr);
-        expr->SetPreferredType(preferredType);
+        checker->Expect(expr, preferredType);
     }
 
     if (matchingObjectTypes.empty()) {
-        checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {expr->PreferredType()}, expr->Start());
+        checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {preferredType}, expr->Start());
         return checker->GlobalTypeError();
     }
 
     if (matchingObjectTypes.size() > 1) {
         if (auto *specificType = TryFindPublicBaseType(checker, matchingObjectTypes); specificType != nullptr) {
-            expr->SetPreferredType(specificType);
+            checker->Expect(expr, specificType);
             CheckObjectExprBaseOnObjectType(checker, expr, specificType->AsObjectType());
             return specificType;
         }
-        checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {checker::TypePrinter::ToString(expr->PreferredType())},
+        checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {checker::TypePrinter::ToString(preferredType)},
                           expr->Start());
         return checker->GlobalTypeError();
     }
-    expr->SetPreferredType(matchingObjectTypes.front());
+    checker->Expect(expr, matchingObjectTypes.front());
     CheckObjectExprBaseOnObjectType(checker, expr, matchingObjectTypes.front()->AsObjectType());
     return matchingObjectTypes.front();
 }
@@ -429,29 +389,23 @@ Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr)
         return expr->TsType();
     }
 
-    if (expr->PreferredType() == nullptr) {
+    auto *expected = checker->ExpectedType(expr);
+    if (expected == nullptr) {
         checker->LogError(diagnostic::CLASS_COMPOSITE_UNKNOWN_TYPE, {}, expr->Start());
-        expr->SetTsType(checker->GlobalTypeError());
-        return expr->TsType();
+        return expr->SetTsType(checker->GlobalTypeError());
     }
-    auto actualPreferredType = expr->PreferredType();
-    if (actualPreferredType->IsTypeAliasType()) {
-        actualPreferredType = actualPreferredType->AsTypeAliasType()->GetTargetType();
-        expr->SetPreferredType(actualPreferredType);
+    if (expected->IsTypeAliasType()) {
+        expected = expected->AsTypeAliasType()->GetTargetType();
+        checker->Expect(expr, expected);
     }
-
-    if (!expr->PreferredType()->IsUnionType() && !ValidatePreferredType(checker, expr)) {
-        expr->SetTsType(checker->GlobalTypeError());
-        return expr->TsType();
+    Type *tsType = checker->GlobalTypeError();
+    if (expected != nullptr && expected->IsUnionType()) {
+        tsType = CheckObjectExprBaseOnUnionType(checker, expr, expected->AsUnionType());
+    } else if (expected != nullptr && expected->IsObjectType()) {
+        tsType = CheckObjectExprBaseOnObjectType(checker, expr, expected->AsObjectType());
+    } else if (expected != nullptr && !expected->IsTypeError()) {
+        checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_TARGET, {expected}, expr->Start());
     }
-
-    checker::Type *tsType = nullptr;
-    if (actualPreferredType->IsUnionType()) {
-        tsType = CheckObjectExprBaseOnUnionType(checker, expr, actualPreferredType->AsUnionType());
-    } else {
-        tsType = CheckObjectExprBaseOnObjectType(checker, expr, ResolveObjectTypeFromPreferredType(expr));
-    }
-
     expr->SetTsType(tsType);
     return tsType;
 }
@@ -660,9 +614,9 @@ static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const p
     if (value->IsArrowFunctionExpression() && propType->IsMethodType() &&
         propType->AsMethodType()->CallSignatures().size() == 1U &&
         propType->AsMethodType()->CallSignatures().front()->Kind() != nullptr) {
-        value->SetPreferredType(checker->CreateArrowType(propType->AsMethodType()->CallSignatures().front()));
+        checker->Expect(value, checker->CreateArrowType(propType->AsMethodType()->CallSignatures().front()));
     } else {
-        value->SetPreferredType(propType);
+        checker->Expect(value, propType);
     }
 
     if (ReportObjectLiteralMethodRedefinitionIfNeeded(checker, propExpr, propType, objectType)) {

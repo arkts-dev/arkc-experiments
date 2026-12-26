@@ -92,7 +92,7 @@ static void LowerClassCall(public_lib::Context *context, ir::CallExpression *cal
         auto *factory = context->parser->CreateFormattedExpression("() => { return new @@T1(); }", type);
         factory->SetParent(call);
         factory->SetRange(call->Callee()->Range());
-        factory->SetPreferredType(checker::GetCallParameterType(checker, signature, 0, false));
+        checker->Expect(factory, checker::GetCallParameterType(checker, signature, 0, false));
         CheckLoweredNode(checker->Binder(), checker, factory);
         call->Arguments().insert(call->Arguments().begin(), factory);
         call->SetFactory(nullptr);

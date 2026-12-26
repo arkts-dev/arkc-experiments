@@ -125,8 +125,7 @@ static std::pair<Type *, bool> GetArgumentTypeForInfer(Checker *checker, ir::Exp
         Type *argType = checker->Analyzer().CheckNode(arg);
         if (argType->IsTypeError() || !inferMatchContext.ValidMatchStatus()) {
             inferMatchContext.Discard();
-            checker->Analyzer().DiscardUnreachableChecks(arg);
-            arg->CleanCheckInformation();
+            DiscardExpressionTrial(checker, arg);
             return {nullptr, true};
         }
         conversions.Commit();
@@ -237,15 +236,17 @@ static bool ContainsLocalParameter(Type const *type, ArenaVector<Type *> const &
     });
 }
 
-static bool DiscardProvisionalTypes(ir::AstNode *node, ArenaVector<Type *> const &parameters)
+static bool DiscardProvisionalTypes(Checker *checker, ir::AstNode *node, ArenaVector<Type *> const &parameters)
 {
     bool invalid = false;
-    node->Iterate([&](ir::AstNode *child) { invalid = DiscardProvisionalTypes(child, parameters) || invalid; });
+    node->Iterate([&](ir::AstNode *child) {
+        invalid = DiscardProvisionalTypes(checker, child, parameters) || invalid;
+    });
     if (!node->IsTyped())
         return invalid;
     auto *typed = node->AsTyped();
     bool const provisionalType = ContainsLocalParameter(typed->TsType(), parameters);
-    bool const provisionalContext = ContainsLocalParameter(typed->PreferredType(), parameters);
+    bool const provisionalContext = ContainsLocalParameter(checker->ExpectedType(node), parameters);
     auto *variable = typed->Variable();
     bool const provisionalVariable = variable != nullptr && ContainsLocalParameter(variable->TsType(), parameters);
     // An unused preferred-type hint must not discard a resolved overload.
@@ -256,7 +257,7 @@ static bool DiscardProvisionalTypes(ir::AstNode *node, ArenaVector<Type *> const
     if (invalid) {
         if (node->IsArrowFunctionExpression()) {
             // The body signature also retains inferred parameter types.
-            node->CleanCheckInformation();
+            DiscardExpressionTrial(checker, node->AsArrowFunctionExpression());
             return true;
         }
         typed->SetTsType(nullptr);
@@ -277,10 +278,12 @@ static bool DiscardProvisionalTypes(ir::AstNode *node, ArenaVector<Type *> const
             }
         }
     }
-    if (provisionalContext)
-        typed->SetPreferredType(nullptr);
-    if (provisionalVariable)
+    if (provisionalContext) {
+        checker->Expect(node, nullptr);
+    }
+    if (provisionalVariable) {
         variable->SetTsType(nullptr);
+    }
     return invalid;
 }
 
@@ -295,9 +298,9 @@ static void DiscardProvisionalArgumentTypes(Checker *checker, ArenaVector<ir::Ex
         // when its enclosing live result does not. It must be checked in the
         // selected completed context, never after borrowing this inference scope.
         if (checker->Analyzer().DiscardUnreachableChecks(argument)) {
-            argument->CleanCheckInformation();
+            DiscardExpressionTrial(checker, argument);
         } else {
-            DiscardProvisionalTypes(argument, parameters);
+            DiscardProvisionalTypes(checker, argument, parameters);
         }
     }
 }
@@ -1260,7 +1263,7 @@ static void InferArguments(Signature const *signature, CallOperands arguments, C
                         preferred = nullptr;
                     }
                 }
-                argument->SetPreferredType(preferred);
+                checker->Expect(argument, preferred);
                 auto [checked, deferred] = GetArgumentTypeForInfer(checker, argument);
                 if (deferred) {
                     continue;
@@ -1357,7 +1360,7 @@ static void ApplyNumberArgumentWidths(Checker *checker, const ArenaVector<ir::Ex
 {
     auto *relation = checker->Relation();
     for (auto *argument : arguments) {
-        if (!argument->IsNumberLiteral() || argument->PreferredType() == nullptr || argument->TsType() == nullptr) {
+        if (!argument->IsNumberLiteral() || checker->ExpectedType(argument) == nullptr || argument->TsType() == nullptr) {
             continue;
         }
         auto *type = argument->TsType();
@@ -1404,7 +1407,7 @@ static bool ValidateSpreadRestArgument(Checker *checker, ir::Expression *argumen
     auto *const restArgument = argument->AsSpreadElement()->Argument();
     Type *targetType = substitutedSig->RestContainer();
 
-    argument->SetPreferredType(targetType);
+    checker->Expect(argument, targetType);
     Type *argumentType = checker->Analyzer().CheckNode(argument);
 
     // Types comparison here should be performed without error generation on fail
@@ -2071,7 +2074,9 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
     std::optional<ArenaVector<ir::Expression *>> withTrailing;
     auto *trailing = trailingCall != nullptr ? trailingCall->TrailingLambda() : nullptr;
     if (trailing != nullptr) {
-        withTrailing.emplace(arguments);
+        withTrailing.emplace(arguments.get_allocator());
+        withTrailing->reserve(arguments.size() + 1U);
+        withTrailing->insert(withTrailing->end(), arguments.begin(), arguments.end());
         withTrailing->push_back(trailing);
     }
     auto const &operands = withTrailing.has_value() ? *withTrailing : arguments;
@@ -2223,14 +2228,14 @@ static SignatureMatch CompleteSignatureMatch(Checker *checker, Signature const *
     }
     Span<Type *const> arguments;
     if (!source->TypeParams().empty()) {
-        auto *resolved = checker->Allocator()->New<ArenaVector<Type *>>(checker->Allocator()->Adapter());
-        resolved->reserve(source->TypeParams().size());
-        for (auto *parameter : source->TypeParams()) {
-            auto found = substitution.find(parameter->AsTypeParameter());
+        auto const &params = source->TypeParams();
+        auto *resolved = checker->Allocator()->New<Type *[]>(params.size());
+        for (size_t i = 0; i < params.size(); ++i) {
+            auto found = substitution.find(params[i]->AsTypeParameter());
             ES2PANDA_ASSERT(found != substitution.end());
-            resolved->push_back(found->second);
+            resolved[i] = found->second;
         }
-        arguments = {resolved->data(), resolved->size()};
+        arguments = {resolved, params.size()};
     }
     return {source, applied, arguments};
 }
@@ -2495,7 +2500,9 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
     std::optional<ArenaVector<ir::Expression *>> withTrailing;
     size_t omitted = 0;
     if (call.trailingLambda) {
-        withTrailing.emplace(operands);
+        withTrailing.emplace(operands.get_allocator());
+        withTrailing->reserve(operands.size() + 1U);
+        withTrailing->insert(withTrailing->end(), operands.begin(), operands.end());
         withTrailing->push_back(invocation->TrailingLambda());
         omitted = checked->applied->ArgCount() - withTrailing->size();
     }
@@ -2590,15 +2597,14 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
 
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)
 {
-    if (argument->IsArrowFunctionExpression()) {
-        // Preserve the alternative callback signatures. Member lookup can
-        // normalize a union to a single supertype before the literal is checked.
-        if (checker->IsCheckingSource() && argument->TsType() != nullptr && argument->PreferredType() != paramType) {
-            DiscardExpressionTrial(checker, argument);
-        }
-        argument->SetPreferredType(paramType);
-    } else if (argument->IsObjectExpression() || argument->IsArrayExpression() || argument->IsConditionalExpression()) {
-        argument->SetPreferredType(paramType);
+    if (argument->IsArrowFunctionExpression() && checker->IsCheckingSource() && argument->TsType() != nullptr &&
+        checker->ExpectedType(argument) != paramType) {
+        DiscardExpressionTrial(checker, argument);
+    }
+    if (argument->IsArrowFunctionExpression() || argument->IsObjectExpression() || argument->IsArrayExpression() ||
+        argument->IsConditionalExpression()) {
+        // Keep the entire applied callback type, including alternative signatures.
+        checker->Expect(argument, paramType);
     }
 
     if (argument->IsMemberExpression()) {
@@ -2609,7 +2615,7 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
     } else if (argument->IsNumberLiteral() && !argument->AsNumberLiteral()->IsFolded() &&
                !argument->AsNumberLiteral()->IsNarrowingBlocked()) {
         argument->SetTsType(nullptr);
-        argument->SetPreferredType(paramType);
+        checker->Expect(argument, paramType);
     }
 
     return true;

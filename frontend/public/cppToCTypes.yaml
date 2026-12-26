@@ -38,6 +38,7 @@ change_types:
         expression: "\
           ArenaVector<|new_args.0.namespace||es2panda_arg.type.template_args.0.type.name| |es2panda_arg.type.template_args.0.type.ptr_depth|> |arg_name|ArenaVector
           {reinterpret_cast<Context *>(context)->allocator->Adapter()};\n
+          \t|arg_name|ArenaVector.reserve(|arg_name|Len);\n
           \tfor (size_t i = 0; i < |arg_name|Len; ++i) {\n
           \t\tauto |es2panda_arg.type.template_args.0.type.ptr_depth||es2panda_arg.type.template_args.0.type.ref_depth||arg_name|Element1 = |arg_name|[i];\n
           \t\t|template_nested_expression_1|\n
@@ -84,6 +85,7 @@ change_types:
           auto *|arg_name|ArenaVector = reinterpret_cast<Context *>(context)->allocator->New<ArenaVector<
           |new_args.0.namespace||es2panda_arg.type.template_args.0.type.name|
           |es2panda_arg.type.template_args.0.type.ptr_depth|>>(reinterpret_cast<Context *>(context)->allocator->Adapter());\n
+          \t|arg_name|ArenaVector->reserve(|arg_name|Len);\n
           \tfor (size_t i = 0; i < |arg_name|Len; ++i) {\n
           \t\tauto |es2panda_arg.type.template_args.0.type.ptr_depth||es2panda_arg.type.template_args.0.type.ref_depth||arg_name|Element1 = |arg_name|[i];\n
           \t\t|template_nested_expression_1|\n

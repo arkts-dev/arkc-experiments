@@ -15,8 +15,9 @@
 
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "ir/ets/module.h"
 #include "ir/expression.h"
-#include "ir/typed.h"
+#include "parser/program/program.h"
 
 namespace ark::es2panda::ir {
 
@@ -30,6 +31,29 @@ AstNode::AstNode(AstNode const &other)
         variable_ = otherHistoryNode->variable_;
     }
     // boxing_unboxing_flags_ {};  leave default value!
+}
+
+bool AstNode::IsProgram() const
+{
+    if (!IsModule() || Parent() != nullptr) {
+        return false;
+    }
+    const auto *program = AsModule()->Program();
+    return program != nullptr && program->Ast() == this;
+}
+
+AstNode *AstNode::TransformChild(AstNode *child, const NodeTransformer &cb)
+{
+    auto *replacement = cb(child);
+    if (replacement != child) {
+        ES2PANDA_ASSERT(replacement != nullptr);
+        if (child->Parent() == this) {
+            child->SetParent(nullptr);
+        }
+        replacement->SetOriginalNode(child);
+        replacement->SetParent(this);
+    }
+    return replacement;
 }
 
 bool AstNode::IsScopeBearer() const noexcept
@@ -88,36 +112,6 @@ void AstNode::ClearModifiers(ModifierFlags const flags) noexcept
                         &(AsMutable()->bitFields_));
 
     }
-}
-
-void AstNode::CleanCheckInformation()
-{
-    if (!IsTyped()) {
-        return;
-    }
-
-    if (IsOpaqueTypeNode()) {
-        return;
-    }
-
-    auto *node = AsTyped();
-
-    if (node->PreferredType() != nullptr) {
-        node->SetTsType(nullptr);
-        node->SetPreferredType(nullptr);
-    } else if (auto *tp = node->TsType(); tp == nullptr) {
-        node->SetPreferredType(nullptr);
-    } else if (ContainsTypeError(tp)) {
-        node->SetTsType(nullptr);
-        node->SetPreferredType(nullptr);
-    } else {
-        return;
-    }
-    if (IsExpression()) {
-        AsExpression()->SetConditionValue(std::nullopt);
-    }
-
-    Iterate([&](auto *childNode) { childNode->CleanCheckInformation(); });
 }
 
 }  // namespace ark::es2panda::ir
