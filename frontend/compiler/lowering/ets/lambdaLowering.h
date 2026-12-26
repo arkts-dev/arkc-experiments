@@ -90,8 +90,19 @@ bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, ti
                    tir::Value const &allocation, Span<tir::Value const *const> captureOperands = {});
 
 ir::MethodDefinition *ReferencedMethod(ir::Expression const *expression);
-bool BuildMethodReference(public_lib::Context *ctx, parser::Program *program, tir::Value const &allocation,
-                          ir::MethodDefinition *target, tir::Value const *receiver, tir::EntryLayout const *layout);
+
+struct DeferredMethodReference {
+    parser::Program *program;
+    tir::Value const *value;
+    ir::MethodDefinition *target;
+    tir::Value const *receiver;
+    checker::Type *receiverType;
+    bool isSuper;
+    bool explicitTypeArguments;
+};
+
+bool BuildMethodReference(public_lib::Context *ctx, DeferredMethodReference const &reference,
+                          tir::EntryLayout const *layout);
 
 class StackfulClosureLowering final : public PhaseForProgramsToBeEmitted {
 public:

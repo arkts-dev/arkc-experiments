@@ -35,13 +35,6 @@ struct DeferredClosure {
     bool Install(public_lib::Context *ctx);
 };
 
-struct DeferredMethodReference {
-    parser::Program *program;
-    tir::Value const *value;
-    ir::MethodDefinition *target;
-    tir::Value const *receiver;
-};
-
 using EntryParameters = std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout const *>;
 
 tir::EntryLayout const *CreateEntryLayout(public_lib::Context *ctx, ir::ScriptFunction const *function,

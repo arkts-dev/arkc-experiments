@@ -25,6 +25,12 @@ interface Outer {
     title: string;
 }
 
+interface Mixed {
+    readonly first: int;
+    middle: int;
+    readonly last: int;
+}
+
 let order = 0;
 function mark(n: int): int {
     order = order * 10 + n;
@@ -55,6 +61,12 @@ function main() {
     arktest.assertEQ(outer.pair.first, 1);
     arktest.assertEQ(outer.pair.second, 2);
     arktest.assertEQ(outer.title, "3");
+    order = 0;
+    const mixed: Mixed = { last: mark(1), middle: mark(2), first: mark(3) };
+    arktest.assertEQ(order, 123);
+    arktest.assertEQ(mixed.first, 3);
+    arktest.assertEQ(mixed.middle, 2);
+    arktest.assertEQ(mixed.last, 1);
     const words = text("one");
     words.second = "two";
     arktest.assertEQ(words.first, "one");

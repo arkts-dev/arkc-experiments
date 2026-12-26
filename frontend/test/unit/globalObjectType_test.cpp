@@ -64,6 +64,7 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/expressions/objectExpression.h"
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/breakStatement.h"
@@ -3408,6 +3409,52 @@ TEST_F(GlobalObjectTypeTest, UnboxingPreservesCheckedBodiesAndValueTypes)
     EXPECT_TRUE(entry.value->Is<tir::Trap>());
 }
 
+static void RejectBrokenResolution(GlobalObjectTypeTest *fixture, bool cycle)
+{
+    public_lib::Context *context = nullptr;
+    ASSERT_TRUE(fixture->CheckSource("invalid_resolution.ets", R"(
+        interface Box { readonly value: int; }
+        function box(n: int): Box { return { value: n }; }
+    )",
+                                     [&](public_lib::Context *ctx) { context = ctx; }));
+    context->state = ES2PANDA_STATE_CHECKED;
+    while (auto *phase = context->phaseManager->NextPhase()) {
+        if (phase->Name() != "Unbox") {
+            ASSERT_TRUE(phase->Apply(context));
+            continue;
+        }
+        auto it = std::find_if(context->bodies.begin(), context->bodies.end(),
+                               [](auto const &entry) { return entry.second->code.objectLiterals != nullptr; });
+        ASSERT_NE(it, context->bodies.end());
+        auto *function = it->first;
+        auto *checked = it->second;
+        auto *literal = checked->code.objectLiterals;
+        ASSERT_EQ(context->loweredAllocations.erase(literal), 1U);
+        if (cycle) {
+            tir::Sequence indirect {context->Allocator()};
+            indirect.result = literal;
+            auto *replacement = tir::ValueBuilder(context, literal->origin).CreateSequence(std::move(indirect));
+            tir::ResolveAllocation(context, *literal, replacement);
+        }
+        EXPECT_FALSE(phase->Apply(context));
+        EXPECT_EQ(context->bodies.at(function), checked);
+        ASSERT_TRUE(fixture->Checker()->IsAnyError());
+        EXPECT_NE(fixture->GetAnyError().Message().find("typed allocation"), std::string::npos);
+        return;
+    }
+    FAIL() << "Unboxing did not run";
+}
+
+TEST_F(GlobalObjectTypeTest, RejectsIndirectAllocationCyclesBeforePublication)
+{
+    RejectBrokenResolution(this, true);
+}
+
+TEST_F(GlobalObjectTypeTest, RejectsMissingAllocationsBeforePublication)
+{
+    RejectBrokenResolution(this, false);
+}
+
 TEST_F(GlobalObjectTypeTest, SharedLiteralClassHasAppliedConstructorAndField)
 {
     public_lib::Context *context = nullptr;
@@ -3902,6 +3949,12 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     auto *resolved = context->loweredAllocations.at(closure);
     auto *allocation = resolved->GetIf<tir::Call>();
     ASSERT_NE(allocation, nullptr);
+    auto const installed = binder->FunctionScopes().size();
+    tir::Block duplicate {prepared->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
+    duplicate.statements.emplace_back(tir::Return {source, id});
+    EXPECT_FALSE(compiler::CommitClosure(context, *prepared, std::move(duplicate), *closure));
+    EXPECT_EQ(context->loweredAllocations.at(closure), resolved);
+    EXPECT_EQ(binder->FunctionScopes().size(), installed);
     EXPECT_EQ(allocation->site.kind, tir::CallSite::Kind::CONSTRUCT);
     EXPECT_TRUE(Checker()->Relation()->IsRuntimeSubtypeOf(resolved->Type(), prepared->physical));
     EXPECT_EQ(binder->Program(), Program());
@@ -4053,7 +4106,11 @@ TEST_F(GlobalObjectTypeTest, TypedStaticReferenceSuppliesTheProjectedCallbackSlo
                           ASSERT_NE(kind, nullptr);
                           transforms->prefixes[kind] = {Checker()->GlobalBuiltinStringType(), Checker()->GlobalIntType()};
                           transforms->bodies[forwarded] = [](auto const &body) { return body.EmitSource(); };
-                          ASSERT_TRUE(compiler::RegisterTransforms(ctx, std::move(transforms)));
+                          ASSERT_TRUE(compiler::RegisterTransforms(ctx, transforms));
+                          transforms->prefixes.clear();
+                          transforms->bodies.clear();
+                          EXPECT_EQ(ctx->bodyTransforms->prefixes.at(kind).size(), 2U);
+                          EXPECT_EQ(ctx->bodyTransforms->bodies.count(forwarded), 1U);
                       },
                       InstallTestCallableKind);
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
@@ -5156,11 +5213,25 @@ TEST_F(GlobalObjectTypeTest, TypedReadonlyArrowRestStillUsesAnErasedArray)
 TEST_F(GlobalObjectTypeTest, TypedObjectLiteralUsesItsMaterializedReadonlyConstructor)
 {
     public_lib::Context *context = nullptr;
-    InitializeChecker("literal_constructor.ets", R"(
+    ASSERT_TRUE(CheckSource("literal_constructor.ets", R"(
         interface Item { readonly name: string; read(): int; }
         function make(): Item { return { name: "item", read(): int { return 7; } }; }
     )",
-                      [&](public_lib::Context *ctx) { context = ctx; });
+                            [&](public_lib::Context *ctx) { context = ctx; }));
+    context->state = ES2PANDA_STATE_CHECKED;
+    auto *syntax = Program()->Ast()->FindChild([](auto *node) { return node->IsObjectExpression(); });
+    ASSERT_NE(syntax, nullptr);
+    auto &properties = syntax->AsObjectExpression()->Properties();
+    ArenaVector<ir::Expression *> saved(Allocator()->Adapter());
+    while (auto *phase = context->phaseManager->NextPhase()) {
+        ASSERT_TRUE(phase->Apply(context));
+        if (phase->Name() == "BuildTypedBodies") {
+            // Both the method and the readonly input are already selected.
+            properties.swap(saved);
+        }
+    }
+    ASSERT_EQ(saved.size(), 2U);
+    saved.swap(properties);
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
     for (auto const &[function, body] : context->bodies) {
         if (function->Id()->Name() != "make") {
@@ -5969,6 +6040,8 @@ TEST_F(GlobalObjectTypeTest, TypeDomainsRejectForeignValuesEvenWithSharedArena)
     auto *local = Checker()->GlobalIntType();
     auto *other = foreign.GlobalTypes()->GlobalIntType();
     EXPECT_NE(&local->Domain(), &other->Domain());
+    tir::ValueBuilder values(Program()->Binder()->GetContext(), Program()->Ast());
+    EXPECT_DEATH((void)values.CreateConstant({other, int64_t {1}}), "different storage domains");
     EXPECT_DEATH(Checker()->Types().InternArray(other, false), "different storage domains");
     EXPECT_DEATH(checker::RuntimeTypeQuery(Checker()->Types()).Get(other), "different storage domains");
     EXPECT_DEATH((void)Allocator()->New<checker::ArrayType>(Checker()->Types(), other, false),

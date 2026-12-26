@@ -48,6 +48,13 @@ matter when changing the pipeline.
 * Constructors initialize instance fields once, in declaration order after the
   base call, or delegate. Static fields and blocks preserve their interleaving.
   An inherited or projected field retains its defining storage.
+* Interface literal initializers execute in textual order, as required by
+  [Object Literal Evaluation](../../../runtime/plugins/ets/doc/spec_700/7_expressions.rst#object-literal-evaluation).
+  Generated readonly fields use constructor parameters in declaration order.
+  When those orders differ, evaluate into temporaries before assembling the
+  constructor arguments. The previous stackless lowering reordered these effects.
+  A literal's method declarations, field bindings and selected setters are
+  recorded during checked construction. Deferred lowering consumes those inputs.
 * Memo positions, state and recaching belong to the plugin. A fresh lambda may
   take a callable kind from context. An existing callable keeps its convention.
   Transforming a typed body never requires a second source check. Test this by

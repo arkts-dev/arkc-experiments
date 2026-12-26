@@ -142,8 +142,7 @@ bool PlannedCalls::InstallClosures(public_lib::Context *context, EntryParameters
             auto &reference = std::get<DeferredMethodReference>(item);
             origin = reference.value->origin;
             auto layout = entries.find(reference.target->Function());
-            if (BuildMethodReference(context, reference.program, *reference.value, reference.target, reference.receiver,
-                                     layout == entries.end() ? nullptr : layout->second)) {
+            if (BuildMethodReference(context, reference, layout == entries.end() ? nullptr : layout->second)) {
                 continue;
             }
         }
@@ -314,6 +313,11 @@ bool RegisterTransforms(public_lib::Context *context, std::shared_ptr<BodyTransf
     });
     if (valid) {
         context->entryLayouts = std::move(entries);
+        // A plugin can retain its registration buffer. Freeze the descriptors
+        // before any recursive or generated body consumes them.
+        if (transforms.use_count() > 1) {
+            transforms = std::make_shared<BodyTransforms>(*transforms);
+        }
         context->bodyTransforms = std::move(transforms);
     }
     return valid;

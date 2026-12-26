@@ -30,7 +30,9 @@ template <class Op>
 Value const *ValueBuilder::Make(Op &&operation) const
 {
     ES2PANDA_ASSERT(origin_ != nullptr);
-    return ctx_->Allocator()->New<Value>(Value::Key {}, origin_, std::forward<Op>(operation));
+    auto *value = ctx_->Allocator()->New<Value>(Value::Key {}, origin_, std::forward<Op>(operation));
+    ctx_->GetChecker()->Types().CheckType(value->Type());
+    return value;
 }
 
 varbinder::LocalVariable *NewLocal(public_lib::Context *ctx, varbinder::Scope *scope, checker::Type const *type)
@@ -120,6 +122,7 @@ Value const *ValueBuilder::CreateVirtualCall(checker::Signature const *method, V
 Value const *ValueBuilder::CreateCall(CallSite const &site, ArenaVector<Value const *> &&inputs) const
 {
     ES2PANDA_ASSERT(site.target != nullptr && site.result != nullptr);
+    ctx_->GetChecker()->Types().CheckDomain(site.target->Domain());
     return Make(Call {site, std::move(inputs)});
 }
 

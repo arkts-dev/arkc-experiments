@@ -42,7 +42,7 @@ struct BodyBuilder;
 namespace ark::es2panda::ir {
 class BlockStatement;
 class ClassProperty;
-class Property;
+class ObjectExpression;
 class ScriptFunction;
 }
 
@@ -405,7 +405,10 @@ struct ObjectLiteral {
     struct Property {
         util::StringView name;
         Value const *input;
-        ir::Property const *source;
+        ir::AstNode const *origin;
+        checker::Type const *view;
+        // An absent target is a member of the implementation being generated.
+        std::variant<std::monostate, varbinder::LocalVariable const *, checker::Signature const *> target;
     };
     // Capture the storage itself so sibling closures and methods share writes.
     struct Capture {
@@ -416,10 +419,20 @@ struct ObjectLiteral {
         checker::Signature const *getter;
         checker::Signature const *setter;
     };
+    struct Method {
+        util::StringView name;
+        ir::ScriptFunction *declaration;
+    };
+    struct Methods {
+        ir::ObjectExpression const *syntax;
+        varbinder::Scope *scope;
+        ArenaVector<Method> members;
+        ArenaVector<Capture> captures;
+    };
     checker::ObjectType const *type;
     varbinder::Scope *scope;
     ArenaVector<Property> properties;
-    ArenaVector<Capture> captures;
+    Methods const *methods;
     Value const *next;
 };
 

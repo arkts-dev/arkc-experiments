@@ -676,7 +676,8 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
                         std::unordered_set<varbinder::Variable const *> const &locals, Value const &value)
 {
     auto *type = value.Type();
-    if (value.origin == nullptr || type == nullptr) {
+    if (value.origin == nullptr || type == nullptr || type->IsTypeError() ||
+        &type->Domain() != &relation->GetChecker()->Types()) {
         return false;
     }
     auto valid = [&](Value const *input) {
@@ -885,6 +886,15 @@ bool HasUninhabitedParameter(checker::TypeRelation *relation, checker::Signature
 
 void ResolveAllocation(public_lib::Context *context, Value const &allocation, Value const *implementation)
 {
+    auto *checker = context->GetChecker();
+    if ((!allocation.Is<ClosureAllocation>() && !allocation.Is<ObjectLiteral>()) || implementation == nullptr ||
+        implementation == &allocation || implementation->origin != allocation.origin ||
+        implementation->Type() == nullptr || allocation.Type() == nullptr ||
+        &allocation.Type()->Domain() != &checker->Types() || &implementation->Type()->Domain() != &checker->Types() ||
+        context->loweredAllocations.count(&allocation) != 0) {
+        checker->LogError(diagnostic::POSTCOND_FAILED, {"typed allocation resolution"}, allocation.origin->Start());
+        return;
+    }
     ES2PANDA_ASSERT(allocation.Is<ClosureAllocation>() || allocation.Is<ObjectLiteral>());
     ES2PANDA_ASSERT(implementation != nullptr && implementation->origin == allocation.origin);
     [[maybe_unused]] auto const inserted = context->loweredAllocations.emplace(&allocation, implementation);

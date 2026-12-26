@@ -96,7 +96,7 @@ struct LambdaInfo final {
     Span<Capture const> captures {};
     checker::Type *receiverType = nullptr;
     ir::MethodReference reference;
-    ir::TSTypeParameterInstantiation const *funcRefTypeParams = nullptr;
+    bool explicitTypeArguments {};
     bool isFunctionAsync = false;
 };
 
@@ -753,7 +753,7 @@ static ir::ScriptFunction *CreateLambdaClassInvokeMethod(public_lib::Context *ct
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker();
     auto *anyType = checker->GlobalAnyType();
-    auto *typeParams = CloneTypeParamsForSignature(ctx, lciInfo, info->funcRefTypeParams != nullptr);
+    auto *typeParams = CloneTypeParamsForSignature(ctx, lciInfo, info->explicitTypeArguments);
     auto *signature = lciInfo->lambdaSignature;
     ArenaVector<ir::Expression *> params(allocator->Adapter());
     auto parameter = [&](checker::Type *type) {
@@ -1420,7 +1420,7 @@ static bool InstallClosureCall(public_lib::Context *ctx, tir::Value const &alloc
     ArenaVector<tir::Value const *> operands(arguments.begin(), arguments.end(), ctx->Allocator()->Adapter());
     auto *call = tir::ValueBuilder(ctx, allocation.origin).CreateCall(site, std::move(operands));
     tir::ResolveAllocation(ctx, allocation, call);
-    return true;
+    return !ctx->GetChecker()->IsAnyError();
 }
 
 bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
@@ -1428,10 +1428,11 @@ bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, ti
 {
     ES2PANDA_ASSERT(allocation.origin == prepared.source);
     auto *checker = ctx->GetChecker();
-    if (captureOperands.Size() != prepared.captures.size() ||
+    if (ctx->loweredAllocations.count(&allocation) != 0 || captureOperands.Size() != prepared.captures.size() ||
         !std::equal(captureOperands.begin(), captureOperands.end(), prepared.captures.begin(),
                     [relation = checker->Relation()](auto *operand, auto const &capture) {
                         return operand != nullptr && operand->Type() != nullptr &&
+                               &operand->Type()->Domain() == &relation->GetChecker()->Types() &&
                                relation->IsSubtypeOf(operand->Type(), capture.binding.StorageType());
                     })) {
         return false;
@@ -1499,8 +1500,7 @@ static checker::ArrowType *MethodReferenceValueType(ir::Expression *reference)
     return type->AsArrowType();
 }
 
-static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ctx, ir::Expression const *funcRef,
-                                                         ir::MethodDefinition *method)
+static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ctx, ir::MethodDefinition *method)
 {
     LambdaInfo info;
 
@@ -1516,18 +1516,6 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
     info.name = CreateCalleeName(ctx);
     info.isFunctionAsync = method->HasAnyModifier(ir::ModifierFlags::ASYNC);
     info.reference = {method, false};
-
-    if (!method->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        ES2PANDA_ASSERT(funcRef->IsMemberExpression());
-        auto const *member = funcRef->AsMemberExpression();
-        info.receiverType = member->ObjType();
-        info.reference.isSuper = member->Object()->IsSuperExpression();
-    }
-
-    if (funcRef->Parent()->IsGenericInstantiatedNode()) {
-        info.funcRefTypeParams = funcRef->Parent()->AsGenericInstantiatedNode()->TypeParams();
-    }
-
     return info;
 }
 
@@ -1558,7 +1546,15 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
         // declaration even though the source arrow has no hidden parameters.
         physical = ctx->GetChecker()->CreateArrowType(it->second->Apply(selected));
     }
-    const LambdaInfo info = GenerateLambdaInfoForFunctionReference(ctx, funcRef, method);
+    auto info = GenerateLambdaInfoForFunctionReference(ctx, method);
+    if (!method->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+        ES2PANDA_ASSERT(funcRef->IsMemberExpression());
+        auto *member = funcRef->AsMemberExpression();
+        info.receiverType = member->ObjType();
+        info.reference.isSuper = member->Object()->IsSuperExpression();
+    }
+    info.explicitTypeArguments = funcRef->Parent()->IsGenericInstantiatedNode() &&
+                                 funcRef->Parent()->AsGenericInstantiatedNode()->TypeParams() != nullptr;
 
     auto [typeParams, substitution] =
         CloneTypeParameters(ctx, &info, ctx->GetChecker()->Binder()->Program()->GlobalClassScope());
@@ -1637,26 +1633,31 @@ ir::MethodDefinition *ReferencedMethod(ir::Expression const *expression)
     return decl != nullptr && decl->IsMethodDefinition() ? decl->AsMethodDefinition() : nullptr;
 }
 
-bool BuildMethodReference(public_lib::Context *ctx, parser::Program *program, tir::Value const &allocation,
-                          ir::MethodDefinition *target, tir::Value const *receiver, tir::EntryLayout const *layout)
+bool BuildMethodReference(public_lib::Context *ctx, DeferredMethodReference const &reference,
+                          tir::EntryLayout const *layout)
 {
-    auto *expression = allocation.origin->AsExpression();
+    if (ctx->loweredAllocations.count(reference.value) != 0) {
+        return false;
+    }
     auto *checker = ctx->GetChecker();
-    auto *source = MethodReferenceExpression(expression);
-    checker::ScopeContext checking(checker, program->GlobalScope());
-    varbinder::GlobalScopeContext global(checker->Binder(), program);
+    checker::ScopeContext checking(checker, reference.program->GlobalScope());
+    varbinder::GlobalScopeContext global(checker->Binder(), reference.program);
 
-    auto *physical = expression->TsType()->AsArrowType();
+    auto *physical = reference.value->Type()->AsArrowType();
     if (layout != nullptr) {
         physical = checker->CreateArrowType(layout->Apply(physical->ArrowSignature()));
     }
-    auto info = GenerateLambdaInfoForFunctionReference(ctx, source, target);
-    auto *closure = CreateLambdaClass(ctx, physical, target, &info, expression->Range(), nullptr, {});
+    auto info = GenerateLambdaInfoForFunctionReference(ctx, reference.target);
+    info.receiverType = reference.receiverType;
+    info.reference.isSuper = reference.isSuper;
+    info.explicitTypeArguments = reference.explicitTypeArguments;
+    auto *closure =
+        CreateLambdaClass(ctx, physical, reference.target, &info, reference.value->origin->Range(), nullptr, {});
     if (checker->IsAnyError()) {
         return false;
     }
-    Span<tir::Value const *const> arguments {&receiver, receiver == nullptr ? 0U : 1U};
-    return InstallClosureCall(ctx, allocation, closure, arguments);
+    Span<tir::Value const *const> arguments {&reference.receiver, reference.receiver == nullptr ? 0U : 1U};
+    return InstallClosureCall(ctx, *reference.value, closure, arguments);
 }
 
 static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::AstNode *node)

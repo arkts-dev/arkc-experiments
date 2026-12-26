@@ -21,6 +21,10 @@
 
 #include <unordered_set>
 
+namespace ark::es2panda::tir {
+struct Value;
+}
+
 namespace ark::es2panda::compiler {
 
 // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
@@ -37,6 +41,7 @@ struct UnboxContext final {
     checker::Checker *checker;
     ArenaAllocator *allocator;
     std::unordered_set<ir::AstNode *> handled;
+    std::unordered_set<tir::Value const *> resolving;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 // NOLINTEND(cppcoreguidelines-pro-type-member-init)

@@ -1395,16 +1395,20 @@ static tir::Value const *BuildAnonymousLiteral(BodyBuilder const &body, ir::Obje
 {
     auto *allocator = body.ctx->Allocator();
     ArenaVector<tir::ObjectLiteral::Property> properties(allocator->Adapter());
+    ArenaVector<tir::ObjectLiteral::Method> methods(allocator->Adapter());
     ArenaVector<tir::ObjectLiteral::Capture> captures(allocator->Adapter());
     bool captureInputs = false;
     for (auto *element : expr->Properties()) {
         auto *property = element->AsProperty();
+        auto *key = property->Key();
+        auto name = key->IsIdentifier() ? key->AsIdentifier()->Name() : key->AsStringLiteral()->Str();
         if (property->TsType() != nullptr && property->TsType()->IsMethodType()) {
             auto *method = property->Value();
             if (!method->IsArrowFunctionExpression()) {
                 return nullptr;
             }
             auto *function = method->AsArrowFunctionExpression()->Function();
+            methods.push_back({name, function});
             auto *transforms = body.ctx->bodyTransforms.get();
             captureInputs |= transforms != nullptr && transforms->capturesInputs.count(function) != 0;
             for (auto *var : varbinder::FindCaptured(allocator, method)) {
@@ -1427,9 +1431,14 @@ static tir::Value const *BuildAnonymousLiteral(BodyBuilder const &body, ir::Obje
         if (input == nullptr) {
             return nullptr;
         }
-        auto *key = property->Key();
-        auto name = key->IsIdentifier() ? key->AsIdentifier()->Name() : key->AsStringLiteral()->Str();
-        properties.push_back({name, input, property});
+        auto &entry =
+            properties.emplace_back(tir::ObjectLiteral::Property {name, input, property, property->TsType(), {}});
+        auto const &target = property->InitTarget();
+        if (auto *field = std::get_if<varbinder::LocalVariable *>(&target)) {
+            entry.target = *field;
+        } else if (auto *setter = std::get_if<checker::Signature const *>(&target)) {
+            entry.target = *setter;
+        }
     }
     if (captureInputs) {
         if (body.adaptation == nullptr || body.adaptation->leading.Empty()) {
@@ -1440,8 +1449,13 @@ static tir::Value const *BuildAnonymousLiteral(BodyBuilder const &body, ir::Obje
         }
     }
     auto &head = body.root.objectLiterals;
-    tir::ObjectLiteral literal {expr->TsType()->AsObjectType(), body.Scope(), std::move(properties),
-                                std::move(captures), head};
+    tir::ObjectLiteral::Methods const *implementation = nullptr;
+    if (!methods.empty()) {
+        implementation = allocator->New<tir::ObjectLiteral::Methods>(
+            tir::ObjectLiteral::Methods {expr, NearestScope(expr), std::move(methods), std::move(captures)});
+    }
+    tir::ObjectLiteral literal {expr->TsType()->AsObjectType(), body.Scope(), std::move(properties), implementation,
+                                head};
     head = body.Values(expr).CreateObjectLiteral(std::move(literal));
     return head;
 }
@@ -3456,20 +3470,26 @@ static tir::Value const *QueueMethodReference(BodyBuilder const &body, ir::Expre
         return nullptr;
     }
     tir::Value const *receiver = nullptr;
+    checker::Type *receiverType = nullptr;
+    bool isSuper = false;
     if (!target->HasAnyModifier(ir::ModifierFlags::STATIC)) {
         auto *source = expr->IsGenericInstantiatedNode() ? expr->AsGenericInstantiatedNode()->GetExpression() : expr;
         if (!source->IsMemberExpression()) {
             return nullptr;
         }
         auto *member = source->AsMemberExpression();
+        receiverType = member->ObjType();
+        isSuper = member->Object()->IsSuperExpression();
         receiver = body.Operand(member->Object(), GetMemberReceiverType(member));
         if (receiver == nullptr || receiver->Type()->IsNeverType()) {
             return receiver;
         }
     }
     auto *value = body.Values(expr).CreateClosure(type);
-    body.calls->closures.emplace_back(
-        DeferredMethodReference {body.function->Scope()->DeclaringProgram(), value, target, receiver});
+    bool const explicitTypes =
+        expr->IsGenericInstantiatedNode() && expr->AsGenericInstantiatedNode()->TypeParams() != nullptr;
+    body.calls->closures.emplace_back(DeferredMethodReference {body.function->Scope()->DeclaringProgram(), value,
+                                                               target, receiver, receiverType, isSuper, explicitTypes});
     return value;
 }
 

@@ -797,8 +797,14 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
     auto allocation = [&] {
         auto const &allocations = ctx->varbinder->GetContext()->loweredAllocations;
         auto it = allocations.find(value);
-        // The verifier rejects unresolved allocations before publication.
-        return it == allocations.end() ? value : LowerValue(ctx, it->second);
+        if (it == allocations.end() || it->second == nullptr || !ctx->resolving.insert(value).second) {
+            ctx->checker->LogError(diagnostic::POSTCOND_FAILED, {"missing or cyclic typed allocation"},
+                                   value->origin->Start());
+            return values.CreateTrap();
+        }
+        auto *result = LowerValue(ctx, it->second);
+        ctx->resolving.erase(value);
+        return result;
     };
     return value->Visit(
         [&](tir::Sequence const &sequence) {
@@ -1029,6 +1035,9 @@ static bool LowerBody(UnboxContext *ctx, ir::ScriptFunction *function)
         return true;
     }
 
+    if (checker->IsAnyError()) {
+        return false;
+    }
     if (!tir::VerifyBody(checker->Relation(), function, code)) {
         checker->LogError(diagnostic::POSTCOND_FAILED, {"typed function body"}, function->Start());
         return false;

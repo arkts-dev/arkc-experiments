@@ -148,7 +148,7 @@ struct Context final {
     // headers can carry a resolved kind without spelling an annotation.
     std::vector<checker::CallableKind const *> callableKinds;
     std::unordered_map<ir::AstNode const *, checker::CallableKind const *> declaredCallableKinds;
-    std::shared_ptr<compiler::BodyTransforms> bodyTransforms;
+    std::shared_ptr<compiler::BodyTransforms const> bodyTransforms;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body const *> bodies;
     // Generated classes become available after checked body construction.
