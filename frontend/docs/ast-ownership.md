@@ -121,6 +121,39 @@ longer owns the source block. Its retained source link is for inspection.
 The stackful compatibility path still has dedicated lowerings before it
 finishes constructing bodies. Verification here covers stackless execution.
 
+## Typed plugin contract
+
+The [C++ plugin API](../public/include/arkts/plugin.h) exposes checked
+identities and operations. Its [callable descriptor](../public/include/arkts/callable.h)
+has static lifetime. Metadata stores the kind name. A compiler loading that
+metadata needs a matching registration. Neither header includes compiler
+implementation types. A native plugin and its host must use a compatible
+C++ toolchain and standard library.
+
+* At the parsed hook, register a callable kind and request named imports.
+  The compiler constructs their syntax and resolves the new dependencies.
+  The compiler identifies annotations by their resolved module and name.
+  The plugin chooses which declarations qualify its kind. Accessor
+  annotations qualify the value crossing the getter or setter.
+* At the checked hook, visit checked functions and calls and register
+  transformations. A failed registration callback publishes no plan.
+  Register each body once. An entry can use its own parameters as inputs.
+  A callable with implicit parameters gets them through its physical entry.
+  Register outer calls before nested ones so input capture includes the
+  right lazy arguments and lambdas.
+* The compiler invokes the registered operations as it builds typed bodies.
+  A body callback can bind locals, redirect reads, add an early return and
+  map source returns. It must emit the source once. The return mapper can
+  build a result but cannot reopen the prologue or emit the source again.
+  Forwarding a captured binding preserves writes to its original storage.
+
+Module, declaration and type handles borrow the originating compilation.
+A builder is valid only during its callback. Values and new locals belong
+to the current body. A plugin that retains data in a deferred operation must
+own that data until the operation runs. The [memo plugin](../../runtime/tests/arkui3/memo-plugin/memo.cpp)
+uses this contract for runtime calls, positional IDs, subscriptions,
+cached arguments and mapped returns.
+
 ## Storage choices
 
 Absent annotations and overload groups have read-only empty views. Ordinary
