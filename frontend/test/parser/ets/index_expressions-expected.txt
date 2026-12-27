@@ -51,12 +51,12 @@
                   "loc": {
                     "start": {
                       "line": 17,
-                      "column": 9,
+                      "column": 13,
                       "program": "index_expressions.ets"
                     },
                     "end": {
                       "line": 17,
-                      "column": 22,
+                      "column": 16,
                       "program": "index_expressions.ets"
                     }
                   }
@@ -67,12 +67,12 @@
                   "loc": {
                     "start": {
                       "line": 17,
-                      "column": 9,
+                      "column": 13,
                       "program": "index_expressions.ets"
                     },
                     "end": {
                       "line": 17,
-                      "column": 22,
+                      "column": 16,
                       "program": "index_expressions.ets"
                     }
                   }
@@ -82,12 +82,12 @@
                 "loc": {
                   "start": {
                     "line": 17,
-                    "column": 9,
+                    "column": 13,
                     "program": "index_expressions.ets"
                   },
                   "end": {
                     "line": 17,
-                    "column": 22,
+                    "column": 16,
                     "program": "index_expressions.ets"
                   }
                 }
@@ -99,12 +99,12 @@
                   "loc": {
                     "start": {
                       "line": 17,
-                      "column": 9,
+                      "column": 17,
                       "program": "index_expressions.ets"
                     },
                     "end": {
                       "line": 17,
-                      "column": 22,
+                      "column": 18,
                       "program": "index_expressions.ets"
                     }
                   }
@@ -115,12 +115,12 @@
                   "loc": {
                     "start": {
                       "line": 17,
-                      "column": 9,
+                      "column": 20,
                       "program": "index_expressions.ets"
                     },
                     "end": {
                       "line": 17,
-                      "column": 22,
+                      "column": 21,
                       "program": "index_expressions.ets"
                     }
                   }
@@ -135,12 +135,12 @@
                     "loc": {
                       "start": {
                         "line": 17,
-                        "column": 9,
+                        "column": 13,
                         "program": "index_expressions.ets"
                       },
                       "end": {
                         "line": 17,
-                        "column": 22,
+                        "column": 16,
                         "program": "index_expressions.ets"
                       }
                     }
@@ -149,12 +149,12 @@
                 "loc": {
                   "start": {
                     "line": 17,
-                    "column": 9,
+                    "column": 13,
                     "program": "index_expressions.ets"
                   },
                   "end": {
                     "line": 17,
-                    "column": 22,
+                    "column": 16,
                     "program": "index_expressions.ets"
                   }
                 }

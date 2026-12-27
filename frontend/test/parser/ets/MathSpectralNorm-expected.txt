@@ -3837,12 +3837,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 49,
-                                    "column": 23,
+                                    "column": 27,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 49,
-                                    "column": 40,
+                                    "column": 33,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -3853,12 +3853,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 49,
-                                    "column": 23,
+                                    "column": 27,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 49,
-                                    "column": 40,
+                                    "column": 33,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -3868,12 +3868,12 @@
                               "loc": {
                                 "start": {
                                   "line": 49,
-                                  "column": 23,
+                                  "column": 27,
                                   "program": "MathSpectralNorm.ets"
                                 },
                                 "end": {
                                   "line": 49,
-                                  "column": 40,
+                                  "column": 33,
                                   "program": "MathSpectralNorm.ets"
                                 }
                               }
@@ -3885,12 +3885,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 49,
-                                    "column": 23,
+                                    "column": 34,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 49,
-                                    "column": 40,
+                                    "column": 35,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -3901,12 +3901,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 49,
-                                    "column": 23,
+                                    "column": 38,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 49,
-                                    "column": 40,
+                                    "column": 39,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -3921,12 +3921,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 49,
-                                      "column": 23,
+                                      "column": 27,
                                       "program": "MathSpectralNorm.ets"
                                     },
                                     "end": {
                                       "line": 49,
-                                      "column": 40,
+                                      "column": 33,
                                       "program": "MathSpectralNorm.ets"
                                     }
                                   }
@@ -3935,12 +3935,12 @@
                               "loc": {
                                 "start": {
                                   "line": 49,
-                                  "column": 23,
+                                  "column": 27,
                                   "program": "MathSpectralNorm.ets"
                                 },
                                 "end": {
                                   "line": 49,
-                                  "column": 40,
+                                  "column": 33,
                                   "program": "MathSpectralNorm.ets"
                                 }
                               }
@@ -4095,12 +4095,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 51,
-                                    "column": 23,
+                                    "column": 27,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 51,
-                                    "column": 40,
+                                    "column": 33,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -4111,12 +4111,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 51,
-                                    "column": 23,
+                                    "column": 27,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 51,
-                                    "column": 40,
+                                    "column": 33,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -4126,12 +4126,12 @@
                               "loc": {
                                 "start": {
                                   "line": 51,
-                                  "column": 23,
+                                  "column": 27,
                                   "program": "MathSpectralNorm.ets"
                                 },
                                 "end": {
                                   "line": 51,
-                                  "column": 40,
+                                  "column": 33,
                                   "program": "MathSpectralNorm.ets"
                                 }
                               }
@@ -4143,12 +4143,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 51,
-                                    "column": 23,
+                                    "column": 34,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 51,
-                                    "column": 40,
+                                    "column": 35,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -4159,12 +4159,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 51,
-                                    "column": 23,
+                                    "column": 38,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 51,
-                                    "column": 40,
+                                    "column": 39,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -4179,12 +4179,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 51,
-                                      "column": 23,
+                                      "column": 27,
                                       "program": "MathSpectralNorm.ets"
                                     },
                                     "end": {
                                       "line": 51,
-                                      "column": 40,
+                                      "column": 33,
                                       "program": "MathSpectralNorm.ets"
                                     }
                                   }
@@ -4193,12 +4193,12 @@
                               "loc": {
                                 "start": {
                                   "line": 51,
-                                  "column": 23,
+                                  "column": 27,
                                   "program": "MathSpectralNorm.ets"
                                 },
                                 "end": {
                                   "line": 51,
-                                  "column": 40,
+                                  "column": 33,
                                   "program": "MathSpectralNorm.ets"
                                 }
                               }
@@ -4353,12 +4353,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 53,
-                                    "column": 23,
+                                    "column": 27,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 53,
-                                    "column": 40,
+                                    "column": 33,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -4369,12 +4369,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 53,
-                                    "column": 23,
+                                    "column": 27,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 53,
-                                    "column": 40,
+                                    "column": 33,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -4384,12 +4384,12 @@
                               "loc": {
                                 "start": {
                                   "line": 53,
-                                  "column": 23,
+                                  "column": 27,
                                   "program": "MathSpectralNorm.ets"
                                 },
                                 "end": {
                                   "line": 53,
-                                  "column": 40,
+                                  "column": 33,
                                   "program": "MathSpectralNorm.ets"
                                 }
                               }
@@ -4401,12 +4401,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 53,
-                                    "column": 23,
+                                    "column": 34,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 53,
-                                    "column": 40,
+                                    "column": 35,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -4417,12 +4417,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 53,
-                                    "column": 23,
+                                    "column": 38,
                                     "program": "MathSpectralNorm.ets"
                                   },
                                   "end": {
                                     "line": 53,
-                                    "column": 40,
+                                    "column": 39,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
@@ -4437,12 +4437,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 53,
-                                      "column": 23,
+                                      "column": 27,
                                       "program": "MathSpectralNorm.ets"
                                     },
                                     "end": {
                                       "line": 53,
-                                      "column": 40,
+                                      "column": 33,
                                       "program": "MathSpectralNorm.ets"
                                     }
                                   }
@@ -4451,12 +4451,12 @@
                               "loc": {
                                 "start": {
                                   "line": 53,
-                                  "column": 23,
+                                  "column": 27,
                                   "program": "MathSpectralNorm.ets"
                                 },
                                 "end": {
                                   "line": 53,
-                                  "column": 40,
+                                  "column": 33,
                                   "program": "MathSpectralNorm.ets"
                                 }
                               }

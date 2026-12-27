@@ -2104,12 +2104,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 37,
-                                    "column": 26,
+                                    "column": 30,
                                     "program": "BitopsNSieveBits.ets"
                                   },
                                   "end": {
                                     "line": 37,
-                                    "column": 58,
+                                    "column": 33,
                                     "program": "BitopsNSieveBits.ets"
                                   }
                                 }
@@ -2120,12 +2120,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 37,
-                                    "column": 26,
+                                    "column": 30,
                                     "program": "BitopsNSieveBits.ets"
                                   },
                                   "end": {
                                     "line": 37,
-                                    "column": 58,
+                                    "column": 33,
                                     "program": "BitopsNSieveBits.ets"
                                   }
                                 }
@@ -2135,12 +2135,12 @@
                               "loc": {
                                 "start": {
                                   "line": 37,
-                                  "column": 26,
+                                  "column": 30,
                                   "program": "BitopsNSieveBits.ets"
                                 },
                                 "end": {
                                   "line": 37,
-                                  "column": 58,
+                                  "column": 33,
                                   "program": "BitopsNSieveBits.ets"
                                 }
                               }
@@ -2161,12 +2161,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 37,
-                                          "column": 26,
+                                          "column": 35,
                                           "program": "BitopsNSieveBits.ets"
                                         },
                                         "end": {
                                           "line": 37,
-                                          "column": 58,
+                                          "column": 37,
                                           "program": "BitopsNSieveBits.ets"
                                         }
                                       }
@@ -2177,12 +2177,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 37,
-                                          "column": 26,
+                                          "column": 41,
                                           "program": "BitopsNSieveBits.ets"
                                         },
                                         "end": {
                                           "line": 37,
-                                          "column": 58,
+                                          "column": 43,
                                           "program": "BitopsNSieveBits.ets"
                                         }
                                       }
@@ -2190,12 +2190,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 37,
-                                        "column": 26,
+                                        "column": 34,
                                         "program": "BitopsNSieveBits.ets"
                                       },
                                       "end": {
                                         "line": 37,
-                                        "column": 58,
+                                        "column": 44,
                                         "program": "BitopsNSieveBits.ets"
                                       }
                                     }
@@ -2206,12 +2206,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 37,
-                                        "column": 26,
+                                        "column": 47,
                                         "program": "BitopsNSieveBits.ets"
                                       },
                                       "end": {
                                         "line": 37,
-                                        "column": 58,
+                                        "column": 49,
                                         "program": "BitopsNSieveBits.ets"
                                       }
                                     }
@@ -2219,12 +2219,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 37,
-                                      "column": 26,
+                                      "column": 34,
                                       "program": "BitopsNSieveBits.ets"
                                     },
                                     "end": {
                                       "line": 37,
-                                      "column": 58,
+                                      "column": 49,
                                       "program": "BitopsNSieveBits.ets"
                                     }
                                   }
@@ -2235,12 +2235,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 37,
-                                      "column": 26,
+                                      "column": 53,
                                       "program": "BitopsNSieveBits.ets"
                                     },
                                     "end": {
                                       "line": 37,
-                                      "column": 58,
+                                      "column": 54,
                                       "program": "BitopsNSieveBits.ets"
                                     }
                                   }
@@ -2248,12 +2248,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 37,
-                                    "column": 26,
+                                    "column": 34,
                                     "program": "BitopsNSieveBits.ets"
                                   },
                                   "end": {
                                     "line": 37,
-                                    "column": 58,
+                                    "column": 54,
                                     "program": "BitopsNSieveBits.ets"
                                   }
                                 }
@@ -2264,12 +2264,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 37,
-                                    "column": 26,
+                                    "column": 56,
                                     "program": "BitopsNSieveBits.ets"
                                   },
                                   "end": {
                                     "line": 37,
-                                    "column": 58,
+                                    "column": 57,
                                     "program": "BitopsNSieveBits.ets"
                                   }
                                 }
@@ -2284,12 +2284,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 37,
-                                      "column": 26,
+                                      "column": 30,
                                       "program": "BitopsNSieveBits.ets"
                                     },
                                     "end": {
                                       "line": 37,
-                                      "column": 58,
+                                      "column": 33,
                                       "program": "BitopsNSieveBits.ets"
                                     }
                                   }
@@ -2298,12 +2298,12 @@
                               "loc": {
                                 "start": {
                                   "line": 37,
-                                  "column": 26,
+                                  "column": 30,
                                   "program": "BitopsNSieveBits.ets"
                                 },
                                 "end": {
                                   "line": 37,
-                                  "column": 58,
+                                  "column": 33,
                                   "program": "BitopsNSieveBits.ets"
                                 }
                               }

@@ -1734,12 +1734,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 34,
-                                    "column": 18,
+                                    "column": 22,
                                     "program": "launch_expression.ets"
                                   },
                                   "end": {
                                     "line": 34,
-                                    "column": 41,
+                                    "column": 23,
                                     "program": "launch_expression.ets"
                                   }
                                 }
@@ -1750,12 +1750,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 34,
-                                    "column": 18,
+                                    "column": 22,
                                     "program": "launch_expression.ets"
                                   },
                                   "end": {
                                     "line": 34,
-                                    "column": 41,
+                                    "column": 23,
                                     "program": "launch_expression.ets"
                                   }
                                 }
@@ -1765,12 +1765,12 @@
                               "loc": {
                                 "start": {
                                   "line": 34,
-                                  "column": 18,
+                                  "column": 22,
                                   "program": "launch_expression.ets"
                                 },
                                 "end": {
                                   "line": 34,
-                                  "column": 41,
+                                  "column": 23,
                                   "program": "launch_expression.ets"
                                 }
                               }
@@ -1782,12 +1782,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 34,
-                                    "column": 18,
+                                    "column": 24,
                                     "program": "launch_expression.ets"
                                   },
                                   "end": {
                                     "line": 34,
-                                    "column": 41,
+                                    "column": 29,
                                     "program": "launch_expression.ets"
                                   }
                                 }
@@ -1798,12 +1798,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 34,
-                                    "column": 18,
+                                    "column": 31,
                                     "program": "launch_expression.ets"
                                   },
                                   "end": {
                                     "line": 34,
-                                    "column": 41,
+                                    "column": 40,
                                     "program": "launch_expression.ets"
                                   }
                                 }
@@ -1823,12 +1823,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 34,
-                                          "column": 18,
+                                          "column": 22,
                                           "program": "launch_expression.ets"
                                         },
                                         "end": {
                                           "line": 34,
-                                          "column": 41,
+                                          "column": 23,
                                           "program": "launch_expression.ets"
                                         }
                                       }
@@ -1836,12 +1836,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 34,
-                                        "column": 18,
+                                        "column": 22,
                                         "program": "launch_expression.ets"
                                       },
                                       "end": {
                                         "line": 34,
-                                        "column": 41,
+                                        "column": 23,
                                         "program": "launch_expression.ets"
                                       }
                                     }
@@ -1849,12 +1849,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 34,
-                                      "column": 18,
+                                      "column": 22,
                                       "program": "launch_expression.ets"
                                     },
                                     "end": {
                                       "line": 34,
-                                      "column": 41,
+                                      "column": 23,
                                       "program": "launch_expression.ets"
                                     }
                                   }
@@ -1863,12 +1863,12 @@
                               "loc": {
                                 "start": {
                                   "line": 34,
-                                  "column": 18,
+                                  "column": 22,
                                   "program": "launch_expression.ets"
                                 },
                                 "end": {
                                   "line": 34,
-                                  "column": 41,
+                                  "column": 23,
                                   "program": "launch_expression.ets"
                                 }
                               }

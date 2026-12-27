@@ -724,12 +724,12 @@
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 16,
+                                "column": 20,
                                 "program": "returnTypeGenericArray.ets"
                               },
                               "end": {
                                 "line": 22,
-                                "column": 49,
+                                "column": 34,
                                 "program": "returnTypeGenericArray.ets"
                               }
                             }
@@ -740,12 +740,12 @@
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 16,
+                                "column": 20,
                                 "program": "returnTypeGenericArray.ets"
                               },
                               "end": {
                                 "line": 22,
-                                "column": 49,
+                                "column": 34,
                                 "program": "returnTypeGenericArray.ets"
                               }
                             }
@@ -755,12 +755,12 @@
                           "loc": {
                             "start": {
                               "line": 22,
-                              "column": 16,
+                              "column": 20,
                               "program": "returnTypeGenericArray.ets"
                             },
                             "end": {
                               "line": 22,
-                              "column": 49,
+                              "column": 34,
                               "program": "returnTypeGenericArray.ets"
                             }
                           }
@@ -772,12 +772,12 @@
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 16,
+                                "column": 36,
                                 "program": "returnTypeGenericArray.ets"
                               },
                               "end": {
                                 "line": 22,
-                                "column": 49,
+                                "column": 37,
                                 "program": "returnTypeGenericArray.ets"
                               }
                             }
@@ -788,12 +788,12 @@
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 16,
+                                "column": 39,
                                 "program": "returnTypeGenericArray.ets"
                               },
                               "end": {
                                 "line": 22,
-                                "column": 49,
+                                "column": 48,
                                 "program": "returnTypeGenericArray.ets"
                               }
                             }
@@ -816,12 +816,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 22,
-                                          "column": 16,
+                                          "column": 21,
                                           "program": "returnTypeGenericArray.ets"
                                         },
                                         "end": {
                                           "line": 22,
-                                          "column": 49,
+                                          "column": 22,
                                           "program": "returnTypeGenericArray.ets"
                                         }
                                       }
@@ -829,12 +829,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 22,
-                                        "column": 16,
+                                        "column": 21,
                                         "program": "returnTypeGenericArray.ets"
                                       },
                                       "end": {
                                         "line": 22,
-                                        "column": 49,
+                                        "column": 22,
                                         "program": "returnTypeGenericArray.ets"
                                       }
                                     }
@@ -842,12 +842,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 22,
-                                      "column": 16,
+                                      "column": 21,
                                       "program": "returnTypeGenericArray.ets"
                                     },
                                     "end": {
                                       "line": 22,
-                                      "column": 49,
+                                      "column": 22,
                                       "program": "returnTypeGenericArray.ets"
                                     }
                                   }
@@ -857,12 +857,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 22,
-                                      "column": 16,
+                                      "column": 25,
                                       "program": "returnTypeGenericArray.ets"
                                     },
                                     "end": {
                                       "line": 22,
-                                      "column": 49,
+                                      "column": 34,
                                       "program": "returnTypeGenericArray.ets"
                                     }
                                   }
@@ -871,12 +871,12 @@
                               "loc": {
                                 "start": {
                                   "line": 22,
-                                  "column": 16,
+                                  "column": 20,
                                   "program": "returnTypeGenericArray.ets"
                                 },
                                 "end": {
                                   "line": 22,
-                                  "column": 49,
+                                  "column": 34,
                                   "program": "returnTypeGenericArray.ets"
                                 }
                               }
@@ -885,12 +885,12 @@
                           "loc": {
                             "start": {
                               "line": 22,
-                              "column": 16,
+                              "column": 20,
                               "program": "returnTypeGenericArray.ets"
                             },
                             "end": {
                               "line": 22,
-                              "column": 49,
+                              "column": 34,
                               "program": "returnTypeGenericArray.ets"
                             }
                           }
