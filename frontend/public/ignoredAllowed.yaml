@@ -54,7 +54,7 @@ ignored_list:
       Scope: [DeclaringProgram]
       LocalVariable: [Original]
       Type: [Clone]
-      Options: [IsEtsSemanticLint, SetEtsSemanticLint, WasSetEtsSemanticLint,
+      Options: [SimultaneousSources, IsEtsSemanticLint, SetEtsSemanticLint, WasSetEtsSemanticLint,
                 IsWarnImplicitModuleName, SetWarnImplicitModuleName, WasSetWarnImplicitModuleName,
                 IsWarningsAsErrors, SetWarningsAsErrors, WasSetWarningsAsErrors]
       ObjectType: [GetOwnProperty, IsHeaderComplete, MarkHeaderResolved, AddReExport, ReExports]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Assemble the pinned development SDK around existing Ark artifacts; never rebuild Ark."""
-import argparse, hashlib, json, os, pathlib, re, shlex, shutil, stat, subprocess, tempfile, zipfile
+import argparse, hashlib, json, os, pathlib, re, shlex, shutil, stat, subprocess, zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 BASE = ROOT / 'build'
 VERSION = '0.4.13'
@@ -25,220 +25,24 @@ def link(src,dest):
     elif dest.exists(): raise RuntimeError('Refusing to replace '+str(dest))
     dest.symlink_to(src)
 
-def adapt_static_frontend(sdk):
-    """Adapt the pinned SDK to the static frontend AST interfaces."""
-    redirects = {
-        'TSEnumDeclaration2': 'TSEnumDeclaration',
-        'TSEnumDeclaration3': 'TSEnumDeclaration1',
-        'TSInterfaceDeclaration1': 'TSInterfaceDeclaration',
-        'ScriptFunction1': 'ScriptFunction',
-        'ClassDefinition3': 'ClassDefinition',
-        'ClassDefinition4': 'ClassDefinition1',
-        'ClassDefinition5': 'ClassDefinition2',
-        'ETSModule1': 'ETSModule',
-    }
-    lines = ['    // arkc: static frontend SDK adapter']
-    for old, new in redirects.items():
-        for action in ['Create', 'Update']:
-            drop = 'args.splice(' + ('6' if action == 'Update' else '5') + ', 1)' if old == 'ETSModule1' else 'args.pop()'
-            lines.append(f'    instance._{action}{old} = (...args) => {{ {drop}; return instance._{action}{new}(...args); }};')
-    # The archive exposes these getters to SDK helpers. No language state remains
-    # in the compiler; 3 is the archive's fixed numeric tag for static ArkTS.
-    for node in ['TSEnumDeclaration', 'TSInterfaceDeclaration', 'ScriptFunction',
-                 'ClassDefinition', 'ETSModule', 'ETSImportDeclaration']:
-        lines.append(f'    instance._{node}LanguageConst = () => 3;')
-    adapter = '\n'.join(lines) + '\n'
-    # The SDK forwards this field when cloning a template. The constructor
-    # takes its text and substitutions from the parsed elements.
-    template_adapter = "    instance._TemplateLiteralGetMultilineStringConst = () => '';\n"
-    patched = []
-    for path in sorted(sdk.rglob('libarkts.js')):
-        text = path.read_text()
-        marker = 'function initGeneratedEs2panda() {'
-        if marker not in text:
-            continue
-        begin = text.index(marker)
-        end = text.index('\n}', begin)
-        original = text[begin:end]
-        body = original
-        if lines[0] not in body:
-            anchor = "    interop.loadNativeModuleLibrary('NativeModule', instance);\n"
-            if body.count(anchor) != 1:
-                raise RuntimeError('Unexpected pinned SDK binding initialization: ' + str(path))
-            body = body.replace(anchor, anchor + adapter)
-        if template_adapter not in body:
-            body = body.replace(lines[0] + '\n', lines[0] + '\n' + template_adapter, 1)
-        # The native helper sets parents using a cached context populated only
-        # by a previous whole-tree traversal. Use the live context for each edit.
-        old = 'global$1.es2panda._AstNodeSetChildrenParentPtr(global$1.context, this.peer);'
-        new = 'for (const child of this.getChildren()) child.parent = this;'
-        updated = (text[:begin] + body + text[end:]).replace(old, new)
-        if updated.count(new) != 2:
-            raise RuntimeError('Unexpected pinned SDK parent setters: ' + str(path))
-        if updated != text:
-            path.write_text(updated)
-        patched.append(str(path.relative_to(sdk)))
-    if not patched:
-        raise RuntimeError('Pinned SDK libarkts bindings not found')
-    return patched
-
-def build_plugin(build, output, *, node=False):
-    """Compile the same native plugin for the SDK driver and the standalone compiler."""
-    sources = [REPO.parent / 'memo-plugin/memo.cpp']
-    includes = ['-I', ROOT / 'frontend/public/include']
-    if node:
-        sources.append(REPO.parent / 'compiler-adapter.cpp')
-        includes.append('-I/usr/include/node')
-    subprocess.run([os.environ.get('CXX', 'c++'), *includes, '-std=c++17', '-fPIC', '-shared', '-O2',
-                    *sources,
+def build_plugin(build, output):
+    """Build the native memo plugin using only the public ArkTS headers."""
+    subprocess.run([os.environ.get('CXX', 'c++'), '-I', ROOT / 'frontend/public/include',
+                    '-std=c++17', '-fPIC', '-shared', '-O2', REPO.parent / 'memo-plugin/memo.cpp',
                     '-L' + str(build / 'lib'), '-les2panda-lib', '-lcrypto',
                     '-Wl,-rpath,' + str(build / 'lib'), '-o', str(output)], check=True)
 
-def adapt_compiler_api(sdk, build):
-    """Install SDK type formatting and the native memo hooks."""
-    output = BASE / 'arkui3-compiler-adapter.node'
-    build_plugin(build, output, node=True)
-    begin_marker = '    // arkc: dedicated type query adapter'
-    end_marker = '    // arkc: end dedicated type query adapter'
-    # The SDK opens its public library lazily. Loading the core via this addon
-    # first splits legacy inline annotation state between the two DSOs. Defer the
-    # addon until a live Type is requested, after the SDK has initialized them.
-    # Resolve all compiler symbols when loading the adapter. A stale build
-    # should fail at import, before it processes any checked declarations.
-    lines = [begin_marker, '    let compilerAdapter;',
-             '    function getCompilerAdapter() {',
-             '        if (!compilerAdapter) {',
-             '            const addon = {exports: {}};',
-             f"            process.dlopen(addon, {json.dumps(str(output))}, require('node:os').constants.dlopen.RTLD_NOW);",
-             '            compilerAdapter = addon.exports;',
-             '        }',
-             '        return compilerAdapter;',
-             '    }']
-    for method, mode in [('ToString', 0), ('ToStringPrecise', 1), ('ToStringAsSrc', 0),
-                         ('ToAssemblerType', 3), ('ToAssemblerTypeWithRank', 2)]:
-        lines.append(f'    instance._Type{method}Const = (_context, type) => getCompilerAdapter().render(type, {mode});')
-    lines += ['    instance._TypeRankConst = (_context, type) => getCompilerAdapter().rank(type);',
-              '    instance._MemoHook = (context, options) => getCompilerAdapter().memoHook(context, options);',
-              end_marker]
-    adapter = '\n'.join(lines) + '\n'
-    patched = []
-    for path in sorted(sdk.rglob('libarkts.js')):
-        text = path.read_text()
-        anchor = "    interop.loadNativeModuleLibrary('NativeModule', instance);\n"
-        if anchor not in text:
-            continue
-        if begin_marker in text:
-            text = re.sub(re.escape(begin_marker) + r'.*?' + re.escape(end_marker) + r'\n',
-                          lambda _: adapter, text, flags=re.S)
-        else:
-            text = text.replace(anchor, anchor + adapter)
-        old = '''    if (typeof peer === 'string') {
-        console.warn("Expected pointer to native data, but received string");
-    }'''
-        new = '''    if (typeof peer === 'string') {
-        return peer; // arkc: dedicated query adapter returns owned JS strings
-    }'''
-        if old in text:
-            text = text.replace(old, new)
-        elif new not in text:
-            raise RuntimeError('Unexpected pinned SDK string conversion: ' + str(path))
-        path.write_text(text)
-        patched.append(str(path.relative_to(sdk)))
-    if not patched:
-        raise RuntimeError('Pinned SDK compiler adapter targets not found')
-    return {'bindings': patched, 'native_adapter': str(output), 'sha256': digest(output)}
 
-def adapt_diagnostic_failure(sdk):
-    """Flush diagnostics during teardown and use the supported simultaneous API."""
-    patched = []
-    for path in sorted(sdk.rglob('libarkts.js')):
-        text = path.read_text()
-        begin = text.find('function checkErrors(proceedTo) {')
-        if begin < 0:
-            continue
-        end = text.index('\nfunction proceedToState(', begin)
-        body = text[begin:end]
-        marker = '// arkc: diagnostic failure uses normal context/config teardown'
-        if marker not in body:
-            first = body.index('        const errorMessage = ')
-            last = body.index('\n    }', first)
-            body = body[:first] + '''        // arkc: diagnostic failure uses normal context/config teardown
-        const actionMsg = proceedTo ? " to " + proceedTo : "";
-        throwError("Failed to proceed" + actionMsg);
-'''.rstrip() + body[last:]
-            path.write_text(text[:begin] + body + text[end:])
-        patched.append(str(path.relative_to(sdk)))
-    for path in sorted(sdk.rglob('es2panda.js')):
-        text = path.read_text()
-        begin = text.find('function invoke(configPath, filePaths, outputPath, plugins,')
-        if begin < 0:
-            continue
-        end = text.index('\nfunction loadPlugin(', begin)
-        body = text[begin:end]
-        # The SDK derives its binary names from the configured source root.
-        # Keep every other diagnostic subject to the zero-warning policy.
-        options = "'--extension', 'ets', '--stdlib'"
-        strict = "'--extension', 'ets', '--warnings-as-errors=true', '--warn-implicit-module-name=false', '--stdlib'"
-        body = body.replace(options, strict)
-        body = body.replace("'--extension', 'ets', '--warnings-as-errors=true', '--stdlib'", strict)
-        if body.count(strict) != 1:
-            raise RuntimeError('Unexpected pinned SDK compiler options: ' + str(path))
-        marker = '// arkc: always flush diagnostics, including failed compilation'
-        if marker not in body:
-            first = body.index('    const options = libarkts.Options.createOptions(')
-            cleanup = body.index('    compilerContext.destroy();', first)
-            closing = body.rindex('\n}')
-            work = body[first:cleanup]
-            teardown = body[cleanup:closing]
-            indent = lambda block: '\n'.join('    ' + line if line else line for line in block.split('\n'))
-            body = (body[:first] + '    // arkc: always flush diagnostics, including failed compilation\n'
-                    + '    try {\n' + indent(work).rstrip() + '\n    } finally {\n'
-                    + indent(teardown).rstrip() + '\n    }' + body[closing:])
-        # Both the combined build and each per-file invocation pass their sources
-        # through CreateContextSimultaneousMode. The driver still owns the
-        # grouping of inputs and produces one artifact per invocation.
-        old = "    if (simultaneous) {\n        cmd.push('--simultaneous');\n    }"
-        args = "cmd.push(filePaths[0]);"
-        single = "    cmd.push('--simultaneous');"
-        for original in (old + "\n    " + args, old + " else {\n        " + args + "\n    }"):
-            body = body.replace(original, single)
-        if body.count(single) != 1 or args in body:
-            raise RuntimeError('Unexpected pinned SDK source arguments: ' + str(path))
-        # Forward the option only for producers that publish binary declarations.
-        flag = "    if (process.argv.includes('--emit-declaration')) cmd.push('--emit-declaration');"
-        if flag not in body:
-            body = body.replace(single, single + '\n' + flag)
-        adapted = text[:begin] + body + text[end:]
-        # Only a single invocation can omit trailing dependency IDs without
-        # changing the positional counter seen by a subsequent compilation.
-        anchor = '        isUi2abc: true,'
-        config = anchor + '\n        simultaneous,'
-        if config not in adapted:
-            if adapted.count(anchor) != 1:
-                raise RuntimeError('Unexpected pinned SDK project config: ' + str(path))
-            adapted = adapted.replace(anchor, config)
-        option = ".option('--emit-declaration', 'Embed source declarations in the output ABC')"
-        if option not in adapted:
-            anchor = ".option('--simultaneous',"
-            if adapted.count(anchor) != 1:
-                raise RuntimeError('Unexpected pinned SDK driver options: ' + str(path))
-            adapted = adapted.replace(anchor, option + '\n        ' + anchor)
-        adapted = adapted.replace('libarkts.Context.createFromFile(filePaths[0])',
-                                  'libarkts.Context.createContextSimultaneousMode(filePaths)')
-        if adapted.count('libarkts.Context.createContextSimultaneousMode(filePaths)') != 1:
-            raise RuntimeError('Unexpected pinned SDK per-file API: ' + str(path))
-        old_api = 'libarkts.Context.createContextGenerateAbcForExternalSourceFiles);'
-        new_api = 'libarkts.Context.createContextSimultaneousMode);'
-        if adapted.count(old_api) == 1:
-            adapted = adapted.replace(old_api, new_api)
-        elif adapted.count(new_api) != 1:
-            raise RuntimeError('Unexpected pinned SDK simultaneous API: ' + str(path))
-        if adapted != text:
-            path.write_text(adapted)
-        patched.append(str(path.relative_to(sdk)))
-    if not patched:
-        raise RuntimeError('Pinned SDK diagnostic adapter targets not found')
-    return patched
+def install_compiler_driver(nested, build):
+    driver = nested / '@koalaui/libarkts/lib/es2panda.js'
+    if not driver.is_file() or driver.resolve() != driver:
+        raise RuntimeError(f'Missing or redirected pinned SDK driver: {driver}')
+    plugin = BASE / 'arkui3-toolchain/plugins/libmemo.so'
+    plugin.parent.mkdir(exist_ok=True)
+    build_plugin(build, plugin)
+    shutil.copyfile(REPO.parent / 'compiler-driver.js', driver)
+    return {'path': str(driver.relative_to(BOOT)), 'sha256': digest(driver), 'memo_sha256': digest(plugin)}
+
 
 def validate_diagnostics(sdk, build, name, source_text, diagnostic=None, *, simultaneous=True):
     """Require clean bytecode output or rejection with the expected source diagnostic."""
@@ -280,8 +84,7 @@ def adapt_platform_assets(sdk):
 
 
 def adapt_module_names(nested):
-    # The pinned tools build entry points from package and file names. Only
-    # the UI plugin sees the compiler's private AST identifier.
+    # The pinned tools build entry points from package and file names.
     tools = nested / '@koalaui/arkts/dist'
     for path, old, new in [
         (tools / 'arkts.cjs', '`--ets-module --arktsconfig $config --output $out`', '`--arktsconfig $config --output $out`'),
@@ -289,7 +92,6 @@ def adapt_module_names(nested):
         (tools / 'arkts.cjs', '${testName}.main.ETSGLOBAL::main', '${testName}.main::main'),
         (tools / 'run/entry_point.js', '${dotted}.ETSGLOBAL::main', '${dotted}::main'),
         (tools / 'commands/test.js', '${testName}.main.ETSGLOBAL::main', '${testName}.main::main'),
-        (nested / '@ohos/arkui-plugins/lib/ui-plugin.js', "=== 'ETSGLOBAL'", "=== '#module'"),
     ]:
         text = path.read_text()
         if text.count(old) == 1:
@@ -389,17 +191,6 @@ def build_resource_generator(sdk, nested):
                     '--typeRoots', tools / '@types', '--outDir', target], check=True)
 
 
-def build_memo_plugin(nested):
-    source = REPO.parent / 'memo-plugin'
-    # Resolve libarkts relative to each driver. Only the driver hooks run in JS.
-    destinations = [root / '@koalaui/memo-plugin-ng/lib' for root in (BOOT / 'node_modules', nested)]
-    for dest in destinations:
-        if not dest.is_dir() or dest.resolve() != dest:
-            raise RuntimeError(f'Missing or redirected memo plugin directory: {dest}')
-        shutil.copyfile(source / 'entry.js', dest / 'entry.js')
-    return [str(dest.relative_to(BOOT)) for dest in destinations]
-
-
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--clean',action='store_true',help='Re-extract the cached archive and reassemble the development SDK')
@@ -437,12 +228,9 @@ def main():
     for package,version in [('@koalaui/libarkts','1.5.0-dev.78036-10034'),('@panda/sdk','1.5.0-dev.78036')]:
         actual=json.loads((nested/package/'package.json').read_text())['version']
         if actual!=version: raise RuntimeError('Unexpected '+package+' version '+actual)
-    adapted_bindings = adapt_static_frontend(BOOT)
     adapt_module_names(nested)
     adapt_test_runner(BOOT)
     adapted_runtime_exit = adapt_runtime_exit_status(BOOT)
-    adapted_diagnostics = adapt_diagnostic_failure(BOOT)
-    memo_plugins = build_memo_plugin(nested)
     build_resource_generator(BOOT, nested)
     subprocess.run(['bash',str(pathlib.Path(__file__).resolve().parent/'prepare-arkui3-toolchain.sh')],check=True)
     SDK.mkdir(exist_ok=True)
@@ -476,7 +264,7 @@ def main():
             adapt_pinned_ani_bindings(name, gen, dest)
             generated.append(str(dest.relative_to(REPO)))
     build=pathlib.Path(os.environ.get('ARKC_BUILD',str(BASE/'default'))).resolve()
-    compiler_adapter = adapt_compiler_api(BOOT, build)
+    driver = install_compiler_driver(nested, build)
     diagnostic_probe = validate_diagnostics(BOOT, build, 'diagnostic-failure',
         'function main(): void { let value: int = "invalid"; }\n', 'Semantic error ESE0318')
     cast = 'function redundantCast(value: string): string {\n    return value as string;\n}\n'
@@ -489,8 +277,10 @@ def main():
     unused_probe = validate_diagnostics(BOOT, build, 'unused-suppression',
         suppressed.replace('value as string', 'value'), 'Warning W326047')
     artifacts={str(p.relative_to(build)):digest(p) for p in [build/'bin/es2panda',build/'lib/libes2panda-lib.so',build/'lib/libes2panda-public.so',build/'bin/ark']}
-    manifest={'sdk':VERSION,'archive_sha256':SHA256,'ark_build':str(build),'ark_artifacts':artifacts,'generated_sources':generated,'rebuilt_ark':False,'static_frontend_bindings':adapted_bindings,'runtime_exit_status_adapter':adapted_runtime_exit,'diagnostic_failure_adapters':adapted_diagnostics,'diagnostic_failure_probe':diagnostic_probe,'compiler_adapter':compiler_adapter}
-    manifest['memo_plugins'] = memo_plugins
+    manifest = {'sdk': VERSION, 'archive_sha256': SHA256, 'ark_build': str(build),
+                'ark_artifacts': artifacts, 'generated_sources': generated, 'rebuilt_ark': False,
+                'runtime_exit_status_adapter': adapted_runtime_exit, 'diagnostic_failure_probe': diagnostic_probe,
+                'compiler_driver': driver}
     manifest['warning_as_error_probe'] = warning_probe
     manifest['suppressed_warning_probe'] = suppressed_probe
     manifest['per_file_warning_probe'] = per_file_probe

@@ -92,6 +92,11 @@ public:
         return inputFile_.GetValue();
     }
 
+    const std::vector<std::string> &SimultaneousSources() const
+    {
+        return simultaneousSources_;
+    }
+
     const std::array<bool, gen::ast_verifier::COUNT> &GetAstVerifierWarnings() const
     {
         return verifierWarnings_;
@@ -161,6 +166,7 @@ private:
 
 private:
     ark::PandArg<std::string> inputFile_ {"input", "", "input file"};
+    std::vector<std::string> simultaneousSources_;
     std::unique_ptr<ArkTsConfig> arktsConfig_ {};
     ScriptExtension extension_ {ScriptExtension::INVALID};
     CompilationMode compilationMode_ {};

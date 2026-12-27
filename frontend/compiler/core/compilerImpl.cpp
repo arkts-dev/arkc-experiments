@@ -233,6 +233,9 @@ static bool ParseAndRunPhases(public_lib::Context *context)
         if (!context->sourceFile->filePath.empty()) {
             context->sourceFileNames.emplace_back(os::GetAbsolutePath(context->sourceFile->filePath));
         }
+        for (auto const &file : context->config->options->SimultaneousSources()) {
+            context->sourceFileNames.emplace_back(os::GetAbsolutePath(file));
+        }
         context->parser->ParseInSimultMode();
     } else {
         context->parser->ParseGlobal();

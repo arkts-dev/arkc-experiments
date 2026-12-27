@@ -1,0 +1,75 @@
+// The pinned SDK passes files through a Ninja response file. Keep its explicit
+// roots separate from the project's includes, which may contain other targets.
+'use strict'
+
+const { spawnSync } = require('node:child_process')
+const { readFileSync } = require('node:fs')
+const { delimiter, join, resolve } = require('node:path')
+const { parseArgs } = require('node:util')
+
+function sources(input) {
+    if (!input) throw new Error('Missing SDK compiler input')
+    if (!input.startsWith('@')) return input.split(':').map(file => resolve(file))
+    const text = readFileSync(input.slice(1), 'utf8')
+    const names = text.match(/'[^']*'|"[^"]*"|[^\s:]+/g)
+    if (!names) throw new Error('Empty SDK source list')
+    return names.map(name => resolve(/^['"]/.test(name) ? name.slice(1, -1) : name))
+}
+
+function configurePlugins(config, plugins, args, env) {
+    for (const [name, entry] of Object.entries(plugins ?? {})) {
+        if (name === 'debug-plugin' && config.debugPluginOptions?.erase === false &&
+            entry.endsWith('/@koalaui/arkts/debug/debug-plugin/lib/entry.js')) continue
+        if (name !== 'memo' || entry !== '@koalaui/memo-plugin-ng') {
+            throw new Error('Unsupported SDK compiler plugin: ' + name)
+        }
+        args.push('--plugins=memo')
+        const options = config.memoPluginOptions ?? {}
+        env.ARKUI3_MEMO_CONTEXT = options.skipParsed ? '' : options.contextImport ?? 'arkui.incremental.runtime.state'
+        env.ARKUI3_MEMO_TRACK_CONTENT = options.trackContentParam ? '1' : '0'
+        env.ARKUI3_MEMO_VERBOSE = options.verbose === false ? '0' : '1'
+    }
+}
+
+function main() {
+    const { values, positionals } = parseArgs({
+        allowPositionals: true,
+        options: {
+            arktsconfig: { type: 'string' },
+            output: { type: 'string' },
+            file: { type: 'string' },
+            simultaneous: { type: 'boolean' },
+            joint: { type: 'boolean' },
+            'emit-declaration': { type: 'boolean' },
+        },
+    })
+    const sdk = process.env.PANDA_SDK_PATH
+    if (!sdk) throw new Error('PANDA_SDK_PATH must point to the local Ark toolchain')
+    if (positionals.length + Number(!!values.file) !== 1) throw new Error('Expected one SDK file list')
+    const files = sources(values.file ?? positionals[0])
+    const outputs = values.output.split(':')
+    if (outputs.length !== (values.simultaneous ? 1 : files.length)) {
+        throw new Error('Expected one output per compilation')
+    }
+    const configPath = resolve(values.arktsconfig)
+    const config = JSON.parse(readFileSync(configPath, 'utf8'))
+    const binary = join(sdk, 'linux_host_tools/bin/es2panda')
+    const args = ['--extension=ets', '--thread=0', '--simultaneous', '--warnings-as-errors=true',
+        '--warn-implicit-module-name=false', '--stdlib=' + join(sdk, 'ets/stdlib'), '--arktsconfig=' + configPath]
+    if (values['emit-declaration']) args.push('--emit-declaration')
+    const libraries = [join(sdk, 'plugins'), join(sdk, 'linux_host_tools/lib'), process.env.LD_LIBRARY_PATH]
+    const env = { ...process.env, LD_LIBRARY_PATH: libraries.filter(Boolean).join(delimiter) }
+    configurePlugins(config, values.joint ? config.plugins_joint : config.plugins, args, env)
+    for (const [i, output] of outputs.entries()) {
+        const roots = values.simultaneous ? files : [files[i]]
+        const result = spawnSync(binary, [...args, '--output=' + resolve(output), '--', ...roots], {
+            env, stdio: 'inherit',
+        })
+        if (result.error) throw result.error
+        if (result.signal) throw new Error('es2panda terminated by ' + result.signal)
+        if (result.status !== 0) return result.status
+    }
+    return 0
+}
+
+process.exitCode = main()

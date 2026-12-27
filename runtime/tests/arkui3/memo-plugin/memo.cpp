@@ -13,10 +13,12 @@
  * limitations under the License.
  */
 
-#include "memo.h"
+#include <arkts/plugin.h>
 
 #include <algorithm>
 #include <array>
+#include <cstdlib>
+#include <iostream>
 #include <memory>
 #include <openssl/sha.h>
 #include <string>
@@ -443,7 +445,6 @@ Type MemoContext(api::Transforms const &plan, api::Module module)
     auto context = plan.LookupType(module, "__memo_context_type");
     return plan.types.IsInt(key) && context.IsReference() ? context : Type {};
 }
-}  // namespace
 
 bool Parse(es2panda_Context *context, std::string_view module)
 {
@@ -483,18 +484,28 @@ bool Lower(es2panda_Context *context, bool trackContent)
         return true;
     });
 }
+
+bool Enabled(const char *name)
+{
+    auto *value = std::getenv(name);
+    return value != nullptr && std::string_view(value) == "1";
+}
+}  // namespace
 }  // namespace memo
 
 extern "C" void memo_AfterParse(es2panda_Context *context)
 {
-    if (!memo::Parse(context, memo::STATE_MODULE)) {
+    auto *module = std::getenv("ARKUI3_MEMO_CONTEXT");
+    if (!memo::Parse(context, module == nullptr ? memo::STATE_MODULE : std::string_view(module))) {
         ark::es2panda::plugin::Fail(context, "Failed to register memo callables");
     }
 }
 
 extern "C" void memo_AfterCheck(es2panda_Context *context)
 {
-    if (!memo::Lower(context, false)) {
+    if (!memo::Lower(context, memo::Enabled("ARKUI3_MEMO_TRACK_CONTENT"))) {
         ark::es2panda::plugin::Fail(context, "Failed to lower memo callables");
+    } else if (memo::Enabled("ARKUI3_MEMO_VERBOSE")) {
+        std::cout << "Completed native memo lowering\n";
     }
 }

@@ -112,11 +112,11 @@ The Linux/Ninja `es2panda-runtime-boundary-test` checks the actual runtime prere
 ./apps.sh --package arktsx.chat --tests --native
 ```
 
-The apps use this repository's compiler, linker, runtime and stdlib. Setup installs Meson for the native bindings. The checksummed ArkUI3 SDK 0.4.13 supplies the driver, build tools and native assets. The [Koala dependencies](runtime/tests/arkui3/source/koalaui) and resource generator build from local source. The SDK bootstrap verifies its generated ANI bindings against the pinned archive and preserves locally regenerated bindings.
+The apps use this repository's compiler, linker, runtime and stdlib. Setup installs Meson for the native bindings. The checksummed ArkUI3 SDK 0.4.13 supplies the build tools and native assets. The local [driver](runtime/tests/arkui3/compiler-driver.js) calls `es2panda --simultaneous -- file...` with the SDK's explicit source list. The [memo plugin](runtime/tests/arkui3/memo-plugin) runs natively. JavaScript transforms, including debug erasure, are unsupported and fail the build when requested. The [Koala dependencies](runtime/tests/arkui3/source/koalaui) and resource generator build from local source. The SDK bootstrap verifies its generated ANI bindings against the pinned archive and preserves locally regenerated bindings.
 
 `build/arkui3-apps/results.json` records compilation, native packaging and host tests separately. GUI interaction and external service availability require separate verification.
 
-ArkUI3 builds use `--warnings-as-errors=true`. The compiler applies line-specific `@SuppressWarnings` directives before enforcing this policy. An unused suppression emits a warning and fails the build. SDK setup checks both accepted and rejected cases with the bundled compiler driver. The build also rejects warnings from dependency installation, resource generation and native packaging, even when those tools exit successfully.
+ArkUI3 builds use `--warnings-as-errors=true`. The compiler applies line-specific `@SuppressWarnings` directives before enforcing this policy. An unused suppression emits a warning and fails the build. SDK setup checks both accepted and rejected cases with the local compiler driver. The build also rejects warnings from dependency installation, resource generation and native packaging, even when those tools exit successfully.
 
 ## Coverage reports
 

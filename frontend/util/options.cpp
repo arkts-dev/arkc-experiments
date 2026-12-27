@@ -42,6 +42,7 @@ static std::string Usage(const ark::PandArgParser &argparser)
 
     ss << argparser.GetErrorString() << std::endl;
     ss << "Usage: es2panda [OPTIONS] [input file]" << std::endl;
+    ss << "       es2panda [OPTIONS] --simultaneous -- file..." << std::endl;
     ss << std::endl;
     ss << "optional arguments:" << std::endl;
     ss << argparser.GetHelpString() << std::endl;
@@ -103,6 +104,12 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args)
     parser.EnableRemainder();
     if (!parser.Parse(args) || IsHelp()) {
         std::cerr << Usage(parser);
+        return false;
+    }
+
+    simultaneousSources_ = parser.GetRemainder();
+    if (!simultaneousSources_.empty() && (!IsSimultaneous() || inputFile_.WasSet() || IsGenStdlib())) {
+        diagnosticEngine_.LogFatalError("An explicit file list requires --simultaneous without a positional input");
         return false;
     }
 
