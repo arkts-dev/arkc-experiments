@@ -347,6 +347,13 @@ function main(): void { console.log(render(), greet()); }
     syntax = run(*args[:-1], source, "--parse-only", "--dump-ast")
     assert '"name": "missing"' in syntax and '"type": "Program"' in syntax, syntax
     run(*args[:-1], source, error="ESE0143")
+    # Check the parsed tree before interface properties become accessors.
+    source.write_text("module some.library\ninterface Fields { readonly run?: (input: int[]) => int; }")
+    phase = "plugins-after-parse"
+    dump = run(*args[:-1], source, "--exit-after-phase", phase, "--dump-after-phases", phase)
+    tree = json.loads(dump.split("\n", 1)[1])
+    field, = tree["statements"][0]["body"]["body"]
+    assert field["typeAnnotation"]["type"] == "FunctionType" and "typeAnnotation" not in field["key"], field
     # Local type declarations are rejected during parsing, even in an
     # imported body that the binder never enters.
     for local in ("interface Local {}", "enum Local { Value }"):

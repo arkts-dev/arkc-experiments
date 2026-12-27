@@ -907,7 +907,7 @@ ir::ModifierFlags Parser::ParseInterfaceMethodModifiers()
     return isDefaultInAmbient ? ir::ModifierFlags::DEFAULT | accessFlag : accessFlag;
 }
 
-ir::TypeNode *Parser::ParseInterfaceTypeAnnotation(ir::Identifier *name)
+ir::TypeNode *Parser::ParseInterfaceTypeAnnotation()
 {
     if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON) &&
         Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT &&
@@ -918,9 +918,7 @@ ir::TypeNode *Parser::ParseInterfaceTypeAnnotation(ir::Identifier *name)
     }
 
     TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
-    auto *type = ParseTypeAnnotation(&options);
-    name->SetTypeAnnotation(type);
-    return type;
+    return ParseTypeAnnotation(&options);
 }
 
 void Parser::ParseInterfaceModifiers(ir::ModifierFlags &fieldModifiers, bool &optionalField)
@@ -994,7 +992,7 @@ ir::AstNode *Parser::ParseInterfaceField()
     bool optionalField = false;
     ParseInterfaceModifiers(fieldModifiers, optionalField);
 
-    auto *typeAnnotation = ParseInterfaceTypeAnnotation(name);
+    auto *typeAnnotation = ParseInterfaceTypeAnnotation();
     auto *field = AllocNode<ir::ClassProperty>(name, nullptr, typeAnnotation, fieldModifiers, Allocator(), false);
     field->SetEnd(typeAnnotation->End());
 

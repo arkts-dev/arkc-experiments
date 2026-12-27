@@ -649,7 +649,7 @@ private:
     ir::ModifierFlags ParseInterfaceMethodModifiers();
     ir::AstNode *ParseInterfaceField();
     void SkipIndexSignature();
-    ir::TypeNode *ParseInterfaceTypeAnnotation(ir::Identifier *name);
+    ir::TypeNode *ParseInterfaceTypeAnnotation();
     void ParseInterfaceModifiers(ir::ModifierFlags &fieldModifiers, bool &optionalField);
     void ThrowOptionalMethodErrorIfNeeded();
     ir::MethodDefinition *ParseInterfaceMethod(ir::ModifierFlags flags, ir::MethodDefinitionKind methodKind);
