@@ -70,16 +70,17 @@ export class Owner {}
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     entry, abc = root / "app.ets", root / "app.abc"
-    # Both chains reach flow analysis. Only the one starting with a parameter
-    # keeps all 24,000 operations in the typed body.
+    # Enum inference runs before binding. Both functions reach flow analysis,
+    # but only compute keeps all 24,000 operations in the typed body.
     chain = " + 3 - 1" * 12000
     entry.write_text(f"""module app
+enum Steps {{ First = 7{chain}, Second }}
 function compute(start: int): int {{ return start{chain}; }}
 function folded(): int {{ return 7{chain}; }}
-function main(): void {{ console.log(compute(7), folded()); }}
+function main(): void {{ console.log(compute(7), folded(), Steps.Second.valueOf()); }}
 """)
     run(compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}", entry, f"--output={abc}")
-    execute(abc, expected="24007 24007")
+    execute(abc, expected="24007 24007 24008")
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:

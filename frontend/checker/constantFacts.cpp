@@ -376,14 +376,29 @@ static std::optional<constant::Value> ClosedValue(Checker *checker, const ir::Ex
     if (!IsOperation(expr) && !expr->IsTSAsExpression()) {
         return constant::FromLiteral(expr);
     }
-    auto result = EvaluateSyntax(checker, expr, [checker, &invalid](const auto *part) {
-        return ClosedValue(checker, part, invalid);
-    });
-    if (result.error != nullptr) {
-        checker->LogError(*result.error, {}, expr->Start());
-        invalid = true;
+    // Keep only the preceding result on long left-associated chains. The evaluator
+    // still decides whether the right operand or a conditional arm is needed.
+    auto *step = expr;
+    while (step->IsBinaryExpression() && step->AsBinaryExpression()->Left()->IsBinaryExpression()) {
+        step = step->AsBinaryExpression()->Left();
     }
-    return result.value;
+    const ir::Expression *previous = nullptr;
+    std::optional<constant::Value> value;
+    for (;;) {
+        auto result = EvaluateSyntax(checker, step, [&](const auto *part) {
+            return part == previous ? value : ClosedValue(checker, part, invalid);
+        });
+        if (result.error != nullptr) {
+            checker->LogError(*result.error, {}, step->Start());
+            invalid = true;
+        }
+        if (step == expr) {
+            return result.value;
+        }
+        value = result.value;
+        previous = step;
+        step = step->Parent()->AsBinaryExpression();
+    }
 }
 
 bool Checker::PrepareEnumValue(const ir::Expression *expr, const ir::TypeNode *base)
