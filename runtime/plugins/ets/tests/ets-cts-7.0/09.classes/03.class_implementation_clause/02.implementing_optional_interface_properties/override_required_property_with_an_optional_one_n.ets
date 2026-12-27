@@ -18,7 +18,7 @@ desc: >-
     A field that can return undefined cannot implement a required number property.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE985118: Class member n with type undefined|Double in C cannot implement n with type Double property from interface I because the implementing return type is not compatible with the interface return type.
+    Semantic error ESE985118: Class member n with type Double|undefined in C cannot implement n with type Double property from interface I because the implementing return type is not compatible with the interface return type.
 ---*/
 
 interface I {
