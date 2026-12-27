@@ -148,6 +148,9 @@ static bool RunVerifierAndPhases(public_lib::Context *context)
     bool afterCheckerPhase = false;
     while (auto phase = context->phaseManager->NextPhase()) {
         const auto name = std::string {phase->Name()};
+        if (options.IsParseOnly() && phase->Name() == ResolveIdentifiers::NAME) {
+            return false;
+        }
         if (name == "plugins-after-check") {
             afterCheckerPhase = true;
         }
@@ -162,10 +165,6 @@ static bool RunVerifierAndPhases(public_lib::Context *context)
         }
         if (!phase->Apply(context)) {
             context->state = public_lib::Stage::FAILED;
-            return false;
-        }
-        // ResolveIdentifiers keeps its parse-only dump actions, but binding/checking must not run.
-        if (options.IsParseOnly() && phase->Name() == ResolveIdentifiers::NAME) {
             return false;
         }
         if (CheckOptionsAfterPhase(*context, name)) {
@@ -224,11 +223,9 @@ std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(p
     return res;
 }
 
-static bool ParseAndRunPhases(public_lib::Context *context)
+static void ParseInputs(public_lib::Context *context)
 {
-    ES2PANDA_ASSERT(context->parserProgram == nullptr);
-    ES2PANDA_PERF_SCOPE("@phases");
-
+    ES2PANDA_PERF_SCOPE("@phases/ParseInputs");
     if (context->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS) {
         if (!context->sourceFile->filePath.empty()) {
             context->sourceFileNames.emplace_back(os::GetAbsolutePath(context->sourceFile->filePath));
@@ -240,6 +237,13 @@ static bool ParseAndRunPhases(public_lib::Context *context)
     } else {
         context->parser->ParseGlobal();
     }
+}
+
+static bool ParseAndRunPhases(public_lib::Context *context)
+{
+    ES2PANDA_ASSERT(context->parserProgram == nullptr);
+    ES2PANDA_PERF_SCOPE("@phases");
+    ParseInputs(context);
     ES2PANDA_ASSERT(context->parserProgram != nullptr);
 
     // Phase termination and internal errors can return false without emitting diagnostics.

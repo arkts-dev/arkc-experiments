@@ -119,7 +119,11 @@ interface I {
   `fromValue(value)` searches by payload in reverse declaration order.
   `values()` returns a new fixed array of the same instances in declaration order.
 
-- `ResolveIdentifiers` normalizes the module before binding lexical names.
+- `PrepareModuleDeclarations` produces the requested syntax dump. Parse-only
+  compilation stops here. Otherwise it places the synthetic global class after
+  imports and drops the import scaffolding of the simultaneous compilation root.
+
+- `ResolveIdentifiers` binds imports and lexical names on the prepared modules.
   Member lookup and overload resolution can still require type information.
 
 - `CheckerPhase` records semantic facts on the bound occurrences. It leaves

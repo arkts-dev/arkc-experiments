@@ -50,6 +50,11 @@ static void OrderModuleDeclarations(parser::Program *program)
     }
     auto &statements = program->Ast()->StatementsForUpdates();
     if (program->Is<util::ModuleKind::SIMULT_MAIN>()) {
+        for (auto *statement : statements) {
+            if (statement->Parent() == program->Ast()) {
+                statement->SetParent(nullptr);
+            }
+        }
         statements.clear();
         return;
     }
@@ -65,35 +70,40 @@ static void OrderModuleDeclarations(parser::Program *program)
     }
 }
 
-bool ResolveIdentifiers::Perform()
+bool PrepareModuleDeclarations::Perform()
 {
-    ES2PANDA_ASSERT(Context()->parserProgram != nullptr);
-    auto *varbinder = Context()->parserProgram->Binder();
-    varbinder->SetProgram(Context()->parserProgram);
+    auto *program = Context()->parserProgram;
+    ES2PANDA_ASSERT(program != nullptr);
 
     static bool firstDump = true;
     if (Options()->IsDumpAst() && firstDump) {
         firstDump = false;
         if (!Options()->GetDumpAstOutput().empty()) {
-            DumpAstOutput(varbinder->Program(), Options()->GetDumpAstOutput());
+            DumpAstOutput(program, Options()->GetDumpAstOutput());
         } else {
-            std::cout << varbinder->Program()->Dump() << std::endl;
+            std::cout << program->Dump() << std::endl;
         }
     }
 
     if (Options()->IsDumpAstOnlySilent()) {
-        varbinder->Program()->DumpSilent();
+        program->DumpSilent();
     }
 
     if (Options()->IsParseOnly()) {
         return true;
     }
 
-    auto *program = Context()->parserProgram;
     program->GetExternalDecls()->Visit(OrderModuleDeclarations);
     OrderModuleDeclarations(program);
-    varbinder->IdentifierAnalysis();
+    return true;
+}
 
+bool ResolveIdentifiers::Perform()
+{
+    auto *program = Context()->parserProgram;
+    auto *binder = program->Binder();
+    binder->SetProgram(program);
+    binder->IdentifierAnalysis();
     return true;
 }
 

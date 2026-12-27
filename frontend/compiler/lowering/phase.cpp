@@ -111,6 +111,7 @@ std::vector<Phase *> GetPhaseList()
         new ArrayConversionLowering,
         new MetadataDeserializationPhase,
         new EnumLoweringPhase,
+        new PrepareModuleDeclarations,
         new ResolveIdentifiers,
         new SetJumpTargetPhase,
         new AnnotationCopyLowering,

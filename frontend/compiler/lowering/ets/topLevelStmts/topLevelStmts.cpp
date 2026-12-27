@@ -21,6 +21,7 @@
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/statements/expressionStatement.h"
 #include "parser/parser.h"
+#include "util/perfMetrics.h"
 
 namespace ark::es2panda::compiler {
 
@@ -32,6 +33,7 @@ static void RemoveStaticDirective(ir::Module *module)
     }
     const auto *expr = statements.front()->AsExpressionStatement()->GetExpression();
     if (expr->IsStringLiteral() && expr->AsStringLiteral()->Str() == Signatures::STATIC_PROGRAM_FLAG) {
+        statements.front()->SetParent(nullptr);
         statements.erase(statements.begin());
     }
 }
@@ -39,11 +41,17 @@ static void RemoveStaticDirective(ir::Module *module)
 bool TopLevelStatements::Perform()
 {
     auto *ctx = Context();
-    // The checker relies on the prelude for primitive types and their wrappers.
-    if (!ctx->parser->GetImportPathManager()->LoadStandardLibrary()) {
-        return false;
+    {
+        ES2PANDA_PERF_SCOPE("@phases/TopLevelStatements/LoadStandardLibrary");
+        if (!ctx->parser->GetImportPathManager()->LoadStandardLibrary()) {
+            return false;
+        }
     }
-    ctx->parser->ParseSources();
+    {
+        ES2PANDA_PERF_SCOPE("@phases/TopLevelStatements/ParseSources");
+        ctx->parser->ParseSources();
+    }
+    ES2PANDA_PERF_SCOPE("@phases/TopLevelStatements/PrepareDeclarations");
     auto lower = [ctx](parser::Program *program) {
         if (program->IsASTLowered()) {
             return;

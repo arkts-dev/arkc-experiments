@@ -286,6 +286,9 @@ function main(): void { console.log(render(), greet()); }
     source.write_text("module some.library\nexport function read(): int { return missing(); }\n"
                       "export class C { constructor() {} private value() { return 1; } }")
     run(*args)
+    # Parse-only emits the syntax dump even when the name cannot be bound.
+    syntax = run(*args[:-1], source, "--parse-only", "--dump-ast")
+    assert '"name": "missing"' in syntax and '"type": "Program"' in syntax, syntax
     run(*args[:-1], source, error="ESE0143")
     # Local type declarations are rejected during parsing, even in an
     # imported body that the binder never enters.

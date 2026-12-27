@@ -19,6 +19,16 @@
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
+class PrepareModuleDeclarations final : public Phase {
+public:
+    std::string_view Name() const override
+    {
+        return "PrepareModuleDeclarations";
+    }
+
+    bool Perform() override;
+};
+
 class ResolveIdentifiers final : public Phase {
 public:
     static constexpr std::string_view NAME = "ResolveIdentifiers";
