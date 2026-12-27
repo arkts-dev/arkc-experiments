@@ -48,7 +48,6 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/bigIntLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/unaryExpression.h"
