@@ -86,9 +86,10 @@ starts from its entry flow. During generated-code checking, completed
 source operands can already carry narrowing facts that no longer exist in
 the generated scope. Discarding every type indiscriminately loses those facts.
 
-The checker compares interface accessors with the applied field type.
-Reference getters permit covariant results. Primitive results and setter
-parameters must match. A writable optional property must accept `undefined`.
+The checker compares interface accessors with the [applied field type](../../OPEN_LANGUAGE_QUESTIONS.md#19-inherited-setters-and-implicit-field-implementations).
+An implementing field must match the property type exactly. This includes
+`undefined` for optional properties and applies equally to readonly fields.
+Explicit getters can still return a narrower reference type.
 A concrete field takes precedence over an optional interface default.
 An inherited protected field can back a public accessor. This grants no
 extra access on the base class. The subclass exposes only the operations
@@ -201,6 +202,3 @@ coverage and performance results.
   reads therefore consume arena space until the context is released.
   Would a read-only visitor or a shorter borrowing contract meet the
   remaining clients' needs? A borrowed view cannot silently replace a snapshot.
-* **Should a setter-only interface accept a wider field through an adapter?**
-  [Language question 19](../../OPEN_LANGUAGE_QUESTIONS.md#19-inherited-setters-and-implicit-field-implementations)
-  records the rejected case and the exact-signature rule used today.

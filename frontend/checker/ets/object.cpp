@@ -1453,28 +1453,29 @@ static void ValidateFieldContract(Checker *checker, ObjectType *owner, varbinder
             continue;
         }
         auto *expected = ResolveInferredReturnType(checker, signature)->ReturnType();
-        // Report an incompatible value type even if the storage also
-        // rejects writes of undefined through the interface.
-        bool const missingUndefined = contract->HasSetter() &&
-                                      signature->Function()->HasAnyModifier(ir::ModifierFlags::OPTIONAL) &&
-                                      !checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type);
-        if (missingUndefined) {
+        // A field implements the property with its declared storage type.
+        // Return covariance applies only to explicit methods and getters.
+        if (checker->Relation()->IsIdenticalTo(type, expected)) {
+            continue;
+        }
+        if (signature->Function()->HasAnyModifier(ir::ModifierFlags::OPTIONAL) &&
+            !checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
             checker->LogError(diagnostic::IFACE_INVALID_OVERRIDE,
                               {field->Name(), owner->Name(), signature->Owner()->Name()}, node->Start());
+            if (checker->Relation()->IsIdenticalTo(type, checker->RemoveUndefinedType(expected))) {
+                return;
+            }
         }
-        auto *required = missingUndefined ? checker->RemoveUndefinedType(expected) : expected;
-        bool compatible = type->IsNeverType() ||
-                          (type->IsPrimitiveType() || required->IsPrimitiveType()
-                               ? checker->Relation()->IsIdenticalTo(type, required)
-                               : checker->Relation()->IsSubtypeOf(type, required));
-        if (!compatible) {
+        // A narrower return would be valid on an explicit getter. Report
+        // the mismatch against the property in that case.
+        if (checker->Relation()->IsSubtypeOf(type, expected)) {
+            checker->LogError(diagnostic::PROP_INCOMPAT, {type, expected, field->Name()}, node->Start());
+        } else {
             checker->LogError(diagnostic::CANNOT_IMPLEMENT_INCOMPATIBLE_RETURN,
                               {field->Name(), type, owner, contract->Name(), expected, signature->Owner()},
                               node->Start());
         }
-        if (!compatible || missingUndefined) {
-            return;
-        }
+        return;
     }
     for (auto *signature : contract->CallSignatures()) {
         if (!signature->HasSignatureFlag(SignatureFlags::SETTER) || signature->IsExtensionAccessor() ||
@@ -1503,6 +1504,11 @@ static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType 
                 continue;
             }
             auto *property = field->Declaration()->Node()->AsClassProperty();
+            // Object literal classes already implement the property with
+            // methods. Their backing storage has no independent contract.
+            if (property->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER)) {
+                continue;
+            }
             if (checker->ReportInterfaceAccessorTypeMismatchIfNeeded(contract, field->Name(), property->Start())) {
                 return true;
             }

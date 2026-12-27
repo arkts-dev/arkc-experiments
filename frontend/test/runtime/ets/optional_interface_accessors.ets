@@ -40,7 +40,7 @@ interface Readable<T> {
 }
 
 class Present implements Readable<string> {
-    readonly name: string = "present";
+    readonly name: string | undefined = "present";
 }
 
 function read(value: Readable<string>): string | undefined { return value.name; }

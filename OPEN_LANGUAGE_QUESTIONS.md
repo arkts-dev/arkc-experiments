@@ -337,22 +337,20 @@ accept `Object`, while the interface requires an `Item` parameter. The
 signatures differ under question 80. Write an explicit setter accepting
 `Item` to store the value in a wider field.
 
-**Open.** May a field return a narrower reference type for a readonly
-interface property?
+**Decision.** A field must have the same type as the interface property,
+including when the interface is readonly.
 
 ```ets
 interface Label { readonly name?: string }
 class Present implements Label { readonly name: string = "present" }
 ```
 
-The checker accepts this. Every read through `Label` produces a value of
-type `string | undefined`, and the interface grants no writes. The
-[field declaration rule](runtime/plugins/ets/doc/spec/9_classes.rst#field-declarations)
-says the field type and each interface property type must be the same.
-Should we allow covariance for readonly reference results, as we do for
-a getter, or require the exact type for all field implementations?
-Question 63 settles when a default accessor exists. It leaves the result
-type of an explicit implementation open.
+Reject `Present.name`. The property type is `string | undefined`, so
+a field implementing it must include `undefined`. A field of type `Derived`
+also cannot implement a readonly property of type `Base`. Compare the
+types after applying generic arguments to the property and its storage.
+This follows the [field declaration rule](runtime/plugins/ets/doc/spec/9_classes.rst#field-declarations).
+Explicit getters and methods still use the return rules in question 80.
 
 ## 20. Overloads with equal emitted parameters and distinct returns
 

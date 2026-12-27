@@ -82,6 +82,6 @@ cases3:
   - {type: "String", base_value: "''", expected_value: "''", check_type: "string"}
 
 cases4:
-  - {type: "Object | null", base_value: "null", expected_value: "null", check_type: "null"}
+  - {type: "Object | null", base_value: "null", expected_value: "null", check_type: "Object | null"}
   - {type: "null", base_value: "null", expected_value: "null", check_type: "null"}
 
