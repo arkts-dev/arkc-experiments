@@ -1582,47 +1582,20 @@ void Disassembler::Serialize(const pandasm::Record &record, std::ostream &os, bo
 void Disassembler::DumpLiteralArray(const pandasm::LiteralArray &literalArray, std::stringstream &ss) const
 {
     ss << "[";
-    bool firstItem = true;
+    const char *separator = "";
     for (const auto &item : literalArray.literals) {
-        if (!firstItem) {
-            ss << ", ";
-        } else {
-            firstItem = false;
+        ss << separator;
+        separator = ", ";
+        if (item.tag != panda_file::LiteralTag::LITERALARRAY) {
+            ss << LiteralValueToString(item);
+            continue;
         }
-
-        switch (item.tag) {
-            case panda_file::LiteralTag::INTEGER: {
-                ss << std::get<uint32_t>(item.value);  // CC-OFF(G.EXP.30-CPP) false positive
-                break;
-            }
-            case panda_file::LiteralTag::DOUBLE: {
-                ss << std::get<double>(item.value);
-                break;
-            }
-            case panda_file::LiteralTag::BOOL: {
-                ss << std::get<bool>(item.value);
-                break;
-            }
-            case panda_file::LiteralTag::STRING: {
-                ss << "\"" << std::get<std::string>(item.value) << "\"";
-                break;
-            }
-            case panda_file::LiteralTag::LITERALARRAY: {
-                std::string offsetStr = std::get<std::string>(item.value);
-                const int hexBase = 16;
-                const char *begin = offsetStr.data();
-                uint32_t litArrayOffset = 0;
-                litArrayOffset = strtoul(begin, nullptr, hexBase);
-                pandasm::LiteralArray litArray;
-                GetLiteralArrayByOffset(&litArray, panda_file::File::EntityId(litArrayOffset));
-                DumpLiteralArray(litArray, ss);
-                break;
-            }
-            default: {
-                UNREACHABLE();
-                break;
-            }
-        }
+        const auto &offset = std::get<std::string>(item.value);
+        constexpr int HEX_BASE = 16;
+        auto id = static_cast<uint32_t>(strtoul(offset.c_str(), nullptr, HEX_BASE));
+        pandasm::LiteralArray nested;
+        GetLiteralArrayByOffset(&nested, panda_file::File::EntityId(id));
+        DumpLiteralArray(nested, ss);
     }
     ss << "]";
 }

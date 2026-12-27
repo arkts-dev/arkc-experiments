@@ -51,6 +51,24 @@ def check_component_owner(abc, external):
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
+    source, abc, listing = root / "fields.ets", root / "fields.abc", root / "fields.pa"
+    source.write_text("""module fields
+export @interface Fields {
+    longs: ValueArray<long> = [4294967297, -4294967297]
+    fractions: ValueArray<float> = [1.25f, -0.5f]
+}
+@Fields
+export class Owner {}
+""")
+    run(compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}", source, f"--output={abc}")
+    run(runtime.with_name("ark_disasm"), abc, listing)
+    text = listing.read_text()
+    assert "i64[] longs = [4294967297, -4294967297]" in text, text
+    assert "f32[] fractions = [1.25, -0.5]" in text, text
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
     first, second = root / "ui/view.ets", root / "api/view.ets"
     entry = root / "entry.ets"
     first.parent.mkdir()
