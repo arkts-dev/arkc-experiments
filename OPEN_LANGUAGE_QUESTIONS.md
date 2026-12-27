@@ -1240,6 +1240,19 @@ require an explicit member type or use its standalone `int` type and
 widen to `long`. A declaration currently reports an ambiguity. A call
 with the same parameter type accepts the literal and passes a `long`.
 
+**Also open.** Should every context accept a representable immutable local
+as it accepts a fresh integer literal? For `const n = 3 + 5`, the current
+checker accepts `let x: byte = n`, assignment to a byte and initializing
+elements of `byte[]` or `[byte]`. It rejects returning `n` from a function
+whose return type is `byte` and passing it to a byte parameter. A mutable
+local has no such narrowing. An explicit `as byte` still checks the range.
+
+The first applicable overload wins when the argument is a real literal.
+For rest overloads accepting `float` then `double`, `0.0` and `-1.25` fit
+the first exactly. `0.1` requires the second. Should real literals always
+keep their written precision in calls, as they currently do in a local
+variable declaration?
+
 ## 59. Which width governs constant integer arithmetic?
 
 ```ets
@@ -1839,3 +1852,66 @@ An independent local name may also denote a different module.
 The same lookup rule applies to `export {f as g} from "./source"`.
 See the [negative test](frontend/test/ast/parser/ets/re_export/namespace_not_local.ets)
 and the [importer](frontend/test/runtime/ets/re_export_class/import_class.ets).
+
+## 88. Should character formatting require an explicit conversion?
+
+```ets
+function render(c: char): string { return `<${c}>`; }
+const a = `<${c'λ'}>`;
+const b = "<" + c'λ' + ">";
+```
+
+**Current behavior.** All three forms produce the same text for the same
+character. Before the constant evaluator changed, a written character could
+trigger ESE4201 even though the same value in a parameter was formatted
+correctly. This also depended on whether other operands were constant.
+
+**Open.** Should both concatenation and interpolation keep this conversion?
+The [string context rules](runtime/plugins/ets/doc/spec_700/6_conversions.rst#L165)
+do not list `char` explicitly. [Interpolation](runtime/plugins/ets/doc/spec_700/7_expressions.rst#L8097)
+uses the same rules as concatenation. Any restriction should apply during
+type checking and be independent of constant evaluation.
+
+## 89. Can a declaration named Array change bracket syntax?
+
+**Current behavior.** A visible declaration named `Array` can affect
+`new int[n](fill)` because the generated call looks up `Array.create` in
+the original lexical scope. A written arrow selects the constructor instead.
+A callable passed by name is a fill value.
+
+**Open.** Should bracket syntax always use the language array type while a
+written `Array.create` continues to use lexical lookup?
+
+## 90. Which errors must an importer report in an unused source body?
+
+Suppose a client imports `read` from this file. Vary the body of `unused`
+one line at a time.
+
+```ets
+export function read(): int { return 7; }
+function unused(): void {
+    missing();
+    let a: int = "wrong";
+    let b = "text" - 2;
+    const n: byte = 150;
+    let items = new int[-1](0);
+    let z = 1 / 0;
+}
+```
+
+**Current behavior.** The first two errors wait until compilation of the
+producer. The last four can fail the import. Duplicate declarations are a
+separate check during scope construction. The [module tests](frontend/test/options/modules.py)
+cover the distinction.
+
+**Decision on zero divisors.** A precise compile-time error is optional.
+With two known integers the evaluator currently reports ESY0273. With a
+runtime numerator, `f() / 0` and `f() % 0` each call `f` once before
+raising `ArithmeticError`. See the [runtime test](frontend/test/runtime/ets/typed_constants.ets).
+
+**Open.** Should ordinary function body errors belong to the producer?
+A trial that kept declaration and module initialization checks deferred
+all six examples. On the Preso demo it examined 4,131 declaration initializers
+and 50 module assignments in place of 28,009 candidate expressions.
+The demo ABC matched. The implementation retains the checks because the
+trial also changed acceptance of invalid operands, ranges and array sizes.

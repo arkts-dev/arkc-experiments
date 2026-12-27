@@ -7,7 +7,7 @@ Use this file for work under `compiler/lowering/` together with the repository-l
 | Attribute | Value |
 |-----------|--------|
 | **Name** | Compiler Lowering |
-| **Purpose** | Transforms **high-level syntax** into **low-level syntax**; both input and output are **AST trees** (AST → AST). Desugaring (e.g. syntax sugar, lambdas) is implemented here. Phases are split into **pre-checker** and **post-checker** phases. |
+| **Purpose** | Prepare syntax and declarations for binding and checking, then lower executable bodies to typed IR. |
 | **Primary Language** | C++ |
 
 ## Directory Layout
@@ -16,10 +16,11 @@ Use this file for work under `compiler/lowering/` together with the repository-l
 compiler/lowering/
 ├── phase.*, checkerPhase.*, plugin_phase.*   # Phase framework and plugins
 ├── resolveIdentifiers.*, scopesInit/        # Identifier resolution and scope initialization
-├── util.*, util-inl.h                    # Lowering utilities
+├── util.*                                 # Lowering utilities
 └── ets/               # ETS-specific lowering
-    ├── *Lowering.cpp/h    # Literals, lambda, enum, optional, rest/spread, boxing, etc.
-    ├── *Phase.cpp/h      # Destructuring, decl gen, primitive conversion, etc.
+    ├── syntaxLowering.*   # Source desugaring before scope creation
+    ├── enumLowering.*     # Enum declarations and implicit successors
+    ├── declGenPhase.*     # Declaration output
     ├── topLevelStmts/    # Top-level statement handling
     └── Other helpers (boxingForLocals, etc.)
 ```
@@ -28,12 +29,13 @@ compiler/lowering/
 
 | Method | Description | Typical use |
 |--------|--------------|-------------|
-| **ArenaAllocator::New\<T\>(...)** | Allocate node via static allocator API (no allocator instance needed) | `ArenaAllocator::New<ir::Identifier>(...)`, `ArenaAllocator::New<ir::OpaqueTypeNode>(...)`; e.g. boxingForLocals, restArgsLowering |
-| **ctx->AllocNode\<T\>(...) / checker->AllocNode\<T\>(...)** | Allocate via Context/Checker allocator | implicitConversionLowering, fixedarrayLowering (OpaqueTypeNode, BlockExpression, etc.) |
-| **parser->CreateFormattedExpression(str, nodes) / CreateFormattedStatement** | Template string → AST: source snippet with placeholders (e.g. `"let @@I1 = new Array<@@T2>(@@E3);"`), `@@I`/`@@T`/`@@E` for identifier/type/expression; parser parses to AST | objectLiteralLowering, defaultParametersLowering, fixedarrayLowering |
-| **Gensym(allocator)** | Unique temporary identifier node (`ir::Identifier`), prefix `gensym%%_` | Use with CreateFormatted* as temp names; see util.h/util.cpp |
+| **ctx->AllocNode\<T\>(...) / checker->AllocNode\<T\>(...)** | Allocate a node in the compilation arena | Field accessors and initialized array calls |
+| **parser->CreateFormattedExpression(str, nodes)** | Parse a source snippet with placeholders for existing nodes | Anonymous constant exports |
+| **Gensym(context)** | Unique temporary identifier node (`ir::Identifier`) | Default parameters and method bridges |
 
-Prefer **CreateFormatted*** + **Gensym** for full statements/expressions; use **AllocNode** / **ArenaAllocator::New** for single nodes or small trees. Set `SetParent`/`SetRange` on new nodes, then re-bind/re-check as needed (see below).
+Prefer formatted construction and `Gensym` for full statements and expressions.
+Use `AllocNode` for single nodes or small trees. Set the parent and source
+range on new nodes. Bind and check the new declarations as described below.
 
 ## Binding and checking generated declarations
 
@@ -53,7 +55,7 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
   bodies reach the instruction emitter through typed IR.
 - **Execution**: Precondition → Perform → Postcondition. Ensures the phase can run and its output is valid for the next phase or compiler/core.
 - **Timing**: **Pre-checker phases** (scope/identifier setup, some desugaring) and **post-checker phases** (code injection and restructuring using type info).
-- **By role**: Core (TopLevelStatements, ScopesInitPhase, ResolveIdentifiers, CheckerPhase); desugaring (DefaultParametersLowering, OptionalLowering); code injection (ObjectLiteralLowering, UnboxPhase, …); restructuring (StackfulClosureLowering, AsyncMethodLowering, GenericBridgesPhase, …).
+- [Frontend phases](../../docs/lowering-phases.md) describes the source and typed transformations.
 - **Plugins**: plugins-after-parse and plugins-after-check.
 - **Debug helper**: `--dump-ets-src-before-phases=PhaseId`, `--dump-ets-src-after-phases=PhaseId`;
 
@@ -64,24 +66,23 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
   order. Prefer generating typed operations directly. Keep repair paths limited
   to users that still require them.
 - **Program coverage**:
-  - If a lowering only rewrites function bodies and does not change externally visible declarations, prefer body-only execution strategy (`PhaseForBodies`) except stdlib-special flows.
-  - If a lowering changes externally visible declarations, run it for main program and dependencies (`PhaseForDeclarations`).
+  - If a lowering only rewrites function bodies and does not change externally visible declarations, prefer the programs selected for emission (`PhaseForProgramsToBeEmitted`) except stdlib-special flows.
+  - If a lowering changes externally visible declarations, run it for the main program and dependencies (`PhaseForSourcePrograms` for source and handwritten declarations, `PhaseForAllPrograms` when binary declarations are relevant).
 - **AST API usage**: prefer `Iterate*`/`TransformChildren*` traversal APIs, state explicit preconditions/postconditions, and keep checker free of structural AST mutations.
 
 ### Phase Quick Reference
 
-**1. Core**: TopLevelStatements, ScopesInitPhase, ResolveIdentifiers, CheckerPhase.
-**2. Desugaring**: DefaultParametersLowering, OptionalLowering, OpAssignmentLowering.
-**3. Code injection**: UnboxPhase, BoxingForLocals, ObjectLiteralLowering, InterfaceObjectLiteralLowering.
-**4. Restructuring**: StackfulClosureLowering, AsyncMethodLowering, EnumLoweringPhase, GenericBridgesPhase.
-**5. Special/optimization**: ConstantExpressionLowering, ResizableArrayConvert, StringConstantsLowering.
-**6. Typed bodies**: BuildTypedBodies, MethodBridgesPhase, UnboxPhase.
+See [GetPhaseList](phase.cpp) for the execution order. `SyntaxLowering`
+includes optional chains. [Constant facts](../../checker/constantFacts.cpp)
+belong to checking. [Typed body construction](../tir/build.cpp) joins
+adjacent constant string parts. `InterfaceObjectLiteralLowering` prepares
+implementations before `MethodBridgesPhase` and `UnboxPhase`.
 
 ## Responsibilities
 
 - **Phase ordering**: Pre-checker and post-checker phases; order and dependencies via phase/checkerPhase.
-- **High-level → low-level**: AST-to-AST transforms (desugaring, lambda, literals, rest/spread, optional args, enum, map literals, generic bridges).
-- **Scope**: Scope initialization phases (scopesInit, savedBindingsCtx) feed compiler/core for register allocation and emission.
+- **Lowering** prepares declarations and builds executable operations from checked expressions.
+- **Scope** initialization supplies bindings for later phases and emission.
 
 ## Dependencies
 

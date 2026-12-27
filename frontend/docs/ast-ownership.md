@@ -36,6 +36,12 @@ after the last import. Binding can then visit declarations in the order it
 needs without sorting the tree it receives. Jump targets and copied annotations
 are established in separate phases after binding and before source checking.
 
+An expression can have a [checked constant value](../checker/constantFacts.cpp)
+without being a literal. The checker records successful evaluations on the
+original occurrences. In particular, a known condition can affect flow even
+when the compiler retains both arms for diagnostics. A typed operation uses
+the selected arithmetic width before any conversion to the destination.
+
 ## Structure, origins and lifetimes
 
 * A live child has one owner. A module is a root only when its program
@@ -54,6 +60,10 @@ are established in separate phases after binding and before source checking.
   once. Scope initialization visits the re-export specifiers without
   declaring forwarded names as locals. A namespace qualifier belongs to
   the export only. See [re-exports](import_export.md#65-re-export).
+* The parsed interface field owns its type annotation. Its name is an
+  identifier without a type child. During desugaring each accessor gets
+  its own annotation. Declaration output can still refer to the written
+  field through the accessor's origin.
 * Use an explicit list edit for insertion, deletion or reordering. Keep
   membership stable inside ordinary callbacks. The index-based block and
   class body loops also visit appended entries. Insertion before the cursor,
@@ -107,9 +117,9 @@ The [call target phase](../compiler/lowering/ets/extensionAccessorLowering.cpp)
 materializes missing arrow parameters and binds extension receiver references.
 It leaves trailing lambdas, omitted arguments and the receiver at each call
 in their checked form. Typed body construction handles these calls and
-class invocations. It consumes checked chains directly and preserves short
-circuiting and receiver evaluation count. The same rules apply with or
-without a plugin.
+class invocations. [Syntax lowering](../compiler/lowering/ets/syntaxLowering.cpp)
+has already made the single receiver evaluation and the nullish branch of
+an optional chain explicit. The same rules apply with or without a plugin.
 
 Once a body is [installed](../compiler/tir/value.cpp), the function no
 longer owns the source block. Its retained source link is for inspection.
@@ -175,8 +185,9 @@ The field test snapshots the same tree after binding and after checking,
 then runs accessor construction and examines the resulting groups.
 The plugin tests check the registration windows, failed plan rollback,
 deferred body transformations, source arguments and a single lint pass.
-The [AST verification report](ast-verification.md) records the historical
-baseline before removal of the SDK Node adapter.
+The [AST verification report](ast-verification.md) includes the migration
+to the native SDK driver. [Lowering verification](lowering-verification.md)
+uses that driver on both sides of the comparison.
 
 ## Questions for review
 
