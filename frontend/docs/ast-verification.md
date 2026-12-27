@@ -1,8 +1,9 @@
 # AST verification on FastVerify
 
-This report records the AST migration before removal of the generated
-compiler API and SDK Node adapter. For the current plugin interface, see
-[ArkTS compiler plugins](../public/README.md).
+The [native driver results](#native-compiler-driver) cover retirement of the
+generated compiler API and SDK Node adapter. The original measurements
+below record the earlier AST migration. For the current plugin interface,
+see [ArkTS compiler plugins](../public/README.md).
 
 The final compiler in this comparison is [3b031ac28](https://github.com/arkts-dev/arkc-experiments/commit/3b031ac28c52660fb7705824905c0dab48ac0c42).
 The baseline is [1e944b794](https://github.com/arkts-dev/arkc-experiments/commit/1e944b794b8d69b260b2122689be32cfe52ab946)
@@ -300,3 +301,104 @@ All nine workloads produced byte-identical ABC files across the two
 compilers and every timed pair. The generated declaration output also
 matched on every run. These comparisons cover the benchmark inputs.
 They are separate from the complete ArkUI3 bytecode comparison above.
+
+## Native compiler driver
+
+[1664c071d](https://github.com/arkts-dev/arkc-experiments/commit/1664c071d58e27790a3884878422903ec721e64d)
+retired the generated compiler ABI. The SDK now starts the compiler with
+an explicit source list. The native memo plugin uses the two
+[public C++ headers](../public/README.md). Its only direct compiler library
+dependency is `libes2panda-public.so`. All 71 imported compiler symbols
+belong to `ark::es2panda::plugin`. A separate Linux packaging check compiled
+and linked the plugin against the staged headers.
+
+### Verification after retirement
+
+I repeated the FastVerify matrix in the stackless interpreter with JIT and
+OSR disabled. The comparison for this table is the [earlier AST run](#correctness).
+The counts include 128 successful tests from ignore lists.
+
+| Suite | Listed | Passed | Known failures | New failures | Excluded |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AST diagnostics | 2,826 | 2,791 | 35 | 0 | 0 |
+| Parser | 619 | 619 | 0 | 0 | 0 |
+| Warnings | 24 | 24 | 0 | 0 | 0 |
+| Source dumper | 3,311 | 3,273 | 38 | 0 | 0 |
+| Runtime | 2,216 | 2,151 | 43 | 0 | 22 |
+| Functional | 2,965 | 2,731 | 168 | 0 | 66 |
+| Common | 231 | 221 | 7 | 0 | 3 |
+| SDK | 130 | 130 | 0 | 0 | 0 |
+| CTS 7.0 | 31,673 | 26,291 | 5,073 | 0 | 309 |
+| Total | 43,995 | 38,231 | 5,364 | 0 | 400 |
+
+All seven additional checks passed. The known failure IDs matched in
+every suite. A separate comparison of failure steps, exit codes and first
+diagnostics reproduced the earlier results. The two CTS tag warnings
+remain. During development, the new field rule exposed a CTS template
+that used a field of type `null` to implement a property of type
+`Object | null`. The positive template now declares the exact type in
+both copies. Negative tests cover the original mismatch. See [field contracts](../../OPEN_LANGUAGE_QUESTIONS.md#19-inherited-setters-and-implicit-field-implementations).
+No ignore or exclusion list changed.
+
+* The 29 native test executables passed 418 tests. Six were disabled.
+  The net decrease of 12 reflects removal of C API tests and replacement
+  of checks that still apply with native fixtures. The API integration,
+  naming, generator and runtime dependency checks passed.
+* The 266 interpreter targets, coroutines, debugger attachment, 97 module
+  commands, 76 probes, linker, proxy, generic and binary checks passed.
+* The clean SDK build, ANI checks and all 185 ArkUI3 targets in 54 packages
+  passed, including 131 Preso tests. Each of 25 traced SDK compilations
+  ran one checker phase, one memo hook after checking and one typed body
+  pass. All 157 ABC files matched the previous AST run byte for byte.
+
+These results cover Linux x64 and the checked-in debug builds. Live
+provider access and Vulkan were disabled. No workload requested JavaScript
+debug erasure. The driver rejects that operation. I checked the GN source
+lists against CMake but did not build with GN or cross-compile the SDK.
+
+### Paired runs with the native driver
+
+The baseline is the saved pre-AST compiler at `1e944b794`. These runs used
+the same nine inputs as the [earlier benchmark](#paired-compilation-runs).
+Both sides used their own uninstrumented SDK entry point for Preso and the
+same source lists. The standalone CLI workloads used `--thread=0 --opt-level=2`.
+I gave both copies of each configuration the benchmark output directory.
+Each workload had one warm-up per compiler. I alternated the order of the
+two fresh processes in each pair and left CPU placement to the OS.
+Timing used a monotonic clock with the test workers stopped.
+
+Wall times are medians. Changes are medians of the per-pair percentages
+with 95% bootstrap intervals from 10,000 resamples. A negative change
+means a shorter compile time.
+
+| Workload | Pairs | Wall ms before → after | Paired change | 95% interval | Peak MiB before → after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Empty file | 30 | 32.80 → 31.77 | −3.12% | −3.39% to −1.85% | 28.2 → 27.0 |
+| 400 declarations | 12 | 428.78 → 434.78 | +0.85% | −0.88% to +2.16% | 37.0 → 35.7 |
+| 8,192 elements | 12 | 78.78 → 78.85 | +0.21% | −0.75% to +2.80% | 40.3 → 39.3 |
+| Standard library | 8 | 5,378.03 → 5,371.14 | −0.10% | −0.73% to +0.61% | 215.6 → 211.1 |
+| Preso library | 10 | 2,965.55 → 2,901.09 | −1.93% | −2.65% to −1.48% | 379.9 → 317.2 |
+| Preso demo | 10 | 3,002.19 → 2,928.65 | −1.95% | −3.52% to −1.56% | 407.2 → 342.6 |
+| Preso creator | 10 | 1,098.30 → 1,039.30 | −5.27% | −5.84% to −4.74% | 278.7 → 244.3 |
+| Preso player | 10 | 1,156.88 → 1,093.90 | −5.30% | −5.58% to −5.06% | 286.1 → 249.5 |
+| Preso tests | 10 | 1,472.17 → 1,409.63 | −4.18% | −5.67% to −3.08% | 305.0 → 261.8 |
+
+For the standalone compiler, peak RSS is the high-water mark reported by
+`wait4` in the timed runs. The new SDK uses a Node launcher and a separate
+compiler. A single process's peak misses part of that cost. For Preso I
+measured the whole process tree in four extra pairs per workload. I
+sampled proportional set size (PSS) from Linux `smaps_rollup` at roughly
+20 ms intervals, summed it across the live processes at each sample and
+took the median of the observed peaks. PSS apportions shared pages among
+processes that map them. Sampling can miss short peaks. Compare each row
+with its own baseline.
+
+The Preso workload medians fell by 1.93% to 5.30% in paired time and
+34.4 to 64.6 MiB in sampled peak PSS. Timing intervals include zero for
+the standard library, declaration generation and the large array. The
+results include all compiler and SDK driver changes since the baseline.
+They cannot isolate the effect of retiring the C API.
+
+Both compilers produced identical ABC files across all 112 timed pairs
+and the 20 extra memory pairs. The generated declarations matched in
+every pair that produced them.
