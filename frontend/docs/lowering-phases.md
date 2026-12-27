@@ -93,7 +93,11 @@ is replaced with
 - `ScopesInitPhase` creates lexical scopes and declaration bindings for
   the resulting tree, including generated temporaries.
 
-- `InterfacePropertyDeclarationPhase`: handle property declarations in interfaces.
+- `SyntaxLowering` also turns interface properties into accessors before
+  scope creation. A readonly property has only a getter. Only a written
+  `?` supplies defaults. An explicit union with `undefined` still requires
+  an implementation. The checker matches class fields to resolved accessor
+  signatures after substituting type arguments.
 ```
 interface I {
   v: int
@@ -127,7 +131,10 @@ interface I {
   See [AST ownership](ast-ownership.md) for the phase and hook contracts.
 
 - Typed body construction applies enum payload conversions and converts conditional arms before merging their results.
-- Typed body construction lowers checked optional chains for every compilation.
+- Typed body construction emits the checked null test and conditional branches
+  for optional chains. For string addition it joins adjacent string constants
+  on the left spine. A grouped right operand is evaluated separately so calls,
+  conversions and exceptions keep their source order.
 
 ```
 enum Commands {

@@ -498,11 +498,14 @@ checker::Type *Checker::FixOptionalVariableType(varbinder::Variable *const bindi
 {
     ES2PANDA_ASSERT(bindingVar != nullptr);
     if ((flags & ir::ModifierFlags::OPTIONAL) != 0) {
-        ES2PANDA_ASSERT(bindingVar != nullptr);
-        auto *variableType = bindingVar->TsType() != nullptr ? bindingVar->TsType() : GlobalTypeError();
-        bindingVar->SetTsType(!variableType->IsTypeError()
-                                  ? checker::CreateUnionType(this, {GlobalUndefinedType(), variableType})
-                                  : variableType);
+        // An optional field annotation already includes undefined. Preserve
+        // its resolved type and constituent order.
+        auto *type = bindingVar->TsType();
+        if (type == nullptr) {
+            bindingVar->SetTsType(GlobalTypeError());
+        } else if (!type->IsTypeError() && !Relation()->IsSubtypeOf(GlobalUndefinedType(), type)) {
+            bindingVar->SetTsType(checker::CreateUnionType(this, {GlobalUndefinedType(), type}));
+        }
     }
     return bindingVar->TsType();
 }

@@ -640,6 +640,45 @@ export function size(values: int[] = [1, 2], n: int = values.length): int { retu
     assert text.count("export { x as old, y as fresh };") == 1, text
     assert "export function size(values?: Array<int>, n?: int): int;" in text, text
 
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    app, entry = root / "app.abc", root / "app.ets"
+    config = root / "arktsconfig.json"
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets", "other.ets", "contract.ets"]}))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}", f"--output={app}"]
+    (root / "other.ets").write_text("module other\nexport interface Feature { tag?: string; }")
+    (root / "contract.ets").write_text("""module contract
+export interface Feature<T> { value?: T; }
+export interface Left<T> extends Feature<T> {}
+export interface Right<T> extends Feature<T> {}
+export interface Both<T> extends Left<T>, Right<T> {}
+""")
+    entry.write_text("""module app
+import {Feature as Unrelated} from "other";
+import {Both as Contract, Feature} from "contract";
+export class Row implements Contract<string> { value?: string; }
+export class Label implements Unrelated { tag?: string; }
+export class Direct implements Feature<string> { value?: string; tag?: int; }
+function update(x: Feature<string>): void { x.value = "changed"; }
+function main(): void {
+    let row = new Row();
+    update(row);
+    console.log(row.value, new Direct().tag);
+}
+""")
+    run(*args, "--simultaneous")
+    execute(app, expected="changed undefined")
+    # An unrelated interface of the same name must not change the written fields.
+    declaration = root / "app.d.ets"
+    run(*args, "--generate-decl:enabled", f"--generate-decl:path={declaration}", entry)
+    text = declaration.read_text()
+    assert text.count("public value?: (string | undefined);") == 2, text
+    assert "public tag?: (int | undefined);" in text, text
+    entry.write_text("module app\ninterface Duplicate { value?: string; value?: int; }")
+    diagnostics = run(*args, entry, error="ESE0351")
+    assert diagnostics.count("ESE0351") == 1, diagnostics
+
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     app = root / "app.abc"

@@ -15,6 +15,7 @@
 
 #include "compiler/lowering/ets/syntaxLowering.h"
 
+#include "compiler/lowering/ets/interfacePropertyDeclarations.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
@@ -202,6 +203,13 @@ bool SyntaxLowering::PerformForProgram(parser::Program *program)
         if (node->IsTSArrayType() && !node->AsTSArrayType()->IsAnnotationField()) {
             return ArrayReference(ctx, node->AsTSArrayType());
         }
+        if (node->IsTSInterfaceBody()) {
+            auto *body = node->AsTSInterfaceBody();
+            if (source) {
+                LowerIndexSignature(ctx, body, body->Body());
+            }
+            LowerInterfaceProperties(ctx, body);
+        }
         if (!source) {
             return node;
         }
@@ -211,8 +219,6 @@ bool SyntaxLowering::PerformForProgram(parser::Program *program)
             return LowerChain(ctx, node->AsChainExpression());
         } else if (node->IsClassDefinition()) {
             LowerIndexSignature(ctx, node, node->AsClassDefinition()->BodyForUpdate());
-        } else if (node->IsTSInterfaceBody()) {
-            LowerIndexSignature(ctx, node, node->AsTSInterfaceBody()->Body());
         }
         return node;
     };
@@ -232,6 +238,9 @@ bool SyntaxLowering::PostconditionForProgram(const parser::Program *program)
             return function->HasBody() && function->Body()->IsExpression();
         }
         if (node->IsIndexSignature()) {
+            return true;
+        }
+        if (node->IsClassProperty() && node->Parent()->IsTSInterfaceBody()) {
             return true;
         }
         return module && ((node->IsMemberExpression() && node->AsMemberExpression()->IsOptional()) ||

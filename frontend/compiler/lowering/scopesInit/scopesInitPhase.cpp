@@ -725,6 +725,13 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
         ES2PANDA_ASSERT(method->Function() != nullptr &&
                         (method->Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) == 0U);
 
+        if (method->Function()->IsInterfaceProperty() && method->IsGetter()) {
+            // A generated pair represents one property. Report the conflict
+            // once, at whichever declaration was written second.
+            auto *previous = found->Declaration()->Node()->AsMethodDefinition()->Id();
+            auto pos = previous->Start().index > methodName->Start().index ? previous->Start() : methodName->Start();
+            Binder()->ThrowRedeclaration(pos, methodName->Name(), varbinder::DeclType::FUNC);
+        }
         AddOverload(method, found);
 
         // default params overloads
@@ -981,8 +988,16 @@ void ScopesInitPhase::VisitClassDefinition(ir::ClassDefinition *classDef)
 
 void ScopesInitPhase::VisitTSInterfaceBody(ir::TSInterfaceBody *interfBody)
 {
-    for (auto *property : interfBody->Body()) {
-        CallNode(property);
+    // Explicit methods lead an overload group, even when a property with
+    // the same name appears first in source. Bind each method exactly once.
+    for (bool generated : {false, true}) {
+        for (auto *member : interfBody->Body()) {
+            bool const property = member->IsMethodDefinition() &&
+                                  member->AsMethodDefinition()->Function()->IsInterfaceProperty();
+            if (generated == property) {
+                CallNode(member);
+            }
+        }
     }
     FilterOverloads(interfBody->Body());
 }

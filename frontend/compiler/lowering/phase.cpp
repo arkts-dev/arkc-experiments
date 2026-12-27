@@ -28,7 +28,6 @@
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
-#include "compiler/lowering/ets/interfacePropertyDeclarations.h"
 #include "compiler/lowering/ets/internalAPICheck.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
@@ -108,7 +107,6 @@ std::vector<Phase *> GetPhaseList()
         new DefaultParametersLowering,
         new ScopesInitPhase,
         new DeclarationLint,
-        new InterfacePropertyDeclarationsPhase,  // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
         new ConstantExpressionLowering,
         new ArrayConversionLowering,
         new MetadataDeserializationPhase,

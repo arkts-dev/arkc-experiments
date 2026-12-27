@@ -27,6 +27,7 @@
 #include "generated/diagnostic.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/newClassInstanceExpression.h"
@@ -169,8 +170,14 @@ public:
         if (node->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
             checker_->LogDiagnostic(diagnostic::LINT_LATE_INITIALIZATION, node->Key()->Start());
         }
-        if (node->HasAnyModifier(ir::ModifierFlags::OPTIONAL) && node->Parent()->IsTSInterfaceBody()) {
-            checker_->LogDiagnostic(diagnostic::LINT_OPTIONAL_INTERFACE_PROPERTY, node->Key()->Start());
+        Iterate(node);
+    }
+
+    void VisitMethodDefinition(ir::MethodDefinition *node) override
+    {
+        if (node->IsGetter() && node->Parent()->IsTSInterfaceBody() &&
+            node->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
+            checker_->LogDiagnostic(diagnostic::LINT_OPTIONAL_INTERFACE_PROPERTY, node->Id()->Start());
         }
         Iterate(node);
     }
