@@ -302,10 +302,6 @@ semantic:
   id: 336
   message: "this cast should never fail"
 
-- name: CHAR_TO_STR_CONVERSION
-  id: 4201
-  message: "Implicit 'char->string' conversion disallowed."
-
 - name: CIRCULAR_DEPENDENCY
   id: 308
   message: "Circular dependency detected for identifier: {}"

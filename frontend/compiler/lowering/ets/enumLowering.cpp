@@ -18,8 +18,6 @@
 #include "checker/checker.h"
 #include "checker/constantOperations.h"
 #include "checker/types/ets/enumType.h"
-#include "checker/types/type.h"
-#include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "enumLowering.h"
@@ -67,7 +65,6 @@
 #include "ir/typeNode.h"
 #include "lexer/token/number.h"
 #include "util/es2pandaMacros.h"
-#include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
 
@@ -136,7 +133,8 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ir::TSEnumDeclaration *decl, b
             hasLoggedError = true;
             continue;
         }
-        if (init == nullptr || !init->IsLiteral()) {
+        auto value = init == nullptr ? std::nullopt : context_->GetChecker()->ConstantValue(init);
+        if (!value) {
             continue;  // Binary metadata has no initializer. The constructor checks runtime values.
         }
 
@@ -149,15 +147,15 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ir::TSEnumDeclaration *decl, b
         };
 
         if constexpr (TYPE_NODE == STRING) {
-            require(init->IsStringLiteral());
+            require(std::holds_alternative<util::StringView>(*value));
             continue;
         }
 
-        if (!require(init->IsNumberLiteral())) {
+        if (!require(std::holds_alternative<lexer::Number>(*value))) {
             continue;
         }
 
-        auto const &number = init->AsNumberLiteral()->Number();
+        auto const &number = std::get<lexer::Number>(*value);
         if constexpr (TYPE_NODE == INT) {
             if (decl->TypeAnnotation() != nullptr) {
                 require(number.CanGetValue<int32_t>());
@@ -170,7 +168,7 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ir::TSEnumDeclaration *decl, b
         } else if constexpr (TYPE_NODE == LONG) {
             require(number.CanGetValue<int64_t>());
         } else if constexpr (TYPE_NODE == FLOAT) {
-            require(number.IsFloat());
+            require(number.IsFloat() || (number.IsInteger() && number.IntegerFitsFloating<float>()));
         } else if constexpr (TYPE_NODE == BYTE) {
             require(number.CanGetValue<int8_t>());
         } else if constexpr (TYPE_NODE == SHORT) {
@@ -515,46 +513,47 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateEnumClassByPrimitiveType(ir::TSEn
     return nullptr;
 }
 
-static std::optional<lexer::Number> ImplicitValue(const ir::TSEnumMember *previous)
+static std::optional<lexer::Number> ImplicitValue(const checker::Checker *checker, const ir::TSEnumMember *previous)
 {
     if (previous == nullptr) {
         return lexer::Number(0);
     }
-    auto *init = previous->Init();
-    if (init == nullptr || !init->IsNumberLiteral()) {
+    auto number = previous->Init() == nullptr ? std::nullopt : checker->ConstantNumber(previous->Init());
+    if (!number || number->ConversionError() || !number->IsInteger()) {
         return std::nullopt;
     }
-    auto const &number = init->AsNumberLiteral()->Number();
-    if (number.ConversionError() || !number.IsInteger()) {
-        return std::nullopt;
-    }
-    return checker::constant::Arithmetic(lexer::TokenType::PUNCTUATOR_PLUS, number, lexer::Number(1));
+    return checker::constant::Arithmetic(lexer::TokenType::PUNCTUATOR_PLUS, *number, lexer::Number(1));
 }
 
 ir::AstNode *EnumLoweringPhase::LowerEnum(ir::TSEnumDeclaration *decl)
 {
+    auto *checker = context_->GetChecker();
     bool runtimeInitializer = false;
+    bool invalid = false;
     const ir::TSEnumMember *previous = nullptr;
     for (auto *node : decl->Members()) {
         auto *member = node->AsTSEnumMember();
         if (member->IsGenerated()) {
+            if (invalid) {
+                continue;
+            }
             if (runtimeInitializer) {
                 LogError(diagnostic::ENUM_IMPLICIT_AFTER_NON_CONST_INIT, {}, member->Start());
                 // Keep the constructor calls for checking the explicit initializers.
                 // Never repeat a runtime expression to recover from this error.
                 member->SetImplicitValue(AllocNode<ir::NumberLiteral>(lexer::Number(0)));
-            } else if (auto value = ImplicitValue(previous)) {
+            } else if (auto value = ImplicitValue(checker, previous)) {
                 member->SetImplicitValue(AllocNode<ir::NumberLiteral>(*value));
             }
-        } else if (member->Init() != nullptr && !member->Init()->IsLiteral()) {
-            runtimeInitializer = true;
+        }
+        if (auto *init = member->Init()) {
+            invalid |= !checker->PrepareEnumValue(init, decl->TypeAnnotation());
+            runtimeInitializer |= !checker->ConstantValue(init).has_value();
         }
         previous = member;
     }
-    // Implicit successors use the original arithmetic width, even for an explicit long base.
-    ConvertEnumValues(context_->diagnosticEngine, decl);
     auto const flags = GetDeclFlags(decl);
-    if (!flags.IsValid()) {
+    if (invalid || !flags.IsValid()) {
         return decl;
     }
     return decl->TypeAnnotation() != nullptr ? LowerAnnotatedEnum(decl, flags) : LowerInferredEnum(decl, flags);
@@ -612,12 +611,15 @@ ir::AstNode *EnumLoweringPhase::LowerInferredEnum(ir::TSEnumDeclaration *enumDec
     bool hasLoggedError = false;
     bool hasLongLiteral = false;
     auto const &members = enumDecl->Members();
-    auto witness = std::find_if(members.begin(), members.end(), [first = members.front()](auto *member) {
+    auto *checker = context_->GetChecker();
+    auto witness = std::find_if(members.begin(), members.end(), [checker, first = members.front()](auto *member) {
         if (member != first && member->AsTSEnumMember()->IsGenerated()) {
             return false;  // A recovery value after a runtime initializer cannot select the base.
         }
         auto *init = member->AsTSEnumMember()->Init();
-        return init != nullptr && (init->IsNumberLiteral() || init->IsStringLiteral());
+        auto value = init == nullptr ? std::nullopt : checker->ConstantValue(init);
+        return value && (std::holds_alternative<lexer::Number>(*value) ||
+                         std::holds_alternative<util::StringView>(*value));
     });
     if (witness == members.end()) {
         auto *first = members.front()->AsTSEnumMember()->Init();
@@ -625,15 +627,12 @@ ir::AstNode *EnumLoweringPhase::LowerInferredEnum(ir::TSEnumDeclaration *enumDec
         return enumDecl;
     }
     auto *const itemInit = (*witness)->AsTSEnumMember()->Init();
-    if (itemInit->IsNumberLiteral()) {
-        if (itemInit->AsNumberLiteral()->Number().IsInteger() &&
-            CheckEnumMemberType<INT>(enumDecl, hasLoggedError, &hasLongLiteral)) {
-            auto res = hasLongLiteral ? CreateEnumClass<EnumType::LONG>(enumDecl, flags)
-                                      : CreateEnumClass<EnumType::INT>(enumDecl, flags);
-            return res;
+    if (auto number = checker->ConstantNumber(itemInit)) {
+        if (number->IsInteger() && CheckEnumMemberType<INT>(enumDecl, hasLoggedError, &hasLongLiteral)) {
+            return hasLongLiteral ? CreateEnumClass<EnumType::LONG>(enumDecl, flags)
+                                  : CreateEnumClass<EnumType::INT>(enumDecl, flags);
         }
-    } else if (itemInit->IsStringLiteral() &&
-               CheckEnumMemberType<STRING>(enumDecl, hasLoggedError)) {
+    } else if (CheckEnumMemberType<STRING>(enumDecl, hasLoggedError)) {
         return CreateEnumClass<EnumType::STRING>(enumDecl, flags);
     }
 

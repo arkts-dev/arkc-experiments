@@ -238,8 +238,25 @@
               }
             },
             "value": {
-              "type": "NumberLiteral",
-              "value": 5,
+              "type": "UnaryExpression",
+              "operator": "+",
+              "prefix": true,
+              "argument": {
+                "type": "NumberLiteral",
+                "value": 5,
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 10,
+                    "program": "unary_op.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 11,
+                    "program": "unary_op.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 19,

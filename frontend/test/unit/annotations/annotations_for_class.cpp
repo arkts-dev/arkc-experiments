@@ -144,4 +144,36 @@ TEST_F(AnnotationsforClass, annotations_for_class)
     RunAnnotationEmitTest(text);
 }
 
+TEST_F(AnnotationsforClass, EnumPayloadWidth)
+{
+    auto program = GetCurrentProgram(R"(
+        enum Large: long { LIMIT = 4294967296 + 1 }
+        enum Fraction: double { HALF = 1.0 / 2.0 }
+        @interface Mark {
+            limit: Large = Large.LIMIT
+            ratio: Fraction = Fraction.HALF
+        }
+        @Mark
+        class Defaults {}
+        @Mark({limit: Large.LIMIT, ratio: Fraction.HALF})
+        class Explicit {}
+    )");
+    ASSERT_NE(program, nullptr);
+    auto record = program->recordTable.find("dummy.Mark");
+    ASSERT_NE(record, program->recordTable.end());
+    const auto &fields = record->second.fieldList;
+    ASSERT_EQ(fields.size(), 2U);
+    auto limit = fields[0].metadata->GetValue();
+    auto ratio = fields[1].metadata->GetValue();
+    ASSERT_TRUE(limit && ratio);
+    ASSERT_EQ(limit->GetType(), pandasm::Value::Type::I64);
+    ASSERT_EQ(ratio->GetType(), pandasm::Value::Type::F64);
+    EXPECT_EQ(limit->GetValue<int64_t>(), 4294967297L);
+    EXPECT_EQ(ratio->GetValue<double>(), 0.5);
+
+    const AnnotationMap expected = {{"dummy.Mark", {{"limit", "4294967297"}, {"ratio", "0.500000"}}}};
+    CheckRecordAnnotations(program.get(), "dummy.Defaults", expected);
+    CheckRecordAnnotations(program.get(), "dummy.Explicit", expected);
+}
+
 }  // namespace ark::es2panda::compiler::test

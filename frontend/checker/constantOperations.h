@@ -23,6 +23,9 @@
 
 namespace ark::es2panda::checker::constant {
 
+// Convert a known result after its operation, without changing the operand or its source spelling.
+std::optional<lexer::Number> Convert(const lexer::Number &value, lexer::Number::TypeRank target);
+
 lexer::Number Unary(lexer::TokenType op, const lexer::Number &operand);
 
 // Operands carry their own widths. Conversion to a destination type happens after the operation.

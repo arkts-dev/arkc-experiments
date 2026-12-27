@@ -47,14 +47,13 @@ const b: Map<number, (x: string) => number> = {
 /* @@? 21:8 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 21:9 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 21:10 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 21:20 Error Semantic error ESE0347: Wrong operand type for unary expression */
+/* @@? 21:21 Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */
 /* @@? 21:28 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 21:31 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 21:32 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 21:34 Error Syntax error ESY0227: Unexpected token 'function'. */
 /* @@? 21:43 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 23:6 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 24:20 Error Semantic error ESE0347: Wrong operand type for unary expression */
 /* @@? 24:32 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 24:36 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 24:36 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */

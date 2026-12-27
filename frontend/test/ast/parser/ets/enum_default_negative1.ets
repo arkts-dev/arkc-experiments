@@ -26,5 +26,4 @@ enum B {
 
 
 /* @@? 17:9 Error Semantic error ESE0346: Wrong type of operands for binary expression */
-/* @@? 17:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
 /* @@? 22:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */

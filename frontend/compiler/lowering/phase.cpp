@@ -18,7 +18,6 @@
 #include "compiler/lowering/ets/annotationCopyLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
-#include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/ets/declGenPhase.h"
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
@@ -45,7 +44,6 @@
 #include "generated/diagnostic.h"
 #include "lexer/token/sourceLocation.h"
 #include "phase.h"
-#include "util/plugin.h"
 
 #include <utility>
 
@@ -106,7 +104,6 @@ std::vector<Phase *> GetPhaseList()
         new DefaultParametersLowering,
         new ScopesInitPhase,
         new DeclarationLint,
-        new ConstantExpressionLowering,
         new MetadataDeserializationPhase,
         new EnumLoweringPhase,
         new PrepareModuleDeclarations,

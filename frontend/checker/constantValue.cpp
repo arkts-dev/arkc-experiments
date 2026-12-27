@@ -148,8 +148,9 @@ static Evaluation EvaluateString(ArenaAllocator *allocator, const ir::TemplateLi
             text += literal->Quasis()[i]->Cooked().Utf8();
         }
         if (i < args.size()) {
-            if (std::holds_alternative<char16_t>(args[i])) {
-                return {std::nullopt, &diagnostic::CHAR_TO_STR_CONVERSION};
+            if (auto *ch = std::get_if<char16_t>(&args[i])) {
+                StringView::Utf8Encode(&text, *ch);
+                continue;
             }
             auto part = ToString(args[i]);
             if (!part) {
@@ -215,9 +216,10 @@ static Evaluation Binary(ArenaAllocator *allocator, const ir::BinaryExpression *
     auto const &left = args[0];
     auto const &right = args[1];
     auto op = expr->OperatorType();
-    if (expr->IsLogicalExtended()) {
-        bool takeRight = Truthy(left) == (op == Token::PUNCTUATOR_LOGICAL_AND);
-        return {takeRight ? right : left};
+    ES2PANDA_ASSERT(!expr->IsLogical());
+    if (std::holds_alternative<Null>(left) || std::holds_alternative<Undefined>(left) ||
+        std::holds_alternative<Null>(right) || std::holds_alternative<Undefined>(right)) {
+        return {};
     }
     if (std::holds_alternative<BigInt>(left) || std::holds_alternative<BigInt>(right)) {
         if (expr->IsEquality() && left.index() == right.index()) {
@@ -274,10 +276,6 @@ Evaluation Evaluate(ArenaAllocator *allocator, const ir::Expression *expr, Span<
             return {};
         }
         return {std::nullopt, &diagnostic::WRONG_OPERAND_TYPE_FOR_UNARY_EXPRESSION};
-    }
-    if (expr->IsConditionalExpression()) {
-        ES2PANDA_ASSERT(operands.size() == 3U);
-        return {Truthy(operands[0]) ? operands[1] : operands[2U]};
     }
     if (expr->IsTemplateLiteral()) {
         return EvaluateString(allocator, expr->AsTemplateLiteral(), operands);

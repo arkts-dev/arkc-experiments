@@ -708,8 +708,8 @@
                         {
                           "type": "SwitchCase",
                           "test": {
-                            "type": "NumberLiteral",
-                            "value": 210000,
+                            "type": "Identifier",
+                            "name": "c",
                             "loc": {
                               "start": {
                                 "line": 37,

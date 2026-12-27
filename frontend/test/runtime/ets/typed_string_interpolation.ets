@@ -100,6 +100,10 @@ function main(): void {
     arktest.assertEQ(output(), "start\nleft42:right\tend");
     arktest.assertEQ(order, 12345);
     arktest.assertEQ(primitives(1234567890123, true, c'Q'), "1234567890123/true/Q");
+    const character: char = c'λ';
+    arktest.assertEQ(`Hello ${c'\u0041'} World`, "Hello A World");
+    arktest.assertEQ(`42/true/${character}`, primitives(42, true, character));
+    arktest.assertEQ("from " + c'λ', "from λ");
     order = 0;
     arktest.assertEQ(rightNested(), "leftright!");
     arktest.assertEQ(order, 1234);

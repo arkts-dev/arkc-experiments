@@ -304,7 +304,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/extensionAccessorLowering.cpp
   compiler/lowering/ets/methodBridgesLowering.cpp
   compiler/lowering/ets/boxingForLocals.cpp
-  compiler/lowering/ets/constantExpressionLowering.cpp
   compiler/lowering/ets/declGenPhase.cpp
   compiler/lowering/ets/defaultParametersLowering.cpp
   compiler/lowering/ets/exportAnonymousConst.cpp
@@ -473,6 +472,7 @@ set(ES2PANDA_LIB_SRC
   checker/flowState.cpp
   checker/checkedOperations.cpp
   checker/conditionFacts.cpp
+  checker/constantFacts.cpp
   checker/constantOperations.cpp
   checker/constantValue.cpp
   checker/decisionDiagram.cpp

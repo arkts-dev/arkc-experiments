@@ -42,8 +42,40 @@
               }
             },
             "value": {
-              "type": "StringLiteral",
-              "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
+              "type": "BinaryExpression",
+              "operator": "+",
+              "left": {
+                "type": "StringLiteral",
+                "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 48,
+                    "program": "StringBase64.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 76,
+                    "program": "StringBase64.ets"
+                  }
+                }
+              },
+              "right": {
+                "type": "StringLiteral",
+                "value": "abcdefghijklmnopqrstuvwxyz0123456789+/",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 79,
+                    "program": "StringBase64.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 119,
+                    "program": "StringBase64.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 17,

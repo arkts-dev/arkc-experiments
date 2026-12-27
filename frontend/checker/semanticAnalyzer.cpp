@@ -22,7 +22,6 @@
 #include "checker/diagnosticChecks.h"
 #include "checker/flowTypes.h"
 #include "checker/iteration.h"
-#include "checker/literalValue.h"
 #include "checker/loopFlow.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzer.h"
@@ -1212,6 +1211,13 @@ static checker::Type *CheckInstantiatedNewType(Checker *checker, ir::NewClassIns
 Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpression *expr, ObjectType *calleeObj)
 {
     expr->SetTsType(calleeObj);
+
+    if (calleeObj->IsEnumType() && expr->Parent() != nullptr && expr->Parent()->IsClassProperty() &&
+        expr->Parent()->AsClassProperty()->OriginEnumMember() != nullptr) {
+        // The middle argument initializes the payload. Its declaration supplies the assignment context.
+        ES2PANDA_ASSERT(expr->GetArguments().size() == 3U);
+        checker->Expect(expr->GetArguments()[1], calleeObj->AsEnumType()->Underlying());
+    }
 
     if (calleeObj->IsResizableArrayType() && expr->GetArguments().size() == 2U &&
         expr->GetArguments()[1]->IsArrowFunctionExpression()) {
@@ -2778,56 +2784,6 @@ static bool IsInvalidMethodAssignment(const ir::AssignmentExpression *const expr
     return false;
 }
 
-static bool TryExtractNumberFromIdentifier(ir::Expression *expr, lexer::Number &outNum, std::string &outStr)
-{
-    auto *id = expr->AsIdentifier();
-    auto *var = id->Variable();
-    if (var == nullptr || var->Declaration() == nullptr || var->Declaration()->Node() == nullptr) {
-        return false;
-    }
-
-    auto *declNode = var->Declaration()->Node();
-    auto *parent = declNode->Parent();
-    if (parent->IsClassProperty() || parent->IsVariableDeclarator()) {
-        declNode = parent;
-    }
-
-    auto getNumberFromLiteral = [&](ir::Expression *literal) -> bool {
-        if (literal == nullptr || !literal->IsNumberLiteral()) {
-            return false;
-        }
-        outNum = literal->AsNumberLiteral()->Number();
-        outStr = literal->AsNumberLiteral()->ToString();
-        return true;
-    };
-
-    if (declNode->IsClassProperty()) {
-        auto *prop = declNode->AsClassProperty();
-        return prop->HasAnyModifier(ir::ModifierFlags::CONST) && getNumberFromLiteral(prop->Value());
-    }
-
-    if (declNode->IsVariableDeclarator()) {
-        auto *decl = declNode->AsVariableDeclarator();
-        bool isConst = decl->Flag() == ir::VariableDeclaratorFlag::CONST;
-        return isConst && getNumberFromLiteral(decl->Init());
-    }
-
-    return false;
-}
-
-static bool TryExtractNumber(ir::Expression *expr, lexer::Number &outNum, std::string &outStr)
-{
-    if (expr->IsNumberLiteral()) {
-        outNum = expr->AsNumberLiteral()->Number();
-        outStr = expr->AsNumberLiteral()->ToString();
-        return true;
-    }
-    if (expr->IsIdentifier()) {
-        return TryExtractNumberFromIdentifier(expr, outNum, outStr);
-    }
-    return false;
-}
-
 static bool FitsNumericType(Type *ctype, const lexer::Number &number)
 {
     if (!ctype->IsObjectType()) {
@@ -2944,32 +2900,44 @@ static std::optional<varbinder::Variable *> ResolveAssignmentExpressionTarget(ir
     return std::nullopt;
 }
 
+// A named literal participates in the ambiguity diagnostic. Looking at its declaration
+// here does not permit the compiler to eliminate a field or module read.
+static const ir::NumberLiteral *UnionLiteral(const ir::Expression *value)
+{
+    if (value->IsIdentifier() && value->Variable() != nullptr) {
+        auto *decl = value->Variable()->Declaration();
+        auto *binding = decl != nullptr ? decl->Node() : nullptr;
+        if (binding == nullptr) {
+            return nullptr;
+        }
+        if (binding->IsIdentifier()) {
+            binding = binding->Parent();
+        }
+        if (binding != nullptr && binding->IsClassProperty() && binding->HasAnyModifier(ir::ModifierFlags::CONST)) {
+            value = binding->AsClassProperty()->Value();
+        } else if (binding != nullptr && binding->IsVariableDeclarator() && decl->IsConstDecl()) {
+            value = binding->AsVariableDeclarator()->Init();
+        }
+    }
+    return value != nullptr && value->IsNumberLiteral() ? value->AsNumberLiteral() : nullptr;
+}
+
 // LEGACY: declarations, assignments, and returns reject 127 for byte | long,
 // while ordinary calls pass it as long. See the open literal context rule.
 static void IsAmbiguousUnionInit(checker::UnionType *unionType, ir::Expression *initExpr, Checker *checker)
 {
-    // A folded `as` expression already carries the explicit target type; the
-    // ambiguity rule applies only to untyped integer literals.
-    if (initExpr->IsNumberLiteral() && initExpr->AsNumberLiteral()->IsFolded() && initExpr->TsType() != nullptr) {
+    auto *literal = UnionLiteral(initExpr);
+    if (literal == nullptr) {
         return;
     }
-
-    lexer::Number initNumber;
-    std::string str;
-    // CC-OFFNXT(G.FMT.17-CPP) false positive
-    if (!TryExtractNumber(initExpr, initNumber, str)) {
+    const auto &number = literal->Number();
+    if (number.ConversionError() || number.IsReal()) {
         return;
     }
-    // Per spec examples, real literals without explicit narrowing are inferred as 'double'
-    // in union contexts (e.g. float|double <- 3.14), so ambiguity check applies to integer literals only.
-    if (initNumber.IsReal()) {
-        return;
-    }
-    lexer::Number number {initNumber.GetValueAndCastTo<int64_t>()};
-    int fits = std::count_if(unionType->ConstituentTypes().begin(), unionType->ConstituentTypes().end(),
-                             [&](Type *t) { return FitsNumericType(t, number); });
+    const auto &members = unionType->ConstituentTypes();
+    auto fits = std::count_if(members.begin(), members.end(), [&](Type *type) { return FitsNumericType(type, number); });
     if (fits > 1) {
-        checker->LogError(diagnostic::AMBIGUOUS_UNION_VALUE, {str}, initExpr->Start());
+        checker->LogError(diagnostic::AMBIGUOUS_UNION_VALUE, {literal->ToString()}, initExpr->Start());
     }
 }
 
@@ -3285,8 +3253,7 @@ static AssignmentOperatorResult CheckAssignmentExprOperatorType(Checker *checker
         case lexer::TokenType::PUNCTUATOR_BITWISE_XOR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_BITWISE_OR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_PLUS_EQUAL: {
-            auto *operationType = std::get<1>(checker->CheckBinaryOperator(
-                expr->Left(), expr->Right(), expr, expr->OperatorType(), expr->Start(), true));
+            auto *operationType = checker->CheckCompoundOperation(expr, leftType);
             if (operationType != nullptr && !operationType->IsTypeError() &&
                 checker->MaybeUnboxInRelation(leftType) != nullptr &&
                 !CheckPrimitiveStoreType(checker, leftType, expr->Left()->Start())) {
@@ -3333,8 +3300,7 @@ checker::Type *NodeChecker::Check(ir::BinaryExpression *expr)
 
     Checker *checker = GetChecker();
 
-    auto [newTsType, operationType] =
-        checker->CheckBinaryOperator(expr->Left(), expr->Right(), expr, expr->OperatorType(), expr->Start());
+    auto [newTsType, operationType] = checker->CheckBinaryOperator(expr);
     expr->SetTsType(newTsType);
     expr->SetOperationType(operationType);
 
@@ -4304,9 +4270,13 @@ static checker::Type *ResolveMemberType(Checker *checker, ir::MemberExpression *
 
 static bool CheckArrayIndexValue(Checker *checker, ir::MemberExpression *expr)
 {
+    auto constant = checker->ConstantNumber(expr->Property());
+    if (!constant) {
+        return true;
+    }
     std::size_t index;
 
-    auto const &number = expr->Property()->AsNumberLiteral()->Number();
+    auto const &number = *constant;
 
     if (number.IsInteger()) {
         auto const value = number.GetValueAndCastTo<int64_t>();
@@ -4317,10 +4287,13 @@ static bool CheckArrayIndexValue(Checker *checker, ir::MemberExpression *expr)
         index = static_cast<std::size_t>(value);
     } else {
         ES2PANDA_ASSERT(number.IsReal());
-        auto value = number.GetValueAndCastTo<double>();
-        double fraction = std::modf(value, &value);
-        if (value < 0.0 || fraction >= std::numeric_limits<double>::epsilon()) {
+        auto value = number.GetDouble();
+        if (!std::isfinite(value) || value < 0.0 || std::trunc(value) != value) {
             checker->LogError(diagnostic::INDEX_NEGATIVE_OR_FRACTIONAL, {}, expr->Property()->Start());
+            return false;
+        }
+        if (value >= std::ldexp(1.0, std::numeric_limits<std::size_t>::digits)) {
+            checker->LogError(diagnostic::INDEX_OOB, {}, expr->Property()->Start());
             return false;
         }
         index = static_cast<std::size_t>(value);
@@ -4449,7 +4422,7 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
         return method;
     }
 
-    if (expr->ObjType()->IsResizableArrayType() && expr->Property()->IsNumberLiteral()) {
+    if (expr->ObjType()->IsResizableArrayType()) {
         CheckArrayIndexValue(checker, expr);
     }
 
@@ -4510,6 +4483,9 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
     for (auto *type : receivers->ConstituentTypes()) {
         auto *receiver = checker->GetMemberLookupType(type);
         if (receiver->IsTupleType()) {
+            if (index->TsType() == nullptr) {
+                checker->Analyzer().CheckNode(index);
+            }
             if (!checker->ValidateTupleIndex(receiver->AsTupleType(), expr)) {
                 return checker->GlobalTypeError();
             }
@@ -4552,7 +4528,9 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
     }
 
     if (methods.empty()) {
-        checker->Analyzer().CheckNode(index);
+        if (index->TsType() == nullptr) {
+            checker->Analyzer().CheckNode(index);
+        }
     } else {
         ArenaVector<ir::Expression *> operands {checker->Allocator()->Adapter()};
         operands.push_back(index);
@@ -4562,8 +4540,7 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
             return checker->GlobalTypeError();
         }
     }
-    if (arrayIndex &&
-        (!checker->ValidateArrayIndex(index) || (index->IsNumberLiteral() && !CheckArrayIndexValue(checker, expr)))) {
+    if (arrayIndex && (!checker->ValidateArrayIndex(index) || !CheckArrayIndexValue(checker, expr))) {
         return checker->GlobalTypeError();
     }
     for (auto const &[receiver, binding] : expr->GetComponentTypeMemberAccessors()) {
@@ -4602,13 +4579,13 @@ static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression
     if (baseType->IsArrayType()) {
         auto *index = expr->Property();
         checker->Analyzer().CheckNode(index);
-        if (checker->ValidateArrayIndex(index) && index->IsNumberLiteral()) {
+        if (checker->ValidateArrayIndex(index)) {
             CheckArrayIndexValue(checker, expr);
         }
         return baseType->AsArrayType()->ElementType();
     }
     if (baseType->IsTupleType()) {
-        // Slot selection uses the index literal after checking it as source.
+        // Select the slot from the checked index, including a computed constant.
         checker->Analyzer().CheckNode(expr->Property());
         if (!checker->ValidateTupleIndex(baseType->AsTupleType(), expr)) {
             return baseType;
@@ -5181,9 +5158,8 @@ checker::Type *NodeChecker::Check(ir::NullLiteral *expr)
     return expr->TsType();
 }
 
-static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, ir::NumberLiteral const *expr)
+static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, const lexer::Number &number)
 {
-    auto number = expr->Number();
     auto relation = checker->Relation();
     if (relation->IsSubtypeOf(type, checker->GetGlobalTypesHolder()->GlobalIntegralBuiltinType())) {
         if (number.IsReal()) {
@@ -5206,7 +5182,7 @@ static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, ir::N
     } else if (number.IsDouble()) {
         if (relation->IsIdenticalTo(type, checker->GlobalFloatBuiltinType())) {
             auto doubleVal = number.GetDouble();
-            if (doubleVal < std::numeric_limits<float>::min() || doubleVal > std::numeric_limits<float>::max()) {
+            if (doubleVal < std::numeric_limits<float>::lowest() || doubleVal > std::numeric_limits<float>::max()) {
                 return false;
             }
             auto floatVal = static_cast<float>(doubleVal);
@@ -5217,27 +5193,37 @@ static bool CheckIfLiteralValueIsAppropriate(Checker *checker, Type *type, ir::N
     return true;
 }
 
-Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *expr, Type *expected)
+Type *PreferredNumberType(Checker *checker, const lexer::Number &number, Type *expected, lexer::SourcePosition pos)
 {
-    Type *type;
-
     if (auto *preferredType = GetAppropriatePreferredType(expected, [&](Type *tp) {
             // A numeric read bound does not make a fresh literal a value of T.
             // Contextualize only when the written type denotes that bound.
             return checker->CheckIfNumeric(tp) &&
                    checker->Relation()->IsIdenticalTo(tp, checker->Relation()->GetConversionBound(tp));
         });
-        preferredType != nullptr && CheckIfLiteralValueIsAppropriate(checker, preferredType, expr)) {
+        preferredType != nullptr && CheckIfLiteralValueIsAppropriate(checker, preferredType, number)) {
         auto *numeric = checker->MaybeUnboxType(preferredType);
-        auto const &number = expr->Number();
         if (number.IsInteger() &&
             ((numeric->IsDoubleType() && !number.IntegerFitsFloating<double>()) ||
              (numeric->IsFloatType() && !number.IntegerFitsFloating<float>()))) {
-            checker->LogError(diagnostic::CONSTANT_VALUE_OUT_OF_RANGE, {}, expr->Start());
+            checker->LogError(diagnostic::CONSTANT_VALUE_OUT_OF_RANGE, {}, pos);
             return checker->GlobalTypeError();
         }
-        type = preferredType;
-    } else if (expr->Number().IsDouble()) {
+        return preferredType;
+    }
+    return nullptr;
+}
+
+Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *expr, Type *expected)
+{
+    if (expr->Number().ConversionError()) {
+        return checker->GlobalTypeError();
+    }
+    if (auto *preferred = PreferredNumberType(checker, expr->Number(), expected, expr->Start())) {
+        return preferred;
+    }
+    Type *type;
+    if (expr->Number().IsDouble()) {
         type = checker->GlobalDoubleBuiltinType();
     } else if (expr->Number().IsFloat()) {
         type = checker->GlobalFloatBuiltinType();
@@ -6046,9 +6032,9 @@ static bool CasesCoverFiniteType(Checker *checker, ir::SwitchStatement *statemen
         if (test == nullptr || test->TsType() == nullptr) {
             continue;
         }
-        if (test->IsBooleanLiteral()) {
-            seenTrue |= test->AsBooleanLiteral()->Value();
-            seenFalse |= !test->AsBooleanLiteral()->Value();
+        if (auto value = checker->ConstantValue(test); value && std::holds_alternative<bool>(*value)) {
+            seenTrue |= std::get<bool>(*value);
+            seenFalse |= !std::get<bool>(*value);
         } else if (test->TsType()->IsEnumType() && test->IsMemberExpression() &&
                    test->AsMemberExpression()->Property()->IsIdentifier() &&
                    test->TsType()->AsEnumType()->NodeIsEnumLiteral(test)) {
@@ -6380,43 +6366,35 @@ checker::Type *NodeChecker::Check(ir::TSArrayType *node)
     return node->TsType();
 }
 
-static bool ValueFitsTargetType(ir::TSAsExpression *expr)
+static bool ValueFitsTargetType(lexer::Number number, const ir::TypeNode *target)
 {
-    if (!expr->Expr()->IsNumberLiteral() || !expr->TypeAnnotation()->IsPrimitiveType()) {
+    if (!target->IsPrimitiveType() || !std::isfinite(number.GetDouble())) {
         return true;
     }
 
-    auto primitiveType = expr->TypeAnnotation()->AsPrimitiveType()->GetPrimitiveType();
-    lexer::Number number = expr->Expr()->AsNumberLiteral()->Number();
-    if (!std::isfinite(number.GetValue<double>())) {
-        return true;
-    }
-
+    auto primitiveType = target->AsPrimitiveType()->GetPrimitiveType();
     if (number.IsReal() && primitiveType != ir::PrimitiveKind::FLOAT && primitiveType != ir::PrimitiveKind::DOUBLE) {
         auto val = number.GetDouble();
         val = val < 0 ? std::floor(val) : std::ceil(val);
-        number.SetValue(int64_t(val));
+        if (val < -0x1p63 || val >= 0x1p63) {
+            return false;
+        }
+        number.SetValue(static_cast<int64_t>(val));
     }
 
     switch (primitiveType) {
         case ir::PrimitiveKind::BYTE:
             return number.CanGetValue<int8_t>();
-            break;
         case ir::PrimitiveKind::SHORT:
             return number.CanGetValue<int16_t>();
-            break;
         case ir::PrimitiveKind::INT:
             return number.CanGetValue<int32_t>();
-            break;
         case ir::PrimitiveKind::LONG:
             return number.CanGetValue<int64_t>();
-            break;
         case ir::PrimitiveKind::FLOAT:
             return number.CanGetValue<float>();
-            break;
         case ir::PrimitiveKind::DOUBLE:
             return number.CanGetValue<double>();
-            break;
         default:
             break;
     }
@@ -6483,7 +6461,9 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
     FORWARD_TYPE_ERROR(checker, targetType, expr);
 
     auto *castExpr = expr->Expr();
-    checker->Expect(castExpr, targetType);
+    if (!castExpr->IsNumberLiteral() || !targetType->IsBuiltinNumeric()) {
+        checker->Expect(castExpr, targetType);
+    }
     if (castExpr->IsNumberLiteral() && targetType->IsTypeParameter()) {
         // Check the literal against the erased carrier of the explicit assertion.
         checker->Expect(castExpr, const_cast<Type *>(checker->Relation()->GetConversionBound(targetType)));
@@ -6492,10 +6472,15 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
     auto const sourceType = checker->Analyzer().CheckNode(castExpr);
     FORWARD_TYPE_ERROR(checker, sourceType, expr);
 
-    if (!ValueFitsTargetType(expr)) {
-        checker->LogError(diagnostic::TOO_LARGE_TO_CAST,
-                          {castExpr->AsNumberLiteral()->ToString(), DiagnosticSourceSpelling(expr->TypeAnnotation())},
-                          castExpr->Start());
+    if (auto number = checker->ConstantNumber(castExpr)) {
+        if (targetType->IsBuiltinNumeric() && ConvertNumber(checker, *number, targetType)) {
+            return expr->SetTsType(targetType);
+        }
+        if (!ValueFitsTargetType(*number, expr->TypeAnnotation())) {
+            checker->LogError(diagnostic::TOO_LARGE_TO_CAST,
+                              {ir::NumberLiteral::Format(*number), DiagnosticSourceSpelling(expr->TypeAnnotation())},
+                              castExpr->Start());
+        }
     }
     CheckTypeAssertion(checker, castExpr, sourceType, targetType);
 
@@ -6719,10 +6704,19 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
     bool const evaluated = node->IsExpression() && !node->AsExpression()->IsTypeNode() &&
                            !node->IsParameterExpression() &&
                            (!node->IsIdentifier() || node->AsIdentifier()->IsReference());
-    if (evaluated && !CanCompleteNormally(checker_, node->AsExpression(), type)) {
+    return {node, evaluated ? FinishExpression(node->AsExpression(), type) : type};
+}
+
+Type *SemanticAnalyzer::FinishExpression(ir::Expression *expr, Type *type)
+{
+    if (type != nullptr && !type->IsTypeError() && type == expr->TsType()) {
+        checker_->CheckConstant(expr);
+        type = expr->TsType();
+    }
+    if (!CanCompleteNormally(checker_, expr, type)) {
         State().EndPath();
     }
-    return {node, type};
+    return type;
 }
 
 bool SemanticAnalyzer::IsCheckingUnreachable() const
@@ -6762,9 +6756,8 @@ void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node, bool warnAtEntry)
     auto *test = parent == nullptr ? nullptr
                  : parent->IsIfStatement() ? parent->AsIfStatement()->Test()
                  : parent->IsConditionalExpression() ? parent->AsConditionalExpression()->Test() : nullptr;
-    // Warn on an arm excluded by the source literal itself. Defensive checks
-    // can still matter at a boundary where a declared type was asserted.
-    if (warnAtEntry && test != nullptr && GetLiteralTruthiness(test).has_value() &&
+    // A named feature flag can select an arm without making the other arm a source mistake.
+    if (warnAtEntry && test != nullptr && !test->IsIdentifier() && checker_->ConstantValue(test).has_value() &&
         test->End().index < node->Start().index) {
         checker_->LogDiagnostic(diagnostic::UNREACHABLE_STMT, node->Start());
     }

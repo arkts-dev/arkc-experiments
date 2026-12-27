@@ -95,8 +95,40 @@
                             }
                           },
                           "init": {
-                            "type": "NumberLiteral",
-                            "value": 3,
+                            "type": "BinaryExpression",
+                            "operator": "/",
+                            "left": {
+                              "type": "NumberLiteral",
+                              "value": 1.5,
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 13,
+                                  "program": "float_pont_format_5.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 16,
+                                  "program": "float_pont_format_5.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 0.5,
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 19,
+                                  "program": "float_pont_format_5.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 21,
+                                  "program": "float_pont_format_5.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 17,

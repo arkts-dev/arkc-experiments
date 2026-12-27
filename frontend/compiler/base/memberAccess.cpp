@@ -17,7 +17,6 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
 #include "compiler/base/memberAccess.h"
-#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "varbinder/variable.h"
 
@@ -49,9 +48,9 @@ varbinder::LocalVariable *GetTupleField(checker::Checker *checker, ir::MemberExp
     if (!member->IsComputed() || receiver == nullptr || !receiver->IsTupleType()) {
         return nullptr;
     }
-    auto const &index = member->Property()->AsNumberLiteral()->Number();
-    ES2PANDA_ASSERT(index.IsInteger() && index.GetLong() >= 0);
-    return GetTupleField(checker, receiver->AsTupleType(), static_cast<size_t>(index.GetLong()));
+    auto index = checker->GetTupleElementAccessValue(member->Property());
+    ES2PANDA_ASSERT(index.has_value());
+    return GetTupleField(checker, receiver->AsTupleType(), *index);
 }
 
 }  // namespace ark::es2panda::compiler

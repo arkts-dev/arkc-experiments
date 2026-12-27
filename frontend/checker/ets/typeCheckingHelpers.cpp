@@ -32,23 +32,17 @@
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/typeAliasType.h"
-#include "checker/types/ets/typeParameter.h"
 #include "checker/types/ets/unionType.h"
-#include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/astNodeHelpers.h"
-#include "ir/base/catchClause.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/destructuring.h"
 #include "ir/ets/functionType.h"
-#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
@@ -57,6 +51,7 @@
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
+#include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/booleanLiteral.h"
@@ -65,10 +60,6 @@
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
-#include "ir/statements/labelledStatement.h"
-#include "ir/statements/switchCaseStatement.h"
-#include "ir/statements/tryStatement.h"
-#include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
@@ -1183,6 +1174,34 @@ void Checker::CheckStandardAnnotation(ir::AnnotationUsage *anno)
     }
 }
 
+std::optional<constant::Value> Checker::AnnotationValue(const ir::Expression *expr) const
+{
+    auto *type = expr->TsType();
+    if (type != nullptr && type->IsEnumType()) {
+        // Only annotation metadata may read a member's payload without initializing the enum.
+        if (!type->AsEnumType()->NodeIsEnumLiteral(expr)) {
+            return std::nullopt;
+        }
+        auto *var = expr->AsMemberExpression()->PropVar();
+        auto *decl = var != nullptr ? var->Declaration() : nullptr;
+        auto *node = decl != nullptr ? decl->Node() : nullptr;
+        if (node == nullptr || !node->IsClassProperty()) {
+            return std::nullopt;
+        }
+        auto *member = node->AsClassProperty()->OriginEnumMember();
+        if (member == nullptr || member->Init() == nullptr) {
+            return std::nullopt;  // A binary header may omit the payload.
+        }
+        expr = member->Init();
+    }
+    auto value = ConstantValue(expr);
+    if (!value || std::holds_alternative<constant::Null>(*value) ||
+        std::holds_alternative<constant::Undefined>(*value) || std::holds_alternative<constant::BigInt>(*value)) {
+        return std::nullopt;
+    }
+    return value;
+}
+
 static bool IsValidAnnotationPropInitializer(Checker *checker, ir::Expression *init, Type *target)
 {
     if (init == nullptr) {
@@ -1196,24 +1215,17 @@ static bool IsValidAnnotationPropInitializer(Checker *checker, ir::Expression *i
                                return IsValidAnnotationPropInitializer(checker, value, element);
                            });
     }
-    if (init->IsLiteral()) {
-        return !init->IsNullLiteral() && !init->IsUndefinedLiteral();
-    }
     auto *type = init->TsType();
-    if (type == nullptr || !type->IsEnumType() || target == nullptr ||
-        !checker->Relation()->IsSubtypeOf(type, target) || !type->AsEnumType()->NodeIsEnumLiteral(init)) {
+    if (type != nullptr && type->IsTypeError() && init->IsBinaryExpression()) {
+        // A failed operation on two constants already has a diagnostic, e.g. 1 / 0.
+        auto *binary = init->AsBinaryExpression();
+        return checker->ConstantValue(binary->Left()) && checker->ConstantValue(binary->Right());
+    }
+    if (type != nullptr && type->IsEnumType() &&
+        (target == nullptr || !checker->Relation()->IsSubtypeOf(type, target))) {
         return false;
     }
-    // Enum-typed annotation metadata uses the member's literal payload.
-    // A runtime initializer cannot supply that metadata.
-    auto *var = init->AsMemberExpression()->PropVar();
-    if (var == nullptr || !var->Declaration()->Node()->IsClassProperty()) {
-        return false;
-    }
-    auto *member = var->Declaration()->Node()->AsClassProperty()->OriginEnumMember();
-    // Binary metadata can declare an enum member without its initializer.
-    auto *literal = member == nullptr ? nullptr : member->Init();
-    return literal != nullptr && literal->IsLiteral();
+    return checker->AnnotationValue(init).has_value();
 }
 
 static bool IsAnnotationFieldType(Checker *checker, Type *type)

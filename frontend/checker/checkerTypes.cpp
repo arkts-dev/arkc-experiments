@@ -221,10 +221,13 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         Analyzer().CheckNode(Program()->Ast());
         ES2PANDA_ASSERT(root_.bodyCheck_ == nullptr);
         diagnostics.Drain();
+        ValidateConstants(program, true);
         if (!IsAnyError()) {
             CheckReachability(this, &graphs, Program()->Ast());
             CheckDefiniteAssignment(this, &graphs, Program()->Ast());
         }
+    } else {
+        ValidateConstants(program, false);
     }
 
     ES2PANDA_ASSERT(Program() == program);

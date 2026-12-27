@@ -70,11 +70,6 @@ bool Token::IsBinaryToken(TokenType type)
 %    genSwitch['type', allTokens, 'binary']
 }
 
-bool Token::IsBinaryLvalueToken(TokenType type)
-{
-%    genSwitch['type', Tokens::tokens, 'binary_lvalue']
-}
-
 bool Token::IsBitwiseOperator(TokenType type)
 {
 %    genSwitch['type', Tokens::tokens, 'bitwise']

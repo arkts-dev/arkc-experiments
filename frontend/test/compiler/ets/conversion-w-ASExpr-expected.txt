@@ -156,8 +156,38 @@
                             }
                           },
                           "init": {
-                            "type": "NumberLiteral",
-                            "value": 0,
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "NumberLiteral",
+                              "value": 0,
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 24,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 25,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "PrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 29,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 33,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -267,8 +297,38 @@
                             }
                           },
                           "init": {
-                            "type": "NumberLiteral",
-                            "value": 1,
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "NumberLiteral",
+                              "value": 1,
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 26,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 27,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "PrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 31,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 36,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -378,8 +438,38 @@
                             }
                           },
                           "init": {
-                            "type": "NumberLiteral",
-                            "value": 2,
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "NumberLiteral",
+                              "value": 2,
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 24,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 25,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "PrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 29,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 32,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -489,8 +579,38 @@
                             }
                           },
                           "init": {
-                            "type": "NumberLiteral",
-                            "value": 3,
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "NumberLiteral",
+                              "value": 3,
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 23,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 24,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "PrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 28,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 32,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -600,8 +720,38 @@
                             }
                           },
                           "init": {
-                            "type": "NumberLiteral",
-                            "value": 4,
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "NumberLiteral",
+                              "value": 4,
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 30,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 31,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "PrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 35,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 40,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -822,8 +972,38 @@
                             }
                           },
                           "init": {
-                            "type": "NumberLiteral",
-                            "value": 5,
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "NumberLiteral",
+                              "value": 5,
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 26,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 27,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "PrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 31,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 37,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -933,8 +1113,38 @@
                             }
                           },
                           "init": {
-                            "type": "NumberLiteral",
-                            "value": 5,
+                            "type": "TSAsExpression",
+                            "expression": {
+                              "type": "NumberLiteral",
+                              "value": 5,
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 34,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 37,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "PrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 24,
+                                  "column": 41,
+                                  "program": "conversion-w-ASExpr.ets"
+                                },
+                                "end": {
+                                  "line": 24,
+                                  "column": 47,
+                                  "program": "conversion-w-ASExpr.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 24,

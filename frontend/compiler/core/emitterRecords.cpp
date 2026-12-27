@@ -16,14 +16,13 @@
 #include "annotation.h"
 #include "assembly-program.h"
 #include "checker/checker.h"
+#include "checker/constantValue.h"
 #include "checker/typeErasure.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/type.h"
-#include "compiler/base/catchTable.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/runtimeTypeEncoding.h"
 #include "emitter.h"
@@ -36,20 +35,11 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
-#include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literal.h"
-#include "ir/expressions/literals/booleanLiteral.h"
-#include "ir/expressions/literals/charLiteral.h"
-#include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/memberExpression.h"
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
-#include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ts/tsTypeParameter.h"
-#include "ir/typeNode.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/es2pandaMacros.h"
@@ -532,81 +522,57 @@ void Emitter::EmitRecordTable(detail::EmitterDependencies *dependencies, const p
     }
 }
 
-// Helper function to reduce EmitDefaultFieldValue size and pass code check
-// We assume that all the checks have been passes successfully and the value in number literal is valid.
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic, big switch case
-static pandasm::ScalarValue CreateScalarValue(ir::Literal const *literal, checker::TypeFlag typeKind)
+static checker::TypeFlag ScalarType(const checker::Checker *checker, const checker::Type *type)
 {
-    switch (typeKind) {
-        case checker::TypeFlag::BOOLEAN: {
-            ES2PANDA_ASSERT(literal->IsBooleanLiteral());
-            return pandasm::ScalarValue::Create<pandasm::Value::Type::U1>(
-                static_cast<uint8_t>(literal->AsBooleanLiteral()->Value()));
-        }
-        case checker::TypeFlag::BYTE: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral());
-            return pandasm::ScalarValue::Create<pandasm::Value::Type::I8>(
-                literal->AsNumberLiteral()
-                    ->Number()
-                    .GetValueAndCastTo<pandasm::ValueTypeHelperT<pandasm::Value::Type::I8>>());
-        }
-        case checker::TypeFlag::SHORT: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral());
-            return pandasm::ScalarValue::Create<pandasm::Value::Type::I16>(
-                literal->AsNumberLiteral()
-                    ->Number()
-                    .GetValueAndCastTo<pandasm::ValueTypeHelperT<pandasm::Value::Type::I16>>());
-        }
-        case checker::TypeFlag::INT: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral());
-            return pandasm::ScalarValue::Create<pandasm::Value::Type::I32>(
-                literal->AsNumberLiteral()
-                    ->Number()
-                    .GetValueAndCastTo<pandasm::ValueTypeHelperT<pandasm::Value::Type::I32>>());
-        }
-        case checker::TypeFlag::LONG: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral());
-            return pandasm::ScalarValue::Create<pandasm::Value::Type::I64>(
-                literal->AsNumberLiteral()
-                    ->Number()
-                    .GetValueAndCastTo<pandasm::ValueTypeHelperT<pandasm::Value::Type::I64>>());
-        }
-        case checker::TypeFlag::FLOAT: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral());
-            return pandasm::ScalarValue::Create<pandasm::Value::Type::F32>(
-                literal->AsNumberLiteral()
-                    ->Number()
-                    .GetValueAndCastTo<pandasm::ValueTypeHelperT<pandasm::Value::Type::F32>>());
-        }
-        case checker::TypeFlag::DOUBLE: {
-            ES2PANDA_ASSERT(literal->IsNumberLiteral());
-            return pandasm::ScalarValue::Create<pandasm::Value::Type::F64>(
-                literal->AsNumberLiteral()->Number().GetDouble());
-        }
-        case checker::TypeFlag::CHAR: {
-            ES2PANDA_ASSERT(literal->IsCharLiteral());
-            return pandasm::ScalarValue::Create<pandasm::Value::Type::U16>(literal->AsCharLiteral()->Char());
-        }
-        case checker::TypeFlag::OBJECT: {
-            ES2PANDA_ASSERT(literal->IsStringLiteral());
-            return pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(
-                literal->AsStringLiteral()->Str().Mutf8());
-        }
-        default: {
+    auto *payload = type->IsEnumType() ? type->AsEnumType()->Underlying() : type;
+    return checker::Checker::TypeKind(checker->MaybeUnboxType(payload));
+}
+
+template <pandasm::Value::Type KIND>
+static pandasm::ScalarValue NumericScalar(const checker::constant::Value &value)
+{
+    auto const &number = std::get<lexer::Number>(value);
+    return pandasm::ScalarValue::Create<KIND>(number.GetValueAndCastTo<pandasm::ValueTypeHelperT<KIND>>());
+}
+
+static pandasm::ScalarValue CreateScalarValue(const checker::constant::Value &value, checker::TypeFlag type)
+{
+    using Kind = pandasm::Value::Type;
+    switch (type) {
+        case checker::TypeFlag::BOOLEAN:
+            return pandasm::ScalarValue::Create<Kind::U1>(static_cast<uint8_t>(std::get<bool>(value)));
+        case checker::TypeFlag::BYTE:
+            return NumericScalar<Kind::I8>(value);
+        case checker::TypeFlag::SHORT:
+            return NumericScalar<Kind::I16>(value);
+        case checker::TypeFlag::INT:
+            return NumericScalar<Kind::I32>(value);
+        case checker::TypeFlag::LONG:
+            return NumericScalar<Kind::I64>(value);
+        case checker::TypeFlag::FLOAT:
+            return NumericScalar<Kind::F32>(value);
+        case checker::TypeFlag::DOUBLE:
+            return NumericScalar<Kind::F64>(value);
+        case checker::TypeFlag::CHAR:
+            return pandasm::ScalarValue::Create<Kind::U16>(std::get<char16_t>(value));
+        case checker::TypeFlag::OBJECT:
+            return pandasm::ScalarValue::Create<Kind::STRING>(std::get<util::StringView>(value).Mutf8());
+        default:
             ES2PANDA_UNREACHABLE();
-        }
     }
 }
 
-void Emitter::EmitDefaultFieldValue(pandasm::Field &classField, ir::Expression const *init, checker::Type const *type)
+void Emitter::EmitDefaultFieldValue(pandasm::Field &field, const ir::Expression *init, const checker::Type *type)
 {
-    if (init == nullptr || !init->IsLiteral()) {
+    if (init == nullptr) {
         return;
     }
-
-    auto typeKind = checker::Checker::TypeKind(type);
-    classField.metadata->SetFieldType(classField.type);
-    classField.metadata->SetValue(CreateScalarValue(init->AsLiteral(), typeKind));
+    auto *checker = Context()->GetChecker();
+    auto value = type->IsEnumType() ? checker->AnnotationValue(init) : checker->ConstantValue(init);
+    if (value) {
+        field.metadata->SetFieldType(field.type);
+        field.metadata->SetValue(CreateScalarValue(*value, ScalarType(checker, type)));
+    }
 }
 
 void Emitter::GenClassField(detail::EmitterDependencies *dependencies, const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external)
@@ -798,75 +764,37 @@ void Emitter::GenClassRecord(detail::EmitterDependencies *dependencies, const ir
     Program()->AddToRecordTable(std::move(classRecord));
 }
 
-static void CreateEnumProp(const ir::ClassProperty *prop, pandasm::Field &field)
-{
-    if (prop->Value() == nullptr) {
-        return;
-    }
-    field.metadata->SetFieldType(field.type);
-    ES2PANDA_ASSERT(prop->Value()->AsMemberExpression()->PropVar() != nullptr);
-    auto declNode = prop->Value()->AsMemberExpression()->PropVar()->Declaration()->Node();
-    auto *init = declNode->AsClassProperty()->OriginEnumMember()->Init();
-    if (init->IsNumberLiteral()) {
-        auto value = init->AsNumberLiteral()->Number().GetInt();
-        field.metadata->SetValue(pandasm::ScalarValue::Create<pandasm::Value::Type::I32>(value));
-    } else if (init->IsStringLiteral()) {
-        auto value = init->AsStringLiteral()->Str().Mutf8();
-        field.metadata->SetValue(pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(value));
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
-}
-
-static void EmitAnnotationArrayElement(checker::Checker const *checker, checker::Type const *elementType,
+static void EmitAnnotationArrayElement(const checker::Checker *checker, const checker::Type *elementType,
                                        const ir::Expression *elem, std::vector<pandasm::LiteralArray::Literal> &literals)
 {
-    if (elem->IsMemberExpression()) {
-        auto *member = elem->AsMemberExpression();
-        elementType = member->TsType()->AsEnumType()->Underlying();
-        elem = member->PropVar()->Declaration()->Node()->AsClassProperty()->OriginEnumMember()->Init();
-    }
-    auto emplaceLiteral = [&literals](panda_file::LiteralTag tag, auto value) {
-        literals.emplace_back(
-            pandasm::LiteralArray::Literal {panda_file::LiteralTag::TAGVALUE, static_cast<uint8_t>(tag)});
-        literals.emplace_back(pandasm::LiteralArray::Literal {tag, value});
+    auto value = checker->AnnotationValue(elem);
+    ES2PANDA_ASSERT(value.has_value());
+    using Tag = panda_file::LiteralTag;
+    auto emit = [&literals](Tag tag, auto data) {
+        literals.emplace_back(pandasm::LiteralArray::Literal {Tag::TAGVALUE, static_cast<uint8_t>(tag)});
+        literals.emplace_back(pandasm::LiteralArray::Literal {tag, data});
     };
-    if (elem->IsStringLiteral()) {
-        emplaceLiteral(panda_file::LiteralTag::STRING, elem->AsStringLiteral()->Str().Mutf8());
-        return;
+    if (auto *text = std::get_if<util::StringView>(&*value)) {
+        return emit(Tag::STRING, text->Mutf8());
     }
-    switch (checker::Checker::TypeKind(checker->MaybeUnboxType(elementType))) {
-        case checker::TypeFlag::BOOLEAN: {
-            emplaceLiteral(panda_file::LiteralTag::BOOL, elem->AsBooleanLiteral()->Value());
-            break;
-        }
-        case checker::TypeFlag::CHAR: {
-            emplaceLiteral(panda_file::LiteralTag::INTEGER, static_cast<uint32_t>(elem->AsCharLiteral()->Char()));
-            break;
-        }
+    auto *type = elem->TsType()->IsEnumType() ? elem->TsType() : elementType;
+    switch (ScalarType(checker, type)) {
+        case checker::TypeFlag::BOOLEAN:
+            return emit(Tag::BOOL, std::get<bool>(*value));
+        case checker::TypeFlag::CHAR:
+            return emit(Tag::INTEGER, static_cast<uint32_t>(std::get<char16_t>(*value)));
         case checker::TypeFlag::BYTE:
         case checker::TypeFlag::SHORT:
-        case checker::TypeFlag::INT: {
-            emplaceLiteral(panda_file::LiteralTag::INTEGER,
-                           elem->AsNumberLiteral()->Number().GetValueAndCastTo<uint32_t>());
-            break;
-        }
-        case checker::TypeFlag::LONG: {
-            emplaceLiteral(panda_file::LiteralTag::BIGINT,
-                           elem->AsNumberLiteral()->Number().GetValueAndCastTo<uint64_t>());
-            break;
-        }
-        case checker::TypeFlag::FLOAT: {
-            emplaceLiteral(panda_file::LiteralTag::FLOAT, elem->AsNumberLiteral()->Number().GetValueAndCastTo<float>());
-            break;
-        }
-        case checker::TypeFlag::DOUBLE: {
-            emplaceLiteral(panda_file::LiteralTag::DOUBLE, elem->AsNumberLiteral()->Number().GetValueAndCastTo<double>());
-            break;
-        }
-        default: {
+        case checker::TypeFlag::INT:
+            return emit(Tag::INTEGER, std::get<lexer::Number>(*value).GetValueAndCastTo<uint32_t>());
+        case checker::TypeFlag::LONG:
+            return emit(Tag::BIGINT, std::get<lexer::Number>(*value).GetValueAndCastTo<uint64_t>());
+        case checker::TypeFlag::FLOAT:
+            return emit(Tag::FLOAT, std::get<lexer::Number>(*value).GetValueAndCastTo<float>());
+        case checker::TypeFlag::DOUBLE:
+            return emit(Tag::DOUBLE, std::get<lexer::Number>(*value).GetDouble());
+        default:
             ES2PANDA_UNREACHABLE();
-        }
     }
 }
 
@@ -898,9 +826,7 @@ void Emitter::GenCustomAnnotationProp(detail::EmitterDependencies *dependencies,
 
     if (external) {
         field.metadata->SetAttribute(Signatures::EXTERNAL);
-    } else if (type->IsEnumType()) {
-        CreateEnumProp(prop, field);
-    } else if (type->IsPrimitiveType() || type->IsStringType()) {
+    } else if (type->IsPrimitiveType() || type->IsStringType() || type->IsEnumType()) {
         EmitDefaultFieldValue(field, prop->Value(), type);
     } else if (type->IsArrayType()) {
         AddDependence(dependencies, field.type.GetName());
@@ -941,56 +867,6 @@ void Emitter::GenCustomAnnotationRecord(detail::EmitterDependencies *dependencie
     Program()->AddToRecordTable(std::move(annoRecord));
 }
 
-static pandasm::AnnotationElement ChooseEnumType(const ir::Expression *initValue, const checker::Type *type,
-                                                 const std::string &propName)
-{
-    auto *payload = type->AsEnumType()->Underlying()->AsObjectType();
-    std::unique_ptr<pandasm::ScalarValue> numericEnumValue;
-    if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_BYTE)) {
-        auto enumValue = static_cast<uint8_t>(initValue->AsNumberLiteral()->Number().GetByte());
-        numericEnumValue =
-            std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::I8>(enumValue));
-    } else if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_SHORT)) {
-        auto enumValue = static_cast<uint16_t>(initValue->AsNumberLiteral()->Number().GetShort());
-        numericEnumValue =
-            std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::I16>(enumValue));
-    } else if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_INT)) {
-        auto enumValue = static_cast<uint32_t>(initValue->AsNumberLiteral()->Number().GetInt());
-        numericEnumValue =
-            std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::I32>(enumValue));
-    } else if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_FLOAT)) {
-        auto enumValue = initValue->AsNumberLiteral()->Number().GetFloat();
-        numericEnumValue =
-            std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::F32>(enumValue));
-    } else if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_LONG)) {
-        auto enumValue = static_cast<uint64_t>(initValue->AsNumberLiteral()->Number().GetLong());
-        numericEnumValue =
-            std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::I64>(enumValue));
-    } else if (payload->HasObjectFlag(checker::ObjectFlags::BUILTIN_DOUBLE)) {
-        auto enumValue = initValue->AsNumberLiteral()->Number().GetDouble();
-        numericEnumValue =
-            std::make_unique<pandasm::ScalarValue>(pandasm::ScalarValue::Create<pandasm::Value::Type::F64>(enumValue));
-    }
-
-    return pandasm::AnnotationElement {propName, std::move(numericEnumValue)};
-}
-
-static pandasm::AnnotationElement ProcessEnumType(const ir::ClassProperty *prop,
-                                                  const ir::Expression *init, const checker::Type *type)
-{
-    ES2PANDA_ASSERT(init->AsMemberExpression()->PropVar() != nullptr);
-    auto propName = prop->Id()->Name().Mutf8();
-    auto declNode = init->AsMemberExpression()->PropVar()->Declaration()->Node();
-    auto *initValue = declNode->AsClassProperty()->OriginEnumMember()->Init();
-    if (type->IsNumericEnumType()) {
-        return ChooseEnumType(initValue, type, propName);
-    }
-    ES2PANDA_ASSERT(type->IsStringEnumType());
-    auto enumValue = initValue->AsStringLiteral()->Str().Mutf8();
-    auto stringValue = pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(enumValue);
-    return pandasm::AnnotationElement {propName, std::make_unique<pandasm::ScalarValue>(stringValue)};
-}
-
 pandasm::AnnotationElement Emitter::GenCustomAnnotationElement(const ir::ClassProperty *prop, std::string &baseName)
 {
     const auto *init = prop->Value();
@@ -1000,22 +876,15 @@ pandasm::AnnotationElement Emitter::GenCustomAnnotationElement(const ir::ClassPr
         return {prop->Id()->Name().Mutf8(), std::make_unique<pandasm::ScalarValue>(
                                                pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(name))};
     }
-    if (type->IsEnumType()) {
-        return ProcessEnumType(prop, init, type);
+    auto *checker = Context()->GetChecker();
+    auto value = checker->AnnotationValue(init);
+    ES2PANDA_ASSERT(value && prop->Id() != nullptr);
+    auto *slot = prop->TsType();
+    if (slot == nullptr && prop->Id()->Variable() != nullptr) {
+        slot = prop->Id()->Variable()->TsType();
     }
-    if (init->IsLiteral()) {
-        ES2PANDA_ASSERT(prop->Id() != nullptr);
-        auto *slot = prop->TsType();
-        if (slot == nullptr && prop->Id()->Variable() != nullptr) {
-            slot = prop->Id()->Variable()->TsType();
-        }
-        auto *valueType = Context()->GetChecker()->MaybeUnboxType(slot == nullptr ? type : slot);
-        auto typeKind = checker::Checker::TypeKind(valueType);
-        auto propName = prop->Id()->Name().Mutf8();
-        return pandasm::AnnotationElement {
-            propName, std::make_unique<pandasm::ScalarValue>(CreateScalarValue(init->AsLiteral(), typeKind))};
-    }
-    ES2PANDA_UNREACHABLE();
+    auto kind = ScalarType(checker, slot == nullptr || type->IsEnumType() ? type : slot);
+    return {prop->Id()->Name().Mutf8(), std::make_unique<pandasm::ScalarValue>(CreateScalarValue(*value, kind))};
 }
 
 pandasm::AnnotationData Emitter::GenCustomAnnotation(detail::EmitterDependencies *dependencies, ir::AnnotationUsage *anno, std::string &baseName)

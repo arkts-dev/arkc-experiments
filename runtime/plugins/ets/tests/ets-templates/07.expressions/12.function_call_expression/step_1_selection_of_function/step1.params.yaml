@@ -371,7 +371,9 @@ cases:
           arktest.assertEQ( foo(0 as int, 0 as int), 'FR' )
           arktest.assertEQ( foo(0 as long, 0 as long), 'FR' )
           arktest.assertEQ( foo(0.0f, 0.0f), 'FR' )
-          arktest.assertEQ( foo(0.0, 0.0), 'NR' )
+          arktest.assertEQ( foo(0.0, 0.0), 'FR' )
+          arktest.assertEQ( foo(-1.25, 1.25), 'FR' )
+          arktest.assertEQ( foo(0.1, 0.1), 'NR' )
 
 
     - decl: |-

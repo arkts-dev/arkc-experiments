@@ -590,6 +590,7 @@ static void DiscardTrialFacts(Checker *checker, ir::AstNode *node, bool inArrow)
         node->AsTyped()->SetTsType(nullptr);
     }
     if (node->IsExpression()) {
+        checker->ForgetConstant(node->AsExpression());
         node->AsExpression()->SetConditionValue(std::nullopt);
     }
     node->Iterate([&](ir::AstNode *child) { DiscardTrialFacts(checker, child, inArrow); });
@@ -614,6 +615,7 @@ void DiscardIncompleteTypes(Checker *checker, ir::AstNode *node)
         checker->Expect(node, nullptr);
         node->AsTyped()->SetTsType(nullptr);
         if (node->IsExpression()) {
+            checker->ForgetConstant(node->AsExpression());
             node->AsExpression()->SetConditionValue(std::nullopt);
         }
     }
@@ -851,12 +853,6 @@ bool CheckReturnTypeNecessity(ir::MethodDefinition *node)
     return needReturnType;
 }
 
-bool IsBigIntZeroLiteral(const ir::Expression *expr)
-{
-    ES2PANDA_ASSERT(expr->IsBigIntLiteral());
-    return expr->AsBigIntLiteral()->Str() == "0";
-}
-
 std::optional<bool> GetLiteralTruthiness(ir::Expression const *expr)
 {
     if (auto value = constant::FromLiteral(expr)) {
@@ -924,8 +920,9 @@ static std::optional<bool> TryResolveTypeKnownTruthiness(Checker *checker, const
         return false;
     }
 
-    if (auto value = GetLiteralTruthiness(test); value.has_value())
-        return value;
+    if (auto value = checker->ConstantValue(test)) {
+        return constant::Truthy(*value);
+    }
 
     if (test->IsBinaryExpression()) {
         return std::nullopt;

@@ -18,7 +18,7 @@
 #include "checker/controlFlow.h"
 #include "checker/declarations.h"
 #include "checker/iteration.h"
-#include "checker/literalValue.h"
+#include "checker/constantValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
@@ -64,10 +64,7 @@
 #include "ir/expressions/chainExpression.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/bigIntLiteral.h"
 #include "ir/expressions/literals/booleanLiteral.h"
-#include "ir/expressions/literals/charLiteral.h"
-#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
@@ -464,31 +461,30 @@ static tir::Value const *ConstructBigInt(public_lib::Context *context, tir::Valu
     return tir::ValueBuilder(context, value->origin).CreateCall(site, std::move(inputs));
 }
 
-static tir::Value const *BuildLiteral(public_lib::Context *context, ir::Expression const *expr)
+static tir::Value const *BuildConstant(public_lib::Context *context, ir::Expression const *expr,
+                                       const checker::constant::Value &value)
 {
     auto *type = expr->TsType();
     tir::ValueBuilder values(context, expr);
-    if (expr->IsBigIntLiteral()) {
-        auto *text =
-            values.CreateConstant({context->GetChecker()->GlobalBuiltinStringType(), expr->AsBigIntLiteral()->Str()});
+    if (auto *integer = std::get_if<checker::constant::BigInt>(&value)) {
+        auto *text = values.CreateConstant({context->GetChecker()->GlobalBuiltinStringType(), integer->spelling});
         return ConstructBigInt(context, text);
     }
-    if (expr->IsNumberLiteral()) {
-        return values.CreateConstant(tir::Constant::Number(type, expr->AsNumberLiteral()->Number()));
+    if (auto *number = std::get_if<lexer::Number>(&value)) {
+        return values.CreateConstant(tir::Constant::Number(type, *number));
     }
-    if (expr->IsBooleanLiteral()) {
-        return values.CreateConstant({type, expr->AsBooleanLiteral()->Value()});
+    if (auto *boolean = std::get_if<bool>(&value)) {
+        return values.CreateConstant({type, *boolean});
     }
-    if (expr->IsCharLiteral()) {
-        return values.CreateConstant({type, expr->AsCharLiteral()->Char()});
+    if (auto *ch = std::get_if<char16_t>(&value)) {
+        return values.CreateConstant({type, *ch});
     }
-    if (expr->IsStringLiteral()) {
-        return values.CreateConstant({type, expr->AsStringLiteral()->Str()});
+    if (auto *text = std::get_if<util::StringView>(&value)) {
+        return values.CreateConstant({type, *text});
     }
-    if (expr->IsNullLiteral() || expr->IsUndefinedLiteral()) {
-        return values.CreateConstant({type, std::monostate {}});
-    }
-    return nullptr;
+    ES2PANDA_ASSERT(std::holds_alternative<checker::constant::Null>(value) ||
+                    std::holds_alternative<checker::constant::Undefined>(value));
+    return values.CreateConstant({type, std::monostate {}});
 }
 
 static tir::Value const *ConvertAssignedValue(BodyBuilder const &body, tir::Value const *value,
@@ -2255,10 +2251,12 @@ static tir::Value const *BuildCoalesce(BodyBuilder const &body, ir::BinaryExpres
 static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpression const *expr)
 {
     auto *checker = body.ctx->GetChecker();
-    auto *type = checker->MaybeUnboxType(expr->TsType());
+    if (expr->OperationType() == nullptr) {
+        return nullptr;
+    }
+    auto *type = checker->MaybeUnboxType(expr->OperationType());
     auto op = expr->OperatorType();
-    if (!tir::Arithmetic::Supports(op, type) || expr->OperationType() == nullptr ||
-        checker->MaybeUnboxType(expr->OperationType()) != type) {
+    if (!tir::Arithmetic::Supports(op, type)) {
         return nullptr;
     }
     auto operand = [&](ir::Expression const *source) {
@@ -2272,7 +2270,12 @@ static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpr
     if (right == nullptr) {
         return nullptr;
     }
-    return body.Values(expr).CreateBinary(op, left, right, expr->TsType());
+    // The destination may be narrower or wider than the operation.
+    auto *target = checker->MaybeUnboxType(expr->TsType());
+    if (type == target) {
+        return body.Values(expr).CreateBinary(op, left, right, expr->TsType());
+    }
+    return PrimitiveOperand(body, body.Values(expr).CreateBinary(op, left, right, type), target);
 }
 
 static varbinder::LocalVariable const *LocalSlot(ir::ScriptFunction const *function, ir::Expression const *expr)
@@ -2555,6 +2558,13 @@ static tir::Value const *BindSequenceValue(BodyBuilder const &body, tir::Sequenc
 
 static tir::Value const *BuildLogicalValue(BodyBuilder const &body, ir::BinaryExpression const *expr)
 {
+    bool const isAnd = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
+    // The skipped operand need not be convertible to the selected operand's type.
+    if (auto value = body.ctx->GetChecker()->ConstantValue(expr->Left());
+        value && !std::holds_alternative<checker::constant::BigInt>(*value)) {
+        auto *selected = checker::constant::Truthy(*value) == isAnd ? expr->Right() : expr->Left();
+        return body.Operand(selected, expr->TsType());
+    }
     auto *left = body.Operand(expr->Left(), expr->Left()->TsType());
     if (left == nullptr || left->Type()->IsNeverType()) {
         return left;
@@ -2567,7 +2577,6 @@ static tir::Value const *BuildLogicalValue(BodyBuilder const &body, ir::BinaryEx
     tir::Sequence sequence {allocator};
     auto *saved = BindSequenceValue(body, sequence, left);
     tir::Condition test {expr->Left(), tir::Condition::Predicate {tir::Condition::Kind::TRUTHY, saved}};
-    bool const isAnd = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND;
     auto values = body.Values(expr);
     sequence.result = values.CreateConditional(test, isAnd ? right : saved, isAnd ? saved : right, expr->TsType());
     return values.CreateSequence(std::move(sequence));
@@ -2581,9 +2590,10 @@ static std::optional<tir::Field> ResolveUnionField(checker::Checker *checker, ir
     varbinder::LocalVariable const *slot = field != nullptr ? *field : nullptr;
     auto *type = slot != nullptr ? slot->TsType() : nullptr;
     if (member->IsComputed() && facet->IsTupleType()) {
-        auto position = static_cast<size_t>(member->Property()->AsNumberLiteral()->Number().GetLong());
-        slot = GetTupleField(checker, facet->AsTupleType(), position);
-        type = facet->AsTupleType()->GetTypeAtIndex(position);
+        auto position = checker->GetTupleElementAccessValue(member->Property());
+        ES2PANDA_ASSERT(position.has_value());
+        slot = GetTupleField(checker, facet->AsTupleType(), *position);
+        type = facet->AsTupleType()->GetTypeAtIndex(*position);
     }
     if (slot == nullptr || tir::FieldStorage(slot) == nullptr || checker::Checker::IsVariableStatic(slot)) {
         return std::nullopt;
@@ -3327,9 +3337,13 @@ static tir::Value const *BuildAssertion(BodyBuilder const &body, ir::TSAsExpress
     }
     if (from->IsPrimitiveType() && to->IsPrimitiveType() && !from->IsVoidType() && !to->IsVoidType() &&
         from->IsBooleanType() == to->IsBooleanType()) {
-        // Source checking has rejected numeric as conversions. Identical
-        // scalar assertions, including contextualized literals, need no cast.
-        return checker->Relation()->IsIdenticalTo(from, to) ? input : nullptr;
+        if (checker->Relation()->IsIdenticalTo(from, to)) {
+            return input;
+        }
+        // A numeric assertion can change the representation of a constant.
+        // Converting an intermediate int at runtime would lose the sign of -0.
+        auto number = checker->ConstantNumber(expr);
+        return number ? body.Values(expr).CreateConstant(tir::Constant::Number(type, *number)) : nullptr;
     }
     type = checker->MaybeBoxType(type);
     if (!type->IsReferenceType()) {
@@ -3551,6 +3565,10 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         }
         auto const conversion = relation->CheckAssignment(expr->TsType(), expected);
         if (conversion.result != checker::AssignmentResult::ACCEPTED) {
+            if (ctx->GetChecker()->CanNarrowConstant(expr, expected)) {
+                auto *input = Operand(expr, expr->TsType(), discarded);
+                return ConvertAssignedValue(*this, input, expr->TsType(), expected);
+            }
             // The checker can admit a conditional by checking its value arms
             // against the destination. Convert before the arms merge.
             return expr->IsConditionalExpression() && conversion.result == checker::AssignmentResult::REJECTED
@@ -3614,8 +3632,10 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         }
         return BuildArray(*this, expr, type, elements);
     }
-    if (expr->IsLiteral()) {
-        return BuildLiteral(ctx, expr);
+    if (!expr->IsIdentifier()) {
+        if (auto value = ctx->GetChecker()->ConstantValue(expr)) {
+            return BuildConstant(ctx, expr, *value);
+        }
     }
     if (expr->IsArrowFunctionExpression() && calls != nullptr) {
         auto inputs = adaptation == nullptr ? Span<varbinder::LocalVariable *const> {} : adaptation->leading;
@@ -3802,9 +3822,9 @@ bool BodyBuilder::Branch(tir::Block &block, ir::IfStatement *statement) const
     }
     auto *test = statement->Test();
     auto *allocator = ctx->Allocator();
-    auto const known = test->IsBigIntLiteral() ? std::nullopt : checker::GetLiteralTruthiness(test);
-    if (known) {
-        auto *arm = *known ? statement->Consequent() : statement->Alternate();
+    auto value = ctx->GetChecker()->ConstantValue(test);
+    if (value && !std::holds_alternative<checker::constant::BigInt>(*value)) {
+        auto *arm = checker::constant::Truthy(*value) ? statement->Consequent() : statement->Alternate();
         if (arm == nullptr) {
             return true;
         }

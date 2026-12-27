@@ -29,6 +29,45 @@ using lexer::Number;
 using Rank = Number::TypeRank;
 using Token = lexer::TokenType;
 
+template <typename T>
+static std::optional<Number> Converted(const Number &number)
+{
+    if (!number.CanGetValue<T>()) {
+        return std::nullopt;
+    }
+    if constexpr (std::is_floating_point_v<T>) {
+        return Number(number.IsNegativeZero() && number.IsZero() ? -T {0} : number.GetValue<T>());
+    } else {
+        Number result(number.GetValue<T>());
+        result.SetNegativeZero(number.IsNegativeZero() && result.IsZero());
+        return result;
+    }
+}
+
+std::optional<Number> Convert(const Number &value, Rank target)
+{
+    if (value.GetTypeRank() == target) {
+        return value;
+    }
+    switch (target) {
+        case Rank::INT8:
+            return Converted<int8_t>(value);
+        case Rank::INT16:
+            return Converted<int16_t>(value);
+        case Rank::INT32:
+            return Converted<int32_t>(value);
+        case Rank::INT64:
+            return Converted<int64_t>(value);
+        case Rank::FLOAT:
+            return Converted<float>(value);
+        case Rank::DOUBLE:
+            return Converted<double>(value);
+        case Rank::INVALID:
+            return std::nullopt;
+    }
+    ES2PANDA_UNREACHABLE();
+}
+
 template <typename Integer>
 static Integer BitwiseOperand(const Number &number)
 {

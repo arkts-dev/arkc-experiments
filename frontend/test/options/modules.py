@@ -332,6 +332,7 @@ function main(): void { console.log(render(), greet()); }
         ("let a = new int[1 - 2](3);", "ESE708183", 43),
         ("let a = new int[1 - 2]((i: int) => i);", "ESE708183", 43),
         ("const n: int = -1; let a = new int[n](3);", "ESE708183", 62),
+        ("let a = new int[1 < 2 ? -1 : 3 + 4](0);", "ESE708183", 43),
         ("const zero: int = 0; let x = 1 % zero;", "ESY0273", 56),
         ("const n: byte = 100 + 50;", "ESE0345", 36),
     ):
@@ -342,6 +343,23 @@ function main(): void { console.log(render(), greet()); }
             assert output.count(code) == 1 and f"[lib.ets:3:{column}]" in output, output
     source.write_text("module some.library")
     run(*args, error="ESE0356")
+
+    entry.write_text('module app\nfunction check(): void { +("foo"); +("bar"); }')
+    output = run(*args, error="ESE0066")
+    assert output.count("ESE0066") == 2 and "ESE0347" not in output, output
+    entry.write_text("module app\nfunction take(value: float): void {}\n"
+                     "function check(): void { take(16777216 + 1); }")
+    output = run(*args, error="ESE0046")
+    assert "[entry.ets:3:31]" in output, output
+    entry.write_text("module app\nfunction count(): int { const enabled = false; return enabled ? 3 : 1; }")
+    output = run(*args)
+    assert "W0026" not in output, output
+    entry.write_text("module app\nfunction count(): int { return false ? 3 : 1; }")
+    output = run(*args)
+    assert output.count("W0026") == 1, output
+    entry.write_text("module app\n@interface Tag { value: int = 1 / 0 }\n@Tag class Box {}")
+    output = run(*args, error="ESY0273")
+    assert output.count("ESY0273") == 1 and "ESE0012" not in output, output
 
     # Wildcard conflicts depend on the declarations reached, even if a
     # forwarding module renames a class or the client never mentions it.
@@ -1001,3 +1019,67 @@ export enum Steps: int { First = next(), Second, Third = 3, Fourth }
 """)
     output = run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", error="ESY133690")
     assert output.count("ESY133690") == 2, output
+
+    for member, error in (("1 / 0", "ESY0273"), ("100 + 50", "ESE0345")):
+        source.write_text(f"module library\nexport enum Steps: byte {{ First = {member}, Second }}")
+        output = run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", error=error)
+        assert output.count(error) == 1 and "ESY133690" not in output and "ESE0342" not in output, output
+
+    source.write_text("module library\nexport enum Steps: byte {\n  A = 128,\n  B = 100 + 50\n}")
+    output = run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", error="ESE0345")
+    assert output.count("ESE0345") == 2 and "ESE0342" not in output, output
+    assert "[library.ets:3:7]" in output and "[library.ets:4:7]" in output, output
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "lib.ets", root / "app.ets"
+    app, lib = root / "app.abc", root / "lib.abc"
+    config = root / "arktsconfig.json"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}"]
+    producer = """module library
+export class Item { value: int = 6 * 7; }
+export function get(): Item { return new Item(); }
+export function value<T extends Item>(item: T): int { return item.value; }
+"""
+    source.write_text(producer)
+    header = root / "contract.d.ets"
+    header.write_text("""module library
+export class Item { value: int; }
+export function get(): Item;
+export function value<T extends Item>(item: T): int;
+""")
+    config.write_text(json.dumps({"extends": str(base_config)}))
+    run(*args, source, "--emit-declaration", f"--output={lib}")
+
+    # The same bound and return type must work whether the body is available or not.
+    for imports, calls in (("get, value", "value(get()), get().value"),
+                           ("value, get", "get().value, value(get())")):
+        for path in ("./lib", "./contract", "library"):
+            project = {"extends": str(base_config), "files": ["app.ets"]}
+            if path == "library":
+                project["compilerOptions"] = {"dependencies": {"library": {"path": str(lib)}}}
+            config.write_text(json.dumps(project))
+            entry.write_text(f'module app\nimport {{ {imports} }} from "{path}";\n'
+                             f'function main(): void {{ console.log({calls}); }}')
+            run(*args, entry, f"--output={app}")
+            execute(app, lib, expected="42 42")
+
+    entry.write_text('module app\nimport {get} from "./lib";\nfunction main() {console.log(get().value);}')
+    # An ordinary name error in an unused body becomes required when that module is an input.
+    broken = producer + "function unused(): void { missing(); }"
+    source.write_text(broken)
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets"]}))
+    run(*args, entry, f"--output={app}")
+    out = root / "out"
+    out.mkdir()
+    incremental = [*args, "--simultaneous", "--incremental", f"--output={out}"]
+    run(*incremental)
+    for files in (["lib.ets", "app.ets"], ["app.ets", "lib.ets"]):
+        config.write_text(json.dumps({"extends": str(base_config), "files": files}))
+        output = run(*incremental, error="ESE0143")
+        assert output.count("ESE0143") == 1 and "missing" in output, output
+        source.write_text(producer)
+        run(*incremental)
+        execute(out / "app.abc", out / "library.abc", expected="42")
+        source.write_text(broken)

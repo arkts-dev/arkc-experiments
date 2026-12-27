@@ -33,6 +33,10 @@ enum Named: string { Greeting = Source.name("hello") }
 
 enum Implicit { First = 1 + 1, Second, Third }
 
+enum Tiny: byte { First = 60 + 50, Next }
+enum Small: short { First = 25 * 100, Next }
+enum Single: float { First = 8 / 2 }
+
 enum SuccessorWidth: long {
     MaxInt = 2147483647,
     NextInt,
@@ -54,6 +58,9 @@ function main(): void {
     arktest.assertEQ(Source.evaluations, 1);
     arktest.assertEQ(Named.Greeting.valueOf(), "hello!");
     arktest.assertEQ(Implicit.Third.valueOf(), 4);
+    arktest.assertEQ(Tiny.Next.valueOf(), 111);
+    arktest.assertEQ(Small.Next.valueOf(), 2501);
+    arktest.assertEQ(Single.First.valueOf(), 4.0f);
     arktest.assertEQ(SuccessorWidth.NextInt.valueOf(), -2147483648 as long);
     arktest.assertEQ(SuccessorWidth.NextLong.valueOf(), 2147483649);
     arktest.assertEQ(LongBits.Shifted.valueOf(), 1073741824 as long);

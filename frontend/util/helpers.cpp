@@ -640,8 +640,9 @@ static std::string GetEscapedCharacter(const unsigned char c)
     std::stringstream escapedStr;
     escapedStr << '\\';
     switch (c) {
+        case lexer::LEX_CHAR_BACKSLASH:
         case lexer::LEX_CHAR_DOUBLE_QUOTE: {
-            escapedStr << '"';
+            escapedStr << c;
             break;
         }
         case lexer::LEX_CHAR_BS: {
@@ -656,20 +657,12 @@ static std::string GetEscapedCharacter(const unsigned char c)
             escapedStr << 'n';
             break;
         }
-        case lexer::LEX_CHAR_VT: {
-            escapedStr << 'v';
-            break;
-        }
         case lexer::LEX_CHAR_FF: {
             escapedStr << 'f';
             break;
         }
         case lexer::LEX_CHAR_CR: {
             escapedStr << 'r';
-            break;
-        }
-        case lexer::LEX_CHAR_NULL: {
-            escapedStr << '0';
             break;
         }
         default: {
@@ -684,9 +677,7 @@ std::string Helpers::CreateEscapedString(std::string_view const str)
 {
     std::string escapedStr;
     for (const unsigned char c : str) {
-        // check if a given character is printable
-        // the cast is necessary to avoid undefined behaviour
-        if (LIKELY((std::isprint(c) != 0U || c >= lexer::LEX_ASCII_MAX_BITS) && c != lexer::LEX_CHAR_DOUBLE_QUOTE)) {
+        if (LIKELY(c >= lexer::LEX_CHAR_SP && c != lexer::LEX_CHAR_DOUBLE_QUOTE && c != lexer::LEX_CHAR_BACKSLASH)) {
             escapedStr += c;
         } else {
             escapedStr += GetEscapedCharacter(c);

@@ -249,6 +249,9 @@ static bool DiscardProvisionalTypes(Checker *checker, ir::AstNode *node, ArenaVe
             return true;
         }
         typed->SetTsType(nullptr);
+        if (node->IsExpression()) {
+            checker->ForgetConstant(node->AsExpression());
+        }
         if (node->IsCallExpression()) {
             auto *call = node->AsCallExpression();
             call->SetSignature(nullptr);
@@ -1318,29 +1321,6 @@ static bool CheckCallArity(Checker *checker, Signature const *signature, CallOpe
     return true;
 }
 
-// Code generation uses the stored width. Apply a contextual width only
-// after overload resolution accepts the checked argument types.
-static void ApplyNumberArgumentWidths(Checker *checker, const ArenaVector<ir::Expression *> &arguments)
-{
-    auto *relation = checker->Relation();
-    for (auto *argument : arguments) {
-        if (!argument->IsNumberLiteral() || checker->ExpectedType(argument) == nullptr || argument->TsType() == nullptr) {
-            continue;
-        }
-        auto *type = argument->TsType();
-        auto &number = argument->AsNumberLiteral()->Number();
-        if (relation->IsSubtypeOf(type, checker->GlobalLongBuiltinType())) {
-            number.TryNarrowTo<int64_t>();
-        } else if (relation->IsSubtypeOf(type, checker->GlobalIntBuiltinType())) {
-            number.TryNarrowTo<int32_t>();
-        } else if (relation->IsSubtypeOf(type, checker->GlobalShortBuiltinType())) {
-            number.TryNarrowTo<int16_t>();
-        } else if (relation->IsSubtypeOf(type, checker->GlobalByteBuiltinType())) {
-            number.TryNarrowTo<int8_t>();
-        }
-    }
-}
-
 static bool IsValidRestArgument(Checker *checker, ir::Expression *argument, Type *targetType, size_t index)
 {
     const auto argumentType = checker->Analyzer().CheckNode(argument);
@@ -2090,7 +2070,6 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
         }
         if (match.has_value() && check == CallCheck::SELECT) {
             conversions.Commit();
-            ApplyNumberArgumentWidths(checker, operands);
             return CompleteSignatureMatch(checker, sig, match->applied, match->arguments);
         }
         if (entry.has_value()) {
@@ -2576,8 +2555,7 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
     } else if (argument->IsSpreadElement() && !isRestParam) {
         checker->LogError(diagnostic::SPREAD_ONTO_SINGLE_PARAM, {}, argument->Start());
         return false;
-    } else if (argument->IsNumberLiteral() && !argument->AsNumberLiteral()->IsFolded() &&
-               !argument->AsNumberLiteral()->IsNarrowingBlocked()) {
+    } else if (argument->IsNumberLiteral()) {
         argument->SetTsType(nullptr);
         checker->Expect(argument, paramType);
     }

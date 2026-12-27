@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_CHECKER_CHECKER_H
 #define ES2PANDA_CHECKER_CHECKER_H
 
+#include "checker/constantValue.h"
 #include "checker/signatureMatch.h"
 #include "checker/typeCheckRootContext.h"
 #include "checker/typeContext.h"
@@ -195,6 +196,7 @@ public:
 private:
     parser::Program *Program() const;
     void SetProgram(parser::Program *program);
+    void ValidateConstants(parser::Program *program, bool checked);
 
     using UtilityType = TypeCheckRootContext::UtilityType;
 
@@ -218,6 +220,8 @@ private:
     TypeCheckRootContext root_;
     std::vector<FieldImplementation> fieldImplementations_;
     std::unordered_map<const ir::AstNode *, Type *> expectedTypes_;
+    std::unordered_map<const ir::Expression *, constant::Value> constants_;
+    std::unordered_map<parser::Program *, constant::Checks> constantChecks_;
     varbinder::Binder *varbinder_ {};
     util::DiagnosticEngine &diagnosticEngine_;
 
@@ -284,7 +288,7 @@ public:
     Type *BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfaceDecl);
     ObjectType *GetSuperType(ObjectType *type);
     ArenaVector<ObjectType *> const &GetInterfaces(ObjectType *type);
-    std::optional<std::size_t> GetTupleElementAccessValue(const ir::Expression *expr);
+    std::optional<std::size_t> GetTupleElementAccessValue(const ir::Expression *expr) const;
     bool ValidateArrayIndex(ir::Expression *expr, bool relaxed = false);
     bool ValidateResizableArrayDimension(ir::Expression *expr, size_t dimensionIndex = 1U);
     bool ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *expr, bool reportError = true);
@@ -327,35 +331,9 @@ public:
     SignatureInfo *CreateSignatureInfo();
 
     // Arithmetic
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    std::tuple<Type *, Type *> CheckBinaryOperator(ir::Expression *left, ir::Expression *right, ir::Expression *expr,
-                                                   lexer::TokenType operationType, lexer::SourcePosition pos,
-                                                   bool forcePromotion = false);
-    checker::Type *CheckBinaryOperatorMulDivMod(
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-
-    checker::Type *CheckBinaryOperatorExponentiation(
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-
-    checker::Type *CheckBinaryOperatorPlus(
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-    checker::Type *CheckBinaryOperatorShift(
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-    checker::Type *CheckBinaryOperatorBitwise(
-        std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
-        std::tuple<checker::Type *, checker::Type *, Type *, Type *> types);
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
+    std::tuple<Type *, Type *> CheckBinaryOperator(ir::BinaryExpression *expr);
+    Type *CheckCompoundOperation(ir::AssignmentExpression *expr, Type *leftType);
     bool CheckIfNumeric(Type *type);
-    bool CheckIfFloatingPoint(Type *type);
-
-    Type *HandleArithmeticOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType);
-    template <typename TargetType>
-    Type *PerformRelationOperationOnTypes(Type *left, Type *right, lexer::TokenType operationType);
 
     // Function
 
@@ -502,6 +480,18 @@ public:
     // neither proves a result type nor travels with a syntax clone.
     Type *ExpectedType(const ir::AstNode *node) const;
     void Expect(const ir::AstNode *node, Type *type);
+
+    std::optional<constant::Value> ConstantValue(const ir::Expression *expr) const;
+    std::optional<constant::Value> AnnotationValue(const ir::Expression *expr) const;
+    std::optional<lexer::Number> ConstantNumber(const ir::Expression *expr) const;
+    bool CanNarrowConstant(const ir::Expression *expr, const Type *target) const;
+    bool PrepareEnumValue(const ir::Expression *expr, const ir::TypeNode *base);
+    void CheckConstant(ir::Expression *expr);
+    void ForgetConstant(const ir::Expression *expr);
+    constant::Checks &ConstantChecks(parser::Program *program)
+    {
+        return constantChecks_[program];
+    }
 
     void RequireFieldAccessors(FieldImplementation implementation)
     {

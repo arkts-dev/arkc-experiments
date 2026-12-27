@@ -43,7 +43,6 @@
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
-#include "ir/base/classElement.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
@@ -62,7 +61,6 @@
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/typeofExpression.h"
@@ -2056,24 +2054,22 @@ static void CheckConstFieldInitialized(Checker *checker, Signature const *signat
 
 namespace {
 
-static bool ReportIfInvalidIntegralDimensionLiteral(Checker *const checker, ir::Expression *const expr,
-                                                    Type *const expressionType)
+static bool CheckConstantDimension(Checker *checker, ir::Expression *expr)
 {
-    ES2PANDA_ASSERT(expr->IsNumberLiteral());
-    lexer::Number const &num = expr->AsNumberLiteral()->Number();
-    if (num.IsInteger()) {
-        if (num.GetValue<int64_t>() < 0) {
-            checker->LogError(diagnostic::NEGATIVE_INDEX, {}, expr->Start());
-            return false;
-        }
+    auto number = checker->ConstantNumber(expr);
+    if (!number) {
         return true;
     }
-    if (num.IsReal()) {
-        checker->LogError(diagnostic::INVALID_INDEX_TYPE, {checker::TypePrinter::ToString(expressionType)},
+    if (!number->IsInteger()) {
+        checker->LogError(diagnostic::INVALID_INDEX_TYPE, {checker::TypePrinter::ToString(expr->TsType())},
                           expr->Start());
         return false;
     }
-    ES2PANDA_UNREACHABLE();
+    if (number->GetLong() < 0) {
+        checker->LogError(diagnostic::NEGATIVE_INDEX, {}, expr->Start());
+        return false;
+    }
+    return true;
 }
 
 }  // namespace
@@ -2095,12 +2091,7 @@ bool Checker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
         return false;
     }
 
-    if (!relaxed || !expr->IsNumberLiteral()) {
-        return true;
-    }
-
-    ES2PANDA_ASSERT(expr->IsNumberLiteral());
-    return ReportIfInvalidIntegralDimensionLiteral(this, expr, expressionType);
+    return !relaxed || CheckConstantDimension(this, expr);
 }
 
 bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr, size_t const dimensionIndex)
@@ -2119,60 +2110,33 @@ bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr, size_t
     if (!assignCtx.IsAssignable()) {
         return false;
     }
-    if (!expr->IsNumberLiteral()) {
+    return CheckConstantDimension(this, expr);
+}
+
+std::optional<std::size_t> Checker::GetTupleElementAccessValue(const ir::Expression *expr) const
+{
+    auto value = ConstantNumber(expr);
+    if (!value || !value->IsInteger() || value->GetLong() < 0) {
+        return std::nullopt;
+    }
+    return static_cast<std::size_t>(value->GetLong());
+}
+
+bool Checker::ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *expr, bool reportError)
+{
+    auto *property = expr->Property();
+    auto number = ConstantNumber(property);
+    if (number && number->IsInteger() && number->GetLong() >= 0 &&
+        static_cast<std::size_t>(number->GetLong()) < tuple->GetTupleSize()) {
         return true;
     }
-    ES2PANDA_ASSERT(expr->IsNumberLiteral());
-    return ReportIfInvalidIntegralDimensionLiteral(this, expr, expressionType);
-}
-
-std::optional<std::size_t> Checker::GetTupleElementAccessValue(const ir::Expression *expr)
-{
-    auto checkLongValBounds = [this](int64_t val, const lexer::SourcePosition &p) -> std::optional<size_t> {
-        if (val < 0) {
-            LogError(diagnostic::TUPLE_INDEX_OOB, {}, p);
-            return std::nullopt;
-        }
-        return static_cast<size_t>(val);
-    };
-
-    if (expr->IsNumberLiteral()) {
-        auto num = expr->AsNumberLiteral()->Number();
-        if (num.IsInteger()) {
-            return checkLongValBounds(num.GetLong(), expr->Start());
-        }
-        ES2PANDA_UNREACHABLE();
+    if (reportError) {
+        auto const &error = !number ? diagnostic::TUPLE_INDEX_NONCONST
+                            : !number->IsInteger() ? diagnostic::TUPLE_INDEX_NOT_INT
+                                                   : diagnostic::TUPLE_INDEX_OOB;
+        LogError(error, {}, property->Start());
     }
-
-    return std::nullopt;
-}
-
-bool Checker::ValidateTupleIndex(const TupleType *const tuple, ir::MemberExpression *const expr, const bool reportError)
-{
-    auto *const property = expr->Property();
-    if (!property->IsNumberLiteral()) {
-        if (reportError) {
-            LogError(diagnostic::TUPLE_INDEX_NONCONST, {}, property->Start());
-        }
-        return false;
-    }
-
-    if (!property->AsNumberLiteral()->Number().IsInteger()) {
-        if (reportError) {
-            LogError(diagnostic::TUPLE_INDEX_NOT_INT, {}, property->Start());
-        }
-        return false;
-    }
-
-    auto exprValue = GetTupleElementAccessValue(property);
-    if (!exprValue.has_value() || (*exprValue >= tuple->GetTupleSize())) {
-        if (reportError) {
-            LogError(diagnostic::TUPLE_INDEX_OOB, {}, property->Start());
-        }
-        return false;
-    }
-
-    return true;
+    return false;
 }
 
 namespace {

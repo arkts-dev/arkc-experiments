@@ -36,24 +36,9 @@ public:
         return number_.Str();
     }
 
-    [[nodiscard]] lexer::Number &Number()
-    {
-        return number_;
-    }
-
     [[nodiscard]] const lexer::Number &Number() const noexcept
     {
         return number_;
-    }
-
-    [[nodiscard]] bool IsNarrowingBlocked() const noexcept
-    {
-        return narrowingBlocked_;
-    }
-
-    void SetNarrowingBlocked(bool narrowingBlocked = true) noexcept
-    {
-        narrowingBlocked_ = narrowingBlocked;
     }
 
     [[nodiscard]] NumberLiteral *Clone(ArenaAllocator *allocator, AstNode *parent) override;
@@ -71,8 +56,7 @@ public:
     }
 
 private:
-    lexer::Number number_;
-    bool narrowingBlocked_ = false;
+    const lexer::Number number_;
 };
 }  // namespace ark::es2panda::ir
 

@@ -37,8 +37,6 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/chainExpression.h"
 #include "ir/expressions/conditionalExpression.h"
-#include "ir/expressions/literals/booleanLiteral.h"
-#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statements/blockStatement.h"
@@ -96,14 +94,14 @@ static bool IsFloatingOperand(checker::Checker *checker, const ir::Expression *o
     return type != nullptr && type->HasTypeFlag(checker::TypeFlag::FLOATING_POINT);
 }
 
-static bool MayLosePrecision(const ir::Expression *operand, const checker::Type *source, const checker::Type *target)
+static bool MayLosePrecision(const checker::Checker *checker, const ir::Expression *operand,
+                             const checker::Type *source, const checker::Type *target)
 {
     if (!checker::MayLosePrecision(source, target)) {
         return false;
     }
-    if (operand->IsNumberLiteral() && operand->AsNumberLiteral()->Number().IsInteger()) {
-        const auto &number = operand->AsNumberLiteral()->Number();
-        return target->IsFloatType() ? !number.IntegerFitsFloating<float>() : !number.IntegerFitsFloating<double>();
+    if (auto number = checker->ConstantNumber(operand); number && number->IsInteger()) {
+        return target->IsFloatType() ? !number->IntegerFitsFloating<float>() : !number->IntegerFitsFloating<double>();
     }
     return true;
 }
@@ -111,7 +109,7 @@ static bool MayLosePrecision(const ir::Expression *operand, const checker::Type 
 static void WarnAboutNumericConversion(checker::Checker *checker, const ir::Expression *operand,
                                        const checker::Type *source, const checker::Type *operation)
 {
-    if (MayLosePrecision(operand, source, operation)) {
+    if (MayLosePrecision(checker, operand, source, operation)) {
         checker->LogDiagnostic(diagnostic::LINT_NUMERIC_PRECISION, {operation}, operand->Start());
     }
 }
@@ -312,20 +310,6 @@ public:
         Iterate(node);
     }
 
-    void VisitBooleanLiteral(ir::BooleanLiteral *node) override
-    {
-        auto *source = node->OriginalNode();
-        if (source != nullptr && source->IsBinaryExpression() && IsSourceNode(source)) {
-            auto *binary = source->AsBinaryExpression();
-            if (binary->IsEquality()) {
-                WarnConstantCondition(binary, node->Value());
-            }
-            if (binary->IsEquality() || binary->IsOrderedComparison()) {
-                CheckComparison(binary);
-            }
-        }
-    }
-
     void VisitTSAsExpression(ir::TSAsExpression *node) override
     {
         auto *source = node->Expr()->TsType();
@@ -458,17 +442,13 @@ private:
     void CheckComparison(ir::BinaryExpression const *node)
     {
         auto numeric = [this](ir::Expression const *operand) {
-            // Folding can replace a comparison before its literals are typed.
             auto *type = operand->TsType();
-            if (type == nullptr && operand->IsNumberLiteral()) {
-                type = checker::NumberLiteralType(checker_, operand->AsNumberLiteral(), nullptr);
-            }
             auto *bound = type == nullptr ? nullptr : checker_->Relation()->GetConversionBound(type);
             return bound != nullptr && bound->IsEnumType() ? nullptr : NumericType(checker_, type);
         };
         auto *lhs = numeric(node->Left());
         auto *rhs = numeric(node->Right());
-        if (MayLosePrecision(node->Left(), lhs, rhs) || MayLosePrecision(node->Right(), rhs, lhs)) {
+        if (MayLosePrecision(checker_, node->Left(), lhs, rhs) || MayLosePrecision(checker_, node->Right(), rhs, lhs)) {
             checker_->LogDiagnostic(diagnostic::LINT_MIXED_NUMERIC_COMPARISON, node->Start());
         }
     }

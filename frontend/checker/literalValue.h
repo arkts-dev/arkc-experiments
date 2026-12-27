@@ -26,6 +26,5 @@ namespace ark::es2panda::checker {
 // Literal values only: no binding, type, or flow assumptions. Unknown includes
 // malformed numeric input; callers must preserve its runtime evaluation.
 std::optional<bool> GetLiteralTruthiness(ir::Expression const *expression);
-bool IsBigIntZeroLiteral(ir::Expression const *expression);
 }  // namespace ark::es2panda::checker
 #endif

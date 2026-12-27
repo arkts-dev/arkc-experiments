@@ -95,8 +95,29 @@
                             }
                           },
                           "init": {
-                            "type": "StringLiteral",
-                            "value": "(slash at curly braces) ${true || false}",
+                            "type": "TemplateLiteral",
+                            "expressions": [],
+                            "quasis": [
+                              {
+                                "type": "TemplateElement",
+                                "value": {
+                                  "raw": "(slash at curly braces) $\\{true || false\\}",
+                                  "cooked": "(slash at curly braces) ${true || false}"
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 13,
+                                    "program": "string_template_3.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 55,
+                                    "program": "string_template_3.ets"
+                                  }
+                                }
+                              }
+                            ],
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -193,8 +214,8 @@
                         },
                         "arguments": [
                           {
-                            "type": "StringLiteral",
-                            "value": "(slash at curly braces) ${true || false}",
+                            "type": "Identifier",
+                            "name": "v",
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -258,8 +279,97 @@
                             }
                           },
                           "init": {
-                            "type": "StringLiteral",
-                            "value": "(slash at curly braces) true",
+                            "type": "TemplateLiteral",
+                            "expressions": [
+                              {
+                                "type": "LogicalExpression",
+                                "operator": "||",
+                                "left": {
+                                  "type": "BooleanLiteral",
+                                  "value": true,
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 46,
+                                      "program": "string_template_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 50,
+                                      "program": "string_template_3.ets"
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "type": "BooleanLiteral",
+                                  "value": false,
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 54,
+                                      "program": "string_template_3.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 59,
+                                      "program": "string_template_3.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 46,
+                                    "program": "string_template_3.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 59,
+                                    "program": "string_template_3.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "quasis": [
+                              {
+                                "type": "TemplateElement",
+                                "value": {
+                                  "raw": "(slash at curly braces) ",
+                                  "cooked": "(slash at curly braces) "
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 20,
+                                    "program": "string_template_3.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 44,
+                                    "program": "string_template_3.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TemplateElement",
+                                "value": {
+                                  "raw": "",
+                                  "cooked": ""
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 60,
+                                    "program": "string_template_3.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 60,
+                                    "program": "string_template_3.ets"
+                                  }
+                                }
+                              }
+                            ],
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -356,8 +466,8 @@
                         },
                         "arguments": [
                           {
-                            "type": "StringLiteral",
-                            "value": "(slash at curly braces) ${true || false}",
+                            "type": "Identifier",
+                            "name": "v",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -372,8 +482,8 @@
                             }
                           },
                           {
-                            "type": "StringLiteral",
-                            "value": "(slash at curly braces) true",
+                            "type": "Identifier",
+                            "name": "expected",
                             "loc": {
                               "start": {
                                 "line": 20,

@@ -160,8 +160,40 @@
                           }
                         },
                         "right": {
-                          "type": "NumberLiteral",
-                          "value": 2970,
+                          "type": "BinaryExpression",
+                          "operator": "*",
+                          "left": {
+                            "type": "NumberLiteral",
+                            "value": 30,
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 11,
+                                "program": "class_init.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 13,
+                                "program": "class_init.ets"
+                              }
+                            }
+                          },
+                          "right": {
+                            "type": "NumberLiteral",
+                            "value": 99,
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 16,
+                                "program": "class_init.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 18,
+                                "program": "class_init.ets"
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 20,

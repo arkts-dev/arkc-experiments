@@ -16,11 +16,14 @@
 import { Type } from "arkruntime";
 
 enum Tag { FIRST, SECOND }
-enum Fraction: double { HALF = 0.5 }
+enum Fraction: double { HALF = 1.0 / 2.0 }
+enum Large: long { LIMIT = 4294967296 + 1 }
 type Count = int;
 
 @interface Fields {
-    counts: Count[] = [1, 2]
+    counts: Count[] = [1, 1 + 1]
+    limit: Large = Large.LIMIT
+    ratio: Fraction = Fraction.HALF
     longs: ValueArray<long> = [4294967297]
     chars: ValueArray<char> = [c'A']
     words: string[] = ["default"]
@@ -28,7 +31,7 @@ type Count = int;
     fractions: Fraction[] = [Fraction.HALF]
 }
 
-@Fields({counts: [3, 4], tags: [Tag.SECOND]})
+@Fields({counts: [1 + 2, 4], tags: [Tag.SECOND], limit: Large.LIMIT, ratio: Fraction.HALF})
 class Explicit {}
 @Fields
 class Defaulted {}

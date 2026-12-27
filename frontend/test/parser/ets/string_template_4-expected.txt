@@ -95,8 +95,86 @@
                             }
                           },
                           "init": {
-                            "type": "StringLiteral",
-                            "value": "nested backtick = `",
+                            "type": "TemplateLiteral",
+                            "expressions": [
+                              {
+                                "type": "TemplateLiteral",
+                                "expressions": [],
+                                "quasis": [
+                                  {
+                                    "type": "TemplateElement",
+                                    "value": {
+                                      "raw": "backtick = \\`",
+                                      "cooked": "backtick = `"
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 23,
+                                        "program": "string_template_4.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 36,
+                                        "program": "string_template_4.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 22,
+                                    "program": "string_template_4.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 37,
+                                    "program": "string_template_4.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "quasis": [
+                              {
+                                "type": "TemplateElement",
+                                "value": {
+                                  "raw": "nested ",
+                                  "cooked": "nested "
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 13,
+                                    "program": "string_template_4.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 20,
+                                    "program": "string_template_4.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TemplateElement",
+                                "value": {
+                                  "raw": "",
+                                  "cooked": ""
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 38,
+                                    "program": "string_template_4.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 38,
+                                    "program": "string_template_4.ets"
+                                  }
+                                }
+                              }
+                            ],
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -193,8 +271,8 @@
                         },
                         "arguments": [
                           {
-                            "type": "StringLiteral",
-                            "value": "nested backtick = `",
+                            "type": "Identifier",
+                            "name": "v",
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -356,8 +434,8 @@
                         },
                         "arguments": [
                           {
-                            "type": "StringLiteral",
-                            "value": "nested backtick = `",
+                            "type": "Identifier",
+                            "name": "v",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -372,8 +450,8 @@
                             }
                           },
                           {
-                            "type": "StringLiteral",
-                            "value": "nested backtick = `",
+                            "type": "Identifier",
+                            "name": "expected",
                             "loc": {
                               "start": {
                                 "line": 20,

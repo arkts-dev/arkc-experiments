@@ -71,16 +71,27 @@ cases:
         (see Assignability) to the base type.
         params: out of range
     check_variants:
-      - {check_type: "long", c_value: "9223372036854775808"}
       - {check_type: "int", c_value: "2147483648"}
       - {check_type: "short", c_value: "32768"}
       - {check_type: "byte", c_value: "128"}
     decl_variants:
       - |-
-        enum Enum: [check_type] { first, second, third = [c_value] }
+        enum Bounds: [check_type] { first, second, third = [c_value] }
     stdout:
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0345: Value is out of range"
+    test_suffix: "oor"
+
+  - desc: |-
+      An integer literal above the maximum long value is invalid before the enum base is checked.
+    check_variants:
+      - {check_type: "long", c_value: "9223372036854775808"}
+    decl_variants:
+      - |-
+        enum Bounds: [check_type] { first, second, third = [c_value] }
+    stdout:
+      - |-
+        "Syntax error ESY0249: Invalid number."
     test_suffix: "oor"
 
   - desc: |-
@@ -101,14 +112,14 @@ cases:
         let c: [init_value_type] = [c_value]
         enum Enum: [check_type] { first, second, third = c }
       - |-
-        enum Enum: [check_type] { first, second, third = [c_value] as [init_value_type] }
+        enum Bounds: [check_type] { first, second, third = [c_value] as [init_value_type] }
     stdout:
       - |-
         "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
       - |-
         "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0345: Value is out of range"
     test_suffix: "navt"
 
   - desc: |-

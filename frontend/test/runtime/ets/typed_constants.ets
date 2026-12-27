@@ -20,6 +20,7 @@ function identity<T>(arg: T): T { return arg; }
 function large(): long { return identity<long>(9007199254740993); }
 function narrow(): byte { return 127; }
 function half(): float { return identity<float>(0.5f); }
+function negativeFraction(): float { return -1.25; }
 function negativeZero(): double { return -0.0; }
 function negativeZeroLiteral(): double { return -0; }
 function widenInteger(value: int): double { return -value; }
@@ -36,6 +37,8 @@ function divide(x: long, y: long): long { return x / y; }
 function remainder(x: long, y: long): long { return x % y; }
 
 function checkArithmetic(): void {
+    arktest.assertEQ(negativeFraction(), -1.25f);
+    arktest.assertEQ((16777216 + 1) as float, 16777216.0f);
     arktest.assertEQ((120 as byte) + (100 as byte), addBytes(120, 100));
     arktest.assertEQ((120 as byte) * (3 as byte), multiplyBytes(120, 3));
     arktest.assertEQ((30000 as short) + (10000 as short), addShorts(30000, 10000));
@@ -62,12 +65,23 @@ function checkValues(): void {
     const result: byte = 3 * 4 == 12 ? 60 + 50 : 1;
     const alias: byte = result;
     arktest.assertEQ(alias, 110);
+    const sum = 60 + 50;
+    let b: byte = sum;
+    let s: short = sum;
+    arktest.assertEQ(b, 110);
+    arktest.assertEQ(s, 110);
+    arktest.assertTrue(sum instanceof Int);
     arktest.assertEQ(`id=${123456789012345678901234567890n},${1 + 1},${false}`,
                      "id=123456789012345678901234567890,2,false");
     arktest.assertTrue(123456789012345678901234567890n == 123456789012345678901234567890n);
     const selected = true ? 8 : observe();
     arktest.assertEQ(selected, 8);
     arktest.assertEQ(observations, 0);
+    arktest.assertEQ(true && observe(), 7);
+    arktest.assertEQ(false || observe(), 7);
+    arktest.assertTrue(true || observe());
+    arktest.assertFalse(false && observe());
+    arktest.assertEQ(observations, 2);
     const absent: undefined = undefined;
     const emptyValue: null = null;
     arktest.assertEQ(absent ?? 12, 12);

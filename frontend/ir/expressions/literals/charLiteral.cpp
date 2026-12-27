@@ -45,7 +45,6 @@ CharLiteral *CharLiteral::Clone(ArenaAllocator *const allocator, AstNode *const 
     }
 
     clone->SetRange(Range());
-    clone->SetFolded(IsFolded());
     return clone;
 }
 

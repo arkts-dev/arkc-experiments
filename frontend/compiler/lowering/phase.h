@@ -185,9 +185,6 @@ using PhaseForAllPrograms = PhaseForSelectedPrograms<
 
 using PhaseForProgramsToBeEmitted = PhaseForSelectedPrograms<ProgramsToBeEmittedSelector>;
 
-using PhaseForProgramsWithBodies =
-    PhaseForSelectedPrograms<ProgramsByKindSelector<util::ModuleKind::MODULE>>;
-
 using PhaseForMetadataBasedPrograms = PhaseForSelectedPrograms<ProgramsByKindSelector<util::ModuleKind::METADATA_DECL>>;
 
 class PhaseManager final {

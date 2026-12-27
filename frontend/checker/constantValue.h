@@ -22,12 +22,14 @@
 
 #include <optional>
 #include <variant>
+#include <vector>
 
 namespace ark::es2panda::diagnostic {
 class DiagnosticKind;
 }
 
 namespace ark::es2panda::ir {
+class AstNode;
 class Expression;
 }
 
@@ -46,10 +48,17 @@ struct Evaluation {
     const diagnostic::DiagnosticKind *error {};
 };
 
+// Collected in source order while preparing syntax. Dropped after checking this program.
+struct Checks {
+    void ObserveDependency(ir::AstNode *node);
+    std::vector<ir::Expression *> expressions;
+    std::vector<ir::Expression *> dimensions;
+};
+
 std::optional<Value> FromLiteral(const ir::Expression *expr);
 bool Truthy(const Value &value);
 
-// Operands are in source order. The caller owns name lookup, conversions and diagnostics.
+// Eager operations only. The caller selects operands and owns conversions and diagnostics.
 Evaluation Evaluate(ArenaAllocator *allocator, const ir::Expression *expr, Span<const Value> operands);
 
 }  // namespace ark::es2panda::checker::constant

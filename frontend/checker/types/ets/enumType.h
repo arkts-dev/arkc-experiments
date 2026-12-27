@@ -43,7 +43,7 @@ public:
     static constexpr std::string_view DOLLAR_GET_METHOD_NAME {"$_get"};
     static constexpr std::string_view ITEMS_ARRAY_NAME {"#ItemsArray"};
 
-    bool NodeIsEnumLiteral(ir::Expression *node) const
+    bool NodeIsEnumLiteral(const ir::Expression *node) const
     {
         ES2PANDA_ASSERT(node->TsType() == this);
         if (!node->IsMemberExpression()) {

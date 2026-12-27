@@ -426,6 +426,20 @@ static Type *GetIdentifierReadType(Checker *checker, ir::Identifier *ident, Type
     return checker->Relation()->IsIdenticalTo(declared, refined) ? declared : refined;
 }
 
+static constexpr auto VALUE_BINDINGS = varbinder::ResolveBindingOptions::ALL_VARIABLES |
+                                       varbinder::ResolveBindingOptions::ALL_METHOD |
+                                       varbinder::ResolveBindingOptions::ALL_DECLARATION;
+
+varbinder::Variable *FindLocalBinding(const ir::Identifier *use)
+{
+    if (use->Variable() != nullptr) {
+        return use->Variable();
+    }
+    // A signature query can reach a reference in a body skipped by the binder.
+    auto *scope = ir::EnclosingScope(use);
+    return scope == nullptr ? nullptr : scope->FindInFunctionScope(use->Name(), VALUE_BINDINGS).variable;
+}
+
 Type *Checker::ResolveIdentifier(ir::Identifier *ident, Type *extracted)
 {
     auto *resolved = ident->Variable();
@@ -433,17 +447,10 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident, Type *extracted)
         return GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident, extracted));
     }
 
-    const auto options = varbinder::ResolveBindingOptions::ALL_VARIABLES |
-                         varbinder::ResolveBindingOptions::ALL_METHOD |
-                         varbinder::ResolveBindingOptions::ALL_DECLARATION;
+    resolved = FindLocalBinding(ident);
     if (resolved == nullptr) {
-        // Legacy fallback for references left unresolved by the binder. Use
-        // the binding scope of the reference even during a declaration query.
         if (auto *scope = ir::EnclosingScope(ident); scope != nullptr) {
-            resolved = scope->FindInFunctionScope(ident->Name(), options).variable;
-            if (resolved == nullptr) {
-                resolved = scope->FindInGlobal(ident->Name(), options).variable;
-            }
+            resolved = scope->FindInGlobal(ident->Name(), VALUE_BINDINGS).variable;
         }
     }
 
@@ -572,12 +579,16 @@ bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression
     } else if (init->IsNumberLiteral() && !init->AsNumberLiteral()->Number().IsReal()) {
         // Assignment-like context sizes integers. Real literals keep their written precision.
         Expect(init, annotationType);
-    } else if (init->IsBinaryExpression()) {
+    } else if (init->IsBinaryExpression() &&
+               init->AsBinaryExpression()->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
         auto *binary = init->AsBinaryExpression();
-        if (binary->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING &&
-            !binary->Right()->IsLiteral()) {
+        if (!binary->Right()->IsLiteral()) {
             Expect(binary->Right(), annotationType);
         }
+    } else if ((init->IsBinaryExpression() || init->IsUnaryExpression() || init->IsTSAsExpression() ||
+                init->IsIdentifier()) && CheckIfNumeric(annotationType)) {
+        // A computed integer can take assignment context after evaluating its operands.
+        Expect(init, annotationType);
     }
     return true;
 }

@@ -18,7 +18,7 @@
 #include "checker/conditionFacts.h"
 #include "checker/decisionDiagram.h"
 #include "checker/flowTypes.h"
-#include "checker/literalValue.h"
+#include "checker/constantValue.h"
 #include "checker/queryCacheScope.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
@@ -30,10 +30,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
-#include "ir/expressions/callExpression.h"
 #include "ir/expressions/conditionalExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
@@ -98,8 +95,7 @@ std::optional<TypeofComparison> GetTypeofComparison(ir::BinaryExpression const *
     if (tag->IsTypeofExpression()) {
         std::swap(value, tag);
     }
-    // Constant folding precedes checking. A named constant or a folded
-    // concatenation must not turn an ordinary string comparison into a guard.
+    // Only a written string literal can introduce a typeof guard.
     if (!value->IsTypeofExpression() || !tag->IsStringLiteral() || tag->OriginalNode() != nullptr) {
         return std::nullopt;
     }
@@ -1159,21 +1155,22 @@ private:
             step.kind = invert ? FormulaKind::NEGATION : FormulaKind::VALUE;
             step.children[0] = {source, test};
         };
-        if (auto truth = GetLiteralTruthiness(expression); truth.has_value()) {
+        if (auto value = checker_->ConstantValue(expression)) {
             if (diagnosticWrites_ != nullptr && testsTruth) {
                 return step;
             }
             if (literal != nullptr) {
-                step.atom = static_cast<Formula>(expression->IsStringLiteral() &&
-                    expression->AsStringLiteral()->Str() == *literal);
+                auto *text = std::get_if<util::StringView>(&*value);
+                step.atom = static_cast<Formula>(text != nullptr && *text == *literal);
                 return step;
             }
             auto predicate = std::get<Predicate>(query);
-            bool yes = predicate == Predicate::TRUTH        ? *truth
-                       : predicate == Predicate::NULL_VALUE ? expression->IsNullLiteral()
-                       : predicate == Predicate::UNDEFINED_VALUE
-                           ? expression->IsUndefinedLiteral()
-                           : expression->IsNullLiteral() || expression->IsUndefinedLiteral();
+            bool const isNull = std::holds_alternative<constant::Null>(*value);
+            bool const isUndefined = std::holds_alternative<constant::Undefined>(*value);
+            bool yes = predicate == Predicate::TRUTH              ? constant::Truthy(*value)
+                       : predicate == Predicate::NULL_VALUE        ? isNull
+                       : predicate == Predicate::UNDEFINED_VALUE   ? isUndefined
+                                                                  : isNull || isUndefined;
             step.atom = static_cast<Formula>(yes);
             return step;
         }
@@ -1280,20 +1277,20 @@ private:
             forward(value, test, negate);
             return step;
         }
-        if (value->IsBooleanLiteral()) {
+        auto known = checker_->ConstantValue(marker);
+        if (!known && (known = checker_->ConstantValue(value))) {
             std::swap(value, marker);
         }
-        if (marker->IsBooleanLiteral() && value->TsType() != nullptr &&
-            checker_->MaybeUnboxType(value->TsType())->IsBooleanType()) {
-            forward(value, Predicate::TRUTH, marker->AsBooleanLiteral()->Value() == negate);
-            return step;
-        }
-        if (value->IsStringLiteral()) {
-            std::swap(value, marker);
-        }
-        if (marker->IsStringLiteral()) {
-            forward(value, marker->AsStringLiteral()->Str(), negate);
-            return step;
+        if (known) {
+            if (auto *boolean = std::get_if<bool>(&*known); boolean && value->TsType() != nullptr &&
+                checker_->MaybeUnboxType(value->TsType())->IsBooleanType()) {
+                forward(value, Predicate::TRUTH, *boolean == negate);
+                return step;
+            }
+            if (auto *text = std::get_if<util::StringView>(&*known)) {
+                forward(value, *text, negate);
+                return step;
+            }
         }
         if (!IsBindingRead(value)) {
             std::swap(value, marker);

@@ -91,8 +91,6 @@ NumberLiteral *NumberLiteral::Clone(ArenaAllocator *const allocator, AstNode *co
         clone->SetParent(parent);
     }
     clone->SetRange(Range());
-    clone->SetFolded(IsFolded());
-    clone->SetNarrowingBlocked(IsNarrowingBlocked());
     return clone;
 }
 

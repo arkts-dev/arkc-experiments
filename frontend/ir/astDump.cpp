@@ -113,7 +113,9 @@ void AstDumper::SerializeNumber(size_t number)
 
 void AstDumper::SerializeNumber(lexer::Number number)
 {
-    if (number.IsInt()) {
+    if (number.ConversionError()) {
+        ss_ << "null";
+    } else if (number.IsInt()) {
         ss_ << number.GetInt();
     } else if (number.IsLong()) {
         ss_ << number.GetLong();

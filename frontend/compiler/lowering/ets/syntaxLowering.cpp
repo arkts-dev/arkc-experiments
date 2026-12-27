@@ -15,6 +15,7 @@
 
 #include "compiler/lowering/ets/syntaxLowering.h"
 
+#include "checker/checker.h"
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
@@ -231,7 +232,9 @@ bool SyntaxLowering::PerformForProgram(parser::Program *program)
 {
     const bool module = program->Is<util::ModuleKind::MODULE>();
     const bool source = module || program->Is<util::ModuleKind::SOURCE_DECL>();
-    auto lower = [ctx = Context(), module, source](ir::AstNode *node) -> ir::AstNode * {
+    auto &checks = Context()->GetChecker()->ConstantChecks(program);
+    bool const dependency = source && !Context()->IsCompilationInput(program);
+    auto lower = [ctx = Context(), module, source, dependency, &checks](ir::AstNode *node) -> ir::AstNode * {
         if (node->IsTSArrayType() && !node->AsTSArrayType()->IsAnnotationField()) {
             return ArrayReference(ctx, node->AsTSArrayType());
         }
@@ -245,7 +248,11 @@ bool SyntaxLowering::PerformForProgram(parser::Program *program)
         if (!source) {
             return node;
         }
+        if (dependency) {
+            checks.ObserveDependency(node);
+        }
         if (node->IsNewArrayInstanceExpression()) {
+            checks.dimensions.push_back(node->AsNewArrayInstanceExpression()->Dimension());
             return LowerArrayCreation(ctx, node->AsNewArrayInstanceExpression());
         }
         if (node->IsArrowFunctionExpression()) {

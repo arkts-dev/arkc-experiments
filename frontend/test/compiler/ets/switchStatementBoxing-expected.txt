@@ -301,8 +301,8 @@
                         {
                           "type": "SwitchCase",
                           "test": {
-                            "type": "NumberLiteral",
-                            "value": 20,
+                            "type": "Identifier",
+                            "name": "b",
                             "loc": {
                               "start": {
                                 "line": 21,

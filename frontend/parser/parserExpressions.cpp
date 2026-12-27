@@ -132,36 +132,20 @@ ir::Expression *Parser::ResolveArgumentUnaryExpr(ExpressionParseFlags flags)
 ir::Expression *Parser::CreateUnaryExpressionFromArgument(ir::Expression *argument, lexer::TokenType operatorType,
                                                           char32_t beginningChar)
 {
-    auto checkLiteral = [argument, beginningChar]() -> bool {
-        ir::NumberLiteral *literal = nullptr;
-        if (argument->IsNumberLiteral()) {
-            literal = argument->AsNumberLiteral();
-        } else if (argument->IsCallExpression() && argument->AsCallExpression()->Callee()->IsMemberExpression() &&
-                   argument->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsNumberLiteral()) {
-            literal = argument->AsCallExpression()->Callee()->AsMemberExpression()->Object()->AsNumberLiteral();
+    auto checkLiteral = [argument, beginningChar]() {
+        auto *operand = argument;
+        if (argument->IsCallExpression() && argument->AsCallExpression()->Callee()->IsMemberExpression()) {
+            operand = argument->AsCallExpression()->Callee()->AsMemberExpression()->Object();
         }
-        return literal != nullptr && ((beginningChar >= '0' && beginningChar <= '9') || (beginningChar == '.'));
+        // The lexer already included the sign, including for decimal and radix zero.
+        return operand->IsNumberLiteral() && ((beginningChar >= '0' && beginningChar <= '9') || beginningChar == '.');
     };
-    auto preserveNegativeZero = [argument]() {
-        ir::NumberLiteral *literal = nullptr;
-        if (argument->IsNumberLiteral()) {
-            literal = argument->AsNumberLiteral();
-        } else if (argument->IsCallExpression() && argument->AsCallExpression()->Callee()->IsMemberExpression() &&
-                   argument->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsNumberLiteral()) {
-            literal = argument->AsCallExpression()->Callee()->AsMemberExpression()->Object()->AsNumberLiteral();
-        }
-        if (literal != nullptr && !literal->Number().ConversionError() && literal->Number().IsZero()) {
-            literal->Number().SetNegativeZero(true);
-        }
-    };
-
     ir::Expression *returnExpr = nullptr;
     if (lexer::Token::IsUpdateToken(operatorType)) {
         returnExpr = AllocNode<ir::UpdateExpression>(argument, operatorType, true);
     } else if (operatorType == lexer::TokenType::KEYW_TYPEOF) {
         returnExpr = AllocNode<ir::TypeofExpression>(argument);
     } else if (operatorType == lexer::TokenType::PUNCTUATOR_MINUS && checkLiteral()) {
-        preserveNegativeZero();
         returnExpr = argument;
     } else {
         returnExpr = AllocNode<ir::UnaryExpression>(argument, operatorType);

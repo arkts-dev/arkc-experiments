@@ -283,3 +283,12 @@ cases:
         interface IOP {
           markers?: string | string[] | Marker | Marker[]
         }
+
+    - use: |-
+        const v = `'value' = ${c'\u0000' + '0000'}`
+        const expected = "'value' = \u0000" + "0000"
+      defs: |-
+        function render(ch: char): string { return `'value' = ${ch + '0000'}` }
+      xcheck: |-
+        arktest.assertEQ(v.length, 15)
+        arktest.assertEQ(render(c'\u0000'), expected)

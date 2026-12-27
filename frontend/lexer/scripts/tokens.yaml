@@ -74,11 +74,9 @@ punctuators:
 
 - name: PUNCTUATOR_MULTIPLY_EQUAL
   string: "*="
-  flags: [binary_lvalue]
 
 - name: PUNCTUATOR_EXPONENTIATION_EQUAL
   string: "**="
-  flags: [binary_lvalue]
 
 - name: PUNCTUATOR_ARROW
   string: "=>"
@@ -91,23 +89,20 @@ punctuators:
 
 - name: PUNCTUATOR_DIVIDE_EQUAL
   string: "/="
-  flags: [binary_lvalue]
 
 - name: PUNCTUATOR_MOD_EQUAL
   string: "%="
-  flags: [binary_lvalue]
 
 - name: PUNCTUATOR_MINUS_EQUAL
   string: "-="
-  flags: [binary_lvalue]
 
 - name: PUNCTUATOR_LEFT_SHIFT_EQUAL
   string: "<<="
-  flags: [binary_lvalue, shift]
+  flags: [shift]
 
 - name: PUNCTUATOR_RIGHT_SHIFT_EQUAL
   string: ">>="
-  flags: [binary_lvalue, shift]
+  flags: [shift]
 
 - name: PUNCTUATOR_UNSIGNED_RIGHT_SHIFT
   string: ">>>"
@@ -115,19 +110,18 @@ punctuators:
 
 - name: PUNCTUATOR_UNSIGNED_RIGHT_SHIFT_EQUAL
   string: ">>>="
-  flags: [binary_lvalue, shift]
+  flags: [shift]
 
 - name: PUNCTUATOR_BITWISE_AND_EQUAL
   string: "&="
-  flags: [binary_lvalue, bitwise]
+  flags: [bitwise]
 
 - name: PUNCTUATOR_BITWISE_OR_EQUAL
   string: "|="
-  flags: [binary_lvalue, bitwise]
+  flags: [bitwise]
 
 - name: PUNCTUATOR_LOGICAL_AND_EQUAL
   string: "&&="
-  flags: [binary_lvalue]
 
 - name: PUNCTUATOR_NULLISH_COALESCING
   string: "??"
@@ -135,15 +129,13 @@ punctuators:
 
 - name: PUNCTUATOR_LOGICAL_OR_EQUAL
   string: "||="
-  flags: [binary_lvalue]
 
 - name: PUNCTUATOR_LOGICAL_NULLISH_EQUAL
   string: "\\?\\?="
-  flags: [binary_lvalue]
 
 - name: PUNCTUATOR_BITWISE_XOR_EQUAL
   string: "^="
-  flags: [binary_lvalue, bitwise]
+  flags: [bitwise]
 
 - name: PUNCTUATOR_PLUS
   string: "+"
@@ -155,7 +147,6 @@ punctuators:
 
 - name: PUNCTUATOR_PLUS_EQUAL
   string: "+="
-  flags: [binary_lvalue]
 
 - name: PUNCTUATOR_LESS_THAN
   string: "<"
@@ -191,7 +182,6 @@ punctuators:
 
 - name: PUNCTUATOR_SUBSTITUTION
   string: "="
-  flags: [binary_lvalue]
 
 - name: PUNCTUATOR_QUESTION_MARK
   string: "?"
@@ -243,7 +233,6 @@ punctuators:
 
 flags:
   binary: Binary operation which doesn't modify operands
-  binary_lvalue: Binary operation which updates left hand side operand
   unary: Unary operation
   bitwise: Bitwise Boolean or integer operation
   shift: Shift operation

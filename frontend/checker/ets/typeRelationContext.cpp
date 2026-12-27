@@ -24,7 +24,6 @@
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/conditionalExpression.h"
-#include "ir/expressions/identifier.h"
 #include "util/helpers.h"
 
 #include <utility>
@@ -60,8 +59,23 @@ AssignmentResult GetExpressionAssignmentResult(TypeRelation *relation, ir::Expre
                                                Type const *target)
 {
     auto result = relation->GetAssignmentResult(source, target);
+    if (result == AssignmentResult::ACCEPTED && node != nullptr && source != target) {
+        auto *checker = relation->GetChecker();
+        auto *destination = checker->MaybeUnboxType(target);
+        if (destination->IsFloatType() || destination->IsDoubleType()) {
+            auto number = checker->ConstantNumber(node);
+            if (number && number->IsInteger() &&
+                !(destination->IsFloatType() ? number->IntegerFitsFloating<float>()
+                                             : number->IntegerFitsFloating<double>())) {
+                return AssignmentResult::REJECTED;
+            }
+        }
+    }
     if (result != AssignmentResult::REJECTED || node == nullptr) {
         return result;
+    }
+    if (relation->GetChecker()->CanNarrowConstant(node, target)) {
+        return AssignmentResult::ACCEPTED;
     }
     if (!node->IsConditionalExpression()) {
         return result;

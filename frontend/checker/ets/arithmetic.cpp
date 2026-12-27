@@ -16,28 +16,26 @@
 #include "checker/checkedOperations.h"
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
+#include "checker/controlFlow.h"
 #include "checker/flowTypes.h"
-#include "checker/literalValue.h"
+#include "checker/constantValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
-#include "checker/typePrinter.h"
 #include "checker/typeNarrowing.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/objectType.h"
-#include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/unionType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
-#include "ir/astNodeFlags.h"
 #include "ir/expression.h"
+#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/unaryExpression.h"
 #include "lexer/token/token.h"
-#include "util/helpers.h"
 
 #include <cstdint>
 #include <optional>
@@ -51,7 +49,6 @@ struct BinaryOperatorContext final {
     ir::Expression *right;
     lexer::TokenType operationType;
     lexer::SourcePosition pos;
-    bool compoundAssignment;
     Type *leftType;
     Type *rightType;
     Type *unboxedL;
@@ -105,15 +102,6 @@ bool Checker::CheckIfNumeric(Type *type)
     return unboxed != nullptr && unboxed->HasTypeFlag(TypeFlag::NUMERIC);
 }
 
-bool Checker::CheckIfFloatingPoint(Type *type)
-{
-    if (type == nullptr) {
-        return false;
-    }
-    auto *unboxed = MaybeUnboxInRelation(type);
-    return (unboxed != nullptr) && (unboxed->IsFloatType() || unboxed->IsDoubleType());
-}
-
 static Type *EffectivePrimitiveTypeOfNumericOp(const Checker *checker, const Type *left, const Type *right)
 {
     if (left->IsDoubleType() || right->IsDoubleType()) {
@@ -142,14 +130,14 @@ static Type *EffectiveTypeOfNumericOp(Checker *checker, Type *left, Type *right)
     return !left->IsPrimitiveType() && !right->IsPrimitiveType() ? checker->MaybeBoxType(result) : result;
 }
 
-static Type *GetShiftOperandType(Checker *checker, Type *type, bool doPromotion)
+static Type *GetShiftOperandType(Checker *checker, Type *type)
 {
     auto const *bound = checker->Relation()->GetConversionBound(type);
     if (bound == nullptr) {
         return nullptr;
     }
     auto const *unboxed = checker->MaybeUnboxType(bound);
-    if (doPromotion && (unboxed->IsByteType() || unboxed->IsShortType() || unboxed->IsIntType())) {
+    if (unboxed->IsByteType() || unboxed->IsShortType() || unboxed->IsIntType()) {
         return checker->GlobalIntBuiltinType();
     }
     return const_cast<Type *>(bound);
@@ -184,13 +172,13 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
     Type *promotedType;
     bool numeric;
     if (kind == NumericOperatorKind::SHIFT) {
-        promotedType = GetShiftOperandType(checker, left, !op.compoundAssignment);
-        auto *promotedRight = GetShiftOperandType(checker, right, !op.compoundAssignment);
+        promotedType = GetShiftOperandType(checker, left);
+        auto *promotedRight = GetShiftOperandType(checker, right);
         numeric = promotedType != nullptr && promotedRight != nullptr && checker->CheckIfNumeric(promotedType) &&
                   checker->CheckIfNumeric(promotedRight);
     } else {
         numeric = checker->CheckIfNumeric(left) && checker->CheckIfNumeric(right);
-        promotedType = numeric && !op.compoundAssignment ? EffectiveTypeOfNumericOp(checker, left, right) : right;
+        promotedType = numeric ? EffectiveTypeOfNumericOp(checker, left, right) : nullptr;
     }
     if (!numeric) {
         checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
@@ -247,7 +235,7 @@ static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, Nu
         auto *left = NumericOperand(op.leftType);
         auto *right = NumericOperand(op.rightType);
         if (checker->CheckIfNumeric(left) && checker->CheckIfNumeric(right)) {
-            return op.compoundAssignment ? right : EffectiveTypeOfNumericOp(checker, left, right);
+            return EffectiveTypeOfNumericOp(checker, left, right);
         }
     }
     switch (kind) {
@@ -468,16 +456,73 @@ static bool CanContextualizeIntegerLiteral(Checker *checker, Type const *target,
     return unboxed->IsFloatType() ? number.IntegerFitsFloating<float>() : number.IntegerFitsFloating<double>();
 }
 
-std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir::Expression *right,
-                                                        ir::Expression *expr, lexer::TokenType operationType,
-                                                        lexer::SourcePosition pos, bool forcePromotion)
+template <typename Operator>
+static std::tuple<Type *, Type *> CheckEagerOperator(Checker *checker, Operator *expr, Type *leftType)
 {
-    bool const shortCircuit = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ||
-                              operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
-                              operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING;
+    auto *left = expr->Left();
+    auto *right = expr->Right();
+    auto op = expr->OperatorType();
+    auto pos = expr->Start();
+    Type *rightType = checker->Analyzer().CheckNode(right);
+    if (leftType == nullptr || rightType == nullptr) {
+        checker->LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, leftType == nullptr ? left->Start() : pos);
+        auto *other = leftType == nullptr ? rightType : leftType;
+        return {other, other};
+    }
+    ES2PANDA_ASSERT(op != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
+    if ((op == lexer::TokenType::PUNCTUATOR_EXPONENTIATION ||
+         op == lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL) && IsNegativeBigIntLiteralExpression(right)) {
+        checker->LogError(diagnostic::EXPONENTIATION_BIGINT_NEGATIVE_EXPONENT, {}, right->Start());
+        return {checker->GlobalTypeError(), checker->GlobalTypeError()};
+    }
+    if (leftType->IsBigIntType() && rightType->IsBigIntType() && op == lexer::TokenType::PUNCTUATOR_DIVIDE) {
+        if (auto value = checker->ConstantValue(right); value && !constant::Truthy(*value)) {
+            checker->LogError(diagnostic::BIGINT_DIVISION_BY_ZERO, {}, right->Start());
+            return {checker->GlobalTypeError(), checker->GlobalTypeError()};
+        }
+    }
+    return CheckArithmeticOperations(checker, {left, right, op, pos, leftType, rightType,
+                                               checker->MaybeUnboxInRelation(leftType),
+                                               checker->MaybeUnboxInRelation(rightType)});
+}
+
+Type *Checker::CheckCompoundOperation(ir::AssignmentExpression *expr, Type *leftType)
+{
+    return std::get<1>(CheckEagerOperator(this, expr, leftType));
+}
+
+// Walk left-associated operations in source order without a checker stack frame per operator.
+// Logical operators need their own incoming flow state before checking either branch.
+static Type *CheckLeftOperand(Checker *checker, ir::Expression *left)
+{
+    auto *operand = left;
+    while (operand->IsBinaryExpression() && operand->TsType() == nullptr && !operand->AsBinaryExpression()->IsLogical()) {
+        operand = operand->AsBinaryExpression()->Left();
+    }
+    Type *type = checker->Analyzer().CheckNode(operand);
+    while (operand != left) {
+        auto *expr = operand->Parent()->AsBinaryExpression();
+        auto [result, operation] = CheckEagerOperator(checker, expr, type);
+        expr->SetOperationType(operation);
+        expr->SetTsType(result);
+        type = checker->Analyzer().FinishExpression(expr, result);
+        operand = expr;
+    }
+    return type;
+}
+
+std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::BinaryExpression *expr)
+{
+    auto *left = expr->Left();
+    if (!expr->IsLogical()) {
+        return CheckEagerOperator(this, expr, CheckLeftOperand(this, left));
+    }
+    auto *right = expr->Right();
+    auto operationType = expr->OperatorType();
+    auto pos = expr->Start();
     auto &state = Analyzer().State();
-    auto entry = shortCircuit ? state.Facts() : FlowFacts {};
-    Type *leftType = Analyzer().CheckNode(left);
+    auto entry = state.Facts();
+    Type *leftType = CheckLeftOperand(this, left);
     if (leftType == nullptr) {
         LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, left->Start());
         auto rightType = Analyzer().CheckNode(right);
@@ -486,26 +531,23 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
 
     bool const leftCompletes = state.HasNormalContinuation();
     std::optional<bool> takeRight;
-    auto rightEntry = FlowFacts::Unreachable();
-    if (shortCircuit) {
-        if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
-            if (Relation()->IsDisjointFromNullish(leftType)) {
-                takeRight = false;
-            } else if (Relation()->IsNullishOnly(leftType)) {
-                takeRight = true;
-            }
-        } else {
-            RecordConditionValue(this, left);
-            if (auto value = TryResolveConditionalTestValue(this, left); value.has_value()) {
-                takeRight = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
-            }
+    if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
+        if (Relation()->IsDisjointFromNullish(leftType)) {
+            takeRight = false;
+        } else if (Relation()->IsNullishOnly(leftType)) {
+            takeRight = true;
         }
-        rightEntry = CheckedOperations::TransferExpression(this, expr, entry, right);
+    } else {
+        RecordConditionValue(this, left);
+        if (auto value = TryResolveConditionalTestValue(this, left); value.has_value()) {
+            takeRight = operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND ? *value : !*value;
+        }
     }
+    auto rightEntry = CheckedOperations::TransferExpression(this, expr, entry, right);
     // Contextualize a fresh integer literal through the ordinary literal checker.
     // Bounds of T are read covers, not literal write targets. Fractional/suffixed
     // literals keep their own type; range failure falls back to the literal type.
-    if (shortCircuit && right->IsNumberLiteral() && right->TsType() == nullptr &&
+    if (!takeRight.has_value() && right->IsNumberLiteral() && right->TsType() == nullptr &&
         !right->AsNumberLiteral()->Number().ConversionError() && right->AsNumberLiteral()->Number().IsInteger()) {
         auto *preferred = operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING
                               ? GetNormalizedType(GetNonNullishType(leftType))
@@ -514,7 +556,7 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
             Expect(right, preferred);
         }
     }
-    if (shortCircuit && !rightEntry.reachable) {
+    if (!rightEntry.reachable) {
         if (operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING) {
             auto *variable = left->IsIdentifier() ? left->AsIdentifier()->Variable() : nullptr;
             if (HasLocalStorage(variable) && variable->TsType() != nullptr) {
@@ -535,52 +577,23 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::Expression *left, ir
         }
         return {leftType, leftType};
     }
-    if (shortCircuit) {
-        state.RestoreFlowFacts(std::move(rightEntry));
-    }
+    state.RestoreFlowFacts(std::move(rightEntry));
     Type *rightType = Analyzer().CheckNode(right);
-    if (shortCircuit) {
-        if (!state.HasNormalContinuation()) {
-            rightType = GlobalNeverType();
-        }
-        state.RestoreFlowFacts(CheckedOperations::TransferExpression(this, expr, std::move(entry)));
+    if (!state.HasNormalContinuation()) {
+        rightType = GlobalNeverType();
     }
+    state.RestoreFlowFacts(CheckedOperations::TransferExpression(this, expr, std::move(entry)));
 
     if (rightType == nullptr) {
         LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, pos);
         return {leftType, leftType};
     }
 
-    if (shortCircuit) {
-        auto *type = operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING
-                         ? CheckBinaryOperatorNullishCoalescing(this, leftType, rightType, pos)
-                         : GetLogicalResult(this, leftType, rightType,
-                                            operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR, takeRight);
-        return {type, type};
-    }
-
-    Type *unboxedL = MaybeUnboxInRelation(leftType);
-    Type *unboxedR = MaybeUnboxInRelation(rightType);
-
-    ES2PANDA_ASSERT(operationType != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
-    bool compoundAssignment = lexer::Token::IsBinaryLvalueToken(operationType) && !forcePromotion;
-
-    if ((operationType == lexer::TokenType::PUNCTUATOR_EXPONENTIATION ||
-         operationType == lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL) &&
-        IsNegativeBigIntLiteralExpression(right)) {
-        LogError(diagnostic::EXPONENTIATION_BIGINT_NEGATIVE_EXPONENT, {}, right->Start());
-        return {GlobalTypeError(), GlobalTypeError()};
-    }
-
-    if (leftType->IsBigIntType() && rightType->IsBigIntType() && operationType == lexer::TokenType::PUNCTUATOR_DIVIDE &&
-        right->IsBigIntLiteral() && IsBigIntZeroLiteral(right)) {
-        LogError(diagnostic::BIGINT_DIVISION_BY_ZERO, {}, right->Start());
-        return {GlobalTypeError(), GlobalTypeError()};
-    }
-
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    return CheckArithmeticOperations(this, {left, right, operationType, pos, compoundAssignment,
-                                            leftType, rightType, unboxedL, unboxedR});
+    auto *type = operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING
+                     ? CheckBinaryOperatorNullishCoalescing(this, leftType, rightType, pos)
+                     : GetLogicalResult(this, leftType, rightType,
+                                        operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_OR, takeRight);
+    return {type, type};
 }
 
 }  // namespace ark::es2panda::checker

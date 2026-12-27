@@ -6926,8 +6926,8 @@
                           }
                         },
                         "right": {
-                          "type": "NumberLiteral",
-                          "value": 8192,
+                          "type": "Identifier",
+                          "name": "fastGrowThreshold",
                           "loc": {
                             "start": {
                               "line": 71,
@@ -7014,8 +7014,8 @@
                                   }
                                 },
                                 "right": {
-                                  "type": "NumberLiteral",
-                                  "value": 2,
+                                  "type": "Identifier",
+                                  "name": "multiplier",
                                   "loc": {
                                     "start": {
                                       "line": 73,
@@ -7123,8 +7123,8 @@
                                 }
                               },
                               "right": {
-                                "type": "NumberLiteral",
-                                "value": 2,
+                                "type": "Identifier",
+                                "name": "multiplier",
                                 "loc": {
                                   "start": {
                                     "line": 75,

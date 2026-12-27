@@ -95,8 +95,97 @@
                             }
                           },
                           "init": {
-                            "type": "StringLiteral",
-                            "value": "(escaped expression) ${14/2} = 7",
+                            "type": "TemplateLiteral",
+                            "expressions": [
+                              {
+                                "type": "BinaryExpression",
+                                "operator": "/",
+                                "left": {
+                                  "type": "NumberLiteral",
+                                  "value": 14,
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 47,
+                                      "program": "string_template_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 49,
+                                      "program": "string_template_2.ets"
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "type": "NumberLiteral",
+                                  "value": 2,
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 50,
+                                      "program": "string_template_2.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 51,
+                                      "program": "string_template_2.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 47,
+                                    "program": "string_template_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 51,
+                                    "program": "string_template_2.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "quasis": [
+                              {
+                                "type": "TemplateElement",
+                                "value": {
+                                  "raw": "(escaped expression) \\${14/2} = ",
+                                  "cooked": "(escaped expression) ${14/2} = "
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 13,
+                                    "program": "string_template_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 45,
+                                    "program": "string_template_2.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TemplateElement",
+                                "value": {
+                                  "raw": "",
+                                  "cooked": ""
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 52,
+                                    "program": "string_template_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 52,
+                                    "program": "string_template_2.ets"
+                                  }
+                                }
+                              }
+                            ],
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -193,8 +282,8 @@
                         },
                         "arguments": [
                           {
-                            "type": "StringLiteral",
-                            "value": "(escaped expression) ${14/2} = 7",
+                            "type": "Identifier",
+                            "name": "v",
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -356,8 +445,8 @@
                         },
                         "arguments": [
                           {
-                            "type": "StringLiteral",
-                            "value": "(escaped expression) ${14/2} = 7",
+                            "type": "Identifier",
+                            "name": "v",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -372,8 +461,8 @@
                             }
                           },
                           {
-                            "type": "StringLiteral",
-                            "value": "(escaped expression) ${14/2} = 7",
+                            "type": "Identifier",
+                            "name": "expected",
                             "loc": {
                               "start": {
                                 "line": 20,

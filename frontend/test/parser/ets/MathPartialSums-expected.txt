@@ -1168,8 +1168,40 @@
                             }
                           },
                           "init": {
-                            "type": "NumberLiteral",
-                            "value": 0.666667,
+                            "type": "BinaryExpression",
+                            "operator": "/",
+                            "left": {
+                              "type": "NumberLiteral",
+                              "value": 2,
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 29,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 32,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
+                            "right": {
+                              "type": "NumberLiteral",
+                              "value": 3,
+                              "loc": {
+                                "start": {
+                                  "line": 33,
+                                  "column": 35,
+                                  "program": "MathPartialSums.ets"
+                                },
+                                "end": {
+                                  "line": 33,
+                                  "column": 38,
+                                  "program": "MathPartialSums.ets"
+                                }
+                              }
+                            },
                             "loc": {
                               "start": {
                                 "line": 33,
