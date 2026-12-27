@@ -49,6 +49,7 @@
 #include "ir/opaqueTypeNode.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/variableDeclarator.h"
+#include "libarkbase/utils/small_vector.h"
 #include "util/es2pandaMacros.h"
 
 #include <algorithm>
@@ -774,9 +775,9 @@ static tir::Value const *LowerConditional(UnboxContext *ctx, tir::ValueBuilder c
                                     condition.NeverCompletes() ? ctx->checker->GlobalNeverType() : result);
 }
 
-static tir::Value const *LowerCast(UnboxContext *ctx, tir::ValueBuilder const &values, tir::Cast const &cast)
+static tir::Value const *LowerCast(UnboxContext *ctx, tir::ValueBuilder const &values, tir::Cast const &cast,
+                                   tir::Value const *operand)
 {
-    auto *operand = LowerValue(ctx, cast.operand);
     bool const assertion = cast.mode == tir::Cast::Mode::SOURCE_ASSERTION;
     if (assertion && operand->Type()->IsPrimitiveType() && !operand->Type()->IsVoidType()) {
         operand = ConvertValue(ctx, operand, ctx->checker->MaybeBoxType(operand->Type()));
@@ -787,6 +788,39 @@ static tir::Value const *LowerCast(UnboxContext *ctx, tir::ValueBuilder const &v
         return assertion ? values.CreateSourceCast(operand, cast.type) : values.CreateConversion(operand, cast.type);
     }
     return ConvertValue(ctx, operand, cast.type);
+}
+
+static tir::Value const *LowerArithmetic(UnboxContext *ctx, tir::Value const *value)
+{
+    // Left-associative operations can form a deep chain with conversions between steps.
+    SmallVector<tir::Value const *, 8U> steps;
+    for (;;) {
+        if (auto *binary = value->GetIf<tir::Arithmetic>()) {
+            steps.push_back(value);
+            value = binary->left;
+        } else if (auto *cast = value->GetIf<tir::Cast>()) {
+            steps.push_back(value);
+            value = cast->operand;
+        } else {
+            break;
+        }
+    }
+
+    auto *result = LowerValue(ctx, value);
+    for (size_t i = steps.size(); i > 0; --i) {
+        auto *step = steps[i - 1];
+        auto values = Values(ctx, step->origin);
+        if (auto *cast = step->GetIf<tir::Cast>()) {
+            result = LowerCast(ctx, values, *cast, result);
+            continue;
+        }
+        auto const &binary = step->As<tir::Arithmetic>();
+        auto *type = ctx->checker->MaybeUnboxType(binary.type);
+        auto *left = ConvertValue(ctx, result, type);
+        auto *right = ConvertValue(ctx, LowerValue(ctx, binary.right), type);
+        result = values.CreateBinary(binary.op, left, right, type);
+    }
+    return result;
 }
 
 static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
@@ -856,12 +890,7 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
         },
         [&](tir::ArrayAccess const &access) { return LowerArrayAccess(ctx, value->origin, access); },
         [&](tir::ArrayCopy const &copy) { return LowerArrayCopy(ctx, value->origin, copy); },
-        [&](tir::Arithmetic const &binary) {
-            auto *type = ctx->checker->MaybeUnboxType(binary.type);
-            auto *left = ConvertValue(ctx, LowerValue(ctx, binary.left), type);
-            auto *right = ConvertValue(ctx, LowerValue(ctx, binary.right), type);
-            return values.CreateBinary(binary.op, left, right, type);
-        },
+        [&](tir::Arithmetic const &) { return LowerArithmetic(ctx, value); },
         [&](tir::Unary const &unary) {
             return operand(unary.operand, unary.type,
                            [&](auto *input) { return values.CreateUnary(unary.op, input, unary.type); });
@@ -906,7 +935,7 @@ static tir::Value const *LowerValue(UnboxContext *ctx, tir::Value const *value)
             }
             return values.CreateStringConcat({std::move(parts), type, text.operation});
         },
-        [&](tir::Cast const &cast) { return LowerCast(ctx, values, cast); },
+        [&](tir::Cast const &cast) { return LowerCast(ctx, values, cast, LowerValue(ctx, cast.operand)); },
         [&](tir::Conditional const &branch) { return LowerConditional(ctx, values, branch); },
         [&](tir::Call const &call) { return LowerCall(ctx, values, call); },
         [&](tir::ClosureAllocation const &) { return allocation(); },
