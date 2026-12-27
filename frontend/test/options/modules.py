@@ -287,6 +287,12 @@ function main(): void { console.log(render(), greet()); }
                       "export class C { constructor() {} private value() { return 1; } }")
     run(*args)
     run(*args[:-1], source, error="ESE0143")
+    # Local type declarations are rejected during parsing, even in an
+    # imported body that the binder never enters.
+    for local in ("interface Local {}", "enum Local { Value }"):
+        source.write_text(f"module some.library\nexport function read(): int {{ {local} return 7; }}")
+        output = run(*args, error="ESY0040")
+        assert output.count("ESY0040") == 1 and "[lib.ets:2:" in output, output
     source.write_text("module some.library")
     run(*args, error="ESE0356")
 
@@ -757,6 +763,26 @@ console.log(read(), ns.read());
     index.write_text('module gateway\nexport { read } from "./right"; export { read } from "./right";')
     output = run(*args, entry)
     assert output.count("W0073") == 1, output
+
+    # A cached wildcard lookup belongs to its source module. Importers
+    # choose their own local names and still report their own errors.
+    index.write_text('module gateway\nexport * from "./left";')
+    (root / "other.ets").write_text('module other\nexport * from "./right";')
+    client = root / "client.ets"
+    client.write_text('module client\nimport { read as first } from "./index";\n'
+                      'export function call(): int { return first(); }')
+    entry.write_text("""module app
+import { call } from "./client";
+import { read as second } from "./index";
+import { read as third } from "./other";
+console.log(call(), second(), third());
+""")
+    run(*args, "--simultaneous")
+    execute(app, expected="11 11 22")
+    client.write_text('module client\nimport { missing } from "./index";')
+    entry.write_text('module app\nimport { missing } from "./index";')
+    output = run(*args, "--simultaneous", error="ESE0356")
+    assert output.count("ESE0356") == 2 and "[client.ets:2:" in output and "[entry.ets:2:" in output, output
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)

@@ -279,19 +279,12 @@ public:
     void BindMethod(ir::MethodDefinition *method);
     void BuildAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl);
     void BuildAnnotationUsage(ir::AnnotationUsage *annoUsage);
-    void BuildImportDeclaration(ir::ResolvedImportDeclaration *decl);
-    void ValidateReexports();
     void BuildNewClassInstanceExpression(ir::NewClassInstanceExpression *classInstance);
     [[nodiscard]] bool DetectNameConflict(const util::StringView localName, Variable *const var,
                                           Variable *const otherVar, ir::Identifier const *local);
     parser::Program *GetExternalProgram(const ir::ResolvedImportDeclaration *import);
 
     std::map<util::StringView, Variable *> GetNamedExports(parser::Program *program);
-    bool AddImportSpecifiersToTopBindings(parser::Program *importedProgram, ir::ImportSpecifier *importSpecifier,
-                                          const ir::ResolvedImportDeclaration *import);
-    void AddImportDefaultSpecifiersToTopBindings(parser::Program *const importedProgram,
-                                                 ir::ImportDefaultSpecifier *importDefaultSpecifier,
-                                                 const ir::ResolvedImportDeclaration *import);
     void ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
                                 const ir::ResolvedImportDeclaration *import);
 
@@ -299,8 +292,6 @@ public:
     LocalScope *ResolvePropertyReference(ir::ClassProperty *prop, ClassScope *scope);
     void ResolveEnumDeclaration(ir::TSEnumDeclaration *enumDecl);
     void InitializeInterfaceIdent(ir::TSInterfaceDeclaration *decl);
-    void BuildExternalProgram(parser::Program *extProgram);
-    void BuildProgram();
 
     void BuildFunctionName(const ir::ScriptFunction *func) const;
     void AddFunctionThisParam(ir::ScriptFunction *func);
@@ -326,7 +317,16 @@ private:
     void ResolveMethodDefinition(ir::MethodDefinition *method);
     void BuildClassDefinitionImpl(ir::ClassDefinition *classDef);
     void InitImplicitThisParam();
-    std::pair<Variable *, const ir::AstNode *> FindExport(parser::Program *program, util::StringView name);
+    struct ExportLookup;
+    void BuildProgram();
+    void BuildExternalProgram(parser::Program *extProgram);
+    void BindImports(GlobalScope *prelude);
+    void BuildImportDeclaration(ir::ResolvedImportDeclaration *decl, ExportLookup &lookup);
+    void BindNamedImport(ir::ImportSpecifier *specifier, const ir::ResolvedImportDeclaration *import,
+                         Variable *variable, const ir::AstNode *exportNode);
+    void BindDefaultImport(parser::Program *importedProgram, ir::ImportDefaultSpecifier *specifier,
+                           const ir::ResolvedImportDeclaration *import);
+    void ValidateReexports();
     void CheckPreludeConflicts();
     GlobalScope *BuildPrelude();
     void ThrowRedeclarationError(const lexer::SourcePosition &pos, const Variable *const var,

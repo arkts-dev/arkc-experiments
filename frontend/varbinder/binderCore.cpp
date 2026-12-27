@@ -386,26 +386,14 @@ void Binder::VisitScriptFunction(ir::ScriptFunction *func)
         ResolveReference(func->ReturnTypeAnnotation());
     }
 
-    if (!RegisterFunction(func)) {
-        if (func->Body() == nullptr) {
-            return;
-        }
-        auto scopeCtx = LexicalScope<FunctionScope>::Enter(this, funcScope);
-        std::function<void(ir::AstNode *)> doNode = [&](ir::AstNode *node) {
-            if (node->IsTSInterfaceDeclaration() || node->IsTSEnumDeclaration()) {
-                ResolveReference(node);
-            }
-            node->Iterate([&](ir::AstNode *child) { doNode(child); });
-        };
-        doNode(func->Body());
+    // Local type declarations are syntax errors. An external function's
+    // signature is complete without looking inside its body.
+    if (!RegisterFunction(func) || func->Body() == nullptr) {
         return;
     }
 
     auto scopeCtx = LexicalScope<FunctionScope>::Enter(this, funcScope);
-
-    if (func->Body() != nullptr) {
-        ResolveReference(func->Body());
-    }
+    ResolveReference(func->Body());
 }
 
 void Binder::VisitScriptFunctionWithPotentialTypeParams(ir::ScriptFunction *func)

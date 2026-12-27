@@ -327,9 +327,16 @@ own implementation. Callers importing `sum` still get `source.add`.
 specifiers. A structural walk visits each of these nodes. The binder handles
 the enclosing export and skips ordinary import binding for its child.
 `ValidateReexports` resolves the selected names and checks for ambiguity.
-`FindExport` follows a module and requested name through aliases and wildcard
+`ExportLookup::Find` follows a module and requested name through aliases and wildcard
 exports. An explicit export takes precedence over a wildcard. Reaching the
 same declaration along several paths does not introduce an ambiguity.
+
+Import binding shares wildcard targets and successful wildcard lookups for
+the duration of `Binder::BindImports`. The key is the target program and
+the requested export name. A path through an alias can depend on an import
+that is still being bound. Such paths, misses and cycle detection stay local
+to the lookup. Every importer checks its own local name and reports errors
+at its own source location. Re-export validation still checks unused names.
 
 A namespace re-export such as `export * as ns from "./source"` also
 leaves the forwarding module's scope alone. Its specifier owns the namespace
