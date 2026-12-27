@@ -595,7 +595,7 @@ ir::Statement *Parser::ParseTypeDeclaration(bool allowStatic)
         case lexer::TokenType::KEYW_FINAL:
             return ParseTypeDeclarationAbstractFinal(allowStatic, modifiers);
         case lexer::TokenType::KEYW_ENUM:
-            return ParseEnumDeclaration(false);
+            return ParseEnumDeclaration();
         case lexer::TokenType::KEYW_INTERFACE:
             return ParseInterfaceDeclaration(false);
         case lexer::TokenType::KEYW_CLASS:

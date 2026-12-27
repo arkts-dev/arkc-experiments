@@ -17,7 +17,8 @@ export namespace NSOuter {
     export namespace NSInner {
         export enum XXXType {
             TAP = 0,
-            PAT = 1
+            PAT = 1,
+            NEXT
         }
     }
 }
@@ -38,4 +39,5 @@ function main() {
     arktest.assertEQ(res, NSOuter.NSInner.XXXType.TAP)
     const res1 : NSOuter.NSInner.XXXType = NSOuter.NSInner.XXXType.fromValue(1)
     arktest.assertEQ(res1, NSOuter.NSInner.XXXType.PAT)
+    arktest.assertEQ(NSOuter.NSInner.XXXType.NEXT.valueOf(), 2)
 }

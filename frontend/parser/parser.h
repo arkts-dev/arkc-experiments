@@ -809,12 +809,7 @@ private:
     ir::Expression *ParseArrayOrDestructuringExpression(const ExpressionParseFlags flags);
     ir::ArrayExpression *ParseArrayExpression(ExpressionParseFlags flags);
     ir::TSTypeParameter *ParseTypeParameter(TypeAnnotationParsingOptions *options);
-    bool IsStringEnum();
-    ir::TSEnumDeclaration *ParseEnumMembers(ir::Identifier *key, const lexer::SourcePosition &enumStart, bool isConst,
-                                            bool isStatic);
     ir::Expression *ParseEnumExpression();
-    bool ParseNumberEnumHelper();
-    lexer::SourcePosition ParseEnumMember(ArenaVector<ir::AstNode *> &members);
     ir::Statement *ParseInterfaceDeclaration(bool isStatic);
     ir::TypeNode *ParseThisType(TypeAnnotationParsingOptions *options);
     ir::Statement *ParseFunctionStatement(StatementParsingFlags flags);
@@ -834,7 +829,7 @@ private:
     using NamespaceBody = std::tuple<ir::MethodDefinition *, ArenaVector<ir::AstNode *>, lexer::SourceRange>;
     NamespaceBody ParseNamespaceBody(ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags);
     // NOLINTNEXTLINE(google-default-arguments)
-    ir::Statement *ParseEnumDeclaration(bool isConst = false, bool isStatic = false);
+    ir::Statement *ParseEnumDeclaration();
     ir::Statement *ParsePotentialConstEnum(VariableParsingFlags flags);
     void ValidateRestParameter(ir::Expression *param);
     bool ValidateBreakLabel(util::StringView label);

@@ -39,22 +39,6 @@ public:
     };
     // NOLINTEND(cppcoreguidelines-pro-type-member-init)
 
-    explicit TSEnumDeclaration([[maybe_unused]] ArenaAllocator *allocator, Identifier *key,
-                               ArenaVector<AstNode *> &&members, ConstructorFlags &&flags)
-        : AnnotationAllowed<TypedStatement>(AstNodeType::TS_ENUM_DECLARATION, allocator),
-          key_(key),
-          typeAnnotation_(nullptr),
-          members_(std::move(members)),
-          isConst_(flags.isConst)
-    {
-        if (flags.isStatic) {
-            AddModifiers(ModifierFlags::STATIC);
-        }
-        if (flags.isDeclare) {
-            AddModifiers(ModifierFlags::DECLARE);
-        }
-    }
-
     // CC-OFFNXT(G.FUN.01-CPP) solid logic
     explicit TSEnumDeclaration([[maybe_unused]] ArenaAllocator *allocator, Identifier *key,
                                ArenaVector<AstNode *> &&members, ConstructorFlags &&flags, ir::TypeNode *typeNode)
@@ -147,14 +131,8 @@ public:
         v->Accept(this);
     }
 
-    void EmplaceMembers(AstNode *source);
-    void ClearMembers();
-    void SetValueMembers(AstNode *source, size_t index);
-    [[nodiscard]] ArenaVector<AstNode *> &MembersForUpdate();
-
 private:
     bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
-    void SetKey(Identifier *key);
 
     varbinder::LocalScope *scope_ {nullptr};
     Identifier *key_;

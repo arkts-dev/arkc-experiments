@@ -927,3 +927,33 @@ console.log(child.count);
 """)
     run(*args, f"--arktsconfig={config}", entry, f"--output={app}")
     execute(app, lib, expected="2\n3")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "library.ets", root / "app.ets"
+    lib, app = root / "library.abc", root / "app.abc"
+    args = [compiler, "--extension=ets", "--thread=0"]
+    source.write_text("""module library
+export enum Steps { First = 20 + 20, Second, Third }
+export enum Names: string { Initial = "start" }
+""")
+    entry.write_text("""module app
+import { Steps as Values, Names } from "library";
+console.log(Values.Third.valueOf(), Names.Initial.valueOf());
+""")
+    run(*args, f"--arktsconfig={base_config}", "--emit-declaration", source, f"--output={lib}")
+    config = root / "arktsconfig.json"
+    for binary in (False, True):
+        options = {"dependencies": {"library": {"path": str(lib)}}} if binary else {}
+        sources = ["app.ets"] if binary else ["app.ets", "library.ets"]
+        config.write_text(json.dumps({"extends": str(base_config), "compilerOptions": options, "files": sources}))
+        run(*args, f"--arktsconfig={config}", entry, f"--output={app}")
+        execute(app, lib, expected="42 start")
+
+    source.write_text("""module library
+function next(): int { return 7; }
+export enum Steps: int { First = next(), Second, Third = 3, Fourth }
+""")
+    output = run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", error="ESY133690")
+    assert output.count("ESY133690") == 2, output

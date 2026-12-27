@@ -18,6 +18,7 @@
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/expressions/identifier.h"
+#include "ir/ts/tsEnumMember.h"
 #include "tsEnumDeclaration.h"
 #include <cstddef>
 
@@ -37,32 +38,25 @@ void TSEnumDeclaration::SetBoxedClass(ClassDefinition *boxedClass)
     this->AsMutable<TSEnumDeclaration>()->boxedClass_ = boxedClass;
 }
 
-void TSEnumDeclaration::SetKey(Identifier *key)
-{
-    this->AsMutable<TSEnumDeclaration>()->key_ = key;
-}
-
 void TSEnumDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    auto const key = Key();
-    if (auto *transformedNode = cb(key); key != transformedNode) {
-        key->SetTransformedNode(transformedNode);
-        SetKey(transformedNode->AsIdentifier());
+    TransformAnnotations(cb);
+    key_ = cb(key_)->AsIdentifier();
+    if (typeAnnotation_ != nullptr) {
+        typeAnnotation_ = cb(typeAnnotation_)->AsExpression()->AsTypeNode();
     }
-
-    auto const &members = Members();
-    for (size_t ix = 0; ix < members.size(); ix++) {
-        if (auto *transformedNode = cb(members[ix]); members[ix] != transformedNode) {
-            members[ix]->SetTransformedNode(transformedNode);
-            SetValueMembers(transformedNode, ix);
-        }
+    for (auto *&member : members_) {
+        member = cb(member)->AsTSEnumMember();
     }
 }
 
 void TSEnumDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    auto const key = AsMutable()->AsTSEnumDeclaration()->key_;
-    cb(key);
+    IterateAnnotations(cb);
+    cb(key_);
+    if (typeAnnotation_ != nullptr) {
+        cb(typeAnnotation_);
+    }
 
     for (auto *it : VectorIterationGuard(Members())) {
         cb(it);
@@ -73,6 +67,8 @@ void TSEnumDeclaration::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", "TSEnumDeclaration"},
                  {"id", Key()},
+                 {"annotations", AstDumper::Optional(Annotations())},
+                 {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
                  {"members", Members()},
                  {"const", IsConst()},
                  {"declare", HasAnyModifier(ir::ModifierFlags::DECLARE)}});
@@ -115,7 +111,7 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
         dumper->Add(ir::SrcDumper::DumpEtsSrc(typeAnnotation_));
     }
     dumper->Add(" {");
-    auto const members = Members();
+    auto const &members = Members();
     if (!members.empty()) {
         dumper->IncrIndent();
         dumper->Endl();
@@ -131,32 +127,6 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
     }
     dumper->Add("}");
     dumper->Endl();
-}
-
-void TSEnumDeclaration::EmplaceMembers(AstNode *source)
-{
-    auto newNode = this->AsMutable<TSEnumDeclaration>();
-    newNode->members_.emplace_back(source);
-}
-
-void TSEnumDeclaration::ClearMembers()
-{
-    auto newNode = this->AsMutable<TSEnumDeclaration>();
-    newNode->members_.clear();
-}
-
-void TSEnumDeclaration::SetValueMembers(AstNode *source, size_t index)
-{
-    auto newNode = this->AsMutable<TSEnumDeclaration>();
-    auto &arenaVector = newNode->members_;
-    ES2PANDA_ASSERT(arenaVector.size() > index);
-    arenaVector[index] = source;
-}
-
-[[nodiscard]] ArenaVector<AstNode *> &TSEnumDeclaration::MembersForUpdate()
-{
-    auto newNode = this->AsMutable<TSEnumDeclaration>();
-    return newNode->members_;
 }
 
 }  // namespace ark::es2panda::ir

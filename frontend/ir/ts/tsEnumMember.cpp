@@ -14,6 +14,7 @@
  */
 
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "tsEnumMember.h"
@@ -22,18 +23,20 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
+
+void TSEnumMember::SetImplicitValue(NumberLiteral *value)
+{
+    ES2PANDA_ASSERT(isGenerated_ && init_ == nullptr && value != nullptr);
+    init_ = value;
+    value->SetParent(this);
+    value->SetRange({key_->End(), key_->End()});
+}
+
 void TSEnumMember::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(key_); key_ != transformedNode) {
-        key_->SetTransformedNode(transformedNode);
-        key_ = transformedNode->AsExpression();
-    }
-
+    key_ = cb(key_)->AsExpression();
     if (init_ != nullptr) {
-        if (auto *transformedNode = cb(init_); init_ != transformedNode) {
-            init_->SetTransformedNode(transformedNode);
-            init_ = transformedNode->AsExpression();
-        }
+        init_ = cb(init_)->AsExpression();
     }
 }
 

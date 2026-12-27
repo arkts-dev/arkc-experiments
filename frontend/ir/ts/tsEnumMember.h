@@ -20,14 +20,10 @@
 
 namespace ark::es2panda::ir {
 class Expression;
+class NumberLiteral;
 
 class TSEnumMember final : public Statement {
 public:
-    explicit TSEnumMember(Expression *key, Expression *init)
-        : Statement(AstNodeType::TS_ENUM_MEMBER), key_(key), init_(init)
-    {
-    }
-
     explicit TSEnumMember(Expression *key, Expression *init, bool isGenerated)
         : Statement(AstNodeType::TS_ENUM_MEMBER), key_(key), init_(init), isGenerated_(isGenerated)
     {
@@ -57,6 +53,8 @@ public:
     {
         return isGenerated_;
     }
+
+    void SetImplicitValue(NumberLiteral *value);
 
     [[nodiscard]] util::StringView Name() const;
 

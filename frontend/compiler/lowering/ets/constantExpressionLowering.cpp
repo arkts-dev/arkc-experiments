@@ -1306,6 +1306,20 @@ static bool CheckCastNumber(util::DiagnosticEngine *de, ir::TypeNode *constraint
     return converted;
 }
 
+void ConvertEnumValues(util::DiagnosticEngine *de, ir::TSEnumDeclaration *decl)
+{
+    auto *base = decl->TypeAnnotation();
+    if (base == nullptr) {
+        return;
+    }
+    for (auto *node : decl->Members()) {
+        auto *init = node->AsTSEnumMember()->Init();
+        if (init != nullptr && init->IsNumberLiteral() && IsValidNumberLiteral(init->AsNumberLiteral())) {
+            CheckCastNumber<false>(de, base, init->AsNumberLiteral()->Number());
+        }
+    }
+}
+
 static ir::TypeNode *GetTypeAnnotation(ir::AstNode *initParent)
 {
     if (auto prop = Cast<ir::ClassProperty>(initParent); prop != nullptr) {
@@ -1315,9 +1329,6 @@ static ir::TypeNode *GetTypeAnnotation(ir::AstNode *initParent)
     if (auto vardecl = Cast<ir::VariableDeclarator>(initParent);
         (vardecl != nullptr) && vardecl->Id()->IsIdentifier()) {
         return vardecl->Id()->AsIdentifier()->TypeAnnotation();
-    }
-    if (auto member = Cast<ir::TSEnumMember>(initParent); member != nullptr) {
-        return member->Parent()->AsTSEnumDeclaration()->TypeAnnotation();
     }
     return nullptr;
 }

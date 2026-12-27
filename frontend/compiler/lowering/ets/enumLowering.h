@@ -20,10 +20,6 @@
 #include "compiler/lowering/phase.h"
 #include "ir/ets/primitiveType.h"
 
-namespace ark::es2panda::lexer {
-class Number;
-}
-
 namespace ark::es2panda::compiler {
 
 class EnumLoweringPhase final : public PhaseForAllPrograms {
@@ -63,20 +59,10 @@ public:
     void Setup() override
     {
         context_ = Context();
-        checker_ = Context()->GetChecker();
         varbinder_ = Context()->parserProgram->Binder();
     }
 
     bool PerformForProgram(parser::Program *program) override;
-    checker::Checker *Checker()
-    {
-        return checker_;
-    }
-
-    varbinder::Binder *Varbinder()
-    {
-        return varbinder_;
-    }
 
 private:
     struct FunctionInfo final {
@@ -90,15 +76,8 @@ private:
     void LogError(const diagnostic::DiagnosticKind &diagnostic, const util::DiagnosticMessageParams &diagnosticParams,
                   const lexer::SourcePosition &pos);
 
-    // clang-format off
-    template <EnumLoweringPhase::EnumType TYPE_NODE>
-    bool CheckEnumMemberType(const ArenaVector<ir::AstNode *> &enumMembers, bool &hasLoggedError, bool isAnnoted,
-                             bool *hasLongLiteral = nullptr);
-    // clang-format on
-
-    template <EnumLoweringPhase::EnumType TYPE_NODE>
-    void HandleIntEnumLongLiteralError(ir::TSEnumMember *member, const lexer::Number &asNumber, bool &hasLoggedError,
-                                       bool *hasLongLiteral);
+    template <EnumType TYPE_NODE>
+    bool CheckEnumMemberType(const ir::TSEnumDeclaration *decl, bool &hasLoggedError, bool *hasLongLiteral = nullptr);
 
     [[nodiscard]] ir::ScriptFunction *MakeFunction(FunctionInfo &&functionInfo);
     ir::ClassDeclaration *CreateClass(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags flags,
@@ -125,12 +104,13 @@ private:
     void CreateEnumDollarGetMethod(ir::TSEnumDeclaration const *const enumDecl, ir::ClassDefinition *const enumClass);
     void SetDefaultPositionInUnfilledClassNodes(const ir::ClassDeclaration *enumClassDecl,
                                                 ir::TSEnumDeclaration const *const enumDecl);
-    ir::AstNode *TransformEnumChildrenRecursively(ir::AstNode *&ast);
+    ir::AstNode *LowerEnum(ir::TSEnumDeclaration *decl);
+    ir::AstNode *LowerInferredEnum(ir::TSEnumDeclaration *enumDecl, const DeclarationFlags &flags);
     ir::ClassDeclaration *CreateEnumClassByPrimitiveType(ir::TSEnumDeclaration *const enumDecl,
                                                          const DeclarationFlags &flags, bool &hasLoggedError,
                                                          ir::TypeNode *typeAnnotation);
-    ir::AstNode *TransformAnnotedEnumChildrenRecursively(ir::AstNode *&ast);
-    void CheckEnumInitializerConstraints(ir::TSEnumDeclaration *enumDecl);
+    ir::AstNode *LowerAnnotatedEnum(ir::TSEnumDeclaration *enumDecl, const DeclarationFlags &flags);
+    void LowerDeclarations(ir::AstNode *owner);
     ArenaAllocator *Allocator();
 
     template <typename T, typename... Args>
@@ -138,7 +118,6 @@ private:
 
 private:
     public_lib::Context *context_ {nullptr};
-    checker::Checker *checker_ {nullptr};
     parser::Program *program_ {nullptr};
     varbinder::Binder *varbinder_ {nullptr};
 };

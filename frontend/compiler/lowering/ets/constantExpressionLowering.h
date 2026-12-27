@@ -45,6 +45,8 @@ inline ir::Literal *AsSupportedLiteral(ir::Expression *const node)
     return nullptr;
 }
 
+void ConvertEnumValues(util::DiagnosticEngine *de, ir::TSEnumDeclaration *decl);
+
 class NodeCalculator;
 
 class ConstantExpressionLoweringImpl final {
