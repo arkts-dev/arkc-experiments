@@ -98,6 +98,7 @@ void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
     if (dumper->IsDeclgen() && RegisterUnexportedForDeclGen(dumper)) {
         return;
     }
+    DumpAnnotations(dumper);
     if (ir::IsExported(key_->Parent()) && dumper->IsDeclgen()) {
         dumper->Add("export ");
     } else if (ir::IsDefaultExported(key_->Parent()) && dumper->IsDeclgen()) {
