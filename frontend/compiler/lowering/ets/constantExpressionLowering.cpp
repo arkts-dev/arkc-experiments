@@ -1343,7 +1343,7 @@ bool ConstantExpressionLoweringImpl::CalculateAndCheck(DAGNode *user)
     // A folded operator disappears before the typed lint pass can inspect it.
     auto *expression = user->Ir();
     const auto &position = expression->Start();
-    auto const *options = context_->config->options;
+    auto const *options = context_->options;
     auto const *program = position.Program();
     if (options->IsEtsSemanticLint() && !options->IsParseOnly() && program != nullptr &&
         context_->IsCompilationInput(program)) {

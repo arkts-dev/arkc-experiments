@@ -345,7 +345,6 @@ Test suite config files are located in `cfg/test-suites/`. The suite name is the
 | `srcdumper` | Source-code dumper idempotency tests. Only with `run-srcdumper` |
 | `parser` | Parser test suite. Only with `es2panda-verifier` |
 | `astchecker` | AST checker test suite. Only with `es2panda-verifier` |
-| `recheck` | Recheck test suite. Only with `es2panda-verifier` |
 | `compiler_checker_suite` | Compiler checker test suite. Only with `checker` |
 | `declgen-ets2ts-cts` | Declaration generator CTS tests. Only with `declgen-ets2ts` |
 | `declgen-ets2ts-func-tests` | Declaration generator functional tests. Only with `declgen-ets2ts` |
@@ -368,7 +367,7 @@ The table below shows which workflows are accepted by each group of test suites.
 | `ets-es-checked` | `ark`, `ark-aot`, `ark-aot-pgo`, `es2panda-verifier`, `panda-all`, `panda-aot`, `panda-aot-pgo`, `panda-int`, `panda-jit`, `panda-jit-repeats` |
 | `ets-cts-ch23`, `ets-cts-ch23-7.0` | `panda-bin-compat` |
 | `ets-ts-subset` | `panda-vs-node` |
-| `ets-warnings-tests`, `parser`, `astchecker`, `recheck` | `es2panda-verifier` |
+| `ets-warnings-tests`, `parser`, `astchecker` | `es2panda-verifier` |
 | `srcdumper` | `run-srcdumper` |
 | `declgen-ets2ts-cts`, `declgen-ets2ts-func-tests`, `declgen-ets2ts-runtime`, `declgen-ets2ts-sdk` | `declgen-ets2ts` |
 | `compiler_checker_suite` | `checker` |

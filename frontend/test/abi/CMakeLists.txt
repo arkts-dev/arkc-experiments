@@ -11,25 +11,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# Build an external plugin with only the installed headers and exercise
+# both entry points through the same shared library loader as SDK clients.
 add_custom_target(es2panda-api-abi-test
-    COMMAND ruby ${CMAKE_CURRENT_SOURCE_DIR}/table_slots.rb
-    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/ast_tags.py
-        --source ${ES2PANDA_ROOT}
-        --generated-enums ${GENERATED_DIR}/es2panda_lib/es2panda_lib_enums.inc
-        --compiler ${CMAKE_CXX_COMPILER}
-        --work ${CMAKE_CURRENT_BINARY_DIR}
-    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/type_tags.py
-        --source ${ES2PANDA_ROOT}
-        --generated-enums ${GENERATED_DIR}/es2panda_lib/es2panda_lib_enums.inc
-        --compiler ${CMAKE_CXX_COMPILER}
-        --work ${CMAKE_CURRENT_BINARY_DIR}
-    DEPENDS ${ES2PANDA_ROOT}/public/abi.rb ${ES2PANDA_ROOT}/public/abi_slots.json
-        gen_api ${CMAKE_CURRENT_SOURCE_DIR}/ast_tags.py ${ES2PANDA_ROOT}/public/abi_ast_node_tags.json
-        ${CMAKE_CURRENT_SOURCE_DIR}/type_tags.py ${ES2PANDA_ROOT}/public/abi_type_tags.json
-        ${ES2PANDA_ROOT}/public/abi_legacy_enums.json
-        ${ES2PANDA_ROOT}/public/compat_enum_members.json
-    VERBATIM
-)
+    COMMAND ${CMAKE_COMMAND} -E env CXX=${CMAKE_CXX_COMPILER}
+        python3 -B ${PANDA_ROOT}/tests/arkui3/test-memo-native.py ${CMAKE_BINARY_DIR}
+    DEPENDS es2panda-public es2panda ark ark_link etsstdlib
+    VERBATIM)
 add_dependencies(es2panda_tests es2panda-api-abi-test)
 
 # The runtime library must remain independently buildable from frontend sources.
@@ -68,6 +56,6 @@ add_dependencies(es2panda-brief-plugin-int
 
 add_custom_target(es2panda-build-generation-test
     COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/build_generation.py
-        --frontend ${ES2PANDA_ROOT} --runtime ${PANDA_ROOT}
+        --runtime ${PANDA_ROOT}
     VERBATIM)
 add_dependencies(es2panda_tests es2panda-build-generation-test)

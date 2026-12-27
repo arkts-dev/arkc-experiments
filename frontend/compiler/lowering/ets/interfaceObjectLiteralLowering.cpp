@@ -891,7 +891,7 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
     };
     ProgramsToBeEmittedSelector::Apply(ctx, [&](parser::Program *program) {
         program->Ast()->IterateRecursivelyPostorder([&](ir::AstNode *node) {
-            if (!ctx->config->options->IsStacklessCoros() && NeedsObjectLiteralClass(node)) {
+            if (!ctx->options->IsStacklessCoros() && NeedsObjectLiteralClass(node)) {
                 requireClass(node->AsObjectExpression()->TsType()->AsObjectType()->GetDeclNode());
             } else if (node->IsTSInterfaceDeclaration() ||
                        (node->IsClassDefinition() && node->HasAnyModifier(ir::ModifierFlags::ABSTRACT))) {

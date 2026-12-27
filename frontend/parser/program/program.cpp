@@ -62,7 +62,7 @@ std::string Program::RelativeFilePath(const public_lib::Context *context) const
     }
     auto relPath = util::Helpers::RelPathByStrippingPrefix(
         sourceFile_.GetAbsolutePath().Mutf8(),
-        ark::os::GetAbsolutePath(context->config->options->ArkTSConfig().RootDir()));
+        ark::os::GetAbsolutePath(context->options->ArkTSConfig().RootDir()));
     return relPath.empty() ? std::string {sourceFile_.GetFileNameWithExtension().Mutf8()} : relPath;
 }
 
@@ -74,7 +74,7 @@ std::optional<std::string> Program::TryRelativeFilePathViaArkTsPaths(const publi
 
     auto normAbsPath = AbsoluteName().Mutf8();
     std::replace(normAbsPath.begin(), normAbsPath.end(), '\\', '/');
-    const auto &path = context->config->options->ArkTSConfig().Paths();
+    const auto &path = context->options->ArkTSConfig().Paths();
     for (const auto &[key, values] : path) {
         for (const auto &value : values) {
             auto normValue = value;
@@ -142,8 +142,8 @@ bool Program::IsBuiltSimultaneously() const
 {
     if (isBuiltSimultaneously_) {
         [[maybe_unused]] auto ctx = compilation_;
-        ES2PANDA_ASSERT(ctx->config->options->IsSimultaneous());
-        ES2PANDA_ASSERT(ctx->config->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS);
+        ES2PANDA_ASSERT(ctx->options->IsSimultaneous());
+        ES2PANDA_ASSERT(ctx->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS);
         return true;
     }
     return false;

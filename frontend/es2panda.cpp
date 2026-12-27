@@ -95,7 +95,7 @@ std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compiler::Com
     try {
         auto programs = compiler_->Compile(
             compiler::CompilationUnit {input, options, parseStatus, diagnosticEngine}, &context);
-        if (context.state == ES2PANDA_STATE_ERROR && !diagnosticEngine.IsAnyError()) {
+        if (context.state == public_lib::Stage::FAILED && !diagnosticEngine.IsAnyError()) {
             diagnosticEngine.LogDiagnostic(diagnostic::COMPILE_FAILED,
                                            util::DiagnosticMessageParams {input.filePath, options.GetOutput()});
         }

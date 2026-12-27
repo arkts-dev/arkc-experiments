@@ -3,6 +3,8 @@ build-sdk/sdk/windows_host_tools/bin
 build-sdk/sdk/windows_host_tools/bin/ark_link.exe
 build-sdk/sdk/windows_host_tools/bin/arktsconfig.json
 build-sdk/sdk/windows_host_tools/bin/es2panda.exe
+build-sdk/sdk/windows_host_tools/include
+build-sdk/sdk/windows_host_tools/include/arkts
 build-sdk/sdk/windows_host_tools/lib
 build-sdk/sdk/windows_host_tools/lib/libes2panda.dll.a
 build-sdk/sdk/windows_host_tools/lib/libes2panda-lib.a

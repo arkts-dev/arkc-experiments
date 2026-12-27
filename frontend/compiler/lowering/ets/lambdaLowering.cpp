@@ -652,7 +652,7 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
 static ir::MethodDefinition *CreateStackfulCallee(public_lib::Context *ctx, ir::ArrowFunctionExpression *lambda,
                                                   LambdaInfo const *info)
 {
-    ES2PANDA_ASSERT(!ctx->config->options->IsStacklessCoros());
+    ES2PANDA_ASSERT(!ctx->options->IsStacklessCoros());
 
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker();
@@ -1328,7 +1328,7 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
     if (!env.inherited.Empty() && (!leadingTypes.Empty() || env.outer == nullptr)) {
         return std::nullopt;
     }
-    if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->TsType() == nullptr ||
+    if (ctx->state != public_lib::Stage::LOWERING || source == nullptr || source->TsType() == nullptr ||
         !source->TsType()->IsArrowType()) {
         return std::nullopt;
     }
@@ -1339,7 +1339,7 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
     auto *declared = function->Signature();
     auto const count = checker::RuntimeParameterCount(signature);
     auto const written = function->Params().size();
-    if (function->Scope() == nullptr || (function->IsDeclaredAsync() && !ctx->config->options->IsStacklessCoros()) ||
+    if (function->Scope() == nullptr || (function->IsDeclaredAsync() && !ctx->options->IsStacklessCoros()) ||
         function->TypeParams() != nullptr || written > count || (written < count && signature->HasRestParameter()) ||
         body == nullptr || !body->IsBlockStatement() || declared == nullptr || !declared->HasFunction() ||
         declared->ArgCount() != signature->ArgCount() || declared->MinArgCount() != signature->MinArgCount() ||
@@ -1360,7 +1360,7 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
 std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
                                             checker::ArrowType *type, ClosureEnvironment const &env)
 {
-    if (ctx->state != ES2PANDA_STATE_CHECKED || source == nullptr || source->TsType() == nullptr || type == nullptr) {
+    if (ctx->state != public_lib::Stage::LOWERING || source == nullptr || source->TsType() == nullptr || type == nullptr) {
         return std::nullopt;
     }
     auto *signature = type->ArrowSignature();

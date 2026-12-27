@@ -32,7 +32,7 @@ static void CallDeclgen(public_lib::Context *ctx, parser::Program *prog)
 bool DeclGenPhase::Perform()
 {
     auto *context = Context();
-    const auto *options = context->config->options;
+    const auto *options = context->options;
     if (!options->IsGenStdlib() && !options->IsEmitDeclaration()) {
         return true;
     }
@@ -42,7 +42,7 @@ bool DeclGenPhase::Perform()
     return ProgramsToBeEmittedSelector::Apply(context, [context](parser::Program *program) {
         // The simultaneous root only coordinates the emitting source modules.
         if (!program->Is<util::ModuleKind::SIMULT_MAIN>() &&
-            (program != context->parserProgram || !context->config->options->IsGenStdlib())) {
+            (program != context->parserProgram || !context->options->IsGenStdlib())) {
             CallDeclgen(context, program);
         }
     });

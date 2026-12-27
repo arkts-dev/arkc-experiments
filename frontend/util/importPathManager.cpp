@@ -81,7 +81,7 @@ static std::string ExtractMnameFromPandafile(const panda_file::File &pf, const p
 
 const ArkTsConfig &ImportPathManager::ArkTSConfig() const
 {
-    return ctx_.config->options->ArkTSConfig();
+    return ctx_.options->ArkTSConfig();
 }
 
 DiagnosticEngine *ImportPathManager::DE() const
@@ -108,7 +108,7 @@ parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, 
                          << " resolved to " << importInfo.ResolvedSource();
     auto *importedProgram = LookupImportDataAndIntroduceProgram(&importInfo);
     if (importedProgram != nullptr && importedProgram == SearchResolved(importer->GetImportInfo()) &&
-        !ctx_.config->options->IsGenStdlib()) {
+        !ctx_.options->IsGenStdlib()) {
         DE()->LogDiagnostic(diagnostic::IMPORT_ITSELF, util::DiagnosticMessageParams {importInfo.ResolvedSource()},
                             srcPos_);
     }
@@ -350,7 +350,7 @@ static bool UsesProjectSources(const ArkTsConfig &config, [[maybe_unused]] const
 void ImportPathManager::CollectProjectSources()
 {
     const auto &config = ArkTSConfig();
-    const auto &options = *ctx_.config->options;
+    const auto &options = *ctx_.options;
     // A source SDK is a separate project. Its modules are imports, never output roots of the application.
     const auto &dependencies = config.Dependencies();
     if (options.WasSetStdlib() && dependencies.find(std::string_view {"std/core"}) == dependencies.end()) {
@@ -363,7 +363,7 @@ void ImportPathManager::CollectProjectSources()
     if (ctx_.project != nullptr) {
         return;
     }
-    const auto simultaneous = ctx_.config->options->IsSimultaneous();
+    const auto simultaneous = options.IsSimultaneous();
     const auto all = simultaneous && ctx_.sourceFileNames.empty();
     const auto input = ark::os::GetAbsolutePath(ctx_.sourceFileName);
     const bool configured = all || UsesProjectSources(config, input);
@@ -389,7 +389,7 @@ void ImportPathManager::CollectProjectSources()
 
 void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
 {
-    ES2PANDA_ASSERT(Context()->config->options->GetCompilationMode() != CompilationMode::GEN_STD_LIB);
+    ES2PANDA_ASSERT(ctx_.options->GetCompilationMode() != CompilationMode::GEN_STD_LIB);
     // NOTE(dkofanov): this code tries to handle pseudo-files provided by unrelated 'ctx->sourceFile->filePath' and
     // 'ctx->input'.
 
@@ -412,8 +412,8 @@ static constexpr auto SIMULT_MAIN_PROG_NAME = "<simult>";
 
 void ImportPathManager::SetupGlobalProgram()
 {
-    if (Context()->config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
-        ES2PANDA_ASSERT(Context()->config->options->GetExtension() == ScriptExtension::ETS);
+    if (ctx_.options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
+        ES2PANDA_ASSERT(ctx_.options->GetExtension() == ScriptExtension::ETS);
         sourceLibrary_.Collect(ArkTSConfig(), GetSourceList(ArkTSConfig()));
         util::ImportInfo importInfo {*this, STDLIB_MAIN_PROG_NAME};
         importInfo.SetData<ModuleKind::MODULE, false>(STDLIB_MAIN_PROG_NAME, "");
@@ -450,7 +450,7 @@ static ArenaString OhmurlToMname(std::string_view ohmurl)
 
 bool ImportPathManager::LoadStandardLibrary()
 {
-    const bool building = ctx_.config->options->IsGenStdlib();
+    const bool building = ctx_.options->IsGenStdlib();
     srcPos_ = lexer::SourcePosition {};
     prelude_.clear();
     for (auto [name, prelude] : Helpers::StdLib()) {
@@ -511,8 +511,8 @@ std::string ImportPathManager::FormAbcFilePath([[maybe_unused]] const ImportInfo
 {
 #if not defined PANDA_TARGET_MOBILE
     std::string outputDir;
-    ES2PANDA_ASSERT(Context() != nullptr && Context()->config != nullptr);
-    auto *opts = Context()->config->options;
+    auto *opts = ctx_.options;
+    ES2PANDA_ASSERT(opts != nullptr);
 
     if (opts != nullptr && opts->WasSetOutput()) {
         if (!opts->IsIncremental()) {
@@ -555,7 +555,7 @@ parser::Program *ImportPathManager::IntroduceProgram(const ImportInfo &importInf
         case ModuleKind::CACHE_DECL:
             return IntroduceProgram<ModuleKind::CACHE_DECL>(importInfo);
         case ModuleKind::METADATA_DECL:
-            if (!ctx_.config->options->IsReadMetadata()) {
+            if (!ctx_.options->IsReadMetadata()) {
                 DE()->LogDiagnostic(diagnostic::UNSUPPORTED_IMPORT_WITH_METADATA,
                                     DiagnosticMessageParams {importInfo.AbcPath()});
                 return nullptr;
@@ -705,8 +705,8 @@ void ImportPathManager::InitParseQueueForSimult()
     IntroduceMainProgramForSimult();
     srcPos_.SetProgram(Context()->parserProgram);
 
-    ES2PANDA_ASSERT(Context()->config->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS);
-    ES2PANDA_ASSERT(Context()->config->options->GetExtension() == ScriptExtension::ETS);
+    ES2PANDA_ASSERT(ctx_.options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS);
+    ES2PANDA_ASSERT(ctx_.options->GetExtension() == ScriptExtension::ETS);
     for (auto &sourceName : Context()->sourceFileNames) {
         if (Helpers::EndsWith(sourceName, D_SUFFIX)) {
             continue;
@@ -968,7 +968,7 @@ static ArenaString FormModuleName(const ImportPathManager &ipm, const ImportInfo
     if (auto *module = ipm.ModuleForFile(source)) {
         return ArenaString {module->first};
     }
-    const auto &options = *ipm.Context()->config->options;
+    const auto &options = *ipm.Context()->options;
     const auto &config = ipm.ArkTSConfig();
     if (options.WasSetEtsPath()) {
         auto root = ark::os::GetAbsolutePath(options.GetEtsPath());

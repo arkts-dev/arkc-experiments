@@ -57,7 +57,7 @@ Binder::Binder(public_lib::Context *context)
 
 void Binder::InitTopScope()
 {
-    if (GetContext()->config->options->IsModule()) {
+    if (GetContext()->options->IsModule()) {
         topScope_ = Allocator()->New<ModuleScope>(Allocator());
     } else {
         topScope_ = Allocator()->New<GlobalScope>(Allocator());

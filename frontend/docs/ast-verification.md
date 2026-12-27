@@ -1,6 +1,10 @@
 # AST verification on FastVerify
 
-The final compiler is [3b031ac28](https://github.com/arkts-dev/arkc-experiments/commit/3b031ac28c52660fb7705824905c0dab48ac0c42).
+This report records the AST migration before removal of the generated
+compiler API and SDK Node adapter. For the current plugin interface, see
+[ArkTS compiler plugins](../public/README.md).
+
+The final compiler in this comparison is [3b031ac28](https://github.com/arkts-dev/arkc-experiments/commit/3b031ac28c52660fb7705824905c0dab48ac0c42).
 The baseline is [1e944b794](https://github.com/arkts-dev/arkc-experiments/commit/1e944b794b8d69b260b2122689be32cfe52ab946)
 before the AST changes. See [AST ownership](ast-ownership.md) for phase contracts and remaining questions.
 

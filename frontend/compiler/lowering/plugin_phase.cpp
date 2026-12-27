@@ -13,67 +13,29 @@
  * limitations under the License.
  */
 
-#include "checker/checker.h"
-#include "ir/ets/module.h"
-#include "parser/program/program.h"
-#include "plugin_phase.h"
+#include "compiler/lowering/plugin_phase.h"
 #include "util/plugin.h"
-
-#include <unordered_set>
 
 namespace ark::es2panda::compiler {
 
-// A public edit may move children between owners in several calls. Verify
-// the finished tree before any lowering or binding consumes it.
-static bool ValidateParsedEdits(public_lib::Context *ctx)
-{
-    std::unordered_set<ir::AstNode *> seen;
-    ir::AstNode *invalid = nullptr;
-    auto visit = [&](auto &self, ir::AstNode *node, ir::AstNode *owner) -> void {
-        if (invalid != nullptr) {
-            return;
-        }
-        if (node->Parent() != owner || !seen.insert(node).second) {
-            invalid = node;
-            return;
-        }
-        if (owner != nullptr && node->Program() == nullptr) {
-            node->SetProgram(owner->Program());
-        }
-        node->Iterate([&](ir::AstNode *child) { self(self, child, node); });
-    };
-    using SourcePrograms = ProgramsByKindSelector<util::ModuleKind::MODULE, util::ModuleKind::SOURCE_DECL>;
-    SourcePrograms::Apply(ctx, [&](parser::Program *program) {
-        if (program->Ast() != nullptr) {
-            visit(visit, program->Ast(), nullptr);
-        }
-    });
-    if (invalid != nullptr) {
-        ctx->GetChecker()->LogTypeError("A syntax node must have one structural parent.", invalid->Start());
-        return false;
-    }
-    return true;
-}
-
 bool PluginPhase::Perform()
 {
-    Context()->state = contextState_;
-
-    if (Context()->plugins != nullptr) {
-        for (auto &plugin : *Context()->plugins) {
-            (plugin.*methodCall_)(reinterpret_cast<es2panda_Context *>(Context()));
-            if (Context()->state == ES2PANDA_STATE_ERROR) {
-                if (!DE()->IsAnyError()) {
-                    Context()->GetChecker()->LogTypeError(Context()->errorMessage, Context()->errorPos);
+    using public_lib::Stage;
+    auto *ctx = Context();
+    ctx->state = stage_;
+    if (ctx->plugins != nullptr) {
+        for (auto const &plugin : *ctx->plugins) {
+            auto const &hook = stage_ == Stage::PARSED ? plugin.afterParse : plugin.afterCheck;
+            if (hook) {
+                hook(ctx);
+                if (ctx->state == Stage::FAILED) {
+                    return false;
                 }
-                return false;
             }
         }
     }
-
-    if (contextState_ == ES2PANDA_STATE_PARSED && Context()->validateParsedEdits) {
-        return ValidateParsedEdits(Context());
-    }
+    // Close registration before binding or typed body construction starts.
+    ctx->state = stage_ == Stage::PARSED ? Stage::BINDING : Stage::LOWERING;
     return true;
 }
 

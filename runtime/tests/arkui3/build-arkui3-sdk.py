@@ -29,7 +29,7 @@ def build_plugin(build, output):
     """Build the native memo plugin using only the public ArkTS headers."""
     subprocess.run([os.environ.get('CXX', 'c++'), '-I', ROOT / 'frontend/public/include',
                     '-std=c++17', '-fPIC', '-shared', '-O2', REPO.parent / 'memo-plugin/memo.cpp',
-                    '-L' + str(build / 'lib'), '-les2panda-lib', '-lcrypto',
+                    '-L' + str(build / 'lib'), '-Wl,-z,defs', '-les2panda-public', '-lcrypto',
                     '-Wl,-rpath,' + str(build / 'lib'), '-o', str(output)], check=True)
 
 

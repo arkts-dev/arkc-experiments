@@ -15,80 +15,28 @@
 #ifndef ES2PANDA_UTIL_PLUGINS_H
 #define ES2PANDA_UTIL_PLUGINS_H
 
-#include "util/es2pandaMacros.h"
 #include "libarkbase/os/library_loader.h"
-#include "util/ustring.h"
 
-struct es2panda_Context;
+#include <functional>
+#include <optional>
+#include <string>
+
+namespace ark::es2panda::public_lib {
+struct Context;
+}
 
 namespace ark::es2panda::util {
 
 class Plugin final {
+    os::library_loader::LibraryHandle library_ {nullptr};
+
 public:
-    explicit Plugin(util::StringView const &name);
-    ~Plugin() = default;
+    using Hook = std::function<void(public_lib::Context *)>;
 
-    NO_COPY_SEMANTIC(Plugin);
-    DEFAULT_MOVE_SEMANTIC(Plugin);
+    static std::optional<Plugin> Load(const std::string &name);
 
-    bool IsOk()
-    {
-        return ok_;
-    }
-
-    os::Error Error()
-    {
-        return err_;
-    }
-
-    void Initialize() const
-    {
-        if (initialize_ != nullptr) {
-            initialize_();
-        }
-    }
-
-    void AfterParse(es2panda_Context *context) const
-    {
-        if (afterParse_ != nullptr) {
-            afterParse_(context);
-        }
-    }
-
-    void AfterBind(es2panda_Context *context) const
-    {
-        if (afterBind_ != nullptr) {
-            afterBind_(context);
-        }
-    }
-
-    void AfterCheck(es2panda_Context *context) const
-    {
-        if (afterCheck_ != nullptr) {
-            afterCheck_(context);
-        }
-    }
-
-    void AfterLowerings(es2panda_Context *context) const
-    {
-        if (afterLowerings_ != nullptr) {
-            afterLowerings_(context);
-        }
-    }
-
-private:
-    std::string FullNameForProcedure(std::string const &shortName);
-
-    util::StringView name_;
-    bool ok_ {true};
-    os::Error err_;
-    os::library_loader::LibraryHandle h_;
-
-    void (*initialize_)() = nullptr;
-    void (*afterParse_)(es2panda_Context *) = nullptr;
-    void (*afterBind_)(es2panda_Context *) = nullptr;
-    void (*afterCheck_)(es2panda_Context *) = nullptr;
-    void (*afterLowerings_)(es2panda_Context *) = nullptr;
+    Hook afterParse;
+    Hook afterCheck;
 };
 
 }  // namespace ark::es2panda::util

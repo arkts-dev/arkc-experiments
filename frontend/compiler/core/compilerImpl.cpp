@@ -38,7 +38,7 @@ namespace ark::es2panda::compiler {
 
 static bool CheckOptionsBeforePhase(const public_lib::Context &context, const std::string &name)
 {
-    const auto &options = *context.config->options;
+    const auto &options = *context.options;
     if (options.GetDumpBeforePhases().count(name) > 0U) {
         std::cout << "Before phase " << name << ":\n";
         std::cout << context.parserProgram->Dump() << std::endl;
@@ -76,7 +76,7 @@ void HandleGenerateDecl(public_lib::Context *context, const parser::Program *pro
     auto res = dg.Header(*program) + dumper.Str();
 
     std::string_view textToWrite;
-    if (context->config->options->IsStoreDeclarationCacheDirectlyInMemory()) {
+    if (context->options->IsStoreDeclarationCacheDirectlyInMemory()) {
         textToWrite = context->Imports().Get<parser::CacheType::SOURCES>().PromoteExistingEntryToLowdeclaration(program->GetImportInfo(), std::move(res));
     } else {
         textToWrite = res;
@@ -87,7 +87,7 @@ void HandleGenerateDecl(public_lib::Context *context, const parser::Program *pro
 
 static bool CheckOptionsAfterPhase(const public_lib::Context &context, const std::string &name)
 {
-    const auto &options = *context.config->options;
+    const auto &options = *context.options;
     if (options.GetDumpAfterPhases().count(name) > 0U) {
         std::cout << "After phase " << name << ":\n";
         std::cout << context.parserProgram->Dump() << std::endl;
@@ -103,7 +103,7 @@ static bool CheckOptionsAfterPhase(const public_lib::Context &context, const std
 
 static void GenDeclsForStdlib(public_lib::Context *context)
 {
-    ES2PANDA_ASSERT(context->config->options->IsGenStdlib());
+    ES2PANDA_ASSERT(context->options->IsGenStdlib());
     context->parserProgram->GetExternalDecls()->Visit([context](parser::SourceProgram *extProgram) {
         ir::Declgen dg {context};
         ir::SrcDumper dumper {&dg};
@@ -113,9 +113,9 @@ static void GenDeclsForStdlib(public_lib::Context *context)
 
         // NOTE(dkofanov): #32416 'ImportPathManager::FormEtscacheFilePath' should be used instead.
         std::string path = std::string(extProgram->ModuleName()) + std::string(util::ImportPathManager::CACHE_SUFFIX);
-        if (context->config->options->WasSetGenerateDeclPath()) {
+        if (context->options->WasSetGenerateDeclPath()) {
             // NOTE: "/" at the end needed because of bug in GetParentDir
-            auto parentDir = ark::os::GetParentDir(context->config->options->GetGenerateDeclPath() + "/");
+            auto parentDir = ark::os::GetParentDir(context->options->GetGenerateDeclPath() + "/");
             ark::os::CreateDirectories(parentDir);
             path = parentDir.append("/").append(path);
         }
@@ -129,17 +129,17 @@ static void GenDeclsForStdlib(public_lib::Context *context)
 // NOTE(dkofanov): #32416 'ImportPathManager::FormEtscacheFilePath' should be used instead.
 static std::string ResolveDeclsOutputPath(const public_lib::Context &context)
 {
-    if (!context.config->options->WasSetGenerateDeclPath()) {
-        return ark::os::RemoveExtension(util::BaseName(context.config->options->SourceFileName()))
+    if (!context.options->WasSetGenerateDeclPath()) {
+        return ark::os::RemoveExtension(util::BaseName(context.options->SourceFileName()))
             .append(util::ImportPathManager::CACHE_SUFFIX);
     }
-    return context.config->options->GetGenerateDeclPath();
+    return context.options->GetGenerateDeclPath();
 }
 
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
 static bool RunVerifierAndPhases(public_lib::Context *context)
 {
-    const auto &options = *context->config->options;
+    const auto &options = *context->options;
     const auto verifierEachPhase = options.IsAstVerifierEachPhase();
 
     ast_verifier::ASTVerifier verifier(*context);
@@ -161,7 +161,7 @@ static bool RunVerifierAndPhases(public_lib::Context *context)
             return false;
         }
         if (!phase->Apply(context)) {
-            context->state = ES2PANDA_STATE_ERROR;
+            context->state = public_lib::Stage::FAILED;
             return false;
         }
         // ResolveIdentifiers keeps its parse-only dump actions, but binding/checking must not run.
@@ -212,7 +212,7 @@ std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(p
         return {};
     }
 
-    if (context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
+    if (context->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
         return context->emitter->EmitRecordsSimultIncMode();
     }
 
@@ -229,11 +229,11 @@ static bool ParseAndRunPhases(public_lib::Context *context)
     ES2PANDA_ASSERT(context->parserProgram == nullptr);
     ES2PANDA_PERF_SCOPE("@phases");
 
-    if (context->config->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS) {
+    if (context->options->GetCompilationMode() >= CompilationMode::SIMULTANEOUS) {
         if (!context->sourceFile->filePath.empty()) {
             context->sourceFileNames.emplace_back(os::GetAbsolutePath(context->sourceFile->filePath));
         }
-        for (auto const &file : context->config->options->SimultaneousSources()) {
+        for (auto const &file : context->options->SimultaneousSources()) {
             context->sourceFileNames.emplace_back(os::GetAbsolutePath(file));
         }
         context->parser->ParseInSimultMode();
@@ -265,7 +265,7 @@ static void ClearContext(public_lib::Context *context)
 {
     ResetLineIndexCaches(context);
 
-    context->config = nullptr;
+    context->options = nullptr;
     context->parser = nullptr;
     context->ClearChecker();
     context->phaseManager = nullptr;
@@ -273,14 +273,11 @@ static void ClearContext(public_lib::Context *context)
     context->emitter = nullptr;
 }
 
-// NOTE(dkofanov): should be alligned with the public-lib context initialization and processing.
 static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compile(const CompilationUnit &unit,
                                                                                   CompilerImpl *compilerImpl,
                                                                                   public_lib::Context *context)
 {
-    auto config = public_lib::ConfigImpl {};
-    context->config = &config;
-    context->config->options = &unit.options;
+    context->options = &unit.options;
 
     compiler::PhaseManager phaseManager;
     context->phaseManager = &phaseManager;

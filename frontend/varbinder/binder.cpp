@@ -463,7 +463,7 @@ bool Binder::CanDeferMembers(const Scope *scope) const
     // Only the selected ABC supplies producer-checked declarations. Handwritten
     // declaration files and all sources owned by this invocation require binding.
     auto const *program = scope->DeclaringProgram();
-    return GetContext()->lazyCheck && program != nullptr && program->Is<util::ModuleKind::CACHE_DECL>() &&
+    return program != nullptr && program->Is<util::ModuleKind::CACHE_DECL>() &&
            program->GetImportInfo().ReferencesABC() && !GetContext()->IsCompilationInput(program);
 }
 

@@ -78,7 +78,7 @@ static auto ExtractASTs(const public_lib::Context &context)
     auto *allocator = program->Allocator();
     auto astToCheck = AstToCheck {allocator->Adapter()};
     astToCheck.insert(std::make_pair(program->SourceFilePath().Utf8(), program->Ast()));
-    if (context.config->options->IsAstVerifierFullProgram()) {
+    if (context.options->IsAstVerifierFullProgram()) {
         program->GetExternalDecls()->Visit([&astToCheck](parser::Program *external) {
             ES2PANDA_ASSERT(external->Ast() != nullptr);
             astToCheck.insert(std::make_pair(external->SourceFilePath().Utf8(), external->Ast()));

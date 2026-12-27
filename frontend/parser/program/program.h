@@ -338,11 +338,7 @@ public:
         return importInfo_.ModuleName();
     }
 
-    virtual util::ModuleKind GetModuleKind() const
-    {
-        // NOTE(dkofanov): this should be pure virtual, but now Program is exposed to the C-API
-        return util::ModuleKind::UNKNOWN;
-    }
+    virtual util::ModuleKind GetModuleKind() const = 0;
 
     template <util::ModuleKind KIND>
     bool Is() const
@@ -398,18 +394,12 @@ public:
     void AddNodeToNolintCollection(const ir::AstNode *node, const std::set<Warnings> &warningsCollection);
     bool NodeContainsNolint(const ir::AstNode *node, Warnings warning);
 
-    // The name "IsDied", because correct value of canary is a necessary condition for the life of "Program", but
-    // not sufficient
+#ifndef NDEBUG
     bool IsDied() const
     {
-        // You can't add one method to ignore list of es2panda_lib generation,
-        // so in release mode method is exist, return "false" and is not used anywhere.
-#ifndef NDEBUG
         return poisonValue_ != POISON_VALUE;
-#else
-        return false;
-#endif
     }
+#endif
 
     void Clear();
 

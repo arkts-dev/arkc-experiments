@@ -8,18 +8,17 @@ compiler implementation were removed.
 ## What a reader can rely on
 
 The [phase list](../compiler/lowering/phase.cpp) defines the order. The
-[public driver](../public/es2panda_lib.cpp) stops at hook boundaries. The
-command-line driver runs the native hooks there. A native hook borrows the
-context. Only the driver advances or releases it.
+compiler calls native plugins after parsing and after checking. A hook
+borrows the context. Only the compiler advances or releases it.
 
 | Point | Meaning | Permitted work |
 | --- | --- | --- |
-| Parsed, after-parse hook | Parser output, possibly with recovery nodes. Dependencies can have their own roots. | Edit syntax before normalization. The public driver validates the completed ownership graph of edited source modules before normalization. |
-| Scope construction and normalization | Module, declaration and parameter forms can change. Desugaring can consume its input. | Explicit lowerings construct or move syntax and create the scopes required by new declarations. |
-| Bound, after-bind hook | Lexical declarations and references are available. Member lookup and overload selection can still depend on types. | Inspect. The public API rejects syntax edits and puts the context in the error state. |
+| Parsed, after-parse hook | Parser output can contain recovery nodes. Dependencies can have their own roots. | Request named imports and register callable kinds. The compiler constructs and resolves the imports. |
+| Scope construction and desugaring | Module, declaration and parameter forms can change. Desugaring can consume its input. | Explicit lowerings construct or move syntax and create the scopes required by new declarations. |
+| Bound | Lexical declarations and references are available. Member lookup and overload selection can still depend on types. | Look up lexical names. |
 | Source checking | The checker receives the bound occurrences. | Record types, selected declarations, applied signatures, conversions, storage, control flow and diagnostics. Keep child order, parents and written modifiers unchanged. |
-| Checked, after-check hook | Field accessors have been constructed. Metadata and declaration processing have run. The syntax visible here depends on the hook, as described below. | Inspect syntax and register typed transformations through compiler interfaces. |
-| Typed bodies, after-lowering hook and emission | Each installed body has a single executable representation in the context. | Transform and verify typed bodies before emission. The final syntax hook is for inspection before diagnostics close. |
+| Checked, after-check hook | Field accessors have been constructed. Metadata and declaration processing have run. | Inspect selected signatures and register typed transformations. |
+| Typed bodies and emission | Each installed body has a single executable representation in the context. | Transform and verify typed bodies before emission. |
 
 Check diagnostics and the evidence required by the consumer. A state name,
 a type pointer or a node address alone cannot establish that an operation
@@ -31,11 +30,11 @@ call requires the selected invocation contract.
 
 Metadata is loaded before name resolution. A binary declaration can supply
 a signature and selected member without a source body. Simultaneous input
-uses a synthetic main program and separate source modules. Normalization
+uses a synthetic main program and separate source modules. Module lowering
 drops the synthetic placeholders and puts the global class immediately
 after the last import. Binding can then visit declarations in the order it
 needs without sorting the tree it receives. Jump targets and copied annotations
-are established in separate phases between the bound hook and source checking.
+are established in separate phases after binding and before source checking.
 
 ## Structure, origins and lifetimes
 
@@ -69,9 +68,7 @@ are established in separate phases between the bound hook and source checking.
   by the lowering. A clone alone is not a request for fresh name lookup.
 * Borrowed views cannot outlive the compilation. Replacing a growable list
   can invalidate its views. A type argument view exposes fixed slots and
-  observes replacement of their contents. C API arrays are snapshots of
-  handles. Editing the snapshot changes no slots. The nodes themselves
-  remain compiler-owned and are invalid after compiler memory release.
+  observes replacement of their contents. All nodes remain compiler-owned.
 
 ## What becomes a semantic fact
 
@@ -106,16 +103,13 @@ flow context. The source group is never repaired by running the source
 checker again. Generic bridges retain their declaration identity even when
 their names coincide with source storage.
 
-Trailing lambdas, optional chains, omitted arguments, extension receivers
-and class calls can have different visible syntax at different hooks.
-A checked optional chain must preserve short circuiting and receiver
-evaluation count. The [call target phase](../compiler/lowering/ets/extensionAccessorLowering.cpp)
-makes receivers, class invocations and trailing arguments explicit for
-the staged and native syntax hooks when no typed callable kind is registered.
-With a typed callable plugin, the builder consumes the checked call and its
-trailing lambda. Plugin-free compilation also consumes checked chains
-directly. The [optional lowering](../compiler/lowering/ets/optionalLowering.cpp)
-exposes bound selectors for native and staged inspection.
+The [call target phase](../compiler/lowering/ets/extensionAccessorLowering.cpp)
+materializes missing arrow parameters and binds extension receiver references.
+It leaves trailing lambdas, omitted arguments and the receiver at each call
+in their checked form. Typed body construction handles these calls and
+class invocations. It consumes checked chains directly and preserves short
+circuiting and receiver evaluation count. The same rules apply with or
+without a plugin.
 
 Once a body is [installed](../compiler/tir/value.cpp), the function no
 longer owns the source block. Its retained source link is for inspection.
@@ -179,26 +173,24 @@ See the [public API tests](../test/unit/publicApiRegression_test.cpp),
 [inherited field execution](../test/runtime/ets/inherited_field_accessor_construction.ets).
 The field test snapshots the same tree after binding and after checking,
 then runs accessor construction and examines the resulting groups.
-The public tests exercise an accepted parsed edit, a rejected shared child,
-snapshot independence, a captured trailing argument, and refusal to change
-bound or checked syntax. See [AST verification](ast-verification.md) for
-coverage and performance results.
+The plugin tests check the registration windows, failed plan rollback,
+deferred body transformations, source arguments and a single lint pass.
+The [AST verification report](ast-verification.md) records the historical
+baseline before removal of the SDK Node adapter.
 
 ## Questions for review
 
 * **Where should the native read boundary end?** A const search preserves
-  constness, and source checking no longer constructs accessors. Low-level
-  C++ visitors still accept mutable children to install semantic facts and
-  construct lowerings. Should we require read-only children for analyses
-  and a separate way to record semantic facts in more places? A second
-  tree is outside this change.
-* **Which plugin views can converge?** The staged and native syntax hooks
-  still expose normalized selectors, receivers and explicit arguments.
-  Typed plugins can work directly from checked selections. If no consumer
-  depends on that normalized syntax, can we remove the extra lowering on
-  those paths? A change needs a consumer audit and execution comparisons.
-* **Do C readers need snapshots for the whole compilation?** The current
-  writable array result must be independent of compiler slots. Repeated
-  reads therefore consume arena space until the context is released.
-  Would a read-only visitor or a shorter borrowing contract meet the
-  remaining clients' needs? A borrowed view cannot silently replace a snapshot.
+  constness. [`Iterate` and `OriginalNode`](../ir/astNode.h) still expose
+  mutable nodes to readers of a const tree. The const vectors returned by
+  [`Arguments`](../ir/expressions/callExpression.h) and
+  [`Body`](../ir/base/classDefinition.h) protect membership only. Their
+  elements and the trailing lambda remain writable through pointers.
+  Structural operations such as `SetParent`, `SetCallee` and
+  [`StatementsForUpdates`](../ir/statements/blockStatement.h) are available
+  to any caller with a mutable node.
+
+  Should readers receive const nodes throughout traversal, including origin
+  links and list elements? Binding and checking would have separate access
+  to semantic facts. Only construction and lowering would have access to
+  structural edits. This can be done without a second tree.

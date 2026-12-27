@@ -26,7 +26,7 @@ NolintParser::NolintParser(Parser *mainParser) : parser_(mainParser)
 
 static bool WarningCollectionEnabled(public_lib::Context *ctx)
 {
-    return !ctx->config->options->GetEtsWarningCollection().empty();
+    return !ctx->options->GetEtsWarningCollection().empty();
 }
 
 void NolintParser::SetStartPos()

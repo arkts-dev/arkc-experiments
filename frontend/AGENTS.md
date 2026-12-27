@@ -38,7 +38,7 @@ The patch is blocked if any of the following is true:
   - Structural changes belong in lowering phases.
 - Plugin API changes must stay minimal and intentional.
   - Avoid bloating plugin API when existing API can express the feature.
-  - Any change in `public/es2panda_lib.h` must be accompanied by corresponding updates in `public/es2panda_lib.idl.erb`.
+  - The handwritten plugin headers live in `public/include/arkts/`. Keep implementation headers private.
 
 ## Debugging Aids
 

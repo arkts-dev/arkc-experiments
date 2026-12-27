@@ -158,14 +158,13 @@ static std::optional<std::vector<util::Plugin>> InitializePlugins(std::vector<st
 {
     std::vector<util::Plugin> res;
     for (auto &name : names) {
-        auto plugin = util::Plugin(util::StringView {name});
-        if (!plugin.IsOk()) {
+        auto plugin = util::Plugin::Load(name);
+        if (!plugin) {
             diagnosticEngine.LogDiagnostic(diagnostic::PLUGIN_LOAD_FAILED,
                                            util::DiagnosticMessageParams {util::StringView(name)});
             return std::nullopt;
         }
-        plugin.Initialize();
-        res.push_back(std::move(plugin));
+        res.push_back(std::move(*plugin));
     }
     return {std::move(res)};
 }

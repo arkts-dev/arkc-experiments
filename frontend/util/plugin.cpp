@@ -12,46 +12,35 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "plugin.h"
-#include "libarkbase/os/library_loader.h"
+#include "util/plugin.h"
+
+#include <utility>
 
 namespace ark::es2panda::util {
 
-std::string Plugin::FullNameForProcedure(std::string const &shortName)
+std::optional<Plugin> Plugin::Load(const std::string &name)
 {
-    return std::string(name_.Utf8()) + "_" + shortName;
-}
-
-Plugin::Plugin(util::StringView const &name) : name_ {name}, err_ {0}, h_ {nullptr}
-{
-    std::string soName =
-        os::library_loader::DYNAMIC_LIBRARY_PREFIX + std::string(name) + os::library_loader::DYNAMIC_LIBRARY_SUFFIX;
-    if (auto loadRes = os::library_loader::Load(soName); loadRes.HasValue()) {
-        h_ = std::move(loadRes.Value());
-    } else {
-        err_ = loadRes.Error();
-        ok_ = false;
+    namespace loader = os::library_loader;
+    auto library = loader::Load(loader::DYNAMIC_LIBRARY_PREFIX + name + loader::DYNAMIC_LIBRARY_SUFFIX);
+    if (!library.HasValue()) {
+        return std::nullopt;
     }
 
-    if (auto initRes = os::library_loader::ResolveSymbol(h_, FullNameForProcedure("Initialize")); initRes.HasValue()) {
-        initialize_ = reinterpret_cast<void (*)()>(initRes.Value());
+    Plugin plugin;
+    plugin.library_ = std::move(library.Value());
+    auto resolve = [&](const char *suffix) -> Hook {
+        auto symbol = loader::ResolveSymbol(plugin.library_, name + suffix);
+        if (!symbol.HasValue()) {
+            return {};
+        }
+        return reinterpret_cast<void (*)(public_lib::Context *)>(symbol.Value());
+    };
+    plugin.afterParse = resolve("_AfterParse");
+    plugin.afterCheck = resolve("_AfterCheck");
+    if (!plugin.afterParse && !plugin.afterCheck) {
+        return std::nullopt;
     }
-
-    if (auto apRes = os::library_loader::ResolveSymbol(h_, FullNameForProcedure("AfterParse")); apRes.HasValue()) {
-        afterParse_ = reinterpret_cast<void (*)(es2panda_Context *)>(apRes.Value());
-    }
-
-    if (auto abRes = os::library_loader::ResolveSymbol(h_, FullNameForProcedure("AfterBind")); abRes.HasValue()) {
-        afterBind_ = reinterpret_cast<void (*)(es2panda_Context *)>(abRes.Value());
-    }
-
-    if (auto acRes = os::library_loader::ResolveSymbol(h_, FullNameForProcedure("AfterCheck")); acRes.HasValue()) {
-        afterCheck_ = reinterpret_cast<void (*)(es2panda_Context *)>(acRes.Value());
-    }
-
-    if (auto alRes = os::library_loader::ResolveSymbol(h_, FullNameForProcedure("AfterLowerings")); alRes.HasValue()) {
-        afterLowerings_ = reinterpret_cast<void (*)(es2panda_Context *)>(alRes.Value());
-    }
+    return plugin;
 }
 
 }  // namespace ark::es2panda::util

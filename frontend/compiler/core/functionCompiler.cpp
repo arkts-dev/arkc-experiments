@@ -443,7 +443,7 @@ static void CompileTypedBody(CodeGen *etsg, tir::Body const &body)
 static void CompileFunction(CodeGen *etsg, tir::Body const &body)
 {
     auto *function = etsg->RootNode()->AsScriptFunction();
-    if (!function->IsAsyncFunc() || !etsg->Context()->config->options->IsStacklessCoros() ||
+    if (!function->IsAsyncFunc() || !etsg->Context()->options->IsStacklessCoros() ||
         tir::HasUninhabitedParameter(etsg->Checker()->Relation(), function->Signature())) {
         CompileTypedBody(etsg, body);
         return;

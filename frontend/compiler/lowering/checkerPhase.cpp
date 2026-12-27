@@ -31,7 +31,7 @@ bool CheckerPhase::Perform()
     }
 
     try {
-        return Context()->GetChecker()->StartChecker(Context()->parserProgram->Binder(), *Context()->config->options);
+        return Context()->GetChecker()->StartChecker(Context()->parserProgram->Binder(), *Options());
     } catch (std::exception &) {
         return false;
     }

@@ -368,7 +368,7 @@ bool MetadataSerializationPhase::PerformForProgram(parser::Program *program)
 {
     // The simultaneous driver has no declarations of its own. Serializing
     // it last would replace the input module's metadata with an empty root.
-    if (!Context()->config->options->IsEmitMetadata() || !program->Is<util::ModuleKind::MODULE>()) {
+    if (!Options()->IsEmitMetadata() || !program->Is<util::ModuleKind::MODULE>()) {
         return true;
     }
 

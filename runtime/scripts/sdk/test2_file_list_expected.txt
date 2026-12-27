@@ -13,6 +13,8 @@ build-sdk/sdk/linux_arm64_host_tools/bin/ark_aot
 build-sdk/sdk/linux_arm64_host_tools/bin/ark_disasm
 build-sdk/sdk/linux_arm64_host_tools/bin/ark_link
 build-sdk/sdk/linux_arm64_host_tools/bin/es2panda
+build-sdk/sdk/linux_arm64_host_tools/include
+build-sdk/sdk/linux_arm64_host_tools/include/arkts
 build-sdk/sdk/linux_arm64_host_tools/lib
 build-sdk/sdk/linux_arm64_host_tools/lib/libarkaotmanager.so
 build-sdk/sdk/linux_arm64_host_tools/lib/libarkassembler.so
@@ -25,7 +27,6 @@ build-sdk/sdk/linux_arm64_host_tools/lib/libarklinker.so
 build-sdk/sdk/linux_arm64_host_tools/lib/libarkruntime.so
 build-sdk/sdk/linux_arm64_host_tools/lib/libarkziparchive.so
 build-sdk/sdk/linux_arm64_host_tools/lib/libc_secshared.so
-build-sdk/sdk/linux_arm64_host_tools/lib/libe2p_test_plugin.so
 build-sdk/sdk/linux_arm64_host_tools/lib/libes2panda-lib.so
 build-sdk/sdk/linux_arm64_host_tools/lib/libes2panda-public.so
 build-sdk/sdk/linux_arm64_host_tools/lib/libhmicui18n.z.so
@@ -38,6 +39,8 @@ build-sdk/sdk/linux_host_tools/bin/ark_aot
 build-sdk/sdk/linux_host_tools/bin/ark_disasm
 build-sdk/sdk/linux_host_tools/bin/ark_link
 build-sdk/sdk/linux_host_tools/bin/es2panda
+build-sdk/sdk/linux_host_tools/include
+build-sdk/sdk/linux_host_tools/include/arkts
 build-sdk/sdk/linux_host_tools/lib
 build-sdk/sdk/linux_host_tools/lib/libarkaotmanager.so
 build-sdk/sdk/linux_host_tools/lib/libarkassembler.so
@@ -51,7 +54,6 @@ build-sdk/sdk/linux_host_tools/lib/libarkruntime.so
 build-sdk/sdk/linux_host_tools/lib/libarktarget_options.so
 build-sdk/sdk/linux_host_tools/lib/libarkziparchive.so
 build-sdk/sdk/linux_host_tools/lib/libc_secshared.so
-build-sdk/sdk/linux_host_tools/lib/libe2p_test_plugin.so
 build-sdk/sdk/linux_host_tools/lib/libes2panda-lib.so
 build-sdk/sdk/linux_host_tools/lib/libes2panda-public.so
 build-sdk/sdk/linux_host_tools/lib/libhmicui18n.z.so
@@ -63,6 +65,7 @@ build-sdk/sdk/ohos_arm64/bin
 build-sdk/sdk/ohos_arm64/bin/ark
 build-sdk/sdk/ohos_arm64/bin/ark_aot
 build-sdk/sdk/ohos_arm64/include
+build-sdk/sdk/ohos_arm64/include/arkts
 build-sdk/sdk/ohos_arm64/include/compiler
 build-sdk/sdk/ohos_arm64/include/libarkbase
 build-sdk/sdk/ohos_arm64/include/libarkfile
@@ -71,7 +74,6 @@ build-sdk/sdk/ohos_arm64/include/platforms
 build-sdk/sdk/ohos_arm64/include/plugins
 build-sdk/sdk/ohos_arm64/include/runtime
 build-sdk/sdk/ohos_arm64/include/third_party
-build-sdk/sdk/ohos_arm64/include/tools
 build-sdk/sdk/ohos_arm64/include/verification
 build-sdk/sdk/ohos_arm64/lib
 build-sdk/sdk/ohos_arm64/lib/libarkaotmanager.so
@@ -87,7 +89,6 @@ build-sdk/sdk/ohos_arm64/lib/libarktarget_options.so
 build-sdk/sdk/ohos_arm64/lib/libarkziparchive.so
 build-sdk/sdk/ohos_arm64/lib/libc_secshared.so
 build-sdk/sdk/ohos_arm64/lib/libdprof.a
-build-sdk/sdk/ohos_arm64/lib/libe2p_test_plugin.so
 build-sdk/sdk/ohos_arm64/lib/libes2panda-lib.so
 build-sdk/sdk/ohos_arm64/lib/libes2panda-public.so
 build-sdk/sdk/ohos_arm64/lib/libhmicui18n.z.so
@@ -177,3 +178,5 @@ build-sdk/sdk/windows_host_tools
 build-sdk/sdk/windows_host_tools/bin
 build-sdk/sdk/windows_host_tools/bin/ark_link.exe
 build-sdk/sdk/windows_host_tools/bin/es2panda.exe
+build-sdk/sdk/windows_host_tools/include
+build-sdk/sdk/windows_host_tools/include/arkts

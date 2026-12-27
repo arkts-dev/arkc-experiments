@@ -6,6 +6,7 @@ bin/ark_link
 bin/aspt_converter
 bin/es2panda
 bin/verifier
+include/arkts
 lib/libarkaotmanager.so
 lib/libarkassembler.so
 lib/libarkbase.so
@@ -19,7 +20,6 @@ lib/libarktarget_options.so
 lib/libani_helpers.so
 lib/libarkziparchive.so
 lib/libc_secshared.so
-lib/libe2p_test_plugin.so
 lib/libes2panda-lib.so
 lib/libes2panda-public.so
 lib/libhmicui18n.z.so

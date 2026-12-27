@@ -33,7 +33,7 @@ CI_STEPS = ["build", "full", "plugin", "linker", "probes", "jit-smoke",
 MODULES = ["libes2panda-lib.so", "libes2panda-public.so"]
 EXCLUSIONS = {
     "cpp-unit-tests": "No Ninja tests/gtests or C++ unit-test runner is invoked.",
-    "frontend-c-api-tests": "The coverage profile excludes the native frontend API tests.",
+    "frontend-api-tests": "The coverage profile excludes the standalone frontend plugin tests.",
     "interop-and-declgen-tests": "No interop, hybrid, or declaration-generator suite is invoked.",
     "lsp-tests": "No LSP suite or test executable is invoked.",
 }
@@ -152,7 +152,7 @@ def plan(root, build, out, jobs):
     return {"created": now(), "repo": str(root), "build": str(build), "out": str(out),
             "commands": commands, "fixture_targets": TARGETS,
             "exclusions": EXCLUSIONS, "retention": RETENTION,
-            "note": "ArkUI3 production C API compilation is included; C API test suites are excluded."}
+            "note": "ArkUI3 compilation exercises the native C++ plugin API."}
 
 
 def audit_fixture_commands(root, build):

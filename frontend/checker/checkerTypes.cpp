@@ -225,10 +225,6 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
             CheckReachability(this, &graphs, Program()->Ast());
             CheckDefiniteAssignment(this, &graphs, Program()->Ast());
         }
-    } else if (!Binder()->GetContext()->lazyCheck) {
-        Analyzer().CheckNode(Program()->Ast());
-        ES2PANDA_ASSERT(root_.bodyCheck_ == nullptr);
-        diagnostics.Drain();
     }
 
     ES2PANDA_ASSERT(Program() == program);

@@ -51,7 +51,6 @@
 #include "generated/diagnostic.h"
 #include "lexer/token/sourceLocation.h"
 #include "phase.h"
-#include "public/es2panda_lib.h"
 #include "util/plugin.h"
 
 #include <utility>
@@ -105,7 +104,7 @@ std::vector<Phase *> GetPhaseList()
     // clang-format off
     // NOLINTBEGIN
     return {
-        new PluginPhase {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse},
+        new PluginPhase {public_lib::Stage::PARSED},
         new ExportAnonymousConstPhase,
         new InitModuleLowering,
         new TopLevelStatements,
@@ -123,19 +122,16 @@ std::vector<Phase *> GetPhaseList()
         new MetadataDeserializationPhase,
         new EnumLoweringPhase,
         new ResolveIdentifiers,
-        new PluginPhase {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind},
         new SetJumpTargetPhase,
         new AnnotationCopyLowering,
         new CheckerPhase,
         new FieldAccessorPhase,
         new SemanticLint,
-        new LowerCheckedOptionalChains,
         new MetadataSerializationPhase,
         new DeclGenPhase,
         new InternalAPICheck,
-        // A plugin that transforms a callback must see every argument, including a trailing lambda.
         new CallTargetPhase,
-        new PluginPhase {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
+        new PluginPhase {public_lib::Stage::CHECKED},
         new BuildTypedBodies,
         new StackfulOnly<OpAssignmentLowering>,
         new StackfulOnly<AsyncMethodLowering>,
@@ -147,9 +143,6 @@ std::vector<Phase *> GetPhaseList()
         new StackfulOnly<BuildTypedBodies>("BuildLoweredBodies"),
         new MethodBridgesPhase,
         new UnboxPhase,
-        // The last AST hook must run before diagnostics are finalized.
-        new PluginPhase{"plugins-after-lowering", ES2PANDA_STATE_LOWERED,
-                        &util::Plugin::AfterLowerings},
         new FinalizeDiagnostics,
     };
     // NOLINTEND
@@ -166,7 +159,7 @@ void DestroyPhaseList(std::vector<Phase *> &list)
 bool Phase::Apply(public_lib::Context *ctx)
 {
     ctx_ = ctx;
-    if (ctx_->state == ES2PANDA_STATE_ERROR) {
+    if (ctx_->state == public_lib::Stage::FAILED) {
         return false;
     }
     Setup();
@@ -178,7 +171,7 @@ bool Phase::Apply(public_lib::Context *ctx)
     }
 #endif
 
-    if (!Perform() || ctx_->state == ES2PANDA_STATE_ERROR) {
+    if (!Perform() || ctx_->state == public_lib::Stage::FAILED) {
         return false;  // NOLINT(readability-simplify-boolean-expr)
     }
 

@@ -101,7 +101,7 @@ bool Binder::RegisterFunction(ir::ScriptFunction *function)
     }
     // A stackful async function has a separate implementation method.
     if (!function->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
-        (!function->IsAsyncFunc() || GetContext()->config->options->IsStacklessCoros())) {
+        (!function->IsAsyncFunc() || GetContext()->options->IsStacklessCoros())) {
         functionScopes_.push_back(function->Scope());
     }
     return hasSource;

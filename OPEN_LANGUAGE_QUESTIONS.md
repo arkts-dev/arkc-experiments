@@ -1782,8 +1782,6 @@ values of a synchronous iterable. If it contains promises, the loop variable
 receives the promise. A separate `await` expression can wait for it.
 
 **Implementation.** The parser diagnoses `for await` at the `await` keyword.
-The native plugin adapter rejects requests for an asynchronous `for ... of`
-node.
 
 ## 85. Should closures share a classic for loop's variable within an iteration?
 

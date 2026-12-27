@@ -14,7 +14,6 @@
  */
 
 #include "checker/checker.h"
-#include "checker/semanticAnalyzerHelpers.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -30,7 +29,6 @@
 #include "ir/ts/tsNonNullExpression.h"
 #include "optionalLowering.h"
 #include "parser/parser.h"
-#include "util/plugin.h"
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::compiler {
@@ -130,38 +128,6 @@ bool OptionalLowering::PostconditionForProgram(const parser::Program *program)
         return (node->IsMemberExpression() && node->AsMemberExpression()->IsOptional()) ||
                (node->IsCallExpression() && node->AsCallExpression()->IsOptional());
     });
-}
-
-bool LowerCheckedOptionalChains::PerformForProgram(parser::Program *program)
-{
-    // LEGACY: the checked AST exposed to native clients contains bound
-    // selectors only. Plugin-free compiler invocations consume the checked
-    // chain directly when building typed bodies.
-    auto const *plugins = Context()->plugins;
-    if (plugins != nullptr && plugins->empty()) {
-        return true;
-    }
-    auto *checker = Context()->GetChecker();
-    program->Ast()->TransformChildrenRecursivelyPreorder([checker](ir::AstNode *node) -> ir::AstNode * {
-        if (!node->IsConditionalExpression()) {
-            return node;
-        }
-        auto *conditional = node->AsConditionalExpression();
-        if (!conditional->Alternate()->IsChainExpression()) {
-            return node;
-        }
-        auto *chain = conditional->Alternate()->AsChainExpression();
-        // A chain with no receiver was never bound to a member or call signature.
-        // The enclosing temporary still evaluates its initializer exactly once.
-        if (checker::TryResolveConditionalTestValue(checker, conditional->Test()) == true) {
-            auto *result = conditional->Consequent();
-            result->SetParent(conditional->Parent());
-            return result;
-        }
-        conditional->SetAlternate(chain->GetExpression());
-        return conditional;
-    });
-    return true;
 }
 
 }  // namespace ark::es2panda::compiler

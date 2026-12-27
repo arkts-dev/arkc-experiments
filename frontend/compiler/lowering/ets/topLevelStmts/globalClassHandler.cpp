@@ -120,7 +120,7 @@ void GlobalClassHandler::SetupGlobalClass()
     auto *module = program_->Ast()->AsModule();
     // Batch compilation needs a scope for binding, but no initializer of its own.
     if (!program_->Is<util::ModuleKind::SIMULT_MAIN>() &&
-        !(program_ == context_->parserProgram && context_->config->options->IsGenStdlib())) {
+        !(program_ == context_->parserProgram && context_->options->IsGenStdlib())) {
         global->SetGlobalInitialized();
         LowerMembers(module, decl);
     } else {

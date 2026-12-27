@@ -446,7 +446,7 @@ Type MemoContext(api::Transforms const &plan, api::Module module)
     return plan.types.IsInt(key) && context.IsReference() ? context : Type {};
 }
 
-bool Parse(es2panda_Context *context, std::string_view module)
+bool Parse(api::Context *context, std::string_view module)
 {
     if (!api::RegisterCallableKind(context, MEMO)) {
         return false;
@@ -455,7 +455,7 @@ bool Parse(es2panda_Context *context, std::string_view module)
     return module.empty() || api::ImportNames(context, select, module, {"__memo_context_type", "__memo_id_type"});
 }
 
-bool Lower(es2panda_Context *context, bool trackContent)
+bool Lower(api::Context *context, bool trackContent)
 {
     return api::RegisterTransforms(context, [trackContent](api::Transforms &plan) {
         auto modules = plan.Modules();
@@ -493,7 +493,7 @@ bool Enabled(const char *name)
 }  // namespace
 }  // namespace memo
 
-extern "C" void memo_AfterParse(es2panda_Context *context)
+extern "C" void memo_AfterParse(ark::es2panda::plugin::Context *context)
 {
     auto *module = std::getenv("ARKUI3_MEMO_CONTEXT");
     if (!memo::Parse(context, module == nullptr ? memo::STATE_MODULE : std::string_view(module))) {
@@ -501,7 +501,7 @@ extern "C" void memo_AfterParse(es2panda_Context *context)
     }
 }
 
-extern "C" void memo_AfterCheck(es2panda_Context *context)
+extern "C" void memo_AfterCheck(ark::es2panda::plugin::Context *context)
 {
     if (!memo::Lower(context, memo::Enabled("ARKUI3_MEMO_TRACK_CONTENT"))) {
         ark::es2panda::plugin::Fail(context, "Failed to lower memo callables");

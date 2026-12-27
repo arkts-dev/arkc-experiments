@@ -131,7 +131,6 @@ private:
     // Tests can request declarations after RunPhases has returned.
     std::string fileName_;
     std::string source_;
-    plib_alias::ConfigImpl config_;
     std::unique_ptr<util_alias::Options> options_;
     std::unique_ptr<ark::es2panda::SourceFile> input_;
     std::unique_ptr<parser_alias::Parser> parser_;

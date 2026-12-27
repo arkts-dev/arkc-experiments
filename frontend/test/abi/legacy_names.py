@@ -60,20 +60,16 @@ def main():
         failures.append("Retired frontend/linter directory is present")
     for path in files:
         text = path.read_text()
-        # Published C API names may retain ABI compatibility spellings.
-        public_api = args.source / "public"
-        if not path.is_relative_to(public_api):
-            if any(re.match(re.escape(name.lower()) + r"(?:[._-]|(?:helpers|unreachable|unrechable|annotations|classes|enums|expressions|namespaces|statements|types|templates)[._-]|$)", path.name.lower()) for name in RETIRED_SERVICES):
-                failures.append(f"{path}: retired service filename")
-            for match in SERVICE_NAME.finditer(text):
-                line = text.count("\n", 0, match.start()) + 1
-                failures.append(f"{path}:{line}: retired service API: {match.group()}")
+        if any(re.match(re.escape(name.lower()) + r"(?:[._-]|(?:helpers|unreachable|unrechable|annotations|classes|enums|expressions|namespaces|statements|types|templates)[._-]|$)", path.name.lower()) for name in RETIRED_SERVICES):
+            failures.append(f"{path}: retired service filename")
+        for match in SERVICE_NAME.finditer(text):
+            line = text.count("\n", 0, match.start()) + 1
+            failures.append(f"{path}:{line}: retired service API: {match.group()}")
         for match in PROTOCOL.finditer(text):
             line = text.count("\n", 0, match.start()) + 1
             failures.append(f"{path}:{line}: retired interop protocol: {match.group()}")
-        if not path.is_relative_to(args.source / "public"):
-            for match in re.finditer(r"\b(?:class|struct|enum\s+class)\s+" + "ETS" + r"\w+", text):
-                failures.append(f"{path}: language-prefixed declaration: {match.group()}")
+        for match in re.finditer(r"\b(?:class|struct|enum\s+class)\s+" + "ETS" + r"\w+", text):
+            failures.append(f"{path}: language-prefixed declaration: {match.group()}")
         source = NON_CODE.sub(lambda match: "\n" * match.group().count("\n"), text)
         for match in re.finditer(r"\b[A-Za-z_]\w*\b", source):
             name = match.group()

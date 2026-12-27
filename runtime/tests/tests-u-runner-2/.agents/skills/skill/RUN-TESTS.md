@@ -63,7 +63,6 @@ WORK_DIR=<path to temporary folder for intermediate files and reports>
 | `ani-tests` | ANI (ArkNative Interface) tests |
 | `unit-tests` | Unit tests (GTest binaries) |
 | `srcdumper` | Source dumper tests |
-| `recheck` | Re-check / rerun previously failing tests |
 
 ### Available workflows (`cfg/workflows/`)
 
@@ -156,9 +155,6 @@ Always include `--force-generate` and `--processes=all` in every run.
 
 # ETS warning suite
 ./runner.sh es2panda-verifier ets-warning-tests --force-generate --processes=all
-
-# Recheck suite
-./runner.sh es2panda-verifier recheck --force-generate --processes=all
 
 # Unit tests (GTest)
 ./runner.sh panda-all unit-tests --force-generate --processes=all

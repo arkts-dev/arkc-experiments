@@ -8,6 +8,8 @@ build-sdk/sdk/linux_host_tools/bin/aspt_converter
 build-sdk/sdk/linux_host_tools/bin/arktsconfig.json
 build-sdk/sdk/linux_host_tools/bin/es2panda
 build-sdk/sdk/linux_host_tools/bin/verifier
+build-sdk/sdk/linux_host_tools/include
+build-sdk/sdk/linux_host_tools/include/arkts
 build-sdk/sdk/linux_host_tools/lib
 build-sdk/sdk/linux_host_tools/lib/libLLVM-15.so
 build-sdk/sdk/linux_host_tools/lib/libarkaotmanager.so
@@ -23,7 +25,6 @@ build-sdk/sdk/linux_host_tools/lib/libarktarget_options.so
 build-sdk/sdk/linux_host_tools/lib/libani_helpers.so
 build-sdk/sdk/linux_host_tools/lib/libarkziparchive.so
 build-sdk/sdk/linux_host_tools/lib/libc_secshared.so
-build-sdk/sdk/linux_host_tools/lib/libe2p_test_plugin.so
 build-sdk/sdk/linux_host_tools/lib/libes2panda-lib.so
 build-sdk/sdk/linux_host_tools/lib/libes2panda-public.so
 build-sdk/sdk/linux_host_tools/lib/libhmicui18n.z.so

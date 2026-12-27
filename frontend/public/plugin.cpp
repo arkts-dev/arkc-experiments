@@ -19,8 +19,6 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/scopeContext.h"
-#include "checker/typeErasure.h"
-#include "checker/typePrinter.h"
 #include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
@@ -115,7 +113,7 @@ struct Access {
         return Body(build);
     }
 
-    static Transforms Register(es2panda_Context *context, Plan &plan)
+    static Transforms Register(Context *context, Plan &plan)
     {
         return Transforms(Types(context), plan);
     }
@@ -136,14 +134,9 @@ using detail::Build;
 using detail::Locals;
 using detail::Methods;
 
-public_lib::Context *Context(es2panda_Context *context)
+bool AtPhase(Context *ctx, public_lib::Stage stage)
 {
-    return reinterpret_cast<public_lib::Context *>(context);
-}
-
-bool AtPhase(public_lib::Context *ctx, es2panda_ContextState phase)
-{
-    return ctx != nullptr && ctx->allocator != nullptr && ctx->state == phase;
+    return ctx != nullptr && ctx->state == stage;
 }
 
 checker::Signature const *Target(ir::CallExpression const *call)
@@ -171,10 +164,9 @@ varbinder::LocalVariable *FindMethodMember(checker::Checker *checker, Type owner
 }
 }  // namespace
 
-bool RegisterCallableKind(es2panda_Context *context, CallableKind const &kind)
+bool RegisterCallableKind(Context *ctx, CallableKind const &kind)
 {
-    auto *ctx = Context(context);
-    if (!AtPhase(ctx, ES2PANDA_STATE_PARSED) || kind.name.empty() || kind.matches == nullptr) {
+    if (!AtPhase(ctx, public_lib::Stage::PARSED) || kind.name.empty() || kind.matches == nullptr) {
         return false;
     }
     for (auto *existing : ctx->callableKinds) {
@@ -186,11 +178,10 @@ bool RegisterCallableKind(es2panda_Context *context, CallableKind const &kind)
     return true;
 }
 
-bool ImportNames(es2panda_Context *context, bool (*select)(std::string_view), std::string_view from,
+bool ImportNames(Context *ctx, bool (*select)(std::string_view), std::string_view from,
                  std::initializer_list<std::string_view> names)
 {
-    auto *ctx = Context(context);
-    if (!AtPhase(ctx, ES2PANDA_STATE_PARSED) || select == nullptr || from.empty() || names.size() == 0 ||
+    if (!AtPhase(ctx, public_lib::Stage::PARSED) || select == nullptr || from.empty() || names.size() == 0 ||
         std::any_of(names.begin(), names.end(), [](std::string_view name) { return name.empty(); })) {
         return false;
     }
@@ -228,12 +219,13 @@ bool ImportNames(es2panda_Context *context, bool (*select)(std::string_view), st
     return !ctx->diagnosticEngine->IsAnyError();
 }
 
-void Fail(es2panda_Context *context, std::string_view message)
+void Fail(Context *ctx, std::string_view message)
 {
-    auto *ctx = Context(context);
-    if (ctx != nullptr) {
-        ctx->errorMessage = message;
-        ctx->state = ES2PANDA_STATE_ERROR;
+    if (ctx != nullptr && ctx->state != public_lib::Stage::FAILED) {
+        ctx->state = public_lib::Stage::FAILED;
+        if (!ctx->diagnosticEngine->IsAnyError()) {
+            ctx->GetChecker()->LogTypeError(message, lexer::SourcePosition {});
+        }
     }
 }
 
@@ -279,49 +271,47 @@ Type Binding::GetType() const
 
 Type Types::Int() const
 {
-    return TypeRef::Wrap(Context(context_)->GetChecker()->GlobalIntType());
+    return TypeRef::Wrap(context_->GetChecker()->GlobalIntType());
 }
 
 Type Types::Object() const
 {
-    return TypeRef::Wrap(Context(context_)->GetChecker()->GlobalObjectType());
+    return TypeRef::Wrap(context_->GetChecker()->GlobalObjectType());
 }
 
 Type Types::Undefined() const
 {
-    return TypeRef::Wrap(Context(context_)->GetChecker()->GlobalUndefinedType());
+    return TypeRef::Wrap(context_->GetChecker()->GlobalUndefinedType());
 }
 
 bool Types::IsInt(Type type) const
 {
-    return type && Context(context_)->GetChecker()->MaybeUnboxType(TypeRef::Get(type))->IsIntType();
+    return type && context_->GetChecker()->MaybeUnboxType(TypeRef::Get(type))->IsIntType();
 }
 
 Type Types::Box(Type type) const
 {
-    return type ? TypeRef::Wrap(Context(context_)->GetChecker()->MaybeBoxType(TypeRef::Get(type))) : Type {};
+    return type ? TypeRef::Wrap(context_->GetChecker()->MaybeBoxType(TypeRef::Get(type))) : Type {};
 }
 
 Type Types::NonNullish(Type type) const
 {
-    return type ? TypeRef::Wrap(Context(context_)->GetChecker()->GetNonNullishType(TypeRef::Get(type))) : Type {};
+    return type ? TypeRef::Wrap(context_->GetChecker()->GetNonNullishType(TypeRef::Get(type))) : Type {};
 }
 
 bool Types::IsSubtype(Type type, Type base) const
 {
-    auto *relation = Context(context_)->GetChecker()->Relation();
-    return type && base && relation->IsSubtypeOf(TypeRef::Get(type), TypeRef::Get(base));
+    return type && base && context_->GetChecker()->Relation()->IsSubtypeOf(TypeRef::Get(type), TypeRef::Get(base));
 }
 
 bool Types::Identical(Type left, Type right) const
 {
-    return left && right &&
-           Context(context_)->GetChecker()->Relation()->IsIdenticalTo(TypeRef::Get(left), TypeRef::Get(right));
+    return left && right && context_->GetChecker()->Relation()->IsIdenticalTo(TypeRef::Get(left), TypeRef::Get(right));
 }
 
 Method Types::Getter(Type owner, std::string_view name) const
 {
-    auto *checker = Context(context_)->GetChecker();
+    auto *checker = context_->GetChecker();
     auto *member = FindMethodMember(checker, owner, name);
     if (member == nullptr) {
         return {};
@@ -332,7 +322,7 @@ Method Types::Getter(Type owner, std::string_view name) const
 
 Method Types::InstanceMethod(Type owner, std::string_view name) const
 {
-    auto *member = FindMethodMember(Context(context_)->GetChecker(), owner, name);
+    auto *member = FindMethodMember(context_->GetChecker(), owner, name);
     if (member == nullptr) {
         return {};
     }
@@ -352,7 +342,7 @@ Method Types::Specialize(Method method, Type argument) const
         return {};
     }
     auto *parameter = signature->TypeParams().front()->AsTypeParameter();
-    auto *relation = Context(context_)->GetChecker()->Relation();
+    auto *relation = context_->GetChecker()->Relation();
     if (!relation->IsSubtypeOf(type, parameter->GetConstraintType())) {
         return {};
     }
@@ -794,39 +784,16 @@ bool Transforms::TransformArgument(Argument argument, std::function<Value(Values
     return plan_.transforms.arguments.emplace(Arguments::Get(argument), std::move(edit)).second;
 }
 
-bool RegisterTransforms(es2panda_Context *context, std::function<bool(Transforms &)> const &registerTransforms)
+bool RegisterTransforms(Context *ctx, std::function<bool(Transforms &)> const &registerTransforms)
 {
-    auto *ctx = Context(context);
-    if (!AtPhase(ctx, ES2PANDA_STATE_CHECKED) || !registerTransforms || ctx->bodyTransforms != nullptr) {
+    if (!AtPhase(ctx, public_lib::Stage::CHECKED) || !registerTransforms || ctx->bodyTransforms != nullptr) {
         return false;
     }
     auto transforms = std::make_shared<BodyTransforms>();
     detail::Plan plan {ctx, *transforms};
-    auto session = Access::Register(context, plan);
+    auto session = Access::Register(ctx, plan);
     return registerTransforms(session) && !ctx->GetChecker()->IsAnyError() &&
            compiler::RegisterTransforms(ctx, std::move(transforms)) && !ctx->GetChecker()->IsAnyError();
-}
-
-std::string FormatType(es2panda_Type const *handle, TypeFormat format)
-{
-    auto *type = reinterpret_cast<checker::Type const *>(handle);
-    if (type == nullptr) {
-        return {};
-    }
-    if (format == TypeFormat::SOURCE) {
-        return checker::TypePrinter::ToString(type);
-    }
-    auto const &view = checker::RuntimeTypeQuery(type->Domain()).Get(type);
-    if (format == TypeFormat::ARRAY_BASE && view.kind == checker::RuntimeType::Kind::ARRAY) {
-        return std::string(view.members[0]->name.Utf8());
-    }
-    return std::string(view.name.Utf8());
-}
-
-uint32_t ArrayRank(es2panda_Type const *handle)
-{
-    auto *type = reinterpret_cast<checker::Type const *>(handle);
-    return type == nullptr ? 0U : checker::RuntimeTypeQuery(type->Domain()).Get(type).rank;
 }
 
 }  // namespace ark::es2panda::plugin

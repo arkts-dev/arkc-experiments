@@ -13,47 +13,21 @@
 # limitations under the License.
 """Check that unchanged generator output does not dirty downstream C++ targets."""
 import argparse
-import importlib.util
 import os
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--frontend', type=Path, required=True)
     parser.add_argument('--runtime', type=Path, required=True)
     args = parser.parse_args()
-    sys.path.insert(0, str(args.frontend / 'public/headers_parser'))
-    from parse_enum import parse_enum_class  # pylint: disable=import-outside-toplevel
-    for declaration in ('enum class Forward : uint32_t;', 'enum class Forward:uint32_t;'):
-        source = declaration + ' template<class T> void next() { int unrelated; }'
-        end, parsed = parse_enum_class(source)
-        assert end == source.index(';')
-        assert parsed == {'name': 'Forward'}
-    source = 'enum class Forward : uint32_t; enum class Defined { ZERO, ONE = 1 };'
-    end, parsed = parse_enum_class(source, source.index('enum class Defined'))
-    assert parsed['flags'] == ['ZERO', 'ONE']
-    assert parsed['values'] == {'ZERO': 0, 'ONE': 1}
-    module_path = args.frontend / 'public/headers_parser/file_tools.py'
-    spec = importlib.util.spec_from_file_location('header_file_tools', module_path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
     with tempfile.TemporaryDirectory(prefix='frontend-generation-') as directory:
         folder = Path(directory)
         yaml_file = folder / 'data.yaml'
-        module.print_to_yaml(str(yaml_file), {'value': 5})
-        original = yaml_file.read_bytes()
+        yaml_file.write_text('value: 5\n', encoding='utf-8')
         sentinel = 1_000_000_000
-        os.utime(yaml_file, ns=(sentinel, sentinel))
-        module.print_to_yaml(str(yaml_file), {'value': 5})
-        assert yaml_file.stat().st_mtime_ns == sentinel
-        assert yaml_file.read_bytes() == original
-        module.print_to_yaml(str(yaml_file), {'value': 6})
-        assert yaml_file.stat().st_mtime_ns != sentinel
-        assert yaml_file.read_bytes() != original
         api = folder / 'api.rb'
         api.write_text('', encoding='utf-8')
         template = folder / 'output.erb'

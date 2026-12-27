@@ -22,6 +22,7 @@
 #include "assembly-literals.h"
 #include "util/diagnosticEngine.h"
 #include "util/options.h"
+#include "util/plugin.h"
 
 #include <cstdint>
 #include <gtest/gtest.h>
@@ -90,7 +91,8 @@ public:
     ~AsmTest() override;
 
     static std::unique_ptr<ark::pandasm::Program> GetProgram(ark::Span<const char *const> args,
-                                                             std::string_view fileName, std::string_view src)
+                                                             std::string_view fileName, std::string_view src,
+                                                             std::vector<util_alias::Plugin> plugins = {})
     {
         // Defensive: avoid UB on args[0] when args is empty or contains null.
         if (args.empty() || args[0] == nullptr) {
@@ -107,7 +109,7 @@ public:
         mask.set(ark::Logger::Component::ES2PANDA);
         ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
 
-        ark::es2panda::Compiler compiler(options->GetThread());
+        ark::es2panda::Compiler compiler(options->GetThread(), std::move(plugins));
         ark::es2panda::SourceFile input(fileName, src, options->IsModule());
 
         auto programs = compiler.Compile(input, *options, de);

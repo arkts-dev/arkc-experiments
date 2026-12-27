@@ -17,21 +17,16 @@
 #define ES2PANDA_PUBLIC_PUBLIC_H
 
 #include "compiler/base/literals.h"
-#include "generated/diagnostic.h"
-#include "public/es2panda_lib.h"
 #include "util/generatedNames.h"
 #include "util/nodeAllocator.h"
 
-#include <list>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
-namespace ark::pandasm {
-struct Program;
-}
 namespace ark::es2panda {
 struct SourceFile;
 class ProjectSources;
@@ -80,13 +75,7 @@ class Emitter;
 
 namespace ark::es2panda::public_lib {
 
-struct ConfigImpl final {
-    ConfigImpl();
-    std::shared_ptr<parser::ImportCaches> importCaches;
-    const util::Options *options = nullptr;
-    util::DiagnosticEngine *diagnosticEngine = nullptr;
-    std::list<diagnostic::DiagnosticKind> diagnosticKindStorage;
-};
+enum class Stage : uint8_t { INITIAL, PARSED, BINDING, CHECKED, LOWERING, FAILED };
 
 using ComputedAbstracts =
     ArenaUnorderedMap<checker::ObjectType *,
@@ -137,8 +126,7 @@ struct Context final {
 
     // Retain imported buffers independently of the driver/configuration lifetime.
     std::shared_ptr<parser::ImportCaches> importCaches;
-    ConfigImpl *config = nullptr;
-    EHeap::Scope *eheapScope = nullptr;
+    const util::Options *options = nullptr;
 
     std::string sourceFileName;
     std::string input;
@@ -146,7 +134,6 @@ struct Context final {
     ArenaAllocator *allocator = nullptr;
     compiler::CompileQueue *queue = nullptr;
     std::vector<util::Plugin> const *plugins = nullptr;
-    bool validateParsedEdits = false;
     // Plugins register descriptors before binding. Imported and generated
     // headers can carry a resolved kind without spelling an annotation.
     std::vector<plugin::CallableKind const *> callableKinds;
@@ -173,17 +160,8 @@ struct Context final {
     parser::Parser *parser = nullptr;
     compiler::Emitter *emitter = nullptr;
 
-    // NOTE(mshimenkov): In case of using Emitter and building in simultaneous incremental mode
-    // This map will contain more than one entry
-    std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> output = {};
-
     util::DiagnosticEngine *diagnosticEngine = nullptr;
-
-    es2panda_ContextState state = ES2PANDA_STATE_NEW;
-    std::string errorMessage;
-    lexer::SourcePosition errorPos;
-
-    bool lazyCheck = true;
+    Stage state = Stage::INITIAL;
     const ProjectSources *project = nullptr;
     std::vector<std::string> sourceFileNames;
     std::vector<uint8_t> metadata;

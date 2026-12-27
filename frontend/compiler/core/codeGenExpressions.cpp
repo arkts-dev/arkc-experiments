@@ -83,7 +83,7 @@ CodeGen::CodeGen(SArenaAllocator *allocator, RegSpiller *spiller, public_lib::Co
       rra_(this, spiller)
 {
     const auto *emissionProgram = context->parserProgram;
-    if (context->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
+    if (context->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL) {
         emissionProgram = topScope_->DeclaringProgram();
     }
     dependencies_ = Emitter()->DependenciesForProgram(emissionProgram);
@@ -742,7 +742,7 @@ void CodeGen::EmitAwait(ir::AstNode const *origin, checker::Type const *result)
         SetAccumulatorType(promise);
         StoreAccumulator(origin, argument);
     }
-    if (Context()->config->options->IsStacklessCoros()) {
+    if (Context()->options->IsStacklessCoros()) {
         EmitEtsAsyncAwait(origin, argument);
         EmitEtsAsyncUnpack(origin, argument);
     } else {
@@ -800,7 +800,7 @@ void CodeGen::ReturnAcc(const ir::AstNode *node)
 {
     // A finalizer can replace a pending return or throw. Settle the promise only
     // when the return actually exits the function, after unwinding finalizers.
-    if (IsAsync() && Context()->config->options->IsStacklessCoros()) {
+    if (IsAsync() && Context()->options->IsStacklessCoros()) {
         RegScope scope(this);
         auto result = AllocReg();
         StoreAccumulator(node, result);
@@ -2090,7 +2090,7 @@ void CodeGen::AppendAccumulatorToStringBuilder(const ir::AstNode *node, VReg bui
 void CodeGen::EmitStringParts(ir::AstNode const *node, checker::Type const *type, tir::StringOperation operation,
                               Span<tir::Value const *const> parts)
 {
-    auto const concat = Context()->config->options->IsEtsStringsConcat();
+    auto const concat = Context()->options->IsEtsStringsConcat();
     if (parts.Empty()) {
         LoadAccumulatorString(node, "");
         return;

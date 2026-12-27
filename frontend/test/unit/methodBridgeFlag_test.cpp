@@ -263,44 +263,37 @@ TEST_F(MethodBridgeImportTest, SourceReferenceBindsBinaryMembers)
         export function accept(input: Cold): int { return 7; }
     )";
 
-    auto *api = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
-    ASSERT_NE(api, nullptr);
     auto configOption = "--arktsconfig=" + configPath.string();
-    auto const *path = consumerPath.c_str();
-    std::array args {ES2PANDA_BIN_PATH, "--simultaneous", "--thread=0", configOption.c_str(), path};
-    std::unique_ptr<es2panda_Config, decltype(api->DestroyConfig)> config(
-        api->CreateConfig(args.size(), args.data()), api->DestroyConfig);
-    ASSERT_NE(config, nullptr);
-    std::unique_ptr<es2panda_Context, decltype(api->DestroyContext)> context(
-        api->CreateContextSimultaneousMode(config.get(), 1, &path), api->DestroyContext);
-    ASSERT_NE(context, nullptr);
-    api->ProceedToState(context.get(), ES2PANDA_STATE_CHECKED);
-    ASSERT_EQ(api->ContextState(context.get()), ES2PANDA_STATE_CHECKED);
-
-    auto *program = reinterpret_cast<public_lib::Context *>(context.get())->parserProgram;
-    const auto &sources = program->GetExternalDecls()->Direct();
-    ASSERT_EQ(sources.size(), 1U);
-    auto findFunction = [](parser::Program *owner, std::string_view name) {
-        auto *node = owner->Ast()->FindChild([name](auto *child) {
-            return child->IsScriptFunction() && child->AsScriptFunction()->Id() != nullptr &&
-                   child->AsScriptFunction()->Id()->Name().Is(name);
+    std::array args {ES2PANDA_BIN_PATH, "--simultaneous", "--thread=0", configOption.c_str(), consumerPath.c_str()};
+    bool checked = false;
+    std::vector<util::Plugin> plugins(1);
+    plugins.front().afterCheck = [&](public_lib::Context *ctx) {
+        checked = true;
+        auto *program = ctx->parserProgram;
+        const auto &sources = program->GetExternalDecls()->Direct();
+        ASSERT_EQ(sources.size(), 1U);
+        auto findFunction = [](parser::Program *owner, std::string_view name) {
+            auto *node = owner->Ast()->FindChild([name](auto *child) {
+                return child->IsScriptFunction() && child->AsScriptFunction()->Id() != nullptr &&
+                       child->AsScriptFunction()->Id()->Name().Is(name);
+            });
+            return node == nullptr ? nullptr : node->AsScriptFunction();
+        };
+        ir::ScriptFunction *fetch = nullptr;
+        program->GetExternalDecls()->Visit<false, util::ModuleKind::CACHE_DECL>([&](auto *dependency) {
+            if (dependency->ModuleName() == "cold.provider") {
+                fetch = findFunction(dependency, "fetch");
+            }
         });
-        return node == nullptr ? nullptr : node->AsScriptFunction();
+        ASSERT_NE(fetch, nullptr);
+        auto *accept = findFunction(sources.begin()->second, "accept");
+        ASSERT_NE(accept, nullptr);
+        ASSERT_NE(accept->Signature(), nullptr);
+        EXPECT_NE(fetch->Scope(), nullptr);
+        EXPECT_NE(fetch->Signature(), nullptr);
     };
-    ir::ScriptFunction *fetch = nullptr;
-    program->GetExternalDecls()->Visit<false, util::ModuleKind::CACHE_DECL>([&](auto *dependency) {
-        if (dependency->ModuleName() == "cold.provider") {
-            fetch = findFunction(dependency, "fetch");
-        }
-    });
-    ASSERT_NE(fetch, nullptr);
-    auto *accept = findFunction(sources.begin()->second, "accept");
-    ASSERT_NE(accept, nullptr);
-    ASSERT_NE(accept->Signature(), nullptr);
-    EXPECT_NE(fetch->Scope(), nullptr);
-    EXPECT_NE(fetch->Signature(), nullptr);
-    api->ProceedToState(context.get(), ES2PANDA_STATE_ASM_GENERATED);
-    EXPECT_EQ(api->ContextState(context.get()), ES2PANDA_STATE_ASM_GENERATED);
+    ASSERT_NE(GetProgram({args.data(), args.size()}, consumerPath, {}, std::move(plugins)), nullptr);
+    EXPECT_TRUE(checked);
 }
 
 }  // namespace ark::es2panda::compiler::test

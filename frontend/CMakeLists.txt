@@ -468,7 +468,6 @@ set(ES2PANDA_LIB_SRC
   parser/program/program.cpp
   parser/statementParser.cpp
   public/public.cpp
-  public/plugin.cpp
   checker/accessorResolution.cpp
   checker/declarations.cpp
   checker/signatureRelations.cpp
@@ -595,8 +594,7 @@ if(ES2PANDA_ENABLE_PCH AND NOT PANDA_USE_PREBUILT_TARGETS)
   )
 endif()
 
-SET(ES2PANDA_LIB_DIR public)
-add_subdirectory(${ES2PANDA_LIB_DIR})
+add_subdirectory(public)
 
 add_subdirectory(aot)
 

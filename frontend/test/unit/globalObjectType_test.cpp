@@ -443,7 +443,7 @@ TEST_F(GlobalObjectTypeTest, TypedClosureUsesImplicitEntryParameters)
         }
     )",
                             [&](public_lib::Context *ctx) { context = ctx; }));
-    context->state = ES2PANDA_STATE_CHECKED;
+    context->state = public_lib::Stage::LOWERING;
     auto *entry = Program()->Ast()->FindChild([](auto *candidate) {
         return candidate->IsScriptFunction() && candidate->AsScriptFunction()->Id() != nullptr &&
                candidate->AsScriptFunction()->Id()->Name().Is("main");
@@ -3173,7 +3173,7 @@ TEST_F(GlobalObjectTypeTest, UnboxingPreservesCheckedBodiesAndValueTypes)
         function copy(source: Array<string>): FixedArray<string> { return [...source]; }
     )",
                             [&](public_lib::Context *ctx) { context = ctx; }));
-    context->state = ES2PANDA_STATE_CHECKED;
+    context->state = public_lib::Stage::LOWERING;
     while (auto *phase = context->phaseManager->NextPhase()) {
         ASSERT_TRUE(phase->Apply(context));
         if (phase->Name() == "BuildTypedBodies") {
@@ -3257,7 +3257,7 @@ static void RejectBrokenResolution(GlobalObjectTypeTest *fixture, bool cycle)
         function box(n: int): Box { return { value: n }; }
     )",
                                      [&](public_lib::Context *ctx) { context = ctx; }));
-    context->state = ES2PANDA_STATE_CHECKED;
+    context->state = public_lib::Stage::LOWERING;
     while (auto *phase = context->phaseManager->NextPhase()) {
         if (phase->Name() != "Unbox") {
             ASSERT_TRUE(phase->Apply(context));
@@ -3721,7 +3721,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
         }
     )",
                             [&](public_lib::Context *ctx) { context = ctx; }));
-    context->state = ES2PANDA_STATE_CHECKED;
+    context->state = public_lib::Stage::LOWERING;
     std::vector<ir::ArrowFunctionExpression *> arrows;
     Program()->Ast()->IterateRecursively([&](ir::AstNode *node) {
         if (node->IsArrowFunctionExpression()) {
@@ -3825,7 +3825,7 @@ TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
         }
     )",
                             [&](public_lib::Context *ctx) { context = ctx; }));
-    context->state = ES2PANDA_STATE_CHECKED;
+    context->state = public_lib::Stage::LOWERING;
     std::vector<ir::ArrowFunctionExpression *> arrows;
     Program()->Ast()->IterateRecursively([&](ir::AstNode *node) {
         if (node->IsArrowFunctionExpression()) {
@@ -5061,7 +5061,7 @@ TEST_F(GlobalObjectTypeTest, TypedObjectLiteralUsesItsMaterializedReadonlyConstr
         function make(): Item { return { name: "item", read(): int { return 7; } }; }
     )",
                             [&](public_lib::Context *ctx) { context = ctx; }));
-    context->state = ES2PANDA_STATE_CHECKED;
+    context->state = public_lib::Stage::LOWERING;
     auto *syntax = Program()->Ast()->FindChild([](auto *node) { return node->IsObjectExpression(); });
     ASSERT_NE(syntax, nullptr);
     auto &properties = syntax->AsObjectExpression()->Properties();
@@ -5253,7 +5253,7 @@ TEST_F(GlobalObjectTypeTest, TypedGeneratedAsyncImplementationKeepsAwait)
         async function read(input: Promise<int>): Promise<int> { return await input; }
     )",
         [&](public_lib::Context *ctx) { context = ctx; },
-        [](public_lib::Context *ctx) { const_cast<util::Options *>(ctx->config->options)->SetStacklessCoros(false); });
+        [](public_lib::Context *ctx) { const_cast<util::Options *>(ctx->options)->SetStacklessCoros(false); });
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
     for (auto const &[function, body] : context->bodies) {
         if (!function->IsAsyncImplFunc()) {
@@ -6070,12 +6070,10 @@ TEST_F(GlobalObjectTypeTest, EmitterDependenciesBelongToCompilationAndProgram)
     InitializeChecker("_.ets", "class A {}\n");
     util::DiagnosticEngine diagnostics;
     util::Options options("es2panda", diagnostics);
-    public_lib::ConfigImpl config;
-    config.options = &options;
     public_lib::Context first;
     public_lib::Context second;
-    first.config = &config;
-    second.config = &config;
+    first.options = &options;
+    second.options = &options;
     compiler::Emitter firstEmitter(&first);
     compiler::Emitter secondEmitter(&second);
     auto *program = Checker()->Binder()->Program();
@@ -6139,7 +6137,7 @@ TEST_F(GlobalObjectTypeTest, ImportBuffersOutliveSessionOwnerWhileContextRetains
     std::weak_ptr<parser::ImportCaches> lifetime;
     std::string_view borrowed;
     {
-        public_lib::ConfigImpl session;
+        public_lib::Context session;
         consumer.importCaches = session.importCaches;
         lifetime = session.importCaches;
         struct ImportKey : parser::CacheReference<> {
@@ -6837,21 +6835,6 @@ TEST_F(GlobalObjectTypeTest, SyntheticMethodGroupRetainsDeclaredSignatureOrder)
     const auto &signatures = group->TsType()->AsMethodType()->CallSignatures();
     ASSERT_EQ(signatures.size(), 2U);
     EXPECT_EQ(signatures, declared->TsType()->AsMethodType()->CallSignatures());
-}
-
-// These adapter symbols retain the SDK wire encoding, not core enum bits.
-extern "C" checker::ObjectFlags E2pToIrObjectFlags(uint64_t flags);
-extern "C" uint64_t IrToE2pObjectFlags(checker::ObjectFlags flags);
-
-TEST_F(GlobalObjectTypeTest, PluginObjectFlagsDoNotDependOnCoreEnumSizeOrOrder)
-{
-    constexpr uint64_t LEGACY_REQUIRED = 1ULL << 14U;
-    constexpr uint64_t LEGACY_ARRAY = 1ULL << 26U;
-    constexpr uint64_t LEGACY_INCOMPLETE = 1ULL << 11U;
-    constexpr uint64_t LEGACY_READONLY = 1ULL << 15U;
-    EXPECT_EQ(E2pToIrObjectFlags(LEGACY_ARRAY), checker::ObjectFlags::BUILTIN_ARRAY);
-    EXPECT_EQ(IrToE2pObjectFlags(checker::ObjectFlags::BUILTIN_ARRAY), LEGACY_ARRAY);
-    EXPECT_EQ(E2pToIrObjectFlags(LEGACY_REQUIRED | LEGACY_INCOMPLETE | LEGACY_READONLY), checker::ObjectFlags::NO_OPTS);
 }
 
 TEST_F(GlobalObjectTypeTest, ParameterViewsShareOnePublishedBoundWithoutCachingConstructionFallbacks)

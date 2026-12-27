@@ -24,16 +24,20 @@
 #include <string>
 #include <vector>
 
-struct es2panda_Context;
-struct es2panda_Type;
+namespace ark::es2panda::public_lib {
+struct Context;
+}
 
 namespace ark::es2panda::plugin {
 
+// Borrowed for a hook invocation. Its representation is private to the compiler.
+using Context = public_lib::Context;
+
 // Parsed hook. Resolve the new dependencies together after editing the selected modules.
-[[nodiscard]] bool RegisterCallableKind(es2panda_Context *context, CallableKind const &kind);
-[[nodiscard]] bool ImportNames(es2panda_Context *context, bool (*select)(std::string_view), std::string_view from,
+[[nodiscard]] bool RegisterCallableKind(Context *context, CallableKind const &kind);
+[[nodiscard]] bool ImportNames(Context *context, bool (*select)(std::string_view), std::string_view from,
                                std::initializer_list<std::string_view> names);
-void Fail(es2panda_Context *context, std::string_view message);
+void Fail(Context *context, std::string_view message);
 
 namespace detail {
 struct Access;
@@ -173,8 +177,8 @@ public:
 
 private:
     friend struct detail::Access;
-    explicit Types(es2panda_Context *ctx) : context_(ctx) {}
-    es2panda_Context *context_;
+    explicit Types(Context *ctx) : context_(ctx) {}
+    Context *context_;
 };
 
 // Builders are borrowed for the duration of a callback. Each operation creates
@@ -257,13 +261,7 @@ private:
 
 // Checked hook. The registration callback runs now. The registered operations
 // run when the compiler builds typed bodies.
-[[nodiscard]] bool RegisterTransforms(es2panda_Context *context,
-                                      std::function<bool(Transforms &)> const &registerTransforms);
-
-// Type presentation for clients that already hold a public type handle.
-enum class TypeFormat { SOURCE, RUNTIME, ARRAY_BASE };
-std::string FormatType(es2panda_Type const *type, TypeFormat format);
-uint32_t ArrayRank(es2panda_Type const *type);
+[[nodiscard]] bool RegisterTransforms(Context *context, std::function<bool(Transforms &)> const &registerTransforms);
 
 }  // namespace ark::es2panda::plugin
 #endif

@@ -25,8 +25,6 @@
 
 namespace ark::es2panda::public_lib {
 
-ConfigImpl::ConfigImpl() : importCaches(std::make_shared<parser::ImportCaches>()) {}
-
 Context::Context() : importCaches(std::make_shared<parser::ImportCaches>()) {}
 
 Context::~Context() = default;
@@ -34,7 +32,7 @@ Context::~Context() = default;
 // An incremental compilation checks every input but emits each module separately.
 bool Context::IsCompilationInput(const parser::Program *program) const
 {
-    return program == parserProgram || program->IsBuiltSimultaneously() || config->options->IsGenStdlib();
+    return program == parserProgram || program->IsBuiltSimultaneously() || options->IsGenStdlib();
 }
 
 bool Context::ShouldEmit(const ir::ScriptFunction *function) const

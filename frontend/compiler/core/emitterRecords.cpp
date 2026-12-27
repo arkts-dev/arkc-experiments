@@ -365,7 +365,7 @@ void Emitter::GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptF
 
 std::unordered_map<std::string, std::unique_ptr<ark::pandasm::Program>> Emitter::EmitRecordsSimultIncMode()
 {
-    ES2PANDA_ASSERT(Context()->config->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL);
+    ES2PANDA_ASSERT(Context()->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL);
 
     auto *varbinder = Context()->parserProgram->Binder();
     ES2PANDA_ASSERT(varbinder->Program() == Context()->parserProgram);
@@ -460,7 +460,7 @@ void Emitter::EmitRecordsImpl(parser::Program *owner)
 
     // compile non-external dependencies
     traverseRecords(false);
-    const auto optLevel = Context()->config->options->GetOptLevel();
+    const auto optLevel = Context()->options->GetOptLevel();
     const bool usesBuilderToString = dependencies->HasDependence(Signatures::BUILTIN_STRING_BUILDER_TO_STRING);
     if (optLevel != 0) {
         // Runtime inlining can introduce concatenation or builders from another ABC.
@@ -1130,7 +1130,7 @@ pandasm::AnnotationData Emitter::GenAnnotationAsync(detail::EmitterDependencies 
 {
     AddDependence(dependencies, std::string(Signatures::ARKRUNTIME_ANNOTATION_ASYNC));
     const ir::ScriptFunction *asyncFunc = nullptr;
-    if (Context()->config->options->IsStacklessCoros()) {
+    if (Context()->options->IsStacklessCoros()) {
         asyncFunc = scriptFunc;
     } else {
         const ir::MethodDefinition *impl = FindAsyncImpl(scriptFunc);
@@ -1154,7 +1154,7 @@ void Emitter::AddProgramElement(ProgramElement *programElement)
         return;
     }
 
-    if (Context()->config->options->GetCompilationMode() != CompilationMode::SIMULTANEOUS_INCREMENTAL) {
+    if (Context()->options->GetCompilationMode() != CompilationMode::SIMULTANEOUS_INCREMENTAL) {
         return Emitter::AddProgramElementImpl(programElement);
     }
 

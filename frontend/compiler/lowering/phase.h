@@ -66,7 +66,7 @@ protected:
 
     const auto *Options() const
     {
-        return ctx_->config->options;
+        return ctx_->options;
     }
 
 private:
@@ -151,7 +151,7 @@ struct ProgramsToBeEmittedSelector final {
     static bool Apply(public_lib::Context *context, const CB &cb)
     {
         bool result = true;
-        auto mode = context->config->options->GetCompilationMode();
+        auto mode = context->options->GetCompilationMode();
 
         auto *program = context->parserProgram;
         if (mode == CompilationMode::SINGLE_FILE || mode == CompilationMode::PROJECT) {

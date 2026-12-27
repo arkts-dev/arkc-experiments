@@ -54,7 +54,7 @@ Post-checker phases that **create new AST nodes** must run **scope setup, identi
 - **Execution**: Precondition → Perform → Postcondition. Ensures the phase can run and its output is valid for the next phase or compiler/core.
 - **Timing**: **Pre-checker phases** (scope/identifier setup, some desugaring) and **post-checker phases** (code injection and restructuring using type info).
 - **By role**: Core (TopLevelStatements, ScopesInitPhase, ResolveIdentifiers, CheckerPhase); desugaring (DefaultParametersLowering, OptionalLowering); code injection (ObjectLiteralLowering, UnboxPhase, …); restructuring (StackfulClosureLowering, AsyncMethodLowering, GenericBridgesPhase, …).
-- **Plugins**: plugins-after-parse, plugins-after-bind, plugins-after-check, plugins-after-lowering.
+- **Plugins**: plugins-after-parse and plugins-after-check.
 - **Debug helper**: `--dump-ets-src-before-phases=PhaseId`, `--dump-ets-src-after-phases=PhaseId`;
 
 ## Placement and Execution Rules

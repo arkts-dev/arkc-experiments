@@ -17,29 +17,22 @@
 #define ES2PANDA_COMPILER_PLUGIN_PHASE_H
 
 #include "compiler/lowering/phase.h"
-#include "util/plugin.h"
 
 namespace ark::es2panda::compiler {
 
 class PluginPhase final : public Phase {
 public:
-    constexpr PluginPhase(char const *name, es2panda_ContextState contextState,
-                          void (util::Plugin::*methodCall)(es2panda_Context *) const) noexcept
-        : name_(name), contextState_(contextState), methodCall_(methodCall)
-    {
-    }
+    explicit PluginPhase(public_lib::Stage stage) : stage_(stage) {}
 
     std::string_view Name() const override
     {
-        return name_;
+        return stage_ == public_lib::Stage::PARSED ? "plugins-after-parse" : "plugins-after-check";
     }
 
     bool Perform() override;
 
 private:
-    char const *name_;
-    es2panda_ContextState contextState_;
-    void (util::Plugin::*methodCall_)(es2panda_Context *) const;
+    public_lib::Stage stage_;
 };
 
 }  // namespace ark::es2panda::compiler

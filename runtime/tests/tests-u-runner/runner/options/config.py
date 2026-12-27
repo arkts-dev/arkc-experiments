@@ -78,7 +78,6 @@ class Config:
             "declgen_ets2ts_sdk",
             "ets_sdk",
             "declgen_ts2ets_cts",
-            "recheck",
             "declgen_ets2ets",
         ],
         cast_to_type=_to_test_suites,

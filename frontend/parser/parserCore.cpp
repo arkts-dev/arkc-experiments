@@ -54,7 +54,7 @@ using namespace std::literals::string_literals;
 namespace ark::es2panda::parser {
 Parser::Parser(public_lib::Context *ctx, ParserStatus status)
     : context_(ctx->parserProgram, status),
-      options_(ctx->config->options),
+      options_(ctx->options),
       ctx_(ctx),
       importPathManager_(std::make_unique<util::ImportPathManager>(ctx))
 {

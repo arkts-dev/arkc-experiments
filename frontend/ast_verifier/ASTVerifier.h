@@ -173,7 +173,7 @@ private:
 
     const util::Options &Options() const
     {
-        return *context_.config->options;
+        return *context_.options;
     }
 
 public:

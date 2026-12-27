@@ -1,6 +1,7 @@
 bin/arktsconfig.json
 bin/ark_link.exe
 bin/es2panda.exe
+include/arkts
 lib/libes2panda.dll.a
 lib/libes2panda-lib.a
 lib/libes2panda-public.lib

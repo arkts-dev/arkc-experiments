@@ -92,7 +92,7 @@ TestParams DumpEtsSrcSimple()
 
     return TestParams {SRC,
                        {"--extension=ets",
-                        "--dump-ets-src-before-phases=plugins-after-parse,plugins-after-check,plugins-after-lowering"}};
+                        "--dump-ets-src-before-phases=plugins-after-parse,plugins-after-check,FinalizeDiagnostics"}};
 }
 
 class ASTDumperTest : public testing::TestWithParam<TestParams> {

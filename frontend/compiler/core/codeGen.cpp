@@ -128,7 +128,7 @@ Label *CodeGen::AllocLabel()
 
 bool CodeGen::IsDebug() const noexcept
 {
-    return context_->config->options->IsDebugInfo();
+    return context_->options->IsDebugInfo();
 }
 
 std::uint32_t CodeGen::ParamCount() const noexcept

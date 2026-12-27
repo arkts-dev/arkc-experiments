@@ -131,7 +131,7 @@ interface I {
   See [AST ownership](ast-ownership.md) for the phase and hook contracts.
 
 - Typed body construction applies enum payload conversions and converts conditional arms before merging their results.
-- Checked plugin and native API clients retain the normalized optional selector tree. Plugin-free compilation lowers the checked chain in typed bodies.
+- Typed body construction lowers checked optional chains for every compilation.
 
 ```
 enum Commands {
@@ -186,7 +186,7 @@ becomes
 
 - `plugins-after-check` sees the selected signatures. A typed plugin can register
   input slots, body transformations and argument operations while retaining
-  the checked call and its trailing lambda. Syntax plugins receive normalized calls.
+  the checked call and its trailing lambda.
   The compiler checks overloads and inherited methods against their physical
   signatures once the plugin supplies implicit parameter types. Generated bridges
   forward these parameters together with the converted source arguments.

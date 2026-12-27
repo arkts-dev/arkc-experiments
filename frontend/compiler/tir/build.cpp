@@ -1510,7 +1510,7 @@ static tir::Value const *BuildObjectInitialization(BodyBuilder const &body, ir::
     }
     auto *type = expr->TsType()->AsObjectType();
     if (type->HasObjectFlag(checker::ObjectFlags::INTERFACE | checker::ObjectFlags::ABSTRACT)) {
-        if (!body.ctx->config->options->IsStacklessCoros() &&
+        if (!body.ctx->options->IsStacklessCoros() &&
             (expr->HasMethodDefinition() || type->HasObjectFlag(checker::ObjectFlags::ABSTRACT))) {
             return nullptr;
         }
@@ -4476,7 +4476,7 @@ static std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::
 {
     auto *block = function->Body();
     if (block == nullptr || !block->IsBlockStatement() || function->IsArrow() ||
-        (function->IsAsyncFunc() && !context->config->options->IsStacklessCoros()) ||
+        (function->IsAsyncFunc() && !context->options->IsStacklessCoros()) ||
         function->Signature() == nullptr || !context->ShouldEmit(function)) {
         return std::nullopt;
     }
