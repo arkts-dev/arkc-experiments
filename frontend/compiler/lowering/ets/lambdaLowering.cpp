@@ -1264,8 +1264,7 @@ static std::optional<PreparedClosure> PrepareImplementation(public_lib::Context 
     if (owner == nullptr) {
         return std::nullopt;
     }
-    auto *allocator = ctx->Allocator();
-    auto variables = varbinder::FindCaptured(allocator, source);
+    auto variables = CapturedLocals(ctx, source);
     if (!CanCapture(variables, source, env)) {
         return std::nullopt;
     }

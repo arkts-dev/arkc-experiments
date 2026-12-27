@@ -15,10 +15,10 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checker.h"
+#include "checker/constantValue.h"
 #include "checker/controlFlow.h"
 #include "checker/declarations.h"
 #include "checker/iteration.h"
-#include "checker/constantValue.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
@@ -459,6 +459,28 @@ static tir::Value const *ConstructBigInt(public_lib::Context *context, tir::Valu
     ArenaVector<tir::Value const *> inputs({value}, allocator->Adapter());
     tir::CallSite site {tir::CallSite::Kind::CONSTRUCT, value->origin, type, *ctor};
     return tir::ValueBuilder(context, value->origin).CreateCall(site, std::move(inputs));
+}
+
+static std::optional<checker::constant::Value> CapturedConstant(checker::Checker const *checker,
+                                                                ir::Identifier const *use)
+{
+    // Keep storage for refined reads and objects whose identity a new literal would lose.
+    auto value = checker->ConstantValue(use);
+    auto *type = use->TsType();
+    auto *variable = use->Variable();
+    if (!value || variable == nullptr || type == nullptr || type != variable->TsType() ||
+        (!type->IsStringType() && !checker->MaybeUnboxType(type)->IsPrimitiveType())) {
+        return std::nullopt;
+    }
+    return value;
+}
+
+ArenaSet<varbinder::Variable *> CapturedLocals(public_lib::Context *ctx, ir::Expression const *source)
+{
+    // A single read that needs its original slot is enough to keep the capture.
+    return varbinder::FindCaptured(ctx->Allocator(), source, [checker = ctx->GetChecker()](auto *id) {
+        return !CapturedConstant(checker, id);
+    });
 }
 
 static tir::Value const *BuildConstant(public_lib::Context *context, ir::Expression const *expr,
@@ -1414,7 +1436,7 @@ static tir::Value const *BuildAnonymousLiteral(BodyBuilder const &body, ir::Obje
             methods.push_back({name, function});
             auto *transforms = body.ctx->bodyTransforms.get();
             captureInputs |= transforms != nullptr && transforms->capturesInputs.count(function) != 0;
-            for (auto *var : varbinder::FindCaptured(allocator, method)) {
+            for (auto *var : CapturedLocals(body.ctx, method)) {
                 if (std::any_of(captures.begin(), captures.end(), [var](auto &item) { return item.source == var; })) {
                     continue;
                 }
@@ -3763,7 +3785,11 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         return field ? BuildFieldRead(*this, expr, *field) : nullptr;
     }
     auto binding = Binding(expr);
-    if (binding.slot == nullptr || !relation->IsSubtypeOf(expr->TsType(), binding.Type())) {
+    if (binding.slot == nullptr) {
+        auto value = CapturedConstant(ctx->GetChecker(), expr->AsIdentifier());
+        return value ? BuildConstant(ctx, expr, *value) : nullptr;
+    }
+    if (!relation->IsSubtypeOf(expr->TsType(), binding.Type())) {
         return nullptr;
     }
     auto values = Values(expr);

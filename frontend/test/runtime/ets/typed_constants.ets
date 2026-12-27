@@ -88,9 +88,18 @@ function checkValues(): void {
     arktest.assertEQ(emptyValue ?? 13, 13);
 }
 
+function checkRuntimeDivision(): void {
+    observations = 0;
+    arktest.expectThrow(() => { observe() / 0; }, e => e instanceof ArithmeticError);
+    arktest.assertEQ(observations, 1);
+    arktest.expectThrow(() => { observe() % 0; }, e => e instanceof ArithmeticError);
+    arktest.assertEQ(observations, 2);
+}
+
 function main(): void {
     checkArithmetic();
     checkValues();
+    checkRuntimeDivision();
     arktest.assertEQ(large() - 9007199254740992, 1);
     arktest.assertEQ(narrow(), 127);
     arktest.assertEQ(half(), 0.5f);

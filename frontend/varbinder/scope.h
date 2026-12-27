@@ -20,6 +20,8 @@
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
 
+#include <functional>
+
 namespace ark::es2panda::parser {
 class Program;
 }  // namespace ark::es2panda::parser
@@ -925,7 +927,8 @@ VariableType *Scope::CreateVar(ArenaAllocator *allocator, util::StringView name,
 }
 
 Scope const *EnclosingCaptureScope(Scope const *scope);
-ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *root) noexcept;
+ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *root,
+                                 const std::function<bool(const ir::Identifier *)> &include = {}) noexcept;
 
 }  // namespace ark::es2panda::varbinder
 

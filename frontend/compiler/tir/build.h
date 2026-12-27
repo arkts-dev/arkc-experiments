@@ -157,6 +157,8 @@ struct LocalBinding {
 };
 using LocalBindings = std::unordered_map<varbinder::Variable const *, LocalBinding>;
 
+ArenaSet<varbinder::Variable *> CapturedLocals(public_lib::Context *ctx, ir::Expression const *source);
+
 struct BodyBuilder;
 
 varbinder::LocalVariable *LexicalReceiver(ir::ScriptFunction const *function);

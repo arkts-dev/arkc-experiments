@@ -933,11 +933,12 @@ Scope const *EnclosingCaptureScope(Scope const *scope)
     return nullptr;
 }
 
-ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *root) noexcept
+ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *root,
+                                 const std::function<bool(const ir::Identifier *)> &include) noexcept
 {
     auto result = ArenaSet<Variable *> {allocator->Adapter()};
     auto scopes = ArenaSet<Scope *> {allocator->Adapter()};
-    auto collect = [&result, &scopes](ir::AstNode const *ast) {
+    auto collect = [&result, &scopes, &include](ir::AstNode const *ast) {
         if (ast->IsScopeBearer() && ast->Scope() != nullptr) {
             scopes.insert(ast->Scope());
             if (ast->Scope()->IsFunctionScope()) {
@@ -954,7 +955,8 @@ ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *
                 return;
             }
             auto *scope = variable->GetScope();
-            if (scope != nullptr && !scope->IsClassScope() && !scope->IsGlobalScope() && scopes.count(scope) == 0) {
+            if (scope != nullptr && !scope->IsClassScope() && !scope->IsGlobalScope() && scopes.count(scope) == 0 &&
+                (!include || include(ast->AsIdentifier()))) {
                 result.insert(variable);
             }
         }

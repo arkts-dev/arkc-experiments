@@ -82,6 +82,32 @@ function main(): void {{ console.log(compute(7)); }}
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
+    entry, abc, listing = root / "app.ets", root / "app.abc", root / "app.pa"
+    entry.write_text("""module app
+function main(): void {
+    const prefix = "key";
+    const limit: int = 2 + 3;
+    const label = () => prefix;
+    const nested = () => () => limit;
+    const value = new Object();
+    const read = () => value;
+    let n: int = 7;
+    const counter = () => n;
+    n = 9;
+    console.log(label(), nested()(), read() === value, counter());
+}
+""")
+    run(compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}", entry, f"--output={abc}")
+    execute(abc, expected="key 5 true 9")
+    run(runtime.with_name("ark_disasm"), abc, listing)
+    lambdas = [line for line in listing.read_text().splitlines()
+               if line.startswith(".function ") and " app.lambda_invoke-" in line]
+    # Only the object and the mutable cell require storage in a closure.
+    assert len(lambdas) == 5 and sum("()" in line for line in lambdas) == 3, lambdas
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
     first, second = root / "ui/view.ets", root / "api/view.ets"
     entry = root / "entry.ets"
     first.parent.mkdir()
