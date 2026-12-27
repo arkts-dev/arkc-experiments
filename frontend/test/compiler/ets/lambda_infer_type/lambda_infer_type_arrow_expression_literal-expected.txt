@@ -126,27 +126,27 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 1,
-                                        "column": 1,
-                                        "program": null
+                                        "line": 18,
+                                        "column": 23,
+                                        "program": "lambda_infer_type_arrow_expression_literal.ets"
                                       },
                                       "end": {
-                                        "line": 1,
-                                        "column": 1,
-                                        "program": null
+                                        "line": 18,
+                                        "column": 24,
+                                        "program": "lambda_infer_type_arrow_expression_literal.ets"
                                       }
                                     }
                                   }
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 1,
-                                    "column": 1,
+                                    "line": 18,
+                                    "column": 23,
                                     "program": "lambda_infer_type_arrow_expression_literal.ets"
                                   },
                                   "end": {
-                                    "line": 1,
-                                    "column": 1,
+                                    "line": 18,
+                                    "column": 24,
                                     "program": "lambda_infer_type_arrow_expression_literal.ets"
                                   }
                                 }

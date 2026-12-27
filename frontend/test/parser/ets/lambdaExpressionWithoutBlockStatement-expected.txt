@@ -267,27 +267,27 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 1,
-                                        "column": 1,
-                                        "program": null
+                                        "line": 18,
+                                        "column": 35,
+                                        "program": "lambdaExpressionWithoutBlockStatement.ets"
                                       },
                                       "end": {
-                                        "line": 1,
-                                        "column": 1,
-                                        "program": null
+                                        "line": 18,
+                                        "column": 36,
+                                        "program": "lambdaExpressionWithoutBlockStatement.ets"
                                       }
                                     }
                                   }
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 1,
-                                    "column": 1,
+                                    "line": 18,
+                                    "column": 35,
                                     "program": "lambdaExpressionWithoutBlockStatement.ets"
                                   },
                                   "end": {
-                                    "line": 1,
-                                    "column": 1,
+                                    "line": 18,
+                                    "column": 36,
                                     "program": "lambdaExpressionWithoutBlockStatement.ets"
                                   }
                                 }

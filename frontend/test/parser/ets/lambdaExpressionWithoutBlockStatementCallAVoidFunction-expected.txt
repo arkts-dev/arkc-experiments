@@ -322,27 +322,27 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 1,
-                                        "column": 1,
-                                        "program": null
+                                        "line": 19,
+                                        "column": 41,
+                                        "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
                                       },
                                       "end": {
-                                        "line": 1,
-                                        "column": 1,
-                                        "program": null
+                                        "line": 19,
+                                        "column": 52,
+                                        "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
                                       }
                                     }
                                   }
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 1,
-                                    "column": 1,
+                                    "line": 19,
+                                    "column": 41,
                                     "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
                                   },
                                   "end": {
-                                    "line": 1,
-                                    "column": 1,
+                                    "line": 19,
+                                    "column": 52,
                                     "program": "lambdaExpressionWithoutBlockStatementCallAVoidFunction.ets"
                                   }
                                 }

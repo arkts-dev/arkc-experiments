@@ -236,27 +236,27 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 1,
-                                        "column": 1,
-                                        "program": null
+                                        "line": 17,
+                                        "column": 49,
+                                        "program": "lambda_infer_type_param2.ets"
                                       },
                                       "end": {
-                                        "line": 1,
-                                        "column": 1,
-                                        "program": null
+                                        "line": 17,
+                                        "column": 59,
+                                        "program": "lambda_infer_type_param2.ets"
                                       }
                                     }
                                   }
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 1,
-                                    "column": 1,
+                                    "line": 17,
+                                    "column": 49,
                                     "program": "lambda_infer_type_param2.ets"
                                   },
                                   "end": {
-                                    "line": 1,
-                                    "column": 1,
+                                    "line": 17,
+                                    "column": 59,
                                     "program": "lambda_infer_type_param2.ets"
                                   }
                                 }

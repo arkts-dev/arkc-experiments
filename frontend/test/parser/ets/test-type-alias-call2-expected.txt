@@ -383,27 +383,27 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 1,
-                          "column": 1,
-                          "program": null
+                          "line": 20,
+                          "column": 45,
+                          "program": "test-type-alias-call2.ets"
                         },
                         "end": {
-                          "line": 1,
-                          "column": 1,
-                          "program": null
+                          "line": 20,
+                          "column": 46,
+                          "program": "test-type-alias-call2.ets"
                         }
                       }
                     }
                   ],
                   "loc": {
                     "start": {
-                      "line": 1,
-                      "column": 1,
+                      "line": 20,
+                      "column": 45,
                       "program": "test-type-alias-call2.ets"
                     },
                     "end": {
-                      "line": 1,
-                      "column": 1,
+                      "line": 20,
+                      "column": 46,
                       "program": "test-type-alias-call2.ets"
                     }
                   }
