@@ -375,29 +375,19 @@ static void FpToString(FpType number, std::string &resStr)
 
 std::string NumberLiteral::ToString() const
 {
-    std::string result {};
-    if (number_.IsInt()) {
-        IntegerToString(number_.GetInt(), result);
-    }
+    return Format(number_);
+}
 
-    if (number_.IsLong()) {
-        IntegerToString(number_.GetLong(), result);
-    }
-
-    if (number_.IsDouble()) {
-        FpToString(number_.GetDouble(), result);
-    }
-
-    if (number_.IsFloat()) {
-        FpToString(number_.GetFloat(), result);
-    }
-
-    if (number_.IsShort()) {
-        IntegerToString(number_.GetShort(), result);
-    }
-
-    if (number_.IsByte()) {
-        IntegerToString(static_cast<int32_t>(number_.GetByte()), result);
+std::string NumberLiteral::Format(const lexer::Number &number)
+{
+    ES2PANDA_ASSERT(!number.ConversionError());
+    std::string result;
+    if (number.IsInteger()) {
+        IntegerToString(number.GetLong(), result);
+    } else if (number.IsFloat()) {
+        FpToString(number.GetFloat(), result);
+    } else {
+        FpToString(number.GetDouble(), result);
     }
 
     ES2PANDA_ASSERT(!result.empty());

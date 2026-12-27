@@ -15,6 +15,7 @@
 
 #include "checker/accessorResolution.h"
 #include "checker/checkedOperations.h"
+#include "checker/constantValue.h"
 #include "checker/controlFlow.h"
 #include "checker/declarations.h"
 #include "checker/literalValue.h"
@@ -48,9 +49,6 @@
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/bigIntLiteral.h"
-#include "ir/expressions/literals/booleanLiteral.h"
-#include "ir/expressions/literals/charLiteral.h"
-#include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/unaryExpression.h"
@@ -61,7 +59,6 @@
 #include "util/diagnostic.h"
 
 #include <algorithm>
-#include <cmath>
 #include <unordered_set>
 
 namespace ark::es2panda::checker {
@@ -854,7 +851,6 @@ bool CheckReturnTypeNecessity(ir::MethodDefinition *node)
     return needReturnType;
 }
 
-// NOLINTBEGIN(readability-else-after-return)
 bool IsBigIntZeroLiteral(const ir::Expression *expr)
 {
     ES2PANDA_ASSERT(expr->IsBigIntLiteral());
@@ -863,25 +859,11 @@ bool IsBigIntZeroLiteral(const ir::Expression *expr)
 
 std::optional<bool> GetLiteralTruthiness(ir::Expression const *expr)
 {
-    if (expr->IsNullLiteral() || expr->IsUndefinedLiteral())
-        return false;
-    if (expr->IsBooleanLiteral())
-        return expr->AsBooleanLiteral()->Value();
-    if (expr->IsStringLiteral())
-        return !expr->AsStringLiteral()->Str().Empty();
-    if (expr->IsCharLiteral())
-        return expr->AsCharLiteral()->Char() != 0;
-    if (expr->IsBigIntLiteral())
-        return !IsBigIntZeroLiteral(expr);
-    if (expr->IsNumberLiteral()) {
-        auto const &number = expr->AsNumberLiteral()->Number();
-        if (number.ConversionError())
-            return std::nullopt;
-        return !number.IsZero() && !(number.IsReal() && std::isnan(number.GetDouble()));
+    if (auto value = constant::FromLiteral(expr)) {
+        return constant::Truthy(*value);
     }
     return std::nullopt;
 }
-// NOLINTEND(readability-else-after-return)
 
 static Type const *NullishComparisonOperand(Checker *checker, ir::Expression const *expression)
 {

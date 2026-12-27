@@ -16,6 +16,7 @@
 #include <optional>
 
 #include "checker/checker.h"
+#include "checker/constantOperations.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/type.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
@@ -527,15 +528,7 @@ static std::optional<lexer::Number> ImplicitValue(const ir::TSEnumMember *previo
     if (number.ConversionError() || !number.IsInteger()) {
         return std::nullopt;
     }
-    // Preserve the width of the addition before conversion to the enum base.
-    if (number.IsLong()) {
-        int64_t next;
-        __builtin_add_overflow(number.GetLong(), 1, &next);
-        return lexer::Number(next);
-    }
-    int32_t next;
-    __builtin_add_overflow(number.GetInt(), 1, &next);
-    return lexer::Number(next);
+    return checker::constant::Arithmetic(lexer::TokenType::PUNCTUATOR_PLUS, number, lexer::Number(1));
 }
 
 ir::AstNode *EnumLoweringPhase::LowerEnum(ir::TSEnumDeclaration *decl)

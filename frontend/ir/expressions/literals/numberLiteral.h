@@ -63,6 +63,7 @@ public:
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
     std::string ToString() const override;
+    static std::string Format(const lexer::Number &number);
 
     void Accept(ASTVisitorT *v) override
     {

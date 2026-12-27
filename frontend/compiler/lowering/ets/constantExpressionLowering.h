@@ -47,8 +47,6 @@ inline ir::Literal *AsSupportedLiteral(ir::Expression *const node)
 
 void ConvertEnumValues(util::DiagnosticEngine *de, ir::TSEnumDeclaration *decl);
 
-class NodeCalculator;
-
 class ConstantExpressionLoweringImpl final {
 public:
     explicit ConstantExpressionLoweringImpl(public_lib::Context *context) : context_(context) {}
@@ -259,8 +257,6 @@ private:
     std::vector<DNId> pretransformQueue_ {};
     // Result:
     std::map<ir::Expression *, ir::Expression *> replacements_ {};
-
-    friend NodeCalculator;
 };
 
 class ConstantExpressionLowering final : public PhaseForSourcePrograms {

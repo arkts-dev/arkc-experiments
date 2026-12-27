@@ -28,7 +28,55 @@ function letter(): char { return identity<char>(c'λ'); }
 function empty(): string | null { return null; }
 function truth(): boolean { return true; }
 
+function addBytes(x: byte, y: byte): int { return x + y; }
+function multiplyBytes(x: byte, y: byte): int { return x * y; }
+function addShorts(x: short, y: short): int { return x + y; }
+function power(base: double, exponent: double): double { return base ** exponent; }
+function divide(x: long, y: long): long { return x / y; }
+function remainder(x: long, y: long): long { return x % y; }
+
+function checkArithmetic(): void {
+    arktest.assertEQ((120 as byte) + (100 as byte), addBytes(120, 100));
+    arktest.assertEQ((120 as byte) * (3 as byte), multiplyBytes(120, 3));
+    arktest.assertEQ((30000 as short) + (10000 as short), addShorts(30000, 10000));
+    arktest.assertEQ((-2.0) ** 2.0, power(-2.0, 2.0));
+    arktest.assertEQ((-2.0) ** 3.0, power(-2.0, 3.0));
+    arktest.assertEQ((-0.0) ** -3, Double.NEGATIVE_INFINITY);
+    arktest.assertEQ(-9223372036854775808 / -1, divide(Long.MIN_VALUE, -1));
+    arktest.assertEQ(-9223372036854775808 % -1, remainder(Long.MIN_VALUE, -1));
+    arktest.assertEQ(-(-9223372036854775808), Long.MIN_VALUE);
+    arktest.assertEQ(1 << (33 as long), 2);
+    arktest.assertEQ(-1 >>> 1, 2147483647);
+    arktest.assertEQ((1 as long) << 65, 2);
+    arktest.assertFalse(0.0 / 0.0 == 0.0 / 0.0);
+    arktest.assertEQ(Double.bitCastToLong(0.0 / 0.0), 0x7ff8000000000000);
+    arktest.assertEQ(Double.bitCastToLong(-1.0 % 0.0), 0x7ff8000000000000);
+    arktest.assertEQ(Float.bitCastToInt(0.0f / 0.0f), 0x7fc00000);
+    arktest.assertEQ(Float.bitCastToInt(-1.0f % 0.0f), 0x7fc00000);
+}
+
+let observations: int = 0;
+function observe(): int { observations++; return 7; }
+
+function checkValues(): void {
+    const result: byte = 3 * 4 == 12 ? 60 + 50 : 1;
+    const alias: byte = result;
+    arktest.assertEQ(alias, 110);
+    arktest.assertEQ(`id=${123456789012345678901234567890n},${1 + 1},${false}`,
+                     "id=123456789012345678901234567890,2,false");
+    arktest.assertTrue(123456789012345678901234567890n == 123456789012345678901234567890n);
+    const selected = true ? 8 : observe();
+    arktest.assertEQ(selected, 8);
+    arktest.assertEQ(observations, 0);
+    const absent: undefined = undefined;
+    const emptyValue: null = null;
+    arktest.assertEQ(absent ?? 12, 12);
+    arktest.assertEQ(emptyValue ?? 13, 13);
+}
+
 function main(): void {
+    checkArithmetic();
+    checkValues();
     arktest.assertEQ(large() - 9007199254740992, 1);
     arktest.assertEQ(narrow(), 127);
     arktest.assertEQ(half(), 0.5f);
