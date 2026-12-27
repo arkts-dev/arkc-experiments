@@ -13,19 +13,20 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_EXPRESSION_LAMDBA_LOWERING_H
-#define ES2PANDA_COMPILER_LOWERING_EXPRESSION_LAMDBA_LOWERING_H
+#ifndef ES2PANDA_COMPILER_LOWERING_SYNTAX_LOWERING_H
+#define ES2PANDA_COMPILER_LOWERING_SYNTAX_LOWERING_H
 
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
 
-/* This phase may influence global variable and class property types, so ForDeclarations */
-class ExpressionLambdaConstructionPhase final : public PhaseForSourcePrograms {
+// Local rewrites that need neither scopes nor types. Generated syntax gets
+// its first scope together with the surrounding source.
+class SyntaxLowering final : public PhaseForAllPrograms {
 public:
     std::string_view Name() const override
     {
-        return "ExpressionLambdaConstruction";
+        return "SyntaxLowering";
     }
 
     bool PerformForProgram(parser::Program *program) override;

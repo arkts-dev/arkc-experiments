@@ -43,7 +43,6 @@
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/awaitExpression.h"
 #include "ir/expressions/callExpression.h"
-#include "ir/expressions/dummyNode.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/nullLiteral.h"

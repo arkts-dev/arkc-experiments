@@ -32,3 +32,11 @@ class D {
 interface E {
   [index: string]: Object
 }
+
+interface Rows {
+  [row: int]: string[][]
+}
+
+class Columns {
+  [column: string]: int[]
+}

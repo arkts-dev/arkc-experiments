@@ -42,7 +42,6 @@
 #include "ir/ets/typeReferencePart.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
-#include "ir/expressions/dummyNode.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"

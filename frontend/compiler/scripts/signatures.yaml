@@ -32,8 +32,6 @@ defines:
     ref: SET_INDEX_METHOD
   - name: $_iterator
     ref: ITERATOR_METHOD
-  - name: 'ambient_indexer'
-    ref: AMBIENT_INDEXER
   - name: 'main'
     ref: MAIN
   - name: ':'

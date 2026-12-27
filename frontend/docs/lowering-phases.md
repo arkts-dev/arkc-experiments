@@ -43,24 +43,11 @@ abstract class example {
 }
 ```
 
-- `DefaultParameterLowering`: handle functions with default parameters
-```
-class C {
-  f(x: string = "oh") {}
-}
-```
-converts into
-```
-class C {
-  public f() {
-    this.f("oh");
-  }
-
-  public f(x: string) {}
-}
-```
-
-- `AmbientLowering` creates getter and setter for each indexer method in ambient classes (14.3.1 spec point), e.g.:
+- `SyntaxLowering` rewrites local syntax in child-first order before
+  scope creation. It expands bracket types into lexical references to
+  `Array` or `ReadonlyArray`, except for annotation fields. It visits
+  both types in an ambient index signature before creating the getter
+  and setter.
 ```
 declare class A  {
   [index: number]: string  // indexer declaration
@@ -74,11 +61,10 @@ declare class A  {
 }
 ```
 
-- `ScopesInitPhase` creates lexical scopes and declaration bindings.
-
-- `OptionalLowering` evaluates the receiver once and splits the nullish case
-  from the selector. The checker can skip an unreachable selector.
-  The following example illustrates the control flow.
+- The same syntax pass expands optional chains. The generated block
+  evaluates the receiver once. A nullish receiver skips the selector
+  and its arguments at runtime. The checker still diagnoses independent
+  errors in skipped expressions.
 ```
 c?.f()
 ```
@@ -88,7 +74,8 @@ is replaced by
   ((gensym$_1 == null) ? undefined : gensym$_1.f())})
 ```
 
-- `ExpressionLambdaConstruction`: handle lambdas with expression bodies
+- An expression-bodied arrow becomes a block with a return. An explicit
+  primitive `void` return annotation produces an expression statement.
 ```
 (): int => 33
 ```
@@ -96,6 +83,15 @@ is replaced with
 ```
 (): int => { return 33 }
 ```
+
+- `DefaultParametersLowering` moves each initializer into a conditional
+  at the beginning of the body. The caller passes `undefined` for an
+  omitted argument. Initializers execute in parameter order, so a later
+  one can use an earlier result. Declaration output retains the written
+  parameter name and marks the parameter optional.
+
+- `ScopesInitPhase` creates lexical scopes and declaration bindings for
+  the resulting tree, including generated temporaries.
 
 - `InterfacePropertyDeclarationPhase`: handle property declarations in interfaces.
 ```

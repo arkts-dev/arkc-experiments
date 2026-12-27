@@ -176,25 +176,22 @@ void ParameterExpression::Dump(ir::SrcDumper *const dumper) const
     if (IsRestParameter()) {
         Spread()->Dump(dumper);
     } else {
-        ParameterExpression const *node = this;
-        //  NOTE (DZ): temporary solution until node history starts working properly
-        if (dumper->IsDeclgen() && OriginalNode() != nullptr) {
-            node = OriginalNode()->AsParameterExpression();
-        }
-
-        auto const ident = node->Ident();
+        auto const *ident = Ident();
         ES2PANDA_ASSERT(ident != nullptr);
-
-        auto const initializer = node->Initializer();
+        auto const *initializer = Initializer();
         // The implementation supplies the default. Callers only need to know that
         // the argument may be omitted, including for named constructors.
         const bool dumpDefault = initializer != nullptr && !dumper->IsDeclgen();
 
+        auto const *original = ident->OriginalNode();
+        if (dumper->IsDeclgen() && original != nullptr && original->IsIdentifier()) {
+            ident = original->AsIdentifier();
+        }
         ident->Dump(dumper);
 
         auto typeAnnotation = ident->AsAnnotatedExpression()->TypeAnnotation();
         if (typeAnnotation != nullptr) {
-            if (node->IsOptional() && !dumpDefault) {
+            if (IsOptional() && !dumpDefault) {
                 dumper->Add("?");
             }
 

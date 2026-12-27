@@ -13,39 +13,39 @@
  * limitations under the License.
  */
 
-#include "dummyNode.h"
+#include "ir/ts/indexSignature.h"
 
 #include "ir/astDump.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 
 namespace ark::es2panda::ir {
-void DummyNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb)
+
+void IndexSignature::TransformChildren(const NodeTransformer &cb)
 {
+    key_ = cb(key_)->AsExpression()->AsTypeNode();
+    value_ = cb(value_)->AsExpression()->AsTypeNode();
 }
 
-void DummyNode::Iterate([[maybe_unused]] const NodeTraverser &cb) const {}
-
-void DummyNode::Dump(ir::AstDumper *dumper) const
+void IndexSignature::Iterate(const NodeTraverser &cb) const
 {
-    dumper->Add({{"type", "DummyNode"},
-                 {"name", name_},
-                 {"indexName", indexName_},
-                 {"returnType", AstDumper::Optional(GetReturnTypeLiteral())}});
+    cb(key_);
+    cb(value_);
 }
 
-void DummyNode::Dump(ir::SrcDumper *dumper) const
+void IndexSignature::Dump(AstDumper *dumper) const
 {
-    if (!IsDeclareIndexer()) {
-        dumper->Add(name_.Utf8());
-        return;
-    }
+    dumper->Add({{"type", "IndexSignature"}, {"name", name_}, {"keyType", key_}, {"valueType", value_}});
+}
+
+void IndexSignature::Dump(SrcDumper *dumper) const
+{
     dumper->Add('[');
-    dumper->Add(indexName_.Utf8());
+    dumper->Add(name_.Utf8());
     dumper->Add(": ");
-    indexTypeAnno_->Dump(dumper);
+    key_->Dump(dumper);
     dumper->Add("]: ");
-    returnType_->Dump(dumper);
+    value_->Dump(dumper);
     dumper->Add(';');
 }
 

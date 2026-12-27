@@ -47,14 +47,14 @@ ir::ParameterExpression const *ParameterForDefaultInitializer(ir::AstNode const 
 static ir::Statement *TransformInitializer(public_lib::Context *ctx, ir::ParameterExpression *param)
 {
     auto *allocator = ctx->Allocator();
-    // Declaration emission and SDK clients read the original parameter through this link.
-    param->SetOriginalNode(param->Clone(allocator, param));
-
     auto *identifier = param->Ident();
     auto *initializer = param->Initializer();
     auto *annotation = param->TypeAnnotation();
     auto *incoming = Gensym(ctx);
     incoming->SetRange(identifier->Range());
+    // The local keeps the written name. Declaration output needs that name,
+    // but no copy of the initializer that moves into the prologue.
+    incoming->SetOriginalNode(identifier);
     param->SetIdent(incoming);
     incoming->SetTypeAnnotation(annotation);
     param->SetInitializer(nullptr);

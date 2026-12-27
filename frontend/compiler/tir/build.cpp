@@ -4594,16 +4594,15 @@ FunctionBody::FunctionBody(BodyBuilder const &builder, Span<Parameter const> par
 static bool InitializeParameter(BodyBuilder const &builder, ir::ParameterExpression *param,
                                 Span<ir::Statement *const> &statements, FunctionBody::Parameter &binding)
 {
-    auto *original = param->OriginalNode();
-    if (original == nullptr || !original->IsParameterExpression() ||
-        original->AsParameterExpression()->Initializer() == nullptr) {
+    auto const *written = param->Ident() == nullptr ? nullptr : param->Ident()->OriginalNode();
+    if (written == nullptr || !written->IsIdentifier()) {
         return param->Initializer() == nullptr;
     }
     if (statements.Empty() || ParameterForDefaultInitializer(statements[0]) != param) {
         return false;
     }
     auto const &decls = statements[0]->AsVariableDeclaration()->Declarators();
-    if (decls.size() != 1 || !builder.Statement(builder.root, statements[0])) {
+    if (decls.size() != 1 || decls.front()->Id() != written || !builder.Statement(builder.root, statements[0])) {
         return false;
     }
     auto *local = decls.front()->Id()->Variable();

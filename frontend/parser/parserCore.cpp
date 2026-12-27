@@ -30,7 +30,6 @@
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
-#include "ir/expressions/dummyNode.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/bigIntLiteral.h"
@@ -231,12 +230,8 @@ Parser::ClassBody Parser::ParseClassBody(ir::ClassDefinitionModifiers modifiers,
             if (CheckClassElement(property, ctor, properties)) {
                 continue;
             }
-            auto isIndexer = [](ir::AstNode *node) {
-                return node->IsDummyNode() && node->AsDummyNode()->IsDeclareIndexer();
-            };
-            if (std::any_of(properties.begin(), properties.end(),
-                            [&isIndexer](ir::AstNode *node) { return isIndexer(node); }) &&
-                isIndexer(property)) {
+            if (property->IsIndexSignature() &&
+                std::any_of(properties.begin(), properties.end(), [](auto *node) { return node->IsIndexSignature(); })) {
                 LogError(diagnostic::MORE_INDEXER, {}, property->Start());
                 continue;
             }

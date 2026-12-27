@@ -301,7 +301,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/topLevelStmts/globalClassHandler.cpp
   compiler/lowering/ets/topLevelStmts/globalDeclTransformer.cpp
   compiler/lowering/ets/topLevelStmts/topLevelStmts.cpp
-  compiler/lowering/ets/expressionLambdaLowering.cpp
   compiler/lowering/ets/extensionAccessorLowering.cpp
   compiler/lowering/ets/methodBridgesLowering.cpp
   compiler/lowering/ets/boxingForLocals.cpp
@@ -314,15 +313,13 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/initModuleLowering.cpp
   compiler/lowering/ets/interfacePropertyDeclarations.cpp
   compiler/lowering/ets/opAssignment.cpp
-  compiler/lowering/ets/ambientLowering.cpp
   compiler/lowering/ets/annotationCopyLowering.cpp
   compiler/lowering/ets/arrayConversionLowering.cpp
   compiler/lowering/ets/asyncMethodLowering.cpp
-  compiler/lowering/ets/optionalLowering.cpp
-  compiler/lowering/ets/resizableArrayLowering.cpp
   compiler/lowering/ets/fieldAccessorConstruction.cpp
   compiler/lowering/ets/interfaceObjectLiteralLowering.cpp
   compiler/lowering/ets/stringConstantsLowering.cpp
+  compiler/lowering/ets/syntaxLowering.cpp
   compiler/lowering/ets/enumLowering.cpp
   compiler/lowering/ets/setJumpTarget.cpp
   compiler/lowering/ets/unboxLowering.cpp
@@ -358,7 +355,6 @@ set(ES2PANDA_LIB_SRC
   ir/expressions/conditionalExpression.cpp
   ir/expressions/functionExpression.cpp
   ir/expressions/identifier.cpp
-  ir/expressions/dummyNode.cpp
   ir/expressions/literals/bigIntLiteral.cpp
   ir/expressions/literals/booleanLiteral.cpp
   ir/expressions/literals/charLiteral.cpp
@@ -432,6 +428,7 @@ set(ES2PANDA_LIB_SRC
   ir/ts/tsEnumDeclaration.cpp
   ir/ts/tsEnumMember.cpp
   ir/ts/tsInterfaceBody.cpp
+  ir/ts/indexSignature.cpp
   ir/ts/tsInterfaceDeclaration.cpp
   ir/ts/tsInterfaceHeritage.cpp
   ir/ts/tsModuleBlock.cpp

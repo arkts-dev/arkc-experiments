@@ -632,11 +632,13 @@ console.log(new View() instanceof Item, first(), second(), task());
 function x(): int { return 1; }
 function y(): int { return 2; }
 export {x as old, y as fresh};
+export function size(values: int[] = [1, 2], n: int = values.length): int { return n; }
 """)
     declaration = root / "app.d.ets"
     run(*args, "--generate-decl:enabled", f"--generate-decl:path={declaration}", entry)
     text = declaration.read_text()
     assert text.count("export { x as old, y as fresh };") == 1, text
+    assert "export function size(values?: Array<int>, n?: int): int;" in text, text
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)

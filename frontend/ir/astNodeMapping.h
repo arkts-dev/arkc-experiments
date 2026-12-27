@@ -61,7 +61,7 @@
     _(FUNCTION_DECLARATION, FunctionDeclaration)                                   \
     _(FUNCTION_EXPRESSION, FunctionExpression)                                     \
     _(IDENTIFIER, Identifier)                                                      \
-    _(DUMMYNODE, DummyNode)                                                        \
+    _(INDEX_SIGNATURE, IndexSignature)                                             \
     _(IF_STATEMENT, IfStatement)                                                   \
     _(IMPORT_DECLARATION, ImportDeclaration)                                       \
     RETIRED(IMPORT_EXPRESSION, ImportExpression)                                   \

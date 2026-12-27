@@ -15,7 +15,6 @@
 
 #include "checker/checker.h"
 #include "compiler/lowering/checkerPhase.h"
-#include "compiler/lowering/ets/ambientLowering.h"
 #include "compiler/lowering/ets/annotationCopyLowering.h"
 #include "compiler/lowering/ets/arrayConversionLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
@@ -26,7 +25,6 @@
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/enumLowering.h"
 #include "compiler/lowering/ets/exportAnonymousConst.h"
-#include "compiler/lowering/ets/expressionLambdaLowering.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
@@ -35,11 +33,10 @@
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/ets/opAssignment.h"
-#include "compiler/lowering/ets/optionalLowering.h"
-#include "compiler/lowering/ets/resizableArrayLowering.h"
 #include "compiler/lowering/ets/semanticLint.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
+#include "compiler/lowering/ets/syntaxLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/plugin_phase.h"
@@ -108,12 +105,9 @@ std::vector<Phase *> GetPhaseList()
         new ExportAnonymousConstPhase,
         new InitModuleLowering,
         new TopLevelStatements,
-        new ResizableArrayConvert,  // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
-        new ExpressionLambdaConstructionPhase,
+        new SyntaxLowering,
         new DefaultParametersLowering,
-        new AmbientLowering,
         new ScopesInitPhase,
-        new OptionalLowering,
         new DeclarationLint,
         new InterfacePropertyDeclarationsPhase,  // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
         new ConstantExpressionLowering,

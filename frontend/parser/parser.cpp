@@ -37,7 +37,6 @@
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
-#include "ir/expressions/dummyNode.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/nullLiteral.h"
@@ -59,6 +58,7 @@
 #include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/indexSignature.h"
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
@@ -1830,11 +1830,10 @@ ir::AstNode *Parser::ParseAmbientSignature(const lexer::SourcePosition &startPos
         return AllocBrokenStatement({startPos, Lexer()->GetToken().End()});
     }
 
-    auto dummyNode = AllocNode<ir::DummyNode>(compiler::Signatures::AMBIENT_INDEXER, indexName, returnType,
-                                              ir::DummyNodeFlag::INDEXER, typeAnno);
-    ES2PANDA_ASSERT(dummyNode != nullptr);
-    dummyNode->SetRange({startPos, Lexer()->GetToken().End()});
-    return dummyNode;
+    auto *signature = AllocNode<ir::IndexSignature>(indexName, typeAnno, returnType);
+    ES2PANDA_ASSERT(signature != nullptr);
+    signature->SetRange({startPos, Lexer()->GetToken().End()});
+    return signature;
 }
 
 util::StringView Parser::ParseIndexName()
