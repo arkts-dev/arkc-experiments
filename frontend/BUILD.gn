@@ -169,7 +169,6 @@ libes2panda_sources = [
   "compiler/lowering/ets/opAssignment.cpp",
   "compiler/lowering/ets/semanticLint.cpp",
   "compiler/lowering/ets/setJumpTarget.cpp",
-  "compiler/lowering/ets/stringConstantsLowering.cpp",
   "compiler/lowering/ets/syntaxLowering.cpp",
   "compiler/lowering/ets/topLevelStmts/globalClassHandler.cpp",
   "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.cpp",

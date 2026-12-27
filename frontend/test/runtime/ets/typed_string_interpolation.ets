@@ -61,6 +61,14 @@ function leftNested(): string {
     return printed(1, 3, "left") + `${numberAt(2)}` + printed(4, 5, "tail");
 }
 
+function groupedFragments(): string {
+    return printed(1, 2, "left") + "α" + "β" + ("[" + printed(3, 4, "right")) + "]" + "!";
+}
+
+function firstConversionThrows(): string {
+    return printed(1, 2, "", true) + "a" + ("b" + numberAt(3));
+}
+
 function fail(): never {
     mark(6);
     throw new Error("operand");
@@ -98,6 +106,12 @@ function main(): void {
     order = 0;
     arktest.assertEQ(leftNested(), "left42tail");
     arktest.assertEQ(order, 12345);
+    order = 0;
+    arktest.assertEQ(groupedFragments(), "leftαβ[right]!");
+    arktest.assertEQ(order, 1234);
+    order = 0;
+    expectFailure(firstConversionThrows, "conversion");
+    arktest.assertEQ(order, 12);
     order = 0;
     expectFailure(conversionThrows, "conversion");
     arktest.assertEQ(order, 12);

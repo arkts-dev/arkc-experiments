@@ -97,6 +97,7 @@
 #include "ir/ts/tsNonNullExpression.h"
 #include "util/helpers.h"
 #include "util/options.h"
+#include "util/ustring.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -105,6 +106,7 @@
 #include <array>
 #include <optional>
 #include <utility>
+#include <variant>
 
 namespace ark::es2panda::compiler {
 
@@ -2321,6 +2323,38 @@ LocalBinding BodyBuilder::Binding(ir::Expression const *expr) const
     return {adaptation == nullptr ? LocalSlot(function, expr) : nullptr};
 }
 
+static util::StringView const *StringFragment(tir::Value const *value)
+{
+    auto *constant = value->GetIf<tir::Constant>();
+    return constant != nullptr && constant->type->IsStringType() ? std::get_if<util::StringView>(&constant->data)
+                                                                 : nullptr;
+}
+
+// Only adjacent string constants in the selected operation can be joined.
+// In particular, keep conversions and right-hand additions in evaluation order.
+static void JoinStringFragments(BodyBuilder const &body, ArenaVector<tir::Value const *> &parts)
+{
+    size_t count = 0;
+    for (size_t i = 0; i < parts.size();) {
+        auto *part = parts[i++];
+        auto *first = StringFragment(part);
+        auto *next = first != nullptr && i < parts.size() ? StringFragment(parts[i]) : nullptr;
+        if (next == nullptr) {
+            parts[count++] = part;
+            continue;
+        }
+        util::UString text(*first, body.ctx->Allocator());
+        do {
+            text.Append(*next);
+            ++i;
+            next = i < parts.size() ? StringFragment(parts[i]) : nullptr;
+        } while (next != nullptr);
+        auto *type = body.ctx->GetChecker()->GlobalBuiltinStringType();
+        parts[count++] = body.Values(part->origin).CreateConstant({type, text.View()});
+    }
+    parts.resize(count);
+}
+
 static tir::Value const *BuildStringConcat(BodyBuilder const &body, ir::Expression const *expr,
                                            tir::Value const *previous = nullptr)
 {
@@ -2354,6 +2388,10 @@ static tir::Value const *BuildStringConcat(BodyBuilder const &body, ir::Expressi
         }
     } else if (!tir::VisitStringParts(expr, add)) {
         return nullptr;
+    }
+    JoinStringFragments(body, parts);
+    if (auto *only = parts.size() == 1 ? StringFragment(parts.front()) : nullptr) {
+        return body.Values(expr).CreateConstant({type, *only});
     }
     return body.Values(expr).CreateStringConcat({std::move(parts), type, op});
 }

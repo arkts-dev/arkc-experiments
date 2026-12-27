@@ -2187,6 +2187,34 @@ TEST_F(GlobalObjectTypeTest, TypedStringAdditionPreservesNumericAndNestedOperand
     FAIL() << "Missing typed body for format";
 }
 
+TEST_F(GlobalObjectTypeTest, TypedStringAdditionJoinsOnlyAdjacentFragments)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("fragments.ets", R"(
+        function format(i: int): string { return i + "a" + "b" + "c" + i + "d" + "e"; }
+    )", [&](public_lib::Context *ctx) { context = ctx; });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "format") {
+            continue;
+        }
+        ASSERT_NE(ReturnedValue(*body), nullptr);
+        auto *text = ReturnedValue(*body)->GetIf<tir::StringConcat>();
+        ASSERT_NE(text, nullptr);
+        ASSERT_EQ(text->parts.size(), 4U);
+        EXPECT_TRUE(text->parts[0]->Type()->IsIntType());
+        ASSERT_TRUE(text->parts[1]->Is<tir::Constant>());
+        EXPECT_EQ(std::get<util::StringView>(text->parts[1]->As<tir::Constant>().data), "abc");
+        EXPECT_TRUE(text->parts[2]->Type()->IsIntType());
+        ASSERT_TRUE(text->parts[3]->Is<tir::Constant>());
+        EXPECT_EQ(std::get<util::StringView>(text->parts[3]->As<tir::Constant>().data), "de");
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        return;
+    }
+    FAIL() << "Missing typed body for format";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedMemberAccessPreservesStorageAndDispatch)
 {
     public_lib::Context *context = nullptr;

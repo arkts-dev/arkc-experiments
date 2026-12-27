@@ -35,7 +35,6 @@
 #include "compiler/lowering/ets/opAssignment.h"
 #include "compiler/lowering/ets/semanticLint.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
-#include "compiler/lowering/ets/stringConstantsLowering.h"
 #include "compiler/lowering/ets/syntaxLowering.h"
 #include "compiler/lowering/ets/topLevelStmts/topLevelStmts.h"
 #include "compiler/lowering/ets/unboxLowering.h"
@@ -112,7 +111,6 @@ std::vector<Phase *> GetPhaseList()
         new InterfacePropertyDeclarationsPhase,  // NOTE(dkofanov): #32419 should be a PhaseForSourcePrograms.
         new ConstantExpressionLowering,
         new ArrayConversionLowering,
-        new StringConstantsLowering,
         new MetadataDeserializationPhase,
         new EnumLoweringPhase,
         new ResolveIdentifiers,

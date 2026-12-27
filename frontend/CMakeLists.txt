@@ -318,7 +318,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/asyncMethodLowering.cpp
   compiler/lowering/ets/fieldAccessorConstruction.cpp
   compiler/lowering/ets/interfaceObjectLiteralLowering.cpp
-  compiler/lowering/ets/stringConstantsLowering.cpp
   compiler/lowering/ets/syntaxLowering.cpp
   compiler/lowering/ets/enumLowering.cpp
   compiler/lowering/ets/setJumpTarget.cpp
