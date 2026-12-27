@@ -987,6 +987,38 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     source, entry = root / "library.ets", root / "app.ets"
     lib, app = root / "library.abc", root / "app.abc"
+    # A field implementing a property is declared once. The generated getter and
+    # setter still need to dispatch through that interface in a separate caller.
+    source.write_text("""module library
+export interface Counter { count: int; }
+export class Own implements Counter { count: int = 1; }
+export class Base { protected count: int = 2; }
+export class Inherited extends Base implements Counter {}
+""")
+    entry.write_text("""module app
+import { Counter, Own, Inherited } from "library";
+function bump(value: Counter): void { value.count += 10; }
+function main(): void {
+    const own = new Own();
+    const inherited = new Inherited();
+    bump(own);
+    bump(inherited);
+    console.log(own.count, inherited.count);
+}
+""")
+    args = [compiler, "--extension=ets", "--thread=0"]
+    run(*args, f"--arktsconfig={base_config}", "--emit-declaration", source, f"--output={lib}")
+    config = root / "arktsconfig.json"
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets"],
+                                  "compilerOptions": {"dependencies": {"library": {"path": str(lib)}}}}))
+    run(*args, f"--arktsconfig={config}", entry, f"--output={app}")
+    execute(app, lib, expected="11 12")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "library.ets", root / "app.ets"
+    lib, app = root / "library.abc", root / "app.abc"
     source.write_text("""module library
 export class Pair {
     static value: int = 1;

@@ -113,7 +113,8 @@ static ir::MethodDefinition *CreateFieldAccessorDeclaration(Context *ctx, ir::Cl
     if (field->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         modifiers |= ir::ModifierFlags::DECLARE;
     }
-    auto flags = ir::ScriptFunctionFlags::METHOD |
+    // The field already declares the property. Its runtime accessors must not redeclare it in an ABC.
+    auto flags = ir::ScriptFunctionFlags::METHOD | ir::ScriptFunctionFlags::SYNTHETIC |
                  (setter ? ir::ScriptFunctionFlags::SETTER
                          : ir::ScriptFunctionFlags::GETTER | ir::ScriptFunctionFlags::HAS_RETURN);
     ArenaVector<ir::Expression *> parameters(allocator->Adapter());
