@@ -62,7 +62,8 @@ public:
         options_->SetDebugInfo(enabled);
     }
 
-    static void SetUpTestCase();
+    static void SetUpTestSuite();
+    static void TearDownTestSuite();
 
     checker_alias::Checker *Checker()
     {

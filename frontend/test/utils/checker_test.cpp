@@ -23,13 +23,14 @@
 
 namespace test::utils {
 
-void CheckerTest::SetUpTestCase()
+void CheckerTest::SetUpTestSuite()
 {
-    // Several fixture suites can share one native executable and run in any
-    // order. They borrow the process allocator; none owns a second initialization.
-    if (!ark::es2panda::ScopedAllocatorsManager::IsInitialized()) {
-        ark::es2panda::ScopedAllocatorsManager::Initialize();
-    }
+    ark::es2panda::ScopedAllocatorsManager::Initialize();
+}
+
+void CheckerTest::TearDownTestSuite()
+{
+    ark::es2panda::ScopedAllocatorsManager::Finalize();
 }
 
 bool CheckerTest::CheckSource(std::string_view fileName, std::string_view src, const CheckHook &beforeCheck)

@@ -37,11 +37,6 @@ void ScopedAllocatorsManager::Finalize()
     mem::MemConfig::Finalize();
 }
 
-bool ScopedAllocatorsManager::IsInitialized()
-{
-    return mem::MemConfig::IsInitialized();
-}
-
 EHeap::EHeapSpace *EHeap::gEHeapSpace_ {};
 
 void EHeap::InitializeEHeapSpace()

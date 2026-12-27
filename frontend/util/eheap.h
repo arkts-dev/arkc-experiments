@@ -42,8 +42,6 @@ class ScopedAllocatorsManager final {
 public:
     static void Initialize();
     static void Finalize();
-    // legacy API
-    static bool IsInitialized();
 
     NO_COPY_SEMANTIC(ScopedAllocatorsManager);
     NO_MOVE_SEMANTIC(ScopedAllocatorsManager);
