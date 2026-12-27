@@ -13,9 +13,16 @@
  * limitations under the License.
  */
 /*---
-files: ['./export_class.ets']
+files: ['./export_class.ets', './export_class_1.ets']
 ---*/
 
+import * as aaa from './export_class_1'
 export * as aaa from './export_class'
 
-let tmp = new aaa.A();
+export function localValue(): int {
+    return new aaa.B().b
+}
+
+function main(): void {
+    arktest.assertEQ(localValue(), 2)
+}

@@ -18,4 +18,10 @@ files: ['./re_export_class.ets']
 
 import * as ns from './re_export_class'
 
-let temp = new ns.aaa.A();
+import { aaa, localValue } from './re_export_class'
+
+function main(): void {
+    arktest.assertEQ(new ns.aaa.A().a, 1)
+    arktest.assertEQ(new aaa.A().a, 1)
+    arktest.assertEQ(localValue(), 2)
+}

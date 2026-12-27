@@ -738,12 +738,26 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
 
 void ScopesInitPhase::VisitReExportDeclaration(ir::ReExportDeclaration *reExport)
 {
-    if (!reExport->GetResolvedImportDeclarations()->IsValid()) {
+    auto *edge = reExport->GetResolvedImportDeclarations();
+    if (!edge->IsValid()) {
         return;
     }
-    // Visit specifiers directly. A named namespace introduces its qualifier
-    // here, while selective exports are resolved by ValidateReexports.
-    Iterate(reExport->GetResolvedImportDeclarations());
+    // A namespace re-export has a declaration for downstream lookup, but
+    // does not introduce a lexical binding in the forwarding module.
+    for (auto *spec : edge->Specifiers()) {
+        if (!spec->IsImportNamespaceSpecifier()) {
+            continue;
+        }
+        auto *id = spec->AsImportNamespaceSpecifier()->Local();
+        if (id->Name().Empty() || id->Variable() != nullptr) {
+            continue;
+        }
+        auto *decl = Allocator()->New<varbinder::ImportDecl>(id->Name(), id->Name(), spec);
+        auto flags = varbinder::VariableFlags::READONLY | varbinder::VariableFlags::NAMESPACE;
+        auto *binding = Allocator()->New<varbinder::LocalVariable>(decl, flags);
+        binding->SetScope(Binder()->GetScope());
+        id->SetVariable(binding);
+    }
 }
 
 void ScopesInitPhase::VisitParameterExpression(ir::ParameterExpression *paramExpr)

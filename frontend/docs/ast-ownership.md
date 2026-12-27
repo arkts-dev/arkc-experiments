@@ -53,8 +53,8 @@ are established in separate phases between the bound hook and source checking.
   traversals. Resolution can follow those references separately.
 * Re-exports own their import declaration. Ordinary traversal reaches it
   once. Scope initialization visits the re-export specifiers without
-  declaring selective exports as locals. The namespace form still introduces
-  its qualifier. See [re-exports](import_export.md#65-re-export).
+  declaring forwarded names as locals. A namespace qualifier belongs to
+  the export only. See [re-exports](import_export.md#65-re-export).
 * Use an explicit list edit for insertion, deletion or reordering. Keep
   membership stable inside ordinary callbacks. The index-based block and
   class body loops also visit appended entries. Insertion before the cursor,

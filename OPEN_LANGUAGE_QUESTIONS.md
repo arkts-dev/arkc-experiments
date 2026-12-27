@@ -324,7 +324,7 @@ The checker accepts this pair.
 overload alongside the inherited setter? The checker currently accepts
 `derived.item = undefined` through the inherited setter in that case.
 
-**Open.** Should a wider field implement a setter-only interface?
+**Decision.** A wider field cannot implement a setter-only interface.
 
 ```ets
 class Item {}
@@ -332,11 +332,10 @@ interface Sink { set item(value: Item) }
 class Wide implements Sink { item: Object = new Item() }
 ```
 
-The checker rejects the field with ESE0319. A generated setter with the
-field's parameter type would have a different signature under question 80.
-A distinct adapter accepting exactly `Item` could store every permitted
-value. Should that adaptation require a user-written setter? Keeping the
-exact parameter rule avoids adding an implicit overload.
+The checker rejects the field with ESE0319. Its implicit setter would
+accept `Object`, while the interface requires an `Item` parameter. The
+signatures differ under question 80. Write an explicit setter accepting
+`Item` to store the value in a wider field.
 
 **Open.** May a field return a narrower reference type for a readonly
 interface property?
@@ -1836,15 +1835,11 @@ export * as lib from "./source"
 function use(): void { lib.f() }
 ```
 
-The compiler allows the call. The [namespace re-export test](frontend/test/runtime/ets/re_export_class/re_export_class.ets)
-relies on local access to the qualifier. A consumer importing `lib` from
-this module also gets the namespace.
+**Decision.** Reject the call with ESE0143. A re-export introduces a name
+for consumers only. To call `lib.f()` here, put
+`import * as lib from "./source"` before the re-export.
+An independent local name may also denote a different module.
 
-In contrast, `export {f as g} from "./source"` makes `g` available only
-to importers. A call to `g()` inside the forwarding module needs an
-independent local declaration or import. The
-[re-export syntax](runtime/plugins/ets/doc/spec/13_modules.rst)
-permits both forms and describes qualification of exports.
-
-**Open.** Should local access to a namespace qualifier require an explicit
-import as well? Until that decision the qualifier keeps its current behavior.
+The same lookup rule applies to `export {f as g} from "./source"`.
+See the [negative test](frontend/test/ast/parser/ets/re_export/namespace_not_local.ets)
+and the [importer](frontend/test/runtime/ets/re_export_class/import_class.ets).

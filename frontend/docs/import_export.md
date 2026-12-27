@@ -331,9 +331,11 @@ the enclosing export and skips ordinary import binding for its child.
 exports. An explicit export takes precedence over a wildcard. Reaching the
 same declaration along several paths does not introduce an ambiguity.
 
-The existing `export * as ns from "./source"` form also makes `ns` available
-in the forwarding module. [Question 87](../../OPEN_LANGUAGE_QUESTIONS.md#87-should-a-namespace-re-export-introduce-a-local-name)
-records the open language decision.
+A namespace re-export such as `export * as ns from "./source"` also
+leaves the forwarding module's scope alone. Its specifier owns the namespace
+binding used for export lookup. Code in that module can use `ns` if it
+imports or declares the name separately. A same-named local has no effect
+on what a consumer imports. See [question 87](../../OPEN_LANGUAGE_QUESTIONS.md#87-should-a-namespace-re-export-introduce-a-local-name).
 
 ### 6.6. Type exports
 

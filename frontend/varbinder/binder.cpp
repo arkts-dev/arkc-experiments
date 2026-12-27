@@ -757,6 +757,10 @@ std::pair<Variable *, const ir::AstNode *> Binder::FindExport(parser::Program *p
         const auto &aliases = program->Exports().aliases;
         auto found = aliases.find(name);
         const auto *alias = found == aliases.end() ? nullptr : found->second.declaration;
+        if (alias != nullptr && alias->IsImportNamespaceSpecifier()) {
+            auto *binding = alias->AsImportNamespaceSpecifier()->Local()->Variable();
+            return {binding, reexport != nullptr ? reexport : alias};
+        }
         bool forwarded = alias != nullptr && alias->IsResolvedImportDeclaration();
         auto local = alias == nullptr ? name : found->second.local;
         auto *variable = forwarded ? nullptr : FindModuleBinding(program, local, alias);
