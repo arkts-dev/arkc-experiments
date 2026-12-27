@@ -70,14 +70,16 @@ export class Owner {}
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     entry, abc = root / "app.ets", root / "app.abc"
-    # A runtime operand keeps the entire left-associative chain in the typed body.
-    chain = "start" + " + 3 - 1" * 4096
+    # Both chains reach flow analysis. Only the one starting with a parameter
+    # keeps all 24,000 operations in the typed body.
+    chain = " + 3 - 1" * 12000
     entry.write_text(f"""module app
-function compute(start: int): int {{ return {chain}; }}
-function main(): void {{ console.log(compute(7)); }}
+function compute(start: int): int {{ return start{chain}; }}
+function folded(): int {{ return 7{chain}; }}
+function main(): void {{ console.log(compute(7), folded()); }}
 """)
     run(compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}", entry, f"--output={abc}")
-    execute(abc, expected="8199")
+    execute(abc, expected="24007 24007")
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:

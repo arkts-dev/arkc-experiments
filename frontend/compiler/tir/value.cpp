@@ -445,8 +445,7 @@ static bool VerifyStatements(checker::TypeRelation *relation, ir::ScriptFunction
                              Locals &locals, ControlTargets &targets);
 
 static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
-                        std::unordered_set<varbinder::Variable const *> const &locals, Value const &value,
-                        checker::Type const *initializing = nullptr);
+                        Locals const &locals, Value const &value, checker::Type const *initializing = nullptr);
 
 static bool VerifyField(checker::TypeRelation *relation, ir::ScriptFunction const *function,
                         std::unordered_set<varbinder::Variable const *> const &locals, Field const &field)
@@ -709,15 +708,41 @@ static bool VerifyArrayAllocation(checker::TypeRelation *relation, ir::ScriptFun
     return VerifyValue(relation, function, locals, *array.fill) && Fits(relation, array.fill->Type(), element);
 }
 
-static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
-                        std::unordered_set<varbinder::Variable const *> const &locals, Value const &value,
-                        checker::Type const *initializing)
+static bool HasValidResult(checker::TypeRelation *relation, Value const &value)
 {
     auto *type = value.Type();
-    if (value.origin == nullptr || type == nullptr || type->IsTypeError() ||
-        &type->Domain() != &relation->GetChecker()->Types()) {
+    return value.origin != nullptr && type != nullptr && !type->IsTypeError() &&
+           &type->Domain() == &relation->GetChecker()->Types();
+}
+
+static bool VerifyArithmetic(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                             Locals const &locals, Arithmetic const *step)
+{
+    for (;;) {
+        auto matches = [&](Value const *input) {
+            return input->Type()->IsNeverType() || relation->IsIdenticalTo(input->Type(), step->type);
+        };
+        auto *left = step->left;
+        auto *right = step->right;
+        if (!Arithmetic::Supports(step->op, step->type) || left == nullptr || right == nullptr ||
+            !VerifyValue(relation, function, locals, *right) || !matches(right) ||
+            !HasValidResult(relation, *left) || !matches(left)) {
+            return false;
+        }
+        step = left->GetIf<Arithmetic>();
+        if (step == nullptr) {
+            return VerifyValue(relation, function, locals, *left);
+        }
+    }
+}
+
+static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction const *function,
+                        Locals const &locals, Value const &value, checker::Type const *initializing)
+{
+    if (!HasValidResult(relation, value)) {
         return false;
     }
+    auto *type = value.Type();
     auto valid = [&](Value const *input) {
         return input != nullptr && VerifyValue(relation, function, locals, *input);
     };
@@ -762,12 +787,7 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
         },
         [&](ArrayAccess const &array) { return VerifyArrayAccess(relation, function, locals, array); },
         [&](ArrayCopy const &copy) { return VerifyArrayCopy(relation, function, locals, copy); },
-        [&](Arithmetic const &binary) {
-            auto matches = [&](Value const *input) {
-                return valid(input) && (input->Type()->IsNeverType() || relation->IsIdenticalTo(input->Type(), type));
-            };
-            return Arithmetic::Supports(binary.op, type) && matches(binary.left) && matches(binary.right);
-        },
+        [&](Arithmetic const &binary) { return VerifyArithmetic(relation, function, locals, &binary); },
         [&](Unary const &unary) {
             return Unary::Supports(unary.op, type) && operand(unary.operand) &&
                    relation->IsIdenticalTo(unary.operand->Type(), type);

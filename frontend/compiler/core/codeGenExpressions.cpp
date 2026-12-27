@@ -37,6 +37,7 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
 #include "libarkbase/compat/macros.h"
+#include "libarkbase/utils/small_vector.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/es2pandaMacros.h"
@@ -48,7 +49,6 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
-#include <vector>
 
 namespace ark::es2panda::compiler {
 
@@ -397,7 +397,7 @@ void CodeGen::EmitValue(tir::Value const &value)
         },
         [&](tir::ArrayAccess const &array) { EmitArrayAccess(this, origin, array); },
         [&](tir::ArrayCopy const &copy) { EmitArrayCopy(origin, copy); },
-        [&](tir::Arithmetic const &binary) { EmitArithmetic(origin, binary); },
+        [&](tir::Arithmetic const &) { EmitArithmetic(value); },
         [&](tir::Unary const &unary) {
             EmitValue(*unary.operand);
             Unary(origin, unary.op);
@@ -1391,13 +1391,26 @@ void CodeGen::EmitImmediate(ir::AstNode const *origin, lexer::TokenType op, int3
     SetAccumulatorType(Checker()->GlobalIntType());
 }
 
-void CodeGen::EmitArithmetic(ir::AstNode const *origin, tir::Arithmetic const &binary)
+void CodeGen::EmitArithmetic(tir::Value const &value)
 {
     RegScope scope(this);
-    EmitValue(*binary.left);
-    if (GetAccumulatorType()->IsNeverType()) {
-        return;
+    SmallVector<tir::Value const *, 8U> steps;
+    auto *left = &value;
+    while (auto *binary = left->GetIf<tir::Arithmetic>()) {
+        steps.push_back(left);
+        left = binary->left;
     }
+
+    EmitValue(*left);
+    for (size_t i = steps.size(); i > 0 && !GetAccumulatorType()->IsNeverType(); --i) {
+        auto *step = steps[i - 1];
+        EmitArithmeticStep(step->origin, step->As<tir::Arithmetic>());
+    }
+}
+
+void CodeGen::EmitArithmeticStep(ir::AstNode const *origin, tir::Arithmetic const &binary)
+{
+    RegScope scope(this);
     auto *constant = binary.right->GetIf<tir::Constant>();
     if (constant != nullptr && binary.type->IsIntType()) {
         auto *value = std::get_if<int64_t>(&constant->data);

@@ -562,7 +562,8 @@ private:
         Sa().Emit<Cond>(node, ifFalse);
     }
 
-    void EmitArithmetic(ir::AstNode const *origin, tir::Arithmetic const &binary);
+    void EmitArithmetic(tir::Value const &value);
+    void EmitArithmeticStep(ir::AstNode const *origin, tir::Arithmetic const &binary);
     void EmitArithmetic(ir::AstNode const *origin, lexer::TokenType op, checker::Type const *type,
                         checker::Type const *result, VReg lhs);
     void EmitImmediate(ir::AstNode const *origin, lexer::TokenType op, int32_t value);

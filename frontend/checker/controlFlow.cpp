@@ -59,6 +59,7 @@
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
+#include "libarkbase/utils/small_vector.h"
 #include "util/helpers.h"
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
@@ -764,6 +765,31 @@ private:
         return next;
     }
 
+    FlowPoint EagerBinary(ir::BinaryExpression const *binary, FlowPoint next, Context const &context)
+    {
+        // Build backwards. Each left subexpression starts at the same entry but
+        // exits at its own conversion, before evaluation of the next operand.
+        SmallVector<FlowPoint, 8U> exits;
+        for (;;) {
+            auto result = Complete(binary, next, context, true, FlowOperation::NONE, BinaryResultCanThrow);
+            auto right = Build(binary->Right(), result, context);
+            next = Conversion(binary, right, context, BinaryLeftConversionCanThrow);
+            auto *left = binary->Left();
+            if (!left->IsBinaryExpression() || left->AsBinaryExpression()->IsLogical()) {
+                auto entry = Build(left, next, context);
+                for (size_t i = exits.size(); i > 0; --i) {
+                    Evaluation(binary, entry, exits[i - 1]);
+                    binary = binary->Parent()->AsBinaryExpression();
+                }
+                return entry;
+            }
+            if (bound_) {
+                exits.push_back(next);
+            }
+            binary = left->AsBinaryExpression();
+        }
+    }
+
     FlowPoint Expression(ir::Expression const *expression, FlowPoint next, Context const &context)
     {
         if (expression->IsTypeNode()) {
@@ -831,13 +857,7 @@ private:
                 auto result = Complete(expression, next, context, true);
                 return Nullish(binary->Left(), Build(binary->Right(), result, context), result, context);
             }
-            // Lowering evaluates the left operand, adapts its representation,
-            // then evaluates the right. String concatenation can also allocate
-            // after the left operand. Comparison and arithmetic follow both.
-            auto result = Complete(binary, next, context, true, FlowOperation::NONE, BinaryResultCanThrow);
-            auto right = Build(binary->Right(), result, context);
-            auto left = Conversion(binary, right, context, BinaryLeftConversionCanThrow);
-            return Build(binary->Left(), left, context);
+            return EagerBinary(binary, next, context);
         }
         if (expression->IsMemberExpression()) {
             return Lvalue(expression, Complete(expression, next, context, true), context, true);

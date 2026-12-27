@@ -2270,34 +2270,58 @@ static tir::Value const *BuildCoalesce(BodyBuilder const &body, ir::BinaryExpres
     return body.Values(expr).CreateCoalesce(body.Scope(), left, right, expr->TsType());
 }
 
-static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpression const *expr)
+static checker::Type const *ArithmeticType(checker::Checker *checker, ir::BinaryExpression const *expr)
 {
-    auto *checker = body.ctx->GetChecker();
     if (expr->OperationType() == nullptr) {
         return nullptr;
     }
     auto *type = checker->MaybeUnboxType(expr->OperationType());
-    auto op = expr->OperatorType();
-    if (!tir::Arithmetic::Supports(op, type)) {
+    return tir::Arithmetic::Supports(expr->OperatorType(), type) ? type : nullptr;
+}
+
+static tir::Value const *BuildArithmetic(BodyBuilder const &body, ir::BinaryExpression const *expr)
+{
+    auto *checker = body.ctx->GetChecker();
+    auto *type = ArithmeticType(checker, expr);
+    if (type == nullptr) {
         return nullptr;
     }
+
+    // Stop at a folded prefix or a change of representation. Walk back up
+    // through the original operators so evaluation order and widths survive.
+    auto *step = expr;
+    while (step->Left()->IsBinaryExpression()) {
+        auto *left = step->Left()->AsBinaryExpression();
+        auto *inner = ArithmeticType(checker, left);
+        if (inner == nullptr || inner->IsBigIntType() != type->IsBigIntType() || checker->ConstantValue(left)) {
+            break;
+        }
+        step = left;
+        type = inner;
+    }
+
     auto operand = [&](ir::Expression const *source) {
         return type->IsBigIntType() ? BuildBigIntOperand(body, source, false) : BuildScalarOperand(body, source);
     };
-    auto *left = operand(expr->Left());
-    if (left == nullptr || left->Type()->IsNeverType()) {
-        return left;
+    auto *value = operand(step->Left());
+    while (value != nullptr && !value->Type()->IsNeverType()) {
+        auto *right = operand(step->Right());
+        if (right == nullptr) {
+            return nullptr;
+        }
+        auto *target = checker->MaybeUnboxType(step->TsType());
+        auto *result = step == expr && type == target ? expr->TsType() : type;
+        value = body.Values(step).CreateBinary(step->OperatorType(), value, right, result);
+        if (type != target) {
+            value = PrimitiveOperand(body, value, target);
+        }
+        if (step == expr) {
+            break;
+        }
+        step = step->Parent()->AsBinaryExpression();
+        type = checker->MaybeUnboxType(step->OperationType());
     }
-    auto *right = operand(expr->Right());
-    if (right == nullptr) {
-        return nullptr;
-    }
-    // The destination may be narrower or wider than the operation.
-    auto *target = checker->MaybeUnboxType(expr->TsType());
-    if (type == target) {
-        return body.Values(expr).CreateBinary(op, left, right, expr->TsType());
-    }
-    return PrimitiveOperand(body, body.Values(expr).CreateBinary(op, left, right, type), target);
+    return value;
 }
 
 static varbinder::LocalVariable const *LocalSlot(ir::ScriptFunction const *function, ir::Expression const *expr)
