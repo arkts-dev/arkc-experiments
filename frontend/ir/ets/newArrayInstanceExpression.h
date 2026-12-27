@@ -17,11 +17,6 @@
 #define ES2PANDA_IR_NEW_ARRAY_INSTANCE_EXPRESSION_H
 
 #include "ir/expression.h"
-#include "checker/types/type.h"
-
-namespace ark::es2panda::checker {
-class Signature;
-}  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
 
@@ -72,29 +67,6 @@ public:
         return initializer_;
     }
 
-    [[nodiscard]] checker::Signature const *Signature() const noexcept
-    {
-        return defaultConstructorSignature_;
-    }
-
-    [[nodiscard]] checker::Signature const *Signature() noexcept
-    {
-        return defaultConstructorSignature_;
-    }
-
-    void SetDimension(ir::Expression *dimension) noexcept
-    {
-        dimension_ = dimension;
-        if (dimension_ != nullptr) {
-            dimension_->SetParent(this);
-        }
-    }
-
-    void SetSignature(checker::Signature const *signature) noexcept
-    {
-        defaultConstructorSignature_ = signature;
-    }
-
     [[nodiscard]] NewArrayInstanceExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -111,7 +83,6 @@ private:
     ir::TypeNode *typeReference_;
     ir::Expression *dimension_;
     ir::Expression *initializer_;
-    checker::Signature const *defaultConstructorSignature_ {};
 };
 }  // namespace ark::es2panda::ir
 

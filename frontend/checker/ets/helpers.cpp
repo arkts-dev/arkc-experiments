@@ -53,7 +53,6 @@
 #include "ir/base/scriptFunctionSignature.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/functionType.h"
-#include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
@@ -567,7 +566,7 @@ bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression
     } else if (init->IsObjectExpression()) {
         Expect(init, PreferredObjectTypeFromAnnotation(annotationType));
     } else if (init->IsConditionalExpression() || init->IsArrowFunctionExpression() ||
-               init->IsNewArrayInstanceExpression() || init->IsNewMultiDimArrayInstanceExpression()) {
+               init->IsNewMultiDimArrayInstanceExpression()) {
         // Use the resolved annotation so callbacks see applied alias arguments.
         Expect(init, annotationType);
     } else if (init->IsNumberLiteral() && !init->AsNumberLiteral()->Number().IsReal()) {
@@ -590,10 +589,7 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
         LogError(diagnostic::INVALID_TYPE_AS_VALUE, {init->AsTypeReference()->BaseName()->Name()}, init->Start());
     }
     if (typeAnnotation == nullptr) {
-        if (init->IsNewArrayInstanceExpression()) {
-            annotationType = checker::TypeResolver(this).Resolve(init->AsNewArrayInstanceExpression()->TypeReference());
-            annotationType = CreateResizableArrayType(annotationType);
-        } else if (init->IsNewMultiDimArrayInstanceExpression()) {
+        if (init->IsNewMultiDimArrayInstanceExpression()) {
             auto multiArray = init->AsNewMultiDimArrayInstanceExpression();
             annotationType = checker::TypeResolver(this).Resolve(multiArray->TypeReference());
             annotationType = CreateMultiDimResizableArrayType(annotationType, multiArray->Dimensions().size());

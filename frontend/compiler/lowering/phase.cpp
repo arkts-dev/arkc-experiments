@@ -16,7 +16,6 @@
 #include "checker/checker.h"
 #include "compiler/lowering/checkerPhase.h"
 #include "compiler/lowering/ets/annotationCopyLowering.h"
-#include "compiler/lowering/ets/arrayConversionLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/constantExpressionLowering.h"
@@ -108,7 +107,6 @@ std::vector<Phase *> GetPhaseList()
         new ScopesInitPhase,
         new DeclarationLint,
         new ConstantExpressionLowering,
-        new ArrayConversionLowering,
         new MetadataDeserializationPhase,
         new EnumLoweringPhase,
         new PrepareModuleDeclarations,

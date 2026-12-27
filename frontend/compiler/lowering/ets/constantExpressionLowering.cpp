@@ -22,7 +22,6 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
-#include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/primitiveType.h"
@@ -473,10 +472,6 @@ static ir::Expression *AsRValue(ir::Identifier *ident)
     if (auto arrexp = Cast<ir::ArrayExpression>(parent); (arrexp != nullptr) && isIn(arrexp->Elements())) {
         return rvnode;
     }
-    if (auto newarr = Cast<ir::NewArrayInstanceExpression>(parent);
-        (newarr != nullptr) && (newarr->Dimension() == rvnode)) {
-        return rvnode;
-    }
     if (auto ar = Cast<ir::NewMultiDimArrayInstanceExpression>(parent); (ar != nullptr) && isIn(ar->Dimensions())) {
         return rvnode;
     }
@@ -718,6 +713,19 @@ static void CheckModuleInitialization(public_lib::Context *context, parser::Prog
     }
 }
 
+static void CheckArrayDimension(util::DiagnosticEngine *de, const ir::AstNode *node)
+{
+    if ((!node->IsCallExpression() && !node->IsNewClassInstanceExpression()) ||
+        node->OriginalNode() == nullptr || !node->OriginalNode()->IsNewArrayInstanceExpression()) {
+        return;
+    }
+    auto *size = node->IsCallExpression() ? node->AsCallExpression()->Arguments().front()
+                                          : node->AsNewClassInstanceExpression()->GetArguments().front();
+    if (size->IsNumberLiteral() && size->AsNumberLiteral()->Number().GetDouble() < 0) {
+        de->LogDiagnostic(diagnostic::ARRAY_SIZE_IS_NEGATIVE, util::DiagnosticMessageParams {}, size->Start());
+    }
+}
+
 bool ConstantExpressionLoweringImpl::PerformForProgram(parser::Program *program)
 {
     program->Ast()->IterateRecursively([this](ir::AstNode *node) {
@@ -731,7 +739,7 @@ bool ConstantExpressionLoweringImpl::PerformForProgram(parser::Program *program)
     }
 
     // Preorder to match the "super"-expression.
-    program->Ast()->TransformChildrenRecursivelyPreorder(
+    program->Ast()->PreTransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [this](ir::AstNode *node) -> ir::AstNode * {
             if (!node->IsExpression()) {
@@ -748,7 +756,8 @@ bool ConstantExpressionLoweringImpl::PerformForProgram(parser::Program *program)
                 folded->AsNumberLiteral()->SetFolded();
             }
             return folded;
-        });
+        },
+        [this](ir::AstNode *node) { CheckArrayDimension(context_->diagnosticEngine, node); });
 
     if (program->HasModuleDeclaration() && !program->IsDeclarationModule()) {
         CheckModuleInitialization(context_, program);

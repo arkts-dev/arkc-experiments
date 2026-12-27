@@ -21,4 +21,4 @@ function main(): void {
 
 
 /* @@@ label Error Semantic error ESE0127: No matching call signature for create(Int, ...) */
-/* @@@ label Error Semantic error ESE0052: cls is abstract therefore cannot be instantiated. */
+/* @@? 19:29 Error Semantic error ESE0052: cls is abstract therefore cannot be instantiated. */

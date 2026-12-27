@@ -296,6 +296,19 @@ function main(): void { console.log(render(), greet()); }
         source.write_text(f"module some.library\nexport function read(): int {{ {local} return 7; }}")
         output = run(*args, error="ESY0040")
         assert output.count("ESY0040") == 1 and "[lib.ets:2:" in output, output
+    # Constant diagnostics are required even when the caller skips the body.
+    for body, code, column in (
+        ("let a = new int[1 - 2](3);", "ESE708183", 43),
+        ("let a = new int[1 - 2]((i: int) => i);", "ESE708183", 43),
+        ("const n: int = -1; let a = new int[n](3);", "ESE708183", 62),
+        ("const zero: int = 0; let x = 1 % zero;", "ESY0273", 56),
+        ("const n: byte = 100 + 50;", "ESE0345", 36),
+    ):
+        source.write_text("module some.library\nexport function read(): int { return 7; }\n"
+                          f"function unused(): void {{ {body} }}")
+        for path in (entry, source):
+            output = run(*args[:-1], path, error=code)
+            assert output.count(code) == 1 and f"[lib.ets:3:{column}]" in output, output
     source.write_text("module some.library")
     run(*args, error="ESE0356")
 

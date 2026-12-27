@@ -18,4 +18,4 @@ function foo(): void {
 }
 
 /* @@? 17:11 Error Semantic error ESE0127: No matching call signature for create(Double, Int) */
-/* @@? 17:11 Error Semantic error ESE0046: Type 'Double' is not compatible with type 'Int' at index 1 */
+/* @@? 17:19 Error Semantic error ESE0046: Type 'Double' is not compatible with type 'Int' at index 1 */

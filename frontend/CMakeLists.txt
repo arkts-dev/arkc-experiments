@@ -314,7 +314,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/interfacePropertyDeclarations.cpp
   compiler/lowering/ets/opAssignment.cpp
   compiler/lowering/ets/annotationCopyLowering.cpp
-  compiler/lowering/ets/arrayConversionLowering.cpp
   compiler/lowering/ets/asyncMethodLowering.cpp
   compiler/lowering/ets/fieldAccessorConstruction.cpp
   compiler/lowering/ets/interfaceObjectLiteralLowering.cpp

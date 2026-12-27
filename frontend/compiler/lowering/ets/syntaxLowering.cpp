@@ -21,6 +21,8 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/newArrayInstanceExpression.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
@@ -81,6 +83,36 @@ static ir::TypeReference *ArrayReference(public_lib::Context *ctx, ir::TSArrayTy
     modifiers &= ~ir::ModifierFlags::READONLY_PARAMETER;
     type->AddModifiers(modifiers);
     return type;
+}
+
+static ir::Expression *LowerArrayCreation(public_lib::Context *ctx, ir::NewArrayInstanceExpression *node)
+{
+    auto *allocator = ctx->Allocator();
+    auto *element = node->TypeReference();
+    auto *name = ctx->AllocNode<ir::Identifier>(Signatures::ARRAY, allocator);
+    auto *types = ctx->AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(&element, 1U));
+    name->SetRange(element->Range());
+    types->SetRange(element->Range());
+    ArenaVector<ir::Expression *> args({node->Dimension(), node->Initializer()}, allocator->Adapter());
+
+    // A callable supplied as a value fills each element. Only a written arrow runs per index.
+    ir::Expression *result = nullptr;
+    if (node->Initializer()->IsArrowFunctionExpression()) {
+        auto *part = ctx->AllocNode<ir::TypeReferencePart>(name, types, nullptr, allocator);
+        auto *array = ctx->AllocNode<ir::TypeReference>(part, allocator);
+        part->SetRange(element->Range());
+        array->SetRange(element->Range());
+        result = ctx->AllocNode<ir::NewClassInstanceExpression>(array, std::move(args));
+    } else {
+        auto *create = ctx->AllocNode<ir::Identifier>("create", allocator);
+        auto *callee = ctx->AllocNode<ir::MemberExpression>(name, create, ir::MemberExpressionKind::PROPERTY_ACCESS,
+                                                          false, false);
+        create->SetRange(element->Range());
+        callee->SetRange(element->Range());
+        result = ctx->AllocNode<ir::CallExpression>(callee, std::move(args), types, false);
+    }
+    result->SetRange(node->Range());
+    return result;
 }
 
 static void LowerArrowBody(public_lib::Context *ctx, ir::ScriptFunction *function)
@@ -213,6 +245,9 @@ bool SyntaxLowering::PerformForProgram(parser::Program *program)
         if (!source) {
             return node;
         }
+        if (node->IsNewArrayInstanceExpression()) {
+            return LowerArrayCreation(ctx, node->AsNewArrayInstanceExpression());
+        }
         if (node->IsArrowFunctionExpression()) {
             LowerArrowBody(ctx, node->AsArrowFunctionExpression()->Function());
         } else if (node->IsChainExpression() && module) {
@@ -237,7 +272,7 @@ bool SyntaxLowering::PostconditionForProgram(const parser::Program *program)
             const auto *function = node->AsArrowFunctionExpression()->Function();
             return function->HasBody() && function->Body()->IsExpression();
         }
-        if (node->IsIndexSignature()) {
+        if (node->IsIndexSignature() || node->IsNewArrayInstanceExpression()) {
             return true;
         }
         if (node->IsClassProperty() && node->Parent()->IsTSInterfaceBody()) {

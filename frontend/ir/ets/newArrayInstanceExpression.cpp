@@ -13,29 +13,20 @@
  * limitations under the License.
  */
 
+#include "ir/ets/newArrayInstanceExpression.h"
+
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
-#include "newArrayInstanceExpression.h"
+#include "util/nodeAllocator.h"
 
 namespace ark::es2panda::ir {
 void NewArrayInstanceExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode) {
-        typeReference_->SetTransformedNode(transformedNode);
-        typeReference_ = static_cast<TypeNode *>(transformedNode);
-    }
-
-    if (auto *transformedNode = cb(dimension_); dimension_ != transformedNode) {
-        dimension_->SetTransformedNode(transformedNode);
-        dimension_ = transformedNode->AsExpression();
-    }
-
-    if (auto *transformedNode = cb(initializer_); initializer_ != transformedNode) {
-        initializer_->SetTransformedNode(transformedNode);
-        initializer_ = transformedNode->AsExpression();
-    }
+    typeReference_ = cb(typeReference_)->AsExpression()->AsTypeNode();
+    dimension_ = cb(dimension_)->AsExpression();
+    initializer_ = cb(initializer_)->AsExpression();
 }
 
 void NewArrayInstanceExpression::Iterate(const NodeTraverser &cb) const
@@ -69,30 +60,11 @@ void NewArrayInstanceExpression::Dump(ir::SrcDumper *dumper) const
 
 NewArrayInstanceExpression *NewArrayInstanceExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const typeRef = typeReference_ != nullptr ? typeReference_->Clone(allocator, nullptr) : nullptr;
-    auto *const dimension = dimension_ != nullptr ? dimension_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const initializer =
-        initializer_ != nullptr ? initializer_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<NewArrayInstanceExpression>(typeRef, dimension, initializer);
+    auto *const clone = util::NodeAllocator::Alloc<NewArrayInstanceExpression>(
+        allocator, typeReference_->Clone(allocator, nullptr), dimension_->Clone(allocator, nullptr)->AsExpression(),
+        initializer_->Clone(allocator, nullptr)->AsExpression());
     ES2PANDA_ASSERT(clone);
-
-    if (typeRef != nullptr) {
-        typeRef->SetParent(clone);
-    }
-
-    if (dimension != nullptr) {
-        dimension->SetParent(clone);
-    }
-
-    if (initializer != nullptr) {
-        initializer->SetParent(clone);
-    }
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
-    clone->defaultConstructorSignature_ = defaultConstructorSignature_;
+    clone->SetParent(parent);
     clone->SetRange(Range());
 
     return clone;

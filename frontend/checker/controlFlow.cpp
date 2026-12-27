@@ -29,7 +29,6 @@
 #include "ir/base/property.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/destructuring.h"
-#include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -857,12 +856,6 @@ private:
         if (expression->IsNewClassInstanceExpression()) {
             auto arguments = Sequence(expression, Complete(expression, next, context, true), context, true);
             return Conversion(expression, arguments, context, ConstructorPacksRestBeforeArguments);
-        }
-        if (expression->IsNewArrayInstanceExpression()) {
-            auto *array = expression->AsNewArrayInstanceExpression();
-            auto fill = Build(array->Initializer(), Complete(array, next, context, true), context);
-            auto allocate = Add(FlowOperation::NONE, array, {fill, Exception(context)});
-            return Build(array->Dimension(), allocate, context);
         }
         if (expression->IsArrayExpression() || expression->IsObjectExpression() || expression->IsTemplateLiteral()) {
             // Array and object literals fill allocated storage. Template
