@@ -41,12 +41,15 @@ public:
         : Expression(AstNodeType::UNARY_EXPRESSION), argument_(argument), operator_(unaryOperator)
     {
     }
-    // NOTE (somasimon): these friend relationships can be removed once there are getters for private fields
-    friend class checker::NodeChecker;
 
     [[nodiscard]] lexer::TokenType OperatorType() const noexcept
     {
         return operator_;
+    }
+
+    [[nodiscard]] const checker::Type *OperationType() const noexcept
+    {
+        return operationType_;
     }
 
     [[nodiscard]] Expression *Argument() noexcept
@@ -77,7 +80,10 @@ public:
     }
 
 private:
+    friend class checker::NodeChecker;
+
     Expression *argument_;
+    const checker::Type *operationType_ {};
     lexer::TokenType operator_;
 };
 }  // namespace ark::es2panda::ir

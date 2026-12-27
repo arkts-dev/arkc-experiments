@@ -3377,8 +3377,11 @@ static tir::Value const *BuildAssertion(BodyBuilder const &body, ir::TSAsExpress
 static tir::Value const *BuildUnary(BodyBuilder const &body, ir::UnaryExpression const *expr)
 {
     auto *checker = body.ctx->GetChecker();
+    if (expr->OperationType() == nullptr) {
+        return nullptr;
+    }
     auto *source = expr->Argument();
-    auto *type = checker->MaybeUnboxType(expr->TsType());
+    auto *type = checker->MaybeUnboxType(expr->OperationType());
     auto op = expr->OperatorType();
     auto *input = type->IsBigIntType() ? body.Operand(source, source->TsType()) : BuildScalarOperand(body, source);
     if (input == nullptr || input->Type()->IsNeverType()) {
@@ -3387,7 +3390,8 @@ static tir::Value const *BuildUnary(BodyBuilder const &body, ir::UnaryExpression
     if (!tir::Unary::Supports(op, type) || (type->IsBigIntType() && !input->Type()->IsBigIntType())) {
         return nullptr;
     }
-    return body.Values(expr).CreateUnary(op, input, type);
+    auto *target = checker->MaybeUnboxType(expr->TsType());
+    return PrimitiveOperand(body, body.Values(expr).CreateUnary(op, input, type), target);
 }
 
 static tir::Value const *ConvertAssignedValue(BodyBuilder const &body, tir::Value const *value,

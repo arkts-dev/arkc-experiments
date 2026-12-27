@@ -2031,6 +2031,40 @@ TEST_F(GlobalObjectTypeTest, TypedArithmeticUsesTheCheckedOperandWidth)
     EXPECT_EQ(seen, 2U);
 }
 
+TEST_F(GlobalObjectTypeTest, TypedUnaryNarrowsAfterComplementWithoutFolding)
+{
+    public_lib::Context *context = nullptr;
+    InitializeChecker("narrow.ets", R"(
+        function narrow(): byte { return ~16; }
+    )", [&](public_lib::Context *ctx) {
+        context = ctx;
+        ctx->parserProgram->Ast()->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsUnaryExpression()) {
+                ctx->GetChecker()->ForgetConstant(node->AsUnaryExpression());
+            }
+        });
+    });
+    ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
+    for (auto const &[function, body] : context->bodies) {
+        if (function->Id()->Name() != "narrow") {
+            continue;
+        }
+        ASSERT_NE(ReturnedValue(*body), nullptr);
+        auto *conversion = ReturnedValue(*body)->GetIf<tir::Call>();
+        ASSERT_NE(conversion, nullptr);
+        EXPECT_TRUE(conversion->primitiveCast);
+        EXPECT_TRUE(conversion->site.result->IsByteType());
+        ASSERT_EQ(conversion->inputs.size(), 1U);
+        auto *unary = conversion->inputs.front()->GetIf<tir::Unary>();
+        ASSERT_NE(unary, nullptr);
+        EXPECT_EQ(unary->op, lexer::TokenType::PUNCTUATOR_TILDE);
+        EXPECT_TRUE(unary->type->IsIntType());
+        EXPECT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
+        return;
+    }
+    FAIL() << "Missing narrow body";
+}
+
 TEST_F(GlobalObjectTypeTest, TypedLocalUpdatesPreserveTheResultAndSlot)
 {
     public_lib::Context *context = nullptr;

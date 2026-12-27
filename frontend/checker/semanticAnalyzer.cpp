@@ -5049,22 +5049,16 @@ checker::Type *NodeChecker::Check(ir::UnaryExpression *expr)
         return expr->TsType();
     }
 
-    checker::Type *argType = checker->Analyzer().CheckNode(expr->argument_);
+    checker::Type *argType = checker->Analyzer().CheckNode(expr->Argument());
     const auto isCondExpr = expr->OperatorType() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK;
-    checker::Type *operandType = checker->ApplyUnaryOperatorPromotion(argType, isCondExpr);
-    if (argType != nullptr && argType->IsBigIntType()) {
-        switch (expr->OperatorType()) {
-            case lexer::TokenType::PUNCTUATOR_MINUS:
-            case lexer::TokenType::PUNCTUATOR_PLUS:
-            case lexer::TokenType::PUNCTUATOR_TILDE:
-                return expr->SetTsType(argType);
-            default:
-                break;
-        }
+    if (!isCondExpr && argType != nullptr && argType->IsBigIntType()) {
+        expr->SetTsType(argType);
+    } else {
+        SetTsTypeForUnaryExpression(checker, expr, checker->ApplyUnaryOperatorPromotion(argType, isCondExpr));
     }
 
-    SetTsTypeForUnaryExpression(checker, expr, operandType);
-
+    // A constant result may later acquire a narrower contextual type.
+    expr->operationType_ = expr->TsType();
     return expr->TsType();
 }
 
