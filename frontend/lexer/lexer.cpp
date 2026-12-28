@@ -166,9 +166,20 @@ util::StringView Lexer::SourceView(size_t begin, size_t end) const
     return source_.Substr(begin, end);
 }
 
+static void SkipCommentText(util::StringView::Iterator &it, bool multiline)
+{
+    for (auto cp = it.Peek(); cp < LEX_ASCII_MAX_BITS && cp != LEX_CHAR_LF && cp != LEX_CHAR_CR; cp = it.Peek()) {
+        if (multiline && cp == LEX_CHAR_ASTERISK) {
+            return;
+        }
+        it.Forward(1);
+    }
+}
+
 void Lexer::SkipMultiLineComment()
 {
     while (true) {
+        SkipCommentText(Iterator(), true);
         switch (Iterator().Next()) {
             case util::StringView::Iterator::INVALID_CP: {
                 LogError(diagnostic::UNTERMINATED_MULTI_LINE_COMMENT);
@@ -205,6 +216,7 @@ void Lexer::SkipSingleLineComment()
 {
     auto const begin = Iterator().Index();
     while (true) {
+        SkipCommentText(Iterator(), false);
         auto const end = Iterator().Index();
         switch (Iterator().Next()) {
             case util::StringView::Iterator::INVALID_CP:
@@ -1290,28 +1302,29 @@ bool Lexer::SkipWhiteSpacesHelperDefault(const char32_t &cp)
 
 void Lexer::SkipWhiteSpaces()
 {
+    auto &it = Iterator();
     while (true) {
-        auto cp = Iterator().Peek();
-
+        auto cp = it.Peek();
+        while (cp == LEX_CHAR_SP || cp == LEX_CHAR_TAB) {
+            it.Forward(1);
+            cp = it.Peek();
+        }
         switch (cp) {
             case LEX_CHAR_CR:
-                Iterator().Forward(1);
-
-                if (Iterator().Peek() != LEX_CHAR_LF) {
-                    Iterator().Backward(1);
+                it.Forward(1);
+                if (it.Peek() == LEX_CHAR_LF) {
+                    it.Forward(1);
                 }
-
-                [[fallthrough]];
+                pos_.nextTokenLine_++;
+                continue;
             case LEX_CHAR_LF:
-                Iterator().Forward(1);
+                it.Forward(1);
                 pos_.nextTokenLine_++;
                 continue;
             case LEX_CHAR_VT:
             case LEX_CHAR_FF:
-            case LEX_CHAR_SP:
-            case LEX_CHAR_TAB:
             case LEX_CHAR_NEXT_LINE:
-                Iterator().Forward(1);
+                it.Forward(1);
                 continue;
             case LEX_CHAR_SLASH:
                 if (!SkipWhiteSpacesHelperSlash(&cp)) {

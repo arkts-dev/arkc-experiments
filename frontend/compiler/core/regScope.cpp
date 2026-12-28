@@ -42,9 +42,7 @@ void RegScope::DebuggerCloseScope()
 
     auto &range = cg_->ScopeInsnRange(cg_->scope_);
     if (range.first == nullptr && insStartIndex_ < insns.size()) {
-        auto it = insns.begin();
-        std::advance(it, insStartIndex_);
-        range.first = *it;
+        range.first = insns[insStartIndex_];
     }
     range.second = insns.back();
 }

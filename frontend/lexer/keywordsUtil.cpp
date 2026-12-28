@@ -205,48 +205,49 @@ void KeywordsUtil::ScanIdentifierStart(const Keywords *kws, char32_t cp)
 
 void KeywordsUtil::ScanIdContinue()
 {
+    auto &it = Iterator();
+    auto &token = lexer_->GetToken();
     util::UString ident(lexer_->Allocator());
-    size_t startPos = lexer_->GetToken().Start().index;
-
+    auto escapeEnd = token.Start().index;
     if (HasEscape()) {
         ident.Append(cp_);
-        startPos = Iterator().Index();
+        escapeEnd = it.Index();
     }
 
-    auto escapeEnd = startPos;
-
     while (true) {
-        if (Iterator().Peek() == LEX_CHAR_BACKSLASH) {
-            ident.Append(lexer_->SourceView(escapeEnd, Iterator().Index()));
-
-            auto cp = ScanUnicodeEscapeSequence();
+        auto cp = it.Peek();
+        while (cp < LEX_ASCII_MAX_BITS && (ASCII_FLAGS[cp] & AsciiFlags::ID_CONTINUE) != 0) {
+            it.Forward(1);
+            cp = it.Peek();
+        }
+        if (cp == LEX_CHAR_BACKSLASH) {
+            ident.Append(lexer_->SourceView(escapeEnd, it.Index()));
+            cp = ScanUnicodeEscapeSequence();
             if (!IsIdentifierPart(cp)) {
                 lexer_->LogError(diagnostic::INVALID_IDENTIFIER_PART);
             }
-
-            escapeEnd = Iterator().Index();
+            escapeEnd = it.Index();
             ident.Append(cp);
             continue;
         }
-
-        size_t cpSize {};
-        auto cp = Iterator().PeekCp(&cpSize);
-        if (!IsIdentifierPart(cp) &&
-            (cp != LEX_CHAR_PERCENT || (Flags() & NextTokenFlags::CHAR_PERCENT_ALLOWED) == 0)) {
+        if (cp == LEX_CHAR_PERCENT && (Flags() & NextTokenFlags::CHAR_PERCENT_ALLOWED) != 0) {
+            it.Forward(1);
+            continue;
+        }
+        size_t width {};
+        if (cp < LEX_ASCII_MAX_BITS || !it.HasNext() || !IsIdentifierPart(it.PeekCp(&width))) {
             break;
         }
-
-        Iterator().Forward(cpSize);
+        it.Forward(width);
     }
 
-    lexer_->GetToken().type_ = TokenType::LITERAL_IDENT;
-    lexer_->GetToken().keywordType_ = TokenType::LITERAL_IDENT;
-
+    token.type_ = TokenType::LITERAL_IDENT;
+    token.keywordType_ = TokenType::LITERAL_IDENT;
     if (HasEscape()) {
-        ident.Append(lexer_->SourceView(escapeEnd, Iterator().Index()));
-        lexer_->GetToken().src_ = ident.View();
+        ident.Append(lexer_->SourceView(escapeEnd, it.Index()));
+        token.src_ = ident.View();
     } else {
-        lexer_->GetToken().src_ = lexer_->SourceView(startPos, Iterator().Index());
+        token.src_ = lexer_->SourceView(token.Start().index, it.Index());
     }
 }
 

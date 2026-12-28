@@ -53,12 +53,12 @@ const ir::AstNode *CodeGen::RootNode() const noexcept
     return rootNode_;
 }
 
-SArenaList<IRNode *> &CodeGen::Insns() noexcept
+SArenaVector<IRNode *> &CodeGen::Insns() noexcept
 {
     return insns_;
 }
 
-const SArenaList<IRNode *> &CodeGen::Insns() const noexcept
+const SArenaVector<IRNode *> &CodeGen::Insns() const noexcept
 {
     return insns_;
 }

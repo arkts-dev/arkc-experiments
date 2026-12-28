@@ -116,8 +116,8 @@ public:
     [[nodiscard]] const varbinder::Scope *Scope() const noexcept;
     [[nodiscard]] const ir::AstNode *RootNode() const noexcept;
 
-    [[nodiscard]] SArenaList<IRNode *> &Insns() noexcept;
-    [[nodiscard]] const SArenaList<IRNode *> &Insns() const noexcept;
+    [[nodiscard]] SArenaVector<IRNode *> &Insns() noexcept;
+    [[nodiscard]] const SArenaVector<IRNode *> &Insns() const noexcept;
 
     [[nodiscard]] VReg AllocReg();
     [[nodiscard]] VReg AllocRegWithType(const checker::Type *type);
@@ -160,17 +160,6 @@ public:
     [[nodiscard]] public_lib::Context *Context() const noexcept;
 
     [[nodiscard]] uint32_t GetSpillDebugOffset() const noexcept;
-
-
-    const SArenaList<IRNode *> &GetInsns() const noexcept
-    {
-        return insns_;
-    }
-
-    void SetInsns(const SArenaList<IRNode *> &insns)
-    {
-        insns_ = insns;
-    }
 
     void AddSpillRegsToUsedRegs(VReg::Index spillRegs)
     {
@@ -224,8 +213,7 @@ private:
     varbinder::FunctionScope *topScope_ {};
     varbinder::Scope *scope_ {};
     const ir::AstNode *rootNode_ {};
-    // NOTE(mbolshov): Refector to ArenaDeque
-    SArenaList<IRNode *> insns_;
+    SArenaVector<IRNode *> insns_;
     SArenaVector<CatchTable *> catchList_;
     uint32_t catchDepth_ {};
     TypeMap typeMap_;

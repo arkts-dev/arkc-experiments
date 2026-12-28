@@ -42,6 +42,21 @@ def execute(entry, *libraries, expected="ready\n25 13"):
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
+    entry, app = root / "app.ets", root / "app.abc"
+    args = [compiler, "--extension=ets", f"--arktsconfig={base_config}", entry, f"--output={app}"]
+    # Mix ASCII runs, escaped identifier parts and Unicode line separators.
+    prefix = ("module app\r\n/* abc * Δ\u2028def */\tfunction main(): void {\r"
+              "\tlet left\\u0041β2: int = 42 // comment 終\u2029")
+    entry.write_bytes((prefix + "  console.log(leftAβ2)\n} // end").encode())
+    run(*args)
+    execute(app, expected="42")
+    entry.write_bytes((prefix + "  console.log(missing)\n}").encode())
+    diagnostic = run(*args, error="Unresolved reference missing")
+    assert "[app.ets:5:15]" in diagnostic, diagnostic
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
     config = root / "arktsconfig.json"
     config.write_text(json.dumps({"compilerOptions": {"baseUrl": "."}}))
     entry, abc = root / "app.ets", root / "app.abc"

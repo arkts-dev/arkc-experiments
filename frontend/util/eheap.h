@@ -494,8 +494,6 @@ using SArenaMap = std::map<Key, T, Compare, ark::ArenaAllocatorAdapter<std::pair
 template <class Key, class T, class Hash = std::hash<Key>, class KeyEqual = std::equal_to<Key>>
 using SArenaUnorderedMap =
     std::unordered_map<Key, T, Hash, KeyEqual, ark::ArenaAllocatorAdapter<std::pair<const Key, T>, false>>;
-template <class T>
-using SArenaList = std::list<T, ark::ArenaAllocatorAdapter<T, false>>;
 using SArenaString = std::basic_string<char, std::char_traits<char>, ark::ArenaAllocatorAdapter<char>>;
 
 }  // namespace eallocator_replacer

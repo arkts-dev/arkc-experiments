@@ -58,7 +58,7 @@ public:
 
 private:
     SArenaAllocator arena_ {ScopedAllocatorsManager::CreateAllocator()};
-    SArenaList<IRNode *> instructions_ {arena_.Adapter()};
+    SArenaVector<IRNode *> instructions_ {arena_.Adapter()};
     const ir::AstNode *entryOrigin_ {};
     uint32_t totalRegs_ {};
     ProgramElement programElement_;

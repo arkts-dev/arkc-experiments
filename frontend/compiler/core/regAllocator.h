@@ -111,8 +111,8 @@ public:
 
 private:
     void Run(IRNode *ins, uint32_t realRegCount);
-    void AdjustInsSpill(const Span<VReg *> &registers, IRNode *ins, SArenaList<IRNode *> &newInsns);
-    void AdjustRangeInsSpill(IRNode *ins, SArenaList<IRNode *> &newInsns);
+    void AdjustInsSpill(const Span<VReg *> &registers, IRNode *ins, SArenaVector<IRNode *> &newInsns);
+    void AdjustRangeInsSpill(IRNode *ins, SArenaVector<IRNode *> &newInsns);
     bool CheckFinalInsNeedSpill();
 };
 

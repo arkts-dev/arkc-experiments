@@ -153,7 +153,7 @@ void RegAllocator::Run(IRNode *const ins, uint32_t realRegCount)
 
 bool RegAllocator::CheckFinalInsNeedSpill()
 {
-    const auto &insns = GetCodeGen().GetInsns();
+    const auto &insns = GetCodeGen().Insns();
     return std::all_of(insns.begin(), insns.end(), [this](IRNode *ins) {
         uint32_t checkRegCnt = 0;
         if (!ins->IsRangeInst()) {
@@ -183,8 +183,9 @@ void RegAllocator::AdjustInsRegWhenHasSpill()
     ES2PANDA_ASSERT(spillRegCount + GetCodeGen().GetRegsNum() < VReg::REG_MAX);
     GetCodeGen().AddSpillRegsToUsedRegs(spillRegCount);
 
-    SArenaList<IRNode *> newInsns(GetCodeGen().Allocator()->Adapter());
-    auto &insns = GetCodeGen().GetInsns();
+    auto &insns = GetCodeGen().Insns();
+    SArenaVector<IRNode *> newInsns(insns.get_allocator());
+    newInsns.reserve(insns.size());
     const auto funcRegsNum = GetCodeGen().GetRegsNum();
 
     for (auto *ins : insns) {
@@ -217,7 +218,7 @@ void RegAllocator::AdjustInsRegWhenHasSpill()
         }
     }
 
-    GetCodeGen().SetInsns(newInsns);
+    insns.swap(newInsns);
     Spiller().ResetSpill();
 }
 
@@ -232,7 +233,7 @@ public:
 };
 // NOLINTEND(misc-non-private-member-variables-in-classes)
 
-void RegAllocator::AdjustInsSpill(const Span<VReg *> &registers, IRNode *ins, SArenaList<IRNode *> &newInsns)
+void RegAllocator::AdjustInsSpill(const Span<VReg *> &registers, IRNode *ins, SArenaVector<IRNode *> &newInsns)
 {
     VReg::Index spillIndex = VReg::REG_START;
     std::vector<DstRegSpillInfo> dstRegSpills;
@@ -308,7 +309,7 @@ void RangeRegAllocator::Run(IRNode *const ins, [[maybe_unused]] VReg rangeStart,
     PushBack(ins);
 }
 
-void RegAllocator::AdjustRangeInsSpill(IRNode *ins, SArenaList<IRNode *> &newInsns)
+void RegAllocator::AdjustRangeInsSpill(IRNode *ins, SArenaVector<IRNode *> &newInsns)
 {
     const auto realRegCount = ins->GetRealRegCount();
 
