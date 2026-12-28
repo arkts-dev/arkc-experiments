@@ -30,6 +30,7 @@
 #include "libarkfile/file-inl.h"
 #include "parser/parser.h"
 #include "parser/program/program.h"
+#include "schemaMetadataGenerated.h"
 #include "util/arktsconfig.h"
 #include "util/diagnostic.h"
 #include "util/diagnosticEngine.h"
@@ -837,11 +838,19 @@ struct ImportPathManager::AbcFile {
             for (auto id : file->GetExported()) {
                 modules.emplace(ExtractMnameFromPandafile(*file, panda_file::File::EntityId(id)), id);
             }
+            if (file->IsMetadataUsed()) {
+                auto bytes = file->GetMetadata();
+                flatbuffers::Verifier verifier(bytes.data(), bytes.size());
+                if (Metadata::VerifyRootBuffer(verifier)) {
+                    metadata = Metadata::GetRoot(bytes.data());
+                }
+            }
         }
     }
 
     std::unique_ptr<const panda_file::File> file;
     std::unordered_map<std::string, uint32_t> modules;
+    const Metadata::Root *metadata {};
 };
 
 ImportPathManager::~ImportPathManager() = default;
@@ -911,7 +920,20 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
         }
     }
     if (abc->file->IsMetadataUsed()) {
+        if (abc->metadata == nullptr) {
+            DE()->LogDiagnostic(diagnostic::INVALID_BINARY_METADATA, DiagnosticMessageParams {path}, srcPos_);
+            return nullptr;
+        }
         auto bytes = abc->file->GetMetadata();
+        if (auto *index = abc->metadata->modules()) {
+            auto *entry = index->LookupByKey(info->moduleName_.c_str());
+            if (entry == nullptr) {
+                DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE, DiagnosticMessageParams {info->ResolvedSource()},
+                                    srcPos_);
+                return nullptr;
+            }
+            bytes = Span<const uint8_t>(entry->data()->data(), entry->data()->size());
+        }
         info->SetData<ModuleKind::METADATA_DECL, false>(path, {bytes.begin(), bytes.end()});
         return IntroduceProgram(*info);
     }

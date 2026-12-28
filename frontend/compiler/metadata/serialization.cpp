@@ -364,25 +364,49 @@ void MetadataSerializationPhase::ProcessStatement(FlatBufferBuilder &builder, co
     }
 }
 
-bool MetadataSerializationPhase::PerformForProgram(parser::Program *program)
+std::vector<uint8_t> MetadataSerializationPhase::SerializeModule(const parser::Program &program)
 {
-    // The simultaneous driver has no declarations of its own. Serializing
-    // it last would replace the input module's metadata with an empty root.
-    if (!Options()->IsEmitMetadata() || !program->Is<util::ModuleKind::MODULE>()) {
-        return true;
-    }
-
     FlatBufferBuilder builder;
     std::vector<Offset<Metadata::ClassDecl>> classes;
     std::vector<Offset<Metadata::AnnotationDecl>> annotations;
     std::vector<Offset<Metadata::EnumDecl>> enums;
 
-    for (auto &stmt : program->Ast()->Statements()) {
+    for (auto &stmt : program.Ast()->Statements()) {
         ProcessStatement(builder, *stmt, classes, annotations, enums);
     }
+    return GetMetadataBytes(builder, classes, annotations, enums);
+}
 
-    Context()->metadata = GetMetadataBytes(builder, classes, annotations, enums);
-
+bool MetadataSerializationPhase::Perform()
+{
+    if (!Options()->IsEmitMetadata()) {
+        return true;
+    }
+    std::vector<const parser::Program *> programs;
+    ProgramsToBeEmittedSelector::Apply(Context(), [&programs](parser::Program *program) {
+        if (program->Is<util::ModuleKind::MODULE>()) {
+            programs.push_back(program);
+        }
+    });
+    if (programs.size() == 1U) {
+        Context()->metadata = SerializeModule(*programs.front());
+        return true;
+    }
+    FlatBufferBuilder builder;
+    std::vector<Offset<Metadata::Module>> modules;
+    for (auto *program : programs) {
+        auto name = builder.CreateString(std::string(program->ModuleName()));
+        auto data = builder.CreateVector(SerializeModule(*program));
+        modules.push_back(Metadata::CreateModule(builder, name, data));
+    }
+    auto index = builder.CreateVectorOfSortedTables(&modules);
+    auto empty = builder.CreateVector(std::vector<Offset<Metadata::ClassDecl>> {});
+    Metadata::RootBuilder root(builder);
+    root.add_classes(empty);
+    root.add_modules(index);
+    Metadata::FinishRootBuffer(builder, root.Finish());
+    const auto bytes = builder.GetBufferSpan();
+    Context()->metadata.assign(bytes.begin(), bytes.end());
     return true;
 }
 
