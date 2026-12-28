@@ -25,6 +25,7 @@
 #include "checker/types/type.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/runtimeTypeEncoding.h"
+#include "compiler/tir/value.h"
 #include "emitter.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -53,6 +54,7 @@
 #include <mutex>
 #include <set>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -115,8 +117,8 @@ public:
     {
         return reachable_.count(std::string(name)) != 0;
     }
-    // Static and instance fields can share a qualified name.
-    std::unordered_set<ir::ClassProperty const *> fields;
+    // Key by storage declaration since static and instance fields can share a name.
+    std::unordered_map<ir::ClassProperty const *, std::string> fields;
 
     NO_COPY_SEMANTIC(EmitterDependencies);
     NO_MOVE_SEMANTIC(EmitterDependencies);
@@ -281,9 +283,15 @@ Emitter::~Emitter()
     delete prog_;
 }
 
-void Emitter::AddDependence(detail::EmitterDependencies *dependencies, ir::ClassProperty const *field)
+util::StringView Emitter::FieldReference(detail::EmitterDependencies *dependencies, tir::FieldLayout const &field)
 {
-    dependencies->fields.insert(field);
+    auto [it, inserted] = dependencies->fields.try_emplace(field.declaration);
+    if (inserted) {
+        auto const &owner = checker::RuntimeTypeQuery(field.owner->Domain()).GetForEmission(field.owner);
+        dependencies->AddDependence(owner.name.Mutf8());
+        it->second.assign(owner.name.Utf8()).append(Signatures::METHOD_SEPARATOR).append(field.name.Utf8());
+    }
+    return util::StringView(it->second);
 }
 
 std::string const &Emitter::AddDependence(detail::EmitterDependencies *dependencies, std::string const &str)

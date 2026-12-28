@@ -63,6 +63,10 @@ struct Record;
 class AnnotationData;
 }  // namespace ark::pandasm
 
+namespace ark::es2panda::tir {
+struct FieldLayout;
+}  // namespace ark::es2panda::tir
+
 namespace ark::es2panda::compiler {
 namespace detail {
 class EmitterDependencies;
@@ -149,7 +153,7 @@ public:
     std::vector<pandasm::AnnotationData> GenCustomAnnotations(detail::EmitterDependencies *dependencies,
         const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName);
     pandasm::AnnotationData GenAnnotationAsync(detail::EmitterDependencies *dependencies, ir::ScriptFunction *scriptFunc);
-    void AddDependence(detail::EmitterDependencies *dependencies, ir::ClassProperty const *field);
+    util::StringView FieldReference(detail::EmitterDependencies *dependencies, tir::FieldLayout const &field);
     std::string const &AddDependence(detail::EmitterDependencies *dependencies, std::string const &str);
     detail::EmitterDependencies *DependenciesForProgram(const parser::Program *prg);
     void GenSyntheticRuntimeTypeRecord(detail::EmitterDependencies *dependencies, util::StringView assemblerType);

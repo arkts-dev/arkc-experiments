@@ -201,7 +201,6 @@ private:
     [[nodiscard]] const RegAllocator &Ra() const noexcept;
     [[nodiscard]] RangeRegAllocator &Rra() noexcept;
     [[nodiscard]] const RangeRegAllocator &Rra() const noexcept;
-    [[nodiscard]] ProgramElement *ProgElement() const noexcept;
     [[nodiscard]] TypeMap &GetTypeMap() noexcept;
     [[nodiscard]] const TypeMap &GetTypeMap() const noexcept;
 

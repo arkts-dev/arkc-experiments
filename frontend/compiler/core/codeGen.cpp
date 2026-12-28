@@ -252,11 +252,6 @@ public_lib::Context *CodeGen::Context() const noexcept
     return context_;
 }
 
-ProgramElement *CodeGen::ProgElement() const noexcept
-{
-    return programElement_;
-}
-
 CodeGen::TypeMap &CodeGen::GetTypeMap() noexcept
 {
     return typeMap_;

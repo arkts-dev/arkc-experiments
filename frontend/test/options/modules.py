@@ -64,7 +64,7 @@ class Item { value: int = 42 }
 interface State { readonly item: Item; label: string }
 function reader(it: Item): () => int { return (): int => it.value }
 function main(): void {
-    let state: State = { item: new Item(), label: "ready" }
+    let state: State = { item: new Item(), label: "app.Item.value" }
     let read = reader(state.item)
     state.item.value++
     console.log(state.label, read())
@@ -73,7 +73,12 @@ function main(): void {
     for level in (0, 1):
         run(compiler, "--extension=ets", f"--arktsconfig={base_config}", f"--opt-level={level}",
             entry, f"--output={app}")
-        execute(app, expected="ready 43")
+        # A symbol is an ABC string only when it also occurs as a literal.
+        execute(app, expected="app.Item.value 43")
+        image = app.read_bytes()
+        assert b"app.Item.value\0" in image
+        assert b"app.app$State$ObjectLiteral.item\0" not in image
+        assert b"app.reader:app.Item;" not in image
         run(runtime.with_name("ark_disasm"), app, listing)
         # A capture and a readonly field each get their value directly from a parameter.
         stores = [line for line in listing.read_text().splitlines() if line.strip().startswith("stobj")]

@@ -638,10 +638,7 @@ util::StringView CodeGen::FieldReference(tir::FieldLayout const &field, [[maybe_
     ES2PANDA_ASSERT(field.declaration != nullptr);
     ES2PANDA_ASSERT(receiver.IsInvalid() == field.isStatic);
     ES2PANDA_ASSERT(field.storage != nullptr);
-    Emitter()->AddDependence(Dependencies(), field.declaration);
-    std::string ref(ToAssemblerType(field.owner).Utf8());
-    ref.append(Signatures::METHOD_SEPARATOR).append(field.name.Utf8());
-    return util::StringView(*ProgElement()->Strings().emplace(std::move(ref)).first);
+    return Emitter()->FieldReference(Dependencies(), field);
 }
 
 void CodeGen::StoreField(ir::AstNode const *node, tir::FieldLayout const &field, VReg receiver)
@@ -2333,10 +2330,7 @@ void CodeGen::InitializeArray(ir::AstNode const *node, checker::Type const *type
 void CodeGen::NewArray(const ir::AstNode *const node, const VReg arr, const VReg dim,
                        const checker::Type *const arrType)
 {
-    auto str = ToAssemblerType(arrType);
-    const auto res = ProgElement()->Strings().emplace(str);
-
-    Ra().Emit<Newarr>(node, arr, dim, AssemblerReference(util::StringView(*res.first)));
+    Ra().Emit<Newarr>(node, arr, dim, ToAssemblerType(arrType));
     SetVRegType(arr, arrType);
 }
 

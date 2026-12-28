@@ -309,9 +309,10 @@ public:
       ins->EmplaceImm(<%= imm %>);
 % end
 % for str in op_map['str']
-      std::string <%= str %>mutf8 = <%= str %>.Mutf8();
-      ins->EmplaceID(<%= str %>mutf8);
-      programElement->Strings().insert(std::move(<%= str %>mutf8));
+      ins->EmplaceID(<%= str %>.Mutf8());
+%   if insn.properties.include?('string_id')
+      programElement->Strings().insert(ins->GetID(0));
+%   end
 % end
 % for lbl in op_map['lbl']
       ins->EmplaceID(<%= lbl %>->Id());
