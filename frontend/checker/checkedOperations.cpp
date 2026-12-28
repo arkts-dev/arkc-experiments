@@ -89,8 +89,7 @@ FlowFacts CheckedOperations::Effect::Transfer(Checker *checker, ir::AstNode cons
 class CheckedOperations::Preparation final {
 public:
     Preparation(Checker *checker, ir::AstNode const &region, ControlFlowGraph const &graph, FlowPoint header,
-                FlowFacts const &entry, FlowTypes &values, FlowTypes::StoreTypes &stores, Records const &checked,
-                Records const *parent);
+                FlowFacts const &entry, FlowTypes &values, Records const &checked, Records const *parent);
     void CheckStores(AssignedVariables const &variables, CheckedOperations &owner);
 
 private:
@@ -125,7 +124,6 @@ private:
     ControlFlowGraph const &graph_;
     FlowFacts const &entry_;
     FlowTypes &values_;
-    FlowTypes::StoreTypes &stores_;
     std::unordered_map<ir::AstNode const *, size_t> owners_;
     std::vector<Operation> operations_;
     AssignedVariables replaced_;
@@ -134,13 +132,12 @@ private:
 
 CheckedOperations::Preparation::Preparation(Checker *checker, ir::AstNode const &region, ControlFlowGraph const &graph,
                                             FlowPoint header, FlowFacts const &entry, FlowTypes &values,
-                                            FlowTypes::StoreTypes &stores, Records const &checked, Records const *parent)
+                                            Records const &checked, Records const *parent)
     : checker_(checker),
       region_(region),
       graph_(graph),
       entry_(entry),
       values_(values),
-      stores_(stores),
       conditions_(checker, graph, header, &values)
 {
     auto const &nodes = graph_.Nodes();
@@ -370,9 +367,7 @@ bool CheckedOperations::Preparation::Check(size_t index)
 void CheckedOperations::Preparation::Publish(size_t operation)
 {
     for (auto point : operations_[operation].stores) {
-        if (auto *stored = graph_.StoredTypeAt(checker_, point); stored != nullptr) {
-            stores_[point] = stored;
-        }
+        values_.RecordStore(point);
     }
     for (auto point : operations_[operation].refinements) {
         values_.RecordOperationBounds(point);
@@ -477,7 +472,7 @@ FlowFacts::Types CheckedOperations::Prepare(ControlFlowGraph const &graph, FlowP
                 break;
             }
         }
-        Preparation preparation(checker_, region_, graph, entry, entry_, values, stores, checked_, parent);
+        Preparation preparation(checker_, region_, graph, entry, entry_, values, checked_, parent);
         preparation.CheckStores(variables, *this);
     }
     FlowFacts::Types covers;

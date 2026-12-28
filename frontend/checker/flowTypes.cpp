@@ -313,7 +313,7 @@ static std::vector<std::pair<varbinder::Variable const *, Type *>> OperationType
 }
 
 FlowTypes::FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
-                     StoreTypes const *stores, ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
+                     StoreTypes *stores, ir::AstNode const &scope, std::vector<FlowPoint> const &exits,
                      ControlFlowGraph::EdgeFilter allowed, std::vector<FlowPoint> points)
     : checker_(checker),
       graph_(graph),
@@ -445,6 +445,22 @@ void FlowTypes::RecordOperationBounds(FlowPoint point)
     }
 }
 
+void FlowTypes::RecordStore(FlowPoint point)
+{
+    auto *stored = graph_.StoredTypeAt(checker_, point);
+    if (stored == nullptr) {
+        return;
+    }
+    if (stores_ != nullptr) {
+        // Loop preparation publishes checked stores incrementally.
+        (*stores_)[point] = stored;
+    }
+    auto *written = graph_.Nodes()[point].WrittenVariable();
+    if (stored != written->TsType()) {
+        needsQuery_.insert(written);
+    }
+}
+
 void FlowTypes::CollectOperations(FlowFacts const &facts)
 {
     entryTypes_.insert(facts.types.begin(), facts.types.end());
@@ -503,7 +519,13 @@ void FlowTypes::CollectOperations(FlowFacts const &facts)
             }
         }
         if (auto *written = nodes[point].WrittenVariable(); written != nullptr && input != written) {
-            needsQuery_.insert(written);
+            // With the declared type on entry, plain stores of that same type cannot change
+            // the cover. Copies, narrower stores and predicate bounds still require a query.
+            if (input != nullptr || written->TsType() == nullptr || EntryType(written) != written->TsType()) {
+                needsQuery_.insert(written);
+            } else if (stores_ == nullptr) {
+                RecordStore(point);
+            }
         }
         bool const unknownWrite =
             nodes[point].operation == FlowOperation::UNKNOWN_WRITE && nodes[point].WrittenVariable() == nullptr;

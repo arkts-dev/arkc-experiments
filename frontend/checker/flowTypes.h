@@ -79,7 +79,7 @@ private:
     friend class FlowConditions;
 
     using StoreTypes = std::unordered_map<FlowPoint, Type const *>;
-    FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, StoreTypes const *stores,
+    FlowTypes(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry, StoreTypes *stores,
               ir::AstNode const &scope, std::vector<FlowPoint> const &exits = {},
               ControlFlowGraph::EdgeFilter allowed = {}, std::vector<FlowPoint> points = {});
     static FlowTypes CheckedRegion(Checker *checker, ControlFlowGraph const &graph, FlowPoint entry,
@@ -90,6 +90,7 @@ private:
     void ReachingTypes(Span<FlowPoint const> points, varbinder::Variable const *variable, Span<Type *> types) const;
     void PublishCover(FlowFacts &facts, varbinder::Variable const *variable, Type *cover) const;
     void CollectOperations(FlowFacts const &facts);
+    void RecordStore(FlowPoint point);
     void RecordOperationBounds(FlowPoint point);
     void RecordBound(FlowPoint point, varbinder::Variable const *variable, Type *type);
     void KeepPathsTo(std::vector<FlowPoint> const &exits, bool commonGuards = true);
@@ -111,7 +112,7 @@ private:
     Checker *const checker_;
     ControlFlowGraph const &graph_;
     FlowPoint const entry_;
-    StoreTypes const *const stores_;
+    StoreTypes *const stores_;
     ControlFlowGraph::EdgeFilter const allowed_;
     std::unordered_map<varbinder::Variable const *, Type *> entryTypes_;
     std::vector<FlowPoint> points_;
