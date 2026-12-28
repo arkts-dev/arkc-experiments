@@ -177,6 +177,16 @@ void PassManager::DumpVisualizerGraph([[maybe_unused]] const char *passName)
 #endif  // ENABLE_IR_DUMP
 }
 
+bool PassManager::NeedsBytecodePassRecords()
+{
+    // Dump filenames use the execution number, pass index and nesting depth.
+    return g_options.IsCompilerPrintStats() || g_options.WasSetCompilerDumpStatsCsv() ||
+           g_options.IsCompilerEnableIrStats() || g_options.IsCompilerDump() || g_options.IsCompilerVisualizerDump() ||
+           g_options.IsCompilerDumpLifeIntervals() ||
+           (CompilerLogger::IsComponentEnabled(CompilerLoggerComponents::PM) &&
+            Logger::IsLoggingOn(Logger::Level::DEBUG, Logger::Component::COMPILER));
+}
+
 bool PassManager::RunPass(Pass *pass, size_t localMemSizeBeforePass)
 {
     if (pass->IsAnalysis() && pass->IsValid()) {
@@ -187,7 +197,8 @@ bool PassManager::RunPass(Pass *pass, size_t localMemSizeBeforePass)
         return false;
     }
 
-    if (!IsCheckMode()) {
+    bool const record = !IsCheckMode() && (!graph_->IsBytecodeOptimizer() || NeedsBytecodePassRecords());
+    if (record) {
         stats_->ProcessBeforeRun(*pass);
         if (firstExecution_ && GetGraph()->GetParentGraph() == nullptr) {
             StartExecution();
@@ -209,7 +220,7 @@ bool PassManager::RunPass(Pass *pass, size_t localMemSizeBeforePass)
     }
 #endif  // NDEBUG
 
-    if (!IsCheckMode()) {
+    if (record) {
         ASSERT(graph_->GetLocalAllocator()->GetAllocatedSize() >= localMemSizeBeforePass);
         stats_->ProcessAfterRun(graph_->GetLocalAllocator()->GetAllocatedSize() - localMemSizeBeforePass);
     }

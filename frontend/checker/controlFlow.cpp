@@ -78,7 +78,16 @@ bool CanCompleteNormally(Checker const *checker, ir::Expression const *expressio
 {
     // Invocation descriptors are not expression values. Only the selected
     // call result can establish that a call has no normal continuation.
-    if (type == nullptr || type->IsMethodType() || type->IsExtensionFuncHelperType() || ContainsTypeError(type)) {
+    if (type == nullptr || type->IsMethodType() || type->IsExtensionFuncHelperType()) {
+        return true;
+    }
+    // A concrete result cannot be bottom. An assertion can still throw
+    // because of the input even when its result type is concrete.
+    if (!expression->IsTSNonNullExpression() && !type->IsNeverType() &&
+        (type->IsPrimitiveType() || (type->IsObjectType() && type->AsObjectType()->IsHeaderComplete()))) {
+        return true;
+    }
+    if (ContainsTypeError(type)) {
         return true;
     }
     auto *relation = checker->Relation();
@@ -1318,16 +1327,17 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
         // a case body does not need any other dispatch path that cannot fall
         // through to it.
         std::vector<FlowPoint> pending = exits;
-        std::vector<bool> needed(nodes_.size());
+        enum class Visit : uint8_t { OUTSIDE, PENDING, SEEN };
+        std::vector<Visit> state(nodes_.size(), Visit::OUTSIDE);
         for (auto exit : exits) {
-            needed[exit] = true;
+            state[exit] = Visit::PENDING;
         }
         auto const &predecessors = Predecessors();
         for (size_t i = 0; i < pending.size(); ++i) {
             auto point = pending[i];
             for (auto from : predecessors[point]) {
-                if (!needed[from] && ir::IsInSubtree(nodes_[from].source, root)) {
-                    needed[from] = true;
+                if (state[from] == Visit::OUTSIDE && ir::IsInSubtree(nodes_[from].source, root)) {
+                    state[from] = Visit::PENDING;
                     pending.push_back(from);
                 }
             }
@@ -1335,13 +1345,14 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
         // A live region may have a few checked operations in a large body.
         // Index their edges by the source point and leave other regions alone.
         std::vector<FlowPoint> work {*entry};
-        needed[*entry] = false;
+        state[*entry] = Visit::SEEN;
         while (!work.empty()) {
             auto point = work.back();
             work.pop_back();
             auto const &node = nodes_[point];
             bool const exit = std::binary_search(exits.begin(), exits.end(), point);
-            if (!exit && !ir::IsInSubtree(node.source, root)) {
+            // Every other non-exit passed the subtree check on the reverse walk.
+            if (point == *entry && !exit && !ir::IsInSubtree(node.source, root)) {
                 continue;
             }
             points.push_back(point);
@@ -1352,7 +1363,9 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
             auto edge = std::lower_bound(conditionalEdges_.begin(), conditionalEdges_.end(), point,
                                          [](auto const &value, FlowPoint at) { return value.from < at; });
             for (; edge != conditionalEdges_.end() && edge->from == point; ++edge) {
-                checkEdge(*edge);
+                if (state[edge->to] != Visit::OUTSIDE) {
+                    checkEdge(*edge);
+                }
             }
             auto branch = std::lower_bound(branches_.begin(), branches_.end(), point,
                                            [](auto const &value, FlowPoint at) { return value.point < at; });
@@ -1360,8 +1373,8 @@ ControlFlowGraph::Edges ControlFlowGraph::DisabledEdges(Checker *checker, ir::As
                 checkBranch(*branch);
             }
             for (auto next : node.successors) {
-                if (needed[next] && !IsDisabled(disabled, point, next)) {
-                    needed[next] = false;
+                if (state[next] == Visit::PENDING && !IsDisabled(disabled, point, next)) {
+                    state[next] = Visit::SEEN;
                     work.push_back(next);
                 }
             }

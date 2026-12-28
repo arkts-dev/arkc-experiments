@@ -33,11 +33,7 @@ constexpr const std::string_view SIGNATURE_TYPES_SEPARATOR_R = ")";
 
 inline std::string DeMangleName(const std::string &name)
 {
-    auto const pos = name.find_first_of(MANGLE_BEGIN);
-    if (pos != std::string::npos) {
-        return name.substr(0, pos);
-    }
-    return name;
+    return name.substr(0, name.find(MANGLE_BEGIN.front()));
 }
 
 inline std::string MangleFunctionName(const std::string &name, const std::vector<pandasm::Function::Parameter> &params,

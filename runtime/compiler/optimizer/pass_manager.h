@@ -90,6 +90,7 @@ public:
     PANDA_PUBLIC_API ArenaAllocator *GetLocalAllocator();
 
     PANDA_PUBLIC_API bool RunPass(Pass *pass, size_t localMemSizeBeforePass);
+    PANDA_PUBLIC_API static bool NeedsBytecodePassRecords();
 
     template <typename T, typename... Args>
     bool RunPass(Args... args)
