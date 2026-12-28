@@ -57,6 +57,32 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
+    entry, app, listing = root / "app.ets", root / "app.abc", root / "app.pa"
+    entry.write_text("""\
+module app
+class Item { value: int = 42 }
+interface State { readonly item: Item; label: string }
+function reader(it: Item): () => int { return (): int => it.value }
+function main(): void {
+    let state: State = { item: new Item(), label: "ready" }
+    let read = reader(state.item)
+    state.item.value++
+    console.log(state.label, read())
+}
+""")
+    for level in (0, 1):
+        run(compiler, "--extension=ets", f"--arktsconfig={base_config}", f"--opt-level={level}",
+            entry, f"--output={app}")
+        execute(app, expected="ready 43")
+        run(runtime.with_name("ark_disasm"), app, listing)
+        # A capture and a readonly field each get their value directly from a parameter.
+        stores = [line for line in listing.read_text().splitlines() if line.strip().startswith("stobj")]
+        assert sum(".%%lambda-" in line for line in stores) == 1, stores
+        assert sum(line.endswith("$ObjectLiteral.item") for line in stores) == 1, stores
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
     config = root / "arktsconfig.json"
     config.write_text(json.dumps({"compilerOptions": {"baseUrl": "."}}))
     entry, abc = root / "app.ets", root / "app.abc"

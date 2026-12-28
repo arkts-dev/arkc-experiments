@@ -284,7 +284,7 @@ static tir::Value const *BuildArrayCopy(public_lib::Context *ctx, varbinder::Sco
     return values.CreateArrayCopy({input, type, element, value, calls ? &*calls : nullptr});
 }
 
-static tir::Value const *ReadParameter(public_lib::Context *ctx, ir::ScriptFunction *function, size_t index)
+static tir::Value const *ReadParameter(public_lib::Context *ctx, ir::ScriptFunction const *function, size_t index)
 {
     auto *parameter = function->Params()[index];
     auto *local = function->Scope()->ParamScope()->Params()[index + 1U];
@@ -4449,19 +4449,55 @@ static bool BuildStaticInitializer(BodyBuilder const &builder, tir::Block &code,
     return true;
 }
 
-static bool BuildInitializers(BodyBuilder const &builder, tir::Block &code)
+static varbinder::LocalVariable *OwnField(ir::ScriptFunction const *function, ir::ClassProperty *field)
+{
+    auto *binding = field->Id()->Variable();
+    if (field->Parent() != function->Signature()->Owner()->GetDeclNode() ||
+        field->HasAnyModifier(ir::ModifierFlags::STATIC) || binding == nullptr || !binding->IsLocalVariable() ||
+        tir::FieldStorage(binding) != field) {
+        return nullptr;
+    }
+    return binding->AsLocalVariable();
+}
+
+static tir::Value const *FieldParameter(public_lib::Context *ctx, ir::ScriptFunction const *function,
+                                        varbinder::LocalVariable *binding, size_t index)
+{
+    auto *parameter = ReadParameter(ctx, function, index);
+    if (binding == nullptr || !ctx->GetChecker()->Relation()->IsIdenticalTo(parameter->Type(), binding->TsType())) {
+        return nullptr;
+    }
+    return CopyAssignmentInput(ctx, parameter);
+}
+
+static bool BuildInitializers(BodyBuilder const &builder, tir::Block &code, Span<ir::ClassProperty *const> parameters)
 {
     auto *owner = builder.function->Signature()->Owner()->GetDeclNode()->AsClassDefinition();
+    size_t index = 0;
     for (auto *node : owner->Body()) {
-        if (node->IsClassProperty() && !node->HasAnyModifier(ir::ModifierFlags::STATIC) &&
-            !BuildInitializer(builder, code, node->AsClassProperty())) {
+        if (!node->IsClassProperty() || node->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+            continue;
+        }
+        auto *field = node->AsClassProperty();
+        // Generated constructors take captures and readonly fields in declaration
+        // order. Their arguments are the initial values, including for references.
+        if (index < parameters.Size() && parameters[index] == field) {
+            auto *binding = OwnField(builder.function, field);
+            auto *value = FieldParameter(builder.ctx, builder.function, binding, index);
+            if (field->Value() != nullptr || value == nullptr) {
+                return false;
+            }
+            code.statements.emplace_back(tir::InitializeField {field, value});
+            ++index;
+        } else if (!BuildInitializer(builder, code, field)) {
             return false;
         }
     }
-    return true;
+    return index == parameters.Size();
 }
 
-static bool BuildConstructor(BodyBuilder const &builder, tir::Block &code)
+static bool BuildConstructor(BodyBuilder const &builder, tir::Block &code,
+                             Span<ir::ClassProperty *const> parameters = {})
 {
     auto *function = builder.function;
     auto *body = function->Body()->AsBlockStatement();
@@ -4480,7 +4516,7 @@ static bool BuildConstructor(BodyBuilder const &builder, tir::Block &code)
     }
     auto const &statements = body->Statements();
     for (size_t i = 0; i <= statements.size(); ++i) {
-        if (plan.fieldIndex == i && !BuildInitializers(builder, code)) {
+        if (plan.fieldIndex == i && !BuildInitializers(builder, code, parameters)) {
             return false;
         }
         if (i < statements.size() && !builder.Statement(code, statements[i])) {
@@ -4499,32 +4535,6 @@ static bool HasFieldMethodLayout(ir::ScriptFunction *function, size_t count)
            body->AsBlockStatement()->Statements().empty() && !signature->HasRestParameter() &&
            signature->ArgCount() == count && function->Params().size() == count &&
            scope->ParamScope()->Params().size() == count + 1U;
-}
-
-static varbinder::LocalVariable *OwnField(ir::ScriptFunction *function, ir::ClassProperty *field)
-{
-    auto *binding = field->Id()->Variable();
-    if (field->Parent() != function->Signature()->Owner()->GetDeclNode() ||
-        field->HasAnyModifier(ir::ModifierFlags::STATIC) || binding == nullptr || !binding->IsLocalVariable() ||
-        tir::FieldStorage(binding) != field) {
-        return nullptr;
-    }
-    return binding->AsLocalVariable();
-}
-
-static bool StoreFieldParameter(public_lib::Context *ctx, tir::Block &code, tir::Field field,
-                                ir::ScriptFunction *function, size_t index)
-{
-    auto *parameter = ReadParameter(ctx, function, index);
-    if (!ctx->GetChecker()->Relation()->IsIdenticalTo(parameter->Type(), field.variable->TsType())) {
-        return false;
-    }
-    auto *input = CopyAssignmentInput(ctx, parameter);
-    if (input == nullptr) {
-        return false;
-    }
-    code.statements.emplace_back(tir::Evaluate {input, field});
-    return true;
 }
 
 bool BuildFieldAccessorBody(public_lib::Context *ctx, ir::ScriptFunction *function, ir::ClassProperty *field)
@@ -4546,10 +4556,13 @@ bool BuildFieldAccessorBody(public_lib::Context *ctx, ir::ScriptFunction *functi
         }
         auto *read = tir::ValueBuilder(ctx, field).CreateFieldRead(storage);
         code.statements.emplace_back(tir::Return {field, read});
-    } else if (field->HasAnyModifier(ir::ModifierFlags::READONLY) ||
-               (!result->IsVoidType() && !result->IsUndefinedType()) ||
-               !StoreFieldParameter(ctx, code, storage, function, 0)) {
-        return false;
+    } else {
+        auto *input = FieldParameter(ctx, function, binding, 0);
+        if (input == nullptr || field->HasAnyModifier(ir::ModifierFlags::READONLY) ||
+            (!result->IsVoidType() && !result->IsUndefinedType())) {
+            return false;
+        }
+        code.statements.emplace_back(tir::Evaluate {input, storage});
     }
     tir::InstallBody(ctx, function, std::move(code));
     return true;
@@ -4561,21 +4574,11 @@ bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *fun
     if (!function->IsConstructor() || !HasFieldMethodLayout(function, fields.size())) {
         return false;
     }
-    auto *self = ReadThis(ctx, function, function);
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
-    if (self == nullptr ||
-        (function->Signature()->Owner()->SuperType() != nullptr &&
+    if ((function->Signature()->Owner()->SuperType() != nullptr &&
          ctx->GetChecker()->ImplicitSuperConstructor(function) == nullptr) ||
-        !BuildConstructor({ctx, function, code}, code)) {
+        !BuildConstructor({ctx, function, code}, code, {fields.data(), fields.size()})) {
         return false;
-    }
-    // The constructor parameters follow the selected fields, which can
-    // be a subset of the fields initialized by the common prologue.
-    for (size_t i = 0; i < fields.size(); ++i) {
-        auto *binding = OwnField(function, fields[i]);
-        if (binding == nullptr || !StoreFieldParameter(ctx, code, {self, binding}, function, i)) {
-            return false;
-        }
     }
     tir::InstallBody(ctx, function, std::move(code));
     return true;

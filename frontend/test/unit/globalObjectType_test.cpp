@@ -3613,7 +3613,8 @@ TEST_F(GlobalObjectTypeTest, TypedFieldStoresCopyBigInt)
     )",
                       [&](public_lib::Context *ctx) { context = ctx; });
     ASSERT_FALSE(Checker()->IsAnyError()) << GetAnyError().Message();
-    size_t stores = 0;
+    size_t captures = 0;
+    size_t replacements = 0;
     for (auto const &[function, body] : context->bodies) {
         auto *owner = function->Signature()->Owner()->GetDeclNode();
         bool const captureConstructor = function->IsConstructor() && owner->IsClassDefinition() &&
@@ -3623,20 +3624,31 @@ TEST_F(GlobalObjectTypeTest, TypedFieldStoresCopyBigInt)
         }
         ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         for (auto const &statement : body->code.statements) {
-            auto *write = std::get_if<tir::Evaluate>(&statement);
-            if (write == nullptr || !std::holds_alternative<tir::Field>(write->destination)) {
+            tir::Value const *input = nullptr;
+            if (auto *init = std::get_if<tir::InitializeField>(&statement)) {
+                ASSERT_TRUE(captureConstructor);
+                ASSERT_TRUE(init->hasInitializer);
+                input = init->value;
+                ++captures;
+            } else if (auto *write = std::get_if<tir::Evaluate>(&statement);
+                       write != nullptr && std::holds_alternative<tir::Field>(write->destination)) {
+                ASSERT_FALSE(captureConstructor);
+                input = write->value;
+                ++replacements;
+            } else {
                 continue;
             }
-            auto *copy = write->value->GetIf<tir::Call>();
+            ASSERT_NE(input, nullptr);
+            auto *copy = input->GetIf<tir::Call>();
             ASSERT_NE(copy, nullptr);
             EXPECT_EQ(copy->site.kind, tir::CallSite::Kind::CONSTRUCT);
             EXPECT_EQ(copy->site.target->Owner(), Checker()->GlobalBuiltinBigIntType());
             ASSERT_EQ(copy->inputs.size(), 1U);
             EXPECT_TRUE(copy->inputs[0]->Type()->IsBigIntType());
-            ++stores;
         }
     }
-    EXPECT_EQ(stores, 2U);
+    EXPECT_EQ(captures, 1U);
+    EXPECT_EQ(replacements, 1U);
 }
 
 TEST_F(GlobalObjectTypeTest, TypedClosureUsesCapturedFieldsAndTheSelectedMethod)
@@ -3684,13 +3696,18 @@ TEST_F(GlobalObjectTypeTest, TypedClosureUsesCapturedFieldsAndTheSelectedMethod)
             EXPECT_EQ(call->inputs.size(), 1U);
             auto const &constructors = function->Signature()->Owner()->ConstructSignatures(Checker());
             ASSERT_EQ(constructors.size(), 1U);
-            auto const &code = context->bodies.at(constructors.front()->Function())->code;
+            auto *constructor = constructors.front()->Function();
+            auto const &code = context->bodies.at(constructor)->code;
             ASSERT_FALSE(code.statements.empty());
-            auto *store = std::get_if<tir::Evaluate>(&code.statements.back());
-            ASSERT_NE(store, nullptr);
-            auto *initialized = std::get_if<tir::Field>(&store->destination);
-            ASSERT_NE(initialized, nullptr);
-            EXPECT_EQ(field->variable, initialized->variable);
+            auto *init = std::get_if<tir::InitializeField>(&code.statements.back());
+            ASSERT_NE(init, nullptr);
+            EXPECT_EQ(field->variable, init->field->Id()->Variable());
+            ASSERT_TRUE(init->hasInitializer);
+            ASSERT_NE(init->value, nullptr);
+            auto *parameter = init->value->GetIf<tir::LocalRead>();
+            ASSERT_NE(parameter, nullptr);
+            ASSERT_EQ(constructor->Params().size(), 1U);
+            EXPECT_EQ(parameter->variable, constructor->Scope()->ParamScope()->Params().back());
             ++lifted;
         }
     }
