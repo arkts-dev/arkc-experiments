@@ -241,7 +241,7 @@ ImportInfo ImportPathManager::ResolveNamedImport(std::string_view name) const
     auto resolveDependency = [this](const std::string &key, const ArkTsConfig::ExternalModuleData &dependency) {
         if (!dependency.MainFile().empty() && Helpers::EndsWith(dependency.Path(), ABC_SUFFIX) &&
             !Helpers::IsStdLib(key)) {
-            return ImportInfo {*this, key + "." + std::string(dependency.MainFile()), &dependency};
+            return ImportInfo {*this, key + "/" + std::string(dependency.MainFile()), &dependency};
         }
         return ImportInfo {*this, key, &dependency};
     };
@@ -288,8 +288,8 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
     auto const &origin = importer->GetImportInfo();
     bool const sibling = origin.ReferencesABC() && IsRelativePath(importPath);
     if (sibling) {
-        path = origin.ModuleName();
-        std::replace(path.begin(), path.end(), '.', PATH_DELIMITER);
+        // A descriptor loses the distinction between a dot in a filename and a directory.
+        path = origin.ResolvedSource();
         path.resize(path.find_last_of("/\\") + 1);
     } else if (IsRelativePath(importPath)) {
         auto source = importer->AbsoluteName().Utf8();
@@ -304,6 +304,15 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
     path = ark::os::NormalizePath(path);
     if (sibling) {
         return {*this, RemoveExtensionIfKnown(path), origin.extModuleData_};
+    }
+    for (const auto &[root, name] : binaryRoots_) {
+        if (HasPathPrefix(path, root) && !HasPathPrefix(origin.ResolvedSource(), root)) {
+            auto suffix = RemoveExtensionIfKnown(std::string_view(path).substr(root.size()));
+            std::string specifier(name);
+            specifier.append(suffix);
+            std::replace(specifier.begin(), specifier.end(), '\\', '/');
+            return ResolveNamedImport(specifier);
+        }
     }
     if (auto file = FindSourceFile(path); !file.empty()) {
         return {*this, file};
@@ -366,6 +375,16 @@ void ImportPathManager::CollectProjectSources()
     const auto &options = *ctx_.options;
     // A source SDK is a separate project. Its modules are imports, never output roots of the application.
     const auto &dependencies = config.Dependencies();
+    // Both "package/submodule" and "../lib/submodule" can select the same binary.
+    for (const auto &[pattern, paths] : config.Paths()) {
+        auto alias = MappingRoot(pattern);
+        auto dep = dependencies.find(alias);
+        if (dep != dependencies.end() && Helpers::EndsWith(dep->second.Path(), ABC_SUFFIX)) {
+            for (const auto &path : paths) {
+                binaryRoots_.try_emplace(std::string(MappingRoot(path)), dep->first);
+            }
+        }
+    }
     if (options.WasSetStdlib() && dependencies.find(std::string_view {"std/core"}) == dependencies.end()) {
         auto path = JoinPaths(options.GetStdlib(), "stdconfig.json");
         ArkTsConfig library(path, *DE());
@@ -504,11 +523,6 @@ void ImportPathManager::IntroduceMainProgramForSimult()
         allocator->New<ir::Module>(allocator, std::move(stmts), ident, ir::ModuleFlag::SCRIPT_CLASS_NAME, program);
     program->SetAst(etsModule);
     Context()->parserProgram = program;
-}
-
-inline Span<const uint8_t> ImportInfo::GetMetadata(const panda_file::File &pf)
-{
-    return pf.GetMetadata();
 }
 
 // NOTE(dkofanov): #32416 revise for packages caching, etc.
@@ -792,22 +806,10 @@ template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>
 parser::Program *ImportPathManager::LookupImportDataAndIntroduceProgram(ImportInfo *importInfo)
 {
     ES2PANDA_ASSERT(SearchResolved(GetGlobalProgram()->GetImportInfo()) != nullptr);
-    // NOTE(dkofanov): This step (caching the result) is essential. It is so because:
-    // 1. `es2panda` may call `GatherImportInfo` at any lowering/plugin.
-    // 2. Cache-update may occur after some lowering or even by another thread.
-    // In order for a source-representation (i.e. "parser::Program") to be consistent during compilation routine, it
-    // should always be resolved to the same program.
-    if (auto resolved = SearchResolved(*importInfo); resolved != nullptr) {
-        // #32418.
-        if constexpr (ATTACH_TO_GLOBAL_EXTERNAL_SOURCES) {
-            resolvedSources_.MaybeAddToExternalSources(resolved, GetGlobalProgram()->GetExternalDecls());
-        }
-        return resolved;
-    }
-
-    if (importInfo->ReferencesABC()) {
-        LoadAbcDeclaration(importInfo);
-    } else {
+    auto *program = SearchResolved(*importInfo);
+    if (program == nullptr && importInfo->ReferencesABC()) {
+        program = LoadAbcDeclaration(importInfo);
+    } else if (program == nullptr) {
         if (ModuleForFile(importInfo->ResolvedSource()) == nullptr) {
             ctx_.Imports().Get<parser::CacheType::SOURCES>().GetFromCache(importInfo);
         }
@@ -817,9 +819,8 @@ parser::Program *ImportPathManager::LookupImportDataAndIntroduceProgram(ImportIn
         if (importInfo->Kind() == ModuleKind::UNKNOWN) {
             LookupSourceFile(importInfo);
         }
+        program = IntroduceProgram(*importInfo);
     }
-
-    auto *program = IntroduceProgram(*importInfo);
 
     if constexpr (ATTACH_TO_GLOBAL_EXTERNAL_SOURCES) {
         if (program != nullptr) {
@@ -869,7 +870,7 @@ static std::string ReadDeclaration(const panda_file::File &file, uint32_t id)
     return text;
 }
 
-void ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
+parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
 {
     // One snapshot per binary and compilation. Neither the timestamp nor
     // the module name of a shared declaration file identifies its producer.
@@ -880,14 +881,7 @@ void ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
     }
     if (abc->file == nullptr) {
         DE()->LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
-        return;
-    }
-    if (abc->modules.size() == 1U) {
-        info->moduleName_ = abc->modules.begin()->first;
-    }
-    if (abc->file->IsMetadataUsed()) {
-        info->SetBinFile<false>(*abc->file);
-        return;
+        return nullptr;
     }
 
     // A scoped package keeps its first slash in source names (@scope/pkg).
@@ -895,15 +889,42 @@ void ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
     std::string name {info->ModuleName()};
     std::replace(name.begin(), name.end(), '/', '.');
     auto module = abc->modules.find(name);
+    if (module == abc->modules.end()) {
+        for (auto index : {"index", "Index"}) {
+            module = abc->modules.find(name + "." + index);
+            if (module != abc->modules.end()) {
+                info->resolvedSource_ += '/';
+                info->resolvedSource_ += index;
+                info->moduleName_ = OhmurlToMname(info->ResolvedSource());
+                break;
+            }
+        }
+        if (module == abc->modules.end() && abc->modules.size() == 1U) {
+            module = abc->modules.begin();
+            info->moduleName_ = module->first;
+        }
+        if (module != abc->modules.end()) {
+            info->SetKey(UString(path + "/" + std::string(info->ModuleName()), ctx_.Allocator()).View().Utf8());
+            if (auto *resolved = SearchResolved(*info)) {
+                return resolved;
+            }
+        }
+    }
+    if (abc->file->IsMetadataUsed()) {
+        auto bytes = abc->file->GetMetadata();
+        info->SetData<ModuleKind::METADATA_DECL, false>(path, {bytes.begin(), bytes.end()});
+        return IntroduceProgram(*info);
+    }
     if (module != abc->modules.end()) {
         auto text = ReadDeclaration(*abc->file, module->second);
         if (!text.empty()) {
             auto source = FormEtscacheFilePath(module->first, path);
             info->SetData<ModuleKind::CACHE_DECL, false>(std::move(source), std::move(text));
-            return;
+            return IntroduceProgram(*info);
         }
     }
     DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE, DiagnosticMessageParams {info->ResolvedSource()}, srcPos_);
+    return nullptr;
 }
 
 void ImportPathManager::LookupEtscacheFile(ImportInfo *importInfo)

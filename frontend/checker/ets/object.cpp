@@ -1557,9 +1557,6 @@ static void MaybeReportErrorsForOverridingValidation(Checker *checker,
     if (!abstractsToBeImplemented.empty() && reportError) {
         auto unimplementedSignature = abstractsToBeImplemented.front()->CallSignatures().front();
         auto containingObjectName = checker->GetContainingObjectNameFromSignature(unimplementedSignature);
-        if (unimplementedSignature->HasSignatureFlag(SignatureFlags::DEFAULT)) {
-            return;
-        }
         auto *origin = classType->GetDeclNode()->OriginalNode();
         if (origin != nullptr && origin->IsObjectExpression()) {
             checker->LogError(diagnostic::OBJECT_LITERAL_MISSING_METHOD,

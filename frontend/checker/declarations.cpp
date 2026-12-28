@@ -788,18 +788,8 @@ MethodDeclaration FindSelectedMethod(Checker *checker, ObjectType const *receive
 
 bool IsInterfaceDefaultMethod(Signature const *signature)
 {
-    // LEGACY: lowering represents an optional ambient property accessor with
-    // both ABSTRACT and DEFAULT. Its declaration promises a default supplied by
-    // the external interface, although no body is available in this compilation.
-    // Preserve that declaration contract here; testing ABSTRACT alone would
-    // incorrectly require every implementing class to redeclare the accessor.
-    // This exception does not turn an ordinary abstract redeclaration into a
-    // default and does not affect whether abstract class methods implement an
-    // interface requirement. The contradictory lowering flags need a separate
-    // cleanup across optional-property construction and materialization.
     return signature->Owner() != nullptr && signature->Owner()->IsInterface() &&
-           (!signature->HasSignatureFlag(SignatureFlags::ABSTRACT) ||
-            signature->HasSignatureFlag(SignatureFlags::DEFAULT));
+           !signature->HasSignatureFlag(SignatureFlags::ABSTRACT);
 }
 
 std::vector<MethodDeclaration> MostSpecificInterfaceMethods(Checker *checker, Span<ObjectType const *const> interfaces,

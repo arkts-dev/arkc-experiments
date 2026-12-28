@@ -555,6 +555,49 @@ function main(): void {{
         execute(app, lib, expected="7")
 
 
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    config = root / "arktsconfig.json"
+    lib, app = root / "lib.abc", root / "app.abc"
+    src = root / "lib"
+    (src / "view").mkdir(parents=True)
+    (src / "view/index.ets").write_text("""
+export interface Item { n?: int; twice(): int { return 42; } }
+export class DefaultItem implements Item {}
+""")
+    (src / "view/shape.svg.ets").write_text(
+        'import { Item } from "./index";\nexport function read(x: Item): int { return x.n ?? x.twice(); }')
+    project = {"extends": str(base_config), "compilerOptions": {"baseUrl": "lib", "package": "ui.widgets"},
+               "files": ["lib/view/index.ets", "lib/view/shape.svg.ets"]}
+    config.write_text(json.dumps(project))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}"]
+    run(*args, "--simultaneous", "--emit-declaration", f"--output={lib}")
+    # No producer source is available. The three spellings must share the same Item.
+    (src / "view/index.ets").unlink()
+    (src / "view/shape.svg.ets").unlink()
+    entry = root / "app.ets"
+    entry.write_text("""module app
+import {Item, DefaultItem} from "ui.widgets/view"
+import {Item as Named} from "ui.widgets/view/index"
+import {read} from "./lib/view/shape.svg"
+function main(): void {
+    let value: Named = new DefaultItem()
+    let alias: Item = value
+    console.log(alias.n ?? read(alias), alias.twice())
+}
+""")
+    project["files"] = ["app.ets"]
+    project["compilerOptions"] = {"baseUrl": ".", "paths": {"ui.widgets": ["./lib"]},
+                                  "dependencies": {"ui.widgets": {"path": str(lib)}}}
+    config.write_text(json.dumps(project))
+    run(*args, entry, f"--output={app}")
+    execute(app, lib, expected="42 42")
+    run(runtime.with_name("ark_disasm"), app, app.with_suffix(".pa"))
+    members = [line for line in app.with_suffix(".pa").read_text().splitlines()
+               if line.startswith(".function ") and (".Item.%%get-n(" in line or ".Item.twice(" in line)]
+    assert len(members) == 2 and all("external" in line and "noimpl" not in line for line in members), members
+
+
 with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:
     root = Path(directory)
     config = root / "arktsconfig.json"

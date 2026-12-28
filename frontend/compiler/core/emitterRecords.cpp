@@ -325,9 +325,7 @@ void FunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)
 
 void Emitter::GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptFunction const *scriptFunc, bool external)
 {
-    // Imports may have source for a default interface method but no local code.
-    bool const hasImplementation = Context()->bodies.count(scriptFunc) != 0 || (external && scriptFunc->HasBody());
-    if (!external && hasImplementation) {
+    if (!external && Context()->bodies.count(scriptFunc) != 0) {
         return;
     }
     if (external && scriptFunc->Signature() == nullptr) {
@@ -338,6 +336,9 @@ void Emitter::GenFunction(detail::EmitterDependencies *dependencies, ir::ScriptF
         return;
     }
 
+    // An imported default member has an implementation in its producer even without a local body.
+    bool const hasImplementation = external && (scriptFunc->HasBody() ||
+                                                scriptFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::DEFAULT));
     auto func =
         GenScriptFunction(dependencies, scriptFunc, this,
                           external || scriptFunc->HasAnyModifier(ir::ModifierFlags::DECLARE), hasImplementation);

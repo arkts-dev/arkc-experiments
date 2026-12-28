@@ -80,10 +80,9 @@ static ir::MethodDefinition *CreateAccessor(public_lib::Context *ctx, ir::ClassP
     bool const setter = kind == ir::MethodDefinitionKind::SET;
     bool const optional = field->HasAnyModifier(ir::ModifierFlags::OPTIONAL);
     auto flags = ir::ModifierFlags::PUBLIC;
-    if (!optional || ambient) {
+    if (!optional) {
         flags |= ir::ModifierFlags::ABSTRACT;
-    }
-    if (optional) {
+    } else {
         flags |= ir::ModifierFlags::OPTIONAL;
         if (ambient) {
             flags |= ir::ModifierFlags::DEFAULT;

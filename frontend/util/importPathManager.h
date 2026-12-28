@@ -24,6 +24,7 @@
 #include "util/projectSources.h"
 #include "util/ustring.h"
 
+#include <map>
 #include <memory>
 #include <unordered_map>
 
@@ -157,15 +158,6 @@ private:
         SetData<KIND, SHOULD_CACHE>(file, std::move(text));
     }
 
-    template <bool SHOULD_CACHE = true>
-    void SetBinFile(const panda_file::File &pf)
-    {
-        auto metadataSpan = GetMetadata(pf);
-        std::vector<uint8_t> metadata;
-        metadata.insert(metadata.begin(), metadataSpan.begin(), metadataSpan.end());
-        SetData<ModuleKind::METADATA_DECL, SHOULD_CACHE>(AbcPath(), std::move(metadata));
-    }
-
     template <ModuleKind KIND, bool SHOULD_CACHE = true>
     void SetData(std::string textSource, parser::SelectCacheDataType<SelectCacheType<KIND>(), true> contents)
     {
@@ -182,8 +174,6 @@ private:
         ES2PANDA_ASSERT(!resolvedSource_.empty());
         return !IsAbsolute(std::string(resolvedSource_));
     }
-
-    inline static Span<const uint8_t> GetMetadata(const panda_file::File &pf);
 
 private:
     parser::ImportCaches *importCaches_ {};
@@ -314,7 +304,7 @@ private:
 
     template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES = true>
     parser::Program *LookupImportDataAndIntroduceProgram(ImportInfo *importInfo);
-    void LoadAbcDeclaration(ImportInfo *importInfo);
+    parser::Program *LoadAbcDeclaration(ImportInfo *importInfo);
     void LookupEtscacheFile(ImportInfo *importInfo);
 
     void LookupSourceFile(ImportInfo *importInfo);
@@ -340,6 +330,7 @@ private:
 
     mutable lexer::SourcePosition srcPos_ {};
     mutable std::unordered_map<std::string, std::string> resolvedFiles_;
+    std::map<std::string, std::string_view, CompareByLength> binaryRoots_;
     struct AbcFile;
     std::unordered_map<std::string, std::unique_ptr<AbcFile>> abcFiles_;
 };
