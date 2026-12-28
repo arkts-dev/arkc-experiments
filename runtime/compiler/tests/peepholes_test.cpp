@@ -16,6 +16,7 @@
 #include "libarkbase/utils/utils.h"
 #include "libarkbase/macros.h"
 #include "unit_test.h"
+#include "optimizer/analysis/object_type_propagation.h"
 #include "optimizer/ir/graph_cloner.h"
 #include "optimizer/optimizations/peepholes.h"
 #include "optimizer/optimizations/branch_elimination.h"
@@ -6378,6 +6379,25 @@ TEST_F(PeepholesTest, SubAddAddSameBBInOsrMode)
     GraphChecker(GetGraph()).Check();
     ASSERT_EQ(INS(17U).GetInput(0U).GetInst(), &INS(14U));
     ASSERT_EQ(INS(17U).GetInput(1U).GetInst(), &INS(19U));
+}
+
+TEST_F(PeepholesTest, BytecodeFieldAccessWithoutObjectTypePropagation)
+{
+    auto graph = CreateEmptyBytecodeGraph();
+    GRAPH(graph)
+    {
+        PARAMETER(0U, 0U).ref();
+        BASIC_BLOCK(2U, -1L)
+        {
+            INST(1U, Opcode::LoadObject).s32().Inputs(0U).TypeId(1U);
+            INST(2U, Opcode::Return).s32().Inputs(1U);
+        }
+    }
+
+    graph->RunPass<Peepholes>(Peepholes::ObjectTypes::SKIP);
+    EXPECT_FALSE(graph->IsAnalysisValid<ObjectTypePropagation>());
+    graph->RunPass<Peepholes>();
+    EXPECT_TRUE(graph->IsAnalysisValid<ObjectTypePropagation>());
 }
 
 TEST_F(PeepholesTest, GetInstanceClassTest)

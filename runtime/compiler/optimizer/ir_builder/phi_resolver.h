@@ -15,6 +15,8 @@
 #ifndef PHI_RESOLVER_H
 #define PHI_RESOLVER_H
 
+#include <algorithm>
+
 #include "inst_builder.h"
 #include "compiler_logger.h"
 
@@ -228,6 +230,12 @@ private:
     void TryRemoveFromSaveStates(Inst *inst)
     {
         if (g_options.IsCompilerNonOptimizing()) {
+            return;
+        }
+        // The bytecode builder creates empty SaveStates. Only mark paths if an input could be removed.
+        auto users = inst->GetUsers();
+        if (graph_->IsBytecodeOptimizer() &&
+            std::none_of(users.begin(), users.end(), [](const auto &use) { return use.GetInst()->IsSaveState(); })) {
             return;
         }
         MarkerHolder markerHolder {graph_};

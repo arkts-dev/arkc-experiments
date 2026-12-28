@@ -37,7 +37,13 @@ class PANDA_PUBLIC_API Peepholes : public Optimization, public GraphVisitor {
     using Optimization::Optimization;
 
 public:
-    explicit Peepholes(Graph *graph) : Optimization(graph), inputs_(graph->GetLocalAllocator()->Adapter()) {}
+    enum class ObjectTypes : uint8_t { PROPAGATE, SKIP };
+
+    explicit Peepholes(Graph *graph, ObjectTypes objectTypes = ObjectTypes::PROPAGATE)
+        : Optimization(graph), objectTypes_(objectTypes), inputs_(graph->GetLocalAllocator()->Adapter())
+    {
+        ASSERT(objectTypes == ObjectTypes::PROPAGATE || graph->IsBytecodeOptimizer());
+    }
 
     NO_MOVE_SEMANTIC(Peepholes);
     NO_COPY_SEMANTIC(Peepholes);
@@ -236,7 +242,7 @@ private:
     static CallInst *FindTypeArrayCtorCall(Inst *newObject);
     static Inst *GetTypedArraySize(Inst *newInst);
     static bool CheckGetLengthLoad(Inst *inst);
-    static bool TryOptimizeBoxedLoadStoreObject(Inst *inst);
+    bool TryOptimizeBoxedLoadStoreObject(Inst *inst);
     static bool TryOptimizeGetLengthLoadObject(Inst *inst);
     static bool TryOptimizeXorChain(Inst *inst);
 
@@ -245,6 +251,7 @@ private:
     uint32_t applyIndex_ {0};
 
     bool isApplied_ {false};
+    ObjectTypes objectTypes_;
     ArenaVector<Inst *> inputs_;
 };
 }  // namespace ark::compiler

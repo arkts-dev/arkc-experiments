@@ -31,7 +31,9 @@ void Peepholes::InvalidateAnalyses()
 bool Peepholes::RunImpl()
 {
     GetGraph()->RunPass<DominatorsTree>();
-    GetGraph()->RunPass<ObjectTypePropagation>();
+    if (objectTypes_ == ObjectTypes::PROPAGATE) {
+        GetGraph()->RunPass<ObjectTypePropagation>();
+    }
     VisitGraph();
     return IsApplied();
 }
@@ -3112,6 +3114,9 @@ bool Peepholes::TrySimplifyNegationPattern(Inst *inst)
 
 bool Peepholes::TryOptimizeBoxedLoadStoreObject(Inst *inst)
 {
+    if (objectTypes_ == ObjectTypes::SKIP) {
+        return false;
+    }
     // We can allow some optimizations over LoadObject and StoreObject instructions
     // if their types match boxed types.
     auto graph = inst->GetBasicBlock()->GetGraph();

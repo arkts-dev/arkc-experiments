@@ -90,9 +90,11 @@ static void RunOpts(compiler::Graph *graph, BytecodeOptIrInterface *iface = null
 
 static void RunStaticO1(compiler::Graph *graph)
 {
+    // The bytecode adapters cannot resolve runtime classes for instanceof or recognize boxed classes.
+    graph->RunPass<compiler::Peepholes>(compiler::Peepholes::ObjectTypes::SKIP);
+
     // Clean up after passes that can orphan instructions. Swapping inputs,
     // moving constants and assigning registers preserve def-use edges.
-    graph->RunPass<compiler::Peepholes>();
     graph->RunPass<compiler::Cleanup>(true);
     graph->RunPass<Canonicalization>();
     RunOpt<compiler::Lowering>(graph, nullptr);
