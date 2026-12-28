@@ -1,0 +1,218 @@
+# Declaration builds and static O1 emission
+
+## ArkUI3 dependencies
+
+An ArkUI3 library build emits executable ABC and an index of **checked
+ArkTS declaration text** keyed by module name. A client parses declarations
+on import. It can still consult the ABC for physical method signatures,
+including the implicit arguments of memo functions. The SDK passes
+`--stdlib=…/etsstdlib.abc` to use the standard library's embedded declarations.
+
+For a library built with `--output=lib.abc --declaration-output=lib.abc.etsd`,
+the client's `arktsconfig.json` names both files.
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "dependencies": {
+      "ui.widgets": { "path": "./lib.abc", "declarations": "./lib.abc.etsd" }
+    }
+  }
+}
+```
+
+* [Declaration generation](../compiler/lowering/ets/declGenPhase.cpp) sorts
+  modules by name. It keeps named exports, native declarations, readonly
+  types, constants and imports needed by the declaration. An import used
+  only in a body can disappear. Name collisions can retain extra imports.
+* The [SDK rule](../../runtime/tests/arkui3/declaration-build.cjs) makes
+  `lib.abc.etsd` a second output of the producer and an input to its clients.
+  The [driver](../../runtime/tests/arkui3/compiler-driver.js) publishes it
+  only when its bytes change. Ninja's `restat` can then skip client compilation
+  after a body edit. Linking still uses the updated executable.
+* The [resolver](../util/importPathManager.cpp) maps relative, named and
+  aliased imports to a common module identity. It resolves directory indexes and
+  preserves dots inside filenames. It reuses successful filesystem probes
+  within the current compilation.
+* A package with source exclusions can re-export platform declarations
+  absent from its common ABC. The driver keeps those imports on the source
+  path. `--source-depfile` records additional files read by the compiler.
+
+Invalidation is per producer. A change to one module can rebuild clients
+of another module in the same index. Compiler runs share no syntax trees,
+function boundaries or checker state. The index is separate from the typed
+format selected by `--emit-metadata` and `--read-metadata`.
+
+## Code generation
+
+* Instruction selection appends pointers to a contiguous vector. Spill
+  rewriting swaps in the new vector. Debug scopes index the same stream.
+* Instruction encoding adds only actual string operands to the literal
+  pool. Method signatures, field references and type names resolve through
+  their own tables. The emitter retains one qualified name per defining
+  field, even when many closures access it.
+* Generated closure and object-literal constructors initialize captures
+  and readonly fields directly from parameters, in declaration order after
+  the base call. Typed copies still apply to BigInt. A source constructor
+  follows its original initialization plan.
+* [Static O1](../util/generateBin.cpp) passes `pandasm::Program` to the
+  [optimizer](../../runtime/bytecode_optimizer/optimize_bytecode.cpp).
+  Its [adapter](../../runtime/bytecode_optimizer/program_adapter.cpp)
+  resolves symbols from the program and encodes one method at a time.
+  The IR builder uses byte offsets for branches, joins and exception
+  regions. Only the final program needs ABC layout and serialization.
+  Standalone file optimization and the O2 path still use the file reader.
+* Each optimization run reuses a graph arena and a scratch arena. Both
+  rewind at method exit, including failure paths. Static O1 runs full
+  cleanup after check resolution and light cleanup after peepholes,
+  lowering and bytecode peepholes. Canonicalization, constant movement
+  and accumulator assignment preserve def-use edges. No size threshold
+  excludes small methods.
+* Static optimization preserves parameter positions and rebases parameter
+  registers after allocation. In the static memo fixture, slots 0 and 1
+  hold the context and key. The first source argument occupies slot 2.
+  Optimized local lifetimes are not reconstructed.
+
+## Release measurements
+
+The measurements compare [91451456f](https://github.com/arkts-dev/arkc-experiments/commit/91451456fa29b4a9813fea29ec98c13e4229c6b8)
+with [8313bac3b](https://github.com/arkts-dev/arkc-experiments/commit/8313bac3b2da999d62063b1ccee8650f32811cd8)
+on Linux x64. Both ran native `es2panda --opt-level=1 --thread=0 --dump-perf-metrics`
+with identical roots (15 Preso demo, 46 Preso library, 20 Chat files).
+Each row uses ten pairs in alternating order after one warm-up per compiler.
+Wall time and peak RSS are process medians measured with a monotonic clock
+and `wait4`. Ratios divide the earlier median by the later one. ABC bytes
+were identical across repetitions for each compiler.
+
+| Unit | Wall, ms | Speedup | Peak RSS, MiB | Reduction | ABC, bytes | Reduction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Empty file | 25.55 → 24.75 | 1.03× | 25.97 → 25.51 | 1.02× | 296 → 296 | 1.00× |
+| Standard library | 3,005 → 2,475 | 1.21× | 210.37 → 209.81 | 1.00× | 1,721,428 → 1,254,580 | 1.37× |
+| Preso demo | 1,330 → 724 | 1.84× | 300.80 → 137.80 | 2.18× | 1,042,692 → 660,876 | 1.58× |
+| Preso library | 1,605 → 936 | 1.71× | 277.24 → 146.95 | 1.89× | 1,205,112 → 604,564 | 1.99× |
+| Chat library | 1,407 → 721 | 1.95× | 305.15 → 131.35 | 2.32× | 841,836 → 418,096 | 2.01× |
+
+The app rows measure one simultaneous compilation with the native memo
+plugin and dependencies available. The baseline read dependency sources.
+The new compiler read declarations and wrote its own declaration index
+and depfile. The ABC column excludes the index, which occupied 2,968,
+52,848 and 20,308 bytes respectively. The rows exclude building dependencies,
+SDK orchestration, linking and packaging.
+The baseline Release build allowed existing unused variable and parameter
+warnings. The final build used the repository defaults.
+
+| Phase, ms | Preso demo | Preso library | Chat library | Standard library |
+| --- | ---: | ---: | ---: | ---: |
+| Frontend phases | 796 → 324.5 | 842.5 → 466.5 | 918 → 424.5 | 1,610 → 1,610 |
+| ↳ ParseInputs | 305.5 → 53.2 | 247 → 61.2 | 334 → 64.1 | 3.70 → 3.61 |
+| ↳ ResolveIdentifiers | 51.8 → 17.3 | 44.7 → 19.5 | 54.5 → 20.2 | 21.6 → 21.6 |
+| ↳ CheckerPhase | 103 → 77.3 | 209 → 181.5 | 208 → 181 | 1,180 → 1,190 |
+| EmitProgram | 82.1 → 64.5 | 97.5 → 78.2 | 66.1 → 50.5 | 137 → 115 |
+| GenerateBinaryFile | 411 → 309.5 | 627 → 362.5 | 384.5 → 223.5 | 1,220 → 709 |
+| ↳ OptimizeBytecode | 331 → 235 | 514.5 → 264.5 | 318 → 167.5 | 1,000 → 524.5 |
+
+Indented phases are included in their parent. Timers omit some process
+work and each median is independent. Standard library checking took
+about 10 ms longer. The gain there came from emission and optimization.
+
+## What changed the result
+
+Separate comparisons held the other compiler changes fixed. The following
+costs describe the stage at which each change was measured. They overlap
+and cannot be added.
+
+* With the earlier O1 schedule, Preso demo took 1,192 ms with dependency
+  sources, 1,063 ms with just the standard library precompiled and 763 ms
+  with declarations for eligible packages as well. Peak RSS went from
+  301 to 258 to 140 MiB. The final demo build used 31 declaration inputs
+  and still tracked eight HTTP client source files.
+* Holding declarations fixed, removing intermediate ABC assembly cut
+  Preso's optimizer phase from 312 to 245 ms. Encoding the 3,764 method
+  bodies still took about 12 ms across three instrumented runs (median). Skipping three
+  redundant light cleanups brought the phase to 235 ms. An audit of
+  20,479 graphs across all four nonempty workloads found no change to
+  graph structure, inputs or users at those three cleanup points.
+* ASCII scanning and contiguous instruction storage reduced source-based
+  parsing from 250 to 242 ms. Total time with declarations was essentially
+  unchanged. Direct capture initialization removed 832 redundant field
+  stores from Preso and saved 4,488 bytes. Its wall time was also flat.
+* Separating assembler symbols from string literals took the demo's
+  pre-optimization literal pool from 7,454 entries to 3,378. Median
+  `EmitProgram` fell from 78.6 to 64.3 ms over six pairs. Across 155
+  unlinked ArkUI3 units, ABC size fell from 19,845,000 to 11,287,240
+  bytes with matching disassembly. Symbolic operands still own their
+  strings. Borrowing from a per-job set would leave dangling references
+  when jobs finish and duplicate entries are discarded.
+
+The final Preso optimizer profile attributed 12.4 ms to 624 empty
+closure constructors, 15.4 ms to 583 capturing constructors, 35.8 ms to
+1,207 invocation adapters and 92.2 ms to 1,054 lifted implementations.
+These are five-run medians from a separate instrumented build.
+
+## Verification
+
+The [interpreter-only workflow](../../README.md#frontend-cleanup-batches)
+used Linux x64 FastVerify, stackless coroutines and disabled JIT and OSR.
+Each suite used its normal optimization level. CTS 7.0 used O0.
+Passing cases on the ignore lists count as passes.
+
+| Suite | Listed | Passed | Known failures | New failures | Excluded |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AST diagnostics | 2,825 | 2,790 | 35 | 0 | 0 |
+| Parser | 619 | 619 | 0 | 0 | 0 |
+| Warnings | 24 | 24 | 0 | 0 | 0 |
+| Source dumper | 3,315 | 3,284 | 31 | 0 | 0 |
+| Runtime | 2,220 | 2,155 | 43 | 0 | 22 |
+| Functional | 2,965 | 2,731 | 168 | 0 | 66 |
+| Common | 231 | 221 | 7 | 0 | 3 |
+| SDK | 130 | 130 | 0 | 0 | 0 |
+| CTS 7.0 | 31,673 | 26,298 | 5,066 | 0 | 309 |
+| **Total** | **44,002** | **38,252** | **5,350** | **0** | **400** |
+
+Of the passes, 142 were on ignore lists. `export_specifier_dump` now passes.
+All remaining known failures matched the [previous verification](lowering-verification.md)
+by stage, exit code, first diagnostic and reported location.
+The separate imported-enum annotation fixture still reports four
+`ESE0012` errors. No ignore lists changed.
+
+* The extra O1 runs of runtime, functional, common and SDK had the same
+  counts as those four rows. They exercise the direct optimizer.
+* Native checks passed 421 frontend, 215 assembler and 138 BCO tests.
+  The disassembler passed 34 tests and the focused graph checks passed
+  287. The five groups had 6, 0, 3, 2 and 1 disabled tests respectively.
+  Generator, plugin ABI and runtime dependency checks passed.
+* The run covered 266 interpreter targets, 97 module commands, linker
+  context, 76 probes, proxy dispatch, ANI and generic and binary imports.
+  All 25 memo traces had one checker pass, one plugin callback and one
+  typed-body build.
+* Direct O1 and a Release control using the file optimizer produced identical
+  bytes for all 155 app units. They also matched with debug info for Preso
+  demo, Preso library and Chat. For these three units, four encoder threads
+  produced identical bytes to serial encoding.
+* Direct field initialization changed 6,033 app constructors and 910
+  standard library constructors. Their final field values agreed after
+  tracking register moves. The standard library restored 136 `native`
+  modifiers and one `readonly` tuple in its embedded declarations.
+* The clean SDK 0.4.13 build passed all 185 targets across 54 ArkUI3
+  packages and the binary memo fixture. The 37 test-run logs matched
+  the earlier run by name and outcome. They reported 2,123 individual
+  passes, three expected persistence failures and one skipped Chat proxy
+  test. No live provider credentials were supplied. Vision ran on CPU.
+* Preso passed 131 tests. Its **linked** demo ABC went from 5,280,664
+  to 5,246,596 bytes. The linker already omits unused string entries.
+  After normalizing generated names and annotation IDs, all 44,839 method
+  definitions had matching signatures. Only 3,259 generated constructors
+  changed. Their final field values matched.
+
+The [module tests](../test/options/modules.py) exercise binary consumption
+after the producer sources are deleted, readonly types, explicit exports,
+interface defaults, string literals that match symbols and capture stores
+at O0 and O1. The [Ninja test](../../runtime/tests/arkui3/test-declarations.cjs)
+edits a producer body, then changes its return type and checks which outputs
+were rebuilt. Run it after setting up the pinned SDK and local toolchain.
+
+```sh
+PANDA_SDK_PATH="$PWD/build/arkui3-toolchain" \
+  node runtime/tests/arkui3/test-declarations.cjs "$PWD/build/arkui3-sdk-0.4.13"
+```
