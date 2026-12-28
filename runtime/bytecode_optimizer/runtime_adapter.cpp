@@ -14,6 +14,7 @@
  */
 
 #include "bytecode_optimizer/runtime_adapter.h"
+#include "assembler/assembly-function.h"
 #include "runtime/include/method.h"
 
 namespace ark {
@@ -45,6 +46,42 @@ static bool IsEqual(panda_file::MethodDataAccessor mda, std::initializer_list<pa
     return equal && shortyIt == shorties.end() && refTypeIt == refTypes.end();
 }
 
+static bool IsEqual(const pandasm::Function &method, std::initializer_list<panda_file::Type::TypeId> types,
+                    std::initializer_list<std::string_view> references)
+{
+    auto type = types.begin();
+    auto reference = references.begin();
+    auto matches = [&](const pandasm::Type &actual) {
+        if (type == types.end() || *type++ != actual.GetId()) {
+            return false;
+        }
+        return actual.GetId() != panda_file::Type::TypeId::REFERENCE ||
+               (reference != references.end() && *reference++ == actual.GetDescriptor());
+    };
+    if (!matches(method.returnType)) {
+        return false;
+    }
+    for (size_t i = method.IsStatic() ? 0U : 1U; i < method.params.size(); ++i) {
+        if (!matches(method.params[i].type)) {
+            return false;
+        }
+    }
+    return type == types.end() && reference == references.end();
+}
+
 #include "generated/get_intrinsic_id.inc"
+
+RuntimeInterface::IntrinsicId BytecodeOptimizerRuntimeAdapter::GetIntrinsicId(std::string_view owner,
+                                                                            std::string_view name,
+                                                                            panda_file::MethodDataAccessor method)
+{
+    return MatchIntrinsic(owner, name, method);
+}
+
+RuntimeInterface::IntrinsicId BytecodeRuntimeAdapter::LookupIntrinsic(std::string_view owner, std::string_view name,
+                                                                    const pandasm::Function &method)
+{
+    return MatchIntrinsic(owner, name, method);
+}
 
 }  // namespace ark

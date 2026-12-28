@@ -42,19 +42,20 @@ static bool OptimizeBytecode(ark::pandasm::Program *prog, const std::string &out
                              const ReporterFun &reporter)
 {
     InitializeLogging(options);
-    ark::pandasm::AsmEmitter::PandaFileToPandaAsmMaps maps {};
+    ark::bytecodeopt::g_options.SetOptLevel(options.GetOptLevel());
+    ark::compiler::CompilerLogger::Init({"all"});
+    ark::compiler::g_options.SetCompilerMaxBytecodeSize(ark::compiler::g_options.GetCompilerMaxBytecodeSize());
+    if (options.GetOptLevel() == 1) {
+        return ark::bytecodeopt::OptimizeProgram(*prog);
+    }
 
-    // NOTE(mshimenkov): AsmEmitter is called mainly to fill PandaFileToPandaAsmMaps map that is used in bytecode
-    // optimizer later
+    // O2 also queries the file for class hierarchy and StringBuilder definitions.
+    ark::pandasm::AsmEmitter::PandaFileToPandaAsmMaps maps {};
     if (!ark::pandasm::AsmEmitter::Emit(output, *prog, nullptr, &maps, true)) {
         reporter(diagnostic::EMIT_FAILED, {ark::pandasm::AsmEmitter::GetLastError()});
         return false;
     }
 
-    ark::bytecodeopt::g_options.SetOptLevel(options.GetOptLevel());
-    // Set default value instead of maximum set in ark::bytecodeopt::SetCompilerOptions()
-    ark::compiler::CompilerLogger::Init({"all"});
-    ark::compiler::g_options.SetCompilerMaxBytecodeSize(ark::compiler::g_options.GetCompilerMaxBytecodeSize());
     return ark::bytecodeopt::OptimizeBytecode(prog, &maps, output, false, true);
 }
 #endif

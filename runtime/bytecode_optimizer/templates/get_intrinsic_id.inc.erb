@@ -21,7 +21,8 @@
 % class_intrinsic_map = Runtime::intrinsics.select{ |i| i.static && !i.signature.stackrange && !i.is_stub && !i.compiler_only && i.has_impl? && i.need_nullcheck.empty? }.group_by(&:class_name)
 % class_intrinsic_map.each do |clazz, intrinsics|
 // NOLINTNEXTLINE(readability-function-size)
-static compiler::RuntimeInterface::IntrinsicId GetIntrinsicId<%= class_to_string(clazz) %>([[maybe_unused]] std::string_view methodName, [[maybe_unused]] panda_file::MethodDataAccessor mda)
+template <class Method>
+static compiler::RuntimeInterface::IntrinsicId GetIntrinsicId<%= class_to_string(clazz) %>([[maybe_unused]] std::string_view methodName, [[maybe_unused]] const Method &mda)
 {
 %   intrinsics.each do |intrinsic|
     if (methodName == "<%= intrinsic.method_name %>") {
@@ -38,7 +39,8 @@ static compiler::RuntimeInterface::IntrinsicId GetIntrinsicId<%= class_to_string
 }
 % end
 // NOLINTNEXTLINE(readability-function-size)
-compiler::RuntimeInterface::IntrinsicId BytecodeOptimizerRuntimeAdapter::GetIntrinsicId(std::string_view className, std::string_view methodName, panda_file::MethodDataAccessor mda)
+template <class Method>
+static compiler::RuntimeInterface::IntrinsicId MatchIntrinsic(std::string_view className, std::string_view methodName, const Method &mda)
 {
 % class_intrinsic_map.each do |clazz, intrinsics|
     if (className == "<%= clazz %>") {

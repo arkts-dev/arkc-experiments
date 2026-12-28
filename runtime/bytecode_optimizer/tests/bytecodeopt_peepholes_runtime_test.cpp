@@ -14,9 +14,11 @@
  */
 
 #include <gtest/gtest.h>
+#include <cstring>
 
 #include "assembler/assembly-emitter.h"
 #include "assembler/assembly-parser.h"
+#include "bytecode_optimizer/bytecodeopt_options.h"
 #include "bytecode_optimizer/optimize_bytecode.h"
 #include "runtime/include/class_linker.h"
 #include "runtime/include/runtime.h"
@@ -53,6 +55,50 @@ protected:
     // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
     ark::MTManagedThread *thread_;
 };
+
+TEST_F(BytecodeOptPeepholes, ProgramAndFileInputsAgree)
+{
+    const auto source = R"(
+        .record E {}
+        .record Box {
+            i32 n
+        }
+        .function i32 Box.read(Box a0) {
+            ldobj a0, Box.n
+            return
+        }
+        .function i32 consume(Box a0) {
+        start:
+            call.virt.short Box.read, a0
+        end:
+            return
+        handler:
+            ldai -1
+            return
+        .catch E, start, end, handler
+        }
+    )";
+    pandasm::Parser parser;
+    auto fileInput = parser.Parse(source);
+    ASSERT_TRUE(fileInput);
+    pandasm::Parser other;
+    auto programInput = other.Parse(source);
+    ASSERT_TRUE(programInput);
+    pandasm::AsmEmitter::PandaFileToPandaAsmMaps maps;
+    std::string file = "bc_program_reference.abc";
+    ASSERT_TRUE(pandasm::AsmEmitter::Emit(file, fileInput.Value(), nullptr, &maps));
+    auto previous = g_options.GetOptLevel();
+    g_options.SetOptLevel(1U);
+    EXPECT_TRUE(OptimizeBytecode(&fileInput.Value(), &maps, file, false, true));
+    EXPECT_TRUE(OptimizeProgram(programInput.Value()));
+    g_options.SetOptLevel(previous);
+    auto expected = pandasm::AsmEmitter::Emit(fileInput.Value());
+    auto actual = pandasm::AsmEmitter::Emit(programInput.Value());
+    ASSERT_NE(expected, nullptr);
+    ASSERT_NE(actual, nullptr);
+    ASSERT_EQ(expected->GetHeader()->fileSize, actual->GetHeader()->fileSize);
+    EXPECT_EQ(std::memcmp(expected->GetBase(), actual->GetBase(), actual->GetHeader()->fileSize), 0);
+}
 
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 TEST_F(BytecodeOptPeepholes, TryBlock)

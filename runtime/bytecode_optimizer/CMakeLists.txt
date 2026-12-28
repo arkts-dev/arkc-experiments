@@ -23,6 +23,7 @@ set(BYTECODE_OPT_SOURCES
     bytecodeopt_peepholes.cpp
     call_devirtualization.cpp
     optimize_bytecode.cpp
+    program_adapter.cpp
     reg_acc_alloc.cpp
     reg_encoder.cpp
     check_resolver.cpp

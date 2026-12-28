@@ -30,7 +30,125 @@
 namespace ark {
 using compiler::RuntimeInterface;
 
-class BytecodeOptimizerRuntimeAdapter : public RuntimeInterface {
+namespace pandasm {
+class Function;
+}
+
+// BCO uses opaque numeric IDs in both the file and program readers.
+class BytecodeRuntimeAdapter : public RuntimeInterface {
+public:
+    MethodPtr GetMethodById([[maybe_unused]] MethodPtr caller, MethodId id) const override
+    {
+        return reinterpret_cast<MethodPtr>(id);
+    }
+
+    MethodId GetMethodId(MethodPtr method) const override
+    {
+        return static_cast<MethodId>(reinterpret_cast<uintptr_t>(method));
+    }
+
+    bool IsMethodIntrinsic(MethodPtr method) const override
+    {
+        return GetIntrinsicId(method) != IntrinsicId::INVALID;
+    }
+
+    bool IsMethodIntrinsic(MethodPtr caller, MethodId id) const override
+    {
+        return GetMethodAsIntrinsic(caller, id) != nullptr;
+    }
+
+    MethodPtr GetMethodAsIntrinsic(MethodPtr caller, MethodId id) const override
+    {
+        auto *method = GetMethodById(caller, id);
+        return IsMethodIntrinsic(method) ? method : nullptr;
+    }
+
+    bool HasNativeException([[maybe_unused]] MethodPtr method) const override
+    {
+        return false;
+    }
+
+    bool IsConstructor(MethodPtr method, SourceLanguage lang) override
+    {
+        return GetMethodName(method) == panda_file::GetCtorName(lang);
+    }
+
+    std::string GetMethodFullName(MethodPtr method, bool /* with_signature */) const override
+    {
+        auto className = GetClassNameFromMethod(method);
+        auto methodName = GetMethodName(method);
+
+        return className + "::" + methodName;
+    }
+
+    std::string GetBytecodeString(MethodPtr method, uintptr_t pc) const override
+    {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+        BytecodeInstruction inst(GetMethodCode(method) + pc);
+        std::stringstream ss;
+
+        ss << inst;
+        return ss.str();
+    }
+
+    FieldPtr ResolveField([[maybe_unused]] MethodPtr method, size_t id, [[maybe_unused]] bool isStatic,
+                          [[maybe_unused]] bool allowExternal, uint32_t *classId) override
+    {
+        if (classId != nullptr) {
+            *classId = GetClassIdForField(method, id);
+        }
+        return reinterpret_cast<FieldPtr>(id);
+    }
+
+    ClassPtr ResolveType([[maybe_unused]] MethodPtr method, size_t id) const override
+    {
+        return reinterpret_cast<ClassPtr>(id);
+    }
+
+protected:
+    static compiler::DataType::Type ToCompilerType(panda_file::Type type)
+    {
+        switch (type.GetId()) {
+            case panda_file::Type::TypeId::VOID:
+                return compiler::DataType::VOID;
+            case panda_file::Type::TypeId::U1:
+                return compiler::DataType::BOOL;
+            case panda_file::Type::TypeId::I8:
+                return compiler::DataType::INT8;
+            case panda_file::Type::TypeId::U8:
+                return compiler::DataType::UINT8;
+            case panda_file::Type::TypeId::I16:
+                return compiler::DataType::INT16;
+            case panda_file::Type::TypeId::U16:
+                return compiler::DataType::UINT16;
+            case panda_file::Type::TypeId::I32:
+                return compiler::DataType::INT32;
+            case panda_file::Type::TypeId::U32:
+                return compiler::DataType::UINT32;
+            case panda_file::Type::TypeId::I64:
+                return compiler::DataType::INT64;
+            case panda_file::Type::TypeId::U64:
+                return compiler::DataType::UINT64;
+            case panda_file::Type::TypeId::F32:
+                return compiler::DataType::FLOAT32;
+            case panda_file::Type::TypeId::F64:
+                return compiler::DataType::FLOAT64;
+            case panda_file::Type::TypeId::REFERENCE:
+                return compiler::DataType::REFERENCE;
+            case panda_file::Type::TypeId::NOVALUE:
+                return compiler::DataType::VOID;
+            case panda_file::Type::TypeId::TAGGED:
+            case panda_file::Type::TypeId::INVALID:
+                return compiler::DataType::ANY;
+            default:
+                break;
+        }
+        UNREACHABLE();
+    }
+    static IntrinsicId LookupIntrinsic(std::string_view owner, std::string_view name, const pandasm::Function &method);
+};
+
+class BytecodeOptimizerRuntimeAdapter : public BytecodeRuntimeAdapter {
 public:
     explicit BytecodeOptimizerRuntimeAdapter(const panda_file::File &pandaFile) : pandaFile_(pandaFile) {}
     ~BytecodeOptimizerRuntimeAdapter() override = default;
@@ -55,16 +173,6 @@ public:
     IdType ResolveTypeIndex(MethodPtr parentMethod, TypeIndex index) const override
     {
         return pandaFile_.ResolveClassIndex(MethodCast(parentMethod), index).GetOffset();
-    }
-
-    MethodPtr GetMethodById([[maybe_unused]] MethodPtr caller, MethodId id) const override
-    {
-        return reinterpret_cast<MethodPtr>(id);
-    }
-
-    MethodId GetMethodId(MethodPtr method) const override
-    {
-        return static_cast<MethodId>(reinterpret_cast<uintptr_t>(method));
     }
 
     compiler::DataType::Type GetMethodReturnType(MethodPtr method) const override
@@ -208,22 +316,6 @@ public:
         return mda.IsExternal();
     }
 
-    bool IsMethodIntrinsic(MethodPtr method) const override
-    {
-        return GetIntrinsicId(method) != IntrinsicId::INVALID;
-    }
-
-    bool IsMethodIntrinsic(MethodPtr caller, MethodId id) const override
-    {
-        return GetMethodAsIntrinsic(caller, id) != nullptr;
-    }
-
-    MethodPtr GetMethodAsIntrinsic(MethodPtr caller, MethodId id) const override
-    {
-        auto *method = GetMethodById(caller, id);
-        return IsMethodIntrinsic(method) ? method : nullptr;
-    }
-
     IntrinsicId GetIntrinsicId([[maybe_unused]] MethodPtr method) const override
     {
         panda_file::MethodDataAccessor mda(pandaFile_, MethodCast(method));
@@ -244,12 +336,6 @@ public:
         panda_file::MethodDataAccessor mda(pandaFile_, panda_file::File::EntityId(id));
 
         return mda.IsStatic();
-    }
-
-    // return true if the method is Native with exception
-    bool HasNativeException([[maybe_unused]] MethodPtr method) const override
-    {
-        return false;
     }
 
     std::string GetClassNameFromMethod(MethodPtr method) const override
@@ -275,19 +361,6 @@ public:
         return std::string(reinterpret_cast<const char *>(stringData.data));
     }
 
-    bool IsConstructor(MethodPtr method, SourceLanguage lang) override
-    {
-        return GetMethodName(method) == panda_file::GetCtorName(lang);
-    }
-
-    std::string GetMethodFullName(MethodPtr method, bool /* with_signature */) const override
-    {
-        auto className = GetClassNameFromMethod(method);
-        auto methodName = GetMethodName(method);
-
-        return className + "::" + methodName;
-    }
-
     ClassPtr GetClass(MethodPtr method) const override
     {
         panda_file::MethodDataAccessor mda(pandaFile_, MethodCast(method));
@@ -295,30 +368,11 @@ public:
         return reinterpret_cast<ClassPtr>(mda.GetClassId().GetOffset());
     }
 
-    std::string GetBytecodeString(MethodPtr method, uintptr_t pc) const override
-    {
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-        BytecodeInstruction inst(GetMethodCode(method) + pc);
-        std::stringstream ss;
-
-        ss << inst;
-        return ss.str();
-    }
-
     bool IsArrayClass([[maybe_unused]] MethodPtr method, IdType id) const override
     {
         panda_file::File::EntityId cid(id);
 
         return panda_file::IsArrayDescriptor(pandaFile_.GetStringData(cid).data);
-    }
-
-    FieldPtr ResolveField([[maybe_unused]] MethodPtr method, size_t id, [[maybe_unused]] bool isStatic,
-                          [[maybe_unused]] bool allowExternal, uint32_t *classId) override
-    {
-        if (classId != nullptr) {
-            *classId = GetClassIdForField(method, id);
-        }
-        return reinterpret_cast<FieldPtr>(id);
     }
 
     compiler::DataType::Type GetFieldType(FieldPtr field) const override
@@ -406,11 +460,6 @@ public:
         return fieldDa.IsVolatile();
     }
 
-    ClassPtr ResolveType([[maybe_unused]] MethodPtr method, size_t id) const override
-    {
-        return reinterpret_cast<ClassPtr>(id);
-    }
-
     std::string GetFieldName(FieldPtr field) const override
     {
         panda_file::FieldDataAccessor fda(pandaFile_, FieldCast(field));
@@ -419,46 +468,6 @@ public:
     }
 
 protected:
-    static compiler::DataType::Type ToCompilerType(panda_file::Type type)
-    {
-        switch (type.GetId()) {
-            case panda_file::Type::TypeId::VOID:
-                return compiler::DataType::VOID;
-            case panda_file::Type::TypeId::U1:
-                return compiler::DataType::BOOL;
-            case panda_file::Type::TypeId::I8:
-                return compiler::DataType::INT8;
-            case panda_file::Type::TypeId::U8:
-                return compiler::DataType::UINT8;
-            case panda_file::Type::TypeId::I16:
-                return compiler::DataType::INT16;
-            case panda_file::Type::TypeId::U16:
-                return compiler::DataType::UINT16;
-            case panda_file::Type::TypeId::I32:
-                return compiler::DataType::INT32;
-            case panda_file::Type::TypeId::U32:
-                return compiler::DataType::UINT32;
-            case panda_file::Type::TypeId::I64:
-                return compiler::DataType::INT64;
-            case panda_file::Type::TypeId::U64:
-                return compiler::DataType::UINT64;
-            case panda_file::Type::TypeId::F32:
-                return compiler::DataType::FLOAT32;
-            case panda_file::Type::TypeId::F64:
-                return compiler::DataType::FLOAT64;
-            case panda_file::Type::TypeId::REFERENCE:
-                return compiler::DataType::REFERENCE;
-            case panda_file::Type::TypeId::NOVALUE:
-                return compiler::DataType::VOID;
-            case panda_file::Type::TypeId::TAGGED:
-            case panda_file::Type::TypeId::INVALID:
-                return compiler::DataType::ANY;
-            default:
-                break;
-        }
-        UNREACHABLE();
-    }
-
     static panda_file::File::EntityId MethodCast(RuntimeInterface::MethodPtr method)
     {
         return panda_file::File::EntityId(reinterpret_cast<uintptr_t>(method));

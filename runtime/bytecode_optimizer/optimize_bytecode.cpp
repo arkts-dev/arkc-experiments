@@ -25,6 +25,7 @@
 #include "check_resolver.h"
 #include "codegen.h"
 #include "common.h"
+#include "program_adapter.h"
 #include "const_array_resolver.h"
 #include "compiler/optimizer/ir/constants.h"
 #include "compiler/optimizer/ir_builder/ir_builder.h"
@@ -260,45 +261,16 @@ struct MethodArenas {
     ArenaAllocator scratch {SpaceType::SPACE_TYPE_COMPILER, nullptr, true};
 };
 
-static bool OptimizeFunction(pandasm::Program *prog, const pandasm::AsmEmitter::PandaFileToPandaAsmMaps *maps,
-                             const panda_file::MethodDataAccessor &mda, bool isDynamic, SourceLanguage lang,
-                             MethodArenas &arenas)
+static bool OptimizeGraph(compiler::Graph *graph, pandasm::Function &function, const std::string &funcName,
+                          BytecodeOptIrInterface &irInterface,
+                          const compiler::IrBuilder::ExceptionTable *exceptions = nullptr)
 {
-    // Only the emitted pandasm data may survive this invocation, including on failure.
-    ArenaResizeWrapper graphScope(&arenas.graph);
-    ArenaResizeWrapper scratchScope(&arenas.scratch);
-
-    auto irInterface = BytecodeOptIrInterface(maps, prog);
-
-    auto funcName = irInterface.GetMethodIdByOffset(mda.GetMethodId().GetOffset());
     LOG(INFO, BYTECODE_OPTIMIZER) << "Optimizing function: " << funcName;
-
-    auto it = mda.IsStatic() ? prog->functionStaticTable.find(funcName) : prog->functionInstanceTable.find(funcName);
-    if ((mda.IsStatic() && it == prog->functionStaticTable.end()) ||
-        (!mda.IsStatic() && it == prog->functionInstanceTable.end())) {
-        LOG(ERROR, BYTECODE_OPTIMIZER) << "Cannot find function: " << funcName;
-        return false;
-    }
-    auto methodPtr = reinterpret_cast<compiler::RuntimeInterface::MethodPtr>(mda.GetMethodId().GetOffset());
-
-    auto adapter = CreateBytecodeOptimizerRuntimeAdapter(mda.GetPandaFile(), arenas.graph, lang);
-    auto graphArgs = compiler::Graph::GraphArgs {&arenas.graph, &arenas.scratch, Arch::NONE, methodPtr, adapter};
-    auto graph = arenas.graph.New<compiler::Graph>(graphArgs, nullptr, false, isDynamic, true);
-    if (graph == nullptr) {
-        return false;
-    }
-    graph->SetLanguage(lang);
-
-    ark::pandasm::Function &function = it->second;
-
-    if (SkipFunction(function, funcName)) {
-        return false;
-    }
-
-    // build map from pc to pandasm::ins (to re-build line-number info in BytecodeGen)
-    BuildMapFromPcToIns(function, irInterface, graph, methodPtr);
-
-    if (!graph->RunPass<ark::compiler::IrBuilder>()) {
+    irInterface.ClearPcInsMap();
+    BuildMapFromPcToIns(function, irInterface, graph, graph->GetMethod());
+    bool built = exceptions != nullptr ? graph->RunPass<compiler::IrBuilder>(*exceptions)
+                                       : graph->RunPass<compiler::IrBuilder>();
+    if (!built) {
         LOG(WARNING, BYTECODE_OPTIMIZER) << "Optimizing " << funcName << ": IR builder failed!";
         return false;
     }
@@ -331,6 +303,71 @@ static bool OptimizeFunction(pandasm::Program *prog, const pandasm::AsmEmitter::
     LOG(DEBUG, BYTECODE_OPTIMIZER) << "Optimized " << funcName;
 
     return true;
+}
+
+static bool OptimizeFunction(pandasm::Program *prog, const pandasm::AsmEmitter::PandaFileToPandaAsmMaps *maps,
+                             const panda_file::MethodDataAccessor &mda, bool isDynamic, SourceLanguage lang,
+                             MethodArenas &arenas)
+{
+    BytecodeOptIrInterface iface(maps, prog);
+    auto name = iface.GetMethodIdByOffset(mda.GetMethodId().GetOffset());
+    auto &table = mda.IsStatic() ? prog->functionStaticTable : prog->functionInstanceTable;
+    auto it = table.find(name);
+    if (it == table.end()) {
+        LOG(ERROR, BYTECODE_OPTIMIZER) << "Cannot find function: " << name;
+        return false;
+    }
+    if (SkipFunction(it->second, name)) {
+        return false;
+    }
+
+    ArenaResizeWrapper graphScope(&arenas.graph);
+    ArenaResizeWrapper scratchScope(&arenas.scratch);
+    auto *adapter = CreateBytecodeOptimizerRuntimeAdapter(mda.GetPandaFile(), arenas.graph, lang);
+    auto method = adapter->GetMethodById(nullptr, mda.GetMethodId().GetOffset());
+    compiler::Graph::GraphArgs args {&arenas.graph, &arenas.scratch, Arch::NONE, method, adapter};
+    auto *graph = arenas.graph.New<compiler::Graph>(args, nullptr, false, isDynamic, true);
+    if (graph == nullptr) {
+        return false;
+    }
+    graph->SetLanguage(lang);
+    return OptimizeGraph(graph, it->second, name, iface);
+}
+
+bool OptimizeProgram(pandasm::Program &program)
+{
+    ASSERT(g_options.GetOptLevel() == 1);
+    SetCompilerOptions(false);
+    ProgramAdapter adapter(program);
+    MethodArenas arenas;
+    bool result = true;
+    for (auto *table : {&program.functionStaticTable, &program.functionInstanceTable}) {
+        for (auto &[name, function] : *table) {
+            if (function.metadata->IsForeign() || !function.metadata->HasImplementation()) {
+                continue;
+            }
+            if (SkipFunction(function, name)) {
+                result = false;
+                continue;
+            }
+            if (!adapter.Encode(function)) {
+                LOG(ERROR, BYTECODE_OPTIMIZER) << "Unable to encode method for optimization: " << name;
+                result = false;
+                continue;
+            }
+            ArenaResizeWrapper graphScope(&arenas.graph);
+            ArenaResizeWrapper scratchScope(&arenas.scratch);
+            auto method = adapter.Method(function, name);
+            compiler::Graph::GraphArgs args {&arenas.graph, &arenas.scratch, Arch::NONE, method, &adapter};
+            auto *graph = arenas.graph.New<compiler::Graph>(args, nullptr, false, false, true);
+            if (graph == nullptr) {
+                return false;
+            }
+            graph->SetLanguage(function.language);
+            result = OptimizeGraph(graph, function, name, adapter, &adapter.Exceptions()) && result;
+        }
+    }
+    return result;
 }
 
 bool OptimizePandaFile(pandasm::Program *prog, const pandasm::AsmEmitter::PandaFileToPandaAsmMaps *maps,

@@ -54,7 +54,7 @@ public:
         return std::string(it->second);
     }
 
-    std::optional<std::string> GetLiteralArrayIdByOffset(uint32_t offset) const
+    virtual std::optional<std::string> GetLiteralArrayIdByOffset(uint32_t offset) const
     {
         ASSERT(prog_ != nullptr);
         if (prog_ == nullptr) {

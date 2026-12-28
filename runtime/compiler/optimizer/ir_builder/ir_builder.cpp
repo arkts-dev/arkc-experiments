@@ -231,13 +231,18 @@ bool IrBuilder::CheckMethodLimitations(const BytecodeInstructions &instructions,
         return false;
     }
 
-    auto pandaFile = static_cast<panda_file::File *>(GetGraph()->GetRuntime()->GetBinaryFileForMethod(GetMethod()));
-    ASSERT(pandaFile != nullptr);
-    panda_file::MethodDataAccessor mda(*pandaFile,
-                                       panda_file::File::EntityId(GetGraph()->GetRuntime()->GetMethodId(GetMethod())));
-    panda_file::CodeDataAccessor cda(*pandaFile, mda.GetCodeId().value());
-    if (cda.GetTriesSize() > TRY_BLOCKS_LIMIT) {
-        COMPILER_LOG(INFO, IR_BUILDER) << "Method has too many try blocks: " << cda.GetTriesSize()
+    size_t tries;
+    if (exceptions_ != nullptr) {
+        tries = exceptions_->tryCount;
+    } else {
+        auto *runtime = GetGraph()->GetRuntime();
+        auto *file = static_cast<panda_file::File *>(runtime->GetBinaryFileForMethod(GetMethod()));
+        ASSERT(file != nullptr);
+        panda_file::MethodDataAccessor mda(*file, panda_file::File::EntityId(runtime->GetMethodId(GetMethod())));
+        tries = panda_file::CodeDataAccessor(*file, mda.GetCodeId().value()).GetTriesSize();
+    }
+    if (tries > TRY_BLOCKS_LIMIT) {
+        COMPILER_LOG(INFO, IR_BUILDER) << "Method has too many try blocks: " << tries
                                        << ", limit=" << TRY_BLOCKS_LIMIT;
         return false;
     }
@@ -497,7 +502,7 @@ IrBuilder::TryCodeBlock *IrBuilder::InsertTryBlockInfo(const Boundaries &tryBoun
     return &it->second;
 }
 
-void IrBuilder::CreateTryCatchBoundariesBlocks()
+void IrBuilder::ReadTryBlocksFromFile()
 {
     auto pandaFile = static_cast<panda_file::File *>(GetGraph()->GetRuntime()->GetBinaryFileForMethod(GetMethod()));
     ASSERT(pandaFile != nullptr);
@@ -522,7 +527,19 @@ void IrBuilder::CreateTryCatchBoundariesBlocks()
 
         return true;
     });
+}
 
+void IrBuilder::CreateTryCatchBoundariesBlocks()
+{
+    if (exceptions_ == nullptr) {
+        ReadTryBlocksFromFile();
+    } else {
+        for (const auto &handler : exceptions_->handlers) {
+            auto *region = InsertTryBlockInfo({handler.start, handler.end});
+            catchesPc_.insert(handler.pc);
+            region->catches->push_back({handler.pc, handler.typeId});
+        }
+    }
     COMPILER_LOG(INFO, IR_BUILDER) << "There are: " << tryBlocks_.size() << " try-blocks in the method";
     COMPILER_LOG(INFO, IR_BUILDER) << "There are: " << catchesPc_.size() << " catch-handlers in the method";
 
@@ -825,9 +842,27 @@ bool IrBuilderInliningAnalysis::RunImpl()
     return true;
 }
 
-uint32_t IrBuilder::FindCatchBlockInPandaFile(Class *cls, uint32_t pc) const
+uint32_t IrBuilder::FindCatchBlock(Class *cls, uint32_t pc) const
 {
     if (cls == nullptr) {
+        return panda_file::INVALID_OFFSET;
+    }
+    if (exceptions_ != nullptr) {
+        const ExceptionTable::Handler *region = nullptr;
+        for (const auto &handler : exceptions_->handlers) {
+            if (region != nullptr && (region->start != handler.start || region->end != handler.end)) {
+                break;
+            }
+            if (pc < handler.start || pc >= handler.end) {
+                continue;
+            }
+            region = &handler;
+            if (handler.typeId != 0 &&
+                (handler.typeId == exceptions_->objectClassId ||
+                 GetGraph()->GetRuntime()->ResolveType(GetMethod(), handler.typeId) == cls)) {
+                return handler.pc;
+            }
+        }
         return panda_file::INVALID_OFFSET;
     }
     auto pandaFile = static_cast<panda_file::File *>(GetGraph()->GetRuntime()->GetBinaryFileForMethod(GetMethod()));
@@ -962,9 +997,8 @@ void IrBuilder::ConnectThrowBlock(BasicBlock *throwBlock, const TryCodeBlock &tr
     }
     int32_t throwPc;
     auto cls = FindExceptionClass(throwBlock, &throwPc);
-    if (cls != nullptr &&
-        FindAppropriateCatchBlock(tryBlock, throwBlock,
-                                  FindCatchBlockInPandaFile(static_cast<ark::Class *>(cls), throwPc))) {
+    if (cls != nullptr && FindAppropriateCatchBlock(tryBlock, throwBlock,
+                                                    FindCatchBlock(static_cast<ark::Class *>(cls), throwPc))) {
         return;
     }
     auto tryEnd = tryBlock.endBb;

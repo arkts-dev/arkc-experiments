@@ -24,6 +24,8 @@
 
 namespace ark::bytecodeopt {
 PANDA_PUBLIC_API bool RunOptimizations(compiler::Graph *graph, BytecodeOptIrInterface *iface = nullptr);
+// Static O1 compilation with an initialized compiler memory pool.
+PANDA_PUBLIC_API bool OptimizeProgram(pandasm::Program &program);
 PANDA_PUBLIC_API bool OptimizeBytecode(pandasm::Program *prog, const pandasm::AsmEmitter::PandaFileToPandaAsmMaps *maps,
                                        const std::string &pandafileName, bool isDynamic = false,
                                        bool hasMemoryPool = false);

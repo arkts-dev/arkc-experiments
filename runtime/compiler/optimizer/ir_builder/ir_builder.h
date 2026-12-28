@@ -16,6 +16,7 @@
 #ifndef PANDA_IR_BUILDER_H
 #define PANDA_IR_BUILDER_H
 
+#include <vector>
 #include "libarkfile/bytecode_instruction.h"
 #include "optimizer/ir/graph.h"
 #include "optimizer/ir/basicblock.h"
@@ -75,7 +76,27 @@ class PANDA_PUBLIC_API IrBuilder : public Optimization {
     };
 
 public:
+    // Resolved exception regions for a bytecode optimizer input without a Panda file.
+    // The caller owns the table and keeps it alive for this pass.
+    struct ExceptionTable {
+        struct Handler {
+            uint32_t start;
+            uint32_t end;
+            uint32_t pc;
+            uint32_t typeId;
+        };
+        std::vector<Handler> handlers;
+        size_t tryCount {};
+        uint32_t objectClassId {};
+    };
+
     explicit IrBuilder(Graph *graph) : IrBuilder(graph, graph->GetMethod(), nullptr, 0) {}
+
+    IrBuilder(Graph *graph, const ExceptionTable &table) : IrBuilder(graph)
+    {
+        ASSERT(graph->IsBytecodeOptimizer());
+        exceptions_ = &table;
+    }
 
     IrBuilder(Graph *graph, RuntimeInterface::MethodPtr method, CallInst *callerInst, uint32_t inliningDepth)
         : Optimization(graph),
@@ -137,6 +158,7 @@ private:
     void SplitConstant(ConstantInst *constInst);
     void ConnectBasicBlocks(const BytecodeInstructions &instructions);
     void CreateTryCatchBoundariesBlocks();
+    void ReadTryBlocksFromFile();
     void ResolveTryCatchBlocks();
     void ConnectTryCatchBlocks();
     IrBuilder::TryCodeBlock *InsertTryBlockInfo(const Boundaries &tryBoundaries);
@@ -151,7 +173,7 @@ private:
     void SetMemoryBarrierFlag();
     void ConnectTryCodeBlock(const TryCodeBlock &tryBlock, const ArenaMap<uint32_t, BasicBlock *> &catchBlocks);
     void RestoreTryEnd(const TryCodeBlock &tryBlock);
-    uint32_t FindCatchBlockInPandaFile(Class *cls, uint32_t pc) const;
+    uint32_t FindCatchBlock(Class *cls, uint32_t pc) const;
     void ConnectThrowBlock(BasicBlock *throwBlock, const TryCodeBlock &tryBlock);
     void ConnectThrowBlocks();
 
@@ -179,6 +201,7 @@ private:
     ArenaUnorderedMap<uint32_t, ArenaVector<TryCodeBlock *>> tryBlocksByThrowablePc_;
     ArenaUnorderedSet<BasicBlock *> catchHandlers_;
     InstVector instDefs_;
+    const ExceptionTable *exceptions_ {};
     RuntimeInterface::MethodPtr method_ = nullptr;
     bool isInlinedGraph_ {false};
     CallInst *callerInst_ {nullptr};
