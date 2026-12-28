@@ -11,9 +11,12 @@ function sources(input) {
     if (!input) throw new Error('Missing SDK compiler input')
     if (!input.startsWith('@')) return input.split(':').map(file => resolve(file))
     const text = readFileSync(input.slice(1), 'utf8')
-    const names = text.match(/'[^']*'|"[^"]*"|[^\s:]+/g)
+    const names = text.match(/'[^']*'|"(?:\\.|[^"\\])*"|[^\s:]+/g)
     if (!names) throw new Error('Empty SDK source list')
-    return names.map(name => resolve(/^['"]/.test(name) ? name.slice(1, -1) : name))
+    return names.map(name => {
+        if (name.startsWith('"')) return resolve(JSON.parse(name))
+        return resolve(name.startsWith("'") ? name.slice(1, -1) : name)
+    })
 }
 
 function configurePlugins(config, plugins, args, env) {
@@ -31,12 +34,11 @@ function configurePlugins(config, plugins, args, env) {
     }
 }
 
-function configureDependencies(config, manifest, output) {
+function configureDependencies(config, inputs, read) {
     const options = config.compilerOptions
     const dependencies = options.dependencies ??= {}
-    for (const path of JSON.parse(readFileSync(manifest, 'utf8'))) {
-        const producer = join(dirname(path), 'ui2abcconfig.json')
-        const unit = JSON.parse(readFileSync(producer, 'utf8'))
+    for (const path of inputs) {
+        const unit = JSON.parse(read(join(dirname(path), 'ui2abcconfig.json')))
         // A platform overlay can re-export declarations excluded from the common ABC.
         if (unit.exclude?.length) continue
         const name = unit.compilerOptions.package
@@ -44,9 +46,21 @@ function configureDependencies(config, manifest, output) {
         if (Object.hasOwn(dependencies, name)) throw new Error('Duplicate declaration producer for ' + name)
         dependencies[name] = { path, declarations: path + '.etsd' }
     }
-    const path = output + '.config.json'
-    writeFileSync(path, JSON.stringify(config))
-    return path
+}
+
+function compilerCommand(config, configPath, { joint, dependencies, output, 'emit-declaration': emit }) {
+    const sdk = process.env.PANDA_SDK_PATH
+    if (!sdk) throw new Error('PANDA_SDK_PATH must point to the local Ark toolchain')
+    const binary = join(sdk, 'linux_host_tools/bin/es2panda')
+    const args = ['--extension=ets', '--thread=0', '--simultaneous', '--warnings-as-errors=true',
+        '--warn-implicit-module-name=false', '--stdlib=' + join(sdk, 'ets/etsstdlib.abc'), '--arktsconfig=' + configPath]
+    if (emit) args.push('--emit-declaration')
+    if (dependencies) {
+        args.push('--declaration-output=' + resolve(output) + '.etsd.tmp', '--source-depfile=' + resolve(output) + '.d')
+    }
+    const env = { LD_LIBRARY_PATH: [join(sdk, 'plugins'), join(sdk, 'linux_host_tools/lib')].join(delimiter) }
+    configurePlugins(config, joint ? config.plugins_joint : config.plugins, args, env)
+    return { binary, args, env }
 }
 
 function publishDeclarations(path) {
@@ -71,8 +85,6 @@ function main() {
             dependencies: { type: 'string' },
         },
     })
-    const sdk = process.env.PANDA_SDK_PATH
-    if (!sdk) throw new Error('PANDA_SDK_PATH must point to the local Ark toolchain')
     if (positionals.length + Number(!!values.file) !== 1) throw new Error('Expected one SDK file list')
     const files = sources(values.file ?? positionals[0])
     const outputs = values.output.split(':')
@@ -83,23 +95,17 @@ function main() {
     const config = JSON.parse(readFileSync(configPath, 'utf8'))
     if (values.dependencies) {
         if (!values.simultaneous) throw new Error('Declaration inputs require a simultaneous compilation')
-        configPath = configureDependencies(config, values.dependencies, resolve(values.output))
+        const read = path => readFileSync(path, 'utf8')
+        configureDependencies(config, JSON.parse(read(values.dependencies)), read)
+        configPath = resolve(values.output) + '.config.json'
+        writeFileSync(configPath, JSON.stringify(config))
     }
-    const binary = join(sdk, 'linux_host_tools/bin/es2panda')
-    const args = ['--extension=ets', '--thread=0', '--simultaneous', '--warnings-as-errors=true',
-        '--warn-implicit-module-name=false', '--stdlib=' + join(sdk, 'ets/etsstdlib.abc'), '--arktsconfig=' + configPath]
-    if (values['emit-declaration']) args.push('--emit-declaration')
-    if (values.dependencies) {
-        args.push('--declaration-output=' + resolve(values.output) + '.etsd.tmp',
-            '--source-depfile=' + resolve(values.output) + '.d')
-    }
-    const libraries = [join(sdk, 'plugins'), join(sdk, 'linux_host_tools/lib'), process.env.LD_LIBRARY_PATH]
-    const env = { ...process.env, LD_LIBRARY_PATH: libraries.filter(Boolean).join(delimiter) }
-    configurePlugins(config, values.joint ? config.plugins_joint : config.plugins, args, env)
+    const { binary, args, env } = compilerCommand(config, configPath, values)
+    if (process.env.LD_LIBRARY_PATH) env.LD_LIBRARY_PATH += delimiter + process.env.LD_LIBRARY_PATH
     for (const [i, output] of outputs.entries()) {
         const roots = values.simultaneous ? files : [files[i]]
         const result = spawnSync(binary, [...args, '--output=' + resolve(output), '--', ...roots], {
-            env, stdio: 'inherit',
+            env: { ...process.env, ...env }, stdio: 'inherit',
         })
         if (result.error) throw result.error
         if (result.signal) throw new Error('es2panda terminated by ' + result.signal)
@@ -109,4 +115,5 @@ function main() {
     return 0
 }
 
-process.exitCode = main()
+module.exports = { compilerCommand, configureDependencies }
+if (require.main === module) process.exitCode = main()
