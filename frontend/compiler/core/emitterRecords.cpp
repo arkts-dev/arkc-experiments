@@ -358,9 +358,8 @@ std::unordered_map<std::string, std::unique_ptr<ark::pandasm::Program>> Emitter:
 {
     ES2PANDA_ASSERT(Context()->options->GetCompilationMode() == CompilationMode::SIMULTANEOUS_INCREMENTAL);
 
-    auto *varbinder = Context()->parserProgram->Binder();
-    ES2PANDA_ASSERT(varbinder->Program() == Context()->parserProgram);
-    ES2PANDA_ASSERT(varbinder->Program()->Is<util::ModuleKind::SIMULT_MAIN>());
+    ES2PANDA_ASSERT(Context()->parserProgram->Binder()->Program() == Context()->parserProgram);
+    ES2PANDA_ASSERT(Context()->parserProgram->Is<util::ModuleKind::SIMULT_MAIN>());
 
     // NOTE(mshimenkov): Treat every 'direct' external source as the main module and emit records for it.
     // In simultaneous mode every 'direct' external source is a separate program

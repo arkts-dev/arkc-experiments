@@ -200,7 +200,7 @@ static void CheckFunction(Checker *checker, ControlFlowGraphs *graphs, ir::Scrip
         ES2PANDA_ASSERT(parent->AsArrowFunctionExpression()->TsType()->IsArrowType());
     } else if (parent != nullptr && parent->IsFunctionExpression() && parent->Parent() != nullptr &&
                parent->Parent()->IsMethodDefinition()) {
-        auto *method = parent->Parent()->AsMethodDefinition();
+        [[maybe_unused]] auto *method = parent->Parent()->AsMethodDefinition();
         ES2PANDA_ASSERT(method->TsType() != nullptr && method->TsType()->IsMethodType());
     }
     auto const &errorPosition =

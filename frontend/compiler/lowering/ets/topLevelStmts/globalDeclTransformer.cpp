@@ -198,8 +198,7 @@ void GlobalDeclTransformer::VisitClassStaticBlock(ir::ClassStaticBlock *classSta
         parser_->LogError(diagnostic::UNHANDLED_THROW_IN_INITIALIZER, {}, ast->Start());
     };
 
-    auto *staticBlock = classStaticBlock->Function();
-    ES2PANDA_ASSERT((staticBlock->Flags() & ir::ScriptFunctionFlags::STATIC_BLOCK) != 0);
+    ES2PANDA_ASSERT((classStaticBlock->Function()->Flags() & ir::ScriptFunctionFlags::STATIC_BLOCK) != 0);
     classStaticBlock->IterateRecursivelyPostorder(containUnhandledThrow);
     if (currentModule_->IsNamespace() && blocks_.size() == 1) {
         parser_->LogError(diagnostic::MULTIPLE_STATIC_BLOCK, {}, blocks_.front()->Start());

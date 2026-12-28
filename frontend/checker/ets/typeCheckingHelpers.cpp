@@ -97,7 +97,7 @@ static void CheckAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno);
 
 void Checker::CheckTruthinessOfType(ir::Expression *expr)
 {
-    auto const testType = Analyzer().CheckNode(expr);
+    [[maybe_unused]] auto const testType = Analyzer().CheckNode(expr);
     ES2PANDA_ASSERT(testType != nullptr);
     RecordConditionValue(this, expr);
 }
@@ -863,7 +863,8 @@ void Checker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotat
     }
 }
 
-static std::optional<ir::AnnotationTargets> GetFunctionTarget(Checker *checker, ir::ScriptFunction *func)
+static std::optional<ir::AnnotationTargets> GetFunctionTarget([[maybe_unused]] Checker *checker,
+                                                              ir::ScriptFunction *func)
 {
     if (func == nullptr) {
         return std::nullopt;
