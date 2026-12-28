@@ -67,7 +67,27 @@ function jsonStringifyArrayBuffer(): void {
     arktest.assertEQ('{}', JSON.stringify(largeBuffer));
 }
 
- function jsonStringifyUint8Array(): void {
+class IndexedObject implements ArrayLike<int> {
+    value: int = 42
+
+    get length(): int {
+        return 1
+    }
+
+    $_get(index: int): int {
+        return this.value
+    }
+}
+
+function jsonStringifyArrayLikeValues(): void {
+    const values: Any[] = [new IndexedObject(), new DataView(new ArrayBuffer(8)), Int8Array.of(-1),
+        new BigInt64Array(1), new BigUint64Array(1)]
+    const expected = '[{"value":42},{},{"0":-1},{"0":0},{"0":0}]'
+    arktest.assertEQ(JSON.stringify(values), expected)
+    arktest.assertEQ(JSON.stringify(values, (key: string, value: Any): Any => value), expected)
+}
+
+function jsonStringifyUint8Array(): void {
     let value: Uint8Array = Uint8Array.of(UINT8_MIN - 1, UINT8_MIN, UINT8_MAX, UINT8_MAX + 1);
     arktest.assertEQ('{"0":255,"1":0,"2":255,"3":0}', JSON.stringify(value));
 }
@@ -365,6 +385,7 @@ function jsonStringifyEnum(): void {
 function main(): int {
     const suite = new arktest.ArkTestsuite("Json stringify for ArrayLike tests ")
     suite.addTest('JSON.stringify for ArrayBuffer', jsonStringifyArrayBuffer);
+    suite.addTest('JSON.stringify for array-like values', jsonStringifyArrayLikeValues)
     suite.addTest('JSON.stringify for Uint8Array', jsonStringifyUint8Array)
     suite.addTest('JSON.stringify for Int8Array', jsonStringifyInt8Array)
     suite.addTest('JSON.stringify for Uint8ClampedArray', jsonStringifyUint8ClampedArray)

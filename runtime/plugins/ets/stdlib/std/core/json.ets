@@ -163,7 +163,7 @@ class FieldMetadataCache {
     private static readonly CACHE_CAPACITY: int = 200
     private static readonly cache: ConcurrentLRUCache<Type, ClassMetadata> = new ConcurrentLRUCache<Type, ClassMetadata>(FieldMetadataCache.CACHE_CAPACITY)
 
-    private static getClassMetadata(cls: Type): ClassMetadata {
+    static getClassMetadata(cls: Type): ClassMetadata {
         return FieldMetadataCache.cache.computeIfAbsent(cls, (c: Type): ClassMetadata => {
             const fields = reflect.getInstanceFieldsRecursive(c)
             const metadata = new Array<FieldMetadata>(fields.length, (i) => {
@@ -209,14 +209,6 @@ class FieldMetadataCache {
 
     static hasMetadataByName(cls: Type, name: string): boolean {
         return FieldMetadataCache.getClassMetadata(cls).nameMap.has(name)
-    }
-
-    static getObjectLayout(cls: Type): Array<CachedObjectLayoutEntry> {
-        return FieldMetadataCache.getClassMetadata(cls).objectLayout
-    }
-
-    static hasFastObjectLayout(cls: Type): boolean {
-        return FieldMetadataCache.getClassMetadata(cls).fastObjectLayout
     }
 
     static getTupleEntries(cls: Type): Array<FieldMetadata> {
@@ -1208,68 +1200,78 @@ class JSONWriter {
     }
 
     public write(obj: Any): String {
-        if (this.useReplacer) {
-            this.writeObject(this.replacer!('', obj))
-        } else {
-            this.writeObject(obj)
-        }
-
+        const value = this.useReplacer ? this.replacer!('', obj) : obj
+        this.writeValue(value, false)
         return this.buffer.toString()
     }
 
     public writeFast(obj: Any): String {
-        this.writeObjectFast(obj)
+        this.writeValue(obj, true)
         return this.buffer.toString()
     }
 
-    private writeObjectFast(obj: Any): void {
-        if (obj === null) {
-            this.buffer.append('null')
-        } else if (obj === undefined) {
-            this.buffer.append('')
-        } else if (obj instanceof String) {
-            this.writeStringDirect(obj)
-        } else if (obj instanceof Tuple) {
+    private writeValue(obj: Any, fast: boolean): void {
+        if (this.tryWriteScalar(obj) || this.tryWriteSpecialValue(obj, fast)) {
+            return
+        }
+        if (obj instanceof Array) {
+            this.writeStdCoreArray(obj, fast)
+            return
+        }
+        if (obj instanceof ArrayLike && ArrayBuffer.isView(obj)) {
+            this.writeTypedArray(obj)
+            return
+        }
+        if (obj instanceof Set || obj instanceof Promise || obj instanceof Map || obj instanceof RegExp) {
+            this.buffer.append(JSONObject.EMPTY)
+            return
+        }
+        if (!(obj instanceof Object)) {
+            const objClass = Type.ofAny(obj)
+            const message = objClass ? objClass.getName() : 'value has no class metadata'
+            throw new TypeError('Unsupported object type: ' + message)
+        }
+
+        const cls = Type.of(obj)
+        if (cls.isFixedArray()) {
+            this.writeFixedArrayObject(obj as FixedArray<Any>, fast)
+            return
+        }
+        if (cls.isEnum()) {
+            this.writeEnumValue(obj, cls)
+            return
+        }
+
+        const layout = this.useFieldsFilter ? undefined : FieldMetadataCache.getClassMetadata(cls)
+        if (fast && layout !== undefined && layout.fastObjectLayout) {
+            this.writeClassValueFast(obj, layout.objectLayout)
+        } else {
+            this.writeClassValue(obj, cls, layout)
+        }
+    }
+
+    private tryWriteSpecialValue(obj: Any, fast: boolean): boolean {
+        if (obj instanceof Tuple) {
             this.writeTupleValue(obj)
         } else if (obj instanceof JsonReplacer) {
             this.writeReplacerFields(obj)
-        } else if (obj instanceof jsonx.JsonElementSerializable) {
+        } else if (fast && obj instanceof jsonx.JsonElementSerializable) {
+            // The fast writer gives the element serializer priority over the string serializer.
             this.buffer.append(JSON.stringifyJsonElement(obj))
         } else if (obj instanceof JsonSerializable) {
             this.buffer.append('"'.concat(obj.toJSON(), '"'))
+        } else if (!fast && obj instanceof jsonx.JsonElementSerializable) {
+            this.buffer.append(JSON.stringifyJsonElement(obj))
         } else if (obj instanceof ArrayBuffer || obj instanceof DataView) {
             this.buffer.append(JSONObject.EMPTY)
         } else if (obj instanceof Function) {
-            this.buffer.append('')
-        } else if (this.writeValueTypeWrapper(obj)) {
-            // nothing to do - write completed successfully
+            return true
         } else if (obj instanceof Date) {
-            this.writeObject(obj.toJSON())
-        } else if (obj instanceof Array) {
-            this.writeStdCoreArrayFast(obj)
-        } else if (obj instanceof Int8Array || obj instanceof Int16Array || obj instanceof Int32Array
-                || obj instanceof Uint8Array || obj instanceof BigInt64Array || obj instanceof Uint16Array
-                || obj instanceof Uint32Array || obj instanceof Float32Array || obj instanceof Float64Array
-                || obj instanceof BigUint64Array || obj instanceof Uint8ClampedArray) {
-            this.writeTypedArray(obj)
-        } else if (obj instanceof Set || obj instanceof Promise || obj instanceof Map || obj instanceof RegExp) {
-            this.buffer.append(JSONObject.EMPTY)
-        } else if (obj instanceof Object) {
-            const objCls = Type.of(obj)
-            if (objCls.isFixedArray()) {
-                this.writeFixedArrayObjectFast(obj as FixedArray<Any>)
-            } else if (objCls.isEnum()) {
-                this.writeEnumValue(obj, objCls)
-            } else {
-                if (FieldMetadataCache.hasFastObjectLayout(objCls)) {
-                    this.writeClassValueFast(obj, FieldMetadataCache.getObjectLayout(objCls))
-                } else {
-                    this.writeObject(obj)
-                }
-            }
+            this.writeValue(obj.toJSON(), false)
         } else {
-            this.writeObject(obj)
+            return false
         }
+        return true
     }
 
     private writeStringDirect(str: String): void {
@@ -1409,54 +1411,6 @@ class JSONWriter {
         this.buffer.append('"')
     }
 
-    private writeObject(obj: Any): void {
-        if (obj === null) {
-            this.buffer.append('null')
-        } else if (obj === undefined) {
-            this.buffer.append('')
-        } else if (obj instanceof String) {
-            this.writeStringDirect(obj)
-        } else if(obj instanceof Tuple) {
-            this.writeTupleValue(obj);
-        } else if (obj instanceof JsonReplacer) {
-            this.writeReplacerFields(obj)
-        } else if (obj instanceof JsonSerializable) {
-            this.buffer.append('"'.concat(obj.toJSON(), '"'))
-        } else if (obj instanceof jsonx.JsonElementSerializable) {
-            this.buffer.append(JSON.stringifyJsonElement(obj))
-        } else if (obj instanceof ArrayBuffer || obj instanceof DataView) {
-            this.buffer.append(JSONObject.EMPTY)
-        } else if (obj instanceof Function) {
-            this.buffer.append('')
-        } else if (this.writeValueTypeWrapper(obj)) {
-            // nothing to do - write completed successfully
-        } else if (obj instanceof Date) {
-            this.writeObject(obj.toJSON())
-        } else if (obj instanceof Array) {
-            this.writeStdCoreArray(obj)
-        } else if (obj instanceof Int8Array || obj instanceof Int16Array || obj instanceof Int32Array
-                || obj instanceof Uint8Array || obj instanceof BigInt64Array || obj instanceof Uint16Array
-                || obj instanceof Uint32Array || obj instanceof Float32Array || obj instanceof Float64Array
-                || obj instanceof BigUint64Array || obj instanceof Uint8ClampedArray) {
-            this.writeTypedArray(obj)
-        } else if (obj instanceof Set || obj instanceof Promise || obj instanceof Map || obj instanceof RegExp) {
-            this.buffer.append(JSONObject.EMPTY)
-        } else if (obj instanceof Object) {
-            const objCls = Type.of(obj)
-            if (objCls.isFixedArray()) {
-                this.writeFixedArrayObject(obj as FixedArray<Any>)
-            } else if (objCls.isEnum()) {
-                this.writeEnumValue(obj, objCls)
-            } else {
-                this.writeClassValue(obj, objCls)
-            }
-        } else {
-            const objClass = Type.ofAny(obj)
-            const message = objClass ? objClass.getName() : 'value has no class metadata'
-            throw new TypeError('Unsupported object type: ' + message)
-        }
-    }
-
     private writeEnumValue(obj: Object, cls: Type) {
         const valueOfMethod = cls.getInstanceMethod("valueOf")
         if (valueOfMethod !== undefined) {
@@ -1514,7 +1468,7 @@ class JSONWriter {
             }
 
             if (objToDump != null && !(objToDump instanceof Function)) {
-                this.writeObject(objToDump)
+                this.writeValue(objToDump, false)
             } else {
                 this.buffer.append('null')
             }
@@ -1562,7 +1516,7 @@ class JSONWriter {
         this.buffer = currentBuffer
     }
 
-    private writeClassValue(obj: Object, objCls: Type): void {
+    private writeClassValue(obj: Object, objCls: Type, layout: ClassMetadata | undefined): void {
         const currentBuffer = this.buffer
         // we need this local buffer to discard empty object prolog: '{','\n',<space> and replace it with '{}'
         this.buffer = new StringBuilder('{')
@@ -1573,14 +1527,12 @@ class JSONWriter {
         }
 
         let fieldDumped = false
-        if (this.useFieldsFilter) {
+        if (layout === undefined) {
             this.path.add(obj)
             fieldDumped = this.writeFilteredClassFields(objCls, obj, fieldDumped)
             this.path.delete(obj)
         } else {
-            const objectLayout = FieldMetadataCache.getObjectLayout(objCls)
-            const fastObjectLayout = FieldMetadataCache.hasFastObjectLayout(objCls)
-            fieldDumped = this.writeClassLayoutEntries(objectLayout, fastObjectLayout, obj, fieldDumped)
+            fieldDumped = this.writeClassLayoutEntries(layout.objectLayout, layout.fastObjectLayout, obj, fieldDumped)
         }
 
         if (this.useAnnotatedGetters) {
@@ -1702,11 +1654,7 @@ class JSONWriter {
             ? '"'.concat(fieldName, '": ')
             : '"'.concat(fieldName, '":')
         this.buffer.append(fieldPrefix)
-        if (useFastWriter) {
-            this.writeObjectFast(fieldVal)
-        } else {
-            this.writeObject(fieldVal)
-        }
+        this.writeValue(fieldVal, useFastWriter)
         return fieldDumped
     }
 
@@ -1828,7 +1776,7 @@ class JSONWriter {
         this.buffer.append(']')
     }
 
-    private writeFixedArrayLikeCore<E>(array: FixedArray<E>, useFastElementWriter: boolean): void {
+    private writeFixedArrayObject<E>(array: FixedArray<E>, useFastElementWriter: boolean): void {
         this.writeArrayPreamble()
 
         const arrayLength = array.length
@@ -1857,45 +1805,35 @@ class JSONWriter {
         this.writeArrayEpilogue()
     }
 
-    private writeFixedArrayObject<E>(array: FixedArray<E>): void {
-        this.writeFixedArrayLikeCore(array, false)
-    }
-
-    private writeFixedArrayObjectFast<E>(array: FixedArray<E>): void {
-        this.writeFixedArrayLikeCore(array, true)
-    }
-
-    private writeValueTypeWrapper(obj: Any): boolean {
-        if (obj instanceof Boolean) {
-            this.buffer.append(JSON.stringify(obj))
+    private tryWriteScalar(obj: Any): boolean {
+        if (obj === undefined) {
             return true
+        } else if (obj === null) {
+            this.buffer.append('null')
+        } else if (obj instanceof String) {
+            this.writeStringDirect(obj)
+        } else if (obj instanceof Boolean) {
+            this.buffer.append(JSON.stringify(obj))
         } else if (obj instanceof Byte) {
             this.buffer.append(JSON.stringify(obj))
-            return true
         } else if (obj instanceof Char) {
             this.buffer.append(JSON.stringify(obj))
-            return true
         } else if (obj instanceof Short) {
             this.buffer.append(JSON.stringify(obj))
-            return true
         } else if (obj instanceof Int) {
             this.buffer.append(JSON.stringify(obj))
-            return true
         } else if (obj instanceof Long) {
             this.buffer.append(JSON.stringify(obj))
-            return true
         } else if (obj instanceof Float) {
             this.buffer.append(JSON.stringify(obj))
-            return true
         } else if (obj instanceof Double) {
             this.buffer.append(JSON.stringify(obj))
-            return true
         } else if (obj instanceof BigInt) {
             this.buffer.append(JSON.stringify(obj))
-            return true
         } else {
             return false
         }
+        return true
     }
 
     private writeTypedArray(array: ArrayLike<Any>): void {
@@ -1939,7 +1877,8 @@ class JSONWriter {
         this.buffer.append('}')
     }
 
-    private writeStdCoreArrayCore<T>(array: Array<T>, arrayLength: int, useFastElementWriter: boolean): void {
+    private writeStdCoreArray<T>(array: Array<T>, useFastElementWriter: boolean): void {
+        const arrayLength = array.length
         this.writeArrayPreamble()
 
         if (arrayLength > 0) {
@@ -1967,14 +1906,6 @@ class JSONWriter {
         this.writeArrayEpilogue()
     }
 
-    private writeStdCoreArray<T>(array: Array<T>): void {
-        this.writeStdCoreArrayCore(array, array.length, false)
-    }
-
-    private writeStdCoreArrayFast<T>(array: Array<T>): void {
-        this.writeStdCoreArrayCore(array, array.length, true)
-    }
-
     private writeObjectsArrayElement(arrayElement: Any, elementIndex: int): void {
         this.writePadding()
 
@@ -1984,11 +1915,7 @@ class JSONWriter {
             this.buffer.append('null')
         } else {
             this.checkReferencesCycle(replacedElem)
-            if (this.useSimpleFastPath) {
-                this.writeObjectFast(replacedElem)
-            } else {
-                this.writeObject(replacedElem)
-            }
+            this.writeValue(replacedElem, this.useSimpleFastPath)
         }
     }
 
@@ -2001,7 +1928,7 @@ class JSONWriter {
             this.buffer.append('null')
         } else {
             this.checkReferencesCycle(arrayElement)
-            this.writeObjectFast(arrayElement)
+            this.writeValue(arrayElement, true)
         }
     }
 
