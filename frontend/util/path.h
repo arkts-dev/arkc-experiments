@@ -37,6 +37,8 @@ public:
     explicit Path(const util::StringView &absolutePath, ArenaAllocator *allocator);
     explicit Path(const util::StringView &relativePath, const util::StringView &basePath, ArenaAllocator *allocator);
 
+    static Path Virtual(std::string_view name, ArenaAllocator *allocator);
+
     DEFAULT_COPY_SEMANTIC(Path);
     DEFAULT_MOVE_SEMANTIC(Path);
 
@@ -67,6 +69,7 @@ private:
     util::StringView parentFolder_ {};
     util::StringView absoluteParentFolder_ {};
 
+    void InitializeName(std::string_view path);
     void Initializer(const std::string &absolutePath);
     void InitializeBasePath(std::string basePath);
     void InitializeAbsolutePath();

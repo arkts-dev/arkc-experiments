@@ -81,6 +81,7 @@
 #include "test/utils/metadata_test.h"
 #include "util/eheap.h"
 #include "util/helpers.h"
+#include "util/path.h"
 #include "varbinder/binder.h"
 
 #include <array>
@@ -148,6 +149,20 @@ TEST_F(GlobalObjectTypeTest, BridgeDeclarationsDoNotEnterSourceOverloadGroups)
         checked = true;
     });
     EXPECT_TRUE(checked);
+}
+
+TEST_F(GlobalObjectTypeTest, VirtualSourceKeepsItsNameWithoutResolvingADiskFile)
+{
+    std::string file = __FILE__;
+    util::Path disk(file, Allocator());
+    auto source = util::Path::Virtual(file, Allocator());
+    ASSERT_FALSE(disk.GetAbsolutePath().Empty());
+    EXPECT_TRUE(source.GetAbsolutePath().Empty());
+    EXPECT_TRUE(source.GetAbsoluteParentFolder().Empty());
+    EXPECT_EQ(source.GetPath(), disk.GetPath());
+    EXPECT_EQ(source.GetFileName(), disk.GetFileName());
+    EXPECT_EQ(source.GetExtension(), disk.GetExtension());
+    EXPECT_EQ(source.GetParentFolder(), disk.GetParentFolder());
 }
 
 TEST_F(GlobalObjectTypeTest, DeclarationModulesDoNotGenerateBridges)

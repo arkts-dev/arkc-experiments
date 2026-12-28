@@ -39,21 +39,27 @@ static bool EndsWith(std::string_view str, std::string_view suffix)
     return str.compare(str.length() - suffix.length(), suffix.length(), suffix) == 0;
 }
 
-void Path::Initializer(const std::string &path)
+Path Path::Virtual(std::string_view name, ArenaAllocator *allocator)
 {
-    isRelative_ = false;
+    Path result(allocator);
+    result.InitializeName(name);
+    return result;
+}
 
+void Path::InitializeName(std::string_view path)
+{
     path_ = util::UString(path, allocator_).View();
-    if (*(path_.Bytes()) == '.') {
-        isRelative_ = true;
-    }
-
-    absolutePath_ = util::UString(os::GetAbsolutePath(path_.Utf8()), allocator_).View();
-
+    isRelative_ = !path.empty() && path.front() == '.';
     InitializeFileNameWithExtension();
     InitializeFileExtension();
     InitializeFileName();
     InitializeParentFolder();
+}
+
+void Path::Initializer(const std::string &path)
+{
+    InitializeName(path);
+    absolutePath_ = util::UString(os::GetAbsolutePath(path_.Utf8()), allocator_).View();
     InitializeAbsoluteParentFolder();
 }
 

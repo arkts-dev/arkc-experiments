@@ -313,7 +313,10 @@ public:
     {
         sourceCode_ = sourceFile.source;
         warningSuppressions_.clear();
-        sourceFile_ = util::Path(sourceFile.filePath, Allocator());
+        // ABC declarations have a diagnostic name inside the binary. Disk caches are real files.
+        sourceFile_ = importInfo_.Data().Kind() == util::ModuleKind::CACHE_DECL && importInfo_.ReferencesABC()
+                          ? util::Path::Virtual(sourceFile.filePath, Allocator())
+                          : util::Path(sourceFile.filePath, Allocator());
         lineIndex_.reset();
     }
 
