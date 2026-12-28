@@ -24,16 +24,14 @@ table Root {
     functions:[FunctionDecl];
     properties:[PropertyDecl];
     variables:[VarDecl];
-    modules:[Module];
 }
 
-// Each payload is an independent ETSM root. Only the imported module is decoded.
+// ETSD stores checked ArkTS declarations separately from runtime bytecode.
 table Module {
     name:string (key);
     data:[ubyte] (required);
 }
 
-// ETSD stores checked ArkTS declarations separately from runtime bytecode.
 table DeclarationIndex {
     modules:[Module] (required);
 }

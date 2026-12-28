@@ -621,34 +621,6 @@ function main(): void {
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     config = root / "arktsconfig.json"
-    lib, app = root / "lib.abc", root / "app.abc"
-    entry = root / "app.ets"
-    (root / "left.ets").write_text("module pair.left\nexport function a(): int { return 7 }")
-    (root / "right.ets").write_text("module pair.right\nexport function b(): int { return 6 }")
-    project = {"extends": str(base_config), "compilerOptions": {"baseUrl": "."},
-               "files": ["right.ets", "left.ets"]}
-    config.write_text(json.dumps(project))
-    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}"]
-    run(*args, "--simultaneous", "--emit-metadata", f"--output={lib}")
-    (root / "left.ets").unlink()
-    (root / "right.ets").unlink()
-    project["compilerOptions"]["dependencies"] = {"pair": {"path": str(lib)}}
-    project["files"] = ["app.ets"]
-    config.write_text(json.dumps(project))
-    entry.write_text("""module app
-import {a} from "pair/left"
-import {b} from "pair/right"
-function main(): void { console.log(a() * b()) }
-""")
-    run(*args, "--read-metadata", entry, f"--output={app}")
-    execute(app, lib, expected="42")
-    entry.write_text('module app\nimport {b} from "pair/left"')
-    run(*args, "--read-metadata", entry, f"--output={app}", error="ESE0356")
-
-
-with tempfile.TemporaryDirectory(dir=work) as directory:
-    root = Path(directory)
-    config = root / "arktsconfig.json"
     lib, app, index = root / "lib.abc", root / "app.abc", root / "lib.etsd"
     producer, client = root / "index.ets", root / "client.ets"
     project = {"extends": str(base_config), "compilerOptions": {"baseUrl": "."}, "files": [producer.name]}

@@ -28,17 +28,16 @@ namespace ark::es2panda::compiler {
 
 using flatbuffers::Offset, flatbuffers::Vector, flatbuffers::FlatBufferBuilder;
 
-class MetadataSerializationPhase final : public Phase {
+class MetadataSerializationPhase final : public PhaseForProgramsToBeEmitted {
 public:
     std::string_view Name() const override
     {
         return "MetadataSerializationPhase";
     }
 
-    bool Perform() override;
+    bool PerformForProgram(parser::Program *program) override;
 
 private:
-    static std::vector<uint8_t> SerializeModule(const parser::Program &program);
     static Offset<Metadata::ClassDecl> BuildClassDecl(FlatBufferBuilder &builder, const ir::ClassDefinition *astDecl);
     static Offset<Vector<Offset<Metadata::FunctionDecl>>> BuildClassMethods(FlatBufferBuilder &builder,
                                                                             const ir::ClassDefinition *astDecl);

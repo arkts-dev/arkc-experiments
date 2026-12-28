@@ -896,16 +896,7 @@ struct ImportPathManager::AbcFile {
             return;
         }
         file = panda_file::OpenPandaFile(dependency.Path());
-        if (file == nullptr) {
-            return;
-        }
-        if (file->IsMetadataUsed()) {
-            auto bytes = file->GetMetadata();
-            flatbuffers::Verifier verifier(bytes.data(), bytes.size());
-            if (Metadata::VerifyRootBuffer(verifier)) {
-                index = Metadata::GetRoot(bytes.data())->modules();
-                metadata = bytes;
-            }
+        if (file == nullptr || file->IsMetadataUsed()) {
             return;
         }
         for (auto id : file->GetExported()) {
@@ -935,7 +926,6 @@ struct ImportPathManager::AbcFile {
     std::unordered_map<std::string, uint32_t> modules;
     std::string declarationsPath;
     std::vector<uint8_t> buffer;
-    Span<const uint8_t> metadata;
     const flatbuffers::Vector<flatbuffers::Offset<Metadata::Module>> *index {};
 };
 
@@ -983,14 +973,18 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
         DE()->LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
         return nullptr;
     }
-    if (declarations != abc->declarationsPath || (!declarations.empty() && abc->index == nullptr) ||
-        (declarations.empty() && abc->file->IsMetadataUsed() && abc->metadata.Empty())) {
+    if (declarations != abc->declarationsPath || (!declarations.empty() && abc->index == nullptr)) {
         DE()->LogDiagnostic(diagnostic::INVALID_BINARY_METADATA,
                             DiagnosticMessageParams {declarations.empty() ? path : declarations}, srcPos_);
         return nullptr;
     }
+    if (declarations.empty() && abc->file->IsMetadataUsed()) {
+        auto bytes = abc->file->GetMetadata();
+        info->SetData<ModuleKind::METADATA_DECL, false>(path, {bytes.begin(), bytes.end()});
+        return IntroduceProgram(*info);
+    }
 
-    auto bytes = abc->metadata;
+    const flatbuffers::Vector<uint8_t> *declaration = nullptr;
     auto module = abc->modules.end();
     auto lookup = [&](std::string name) {
         if (abc->index != nullptr) {
@@ -998,7 +992,7 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
             if (entry == nullptr) {
                 return false;
             }
-            bytes = Span<const uint8_t>(entry->data()->data(), entry->data()->size());
+            declaration = entry->data();
             return true;
         }
         // Only a legacy class descriptor loses the slash in @scope/pkg.
@@ -1007,7 +1001,7 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
         return module != abc->modules.end();
     };
     const std::string name {info->ModuleName()};
-    if ((abc->index != nullptr || bytes.Empty()) && !lookup(name)) {
+    if (!lookup(name)) {
         for (auto index : {"index", "Index"}) {
             if (lookup(name + "." + index)) {
                 info->resolvedSource_ += '/';
@@ -1033,12 +1027,8 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
         }
     }
 
-    if (!abc->metadata.Empty()) {
-        info->SetData<ModuleKind::METADATA_DECL, false>(path, {bytes.begin(), bytes.end()});
-        return IntroduceProgram(*info);
-    }
-    auto text = module != abc->modules.end() ? ReadDeclaration(*abc->file, module->second)
-                                              : std::string(bytes.begin(), bytes.end());
+    auto text = declaration != nullptr ? std::string(declaration->begin(), declaration->end())
+                                       : ReadDeclaration(*abc->file, module->second);
     if (text.empty()) {
         DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE, DiagnosticMessageParams {info->ResolvedSource()}, srcPos_);
         return nullptr;
