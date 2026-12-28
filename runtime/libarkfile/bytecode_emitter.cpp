@@ -16,6 +16,7 @@
 #include "libarkfile/bytecode_emitter.h"
 #include "libarkfile/bytecode_instruction-inl.h"
 
+#include <algorithm>
 #include <libarkbase/macros.h>
 #include <libarkbase/utils/bit_utils.h>
 #include <libarkbase/utils/span.h>
@@ -122,178 +123,94 @@ static size_t Emit(It out, Types... args);
 
 void BytecodeEmitter::Bind(const Label &label)
 {
-    *label.pc_ = pc_;
-    targets_.insert(label);
+    // A label moves by the total growth of the branches strictly before it.
+    labels_[label.index_] = {pc_, branches_.size()};
 }
 
 BytecodeEmitter::ErrorCode BytecodeEmitter::Build(std::vector<uint8_t> *output)
 {
-    ErrorCode res = CheckLabels();
-    if (res != ErrorCode::SUCCESS) {
-        return res;
-    }
-    res = ReserveSpaceForOffsets(true);
-    if (res != ErrorCode::SUCCESS) {
-        return res;
-    }
-    res = ReserveSpaceForOffsets(false);
-    if (res != ErrorCode::SUCCESS) {
-        return res;
-    }
-    res = UpdateBranches();
-    if (res != ErrorCode::SUCCESS) {
-        return res;
-    }
-    *output = bytecode_;
-    return ErrorCode::SUCCESS;
-}
-
-/*
- * NB! All conditional jumps with displacements not fitting into imm16
- * are transformed into two instructions:
- * jcc far   # cc is any condiitonal code
- *      =>
- * jCC next  # CC is inverted cc
- * jmp far
- * next:     # This label is inserted just after previous instruction.
- */
-BytecodeEmitter::ErrorCode BytecodeEmitter::ReserveSpaceForOffsets(const bool isFirstCheck)
-{
-    uint32_t bias = 0;
-    std::map<uint32_t, Label> newBranches;
-    auto it = branches_.begin();
-    while (it != branches_.end()) {
-        uint32_t insnPc = it->first + bias;
-        auto label = it->second;
-
-        BytecodeInstruction insn(&bytecode_[insnPc]);
-        auto opcode = insn.GetOpcode();
-        const auto encodedImmSize = GetBitImmSizeByOpcode(opcode);
-        BitImmSize realImmSize;
-        if (isFirstCheck) {
-            realImmSize = GetBitLengthSigned(EstimateMaxDistance(insnPc, label.GetPc(), bias));
-        } else {
-            realImmSize = GetBitLengthSigned(label.GetPc() - insnPc);
-        }
-        auto newTarget = insnPc;
-        size_t extraBytes = 0;
-
-        if (realImmSize > encodedImmSize) {
-            auto res = UpdateSpaceForOffset(insn, insnPc, realImmSize, &extraBytes, &newTarget);
-            if (res != ErrorCode::SUCCESS) {
-                return res;
-            }
-        }
-
-        newBranches.insert(std::make_pair(newTarget, label));
-        if (extraBytes > 0) {
-            bias += extraBytes;
-            UpdateLabelTargets(insnPc, extraBytes);
-        }
-        it = branches_.erase(it);
-    }
-    branches_ = std::move(newBranches);
-    return ErrorCode::SUCCESS;
-}
-
-BytecodeEmitter::ErrorCode BytecodeEmitter::UpdateSpaceForOffset(const BytecodeInstruction &insn, uint32_t insnPc,
-                                                                 BitImmSize expectedImmSize, size_t *extraBytesPtr,
-                                                                 uint32_t *targetPtr)
-{
-    auto opcode = insn.GetOpcode();
-    const auto insnSize = GetSizeByOpcode(opcode);
-    auto lowestOp = GetLowestSizeOp(opcode);
-    auto sizeDifference = insnSize - GetSizeByOpcode(lowestOp);
-    auto updOp = GetSuitableJump(lowestOp, expectedImmSize);
-    using DifferenceTypeT = decltype(bytecode_)::iterator::difference_type;
-    if (updOp != Opcode::LAST) {
-        *extraBytesPtr = GetSizeByOpcode(updOp) - insnSize;
-        bytecode_.insert(bytecode_.begin() + static_cast<DifferenceTypeT>(insnPc + insnSize), *extraBytesPtr, 0);
-    } else {
-        *extraBytesPtr = GetSizeByOpcode(Opcode::JMP_IMM32) - sizeDifference;
-        bytecode_.insert(bytecode_.begin() + static_cast<DifferenceTypeT>(insnPc + insnSize), *extraBytesPtr, 0);
-        updOp = RevertConditionCode(lowestOp);
-        if (updOp == Opcode::LAST) {
-            UNREACHABLE();  // no revcc and no far opcode
-            return ErrorCode::INTERNAL_ERROR;
-        }
-        ASSERT(insnPc < bytecode_.size());
-        ASSERT(insnPc + insnSize <= bytecode_.size());
-        UpdateBranchOffs(&bytecode_[insnPc],
-                         static_cast<int32_t>(insnSize + GetSizeByOpcode(Opcode::JMP_IMM32) - sizeDifference));
-        *targetPtr = insnPc + insnSize - sizeDifference;
-        Emit<Format::IMM32>(bytecode_.begin() + *targetPtr, Opcode::JMP_IMM32, 0);
-    }
-    if (BytecodeInstruction(reinterpret_cast<uint8_t *>(&updOp)).IsPrefixed()) {
-        Emit<BytecodeInstruction::Format::PREF_NONE>(bytecode_.begin() + insnPc, updOp);
-    } else {
-        Emit<BytecodeInstruction::Format::NONE>(bytecode_.begin() + insnPc, updOp);
-    }
-    return ErrorCode::SUCCESS;
-}
-
-BytecodeEmitter::ErrorCode BytecodeEmitter::UpdateBranches()
-{
-    for (std::pair<const uint32_t, Label> &branch : branches_) {
-        uint32_t insnPc = branch.first;
-        Label label = branch.second;
-        auto offset = static_cast<int32_t>(label.GetPc()) - static_cast<int32_t>(insnPc);
-        UpdateBranchOffs(&bytecode_[insnPc], offset);
-    }
-    return ErrorCode::SUCCESS;
-}
-
-void BytecodeEmitter::UpdateLabelTargets(uint32_t pc, size_t bias)
-{
-    pcList_.push_front(pc);
-    Label fake(pcList_.begin());
-    std::list<Label> updatedLabels;
-    auto it = targets_.upper_bound(fake);
-    while (it != targets_.end()) {
-        Label label = *it;
-        it = targets_.erase(it);
-        *label.pc_ += bias;
-        updatedLabels.push_back(label);
-    }
-    targets_.insert(updatedLabels.begin(), updatedLabels.end());
-    pcList_.pop_front();
-}
-
-int32_t BytecodeEmitter::EstimateMaxDistance(uint32_t insnPc, uint32_t targetPc, uint32_t bias) const
-{
-    int32_t distance = 0;
-    uint32_t endPc = 0;
-    std::map<uint32_t, Label>::const_iterator it;
-    if (targetPc > insnPc) {
-        it = branches_.lower_bound(insnPc - bias);
-        distance = static_cast<int32_t>(targetPc - insnPc);
-        endPc = targetPc - bias;
-    } else if (targetPc < insnPc) {
-        it = branches_.lower_bound(targetPc - bias);
-        distance = static_cast<int32_t>(targetPc - insnPc);
-        endPc = insnPc - bias;
-    } else {
-        // Do we support branch to itself?
-        return 0;
+    if (branches_.empty()) {
+        *output = bytecode_;
+        return ErrorCode::SUCCESS;
     }
 
-    while (it != branches_.end() && it->first < endPc) {
-        auto insn = BytecodeInstruction(&bytecode_[it->first + bias]);
-        auto longest = GetSizeByOpcode(GetLongestJump(insn.GetOpcode()));
-        distance += static_cast<int32_t>(longest - insn.GetSize());
-        ++it;
-    }
-    return distance;
-}
-
-BytecodeEmitter::ErrorCode BytecodeEmitter::CheckLabels()
-{
-    for (const std::pair<const uint32_t, Label> &branch : branches_) {
-        const Label &label = branch.second;
-        if (targets_.find(label) == targets_.end()) {
+    // Preserve the conservative forward distances used to select the initial encodings.
+    std::vector<uint32_t> shifts(branches_.size() + 1);
+    for (size_t i = 0; i < branches_.size(); ++i) {
+        auto &branch = branches_[i];
+        if (labels_[branch.label.index_].precedingBranches == UNBOUND) {
             return ErrorCode::UNBOUND_LABELS;
         }
+        branch.encoding = branch.original;
+        auto longest = GetLongestJump(branch.original);
+        shifts[i + 1] = shifts[i] + GetSizeByOpcode(longest) - GetSizeByOpcode(branch.original);
     }
+    LayoutBranches(shifts);
+    return EmitBranches(shifts, output);
+}
+
+void BytecodeEmitter::LayoutBranches(std::vector<uint32_t> &shifts)
+{
+    // A far conditional expands into two instructions and may force another jump to widen.
+    bool widened;
+    do {
+        widened = false;
+        uint32_t growth = 0;
+        for (size_t i = 0; i < branches_.size(); ++i) {
+            auto &branch = branches_[i];
+            const auto &target = labels_[branch.label.index_];
+            // Use one layout for both ends. Backward targets already use this pass's shifts.
+            auto from = branch.pc + (target.pc > branch.pc ? shifts[i] : growth);
+            shifts[i] = growth;
+            auto to = target.pc + shifts[target.precedingBranches];
+            auto width = GetBitLengthSigned(static_cast<int32_t>(to - from));
+            if (branch.encoding != Opcode::LAST && width > GetBitImmSizeByOpcode(branch.encoding)) {
+                branch.encoding = GetSuitableJump(branch.original, width);
+                widened = true;
+            }
+            growth += branch.encoding == Opcode::LAST
+                          ? GetSizeByOpcode(Opcode::JMP_IMM32)
+                          : GetSizeByOpcode(branch.encoding) - GetSizeByOpcode(branch.original);
+        }
+        shifts.back() = growth;
+    } while (widened);
+}
+
+BytecodeEmitter::ErrorCode BytecodeEmitter::EmitBranches(const std::vector<uint32_t> &shifts,
+                                                        std::vector<uint8_t> *output) const
+{
+    output->resize(bytecode_.size() + shifts.back());
+    size_t copied = 0;
+    for (size_t i = 0; i < branches_.size(); ++i) {
+        const auto &branch = branches_[i];
+        const auto &target = labels_[branch.label.index_];
+        auto size = GetSizeByOpcode(branch.original);
+        auto end = branch.pc + size;
+        // Copy the original operands, including any register, before patching the branch.
+        std::copy(bytecode_.data() + copied, bytecode_.data() + end, output->data() + copied + shifts[i]);
+        copied = end;
+        auto pc = branch.pc + shifts[i];
+        auto offset = static_cast<int32_t>(target.pc + shifts[target.precedingBranches] - pc);
+        auto *insn = output->data() + pc;
+        auto opcode = branch.encoding;
+        if (opcode == Opcode::LAST) {
+            // Invert the condition and skip over an unconditional long jump.
+            opcode = RevertConditionCode(branch.original);
+            if (opcode == Opcode::LAST) {
+                UNREACHABLE();
+                return ErrorCode::INTERNAL_ERROR;
+            }
+            Emit<Format::IMM32>(insn + size, Opcode::JMP_IMM32, offset - static_cast<int32_t>(size));
+            offset = static_cast<int32_t>(size + GetSizeByOpcode(Opcode::JMP_IMM32));
+        }
+        if (BytecodeInstruction(insn).IsPrefixed()) {
+            Emit<Format::PREF_NONE>(insn, opcode);
+        } else {
+            Emit<Format::NONE>(insn, opcode);
+        }
+        UpdateBranchOffs(insn, offset);
+    }
+    std::copy(bytecode_.data() + copied, bytecode_.data() + bytecode_.size(), output->data() + copied + shifts.back());
     return ErrorCode::SUCCESS;
 }
 

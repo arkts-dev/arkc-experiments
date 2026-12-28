@@ -777,6 +777,69 @@ TEST(BytecodeEmitter, JumpToUnboundLabel2)
     ASSERT_EQ(BytecodeEmitter::ErrorCode::UNBOUND_LABELS, emitter.Build(&out));
 }
 
+TEST(BytecodeEmitter, UnboundLabelIsDistinctFromOffsetZero)
+{
+    BytecodeEmitter emitter;
+    emitter.Bind(emitter.CreateLabel());
+    emitter.Jmp(emitter.CreateLabel());
+    std::vector<uint8_t> out;
+    ASSERT_EQ(BytecodeEmitter::ErrorCode::UNBOUND_LABELS, emitter.Build(&out));
+}
+
+TEST(BytecodeEmitter, SharedTargetsAndBackwardJump)
+{
+    constexpr int COUNT = 384;
+    constexpr int PADDING = 256;
+    BytecodeEmitter emitter;
+    auto start = emitter.CreateLabel();
+    auto end = emitter.CreateLabel();
+    auto alias = emitter.CreateLabel();
+    emitter.Bind(start);
+    std::vector<uint8_t> expected;
+    for (int i = 0; i < COUNT; ++i) {
+        emitter.Jmp(i % 2 == 0 ? end : alias);
+        expected << Opcode::JMP_IMM16 << Split16((COUNT - i) * 3 + PADDING);
+    }
+    for (int i = 0; i < PADDING; ++i) {
+        emitter.ReturnVoid();
+        expected << Opcode::RETURN_VOID;
+    }
+    emitter.Bind(end);
+    emitter.Bind(alias);
+    emitter.Jmp(start);
+    expected << Opcode::JMP_IMM16 << Split16(-(COUNT * 3 + PADDING));
+    std::vector<uint8_t> out;
+    ASSERT_EQ(BytecodeEmitter::ErrorCode::SUCCESS, emitter.Build(&out));
+    ASSERT_EQ(expected, out);
+}
+
+TEST(BytecodeEmitter, FarConditionalWidensCrossingJump)
+{
+    constexpr int PADDING = 118;
+    constexpr int TAIL = 32768;
+    BytecodeEmitter emitter;
+    auto nearLabel = emitter.CreateLabel();
+    auto farLabel = emitter.CreateLabel();
+    emitter.Jmp(nearLabel);
+    emitter.Jeq(7, farLabel);
+    std::vector<uint8_t> expected;
+    expected << Opcode::JMP_IMM16 << Split16(3 + 8 + PADDING);
+    expected << Opcode::JNE_V8_IMM8 << 7 << 8 << Opcode::JMP_IMM32 << Split32(5 + PADDING + TAIL);
+    for (int i = 0; i < PADDING + TAIL; ++i) {
+        if (i == PADDING) {
+            emitter.Bind(nearLabel);
+        }
+        emitter.ReturnVoid();
+        expected << Opcode::RETURN_VOID;
+    }
+    emitter.Bind(farLabel);
+    std::vector<uint8_t> out;
+    ASSERT_EQ(BytecodeEmitter::ErrorCode::SUCCESS, emitter.Build(&out));
+    ASSERT_EQ(expected, out);
+    ASSERT_EQ(BytecodeEmitter::ErrorCode::SUCCESS, emitter.Build(&out));
+    ASSERT_EQ(expected, out);
+}
+
 TEST(BytecodeEmitter, TwoJumpsToOneLabel)
 {
     BytecodeEmitter emitter;

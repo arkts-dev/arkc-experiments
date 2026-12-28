@@ -73,7 +73,7 @@ void BytecodeEmitter::<%= emitter_name %>(<%= signature_str %>) {
 %   if i.jump?
 %       jmp_args = [opcode_full_name(i)] + method_args[0..-2] + ["0"]
 %       format = format_full_name(i)
-    branches_.insert(std::make_pair(pc_, label));
+    branches_.push_back({pc_, label, <%= opcode_full_name(i) %>, <%= opcode_full_name(i) %>});
     pc_ += Emit<<%= format %>>(std::back_inserter(bytecode_), <%= jmp_args.join(', ') %>);
 %   elsif group.length() == 1
 %       jmp_args = [opcode_full_name(i)] + method_args
@@ -255,25 +255,6 @@ BytecodeEmitter::BitImmSize BytecodeEmitter::GetBitImmSizeByOpcode(<%= OPCODE_TY
     }
     UNREACHABLE();
     return <%= OPCODE_TYPE %>::LAST;  // Any return value will do, we are broken here anyway.
-}
-
-/* static */
-// NOLINTNEXTLINE(misc-definitions-in-headers)
-<%= OPCODE_TYPE %> BytecodeEmitter::GetLowestSizeOp(<%= OPCODE_TYPE %> opcode) {
-    switch (opcode) {
-% Panda::instructions.group_by(&:mnemonic).each do |mnemonic, group|
-%   insn = group[0]
-%   if insn.jump?
-%     group.each do |i|
-    case <%= OPCODE_TYPE %>::<%= i.opcode.upcase %>:
-%     end
-        return <%= OPCODE_TYPE %>::<%= group[0].opcode.upcase %>;
-%   end
-% end
-    default:
-        UNREACHABLE();
-        return <%= OPCODE_TYPE %>::LAST;  // Any return value will do, we are broken here anyway.
-    }
 }
 
 // NOLINTEND(readability-identifier-naming)

@@ -19,37 +19,19 @@
 #include "libarkfile/bytecode_instruction.h"
 
 #include <cstdint>
-#include <map>
-#include <memory>
-#include <set>
-#include <string>
+#include <limits>
 #include <vector>
-#include <list>
 
 namespace ark {
 
 class BytecodeEmitter;
 
-/**
- * Label represents a branch target.
- * User can associate a labe with the special place by calling
- * BytecodeEmitter.Bind(const Label& label) method.
- * It is not allowed to share labels between different instancies
- * of BytecodeEmitter.
- * Lifetime of a label must match lifetime of the emitter.
- */
+// An index into the creating emitter's table. Distinct labels may bind to the same instruction.
 class Label {
 private:
-    explicit Label(std::list<uint32_t>::iterator pc) : pc_(pc) {}
+    explicit Label(size_t index) : index_(index) {}
 
-    uint32_t GetPc() const
-    {
-        return *pc_;
-    }
-
-private:
-    std::list<uint32_t>::iterator pc_;
-
+    size_t index_;
     friend class BytecodeEmitter;
 };
 
@@ -80,51 +62,45 @@ public:
 
     Label CreateLabel()
     {
-        pcList_.push_front(0);
-        return Label(pcList_.begin());
+        labels_.emplace_back();
+        return Label(labels_.size() - 1);
     }
 
-    /// Bind the label with the current place in the final bytecode.
     PANDA_PUBLIC_API void Bind(const Label &label);
 
-    /**
-     * Generate mov <reg> <reg> instruction.
-     * The method chooses appropriate instruction encoding.
-     */
+    /// Resolve jump widths and write the final bytecode without changing the source offsets.
     PANDA_PUBLIC_API ErrorCode Build(std::vector<uint8_t> *output);
 
 #include <libarkfile/include/bytecode_emitter_def_gen.h>
 
 private:
-    ErrorCode ReserveSpaceForOffsets(const bool isFirstCheck);
-    ErrorCode UpdateSpaceForOffset(const BytecodeInstruction &insn, uint32_t insnPc, BitImmSize expectedImmSize,
-                                   size_t *extraBytesPtr, uint32_t *targetPtr);
-    ErrorCode UpdateBranches();
-    void UpdateLabelTargets(uint32_t pc, size_t bias);
-    int32_t EstimateMaxDistance(uint32_t insnPc, uint32_t targetPc, uint32_t bias) const;
-    ErrorCode CheckLabels();
+    void LayoutBranches(std::vector<uint32_t> &shifts);
+    ErrorCode EmitBranches(const std::vector<uint32_t> &shifts, std::vector<uint8_t> *output) const;
 
     static size_t GetSizeByOpcode(BytecodeInstruction::Opcode opcode);
     static BytecodeInstruction::Opcode RevertConditionCode(BytecodeInstruction::Opcode opcode);
-    static BytecodeInstruction::Opcode GetLowestSizeOp(BytecodeInstruction::Opcode opcode);
     static void UpdateBranchOffs(uint8_t *insn, int32_t offs);
     static BitImmSize GetBitImmSizeByOpcode(BytecodeInstruction::Opcode opcode);
     static BytecodeInstruction::Opcode GetLongestJump(BytecodeInstruction::Opcode opcode);
     BytecodeInstruction::Opcode GetSuitableJump(BytecodeInstruction::Opcode opcode, BytecodeEmitter::BitImmSize width);
 
-private:
-    struct LabelCmp {
-        bool operator()(const Label &l1, const Label &l2) const
-        {
-            return *l1.pc_ < *l2.pc_;
-        }
+    static constexpr size_t UNBOUND = std::numeric_limits<size_t>::max();
+
+    struct Target {
+        uint32_t pc {};
+        size_t precedingBranches {UNBOUND};
     };
 
-private:
+    struct Branch {
+        uint32_t pc;
+        Label label;
+        BytecodeInstruction::Opcode original;
+        BytecodeInstruction::Opcode encoding;
+    };
+
     uint32_t pc_ {0};
-    std::map<uint32_t, Label> branches_;
-    std::multiset<Label, LabelCmp> targets_;
-    std::list<uint32_t> pcList_;
+    std::vector<Branch> branches_;
+    std::vector<Target> labels_;
     std::vector<uint8_t> bytecode_;
 };
 }  // namespace ark
