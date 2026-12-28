@@ -85,6 +85,15 @@ function main(): void {
         assert sum(".%%lambda-" in line for line in stores) == 1, stores
         assert sum(line.endswith("$ObjectLiteral.item") for line in stores) == 1, stores
 
+    # O1 workers share signatures, but each method owns its frame, instruction
+    # operands and debug information. Scheduling must not affect the ABC.
+    for threads in (2, 4):
+        app.unlink()
+        run(compiler, "--extension=ets", f"--arktsconfig={base_config}", "--opt-level=1",
+            f"--bco-optimizer=--threads={threads}", entry, f"--output={app}")
+        assert app.read_bytes() == image
+        execute(app, expected="app.Item.value 43")
+
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)

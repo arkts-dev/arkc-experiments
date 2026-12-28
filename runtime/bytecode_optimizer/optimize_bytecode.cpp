@@ -43,6 +43,7 @@
 #include "compiler/optimizer/optimizations/regalloc/reg_alloc.h"
 #include "compiler/optimizer/optimizations/simplify_string_builder.h"
 #include "compiler/optimizer/optimizations/vn.h"
+#include "compiler/optimizer/pass_manager.h"
 #include "libarkbase/mem/arena_allocator.h"
 #include "libarkbase/mem/pool_manager.h"
 #include "libarkfile/class_data_accessor.h"
@@ -54,7 +55,10 @@
 #include "generated/runtime_adapter_inc.h"
 
 #include <algorithm>
+#include <atomic>
+#include <pthread.h>
 #include <regex>
+#include <thread>
 
 namespace ark::bytecodeopt {
 // NOLINTNEXTLINE(fuchsia-statically-constructed-objects)
@@ -361,12 +365,88 @@ static bool OptimizeFunction(pandasm::Program *prog, const pandasm::AsmEmitter::
     return OptimizeGraph(graph, it->second, name, iface);
 }
 
+struct MethodTask {
+    const std::string &name;
+    pandasm::Function &function;
+};
+
+static bool OptimizeMethod(MethodTask task, ProgramAdapter &adapter, MethodArenas &arenas)
+{
+    auto &[name, function] = task;
+    if (!adapter.Encode(function)) {
+        LOG(ERROR, BYTECODE_OPTIMIZER) << "Unable to encode method for optimization: " << name;
+        return false;
+    }
+    ArenaResizeWrapper graphScope(&arenas.graph);
+    ArenaResizeWrapper scratchScope(&arenas.scratch);
+    auto method = adapter.Method(function, name);
+    compiler::Graph::GraphArgs args {&arenas.graph, &arenas.scratch, Arch::NONE, method, &adapter};
+    auto *graph = arenas.graph.New<compiler::Graph>(args, nullptr, false, false, true);
+    if (graph == nullptr) {
+        return false;
+    }
+    graph->SetLanguage(function.language);
+    return OptimizeGraph(graph, function, name, adapter, &adapter.Exceptions());
+}
+
+static size_t ThreadCount(size_t methods)
+{
+    auto limit = g_options.GetThreads();
+    // Dumps, trace events and verbose logs must retain program order.
+    if (limit <= 1 || methods <= 1 || compiler::PassManager::NeedsBytecodePassRecords() ||
+        compiler::g_options.IsCompilerEnableTracing() || compiler::EventWriter::events_file_.is_open() ||
+        Logger::IsLoggingOn(Logger::Level::WARNING, Logger::Component::BYTECODE_OPTIMIZER) ||
+        Logger::IsLoggingOn(Logger::Level::WARNING, Logger::Component::COMPILER)) {
+        return 1;
+    }
+    return std::min<size_t>({methods, limit, std::max(1U, std::thread::hardware_concurrency())});
+}
+
+static bool OptimizeMethods(const ProgramAdapter::Index &index, const std::vector<MethodTask> &methods)
+{
+    std::atomic<size_t> next {0};
+    std::atomic<bool> failed {false};
+    auto consume = [&]() {
+        ProgramAdapter adapter(index);
+        MethodArenas arenas;
+        for (;;) {
+            size_t i = next.fetch_add(1, std::memory_order_relaxed);
+            if (i >= methods.size()) {
+                return;
+            }
+            if (!OptimizeMethod(methods[i], adapter, arenas)) {
+                failed.store(true, std::memory_order_relaxed);
+            }
+        }
+    };
+
+    auto worker = [](void *arg) -> void * {
+        (*static_cast<decltype(consume) *>(arg))();
+        return nullptr;
+    };
+    // Thread creation can fail under a build-system resource limit. The caller
+    // and any workers already started can still drain the entire queue.
+    std::vector<pthread_t> threads(ThreadCount(methods.size()) - 1U);
+    size_t started = 0;
+    while (started < threads.size() && pthread_create(&threads[started], nullptr, worker, &consume) == 0) {
+        ++started;
+    }
+    consume();
+    for (size_t i = 0; i < started; ++i) {
+        if (pthread_join(threads[i], nullptr) != 0) {
+            LOG(FATAL, BYTECODE_OPTIMIZER) << "Could not join optimizer thread";
+        }
+    }
+    return !failed.load(std::memory_order_relaxed);
+}
+
 bool OptimizeProgram(pandasm::Program &program)
 {
     ASSERT(g_options.GetOptLevel() == 1);
     SetCompilerOptions(false);
-    ProgramAdapter adapter(program);
-    MethodArenas arenas;
+    pandasm::AsmEmitter::ClassifyMethods(program);
+    const ProgramAdapter::Index index(program);
+    std::vector<MethodTask> methods;
     bool result = true;
     for (auto *table : {&program.functionStaticTable, &program.functionInstanceTable}) {
         for (auto &[name, function] : *table) {
@@ -377,24 +457,10 @@ bool OptimizeProgram(pandasm::Program &program)
                 result = false;
                 continue;
             }
-            if (!adapter.Encode(function)) {
-                LOG(ERROR, BYTECODE_OPTIMIZER) << "Unable to encode method for optimization: " << name;
-                result = false;
-                continue;
-            }
-            ArenaResizeWrapper graphScope(&arenas.graph);
-            ArenaResizeWrapper scratchScope(&arenas.scratch);
-            auto method = adapter.Method(function, name);
-            compiler::Graph::GraphArgs args {&arenas.graph, &arenas.scratch, Arch::NONE, method, &adapter};
-            auto *graph = arenas.graph.New<compiler::Graph>(args, nullptr, false, false, true);
-            if (graph == nullptr) {
-                return false;
-            }
-            graph->SetLanguage(function.language);
-            result = OptimizeGraph(graph, function, name, adapter, &adapter.Exceptions()) && result;
+            methods.push_back({name, function});
         }
     }
-    return result;
+    return OptimizeMethods(index, methods) && result;
 }
 
 bool OptimizePandaFile(pandasm::Program *prog, const pandasm::AsmEmitter::PandaFileToPandaAsmMaps *maps,

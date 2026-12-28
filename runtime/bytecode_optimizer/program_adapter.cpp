@@ -18,15 +18,14 @@
 
 namespace ark::bytecodeopt {
 
-ProgramAdapter::ProgramAdapter(pandasm::Program &program) : BytecodeOptIrInterface(nullptr, &program), program_(program)
+ProgramAdapter::Index::Index(const pandasm::Program &program) : program_(program)
 {
-    pandasm::AsmEmitter::ClassifyMethods(program);
     methods_.reserve(1 + program.functionStaticTable.size() + program.functionInstanceTable.size());
     auto addMethods = [this](const auto &table, auto &ids) {
         ids.reserve(table.size());
         for (const auto &[name, function] : table) {
             ids.emplace(name, methods_.size());
-            methods_.push_back({&function, &name, names_.Intern(pandasm::GetOwnerName(name))});
+            methods_.push_back({&function, &name, names_.Intern(pandasm::GetOwnerName(name)), function.regsNum});
         }
     };
     addMethods(program.functionStaticTable, staticMethods_);
@@ -56,13 +55,13 @@ std::optional<uint32_t> ProgramAdapter::Resolve(pandasm::InstFlags kind, const s
     };
     switch (kind) {
         case Flag::METHOD_ID:
-            return reference(instanceMethods_);
+            return reference(index_.instanceMethods_);
         case Flag::STATIC_METHOD_ID:
-            return reference(staticMethods_);
+            return reference(index_.staticMethods_);
         case Flag::FIELD_ID:
-            return reference(instanceFields_);
+            return reference(index_.instanceFields_);
         case Flag::STATIC_FIELD_ID:
-            return reference(staticFields_);
+            return reference(index_.staticFields_);
         case Flag::TYPE_ID:
             return LocalIndex(names_.Intern(name));
         case Flag::STRING_ID:
@@ -126,12 +125,12 @@ void ProgramAdapter::ReadExceptions(const pandasm::Function &function)
 
 std::string ProgramAdapter::GetFieldName(FieldPtr field) const
 {
-    return pandasm::DeMangleName(fields_[GetFieldId(field)].field->name);
+    return pandasm::DeMangleName(index_.fields_[GetFieldId(field)].field->name);
 }
 
 bool ProgramAdapter::IsFieldVolatile(FieldPtr field) const
 {
-    const auto &entry = fields_[GetFieldId(field)];
+    const auto &entry = index_.fields_[GetFieldId(field)];
     auto *member = entry.field;
     auto owner = program_.recordTable.find(names_[entry.owner]);
     // An external reference can name an inherited field. If its definition is
@@ -147,9 +146,9 @@ bool ProgramAdapter::IsFieldVolatile(FieldPtr field) const
         if (owner == program_.recordTable.end()) {
             break;
         }
-        const auto &table = entry.field->IsStatic() ? staticFields_ : instanceFields_;
+        const auto &table = entry.field->IsStatic() ? index_.staticFields_ : index_.instanceFields_;
         auto it = table.find(owner->first + '.' + entry.field->name);
-        member = it != table.end() ? fields_[it->second].field : nullptr;
+        member = it != table.end() ? index_.fields_[it->second].field : nullptr;
         if (member != nullptr && !(member->type == entry.field->type)) {
             member = nullptr;
         }
@@ -166,7 +165,7 @@ std::string ProgramAdapter::GetMethodName(MethodPtr method) const
     if (function.metadata->IsCctor()) {
         return panda_file::GetCctorName(function.language);
     }
-    return pandasm::GetItemName(*methods_[GetMethodId(method)].name);
+    return pandasm::GetItemName(*index_.methods_[GetMethodId(method)].name);
 }
 
 RuntimeInterface::IntrinsicId ProgramAdapter::GetIntrinsicId(MethodPtr method) const

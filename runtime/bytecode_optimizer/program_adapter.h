@@ -22,11 +22,79 @@
 
 namespace ark::bytecodeopt {
 
-// Method and field IDs refer to the producer's tables. Only the instruction
-// bytes, local indices and exception regions change between graphs.
+// One immutable index per program. Each worker owns its encoding buffers,
+// exception regions and names introduced while optimizing method bodies.
 class ProgramAdapter final : public BytecodeRuntimeAdapter, public BytecodeOptIrInterface {
+private:
+    struct MethodEntry {
+        const pandasm::Function *function;
+        const std::string *name;
+        uint32_t owner;
+        uint32_t registers;
+    };
+    struct FieldEntry {
+        const pandasm::Field *field;
+        const std::string *name;
+        uint32_t owner;
+    };
+
+    class Names {
+    public:
+        // Owner IDs are shared. Each worker extends that prefix privately.
+        Names() : values_ {nullptr} {}
+        explicit Names(const Names *owners) : owners_(owners), first_(owners->values_.size()) {}
+
+        uint32_t Intern(const std::string &name)
+        {
+            if (owners_ != nullptr) {
+                auto owner = owners_->ids_.find(name);
+                if (owner != owners_->ids_.end()) {
+                    return owner->second;
+                }
+            }
+            auto [it, inserted] = ids_.try_emplace(name, first_ + values_.size());
+            if (inserted) {
+                values_.push_back(&it->first);
+            }
+            return it->second;
+        }
+
+        const std::string &operator[](size_t id) const
+        {
+            return id < first_ ? *owners_->values_[id] : *values_[id - first_];
+        }
+
+    private:
+        const Names *owners_ {nullptr};
+        size_t first_ {0};
+        std::unordered_map<std::string, uint32_t> ids_;
+        std::vector<const std::string *> values_;
+    };
+
 public:
-    explicit ProgramAdapter(pandasm::Program &program);
+    class Index final {
+    public:
+        explicit Index(const pandasm::Program &program);
+        NO_COPY_SEMANTIC(Index);
+        NO_MOVE_SEMANTIC(Index);
+
+    private:
+        friend class ProgramAdapter;
+        const pandasm::Program &program_;
+        Names names_;
+        std::vector<MethodEntry> methods_ {{}};
+        std::vector<FieldEntry> fields_ {{}};
+        std::unordered_map<std::string_view, MethodId> staticMethods_;
+        std::unordered_map<std::string_view, MethodId> instanceMethods_;
+        std::unordered_map<std::string, FieldId> staticFields_;
+        std::unordered_map<std::string, FieldId> instanceFields_;
+    };
+
+    explicit ProgramAdapter(const Index &index)
+        : BytecodeOptIrInterface(nullptr), program_(index.program_), index_(index), names_(&index.names_)
+    {
+    }
+
     bool Encode(const pandasm::Function &function);
     const compiler::IrBuilder::ExceptionTable &Exceptions() const
     {
@@ -35,7 +103,7 @@ public:
 
     MethodPtr Method(const pandasm::Function &function, const std::string &name) const
     {
-        auto id = (function.IsStatic() ? staticMethods_ : instanceMethods_).at(name);
+        auto id = (function.IsStatic() ? index_.staticMethods_ : index_.instanceMethods_).at(name);
         return GetMethodById(nullptr, id);
     }
 
@@ -66,7 +134,8 @@ public:
 
     size_t GetMethodRegistersCount(MethodPtr method) const override
     {
-        return Function(method).regsNum;
+        // Another worker may already have published the optimized frame.
+        return index_.methods_[GetMethodId(method)].registers;
     }
 
     size_t GetMethodTotalArgumentsCount(MethodPtr method) const override
@@ -76,7 +145,7 @@ public:
 
     size_t GetMethodArgumentsCount(MethodPtr, MethodId id) const override
     {
-        const auto &function = *methods_[id].function;
+        const auto &function = *index_.methods_[id].function;
         return function.params.size() - (function.IsStatic() ? 0U : 1U);
     }
 
@@ -87,7 +156,7 @@ public:
 
     compiler::DataType::Type GetMethodArgumentType(MethodPtr, MethodId id, size_t index) const override
     {
-        const auto &function = *methods_[id].function;
+        const auto &function = *index_.methods_[id].function;
         return DataType(function.params[index + (function.IsStatic() ? 0U : 1U)].type);
     }
 
@@ -98,7 +167,7 @@ public:
 
     compiler::DataType::Type GetMethodReturnType(MethodPtr, MethodId id) const override
     {
-        return DataType(methods_[id].function->returnType);
+        return DataType(index_.methods_[id].function->returnType);
     }
 
     IdType GetMethodReturnTypeId(MethodPtr method) const override
@@ -118,7 +187,7 @@ public:
 
     bool IsMethodStatic(uint32_t id) const override
     {
-        return methods_[id].function->IsStatic();
+        return index_.methods_[id].function->IsStatic();
     }
 
     SourceLanguage GetMethodSourceLanguage(MethodPtr method) const override
@@ -133,12 +202,12 @@ public:
 
     uint32_t GetClassIdForMethod(MethodPtr method) const override
     {
-        return methods_[GetMethodId(method)].owner;
+        return index_.methods_[GetMethodId(method)].owner;
     }
 
     uint32_t GetClassIdForMethod(MethodPtr, size_t id) const override
     {
-        return methods_[id].owner;
+        return index_.methods_[id].owner;
     }
 
     ClassPtr GetClass(MethodPtr method) const override
@@ -163,12 +232,12 @@ public:
 
     size_t GetClassIdForField(MethodPtr, size_t id) const override
     {
-        return fields_[id].owner;
+        return index_.fields_[id].owner;
     }
 
     ClassPtr GetClassForField(FieldPtr field) const override
     {
-        return ResolveType(nullptr, fields_[GetFieldId(field)].owner);
+        return ResolveType(nullptr, index_.fields_[GetFieldId(field)].owner);
     }
 
     FieldId GetFieldId(FieldPtr field) const override
@@ -183,12 +252,12 @@ public:
 
     compiler::DataType::Type GetFieldTypeById(MethodPtr, IdType id) const override
     {
-        return DataType(fields_[id].field->type);
+        return DataType(index_.fields_[id].field->type);
     }
 
     IdType GetFieldValueTypeId(MethodPtr, IdType id) const override
     {
-        return names_.Intern(fields_[id].field->type.GetName());
+        return names_.Intern(index_.fields_[id].field->type.GetName());
     }
 
     std::string GetFieldName(FieldPtr field) const override;
@@ -200,12 +269,12 @@ public:
 
     std::string GetMethodIdByOffset(uint32_t id) const override
     {
-        return *methods_[id].name;
+        return *index_.methods_[id].name;
     }
 
     std::string GetFieldIdByOffset(uint32_t id) const override
     {
-        return *fields_[id].name;
+        return *index_.fields_[id].name;
     }
 
     std::string GetTypeIdByOffset(uint32_t id) const override
@@ -224,41 +293,9 @@ public:
     }
 
 private:
-    struct MethodEntry {
-        const pandasm::Function *function;
-        const std::string *name;
-        uint32_t owner;
-    };
-    struct FieldEntry {
-        const pandasm::Field *field;
-        const std::string *name;
-        uint32_t owner;
-    };
-
-    class Names {
-    public:
-        uint32_t Intern(const std::string &name)
-        {
-            auto [it, inserted] = ids_.try_emplace(name, values_.size());
-            if (inserted) {
-                values_.push_back(&it->first);
-            }
-            return it->second;
-        }
-
-        const std::string &operator[](size_t id) const
-        {
-            return *values_[id];
-        }
-
-    private:
-        std::unordered_map<std::string, uint32_t> ids_;
-        std::vector<const std::string *> values_ {nullptr};
-    };
-
     const pandasm::Function &Function(MethodPtr method) const
     {
-        return *methods_[GetMethodId(method)].function;
+        return *index_.methods_[GetMethodId(method)].function;
     }
 
     static compiler::DataType::Type DataType(const pandasm::Type &type)
@@ -271,13 +308,8 @@ private:
     void ReadExceptions(const pandasm::Function &function);
 
     const pandasm::Program &program_;
+    const Index &index_;
     mutable Names names_;
-    std::vector<MethodEntry> methods_ {{}};
-    std::vector<FieldEntry> fields_ {{}};
-    std::unordered_map<std::string_view, MethodId> staticMethods_;
-    std::unordered_map<std::string_view, MethodId> instanceMethods_;
-    std::unordered_map<std::string, FieldId> staticFields_;
-    std::unordered_map<std::string, FieldId> instanceFields_;
     std::vector<uint32_t> indices_;
     std::vector<uint32_t> local_;
     std::vector<uint8_t> code_;

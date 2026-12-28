@@ -27,6 +27,11 @@ options:
   description: |
     Optimization level for bytecode optimizer. N=0: No optimizations. N=1: New optimizer is turned on, only DCE is applied. N=2: (default): New optimizer is turned on, all compiler's optimizations are turned on.
 
+- name: threads
+  type: uint32_t
+  default: 1
+  description: Maximum static O1 optimization threads including the caller. Zero and one run serially.
+
 - name: canonicalization
   type: bool
   default: true

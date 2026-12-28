@@ -39,6 +39,11 @@ Host prerequisites: plain `clang-format` on PATH, Linux x86-64, Clang/LLVM 18, C
 
 This builds without coverage instrumentation, runs the full retained test matrix and additional plugin/linker/probe checks, then builds and executes the retained ArkUI3 workload. Exit status is nonzero if any required step fails. Results and exit codes are under `build/ci/`. The `--clean` option removes only this repository’s `build/default` before the run; dependency and SDK caches remain reusable. `./ci.sh` also supports incremental verification. Coverage collection requires an explicit separate build. Setup uses the host command `clang-format`, with no version-specific formatter installation or alias. It also installs checksum-pinned LCOV 1.16 tools into `.venv/bin` for the runtime coverage-listener integration test.
 
+## Bytecode optimizer threads
+
+For a single large compilation with spare CPU cores, use `es2panda --opt-level=1 --bco-optimizer=--threads=4`.
+The limit includes the calling thread. Zero and one run serially, with one as the default. Keep the default when the build already runs a compiler per core. The optimizer also runs serially with pass statistics, dumps, tracing, events or verbose logging. The frontend `--thread` option controls instruction encoding independently. Semantic checking stays single-threaded.
+
 ## Test commands
 
 ```bash
