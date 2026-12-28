@@ -1734,6 +1734,12 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
             ReportOverrideError(checker, signature, it, OverrideErrorCode::INCOMPATIBLE_TYPEPARAM);
             return false;
         }
+        if (!OverrideParameterDescriptorsMatch(it, signature)) {
+            auto *id = signature->Function()->Id();
+            checker->LogError(diagnostic::OVERRIDE_PARAMETER_DESCRIPTOR, {id->Name(), signature->Owner(), it->Owner()},
+                              id->Start());
+            return true;
+        }
 
         if (auto err = CheckOverride(checker, signature, itSubst); err != OverrideErrorCode::NO_ERROR) {
             ReportOverrideError(checker, signature, it, err);

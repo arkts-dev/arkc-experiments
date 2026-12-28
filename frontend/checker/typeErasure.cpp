@@ -172,24 +172,13 @@ RuntimeType const &RuntimeTypeQuery::Union(std::vector<RuntimeType const *> memb
         return Atom(Kind::UNDEFINED);
     if (std::any_of(members.begin(), members.end(), [](auto *member) { return member->kind == Kind::INVALID; }))
         return Atom(Kind::INVALID);
+    // Any is the universal slot, including for unconstrained parameters.
+    // Nominal subtyping, in contrast, can change between library versions.
+    if (std::any_of(members.begin(), members.end(), [](auto *member) { return member->kind == Kind::ANY; }))
+        return Atom(Kind::ANY);
     std::sort(members.begin(), members.end(), [](auto *a, auto *b) { return a->name < b->name; });
     members.erase(std::unique(members.begin(), members.end(), [](auto *a, auto *b) { return *a == *b; }),
                   members.end());
-    // Erasing parameters can expose nominal subtype redundancy that was absent
-    // from the source union. Compare the resulting VM types directly.
-    for (size_t i = 0; i < members.size();) {
-        bool redundant = false;
-        for (size_t j = 0; j < members.size(); ++j) {
-            if (i != j && TypeRelation::IsRuntimeSubtypeOf(types_, *members[i], *members[j])) {
-                redundant = true;
-                break;
-            }
-        }
-        if (redundant)
-            members.erase(members.begin() + i);
-        else
-            ++i;
-    }
     if (members.size() == 1)
         return *members[0];
     std::string name = "{U";

@@ -14,18 +14,18 @@
  */
 
 /*---
-desc: Using generic interfaces to handle conflicts.
+desc: A single method implements both paths to the same application of IBase.
 ---*/
 
 interface IBase<T> {
   method(): string;
 }
 
-interface IBase1 extends IBase<IBase1> {
+interface IBase1 extends IBase<string> {
   method(): string;
 }
 
-interface IBase2 extends IBase<IBase2> {
+interface IBase2 extends IBase<string> {
   method(): string;
 }
 

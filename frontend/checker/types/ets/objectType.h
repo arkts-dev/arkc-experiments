@@ -257,7 +257,6 @@ public:
     bool IsBoxedPrimitive() const;
     ObjectType *Substitute(TypeRelation *relation, const Substitution *substitution) override;
     ObjectType *SubstituteArguments(TypeRelation *relation, ArenaVector<Type *> const &arguments);
-    ObjectType *ProcessInterfaceBaseType(std::unordered_set<Type *> *extendsSet);
     Type *AsSuper(Checker *checker, varbinder::Variable *sourceVar) override;
 
     bool IsSameBasedGeneric(TypeRelation *relation, Type const *other) const;

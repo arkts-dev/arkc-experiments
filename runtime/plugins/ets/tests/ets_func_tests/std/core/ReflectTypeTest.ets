@@ -119,7 +119,7 @@ class C<T> {
     fld12: String | string = 'desk' // not union
     fld13: Array<String> | Array <Int> = [ 'a' , 'b' ] // not union
     fld14: null | undefined // not union
-    fld15: A | B = new A() // not union
+    fld15: A | B = new A() // Both descriptors survive even though B extends A.
 
     foo(a: testUnion): testUnion { return a }
     bar(a: FixedArray<int | string>): FixedArray<int | string> { return a }
@@ -468,38 +468,34 @@ function testIsUnion() {
     let fldInfo15 = classType.getInstanceField('fld15')
     let uniInfo15 = fldInfo15!.getType()
     let constituentTypes15 = uniInfo15!.getUnionConstituentTypes()
-    arktest.assertFalse(uniInfo15!.isUnion())
-    arktest.assertEQ(constituentTypes15, undefined)
+    arktest.assertTrue(uniInfo15!.isUnion())
+    arktest.assertEQ(constituentTypes15!.length, 2)
+    arktest.assertEQ(constituentTypes15![0].getName(), 'ReflectTypeTest.A')
+    arktest.assertEQ(constituentTypes15![1].getName(), 'ReflectTypeTest.B')
+}
+
+function assertTestUnion(type: Type) {
+    arktest.assertTrue(type.isUnion())
+    let members = type.getUnionConstituentTypes()!
+    arktest.assertEQ(members.length, 4)
+    arktest.assertEQ(members[0].getName(), 'ReflectTypeTest.A')
+    arktest.assertEQ(members[1].getName(), 'ReflectTypeTest.B')
+    arktest.assertEQ(members[2].getName(), 'std.core.Double')
+    arktest.assertEQ(members[3].getName(), 'std.core.String')
 }
 
 function testUnionField() {
     let clsC = new C<String>()
     let classType = Type.of(clsC)
     let fldInfo = classType.getInstanceField('fld')
-    let uniInfo = fldInfo!.getType()
-    arktest.assertTrue(uniInfo!.isUnion())
-    let uniTypes = uniInfo!.getUnionConstituentTypes()
-    let expectedTypeSet: Set<string> = new Set<string>([ 'ReflectTypeTest.A', 'std.core.Double', 'std.core.String' ]);
-
-    arktest.assertEQ(uniTypes!.length, expectedTypeSet.size)
-    for (let i = 0; i < uniTypes!.length; ++i) {
-        arktest.assertTrue(expectedTypeSet.has(uniTypes![i].getName()))
-    }
+    assertTestUnion(fldInfo!.getType())
 }
 
 function testUnionParameter() {
     let clsC = new C<String>()
     let classType = Type.of(clsC)
     let methodInfo1 = classType.getInstanceMethod('foo')
-    let paramType1 = methodInfo1!.getParameterType(0)
-    arktest.assertTrue(paramType1!.isUnion())
-    let uniTypes1 = paramType1!.getUnionConstituentTypes()
-      let expectedTypeSet1: Set<string> = new Set<string>([ 'ReflectTypeTest.A', 'std.core.Double', 'std.core.String' ]);
-
-    arktest.assertEQ(uniTypes1!.length, expectedTypeSet1.size)
-    for (let i = 0; i < uniTypes1!.length; ++i) {
-        arktest.assertTrue(expectedTypeSet1.has(uniTypes1![i].getName()))
-    }
+    assertTestUnion(methodInfo1!.getParameterType(0)!)
 
     let methodInfo2 = classType.getInstanceMethod('bar')
     let paramType2 = methodInfo2!.getParameterType(0)
@@ -519,15 +515,7 @@ function testUnionRet() {
     let clsC = new C<String>()
     let classType = Type.of(clsC)
     let methodInfo = classType.getInstanceMethod('foo')
-    let retClass = methodInfo!.getReturnType()
-    arktest.assertTrue(retClass!.isUnion())
-    let uniTypes = retClass.getUnionConstituentTypes()
-    let expectedTypeSet: Set<string> = new Set<string>([ 'ReflectTypeTest.A', 'std.core.Double', 'std.core.String' ]);
-
-    arktest.assertEQ(uniTypes!.length, expectedTypeSet.size)
-    for (let i = 0; i < uniTypes!.length; ++i) {
-        arktest.assertTrue(expectedTypeSet.has(uniTypes![i].getName()))
-    }
+    assertTestUnion(methodInfo!.getReturnType())
 }
 
 function testPrimitive() {

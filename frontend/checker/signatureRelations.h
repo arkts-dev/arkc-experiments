@@ -56,6 +56,7 @@ struct RuntimeSignature final {
 // Declaration checks name the part of a signature being compared; they never change type identity.
 [[nodiscard]] bool VisibleParametersIdentical(TypeRelation *, Signature const *, Signature const *);
 [[nodiscard]] bool SignatureParametersIdentical(TypeRelation *, Signature const *, Signature const *);
+[[nodiscard]] bool OverrideParameterDescriptorsMatch(Signature const *base, Signature const *derived);
 [[nodiscard]] bool OverloadsCoincideAfterSubstitution(Checker *, Signature const *, Signature const *);
 // Compare emitted signature keys, independently of method names and staticness.
 // Parameter-only identity is used where source overloads cannot differ by result.

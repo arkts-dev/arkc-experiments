@@ -52,7 +52,11 @@ Object-literal classes declare their implemented interface before ordinary scope
 
 ## Ark runtime dispatch
 
-Override checking compares declarations after applying the receiver type arguments and renaming method type parameters. Matching bounds, identical parameter types, the same rest form and the same method or accessor role identify an override. The checker separately validates the result, visibility and finality. A wider parameter introduces an overload. First-match call resolution never chooses the target of an override.
+Each inherited generic interface must have one application under source identity. The checker compares ordered arguments after substitution along superclass and interface paths. Erasure cannot prove consistency, even for an empty interface.
+
+Override checking compares declarations after applying the receiver type arguments and renaming method type parameters. Matching bounds, identical parameter types, the same rest form and the same method or accessor role are required. The applied parameter descriptors must also match byte for byte, using each method's own bounds. The checker separately validates the result, visibility and finality. A wider parameter introduces an overload. First-match call resolution never chooses the target of an override.
+
+Source union identity can depend on the hierarchy. The emitted descriptor uses the sorted, distinct erased members of the declared union. If `B extends A`, then `A | B` is source-identical to `A` but retains both descriptors. See [the union ABI rules](../../OPEN_LANGUAGE_QUESTIONS.md#91-can-adding-a-supertype-change-a-union-descriptor).
 
 The VM matches the name and complete ABC prototype, including the return descriptor. Comparing prototypes across files reads the descriptors without loading their classes or searching for definitions. An accessible class method takes precedence over interface defaults, including when its declaration is abstract. For a call through interface I, only declarations in I and its subinterfaces participate. A more specific abstract declaration can cancel a default. Incomparable most-specific declarations with a concrete body conflict. When all are abstract there is no implementation.
 

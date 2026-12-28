@@ -88,6 +88,8 @@
 #include <functional>
 #include <iterator>
 #include <string_view>
+#include <unordered_map>
+#include <unordered_set>
 
 namespace ark::es2panda::checker {
 
@@ -616,62 +618,8 @@ ObjectType *Checker::GetSuperType(ObjectType *type)
     return type->SuperType();
 }
 
-static bool ProcessTypeArguments(ObjectType *currentInterface, std::unordered_set<Type *> *extendsSet)
-{
-    bool isTypeArgumentsDiff = false;
-    for (auto *typeArgument : currentInterface->TypeArguments()) {
-        if (!typeArgument->IsAnyType()) {
-            isTypeArgumentsDiff = extendsSet->insert(typeArgument).second || isTypeArgumentsDiff;
-        }
-    }
-    return isTypeArgumentsDiff;
-}
-
-static bool ProcessInterfaceBaseTypesRecursively(ObjectType *currentInterface, std::unordered_set<Type *> *extendsSet,
-                                                 ObjectType *&baseType, bool isBaseTypeSame)
-{
-    auto const interfaceList = currentInterface->AsObjectType()->Interfaces();
-    if (!interfaceList.empty()) {
-        for (auto *interface : interfaceList) {
-            auto *originalBaseType = interface->GetOriginalBaseType();
-            bool flag = !extendsSet->insert(originalBaseType).second;
-            if (baseType == nullptr && flag) {
-                baseType = originalBaseType;
-            }
-            isBaseTypeSame = ProcessInterfaceBaseTypesRecursively(interface, extendsSet, baseType, isBaseTypeSame) &&
-                             isBaseTypeSame && flag;
-        }
-    }
-    return isBaseTypeSame;
-}
-
-ObjectType *ObjectType::ProcessInterfaceBaseType(std::unordered_set<Type *> *extendsSet)
-{
-    auto const interfaceList = this->AsObjectType()->Interfaces();
-    bool isBaseTypeSame = true;
-    bool isTypeArgumentsDiff = false;
-    ObjectType *baseType = nullptr;
-    if (interfaceList.empty()) {
-        auto *originalBaseType = this->GetOriginalBaseType();
-        isBaseTypeSame = isBaseTypeSame && !extendsSet->insert(originalBaseType).second;
-        baseType = originalBaseType->AsObjectType();
-    } else {
-        isBaseTypeSame = ProcessInterfaceBaseTypesRecursively(this, extendsSet, baseType, isBaseTypeSame);
-    }
-    extendsSet->insert(this);
-    if (this->GetBaseType() != nullptr) {
-        isTypeArgumentsDiff = ProcessTypeArguments(this, extendsSet) || isTypeArgumentsDiff;
-    }
-    for (auto *interface : interfaceList) {
-        isTypeArgumentsDiff = ProcessTypeArguments(interface, extendsSet) || isTypeArgumentsDiff;
-    }
-    extendsSet->erase(this);
-    return isTypeArgumentsDiff && isBaseTypeSame ? baseType : nullptr;
-}
-
 static void ValidateImplementedInterface(Checker *checker, ObjectType *type, Type *interface,
-                                         std::unordered_set<Type *> *extendsSet, const lexer::SourcePosition &pos,
-                                         bool isImplementsClause)
+                                         const lexer::SourcePosition &pos, bool isImplementsClause)
 {
     ES2PANDA_ASSERT_POS(interface != nullptr, checker->GetPositionForDiagnostic());
     if (interface->IsObjectType() && interface->AsObjectType()->HasObjectFlag(ObjectFlags::CLASS)) {
@@ -684,12 +632,6 @@ static void ValidateImplementedInterface(Checker *checker, ObjectType *type, Typ
         return;
     }
     auto *applied = interface->AsObjectType();
-    ObjectType *baseType = applied->ProcessInterfaceBaseType(extendsSet);
-    if (baseType != nullptr) {
-        checker->LogError(diagnostic::CONFLICTING_GENERIC_INTERFACE_IMPLS, {baseType}, pos);
-        return;
-    }
-
     checker->GetInterfaces(applied->GetOriginalBaseType());
     auto *declNode = applied->GetDeclNode()->AsTSInterfaceDeclaration();
     if (declNode->TsType() != nullptr && declNode->TsType()->IsTypeError()) {
@@ -706,10 +648,9 @@ static void GetInterfacesOfClass(Checker *checker, ObjectType *type)
 
     const auto *declNode = type->GetDeclNode()->AsClassDefinition();
 
-    std::unordered_set<Type *> extendsSet;
     for (auto *it : declNode->Implements()) {
         ValidateImplementedInterface(checker, type, checker::TypeResolver(checker).Resolve(it->Expr()->AsTypeNode()),
-                                     &extendsSet, it->Start(), true);
+                                     it->Start(), true);
     }
     type->MarkHeaderResolved(ObjectFlags::RESOLVED_INTERFACES);
 }
@@ -731,10 +672,9 @@ static void GetInterfacesOfInterface(Checker *checker, ObjectType *type)
         return;
     }
 
-    std::unordered_set<Type *> extendsSet;
     for (auto *it : declNode->Extends()) {
         ValidateImplementedInterface(checker, type, checker::TypeResolver(checker).Resolve(it->Expr()->AsTypeNode()),
-                                     &extendsSet, it->Start(), false);
+                                     it->Start(), false);
     }
     if (declNode->TsType() == nullptr || !declNode->TsType()->IsTypeError()) {
         type->MarkHeaderResolved(ObjectFlags::RESOLVED_INTERFACES);
@@ -1353,6 +1293,7 @@ static bool ImplementsSignature(Checker *checker, Signature const *candidate, Si
     }
     auto *adjusted = checker->AdjustForTypeParameters(required, completed);
     return adjusted != nullptr && SignatureParametersIdentical(checker->Relation(), required, adjusted) &&
+           OverrideParameterDescriptorsMatch(required, completed) &&
            checker->IsReturnTypeSubstitutable(adjusted, required);
 }
 
@@ -1582,54 +1523,83 @@ static void CheckLocalClass(Checker *checker, ir::ClassDefinition *classDef)
     }
 }
 
-static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *type, const lexer::SourcePosition &pos)
+static bool CheckAppliedOverloads(Checker *checker, ObjectType *type, ObjectType *base, const lexer::SourcePosition &pos)
 {
-    std::unordered_set<ObjectType *> visited {type};
-    auto visit = [&](auto &self, ObjectType *base) -> bool {
-        if (base == nullptr || !visited.insert(base).second) {
-            return true;
+    auto application = BuildApplicationSubstitution(base);
+    if (application.empty()) {
+        return true;
+    }
+    for (auto const &[name, property] : base->GetBaseType()->InstanceMethods(checker)) {
+        auto *member = property->TsType();
+        if (member == nullptr || !member->IsMethodType()) {
+            continue;
         }
-        auto application = base->IsInterface() ? BuildApplicationSubstitution(base) : Substitution {};
-        if (!application.empty()) {
-            for (auto const &[name, property] : base->GetBaseType()->InstanceMethods(checker)) {
-                auto *member = property->TsType();
-                if (member == nullptr || !member->IsMethodType()) {
-                    continue;
-                }
-                auto const &group = member->AsMethodType()->CallSignatures();
-                if (group.size() < 2U) {
-                    continue;
-                }
-                std::vector<Signature const *> applied;
-                for (auto *signature : group) {
-                    if (signature->HasSignatureFlag(SignatureFlags::PRIVATE)) {
-                        continue;
-                    }
-                    auto *candidate = signature->Substitute(checker->Relation(), &application);
-                    for (auto *other : applied) {
-                        if (OverloadsCoincideAfterSubstitution(checker, candidate, other)) {
-                            checker->LogError(diagnostic::AMBIGUOUS_METHOD_IMPLEMENTATION, {name, type}, pos);
-                            return false;
-                        }
-                    }
-                    applied.push_back(candidate);
+        auto const &group = member->AsMethodType()->CallSignatures();
+        if (group.size() < 2U) {
+            continue;
+        }
+        std::vector<Signature const *> applied;
+        for (auto *signature : group) {
+            if (signature->HasSignatureFlag(SignatureFlags::PRIVATE)) {
+                continue;
+            }
+            auto *candidate = signature->Substitute(checker->Relation(), &application);
+            for (auto *other : applied) {
+                if (OverloadsCoincideAfterSubstitution(checker, candidate, other)) {
+                    checker->LogError(diagnostic::AMBIGUOUS_METHOD_IMPLEMENTATION, {name, type}, pos);
+                    return false;
                 }
             }
+            applied.push_back(candidate);
         }
-        checker->GetInterfaces(base);
-        for (auto *interface : base->Interfaces()) {
-            if (!self(self, interface)) {
+    }
+    return true;
+}
+
+static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *type, const lexer::SourcePosition &pos)
+{
+    // One applied type per declaration, including interfaces inherited through
+    // a superclass. Compare complete argument lists in order, even for markers.
+    std::unordered_map<ObjectType *, ObjectType *> inherited {{type->GetOriginalBaseType(), type}};
+    auto visit = [&](auto &self, ObjectType *base, lexer::SourcePosition const &origin) -> bool {
+        if (base == nullptr) {
+            return true;
+        }
+        auto *declaration = base->GetOriginalBaseType();
+        auto [seen, inserted] = inherited.emplace(declaration, base);
+        if (!inserted) {
+            if (base->IsInterface() && !checker->Relation()->IsIdenticalTo(seen->second, base)) {
+                checker->LogError(diagnostic::CONFLICTING_GENERIC_INTERFACE_IMPLS, {declaration}, origin);
+                return false;
+            }
+            return true;
+        }
+        if (base->IsInterface() && !CheckAppliedOverloads(checker, type, base, pos)) {
+            return false;
+        }
+        for (auto *interface : checker->GetInterfaces(base)) {
+            if (!self(self, interface, origin)) {
                 return false;
             }
         }
-        return base->IsInterface() || self(self, checker->GetSuperType(base));
+        return base->IsInterface() || self(self, checker->GetSuperType(base), origin);
     };
-    for (auto *interface : type->Interfaces()) {
-        if (!visit(visit, interface)) {
-            return false;
-        }
+    if (!visit(visit, type->SuperType(), pos)) {
+        return false;
     }
-    return visit(visit, type->SuperType());
+    auto visitDirect = [&](auto const &clauses) {
+        auto const &interfaces = type->Interfaces();
+        for (size_t i = 0; i < interfaces.size(); ++i) {
+            auto origin = clauses.size() == interfaces.size() ? clauses[i]->Start() : pos;
+            if (!visit(visit, interfaces[i], origin)) {
+                return false;
+            }
+        }
+        return true;
+    };
+    auto const *node = type->GetDeclNode();
+    return type->IsInterface() ? visitDirect(node->AsTSInterfaceDeclaration()->Extends())
+                               : visitDirect(node->AsClassDefinition()->Implements());
 }
 
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic

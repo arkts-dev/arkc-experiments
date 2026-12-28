@@ -709,6 +709,7 @@ bool MethodCanOverride(Checker *checker, Signature const *base, Signature const 
     }
     auto *adapted = checker->AdjustForTypeParameters(base, derived);
     return adapted != nullptr && SignatureParametersIdentical(checker->Relation(), base, adapted) &&
+           OverrideParameterDescriptorsMatch(base, derived) &&
            checker->Relation()->IsSubtypeOf(adapted->ReturnType(), base->ReturnType());
 }
 

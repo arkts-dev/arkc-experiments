@@ -98,7 +98,7 @@ interface ManagedScope extends IncrementalScopeEx, Disposable, Dependent, Depend
     getCascadeParent(): ManagedScope | undefined
 }
 
-class StateImpl<Value> implements Observable, ManagedState, MutableState<Value> {
+abstract class StateStorage<Value> implements Observable, ManagedState {
     protected manager: StateManagerImpl | undefined = undefined
     private dependencies: StateToScopes | undefined = undefined
     protected snapshot: Value
@@ -136,7 +136,7 @@ class StateImpl<Value> implements Observable, ManagedState, MutableState<Value> 
         return this.myModified
     }
 
-    get value(): Value {
+    get storedValue(): Value {
         this.onAccess()
         const manager = this.manager
         // @SuppressWarnings("implicit-truthiness")
@@ -144,7 +144,7 @@ class StateImpl<Value> implements Observable, ManagedState, MutableState<Value> 
         return this.current(manager.journal)
     }
 
-    set value(value: Value) {
+    set storedValue(value: Value) {
         this.checkSetProhibited()
         const tracker = this.tracker
         // @SuppressWarnings("implicit-truthiness")
@@ -245,11 +245,25 @@ class StateImpl<Value> implements Observable, ManagedState, MutableState<Value> 
         if (this.disposed) { str += ',disposed' }
         if (this.myModified) { str += ',modified' }
         if (this.manager?.frozen === true) { str += ',frozen' }
-        return str + '=' + this.value
+        return str + '=' + this.storedValue
     }
 }
 
-class ArrayStateImpl<Item> extends StateImpl<Array<Item>> implements ArrayState<Item> {
+class StateImpl<Value> extends StateStorage<Value> implements MutableState<Value> {
+    constructor(manager: StateManagerImpl, initial: Value, owner?: ManagedScope, equivalent?: Equivalent<Value>, tracker?: ValueTracker<Value>, name?: string) {
+        super(manager, initial, owner, equivalent, tracker, name)
+    }
+
+    get value(): Value {
+        return this.storedValue
+    }
+
+    set value(value: Value) {
+        this.storedValue = value
+    }
+}
+
+class ArrayStateImpl<Item> extends StateStorage<Array<Item>> implements ArrayState<Item> {
     constructor(manager: StateManagerImpl, initial: Array<Item>, owner?: ManagedScope, equivalent?: Equivalent<Item>) {
         super(manager, initial, owner, (oldArray: Array<Item>, newArray: Array<Item>): boolean => {
             let i: int = oldArray.length
@@ -265,6 +279,10 @@ class ArrayStateImpl<Item> extends StateImpl<Array<Item>> implements ArrayState<
         const modified = isModified<Array<Item>>(this.snapshot, newValue, this.equivalent)
         if (modified) { this.snapshot = newValue }
         this.myModified = modified
+    }
+
+    get value(): ReadonlyArray<Item> {
+        return this.storedValue
     }
 
     get length(): int {

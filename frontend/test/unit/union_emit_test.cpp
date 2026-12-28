@@ -130,7 +130,8 @@ TEST_F(UnionAsmTest, union_test_extends)
     CheckParameterTypes({
         "{Udummy.A,dummy.B}",
         "{Udummy.A,dummy.B,dummy.C[]}",
-        "{Udummy.B,std.core.Int}",
+        "{Udummy.A,dummy.B,dummy.C}",
+        "{Udummy.B,dummy.C,dummy.D,std.core.Int}",
     });
 }
 
@@ -277,8 +278,8 @@ TEST_F(UnionAsmTest, union_null_object)
         function foo2(a: T2) {}
     )");
 
-    CheckFunction("dummy.foo1:{Ustd.core.Null,std.core.Object};void;");
-    CheckFunction("dummy.foo2:{Ustd.core.Null,std.core.Object};void;");
+    CheckFunction("dummy.foo1:{Ustd.core.Null,std.core.Object,std.core.String};void;");
+    CheckFunction("dummy.foo2:{Ustd.core.Null,std.core.Object,std.core.String};void;");
     CheckFunction("dummy.foo1:std.core.Object;void;", false);
     CheckFunction("dummy.foo2:std.core.Object;void;", false);
 }

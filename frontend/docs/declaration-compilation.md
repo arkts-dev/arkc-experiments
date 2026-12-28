@@ -39,6 +39,14 @@ the client's `arktsconfig.json` names both files.
   absent from its common ABC. The driver keeps those imports on the source
   path. `--source-depfile` records additional files read by the compiler.
 
+The SDK lists every transitive producer's declaration index as an input.
+When `app` imports `api` and `api` re-exports `numbers`, a signature change
+in `numbers` rebuilds both clients even when `api.abc.etsd` stays byte-identical.
+A body-only change rebuilds `numbers` alone. Comparing only the direct
+imports would miss changes to inherited members and subtype relationships.
+The [incremental build test](../../runtime/tests/arkui3/test-declarations.cjs)
+exercises both cases.
+
 Invalidation is per producer. A change to one module can rebuild clients
 of another module in the same index. Compiler runs share no syntax trees,
 function boundaries or checker state. The index is separate from the typed

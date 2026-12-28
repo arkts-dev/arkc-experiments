@@ -784,6 +784,78 @@ function main(): void { console.log(answer()) }
     assert any("ui.types.external(" in line and "native" in line for line in lines)
 
 
+# Rebuild the model, the public API and the client independently. A new
+# subtype edge changes assignability, but must preserve every old entry.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    config = root / "arktsconfig.json"
+    paths = {name: [str(root / name)] for name in ("model", "api")}
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}"]
+
+    def project(libraries):
+        return {"extends": str(base_config), "compilerOptions": {
+            "baseUrl": ".", "paths": paths,
+            "dependencies": {name: {"path": str(path), "declarations": str(path.with_suffix(".etsd"))}
+                             for name, path in libraries.items()}}}
+
+    def publish(name, version, text, **libraries):
+        src = root / name / "types.ets"
+        src.parent.mkdir(exist_ok=True)
+        src.write_text(text)
+        abc = root / f"{name}{version}.abc"
+        settings = project(libraries)
+        settings["compilerOptions"].update(package=name, baseUrl=str(src.parent))
+        settings["files"] = [str(src)]
+        config.write_text(json.dumps(settings))
+        run(*args, "--simultaneous", f"--output={abc}", f"--declaration-output={abc.with_suffix('.etsd')}")
+        src.unlink()
+        return abc
+
+    api_source = """\
+import {A, I, Tag} from "model/types"
+export type Choice = A | I
+export class Box { field: Choice = new A() }
+export class Hook { apply(x: Choice): int { return 100 } }
+export function dispatch(h: Hook): int { return h.apply(new A()) }
+export function echo(x: Choice): Choice { return x }
+export function first(x: FixedArray<I | A>): Choice { return x[0] }
+export function bounded<T extends Choice>(x: T): T { return x }
+export function erased(x: A | Tag<Object>): int { return 42 }
+"""
+    client = root / "app.ets"
+    client.write_text("""\
+module app
+import {A, I} from "model/types"
+import {Box, Hook, dispatch, echo, first, bounded, erased} from "api/types"
+class Local extends Hook { override apply(x: I | A): int { return 200 } }
+function main(): void {
+    let a = new A()
+    console.log(dispatch(new Local()), echo(a) instanceof A, first([a]) instanceof A,
+                bounded<A>(a) instanceof A, new Box().field instanceof A, erased(a), a instanceof I)
+}
+""")
+
+    def build_client(version, model, api):
+        config.write_text(json.dumps(project({"model": model, "api": api})))
+        app = root / f"app{version}.abc"
+        run(*args, client, f"--output={app}")
+        return app
+
+    model_source = "export interface I {}\nexport interface Tag<T> {}\nexport final class A"
+    before = publish("model", 1, model_source + " {}")
+    old_api = publish("api", 1, api_source, model=before)
+    old_client = build_client(1, before, old_api)
+    execute(old_client, old_api, before, expected="200 true true true true 42 false")
+
+    after = publish("model", 2, model_source + " implements I, Tag<string> {}")
+    new_api = publish("api", 2, api_source, model=after)
+    assert old_api.with_suffix(".etsd").read_bytes() == new_api.with_suffix(".etsd").read_bytes()
+    for library in (old_api, new_api):
+        execute(old_client, library, after, expected="200 true true true true 42 true")
+        app = build_client(2, after, library)
+        execute(app, library, after, expected="200 true true true true 42 true")
+
+
 with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:
     root = Path(directory)
     config = root / "arktsconfig.json"

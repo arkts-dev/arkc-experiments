@@ -14,7 +14,7 @@
  */
 
 /*---
-desc: Union parameters select overrides only when equivalent. Wider signatures add overloads.
+desc: Union overrides preserve parameter descriptors regardless of member order. Wider signatures add overloads.
 ---*/
 
 class Base1 {}
@@ -177,7 +177,7 @@ class TestBase5 {
 }
 
 class Test5 extends TestBase5 {
-  override foo(a: Base2) {
+  override foo(a: Child | Base2) {
     return 11;
   }
   override bar(a: Int): Base2 | Child | undefined{
@@ -190,6 +190,8 @@ class Test5 extends TestBase5 {
 
 function test5() {
   let test = new Test5();
+  arktest.assertEQ((test as TestBase5).foo(new Child(123)), 11);
+  arktest.assertTrue((test as TestBase5).bar(1) instanceof Child);
   arktest.assertEQ(test.foo(new Base2()), 11);
   arktest.assertEQ(test.foo(new Child(123)), 11);
   arktest.assertTrue(test.bar(1) instanceof Child);

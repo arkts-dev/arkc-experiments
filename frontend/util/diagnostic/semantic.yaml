@@ -1151,6 +1151,10 @@ semantic:
   id: 1365480
   message: "The 'override' modifier is invalid here because the property '{}' is private in class '{}'."
 
+- name: OVERRIDE_PARAMETER_DESCRIPTOR
+  id: 293853
+  message: "Override of '{}' in '{}' must preserve the parameter descriptors declared by '{}'."
+
 - name: PARAM_COUNT_MISMATCH
   id: 124
   message: "Expected {} arguments, got {}."

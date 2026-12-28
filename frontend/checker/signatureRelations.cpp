@@ -96,6 +96,14 @@ bool RuntimeSignatureParametersIdentical(RuntimeSignature const &first, RuntimeS
     return true;
 }
 
+bool OverrideParameterDescriptorsMatch(Signature const *base, Signature const *derived)
+{
+    // Compare the inherited contract after substituting its receiver. The
+    // generic declaration's original slots belong to the bridge, if needed.
+    // Keep each method's own bounds when erasing its local type parameters.
+    return RuntimeSignatureParametersIdentical(RuntimeSignature(base, base), RuntimeSignature(derived, derived));
+}
+
 bool RuntimeSignatureIsIdenticalTo(Signature const *first, Signature const *second)
 {
     return RuntimeSignatureIsIdenticalTo(RuntimeSignature(first), RuntimeSignature(second));

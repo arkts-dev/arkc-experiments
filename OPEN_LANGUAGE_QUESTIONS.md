@@ -1725,8 +1725,15 @@ and retain the overloads that pass the collection itself.
 
 **Decision.** Match the name, accessor kind, method type parameter bounds,
 parameter types and rest form after substituting the receiver's type arguments
-and renaming method type parameters. The result may be covariant.
-An override cannot widen a parameter. Arrow subtyping is unchanged.
+and renaming method type parameters. The applied parameter descriptors must
+also match byte for byte. Erase each method's own parameters using its own
+bounds. The result may be covariant. Arrow subtyping is unchanged.
+
+If `A implements I`, then `A | I` and `I` are identical source types.
+Overriding `f(x: A | I)` with `f(x: I)` still fails with ESE293853.
+Otherwise a call to the original slot could silently invoke the base body.
+Overriding `Base<T>.f(x: T)` in `Base<string>` with `f(x: string)` remains
+valid. A bridge implements the original generic slot.
 
 **Implementation.** The VM matches a method name and the complete emitted
 prototype, including the result. It does not resolve parameter or return
@@ -1915,3 +1922,40 @@ all six examples. On the Preso demo it examined 4,131 declaration initializers
 and 50 module assignments in place of 28,009 candidate expressions.
 The demo ABC matched. The implementation retains the checks because the
 trial also changed acceptance of invalid operands, ranges and array sizes.
+
+## 91. Can adding a supertype change a union descriptor?
+
+**Decision.** For a declared union with unchanged constituent descriptors,
+its descriptor must be identical before and after the hierarchy changes
+allowed by [question 78](#78-may-a-library-add-a-supertype-without-recompiling-clients).
+The same rule applies in fields, parameters, results, fixed arrays and bounds.
+
+Expand aliases, flatten nested unions, erase each member, sort by emitted
+name and remove duplicate descriptors. `Any` absorbs the other members.
+`never` and `undefined` use the undefined slot, omitted when another slot
+remains. Keep `null` distinct. A single remaining slot stands for itself.
+Never discard a nominal descriptor on the evidence of a subtype edge.
+
+For example, `I | A` and `A | I` describe the same slot. If a later
+version of `A` implements `I`, reflection still reports both members.
+Source type equality can change. Overload selection on recompilation can
+therefore change too. See the [mixed library tests](frontend/test/options/modules.py).
+
+**Migration.** If the old compiler already reduced a published union to a
+supertype, rebuild that producer and its clients together. The old ABC
+does not encode the discarded member.
+
+## 92. Can two paths inherit different applications of one interface?
+
+**Decision.** Each generic interface has one ordered list of source type
+arguments in a class or interface. Substitute along every inheritance path,
+including the superclass chain. Equal applications through a diamond are
+valid. Distinct applications fail with ESE0181 even for marker interfaces
+and even if their arguments erase to the same descriptor.
+
+For example, if `Child extends Base implements Sink<U>`, adding `Sink<S>`
+to `Base` is incompatible with that child when `S` and `U` differ.
+The VM sees only the erased slot. An old bridge on `Child` can accept a
+call intended for `Sink<S>` and fail when it casts the argument to `U`.
+Rechecking the child detects the conflict. Fix the hierarchy before
+deploying the new library with those subclasses.
