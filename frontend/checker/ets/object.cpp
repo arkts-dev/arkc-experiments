@@ -96,28 +96,12 @@ using TypeSet = std::unordered_set<varbinder::Variable *>;
 static bool CheckDefaultTypeParameter(Checker *checker, const ir::TSTypeParameter *param, TypeSet &typeParameterDecls);
 static void SetUpTypeParameterConstraint(Checker *checker, ir::TSTypeParameter *param);
 
-static bool HasInterfaceFieldAccessors(ir::ClassDefinition const *owner, ir::ClassProperty const *field)
-{
-    auto generated = [&](auto &&self, ir::MethodDefinition const *method) -> bool {
-        if (method->OriginalNode() == field && (method->IsGetter() || method->IsSetter())) {
-            return true;
-        }
-        return std::any_of(method->Overloads().begin(), method->Overloads().end(),
-                           [&](auto *overload) { return self(self, overload); });
-    };
-    return std::any_of(owner->Body().begin(), owner->Body().end(), [&](auto *node) {
-        return node->IsMethodDefinition() && generated(generated, node->AsMethodDefinition());
-    });
-}
-
 static void GetInterfacesOfClass(Checker *checker, ObjectType *type);
 static void GetInterfacesOfClass(Checker *checker, ObjectType *type, ArenaVector<ObjectType *> &interfaces);
 static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType *contract);
 static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType);
 static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *type,
                                                const lexer::SourcePosition &pos);
-static void AddImplementedSignature(std::vector<Signature const *> *implementedSignatures,
-                                    varbinder::LocalVariable *function, MethodType *it);
 static bool CheckSuperclassAccessibleDefaultCtor(Checker *checker, ObjectType *classType, ObjectType *superType,
                                                  ir::ClassDefinition *classDef);
 static void FindAssignments(Checker *checker, const ir::AstNode *node, const varbinder::LocalVariable *classVar,
@@ -1352,90 +1336,41 @@ static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType)
     }
 }
 
-/// Traverse the interface inheritance tree and collects implemented methods
-static void CollectImplementedMethodsFromInterfaces(Checker *checker, ObjectType *classType,
-                                                    std::vector<Signature const *> *implementedSignatures,
-                                                    const std::vector<MethodType *> &abstractsToBeImplemented)
+static bool ImplementsSignature(Checker *checker, Signature const *candidate, Signature const *required)
 {
-    std::vector<ObjectType *> collectedInterfaces;
-
-    for (auto &classInterface : classType->Interfaces()) {
-        collectedInterfaces.emplace_back(classInterface);
+    if (candidate->Function()->HasAnyModifier(ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::STATIC) ||
+        candidate->Function()->Id()->Name() != required->Function()->Id()->Name()) {
+        return false;
     }
-
-    size_t index = 0;
-
-    while (index < collectedInterfaces.size()) {
-        for (const auto &prop : collectedInterfaces[index]->Methods(checker)) {
-            checker->GetTypeOfVariable(prop);
-            for (auto &it : abstractsToBeImplemented) {
-                AddImplementedSignature(implementedSignatures, prop, it);
-            }
-        }
-
-        for (auto &currentInterfaceChild : collectedInterfaces[index]->Interfaces()) {
-            collectedInterfaces.emplace_back(currentInterfaceChild);
-        }
-
-        index++;
+    auto *completed = ResolveInferredReturnType(checker, candidate);
+    // A default only implements obligations from its own interface hierarchy.
+    if (completed->Owner() != nullptr && completed->Owner()->IsInterface() &&
+        !checker::IsDerivedFromDeclaration(completed->Owner(), required->Owner()->GetDeclNode())) {
+        return false;
     }
+    if (!SameTypeParameterBounds(checker, completed, required)) {
+        return false;
+    }
+    auto *adjusted = checker->AdjustForTypeParameters(required, completed);
+    return adjusted != nullptr && SignatureParametersIdentical(checker->Relation(), required, adjusted) &&
+           checker->IsReturnTypeSubstitutable(adjusted, required);
 }
 
-static void ValidateAbstractSignature(Checker *checker, std::vector<MethodType *>::iterator &it,
-                                      std::vector<MethodType *> &abstractsToBeImplemented,
-                                      const std::vector<Signature const *> &implementedSignatures,
-                                      bool &functionOverridden)
+static bool HasImplementation(Checker *checker, std::vector<ObjectType *> const &owners, Signature const *required)
 {
-    auto remaining = (*it)->CallSignatures();
-    for (auto abstractSignature = remaining.begin(); abstractSignature != remaining.end();) {
-        bool foundSignature = false;
-        for (auto *const implemented : implementedSignatures) {
-            auto *completed = ResolveInferredReturnType(checker, implemented);
-            // A default belongs to its declaring interface's hierarchy. A
-            // matching signature outside that hierarchy is not an override.
-            // This ancestry rule does not depend on whether either body is
-            // abstract; body availability is a separate obligation.
-            if (completed->Owner() != nullptr && completed->Owner()->IsInterface() &&
-                !checker::IsDerivedFromDeclaration(completed->Owner(), (*abstractSignature)->Owner()->GetDeclNode())) {
-                continue;
-            }
-            if (!SameTypeParameterBounds(checker, completed, *abstractSignature)) {
-                continue;
-            }
-            Signature const *substImplemented = checker->AdjustForTypeParameters(*abstractSignature, completed);
-
-            if (substImplemented == nullptr) {
-                continue;
-            }
-
-            if ((*abstractSignature)->Function()->Id()->Name() != substImplemented->Function()->Id()->Name() ||
-                !SignatureParametersIdentical(checker->Relation(), *abstractSignature, substImplemented) ||
-                !checker->IsReturnTypeSubstitutable(substImplemented, *abstractSignature)) {
-                continue;
-            }
-
-            if (remaining.size() > 1) {
-                abstractSignature = remaining.erase(abstractSignature);
-                foundSignature = true;
-            } else {
-                it = abstractsToBeImplemented.erase(it);
-                functionOverridden = true;
-            }
-
-            break;
+    auto name = required->Function()->Id()->Name();
+    for (auto *owner : owners) {
+        auto *method = owner->GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, name);
+        if (method == nullptr || !method->TsType()->IsMethodType()) {
+            continue;
         }
-
-        if (functionOverridden) {
-            break;
-        }
-
-        if (!foundSignature) {
-            ++abstractSignature;
+        for (auto *candidate : method->TsType()->AsMethodType()->CallSignatures()) {
+            if (ImplementsSignature(checker, candidate, required)) {
+                return true;
+            }
         }
     }
-    if (!functionOverridden && remaining.size() != (*it)->CallSignatures().size()) {
-        *it = (*it)->WithSignatures(std::move(remaining));
-    }
+    return false;
 }
 
 static void ValidateFieldContract(Checker *checker, ObjectType *owner, varbinder::LocalVariable *field,
@@ -1496,57 +1431,77 @@ static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType 
         return false;
     }
     for (auto *storage = owner; storage != nullptr; storage = storage->SuperType()) {
-        for (auto *field : storage->Fields(checker)) {
-            if (field->Name() != contract->Name() || field->HasFlag(varbinder::VariableFlags::STATIC) ||
-                (storage != owner && field->HasFlag(varbinder::VariableFlags::PRIVATE))) {
-                continue;
-            }
-            auto *property = field->Declaration()->Node()->AsClassProperty();
-            // Object literal classes already implement the property with
-            // methods. Their backing storage has no independent contract.
-            if (property->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER)) {
-                continue;
-            }
-            if (checker->ReportInterfaceAccessorTypeMismatchIfNeeded(contract, field->Name(), property->Start())) {
-                return true;
-            }
-            ValidateFieldContract(checker, owner, field, contract);
-            if (storage == owner) {
-                auto &accessors = property->InterfaceAccessors();
-                accessors.getter |= required.getter;
-                accessors.setter |= required.setter;
-            } else {
-                // Inherited storage can serve unrelated interfaces in different
-                // subclasses. Its declaration must not acquire either contract.
-                // A subclass can implement a public operation using its
-                // protected storage. The original field stays protected.
-                checker->CheckReadonlyClassPropertyInImplementedInterface(owner, field);
-                checker->RequireFieldAccessors({owner, storage, field, required.getter, required.setter});
-            }
+        auto *field = storage->GetOwnProperty(checker, PropertyType::INSTANCE_FIELD, contract->Name());
+        if (field == nullptr || (storage != owner && field->HasFlag(varbinder::VariableFlags::PRIVATE))) {
+            continue;
+        }
+        auto *property = field->Declaration()->Node()->AsClassProperty();
+        // Object literal classes already implement the property with
+        // methods. Their backing storage has no independent contract.
+        if (property->HasAnyModifier(ir::ModifierFlags::GETTER_SETTER)) {
+            continue;
+        }
+        if (checker->ReportInterfaceAccessorTypeMismatchIfNeeded(contract, field->Name(), property->Start())) {
             return true;
         }
+        ValidateFieldContract(checker, owner, field, contract);
+        if (storage == owner) {
+            auto &accessors = property->InterfaceAccessors();
+            accessors.getter |= required.getter;
+            accessors.setter |= required.setter;
+        } else {
+            // Inherited storage can serve unrelated interfaces in different
+            // subclasses. Its declaration must not acquire either contract.
+            checker->CheckReadonlyClassPropertyInImplementedInterface(owner, field);
+            checker->RequireFieldAccessors({owner, storage, field, required.getter, required.setter});
+        }
+        return true;
     }
     return false;
 }
 
-static void ValidateAbstractMethodsToBeImplemented(Checker *checker,
-                                                   std::vector<MethodType *> &abstractsToBeImplemented,
-                                                   ObjectType *classType,
-                                                   const std::vector<Signature const *> &implementedSignatures)
+static void RemoveImplementedMethods(Checker *checker, ObjectType *classType, std::vector<MethodType *> &contracts)
 {
-    for (auto it = abstractsToBeImplemented.begin(); it != abstractsToBeImplemented.end();) {
-        bool functionOverridden = false;
-        ValidateAbstractSignature(checker, it, abstractsToBeImplemented, implementedSignatures, functionOverridden);
-        if (functionOverridden) {
+    if (contracts.empty()) {
+        return;
+    }
+    // Search applied interfaces breadth first, then the class and its bases. A diamond
+    // can reach the same application twice, or distinct applications of one declaration.
+    std::vector<ObjectType *> owners;
+    auto addInterfaces = [&](ObjectType *type) {
+        for (auto *base : type->Interfaces()) {
+            if (std::find(owners.begin(), owners.end(), base) == owners.end()) {
+                owners.push_back(base);
+            }
+        }
+    };
+    addInterfaces(classType);
+    for (size_t i = 0; i < owners.size(); ++i) {
+        addInterfaces(owners[i]);
+    }
+    for (auto *type = classType; type != nullptr; type = type->SuperType()) {
+        owners.push_back(type);
+    }
+
+    auto out = contracts.begin();
+    for (auto *contract : contracts) {
+        ArenaVector<Signature const *> remaining(checker->Allocator()->Adapter());
+        for (auto *signature : contract->CallSignatures()) {
+            if (!HasImplementation(checker, owners, signature)) {
+                remaining.push_back(signature);
+            }
+        }
+        if (remaining.empty()) {
             continue;
         }
-
-        if (MatchInterfaceField(checker, classType, *it)) {
-            it = abstractsToBeImplemented.erase(it);
-        } else {
-            ++it;
+        if (remaining.size() != contract->CallSignatures().size()) {
+            contract = contract->WithSignatures(std::move(remaining));
+        }
+        if (!MatchInterfaceField(checker, classType, contract)) {
+            *out++ = contract;
         }
     }
+    contracts.erase(out, contracts.end());
 }
 
 static void MaybeReportErrorsForOverridingValidation(Checker *checker,
@@ -1604,41 +1559,10 @@ std::vector<MethodType *> const &Checker::ValidateOverriding(ObjectType *classTy
     // cached answer for another query.
     auto computed = ComputeAbstractsForClass(this, Queries().cachedComputedAbstracts_, classType);
     auto &abstractsToBeImplemented = computed.first;
-    std::vector<Signature const *> implementedSignatures;
-    CollectImplementedMethodsFromInterfaces(this, classType, &implementedSignatures, abstractsToBeImplemented);
     CheckInterfaceFunctions(this, classType);
-
-    auto *superIter = classType;
-    do {
-        for (auto &it : abstractsToBeImplemented) {
-            for (const auto &prop : superIter->Methods(this)) {
-                GetTypeOfVariable(prop);
-                AddImplementedSignature(&implementedSignatures, prop, it);
-            }
-        }
-        superIter = superIter->SuperType();
-    } while (superIter != nullptr);
-    ValidateAbstractMethodsToBeImplemented(this, abstractsToBeImplemented, classType, implementedSignatures);
+    RemoveImplementedMethods(this, classType, abstractsToBeImplemented);
     MaybeReportErrorsForOverridingValidation(this, abstractsToBeImplemented, classType, pos, throwError);
     return Queries().cachedComputedAbstracts_.emplace(classType, std::move(computed)).first->second.first;
-}
-
-static void AddImplementedSignature(std::vector<Signature const *> *implementedSignatures,
-                                    varbinder::LocalVariable *function, MethodType *it)
-{
-    if (!function->TsType()->IsMethodType()) {
-        return;
-    }
-
-    for (auto signature : function->TsType()->AsMethodType()->CallSignatures()) {
-        if (signature->Function()->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || signature->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-            continue;
-        }
-
-        if (signature->Function()->Id()->Name() == it->Name()) {
-            implementedSignatures->emplace_back(signature);
-        }
-    }
 }
 
 static void CheckLocalClass(Checker *checker, ir::ClassDefinition *classDef)
@@ -1751,14 +1675,15 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
 
     for (auto *variable : classType->Fields(this)) {
         auto *field = variable->Declaration()->Node()->AsClassProperty();
-        if (!field->ImplementsProperty() || HasInterfaceFieldAccessors(classDef, field)) {
+        // MatchInterfaceField records only obligations that need new accessors.
+        const auto &accessors = field->InterfaceAccessors();
+        if (!accessors.getter && !accessors.setter) {
             continue;
         }
         if (!variable->HasFlag(varbinder::VariableFlags::PUBLIC)) {
             LogError(diagnostic::INTERFACE_PROP_NOT_PUBLIC, {}, field->Start());
         }
         CheckReadonlyClassPropertyInImplementedInterface(classType, variable);
-        const auto &accessors = field->InterfaceAccessors();
         RequireFieldAccessors({classType, nullptr, variable, accessors.getter, accessors.setter});
     }
     CheckClassElement(classDef);
