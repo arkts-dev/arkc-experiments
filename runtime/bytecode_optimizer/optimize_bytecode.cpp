@@ -59,9 +59,9 @@ namespace ark::bytecodeopt {
 ark::bytecodeopt::Options g_options("");
 
 template <typename T>
-constexpr void RunOpts(compiler::Graph *graph, [[maybe_unused]] BytecodeOptIrInterface *iface)
+static void RunOpt(compiler::Graph *graph, bool lightCleanup, [[maybe_unused]] BytecodeOptIrInterface *iface)
 {
-    graph->RunPass<compiler::Cleanup>(false);
+    graph->RunPass<compiler::Cleanup>(lightCleanup);
 #ifndef NDEBUG
     // NOLINTNEXTLINE(readability-braces-around-statements, bugprone-suspicious-semicolon)
     if constexpr (std::is_same_v<T, compiler::Lowering>) {
@@ -81,11 +81,10 @@ constexpr void RunOpts(compiler::Graph *graph, [[maybe_unused]] BytecodeOptIrInt
     }
 }
 
-template <typename First, typename Second, typename... Rest>
-constexpr void RunOpts(compiler::Graph *graph, BytecodeOptIrInterface *iface = nullptr)
+template <typename... Passes>
+static void RunOpts(compiler::Graph *graph, bool lightCleanup, BytecodeOptIrInterface *iface = nullptr)
 {
-    RunOpts<First>(graph, iface);
-    RunOpts<Second, Rest...>(graph, iface);
+    (RunOpt<Passes>(graph, lightCleanup, iface), ...);
 }
 
 bool RunOptimizations(compiler::Graph *graph, BytecodeOptIrInterface *iface)
@@ -94,36 +93,34 @@ bool RunOptimizations(compiler::Graph *graph, BytecodeOptIrInterface *iface)
     constexpr int OPT_LEVEL_1 = 1;
     constexpr int OPT_LEVEL_2 = 2;
 
-    if (ark::bytecodeopt::g_options.GetOptLevel() == OPT_LEVEL_0) {
+    const auto level = g_options.GetOptLevel();
+    if (level == OPT_LEVEL_0) {
         return false;
     }
 
     graph->RunPass<CheckResolver>();
     graph->RunPass<compiler::Cleanup>(false);
-    // NB! Canonicalization and compiler::Lowering should be present in all levels
-    // since without Lowering pass, RegEncoder will not work for Compare instructions,
-    // and we will not be able to optimize functions where there is branching.
-    // Lowering can't work without Canonicalization pass.
+    // Resolve dependent phis once before O1. Later passes still need DCE and block cleanup.
+    const bool lightCleanup = !graph->IsDynamicMethod() && level == OPT_LEVEL_1;
     if (graph->IsDynamicMethod()) {
-        RunOpts<compiler::ValNum, compiler::Lowering, compiler::MoveConstants>(graph);
-    } else if (ark::bytecodeopt::g_options.GetOptLevel() == OPT_LEVEL_1) {
-        RunOpts<compiler::Peepholes, Canonicalization, compiler::Lowering, compiler::MoveConstants,
-                BytecodeOptPeepholes>(graph);
-    } else if (ark::bytecodeopt::g_options.GetOptLevel() == OPT_LEVEL_2) {
-        // ConstArrayResolver Pass is disabled as it requires fixes for stability
+        RunOpts<compiler::ValNum, compiler::Lowering, compiler::MoveConstants>(graph, lightCleanup);
+    } else if (level == OPT_LEVEL_1) {
+        graph->RunPass<compiler::Peepholes>();
+        // RegEncoder needs lowered comparisons, and Lowering requires canonical inputs.
+        RunOpts<Canonicalization, compiler::Lowering, compiler::MoveConstants, BytecodeOptPeepholes>(graph, lightCleanup);
+    } else if (level == OPT_LEVEL_2) {
         RunOpts<ConstArrayResolver, compiler::BranchElimination, compiler::SimplifyStringBuilder, compiler::ValNum,
                 compiler::IfMerging, compiler::Cse, compiler::Peepholes, CallDevirtualization, compiler::Licm,
                 compiler::Lse, compiler::ValNum, compiler::Cse, compiler::BranchElimination, Canonicalization,
-                compiler::Lowering, compiler::MoveConstants, BytecodeOptPeepholes>(graph, iface);
+                compiler::Lowering, compiler::MoveConstants, BytecodeOptPeepholes>(graph, lightCleanup, iface);
     } else {
         UNREACHABLE();
     }
 
-    // this pass should run just before register allocator
-    graph->RunPass<compiler::Cleanup>(false);
+    graph->RunPass<compiler::Cleanup>(lightCleanup);
     graph->RunPass<RegAccAlloc>();
 
-    graph->RunPass<compiler::Cleanup>(false);
+    graph->RunPass<compiler::Cleanup>(lightCleanup);
     if (!RegAlloc(graph)) {
         LOG(ERROR, BYTECODE_OPTIMIZER) << "Failed compiler::RegAlloc";
         return false;
@@ -258,14 +255,18 @@ static void SetCompilerOptions(bool isDynamic)
     }
 }
 
-// CC-OFFNXT(huge_method) solid logic
-bool OptimizeFunction(pandasm::Program *prog, const pandasm::AsmEmitter::PandaFileToPandaAsmMaps *maps,
-                      const panda_file::MethodDataAccessor &mda, bool isDynamic, SourceLanguage lang)
-{
-    ArenaAllocator allocator {SpaceType::SPACE_TYPE_COMPILER};
-    ArenaAllocator localAllocator {SpaceType::SPACE_TYPE_COMPILER, nullptr, true};
+struct MethodArenas {
+    ArenaAllocator graph {SpaceType::SPACE_TYPE_COMPILER};
+    ArenaAllocator scratch {SpaceType::SPACE_TYPE_COMPILER, nullptr, true};
+};
 
-    SetCompilerOptions(isDynamic);
+static bool OptimizeFunction(pandasm::Program *prog, const pandasm::AsmEmitter::PandaFileToPandaAsmMaps *maps,
+                             const panda_file::MethodDataAccessor &mda, bool isDynamic, SourceLanguage lang,
+                             MethodArenas &arenas)
+{
+    // Only the emitted pandasm data may survive this invocation, including on failure.
+    ArenaResizeWrapper graphScope(&arenas.graph);
+    ArenaResizeWrapper scratchScope(&arenas.scratch);
 
     auto irInterface = BytecodeOptIrInterface(maps, prog);
 
@@ -280,9 +281,9 @@ bool OptimizeFunction(pandasm::Program *prog, const pandasm::AsmEmitter::PandaFi
     }
     auto methodPtr = reinterpret_cast<compiler::RuntimeInterface::MethodPtr>(mda.GetMethodId().GetOffset());
 
-    auto adapter = CreateBytecodeOptimizerRuntimeAdapter(mda.GetPandaFile(), allocator, lang);
-    auto graphArgs = compiler::Graph::GraphArgs {&allocator, &localAllocator, Arch::NONE, methodPtr, adapter};
-    auto graph = allocator.New<compiler::Graph>(graphArgs, nullptr, false, isDynamic, true);
+    auto adapter = CreateBytecodeOptimizerRuntimeAdapter(mda.GetPandaFile(), arenas.graph, lang);
+    auto graphArgs = compiler::Graph::GraphArgs {&arenas.graph, &arenas.scratch, Arch::NONE, methodPtr, adapter};
+    auto graph = arenas.graph.New<compiler::Graph>(graphArgs, nullptr, false, isDynamic, true);
     if (graph == nullptr) {
         return false;
     }
@@ -340,6 +341,8 @@ bool OptimizePandaFile(pandasm::Program *prog, const pandasm::AsmEmitter::PandaF
         LOG(FATAL, BYTECODE_OPTIMIZER) << "Can not open binary file: " << pfileName;
     }
 
+    SetCompilerOptions(isDynamic);
+    MethodArenas arenas;
     bool result = true;
 
     for (uint32_t id : pfile->GetClasses()) {
@@ -352,9 +355,9 @@ bool OptimizePandaFile(pandasm::Program *prog, const pandasm::AsmEmitter::PandaF
         panda_file::ClassDataAccessor cda {*pfile, recordId};
         auto lang = cda.GetSourceLang().value_or(SourceLanguage::PANDA_ASSEMBLY);
 
-        cda.EnumerateMethods([prog, maps, isDynamic, lang, &result](panda_file::MethodDataAccessor &mda) {
+        cda.EnumerateMethods([&](panda_file::MethodDataAccessor &mda) {
             if (!mda.IsExternal() && !mda.IsAbstract() && !mda.IsNative()) {
-                result = OptimizeFunction(prog, maps, mda, isDynamic, lang) && result;
+                result = OptimizeFunction(prog, maps, mda, isDynamic, lang, arenas) && result;
             }
         });
     }
