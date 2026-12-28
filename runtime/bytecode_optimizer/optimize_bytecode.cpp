@@ -60,9 +60,8 @@ namespace ark::bytecodeopt {
 ark::bytecodeopt::Options g_options("");
 
 template <typename T>
-static void RunOpt(compiler::Graph *graph, bool lightCleanup, [[maybe_unused]] BytecodeOptIrInterface *iface)
+static void RunOpt(compiler::Graph *graph, [[maybe_unused]] BytecodeOptIrInterface *iface)
 {
-    graph->RunPass<compiler::Cleanup>(lightCleanup);
 #ifndef NDEBUG
     // NOLINTNEXTLINE(readability-braces-around-statements, bugprone-suspicious-semicolon)
     if constexpr (std::is_same_v<T, compiler::Lowering>) {
@@ -83,9 +82,22 @@ static void RunOpt(compiler::Graph *graph, bool lightCleanup, [[maybe_unused]] B
 }
 
 template <typename... Passes>
-static void RunOpts(compiler::Graph *graph, bool lightCleanup, BytecodeOptIrInterface *iface = nullptr)
+static void RunOpts(compiler::Graph *graph, BytecodeOptIrInterface *iface = nullptr)
 {
-    (RunOpt<Passes>(graph, lightCleanup, iface), ...);
+    ((graph->RunPass<compiler::Cleanup>(false), RunOpt<Passes>(graph, iface)), ...);
+}
+
+static void RunStaticO1(compiler::Graph *graph)
+{
+    // Clean up after passes that can orphan instructions. Swapping inputs,
+    // moving constants and assigning registers preserve def-use edges.
+    graph->RunPass<compiler::Peepholes>();
+    graph->RunPass<compiler::Cleanup>(true);
+    graph->RunPass<Canonicalization>();
+    RunOpt<compiler::Lowering>(graph, nullptr);
+    graph->RunPass<compiler::Cleanup>(true);
+    graph->RunPass<compiler::MoveConstants>();
+    graph->RunPass<BytecodeOptPeepholes>();
 }
 
 bool RunOptimizations(compiler::Graph *graph, BytecodeOptIrInterface *iface)
@@ -102,26 +114,26 @@ bool RunOptimizations(compiler::Graph *graph, BytecodeOptIrInterface *iface)
     graph->RunPass<CheckResolver>();
     graph->RunPass<compiler::Cleanup>(false);
     // Resolve dependent phis once before O1. Later passes still need DCE and block cleanup.
-    const bool lightCleanup = !graph->IsDynamicMethod() && level == OPT_LEVEL_1;
+    const bool staticO1 = !graph->IsDynamicMethod() && level == OPT_LEVEL_1;
     if (graph->IsDynamicMethod()) {
-        RunOpts<compiler::ValNum, compiler::Lowering, compiler::MoveConstants>(graph, lightCleanup);
-    } else if (level == OPT_LEVEL_1) {
-        graph->RunPass<compiler::Peepholes>();
-        // RegEncoder needs lowered comparisons, and Lowering requires canonical inputs.
-        RunOpts<Canonicalization, compiler::Lowering, compiler::MoveConstants, BytecodeOptPeepholes>(graph, lightCleanup);
+        RunOpts<compiler::ValNum, compiler::Lowering, compiler::MoveConstants>(graph);
+    } else if (staticO1) {
+        RunStaticO1(graph);
     } else if (level == OPT_LEVEL_2) {
         RunOpts<ConstArrayResolver, compiler::BranchElimination, compiler::SimplifyStringBuilder, compiler::ValNum,
                 compiler::IfMerging, compiler::Cse, compiler::Peepholes, CallDevirtualization, compiler::Licm,
                 compiler::Lse, compiler::ValNum, compiler::Cse, compiler::BranchElimination, Canonicalization,
-                compiler::Lowering, compiler::MoveConstants, BytecodeOptPeepholes>(graph, lightCleanup, iface);
+                compiler::Lowering, compiler::MoveConstants, BytecodeOptPeepholes>(graph, iface);
     } else {
         UNREACHABLE();
     }
 
-    graph->RunPass<compiler::Cleanup>(lightCleanup);
+    graph->RunPass<compiler::Cleanup>(staticO1);
     graph->RunPass<RegAccAlloc>();
 
-    graph->RunPass<compiler::Cleanup>(lightCleanup);
+    if (!staticO1) {
+        graph->RunPass<compiler::Cleanup>(false);
+    }
     if (!RegAlloc(graph)) {
         LOG(ERROR, BYTECODE_OPTIMIZER) << "Failed compiler::RegAlloc";
         return false;
