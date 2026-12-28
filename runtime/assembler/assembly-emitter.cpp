@@ -1409,10 +1409,7 @@ bool AsmEmitter::MakeFunctionItems(
     return true;
 }
 
-/* static */
-bool AsmEmitter::MakeFunctionItems(
-    ItemContainer *items, Program &program, AsmEmitter::AsmEntityCollections &entities,
-    const std::unordered_map<panda_file::Type::TypeId, PrimitiveTypeItem *> &primitiveTypes, bool emitDebugInfo)
+void AsmEmitter::ClassifyMethods(Program &program)
 {
     std::vector<std::string> funcsShouldBeStatic;
     for (auto &[name, func] : program.functionInstanceTable) {
@@ -1425,7 +1422,14 @@ bool AsmEmitter::MakeFunctionItems(
         auto node = program.functionInstanceTable.extract(funcName);
         program.functionStaticTable.insert(std::move(node));
     }
+}
 
+/* static */
+bool AsmEmitter::MakeFunctionItems(
+    ItemContainer *items, Program &program, AsmEmitter::AsmEntityCollections &entities,
+    const std::unordered_map<panda_file::Type::TypeId, PrimitiveTypeItem *> &primitiveTypes, bool emitDebugInfo)
+{
+    ClassifyMethods(program);
     if (!MakeFunctionItems(items, program, entities, primitiveTypes, emitDebugInfo, true)) {
         return false;
     }
@@ -1728,6 +1732,46 @@ void AsmEmitter::EmitDebugInfo(ItemContainer *items, const Program &program, con
     func.BuildLineNumberProgram(debugInfo, *bytes, items, constantPool, emitDebugInfo);
 }
 
+static std::optional<uint32_t> ResolveOperand(const AsmEmitter::AsmEntityCollections &entities, MethodItem *method,
+                                              InstFlags kind, const std::string &name)
+{
+    auto index = [&](const auto &table) -> std::optional<uint32_t> {
+        auto it = table.find(name);
+        if (it == table.end()) {
+            return std::nullopt;
+        }
+        return it->second->GetIndex(method);
+    };
+    switch (kind) {
+        case InstFlags::METHOD_ID:
+            return index(entities.methodItems);
+        case InstFlags::STATIC_METHOD_ID:
+            return index(entities.staticMethodItems);
+        case InstFlags::FIELD_ID:
+            return index(entities.fieldItems);
+        case InstFlags::STATIC_FIELD_ID:
+            return index(entities.staticFieldItems);
+        case InstFlags::TYPE_ID:
+            return index(entities.classItems);
+        case InstFlags::STRING_ID: {
+            auto it = entities.stringItems.find(name);
+            if (it != entities.stringItems.end()) {
+                return it->second->GetOffset();
+            }
+            return std::nullopt;
+        }
+        case InstFlags::LITERALARRAY_ID: {
+            auto it = entities.literalarrayItems.find(name);
+            if (it != entities.literalarrayItems.end()) {
+                return it->second->GetIndex();
+            }
+            return std::nullopt;
+        }
+        default:
+            UNREACHABLE();
+    }
+}
+
 /* static */
 bool AsmEmitter::EmitFunctions(ItemContainer *items, const Program &program,
                                const AsmEmitter::AsmEntityCollections &entities, bool emitDebugInfo, bool isStatic)
@@ -1743,9 +1787,9 @@ bool AsmEmitter::EmitFunctions(ItemContainer *items, const Program &program,
         auto emitter = BytecodeEmitter {};
         auto *method = isStatic ? static_cast<MethodItem *>(Find(entities.staticMethodItems, name))
                                 : static_cast<MethodItem *>(Find(entities.methodItems, name));
-        if (!func.Emit(emitter, method, entities.methodItems, entities.staticMethodItems, entities.fieldItems,
-                       entities.staticFieldItems, entities.classItems, entities.stringItems,
-                       entities.literalarrayItems)) {
+        if (!func.Emit(emitter, [&](InstFlags kind, const auto &symbol) {
+                return ResolveOperand(entities, method, kind, symbol);
+            })) {
             SetLastError("Internal error during emitting function: " + func.name);
             return false;
         }
@@ -1978,15 +2022,7 @@ TypeItem *AsmEmitter::GetTypeItem(
     return items->GetOrCreateClassItem(type.GetDescriptor());
 }
 
-// CC-OFFNXT(G.FUN.01-CPP) solid logic
-bool Function::Emit(BytecodeEmitter &emitter, panda_file::MethodItem *method,
-                    const std::unordered_map<std::string, panda_file::BaseMethodItem *> &methods,
-                    const std::unordered_map<std::string, panda_file::BaseMethodItem *> &staticMethods,
-                    const std::unordered_map<std::string, panda_file::BaseFieldItem *> &fields,
-                    const std::unordered_map<std::string, panda_file::BaseFieldItem *> &staticFields,
-                    const std::unordered_map<std::string, panda_file::BaseClassItem *> &classes,
-                    const std::unordered_map<std::string_view, panda_file::StringItem *> &strings,
-                    const std::unordered_map<std::string, panda_file::LiteralArrayItem *> &literalarrays) const
+bool Function::Emit(BytecodeEmitter &emitter, const Ins::IndexResolver &resolve) const
 {
     auto labels = std::unordered_map<std::string_view, ark::Label> {};
 
@@ -2003,11 +2039,8 @@ bool Function::Emit(BytecodeEmitter &emitter, panda_file::MethodItem *method,
             emitter.Bind(search->second);
         }
 
-        if (insn.opcode != Opcode::INVALID) {
-            if (!insn.Emit(emitter, method, methods, staticMethods, fields, staticFields, classes, strings,
-                           literalarrays, labels)) {
-                return false;
-            }
+        if (insn.opcode != Opcode::INVALID && !insn.Emit(emitter, resolve, labels)) {
+            return false;
         }
     }
 

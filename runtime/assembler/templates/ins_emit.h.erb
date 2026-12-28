@@ -18,33 +18,12 @@
 
 namespace ark::pandasm {
 
-static panda_file::BaseMethodItem *GetMethodForHybridOpcode(const std::string &id,
-    const std::unordered_map<std::string, panda_file::BaseMethodItem *> &firstSearchTable,
-    const std::unordered_map<std::string, panda_file::BaseMethodItem *> &secondSearchTable)
-{
-    auto it = firstSearchTable.find(id);
-    if (it == firstSearchTable.end()) {
-        auto it2 = secondSearchTable.find(id);
-        if (it2 == secondSearchTable.end()) {
-            return nullptr;
-        }
-        return it2->second;
-    }
-    return it->second;
-}
-
 // NOLINTBEGIN(readability-container-size-empty)
 
 // NOLINTNEXTLINE(misc-definitions-in-headers,readability-function-size)
-bool Ins::Emit(BytecodeEmitter& emitter, panda_file::MethodItem *method,
-    const std::unordered_map<std::string, panda_file::BaseMethodItem *> &methods,
-    const std::unordered_map<std::string, panda_file::BaseMethodItem *> &staticMethods,
-    const std::unordered_map<std::string, panda_file::BaseFieldItem *> &fields,
-    const std::unordered_map<std::string, panda_file::BaseFieldItem *> &staticFields,
-    const std::unordered_map<std::string, panda_file::BaseClassItem *> &classes,
-    const std::unordered_map<std::string_view, panda_file::StringItem *> &strings,
-    const std::unordered_map<std::string, panda_file::LiteralArrayItem *> &literalarrays,
-    const std::unordered_map<std::string_view, ark::Label>& labels) const {
+bool Ins::Emit(BytecodeEmitter &emitter, const IndexResolver &resolve,
+               const std::unordered_map<std::string_view, ark::Label> &labels) const
+{
     if (!IsValidToEmit()) {
         std::cerr << "Invalid instruction: " << ToString() << std::endl;
         LOG(FATAL, ASSEMBLER);
@@ -70,7 +49,7 @@ bool Ins::Emit(BytecodeEmitter& emitter, panda_file::MethodItem *method,
 %   ni = 0
 %   insn.operands.each do |op|
 %     if op.reg?
-%       ops << "GetReg(#{nr})"
+%       ops << (regs == "registers" ? "RegSize() > #{nr} ? GetReg(#{nr}) : 0U" : "GetReg(#{nr})")
 %       nr += 1
 %     elsif op.imm?
 %       if insn.jump?
@@ -89,27 +68,7 @@ bool Ins::Emit(BytecodeEmitter& emitter, panda_file::MethodItem *method,
 %       end
 %       ni += 1
 %     elsif op.id?
-%       if insn.properties.include?('method_id')
-%         if insn.properties.include?('call_virt') && ((insn.mnemonic.include? '.virt') || (insn.mnemonic.include? '.polymorphic'))
-%           ops << 'methods.find(GetID(0))->second->GetIndex(method)'
-%         else
-%           ops << 'foundMethod->GetIndex(method)'
-%         end
-%       elsif insn.properties.include?('static_method_id')
-%         ops << 'foundMethod->GetIndex(method)'
-%       elsif insn.properties.include?('field_id')
-%         ops << 'fields.find(GetID(0))->second->GetIndex(method)'
-%       elsif insn.properties.include?('static_field_id')
-%         ops << 'staticFields.find(GetID(0))->second->GetIndex(method)'
-%       elsif insn.properties.include?('type_id')
-%         ops << 'classes.find(GetID(0))->second->GetIndex(method)'
-%       elsif insn.properties.include?('string_id')
-%         ops << 'strings.find(GetID(0))->second->GetOffset()'
-%       elsif insn.properties.include?('literalarray_id')
-%         ops << 'static_cast<uint32_t>(literalarrays.find(GetID(0))->second->GetIndex())'
-%       else
-%         raise "Unexpected ID type"
-%       end
+%       ops << '*id'
 %     else
 %       raise "Unexpected operand type"
 %     end
@@ -121,42 +80,25 @@ bool Ins::Emit(BytecodeEmitter& emitter, panda_file::MethodItem *method,
 %   ops
 % end
     case Opcode::<%= insn.asm_token %>: {
-% if insn.properties.include?('method_id')
-%   if insn.properties.include?('call_virt') && ((insn.mnemonic.include? '.virt') || (insn.mnemonic.include? '.polymorphic'))
-        if (IDEmpty() || (methods.find(GetID(0)) == methods.cend())) {
+% id_kind = %w[method_id static_method_id field_id static_field_id type_id string_id literalarray_id].find { |kind| insn.properties.include?(kind) }
+% if id_kind
+        if (IDEmpty()) {
             return false;
+        }
+%   if id_kind == 'static_method_id'
+        auto id = resolve(IsDevirtual() ? InstFlags::METHOD_ID : InstFlags::STATIC_METHOD_ID, GetID(0));
+        if (!id && !IsDevirtual()) {
+            id = resolve(InstFlags::METHOD_ID, GetID(0));
         }
 %   else
-        if (IDEmpty()) {
-            return false;
+        auto id = resolve(InstFlags::<%= id_kind.upcase %>, GetID(0));
+%     if id_kind == 'method_id' && !(insn.properties.include?('call_virt') && (insn.mnemonic.include?('.virt') || insn.mnemonic.include?('.polymorphic')))
+        if (!id) {
+            id = resolve(InstFlags::STATIC_METHOD_ID, GetID(0));
         }
-        auto *foundMethod = GetMethodForHybridOpcode(GetID(0), methods, staticMethods);
-        if (foundMethod == nullptr) {
-            return false;
-        }
+%     end
 %   end
-% elsif insn.properties.include?('static_method_id')
-        if (IDEmpty()) {
-            return false;
-        }
-        auto *foundMethod = GetMethodForHybridOpcode(GetID(0), IsDevirtual() ? methods : staticMethods, methods);
-        if (foundMethod == nullptr) {
-            return false;
-        }
-% elsif insn.properties.include?('field_id')
-        if (IDEmpty() || (fields.find(GetID(0)) == fields.cend())) {
-            return false;
-        }
-% elsif insn.properties.include?('static_field_id')
-        if (IDEmpty() || (staticFields.find(GetID(0)) == staticFields.cend())) {
-            return false;
-        }
-% elsif insn.properties.include?('type_id')
-        if (IDEmpty() || (classes.find(GetID(0)) == classes.cend())) {
-            return false;
-        }
-% elsif insn.properties.include?('string_id')
-        if (IDEmpty() || (strings.find(GetID(0)) == strings.cend())) {
+        if (!id) {
             return false;
         }
 % elsif insn.jump?
@@ -209,9 +151,6 @@ bool Ins::Emit(BytecodeEmitter& emitter, panda_file::MethodItem *method,
 %   call_mnemonics.map { |m| instruction_hash[m] }.each do |i|
 %     registers = i.operands.select(&:reg?)
         if (RegSize() < <%= registers.size + 1 %>) {
-            while (RegSize() < <%= registers.size %>) {
-                const_cast<Ins*>(this)->EmplaceReg(0U);
-            }
             emitter.<%= i.emitter_name %>(<%= operands(i, "registers").join(", ") %>);
             break;
         }

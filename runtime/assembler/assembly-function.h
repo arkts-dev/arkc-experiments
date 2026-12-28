@@ -171,15 +171,7 @@ public:
         return (metadata->GetAccessFlags() & ACC_STATIC) != 0;
     }
 
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    bool Emit(BytecodeEmitter &emitter, panda_file::MethodItem *method,
-              const std::unordered_map<std::string, panda_file::BaseMethodItem *> &methods,
-              const std::unordered_map<std::string, panda_file::BaseMethodItem *> &staticMethods,
-              const std::unordered_map<std::string, panda_file::BaseFieldItem *> &fields,
-              const std::unordered_map<std::string, panda_file::BaseFieldItem *> &staticFields,
-              const std::unordered_map<std::string, panda_file::BaseClassItem *> &classes,
-              const std::unordered_map<std::string_view, panda_file::StringItem *> &strings,
-              const std::unordered_map<std::string, panda_file::LiteralArrayItem *> &literalarrays) const;
+    PANDA_PUBLIC_API bool Emit(BytecodeEmitter &emitter, const Ins::IndexResolver &resolve) const;
 
     size_t GetLineNumber(size_t i) const;
 
@@ -208,7 +200,7 @@ public:
                                 panda_file::ItemContainer *container, std::vector<uint8_t> *constantPool,
                                 bool emitDebugInfo) const;
 
-    Function::TryCatchInfo MakeOrderAndOffsets(const std::vector<uint8_t> &bytecode) const;
+    PANDA_PUBLIC_API Function::TryCatchInfo MakeOrderAndOffsets(const std::vector<uint8_t> &bytecode) const;
 
     std::vector<panda_file::CodeItem::TryBlock> BuildTryBlocks(
         panda_file::MethodItem *method, const std::unordered_map<std::string, panda_file::BaseClassItem *> &classItems,

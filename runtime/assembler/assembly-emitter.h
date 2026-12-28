@@ -53,6 +53,8 @@ public:
         std::unordered_map<std::string, panda_file::LiteralArrayItem *> literalarrayItems;
     };
 
+    PANDA_PUBLIC_API static void ClassifyMethods(Program &program);
+
     PANDA_PUBLIC_API static bool Emit(panda_file::ItemContainer *items, Program &program,
                                       PandaFileToPandaAsmMaps *maps = nullptr, bool emitDebugInfo = true,
                                       ark::panda_file::pgo::ProfileOptimizer *profileOpt = nullptr);
@@ -299,8 +301,8 @@ private:
 #endif
 };
 
-std::string GetOwnerName(std::string name);
-std::string GetItemName(std::string name);
+PANDA_PUBLIC_API std::string GetOwnerName(std::string name);
+PANDA_PUBLIC_API std::string GetItemName(std::string name);
 
 }  // namespace ark::pandasm
 

@@ -16,6 +16,8 @@
 #ifndef PANDA_ASSEMBLER_ASSEMBLY_INS_H
 #define PANDA_ASSEMBLER_ASSEMBLY_INS_H
 
+#include <functional>
+#include <optional>
 #include <unordered_map>
 #include "assembly-debug.h"
 #include "libarkfile/bytecode_emitter.h"
@@ -392,15 +394,8 @@ public:
 #endif
     }
 
-    // CC-OFFNXT(G.FUN.01-CPP) solid logic
-    bool Emit(BytecodeEmitter &emitter, panda_file::MethodItem *method,
-              const std::unordered_map<std::string, panda_file::BaseMethodItem *> &methods,
-              const std::unordered_map<std::string, panda_file::BaseMethodItem *> &staticMethods,
-              const std::unordered_map<std::string, panda_file::BaseFieldItem *> &fields,
-              const std::unordered_map<std::string, panda_file::BaseFieldItem *> &staticFields,
-              const std::unordered_map<std::string, panda_file::BaseClassItem *> &classes,
-              const std::unordered_map<std::string_view, panda_file::StringItem *> &strings,
-              const std::unordered_map<std::string, panda_file::LiteralArrayItem *> &literalarrays,
+    using IndexResolver = std::function<std::optional<uint32_t>(InstFlags, const std::string &)>;
+    bool Emit(BytecodeEmitter &emitter, const IndexResolver &resolve,
               const std::unordered_map<std::string_view, ark::Label> &labels) const;
 
     size_t OperandListLength() const

@@ -50,6 +50,26 @@ static const uint8_t *GetTypeDescriptor(const std::string &name, std::string *st
 }
 
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
+TEST(emittertests, MethodLocalTypeIndex)
+{
+    Function function("load", panda_file::SourceLang::PANDA_ASSEMBLY);
+    auto &load = function.ins.emplace_back();
+    load.opcode = Opcode::LDA_TYPE;
+    load.EmplaceID("R");
+    BytecodeEmitter emitter;
+    ASSERT_TRUE(function.Emit(emitter, [](InstFlags kind, const std::string &name) {
+        EXPECT_EQ(kind, InstFlags::TYPE_ID);
+        EXPECT_EQ(name, "R");
+        return 37U;
+    }));
+    std::vector<uint8_t> bytes;
+    ASSERT_EQ(emitter.Build(&bytes), BytecodeEmitter::ErrorCode::SUCCESS);
+    ASSERT_FALSE(bytes.empty());
+    EXPECT_EQ(BytecodeInstruction(bytes.data()).GetId().AsIndex(), 37U);
+    BytecodeEmitter unresolved;
+    EXPECT_FALSE(function.Emit(unresolved, [](InstFlags, const std::string &) { return std::nullopt; }));
+}
+
 TEST(emittertests, test)
 {
     Parser p;
