@@ -262,6 +262,9 @@ static void DumpPrefix(const ir::MethodDefinition *m, ir::SrcDumper *dumper)
             dumper->Add("export default ");
             dumper->SetDefaultExport();
         }
+        if (m->HasAnyModifier(ir::ModifierFlags::NATIVE)) {
+            dumper->Add("native ");
+        }
         if (m->IsGetter()) {
             dumper->Add("get ");
         } else if (m->IsSetter()) {

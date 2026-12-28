@@ -295,6 +295,7 @@ private:
 
     ImportInfo ResolvePath(parser::Program *importer, std::string_view importPath) const;
     ImportInfo ResolveNamedImport(std::string_view name) const;
+    ImportInfo ResolveBinaryParent(const ImportInfo &origin, std::string_view path) const;
     ImportInfo ResolveMappedImport(std::string_view name) const;
     std::string BinarySpecifier(std::string_view path, std::string_view importer = {}) const;
     std::string FindSourceFile(const std::string &candidate) const;

@@ -18,6 +18,8 @@
 
 #include "ir/astNode.h"
 
+#include <unordered_set>
+
 namespace ark::es2panda::public_lib {
 struct Context;
 }  // namespace ark::es2panda::public_lib
@@ -112,6 +114,7 @@ public:
     };
 
     std::string Header(const parser::Program &program) const;
+    std::string DeclarationHeader(const parser::Program &program) const;
 
     // Postdump
     auto BuildPostDumpIndirectDepsPhaseLockGuard()
@@ -153,6 +156,7 @@ private:
 
     /* "pre-dump": */
     std::vector<const ir::ImportDeclaration *> imports_;
+    std::unordered_set<std::string> referencedNames_;
 
     /* "post-dump": */
     Lock postDumpIndirectDepsPhaseLock_;
@@ -186,7 +190,7 @@ public:
     bool IsDeclgen() const;
     Declgen *GetDeclgen() const;
 
-    void DumpExports();
+    void DumpExports(const parser::Program &program);
 
     void SetDefaultExport() noexcept;
     [[nodiscard]] bool HasDefaultExport() const noexcept;

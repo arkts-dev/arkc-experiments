@@ -15,26 +15,26 @@
 
 #include "checker/checker.h"
 #include "checker/typePrinter.h"
-#include "checker/types/ets/arrowType.h"
-#include "checker/types/ets/methodType.h"
-#include "checker/types/ets/objectType.h"
-#include "checker/types/signature.h"
 #include "checker/types/type.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/expressions/identifier.h"
+#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/importDeclaration.h"
+#include "ir/module/importDefaultSpecifier.h"
+#include "ir/module/importNamespaceSpecifier.h"
 #include "ir/module/importSpecifier.h"
 #include "ir/ts/tsEnumDeclaration.h"
+#include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/typeNode.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "srcDump.h"
 #include "util/helpers.h"
-#include "varbinder/binder.h"
 
 namespace ark::es2panda::ir {
 
@@ -166,12 +166,12 @@ bool SrcDumper::HasDefaultExport() const noexcept
     return IsDeclgen() && hasDefaultExport_;
 }
 
-void SrcDumper::DumpExports()
+void SrcDumper::DumpExports(const parser::Program &program)
 {
     if (dg_ == nullptr) {
         return;
     }
-    for (auto *declaration : dg_->GetCtx()->parserProgram->Exports().declarations) {
+    for (auto *declaration : program.Exports().declarations) {
         if (declaration->HasDumpData(HasDefaultExport())) {
             ss_ << '\n';
             declaration->Dump(this);
@@ -250,73 +250,73 @@ static auto AstFromType(Declgen *dg, const checker::Type *type)
     return parser->CreateFormattedTypeAnnotation(typeStr);
 }
 
-static std::string DumpImplicitImportsOfSpecifier(Declgen *dg, ImportSpecifier *specifier)
+static std::string ModuleHeader(const parser::Program &program)
 {
-    auto *type = specifier->Imported()->Variable()->TsType();
-    std::string imports;
-    auto appendReturnImports = [dg, &imports](checker::Signature const *signature) {
-        auto *result = signature->ReturnType();
-        if (!result->IsObjectType()) {
-            return;
-        }
-        auto *ast = AstFromType(dg, result->AsObjectType());
-        ast->IterateRecursively([&imports](ir::AstNode *node) {
-            if (node->IsIdentifier()) {
-                imports += ", ";
-                imports += node->AsIdentifier()->Name().Utf8();
-            }
-        });
-    };
-    // Declaration overloads and function-valued imports have distinct types.
-    // Every exported overload may introduce a return type used by the declaration.
-    if (type->IsMethodType()) {
-        for (auto *signature : type->AsMethodType()->CallSignatures()) {
-            appendReturnImports(signature);
-        }
-    } else if (type->IsArrowType()) {
-        appendReturnImports(type->AsArrowType()->ArrowSignature());
+    std::string header = "'use static'\n\n";
+    if (program.HasModuleDeclaration()) {
+        header.append("module ").append(program.ModuleName()).append("\n");
     }
-    return imports;
-}
-
-[[maybe_unused]] static std::string DumpImport(Declgen *dg, const ImportDeclaration *import)
-{
-    std::string res = "import {";
-    bool needComma = false;
-    for (auto node : import->Specifiers()) {
-        if (needComma) {
-            res += ", ";
-        }
-        needComma = true;
-        res += ir::SrcDumper::DumpEtsSrc(node);
-        if (node->IsImportSpecifier()) {
-            res += DumpImplicitImportsOfSpecifier(dg, node->AsImportSpecifier());
-        }
-    }
-    res += "} from \"";
-    res += import->Source()->Str().Utf8();
-    res += "\";\n";
-
-    return res;
+    return header;
 }
 
 std::string Declgen::Header(const parser::Program &program) const
 {
-    std::string res = "'use static'\n\n";
-    if (program.HasModuleDeclaration()) {
-        res.append("module ").append(program.ModuleName()).append("\n");
-    }
+    auto header = ModuleHeader(program);
     if (!imports_.empty()) {
-        res += '\n';
-        for (auto const *import : imports_) {
-            res += ir::SrcDumper::DumpEtsSrc(import);  // Instead, 'DumpImport' should be called when it will be fixed.
+        header += '\n';
+        for (auto *import : imports_) {
+            header += SrcDumper::DumpEtsSrc(import);
         }
     }
-    return res;
+    return header;
+}
+
+static const Identifier *ImportBinding(const AstNode *specifier)
+{
+    if (specifier->IsImportDefaultSpecifier()) {
+        return specifier->AsImportDefaultSpecifier()->Local();
+    }
+    if (specifier->IsImportNamespaceSpecifier()) {
+        return specifier->AsImportNamespaceSpecifier()->Local();
+    }
+    const auto *named = specifier->AsImportSpecifier();
+    return named->Local() == nullptr ? named->Imported() : named->Local();
+}
+
+// Keep the names used in declarations and their transitive local types.
+// An import used only in an implementation must not invalidate clients.
+std::string Declgen::DeclarationHeader(const parser::Program &program) const
+{
+    SrcDumper imports;
+    for (const auto *import : imports_) {
+        bool named = false;
+        bool started = false;
+        for (const auto *specifier : import->Specifiers()) {
+            const auto *binding = ImportBinding(specifier);
+            if (binding != nullptr && referencedNames_.count(std::string(binding->Name())) == 0) {
+                continue;
+            }
+            if (started) {
+                imports.Add(", ");
+            } else {
+                named = specifier->IsImportSpecifier();
+                imports.Add(named ? "import { " : "import ");
+                started = true;
+            }
+            specifier->Dump(&imports);
+        }
+        if (started) {
+            imports.Add(named ? " } from " : " from ");
+            import->Source()->Dump(&imports);
+            imports.Add(";\n");
+        }
+    }
+    return ModuleHeader(program) + imports.Str();
 }
 
 void Declgen::DumpNode(SrcDumper *dumper, const std::string &key)
 {
+    referencedNames_.insert(key);
     auto it = unExportNode_.find(key);
     if (it == unExportNode_.end()) {
         return;

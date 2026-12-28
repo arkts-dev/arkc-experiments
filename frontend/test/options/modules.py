@@ -491,6 +491,13 @@ console.log(new B().greet() + twice() + read());
     run(*args)
     execute(app, lib, expected="28")
 
+    # A fully qualified module name still needs its parent for relative imports.
+    opts["dependencies"]["@test/lib.b"] = {"path": str(lib)}
+    standalone.write_text(json.dumps(batch))
+    entry.write_text('module app\nimport {B} from "@test/lib.b";\nconsole.log(new B().greet());')
+    run(*args)
+    execute(app, lib, expected="7")
+
     # Newer cache files from a different build cannot replace either the
     # requested module or a relative import within the chosen binary.
     cached = cache / "@test/lib"
@@ -656,13 +663,41 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     original = produce("21 + 21")
     assert produce("41") == original
     assert produce("'42'", "string") != original
+    # Neither a renamed local binding used only in the implementation nor a
+    # different body changes the checked interface. An enum value does.
+    helper = root / "helper.ets"
+    helper.write_text("module numbers.helper\nexport function value(): int { return 42 }")
+    project["files"].append(helper.name)
+    config.write_text(json.dumps(project))
+
+    def declare(alias, value):
+        producer.write_text(f"""module numbers.index
+import {{value as {alias}}} from "./helper"
+export enum Code {{ Answer = {value} }}
+export function answer(): int {{ return {alias}() }}
+""")
+        run(*args, "--simultaneous", f"--declaration-output={index}", f"--output={lib}")
+        return index.read_bytes()
+
+    with_enum = declare("first", 42)
+    assert declare("second", 42) == with_enum
+    assert declare("second", 7) != with_enum
+    helper.unlink()
+    project["files"].remove(helper.name)
+    config.write_text(json.dumps(project))
     assert produce("42") == original
     abc = lib.read_bytes()
     run(*args, "--simultaneous", f"--output={lib}")
     assert lib.read_bytes() == abc
+    run(*args, "--simultaneous", "--emit-declaration", f"--output={lib}")
     producer.unlink()
-    project["compilerOptions"]["dependencies"] = {"numbers": {"path": str(lib), "declarations": str(index)}}
+    project["compilerOptions"]["dependencies"] = {"numbers": {"path": str(lib)}}
     project["files"] = [client.name]
+    config.write_text(json.dumps(project))
+    client.write_text('module app\nimport {answer} from "numbers/missing"')
+    run(*args, client, f"--output={app}", error="Unresolved module name for path: 'numbers/missing'")
+
+    project["compilerOptions"]["dependencies"]["numbers"]["declarations"] = str(index)
     config.write_text(json.dumps(project))
     client.write_text('module app\nimport {answer} from "numbers"\nfunction main(): void { console.log(answer()) }')
     run(*args, client, f"--output={app}")
@@ -679,6 +714,47 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     depfile = root / "app.d"
     run(*args, client, f"--output={app}", f"--source-depfile={depfile}")
     assert "source\\ overlay.ets" in depfile.read_text(), depfile.read_text()
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    config = root / "arktsconfig.json"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}"]
+    paths = {"ui": [str(root / "lib")], "ui/test": [str(root / "test")]}
+    dependencies = {}
+
+    def publish(name, file, text):
+        source = root / file
+        source.parent.mkdir()
+        source.write_text(text)
+        library = root / (source.stem + ".abc")
+        index = library.with_suffix(".etsd")
+        project = {"extends": str(base_config), "files": [file], "compilerOptions": {
+            "baseUrl": str(source.parent), "package": name, "paths": paths, "dependencies": dependencies}}
+        config.write_text(json.dumps(project))
+        run(*args, "--simultaneous", f"--declaration-output={index}", f"--output={library}")
+        source.unlink()
+        dependencies[name] = {"path": str(library), "declarations": str(index)}
+        return library
+
+    lib = publish("ui", "lib/types.ets", """export function answer(): int { return 42 }
+export native function external(): int
+""")
+    wrapper = publish("ui/test", "test/suite.ets",
+                      'import {answer, external} from "../lib/types"\nexport {answer, external}')
+    entry, app = root / "entry.ets", root / "entry.abc"
+    entry.write_text("""module app
+import {answer, external} from "ui/test/suite"
+export function invoke(): int { return external() }
+function main(): void { console.log(answer()) }
+""")
+    config.write_text(json.dumps({"extends": str(base_config), "compilerOptions": {
+        "baseUrl": ".", "paths": paths, "dependencies": dependencies}}))
+    run(*args, entry, f"--output={app}")
+    execute(app, lib, wrapper, expected="42")
+    run(runtime.with_name("ark_disasm"), app, app.with_suffix(".pa"))
+    lines = app.with_suffix(".pa").read_text().splitlines()
+    assert any("ui.types.external(" in line and "native" in line for line in lines)
 
 
 with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:

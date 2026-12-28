@@ -297,6 +297,42 @@ std::string ImportPathManager::BinarySpecifier(std::string_view path, std::strin
     return {};
 }
 
+// A relative import can cross package boundaries, e.g. test/../lib. Rebase
+// through the configured source roots before selecting the destination ABC.
+ImportInfo ImportPathManager::ResolveBinaryParent(const ImportInfo &origin, std::string_view path) const
+{
+    const auto &config = ArkTSConfig();
+    for (const auto &[root, name] : binaryRoots_) {
+        if (!HasPathPrefix(origin.ResolvedSource(), name) ||
+            &config.Dependencies().find(name)->second != origin.extModuleData_) {
+            continue;
+        }
+        auto candidate = root;
+        candidate.append(origin.ResolvedSource().substr(name.size()));
+        candidate.resize(candidate.find_last_of("/\\") + 1);
+        candidate.append(path);
+        candidate = ark::os::NormalizePath(candidate);
+        if (auto target = BinarySpecifier(candidate); !target.empty()) {
+            return ResolveNamedImport(target);
+        }
+        // A platform package can import a mapped source-only common package.
+        // Never substitute source for a missing member of a binary package.
+        for (const auto &[alias, roots] : config.Paths()) {
+            if (config.Dependencies().count(MappingRoot(alias)) != 0U) {
+                continue;
+            }
+            for (const auto &other : roots) {
+                if (HasPathPrefix(candidate, MappingRoot(other))) {
+                    if (auto source = FindSourceFile(candidate); !source.empty()) {
+                        return {*this, source};
+                    }
+                }
+            }
+        }
+    }
+    return {};
+}
+
 ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string_view importPath) const
 {
     if (importPath.empty()) {
@@ -307,8 +343,17 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
     auto const &origin = importer->GetImportInfo();
     bool const sibling = origin.ReferencesABC() && IsRelativePath(importPath);
     if (sibling) {
-        // A descriptor loses the distinction between a dot in a filename and a directory.
+        if (Helpers::StartsWith(importPath, "..")) {
+            if (auto mapped = ResolveBinaryParent(origin, importPath); mapped.IsValid()) {
+                return ImportInfo(mapped);
+            }
+        }
+        // A dependency can name a module directly (pkg.dir.file) or through
+        // a package path (pkg/dir/file.svg). Only the former needs decoding.
         path = origin.ResolvedSource();
+        if (path == origin.ModuleName()) {
+            std::replace(path.begin(), path.end(), '.', PATH_DELIMITER);
+        }
         path.resize(path.find_last_of("/\\") + 1);
     } else if (IsRelativePath(importPath)) {
         auto source = importer->AbsoluteName().Utf8();
@@ -971,7 +1016,10 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
                 break;
             }
         }
-        if (module == abc->modules.end() && abc->modules.size() == 1U) {
+        // An explicitly mapped dependency can alias a single-module ABC.
+        // An arbitrary child of the mapping must still exist in the file.
+        if (module == abc->modules.end() && abc->modules.size() == 1U &&
+            ArkTSConfig().Dependencies().count(std::string(info->ResolvedSource())) != 0U) {
             module = abc->modules.begin();
             info->moduleName_ = module->first;
         }

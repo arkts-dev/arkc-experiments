@@ -14,7 +14,6 @@
  */
 
 #include "checker/declarations.h"
-#include "checker/typePrinter.h"
 #include "ir/annotationAllowed.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
@@ -291,11 +290,8 @@ void ScriptFunction::DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const
         return;
     }
 
-    auto typeStr = checker::TypePrinter::ToString(Signature()->ReturnType());
     dumper->Add(": ");
-    dumper->Add(typeStr);
-
-    dumper->GetDeclgen()->PushTask([dumper, typeStr] { dumper->GetDeclgen()->DumpNode(dumper, typeStr); });
+    dumper->GetDeclgen()->Dump(dumper, Signature()->ReturnType());
 }
 
 void ScriptFunction::Dump(ir::SrcDumper *dumper) const

@@ -23,16 +23,6 @@
 
 namespace ark::es2panda::compiler {
 
-static std::string CheckedDeclaration(public_lib::Context *ctx, parser::Program *prog)
-{
-    ir::Declgen dg {ctx};
-    ir::SrcDumper dumper {&dg};
-    prog->Ast()->Dump(&dumper);
-    dumper.GetDeclgen()->Run();
-
-    return dg.Header(*prog) + dumper.Str();
-}
-
 static bool WriteDeclarations(const std::string &path, const std::map<std::string, std::string> &declarations)
 {
     // Build in key order so a change in source enumeration cannot invalidate clients.
@@ -65,12 +55,17 @@ bool DeclGenPhase::Perform()
     ProgramsToBeEmittedSelector::Apply(context, [&](parser::Program *program) {
         if (!program->Is<util::ModuleKind::SIMULT_MAIN>() &&
             (program != context->parserProgram || !context->options->IsGenStdlib())) {
-            auto text = CheckedDeclaration(context, program);
+            ir::Declgen dg {context};
+            ir::SrcDumper dumper {&dg};
+            program->Ast()->Dump(&dumper);
+            dumper.DumpExports(*program);
+            dg.Run();
+            auto text = dumper.Str();
             if (!path.empty()) {
-                declarations.emplace(program->ModuleName(), text);
+                declarations.emplace(program->ModuleName(), dg.DeclarationHeader(*program) + text);
             }
             if (embed) {
-                context->moduleDeclarations.emplace(program->GlobalClass(), std::move(text));
+                context->moduleDeclarations.emplace(program->GlobalClass(), dg.Header(*program) + text);
             }
         }
     });

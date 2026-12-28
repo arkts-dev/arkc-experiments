@@ -71,8 +71,8 @@ void HandleGenerateDecl(public_lib::Context *context, const parser::Program *pro
     ir::Declgen dg {context};
     ir::SrcDumper dumper {&dg};
     program->Ast()->Dump(&dumper);
+    dumper.DumpExports(*program);
     dumper.GetDeclgen()->Run();
-    dumper.DumpExports();
 
     auto res = dg.Header(*program) + dumper.Str();
 
@@ -109,8 +109,8 @@ static void GenDeclsForStdlib(public_lib::Context *context)
         ir::Declgen dg {context};
         ir::SrcDumper dumper {&dg};
         extProgram->Ast()->Dump(&dumper);
+        dumper.DumpExports(*extProgram);
         dumper.GetDeclgen()->Run();
-        dumper.DumpExports();
 
         // NOTE(dkofanov): #32416 'ImportPathManager::FormEtscacheFilePath' should be used instead.
         std::string path = std::string(extProgram->ModuleName()) + std::string(util::ImportPathManager::CACHE_SUFFIX);
