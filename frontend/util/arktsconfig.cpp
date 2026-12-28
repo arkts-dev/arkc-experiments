@@ -172,8 +172,22 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
     auto mainFile = data->get()->GetValue<JsonObject::StringT>(MAIN_FILE);
     std::string mainFileValue = (mainFile == nullptr) ? "" : *mainFile;
 
+    std::string declarations;
+    if (data->get()->HasKey("declarations")) {
+        auto value = data->get()->GetValue<JsonObject::StringT>("declarations");
+        if (!Check(value != nullptr && !value->empty() && util::Helpers::EndsWith(normalizedPath, ".abc"),
+                   diagnostic::INVALID_VALUE, {"declarations", key})) {
+            return false;
+        }
+        declarations = MakeAbsolute(*value, baseUrl_);
+        if (!Check(ark::os::file::File::IsRegularFile(declarations), diagnostic::INVALID_PATH,
+                   {declarations, key, baseUrl_})) {
+            return false;
+        }
+    }
+
     auto res = dependenciesMap.try_emplace(key, normalizedPath, std::move(ohmUrlValue), std::move(mainFileValue),
-                                           ParseStringArray(data, ALIAS));
+                                           ParseStringArray(data, ALIAS), std::move(declarations));
     return Check(res.second, diagnostic::DUPLICATED_DEPENDENCIES, {normalizedPath, key});
 }
 

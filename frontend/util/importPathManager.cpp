@@ -40,6 +40,7 @@
 #include "varbinder/binder.h"
 
 #include <algorithm>
+#include <fstream>
 #include <memory>
 #include <string_view>
 #include <utility>
@@ -207,7 +208,7 @@ static std::string_view MappingRoot(std::string_view pattern)
     return pattern;
 }
 
-std::string ImportPathManager::FindMappedFile(std::string_view name) const
+ImportInfo ImportPathManager::ResolveMappedImport(std::string_view name) const
 {
     const auto indexName = std::string(name) + "/Index";
     for (const auto &[pattern, paths] : ArkTSConfig().Paths()) {
@@ -223,8 +224,12 @@ std::string ImportPathManager::FindMappedFile(std::string_view name) const
                 candidate += PATH_DELIMITER;
             }
             candidate += suffix;
-            if (auto file = FindSourceFile(ark::os::NormalizePath(candidate)); !file.empty()) {
-                return file;
+            candidate = ark::os::NormalizePath(candidate);
+            if (auto specifier = BinarySpecifier(candidate); !specifier.empty()) {
+                return ResolveNamedImport(specifier);
+            }
+            if (auto file = FindSourceFile(candidate); !file.empty()) {
+                return {*this, file};
             }
         }
         break;
@@ -254,8 +259,8 @@ ImportInfo ImportPathManager::ResolveNamedImport(std::string_view name) const
             return {*this, name, &dependency};
         }
     }
-    if (auto file = FindMappedFile(name); !file.empty()) {
-        return {*this, file};
+    if (auto mapped = ResolveMappedImport(name); mapped.IsValid()) {
+        return ImportInfo(mapped);
     }
     for (const auto &[key, dependency] : config.Dependencies()) {
         const auto &aliases = dependency.Alias();
@@ -277,6 +282,19 @@ static std::string_view RemoveExtensionIfKnown(std::string_view relPath)
         }
     }
     return relPath;
+}
+
+std::string ImportPathManager::BinarySpecifier(std::string_view path, std::string_view importer) const
+{
+    for (const auto &[root, name] : binaryRoots_) {
+        if (HasPathPrefix(path, root) && !HasPathPrefix(importer, root)) {
+            std::string specifier(name);
+            specifier.append(RemoveExtensionIfKnown(path.substr(root.size())));
+            std::replace(specifier.begin(), specifier.end(), '\\', '/');
+            return specifier;
+        }
+    }
+    return {};
 }
 
 ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string_view importPath) const
@@ -306,14 +324,8 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
     if (sibling) {
         return {*this, RemoveExtensionIfKnown(path), origin.extModuleData_};
     }
-    for (const auto &[root, name] : binaryRoots_) {
-        if (HasPathPrefix(path, root) && !HasPathPrefix(origin.ResolvedSource(), root)) {
-            auto suffix = RemoveExtensionIfKnown(std::string_view(path).substr(root.size()));
-            std::string specifier(name);
-            specifier.append(suffix);
-            std::replace(specifier.begin(), specifier.end(), '\\', '/');
-            return ResolveNamedImport(specifier);
-        }
+    if (auto specifier = BinarySpecifier(path, origin.ResolvedSource()); !specifier.empty()) {
+        return ResolveNamedImport(specifier);
     }
     if (auto file = FindSourceFile(path); !file.empty()) {
         return {*this, file};
@@ -832,25 +844,54 @@ parser::Program *ImportPathManager::LookupImportDataAndIntroduceProgram(ImportIn
 }
 
 struct ImportPathManager::AbcFile {
-    explicit AbcFile(const std::string &path) : file(panda_file::OpenPandaFile(path))
+    explicit AbcFile(const ArkTsConfig::ExternalModuleData &dependency) : declarationsPath(dependency.Declarations())
     {
-        if (file != nullptr) {
-            for (auto id : file->GetExported()) {
-                modules.emplace(ExtractMnameFromPandafile(*file, panda_file::File::EntityId(id)), id);
+        if (!declarationsPath.empty()) {
+            ReadIndex();
+            return;
+        }
+        file = panda_file::OpenPandaFile(dependency.Path());
+        if (file == nullptr) {
+            return;
+        }
+        if (file->IsMetadataUsed()) {
+            auto bytes = file->GetMetadata();
+            flatbuffers::Verifier verifier(bytes.data(), bytes.size());
+            if (Metadata::VerifyRootBuffer(verifier)) {
+                index = Metadata::GetRoot(bytes.data())->modules();
+                metadata = bytes;
             }
-            if (file->IsMetadataUsed()) {
-                auto bytes = file->GetMetadata();
-                flatbuffers::Verifier verifier(bytes.data(), bytes.size());
-                if (Metadata::VerifyRootBuffer(verifier)) {
-                    metadata = Metadata::GetRoot(bytes.data());
-                }
-            }
+            return;
+        }
+        for (auto id : file->GetExported()) {
+            modules.emplace(ExtractMnameFromPandafile(*file, panda_file::File::EntityId(id)), id);
+        }
+    }
+
+    void ReadIndex()
+    {
+        std::ifstream input(declarationsPath, std::ios::binary | std::ios::ate);
+        const std::streamoff size = input.tellg();
+        if (size <= 0 || size >= FLATBUFFERS_MAX_BUFFER_SIZE) {
+            return;
+        }
+        buffer.resize(size);
+        input.seekg(0);
+        if (!input.read(reinterpret_cast<char *>(buffer.data()), size)) {
+            return;
+        }
+        flatbuffers::Verifier verifier(buffer.data(), buffer.size());
+        if (verifier.VerifyBuffer<Metadata::DeclarationIndex>("ETSD")) {
+            index = flatbuffers::GetRoot<Metadata::DeclarationIndex>(buffer.data())->modules();
         }
     }
 
     std::unique_ptr<const panda_file::File> file;
     std::unordered_map<std::string, uint32_t> modules;
-    const Metadata::Root *metadata {};
+    std::string declarationsPath;
+    std::vector<uint8_t> buffer;
+    Span<const uint8_t> metadata;
+    const flatbuffers::Vector<flatbuffers::Offset<Metadata::Module>> *index {};
 };
 
 ImportPathManager::~ImportPathManager() = default;
@@ -861,6 +902,10 @@ const panda_file::File *ImportPathManager::GetAbcFile(const ImportInfo &info) co
         return nullptr;
     }
     auto it = abcFiles_.find(info.AbcPath());
+    // A separate declaration index only needs its executable for physical ABI checks.
+    if (it != abcFiles_.end() && it->second->file == nullptr) {
+        it->second->file = panda_file::OpenPandaFile(info.AbcPath());
+    }
     return it == abcFiles_.end() ? nullptr : it->second->file.get();
 }
 
@@ -886,22 +931,40 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
     auto const &path = info->AbcPath();
     auto &abc = abcFiles_[path];
     if (abc == nullptr) {
-        abc = std::make_unique<AbcFile>(path);
+        abc = std::make_unique<AbcFile>(*info->extModuleData_);
     }
-    if (abc->file == nullptr) {
+    const auto &declarations = info->extModuleData_->Declarations();
+    if (declarations.empty() && abc->file == nullptr) {
         DE()->LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
         return nullptr;
     }
+    if (declarations != abc->declarationsPath || (!declarations.empty() && abc->index == nullptr) ||
+        (declarations.empty() && abc->file->IsMetadataUsed() && abc->metadata.Empty())) {
+        DE()->LogDiagnostic(diagnostic::INVALID_BINARY_METADATA,
+                            DiagnosticMessageParams {declarations.empty() ? path : declarations}, srcPos_);
+        return nullptr;
+    }
 
-    // A scoped package keeps its first slash in source names (@scope/pkg).
-    // Both that slash and dots are separators in the binary descriptor.
-    std::string name {info->ModuleName()};
-    std::replace(name.begin(), name.end(), '/', '.');
-    auto module = abc->modules.find(name);
-    if (module == abc->modules.end()) {
+    auto bytes = abc->metadata;
+    auto module = abc->modules.end();
+    auto lookup = [&](std::string name) {
+        if (abc->index != nullptr) {
+            auto *entry = abc->index->LookupByKey(name.c_str());
+            if (entry == nullptr) {
+                return false;
+            }
+            bytes = Span<const uint8_t>(entry->data()->data(), entry->data()->size());
+            return true;
+        }
+        // Only a legacy class descriptor loses the slash in @scope/pkg.
+        std::replace(name.begin(), name.end(), '/', '.');
+        module = abc->modules.find(name);
+        return module != abc->modules.end();
+    };
+    const std::string name {info->ModuleName()};
+    if ((abc->index != nullptr || bytes.Empty()) && !lookup(name)) {
         for (auto index : {"index", "Index"}) {
-            module = abc->modules.find(name + "." + index);
-            if (module != abc->modules.end()) {
+            if (lookup(name + "." + index)) {
                 info->resolvedSource_ += '/';
                 info->resolvedSource_ += index;
                 info->moduleName_ = OhmurlToMname(info->ResolvedSource());
@@ -912,41 +975,29 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
             module = abc->modules.begin();
             info->moduleName_ = module->first;
         }
-        if (module != abc->modules.end()) {
-            info->SetKey(UString(path + "/" + std::string(info->ModuleName()), ctx_.Allocator()).View().Utf8());
-            if (auto *resolved = SearchResolved(*info)) {
-                return resolved;
-            }
-        }
-    }
-    if (abc->file->IsMetadataUsed()) {
-        if (abc->metadata == nullptr) {
-            DE()->LogDiagnostic(diagnostic::INVALID_BINARY_METADATA, DiagnosticMessageParams {path}, srcPos_);
+        if (name == info->ModuleName()) {
+            DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE, DiagnosticMessageParams {info->ResolvedSource()}, srcPos_);
             return nullptr;
         }
-        auto bytes = abc->file->GetMetadata();
-        if (auto *index = abc->metadata->modules()) {
-            auto *entry = index->LookupByKey(info->moduleName_.c_str());
-            if (entry == nullptr) {
-                DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE, DiagnosticMessageParams {info->ResolvedSource()},
-                                    srcPos_);
-                return nullptr;
-            }
-            bytes = Span<const uint8_t>(entry->data()->data(), entry->data()->size());
+        info->SetKey(UString(path + "/" + std::string(info->ModuleName()), ctx_.Allocator()).View().Utf8());
+        if (auto *resolved = SearchResolved(*info)) {
+            return resolved;
         }
+    }
+
+    if (!abc->metadata.Empty()) {
         info->SetData<ModuleKind::METADATA_DECL, false>(path, {bytes.begin(), bytes.end()});
         return IntroduceProgram(*info);
     }
-    if (module != abc->modules.end()) {
-        auto text = ReadDeclaration(*abc->file, module->second);
-        if (!text.empty()) {
-            auto source = FormEtscacheFilePath(module->first, path);
-            info->SetData<ModuleKind::CACHE_DECL, false>(std::move(source), std::move(text));
-            return IntroduceProgram(*info);
-        }
+    auto text = module != abc->modules.end() ? ReadDeclaration(*abc->file, module->second)
+                                              : std::string(bytes.begin(), bytes.end());
+    if (text.empty()) {
+        DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE, DiagnosticMessageParams {info->ResolvedSource()}, srcPos_);
+        return nullptr;
     }
-    DE()->LogDiagnostic(diagnostic::UNRESOLVED_MODULE, DiagnosticMessageParams {info->ResolvedSource()}, srcPos_);
-    return nullptr;
+    auto source = FormEtscacheFilePath(std::string(info->ModuleName()), path);
+    info->SetData<ModuleKind::CACHE_DECL, false>(std::move(source), std::move(text));
+    return IntroduceProgram(*info);
 }
 
 void ImportPathManager::LookupEtscacheFile(ImportInfo *importInfo)

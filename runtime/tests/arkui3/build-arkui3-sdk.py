@@ -41,6 +41,16 @@ def install_compiler_driver(nested, build):
     plugin.parent.mkdir(exist_ok=True)
     build_plugin(build, plugin)
     shutil.copyfile(REPO.parent / 'compiler-driver.js', driver)
+    tools = nested / '@koalaui/arkts/dist'
+    shutil.copyfile(REPO.parent / 'declaration-build.cjs', tools / 'declaration-build.cjs')
+    cli = tools / 'arkts.cjs'
+    text = cli.read_text()
+    old = 'registerAbcBuildJobs(ninja, target.ninjaPath, {'
+    new = "require('./declaration-build.cjs')(registerAbcBuildJobs, ninja_1$1.escapeNinjaPath, ninja, target.ninjaPath, {"
+    if text.count(old) == 1:
+        cli.write_text(text.replace(old, new))
+    elif text.count(new) != 1:
+        raise RuntimeError(f'Unexpected pinned SDK compiler registration: {cli}')
     return {'path': str(driver.relative_to(BOOT)), 'sha256': digest(driver), 'memo_sha256': digest(plugin)}
 
 

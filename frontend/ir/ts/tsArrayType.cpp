@@ -51,15 +51,19 @@ void TSArrayType::Dump(ir::AstDumper *dumper) const
 
 void TSArrayType::Dump(ir::SrcDumper *dumper) const
 {
+    if (HasAnyModifier(ModifierFlags::READONLY_PARAMETER)) {
+        dumper->Add("readonly ");
+    }
     DumpAnnotations(dumper);
     ES2PANDA_ASSERT(elementType_);
-    if (elementType_->IsUnionType()) {
+    const bool wrap = elementType_->IsUnionType() || elementType_->HasAnyModifier(ModifierFlags::READONLY_PARAMETER);
+    if (wrap) {
         dumper->Add("(");
     }
 
     elementType_->Dump(dumper);
 
-    if (elementType_->IsUnionType()) {
+    if (wrap) {
         dumper->Add(")");
     }
     dumper->Add("[]");

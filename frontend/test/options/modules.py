@@ -563,7 +563,9 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     (src / "view").mkdir(parents=True)
     (src / "view/index.ets").write_text("""
 export interface Item { n?: int; twice(): int { return 42; } }
-export class DefaultItem implements Item {}
+export class DefaultItem implements Item {
+    protected layout(a: readonly int[], b: readonly Array<int>, c: readonly [int, int]): void {}
+}
 """)
     (src / "view/shape.svg.ets").write_text(
         'import { Item } from "./index";\nexport function read(x: Item): int { return x.n ?? x.twice(); }')
@@ -571,7 +573,8 @@ export class DefaultItem implements Item {}
                "files": ["lib/view/index.ets", "lib/view/shape.svg.ets"]}
     config.write_text(json.dumps(project))
     args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}"]
-    run(*args, "--simultaneous", "--emit-declaration", f"--output={lib}")
+    index = root / "lib.etsd"
+    run(*args, "--simultaneous", "--emit-declaration", f"--declaration-output={index}", f"--output={lib}")
     # No producer source is available. The three spellings must share the same Item.
     (src / "view/index.ets").unlink()
     (src / "view/shape.svg.ets").unlink()
@@ -579,19 +582,29 @@ export class DefaultItem implements Item {}
     entry.write_text("""module app
 import {Item, DefaultItem} from "ui.widgets/view"
 import {Item as Named} from "ui.widgets/view/index"
+import {Item as Mapped} from "#item"
 import {read} from "./lib/view/shape.svg"
+class View extends DefaultItem {
+    protected override layout(a: readonly int[], b: readonly Array<int>, c: readonly [int, int]): void {}
+}
 function main(): void {
-    let value: Named = new DefaultItem()
-    let alias: Item = value
+    let value: Named = new View()
+    let mapped: Mapped = value
+    let alias: Item = mapped
     console.log(alias.n ?? read(alias), alias.twice())
 }
 """)
     project["files"] = ["app.ets"]
-    project["compilerOptions"] = {"baseUrl": ".", "paths": {"ui.widgets": ["./lib"]},
+    project["compilerOptions"] = {"baseUrl": ".", "paths": {"ui.widgets": ["./lib"], "#item": ["./lib/view/index"]},
                                   "dependencies": {"ui.widgets": {"path": str(lib)}}}
     config.write_text(json.dumps(project))
     run(*args, entry, f"--output={app}")
     execute(app, lib, expected="42 42")
+    embedded = app.read_bytes()
+    project["compilerOptions"]["dependencies"]["ui.widgets"]["declarations"] = str(index)
+    config.write_text(json.dumps(project))
+    run(*args, entry, f"--output={app}")
+    assert app.read_bytes() == embedded
     run(runtime.with_name("ark_disasm"), app, app.with_suffix(".pa"))
     members = [line for line in app.with_suffix(".pa").read_text().splitlines()
                if line.startswith(".function ") and (".Item.%%get-n(" in line or ".Item.twice(" in line)]
@@ -624,6 +637,48 @@ function main(): void { console.log(a() * b()) }
     execute(app, lib, expected="42")
     entry.write_text('module app\nimport {b} from "pair/left"')
     run(*args, "--read-metadata", entry, f"--output={app}", error="ESE0356")
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    config = root / "arktsconfig.json"
+    lib, app, index = root / "lib.abc", root / "app.abc", root / "lib.etsd"
+    producer, client = root / "index.ets", root / "client.ets"
+    project = {"extends": str(base_config), "compilerOptions": {"baseUrl": "."}, "files": [producer.name]}
+    config.write_text(json.dumps(project))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}"]
+
+    def produce(expression, result="int"):
+        producer.write_text(f"module numbers.index\nexport function answer(): {result} {{ return {expression} }}")
+        run(*args, "--simultaneous", f"--declaration-output={index}", f"--output={lib}")
+        return index.read_bytes()
+
+    original = produce("21 + 21")
+    assert produce("41") == original
+    assert produce("'42'", "string") != original
+    assert produce("42") == original
+    abc = lib.read_bytes()
+    run(*args, "--simultaneous", f"--output={lib}")
+    assert lib.read_bytes() == abc
+    producer.unlink()
+    project["compilerOptions"]["dependencies"] = {"numbers": {"path": str(lib), "declarations": str(index)}}
+    project["files"] = [client.name]
+    config.write_text(json.dumps(project))
+    client.write_text('module app\nimport {answer} from "numbers"\nfunction main(): void { console.log(answer()) }')
+    run(*args, client, f"--output={app}")
+    execute(app, lib, expected="42")
+    index.write_bytes(original[:10])
+    run(*args, client, f"--output={app}", error="ESE702151")
+
+    # An explicitly mapped source overlay remains an input to the client build.
+    project["compilerOptions"].pop("dependencies")
+    config.write_text(json.dumps(project))
+    overlay = root / "source overlay.ets"
+    overlay.write_text("export function answer(): int { return 42 }")
+    client.write_text(client.read_text().replace('"numbers"', '"./source overlay"'))
+    depfile = root / "app.d"
+    run(*args, client, f"--output={app}", f"--source-depfile={depfile}")
+    assert "source\\ overlay.ets" in depfile.read_text(), depfile.read_text()
 
 
 with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:

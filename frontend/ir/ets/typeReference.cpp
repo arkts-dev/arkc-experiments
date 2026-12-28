@@ -102,6 +102,9 @@ void TypeReference::Dump(ir::AstDumper *dumper) const
 
 void TypeReference::Dump(ir::SrcDumper *dumper) const
 {
+    if (HasAnyModifier(ModifierFlags::READONLY_PARAMETER)) {
+        dumper->Add("readonly ");
+    }
     DumpAnnotations(dumper);
     ES2PANDA_ASSERT(Part() != nullptr);
     Part()->Dump(dumper);

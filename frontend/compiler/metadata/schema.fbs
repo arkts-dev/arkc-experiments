@@ -33,6 +33,11 @@ table Module {
     data:[ubyte] (required);
 }
 
+// ETSD stores checked ArkTS declarations separately from runtime bytecode.
+table DeclarationIndex {
+    modules:[Module] (required);
+}
+
 // Common entities
 
 union RefType {

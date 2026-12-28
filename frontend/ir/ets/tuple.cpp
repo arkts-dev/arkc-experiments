@@ -51,6 +51,9 @@ void Tuple::Dump(ir::AstDumper *const dumper) const
 
 void Tuple::Dump(ir::SrcDumper *const dumper) const
 {
+    if (HasAnyModifier(ModifierFlags::READONLY_PARAMETER)) {
+        dumper->Add("readonly ");
+    }
     DumpAnnotations(dumper);
     dumper->Add("[");
     for (const auto *const typeAnnot : typeAnnotationList_) {

@@ -32,6 +32,7 @@
 #include "util/perfMetrics.h"
 #include "varbinder/binder.h"
 
+#include <set>
 #include <vector>
 
 namespace ark::es2panda::compiler {
@@ -239,6 +240,44 @@ static void ParseInputs(public_lib::Context *context)
     }
 }
 
+static void AppendDepfilePath(std::string &line, std::string_view path)
+{
+    for (char c : path) {
+        if (c == ' ' || c == '#' || c == ':') {
+            line += '\\';
+        } else if (c == '$') {
+            line += '$';
+        }
+        line += c;
+    }
+}
+
+static void WriteSourceDependencies(public_lib::Context *context)
+{
+    const auto &path = context->options->GetSourceDepfile();
+    if (path.empty()) {
+        return;
+    }
+    // The build graph owns the binary inputs. Only source dependencies discovered
+    // while resolving imports need additional edges.
+    std::set<std::string_view> sources;
+    using Kind = util::ModuleKind;
+    context->parserProgram->GetExternalDecls()->Visit<false, Kind::MODULE, Kind::SOURCE_DECL>([&](auto *program) {
+        if (!context->IsCompilationInput(program)) {
+            sources.insert(program->AbsoluteName().Utf8());
+        }
+    });
+    std::string line;
+    AppendDepfilePath(line, context->options->GetOutput());
+    line += ':';
+    for (auto source : sources) {
+        line += ' ';
+        AppendDepfilePath(line, source);
+    }
+    line += '\n';
+    WriteStringToFile(context, path, line);
+}
+
 static bool ParseAndRunPhases(public_lib::Context *context)
 {
     ES2PANDA_ASSERT(context->parserProgram == nullptr);
@@ -252,6 +291,7 @@ static bool ParseAndRunPhases(public_lib::Context *context)
         return false;
     }
 
+    WriteSourceDependencies(context);
     return !context->diagnosticEngine->IsAnyError();
 }
 

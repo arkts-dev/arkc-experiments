@@ -3,8 +3,8 @@
 'use strict'
 
 const { spawnSync } = require('node:child_process')
-const { readFileSync } = require('node:fs')
-const { delimiter, join, resolve } = require('node:path')
+const { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } = require('node:fs')
+const { delimiter, dirname, join, resolve } = require('node:path')
 const { parseArgs } = require('node:util')
 
 function sources(input) {
@@ -31,6 +31,33 @@ function configurePlugins(config, plugins, args, env) {
     }
 }
 
+function configureDependencies(config, manifest, output) {
+    const options = config.compilerOptions
+    const dependencies = options.dependencies ??= {}
+    for (const path of JSON.parse(readFileSync(manifest, 'utf8'))) {
+        const producer = join(dirname(path), 'ui2abcconfig.json')
+        const unit = JSON.parse(readFileSync(producer, 'utf8'))
+        // A platform overlay can re-export declarations excluded from the common ABC.
+        if (unit.exclude?.length) continue
+        const name = unit.compilerOptions.package
+        if (!Object.hasOwn(options.paths, name) || name === options.package) continue
+        if (Object.hasOwn(dependencies, name)) throw new Error('Duplicate declaration producer for ' + name)
+        dependencies[name] = { path, declarations: path + '.etsd' }
+    }
+    const path = output + '.config.json'
+    writeFileSync(path, JSON.stringify(config))
+    return path
+}
+
+function publishDeclarations(path) {
+    const pending = path + '.tmp'
+    if (existsSync(path) && readFileSync(path).equals(readFileSync(pending))) {
+        unlinkSync(pending)
+    } else {
+        renameSync(pending, path)
+    }
+}
+
 function main() {
     const { values, positionals } = parseArgs({
         allowPositionals: true,
@@ -41,6 +68,7 @@ function main() {
             simultaneous: { type: 'boolean' },
             joint: { type: 'boolean' },
             'emit-declaration': { type: 'boolean' },
+            dependencies: { type: 'string' },
         },
     })
     const sdk = process.env.PANDA_SDK_PATH
@@ -51,12 +79,20 @@ function main() {
     if (outputs.length !== (values.simultaneous ? 1 : files.length)) {
         throw new Error('Expected one output per compilation')
     }
-    const configPath = resolve(values.arktsconfig)
+    let configPath = resolve(values.arktsconfig)
     const config = JSON.parse(readFileSync(configPath, 'utf8'))
+    if (values.dependencies) {
+        if (!values.simultaneous) throw new Error('Declaration inputs require a simultaneous compilation')
+        configPath = configureDependencies(config, values.dependencies, resolve(values.output))
+    }
     const binary = join(sdk, 'linux_host_tools/bin/es2panda')
     const args = ['--extension=ets', '--thread=0', '--simultaneous', '--warnings-as-errors=true',
         '--warn-implicit-module-name=false', '--stdlib=' + join(sdk, 'ets/etsstdlib.abc'), '--arktsconfig=' + configPath]
     if (values['emit-declaration']) args.push('--emit-declaration')
+    if (values.dependencies) {
+        args.push('--declaration-output=' + resolve(values.output) + '.etsd.tmp',
+            '--source-depfile=' + resolve(values.output) + '.d')
+    }
     const libraries = [join(sdk, 'plugins'), join(sdk, 'linux_host_tools/lib'), process.env.LD_LIBRARY_PATH]
     const env = { ...process.env, LD_LIBRARY_PATH: libraries.filter(Boolean).join(delimiter) }
     configurePlugins(config, values.joint ? config.plugins_joint : config.plugins, args, env)
@@ -68,6 +104,7 @@ function main() {
         if (result.error) throw result.error
         if (result.signal) throw new Error('es2panda terminated by ' + result.signal)
         if (result.status !== 0) return result.status
+        if (values.dependencies) publishDeclarations(resolve(output) + '.etsd')
     }
     return 0
 }

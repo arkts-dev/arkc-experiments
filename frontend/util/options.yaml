@@ -155,6 +155,16 @@ options:
   default: false
   description: Emit declaration to .abc file
 
+- name: declaration-output
+  type: std::string
+  default: ""
+  description: Write a separate index of checked module declarations
+
+- name: source-depfile
+  type: std::string
+  default: ""
+  description: Write a Ninja depfile for source imports of this compilation
+
 - name: thread
   type: int
   default: 0
