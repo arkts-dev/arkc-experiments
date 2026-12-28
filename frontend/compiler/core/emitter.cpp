@@ -155,6 +155,11 @@ static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebu
     const auto [start, varsLength, totalRegsNum] = info;
 
     variableDebug.name = var->Name().Mutf8();
+    if (reg.IsParameter() && variableDebug.name.empty()) {
+        // Implicit entry arguments occupy real parameter positions. Dropping
+        // their debug entries would shift every subsequent source parameter.
+        variableDebug.name = "%%implicit" + std::to_string(reg.GetIndex() - VReg::PARAM_START);
+    }
 
     {
         ES2PANDA_ASSERT(var->AsLocalVariable()->TsType() != nullptr);

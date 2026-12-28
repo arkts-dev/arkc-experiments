@@ -53,6 +53,7 @@
 
 #include "generated/runtime_adapter_inc.h"
 
+#include <algorithm>
 #include <regex>
 
 namespace ark::bytecodeopt {
@@ -150,7 +151,6 @@ bool RunOptimizations(compiler::Graph *graph, BytecodeOptIrInterface *iface)
 void BuildMapFromPcToIns(pandasm::Function &function, BytecodeOptIrInterface &irInterface, const compiler::Graph *graph,
                          compiler::RuntimeInterface::MethodPtr methodPtr)
 {
-    function.localVariableDebug.clear();
     auto *pcInsMap = irInterface.GetPcInsMap();
     pcInsMap->reserve(function.ins.size());
     auto instructionsBuf = graph->GetRuntime()->GetMethodCode(methodPtr);
@@ -229,6 +229,19 @@ static void DebugInfoPropagate(pandasm::Function &function, const compiler::Grap
     LineNumberPropagate(&function);
     if (graph->IsDynamicMethod()) {
         ColumnNumberPropagate(&function);
+        function.localVariableDebug.clear();
+    } else {
+        // Allocation invalidates local ranges. Parameters keep their ordinal
+        // and start immediately after the new register frame.
+        auto &vars = function.localVariableDebug;
+        auto isLocal = [&function](const auto &v) { return v.reg < 0 || !function.IsParameter(v.reg); };
+        vars.erase(std::remove_if(vars.begin(), vars.end(), isLocal), vars.end());
+        for (auto &v : vars) {
+            auto ordinal = static_cast<uint32_t>(v.reg) - function.regsNum;
+            v.reg = static_cast<int32_t>(graph->GetStackSlotsCount() + ordinal);
+            v.start = 0;
+            v.length = static_cast<uint32_t>(function.ins.size());
+        }
     }
     irInterface.ClearPcInsMap();
 }

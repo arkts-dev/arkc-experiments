@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import subprocess
 import sys
@@ -52,6 +53,19 @@ def main(build):
         provider = compile_module('provider', sources, None, '--emit-declaration')
         for name in ('mutable_capture', 'default_capture_mutation', 'callback_assignment', 'internals'):
             subprocess.run([*runtime, provider, f'memo_{name}::main'], cwd=root, env=env, check=True)
+
+        for level in (0, 1):
+            debug = compile_module(f'debug{level}', sources, None, '--debug-info', f'--opt-level={level}')
+            listing = debug.with_suffix('.pa')
+            subprocess.run([build / 'bin/ark_disasm', '--verbose', debug, listing], cwd=root, env=env, check=True)
+            body = listing.read_text().split(' memo_mutable_capture.count(', 1)[1].split('\n}', 1)[0]
+            params = re.findall(r'\(a(\d+)\)\s+(\S+)\s+(\S+)', body)
+            assert params == [
+                ('0', '%%implicit0', 'Larkui/incremental/runtime/state/StateContext;'),
+                ('1', '%%implicit1', 'I'),
+                ('2', 'initial', 'I'),
+            ], params
+            subprocess.run([*runtime, debug, 'memo_mutable_capture::main'], cwd=root, env=env, check=True)
 
         modules = (line.split()[1] for path in sources for line in path.read_text().splitlines()
                    if line.startswith('module '))
