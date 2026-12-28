@@ -154,7 +154,7 @@ static std::string FindIndexFile(const std::string &directory)
     return {};
 }
 
-static std::string FindSourceFile(const std::string &path)
+static std::string ProbeSourceFile(const std::string &path)
 {
     using File = ark::os::file::File;
     if (File::IsRegularFile(path)) {
@@ -175,6 +175,19 @@ static std::string FindSourceFile(const std::string &path)
     return {};
 }
 
+std::string ImportPathManager::FindSourceFile(const std::string &candidate) const
+{
+    auto it = resolvedFiles_.find(candidate);
+    if (it != resolvedFiles_.end()) {
+        return it->second;
+    }
+    auto file = ProbeSourceFile(candidate);
+    if (!file.empty()) {
+        resolvedFiles_.emplace(candidate, file);
+    }
+    return file;
+}
+
 static bool HasPathPrefix(std::string_view path, std::string_view prefix)
 {
     return !prefix.empty() && Helpers::StartsWith(path, prefix) &&
@@ -193,10 +206,10 @@ static std::string_view MappingRoot(std::string_view pattern)
     return pattern;
 }
 
-static std::string FindMappedFile(const ArkTsConfig &config, std::string_view name)
+std::string ImportPathManager::FindMappedFile(std::string_view name) const
 {
     const auto indexName = std::string(name) + "/Index";
-    for (const auto &[pattern, paths] : config.Paths()) {
+    for (const auto &[pattern, paths] : ArkTSConfig().Paths()) {
         auto alias = MappingRoot(pattern);
         const bool index = pattern == indexName;
         if (!index && !alias.empty() && !HasPathPrefix(name, alias)) {
@@ -240,7 +253,7 @@ ImportInfo ImportPathManager::ResolveNamedImport(std::string_view name) const
             return {*this, name, &dependency};
         }
     }
-    if (auto file = FindMappedFile(config, name); !file.empty()) {
+    if (auto file = FindMappedFile(name); !file.empty()) {
         return {*this, file};
     }
     for (const auto &[key, dependency] : config.Dependencies()) {

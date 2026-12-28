@@ -184,7 +184,7 @@ options:
 - name: stdlib
   type: std::string
   default: ""
-  description: Path to standard library
+  description: Standard library source directory or ABC containing its declarations
 
 - name: warn-implicit-module-name
   type: bool

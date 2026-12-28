@@ -55,7 +55,7 @@ function main() {
     const config = JSON.parse(readFileSync(configPath, 'utf8'))
     const binary = join(sdk, 'linux_host_tools/bin/es2panda')
     const args = ['--extension=ets', '--thread=0', '--simultaneous', '--warnings-as-errors=true',
-        '--warn-implicit-module-name=false', '--stdlib=' + join(sdk, 'ets/stdlib'), '--arktsconfig=' + configPath]
+        '--warn-implicit-module-name=false', '--stdlib=' + join(sdk, 'ets/etsstdlib.abc'), '--arktsconfig=' + configPath]
     if (values['emit-declaration']) args.push('--emit-declaration')
     const libraries = [join(sdk, 'plugins'), join(sdk, 'linux_host_tools/lib'), process.env.LD_LIBRARY_PATH]
     const env = { ...process.env, LD_LIBRARY_PATH: libraries.filter(Boolean).join(delimiter) }

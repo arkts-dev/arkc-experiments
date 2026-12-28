@@ -40,6 +40,30 @@ def execute(entry, *libraries, expected="ready\n25 13"):
     assert output.strip() == expected, output
 
 
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    config = root / "arktsconfig.json"
+    config.write_text(json.dumps({"compilerOptions": {"baseUrl": "."}}))
+    entry, abc = root / "app.ets", root / "app.abc"
+    entry.write_text("""module app
+import { left } from "./left"
+import { right } from "./right"
+function main(): void { console.log(left() + right()) }
+""")
+    (root / "left.ets").write_text('module left\nimport { n } from "./values"\nexport function left(): int { return n }')
+    (root / "right.ets").write_text('module right\nimport { n } from "./values"\nexport function right(): int { return n }')
+    (root / "values").mkdir()
+    (root / "values/index.ets").write_text("module values\nexport const n: int = 21")
+    args = [compiler, "--extension=ets", "--simultaneous", f"--arktsconfig={config}", f"--stdlib={stdlib}",
+            f"--output={abc}", "--", entry, root / "left.ets", root / "right.ets"]
+    run(*args, root / "values/index.ets")
+    execute(abc, expected="42")
+    (root / "values/index.ets").unlink()
+    (root / "values.ets").write_text("module values\nexport const n: int = 9")
+    run(*args, root / "values.ets")
+    execute(abc, expected="18")
+
+
 def check_component_owner(abc, external):
     listing = abc.with_suffix(".pa")
     run(runtime.with_name("ark_disasm"), abc, listing)

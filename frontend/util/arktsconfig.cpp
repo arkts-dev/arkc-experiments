@@ -16,6 +16,7 @@
 #include "arktsconfig.h"
 #include "libarkbase/os/filesystem.h"
 #include "util/diagnosticEngine.h"
+#include "util/helpers.h"
 #include "util/path.h"
 
 #include <algorithm>
@@ -236,6 +237,12 @@ static std::string ValueOrEmptyString(const JsonObject::JsonObjPointer *json, co
 
 void ArkTsConfig::FixupWithStdlibOption(const std::string &stdlib)
 {
+    if (util::Helpers::EndsWith(stdlib, ".abc")) {
+        for (auto package : util::Helpers::StdLib()) {
+            dependencies_.insert_or_assign(std::string(package.name), ExternalModuleData(stdlib, "", ""));
+        }
+        return;
+    }
     for (std::string prefix : {"std", "arkruntime"}) {
         std::string path = stdlib + util::PATH_DELIMITER;
         path += prefix;

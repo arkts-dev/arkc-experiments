@@ -305,6 +305,8 @@ private:
 
     ImportInfo ResolvePath(parser::Program *importer, std::string_view importPath) const;
     ImportInfo ResolveNamedImport(std::string_view name) const;
+    std::string FindMappedFile(std::string_view name) const;
+    std::string FindSourceFile(const std::string &candidate) const;
 
     template <ModuleKind KIND>
     parser::ProgramAdapter<KIND> *IntroduceProgram(const ImportInfo &importInfo);
@@ -337,6 +339,7 @@ private:
     ResolvedSources &resolvedSources_;
 
     mutable lexer::SourcePosition srcPos_ {};
+    mutable std::unordered_map<std::string, std::string> resolvedFiles_;
     struct AbcFile;
     std::unordered_map<std::string, std::unique_ptr<AbcFile>> abcFiles_;
 };
