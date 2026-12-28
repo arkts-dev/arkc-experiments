@@ -264,6 +264,18 @@ void ObjectMemberQuery::Insert(ObjectType const *object, PropertyType kind, varb
     });
 }
 
+void ObjectMemberQuery::Insert(ObjectType const *object, PropertyType kind,
+                               Span<varbinder::LocalVariable *const> variables)
+{
+    storage_.Edit(object, [&](auto &builder) {
+        auto &map = builder.Write(storage_.allocator, kind);
+        for (auto *variable : variables) {
+            object->Domain().CheckType(variable->TsType());
+            map.insert_or_assign(variable->Name(), variable);
+        }
+    });
+}
+
 void ObjectMemberQuery::ReplaceDeclarationSignature(Signature const *previous, Signature const *current)
 {
     if (previous == current || previous == nullptr || current == nullptr || previous->Owner() == nullptr) {

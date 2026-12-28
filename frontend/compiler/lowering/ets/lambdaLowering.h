@@ -35,7 +35,7 @@ class ScriptFunction;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::tir {
-struct Block;
+struct Body;
 struct Value;
 }  // namespace ark::es2panda::tir
 
@@ -86,14 +86,13 @@ std::optional<PreparedClosure> PrepareClosure(public_lib::Context *ctx, ir::Arro
                                               Span<checker::Type *const> leadingTypes, ClosureEnvironment const &env);
 std::optional<PreparedClosure> PrepareThunk(public_lib::Context *ctx, ir::Expression const *source,
                                             checker::ArrowType *type, ClosureEnvironment const &env);
-bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
+bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Body const *body,
                    tir::Value const &allocation, Span<tir::Value const *const> captureOperands = {});
 
 ir::MethodDefinition *ReferencedMethod(ir::Expression const *expression);
 
 struct DeferredMethodReference {
     parser::Program *program;
-    tir::Value const *value;
     ir::MethodDefinition *target;
     tir::Value const *receiver;
     checker::Type *receiverType;
@@ -101,8 +100,15 @@ struct DeferredMethodReference {
     bool explicitTypeArguments;
 };
 
-bool BuildMethodReference(public_lib::Context *ctx, DeferredMethodReference const &reference,
-                          tir::EntryLayout const *layout);
+class ClosureLowering final : public Phase {
+public:
+    std::string_view Name() const override
+    {
+        return "ClosureLowering";
+    }
+
+    bool Perform() override;
+};
 
 class StackfulClosureLowering final : public PhaseForProgramsToBeEmitted {
 public:

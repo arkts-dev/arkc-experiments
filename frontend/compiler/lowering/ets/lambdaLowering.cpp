@@ -32,6 +32,7 @@
 #include "compiler/lowering/util.h"
 #include "compiler/tir/build.h"
 #include "compiler/tir/call.h"
+#include "compiler/tir/transform.h"
 #include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -83,6 +84,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <string>
+#include <unordered_map>
 #include <variant>
 #include <vector>
 
@@ -521,7 +523,7 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
 
 static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaInfo const *info,
                                                CalleeMethodInfo const *cmInfo, ir::ScriptFunction *func,
-                                               varbinder::Scope *scopeForMethod, tir::Block *code = nullptr)
+                                               varbinder::Scope *scopeForMethod, tir::Body const *body = nullptr)
 {
     auto *allocator = ctx->allocator;
     auto *varBinder = ctx->GetChecker()->Binder();
@@ -561,7 +563,8 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
         varBinder->AddMandatoryParam(varbinder::Binder::MANDATORY_PARAM_THIS);
         checker::ObjectMemberQuery(ctx->GetChecker())
             .Insert(objType, checker::PropertyType::INSTANCE_METHOD, var->AsLocalVariable());
-    } else {
+    } else if (body == nullptr) {
+        // Typed implementations are published together by ClosureLowering.
         checker::ObjectMemberQuery(ctx->GetChecker())
             .Insert(objType, checker::PropertyType::STATIC_METHOD, var->AsLocalVariable());
     }
@@ -571,8 +574,8 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     varBinder->RegisterFunction(func);
     checker::ScopeContext scope(ctx->GetChecker(), scopeForMethod);
     checker::BuildMethodSignature(ctx->GetChecker(), method);
-    if (code != nullptr) {
-        tir::InstallBody(ctx, func, std::move(*code));
+    if (body != nullptr) {
+        tir::InstallBody(ctx, func, body);
     }
     return method;
 }
@@ -1381,19 +1384,21 @@ void PreparedClosure::BindCaptures(LocalBindings &locals) const
     }
 }
 
-static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &code,
-                                            LambdaInfo &info)
+static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedClosure const &prepared,
+                                            tir::Body const *body)
 {
     auto *checker = ctx->GetChecker();
     auto *source = prepared.source;
     auto *function = prepared.implementation;
-    if (code.scope != function->Scope() || code.FallsThrough() || !function->HasBody()) {
+    if (body->code.scope != function->Scope() || body->code.FallsThrough() || !function->HasBody() ||
+        body->source != function->Body()) {
         return nullptr;
     }
     auto *program = prepared.owner->Scope()->DeclaringProgram();
     checker::ScopeContext checking(checker, program->GlobalScope());
     varbinder::GlobalScopeContext global(checker->Binder(), program);
 
+    LambdaInfo info;
     info.calleeClass = prepared.owner->Parent()->AsClassDeclaration();
     info.captures = {prepared.captures.data(), prepared.captures.size()};
     info.isFunctionAsync = function->IsAsyncFunc();
@@ -1402,7 +1407,7 @@ static ir::ClassDeclaration *PublishClosure(public_lib::Context *ctx, PreparedCl
     method.calleeName = info.name;
     auto *scope = function->Scope()->ParamScope()->Parent();
     auto lexicalScope = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->Binder(), scope);
-    auto *callee = SetUpCalleeMethod(ctx, &info, &method, function, scope, &code);
+    auto *callee = SetUpCalleeMethod(ctx, &info, &method, function, scope, body);
     // These private implementation entries retain the checked type terms of
     // the source. Their emitted prototypes use the terms' erased types.
     auto *closure = CreateLambdaClass(ctx, prepared.physical, callee, &info, source->Range(), nullptr, {});
@@ -1434,7 +1439,7 @@ static bool InstallClosureCall(public_lib::Context *ctx, tir::Value const &alloc
     return !ctx->GetChecker()->IsAnyError();
 }
 
-bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Block &&code,
+bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, tir::Body const *body,
                    tir::Value const &allocation, Span<tir::Value const *const> captureOperands)
 {
     ES2PANDA_ASSERT(allocation.origin == prepared.source);
@@ -1449,8 +1454,7 @@ bool CommitClosure(public_lib::Context *ctx, PreparedClosure const &prepared, ti
         return false;
     }
 
-    LambdaInfo info;
-    auto *closure = PublishClosure(ctx, prepared, code, info);
+    auto *closure = PublishClosure(ctx, prepared, body);
     return closure != nullptr && InstallClosureCall(ctx, allocation, closure, captureOperands);
 }
 
@@ -1644,31 +1648,73 @@ ir::MethodDefinition *ReferencedMethod(ir::Expression const *expression)
     return decl != nullptr && decl->IsMethodDefinition() ? decl->AsMethodDefinition() : nullptr;
 }
 
-bool BuildMethodReference(public_lib::Context *ctx, DeferredMethodReference const &reference,
-                          tir::EntryLayout const *layout)
+static bool LowerMethodReference(public_lib::Context *ctx, tir::Value const &allocation,
+                                 DeferredMethodReference const &reference)
 {
-    if (ctx->loweredAllocations.count(reference.value) != 0) {
+    if (ctx->loweredAllocations.count(&allocation) != 0) {
         return false;
     }
     auto *checker = ctx->GetChecker();
     checker::ScopeContext checking(checker, reference.program->GlobalScope());
     varbinder::GlobalScopeContext global(checker->Binder(), reference.program);
 
-    auto *physical = reference.value->Type()->AsArrowType();
-    if (layout != nullptr) {
-        physical = checker->CreateArrowType(layout->Apply(physical->ArrowSignature()));
+    auto *physical = allocation.Type()->AsArrowType();
+    if (auto it = ctx->entryLayouts.find(reference.target->Function()); it != ctx->entryLayouts.end()) {
+        physical = checker->CreateArrowType(it->second->Apply(physical->ArrowSignature()));
     }
     auto info = GenerateLambdaInfoForFunctionReference(ctx, reference.target);
     info.receiverType = reference.receiverType;
     info.reference.isSuper = reference.isSuper;
     info.explicitTypeArguments = reference.explicitTypeArguments;
-    auto *closure =
-        CreateLambdaClass(ctx, physical, reference.target, &info, reference.value->origin->Range(), nullptr, {});
+    auto *closure = CreateLambdaClass(ctx, physical, reference.target, &info, allocation.origin->Range(), nullptr, {});
     if (checker->IsAnyError()) {
         return false;
     }
     Span<tir::Value const *const> arguments {&reference.receiver, reference.receiver == nullptr ? 0U : 1U};
-    return InstallClosureCall(ctx, *reference.value, closure, arguments);
+    return InstallClosureCall(ctx, allocation, closure, arguments);
+}
+
+static bool LowerClosure(public_lib::Context *ctx, tir::Value const &allocation, DeferredClosure const &closure)
+{
+    tir::ValueBuilder values(ctx, allocation.origin);
+    std::vector<tir::Value const *> captures;
+    captures.reserve(closure.prepared.captures.size());
+    for (auto const &entry : closure.prepared.captures) {
+        captures.push_back(entry.binding.ReadStorage(values));
+    }
+    return CommitClosure(ctx, closure.prepared, closure.body, allocation, {captures.data(), captures.size()});
+}
+
+bool ClosureLowering::Perform()
+{
+    auto *ctx = Context();
+    auto *checker = ctx->GetChecker();
+    auto plans = std::move(ctx->pendingClosures);
+    std::unordered_map<checker::ObjectType const *, std::vector<varbinder::LocalVariable *>> methods;
+    for (auto const &[allocation, target] : plans) {
+        if (auto *closure = std::get_if<DeferredClosure>(&target)) {
+            if (LowerClosure(ctx, *allocation, *closure)) {
+                auto const &prepared = closure->prepared;
+                methods[prepared.owner->TsType()->AsObjectType()].push_back(
+                    prepared.implementation->Id()->Variable()->AsLocalVariable());
+                continue;
+            }
+        } else if (LowerMethodReference(ctx, *allocation, std::get<DeferredMethodReference>(target))) {
+            continue;
+        }
+        if (!checker->IsAnyError()) {
+            checker->LogError(diagnostic::POSTCOND_FAILED, {"typed closure"}, allocation->origin->Start());
+        }
+        return false;
+    }
+
+    // Invoke adapters use the selected callee directly. No name lookup needs
+    // these private entries until the next phase. Copy each owner's map once.
+    checker::ObjectMemberQuery members(checker);
+    for (auto const &[owner, entries] : methods) {
+        members.Insert(owner, checker::PropertyType::STATIC_METHOD, {entries.data(), entries.size()});
+    }
+    return true;
 }
 
 static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::AstNode *node)

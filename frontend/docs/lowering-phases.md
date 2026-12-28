@@ -168,17 +168,36 @@ operand and a separate exit for each expression. Logical operators keep
 their short-circuit paths. The typed builder can start at a folded prefix
 and uses the checked operation width at each remaining step.
 
-For a class literal, the checker selects the constructor and a field or
-setter for each property. An interface literal keeps its checked inputs
-until `InterfaceObjectLiteralLowering` supplies the implementation class.
-The compiler shares local write analysis with nested
-closures. A lazy argument also creates a capture boundary. If all uses of
+The compiler shares local write analysis with nested closures.
+A lazy argument also creates a capture boundary. If all uses of
 an immutable local primitive or string can use a checked constant with
 the binding's type, a closure can omit its slot. Ordinary reads within
 the declaring function still use the local. Mutable cells and object
 identity survive capture.
-Only stackful compilation uses the compatibility passes for updates,
-async methods, boxed locals, closure classes and residual body construction.
+
+### Allocation lowering
+
+`BuildTypedBodies` binds capture and parameter slots, builds immutable
+closure bodies and leaves a typed allocation at each use. A completed
+body contributes its closure plans and interface literals to the two
+lowerings below. An unsuccessful build publishes neither.
+
+* [InterfaceObjectLiteralLowering](../compiler/lowering/ets/interfaceObjectLiteralLowering.cpp)
+  supplies implementation classes for interface and abstract class
+  literals. It sees literals inside closures before their methods exist.
+  Building a literal method can add further literals and closures.
+* [ClosureLowering](../compiler/lowering/ets/lambdaLowering.cpp) installs
+  the prepared bodies, generates closure classes and invocation adapters,
+  and resolves allocations to constructor calls. Method references reuse
+  their selected targets. Lifted methods are published to the member
+  table once per owner. The binder and checker process the new class
+  declarations here. Source bodies keep their checked operations.
+
+Both lowerings record replacements by allocation identity. `Unbox` reads
+these replacements when building physical bodies. The original typed
+values stay immutable. Only stackful compilation runs the compatibility
+passes for updates, async methods, boxed locals, syntax-based closure
+conversion and residual body construction.
 
 Method bridges preserve the selected virtual target. `Unbox` assigns
 physical slots and verifies typed bodies. Physical lowering, verification

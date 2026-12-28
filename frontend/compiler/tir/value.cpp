@@ -965,18 +965,23 @@ void ResolveAllocation(public_lib::Context *context, Value const &allocation, Va
     ES2PANDA_ASSERT(inserted.second);
 }
 
-void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
+Body const *Body::Create(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
 {
-    if (context->bodies.count(function) != 0) {
+    auto *syntax = function->Body() == nullptr ? nullptr : function->Body()->AsBlockStatement();
+    return context->Allocator()->New<Body>(syntax, std::move(code));
+}
+
+void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Body const *body)
+{
+    auto const inserted = context->bodies.emplace(function, body);
+    if (!inserted.second) {
         context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"duplicate typed function body"},
                                         function->Start());
         return;
     }
-    auto *source = function->Body() == nullptr ? nullptr : function->Body()->AsBlockStatement();
-    auto *body = context->Allocator()->New<Body>(source, std::move(code));
-    [[maybe_unused]] auto const inserted = context->bodies.emplace(function, body);
     ES2PANDA_ASSERT(inserted.second);
-    if (source == nullptr) {
+    ES2PANDA_ASSERT(function->Body() == body->source);
+    if (body->source == nullptr) {
         context->GetChecker()->Binder()->RegisterFunction(function);
     } else {
         function->SetBody(nullptr);

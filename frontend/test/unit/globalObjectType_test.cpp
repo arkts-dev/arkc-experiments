@@ -3219,7 +3219,73 @@ static_assert(!std::is_copy_assignable_v<tir::Value>);
 static_assert(!std::is_constructible_v<tir::Value, ir::AstNode const *, tir::Constant>);
 static_assert(std::is_same_v<decltype(std::declval<tir::Value &>().GetIf<tir::Call>()), tir::Call const *>);
 static_assert(std::is_same_v<decltype(std::declval<tir::Value &>().As<tir::Constant>()), tir::Constant const &>);
-static_assert(std::is_same_v<decltype(tir::Block::objectLiterals), tir::Value const *>);
+static_assert(std::is_same_v<decltype(public_lib::Context::pendingLiterals)::value_type, tir::Value const *>);
+
+TEST_F(GlobalObjectTypeTest, ClosureLoweringPublishesMethodsAfterTypedConstruction)
+{
+    public_lib::Context *context = nullptr;
+    ASSERT_TRUE(CheckSource("closure_phase.ets", R"(
+        class Factory<T> {
+            static one(): int { return 1; }
+            read(value: T): () => T { return (): T => value; }
+            constant(): () => int { return (): int => 2; }
+            reference(): () => int { return Factory.one; }
+        }
+    )",
+                            [&](public_lib::Context *ctx) { context = ctx; }));
+    auto *checker = Checker();
+    auto *owner = FindClassType(checker->Binder(), "Factory")->AsObjectType();
+    auto *applied =
+        checker::InstantiateType(
+            checker, owner, ArenaVector<checker::Type *>({checker->GlobalBuiltinStringType()}, Allocator()->Adapter()),
+            owner->GetDeclNode()->Start())
+            ->AsObjectType();
+    auto const &before = owner->StaticMethods(checker);
+    auto const &specialized = applied->StaticMethods(checker);
+    auto const count = before.size();
+    auto const members = owner->GetDeclNode()->AsClassDefinition()->Body().size();
+    context->state = public_lib::Stage::LOWERING;
+    while (auto *phase = context->phaseManager->NextPhase()) {
+        if (phase->Name() != "ClosureLowering") {
+            ASSERT_TRUE(phase->Apply(context));
+            continue;
+        }
+        EXPECT_EQ(owner->GetDeclNode()->AsClassDefinition()->Body().size(), members);
+        EXPECT_EQ(&owner->StaticMethods(checker), &before);
+        ASSERT_EQ(context->pendingClosures.size(), 3U);
+        std::vector<tir::Value const *> allocations;
+        std::vector<std::pair<ir::ScriptFunction *, tir::Body const *>> implementations;
+        for (auto const &plan : context->pendingClosures) {
+            ASSERT_TRUE(plan.allocation->Is<tir::ClosureAllocation>());
+            EXPECT_EQ(context->loweredAllocations.count(plan.allocation), 0U);
+            allocations.push_back(plan.allocation);
+            if (auto *closure = std::get_if<compiler::DeferredClosure>(&plan.target)) {
+                auto *function = closure->prepared.implementation;
+                EXPECT_EQ(context->bodies.count(function), 0U);
+                implementations.emplace_back(function, closure->body);
+            }
+        }
+        ASSERT_TRUE(phase->Apply(context));
+        EXPECT_TRUE(context->pendingClosures.empty());
+        ASSERT_EQ(implementations.size(), 2U);
+        for (auto [function, body] : implementations) {
+            EXPECT_EQ(context->bodies.at(function), body);
+        }
+        for (auto *allocation : allocations) {
+            EXPECT_TRUE(allocation->Is<tir::ClosureAllocation>());
+            ASSERT_EQ(context->loweredAllocations.count(allocation), 1U);
+            EXPECT_EQ(context->loweredAllocations.at(allocation)->As<tir::Call>().site.kind,
+                      tir::CallSite::Kind::CONSTRUCT);
+        }
+        // A method reference reuses its target. Only the two arrows add entries.
+        EXPECT_EQ(owner->StaticMethods(checker).size(), count + 2U);
+        EXPECT_EQ(applied->StaticMethods(checker).size(), count + 2U);
+        EXPECT_EQ(before.size(), count);
+        EXPECT_EQ(specialized.size(), count);
+        return;
+    }
+    FAIL() << "Missing closure lowering";
+}
 
 TEST_F(GlobalObjectTypeTest, UnboxingPreservesCheckedBodiesAndValueTypes)
 {
@@ -3273,8 +3339,10 @@ TEST_F(GlobalObjectTypeTest, UnboxingPreservesCheckedBodiesAndValueTypes)
     ASSERT_TRUE(input->Is<tir::LocalRead>());
     auto *type = input->Type();
     ASSERT_TRUE(type->IsObjectType());
-    auto *literal = checked.at(box)->code.objectLiterals;
+    auto *literal = ReturnedValue(*checked.at(box));
     ASSERT_NE(literal, nullptr);
+    ASSERT_EQ(context->pendingLiterals.size(), 1U);
+    EXPECT_EQ(context->pendingLiterals.front(), literal);
     auto *constant = ReturnedValue(*checked.at(impossible));
     ASSERT_NE(constant, nullptr);
 
@@ -3303,9 +3371,10 @@ TEST_F(GlobalObjectTypeTest, UnboxingPreservesCheckedBodiesAndValueTypes)
     auto *lowered = branch(context->bodies.at(choose));
     EXPECT_NE(lowered, original);
     EXPECT_TRUE(read(lowered)->Type()->IsIntType());
-    EXPECT_EQ(checked.at(box)->code.objectLiterals, literal);
+    EXPECT_EQ(ReturnedValue(*checked.at(box)), literal);
     EXPECT_TRUE(literal->Is<tir::ObjectLiteral>());
-    EXPECT_EQ(context->bodies.at(box)->code.objectLiterals, nullptr);
+    EXPECT_TRUE(context->pendingLiterals.empty());
+    EXPECT_TRUE(ReturnedValue(*context->bodies.at(box))->Is<tir::Call>());
     EXPECT_EQ(ReturnedValue(*checked.at(impossible)), constant);
     auto const &entry = std::get<tir::Evaluate>(context->bodies.at(impossible)->code.statements.front());
     EXPECT_TRUE(entry.value->Is<tir::Trap>());
@@ -3325,12 +3394,14 @@ static void RejectBrokenResolution(GlobalObjectTypeTest *fixture, bool cycle)
             ASSERT_TRUE(phase->Apply(context));
             continue;
         }
-        auto it = std::find_if(context->bodies.begin(), context->bodies.end(),
-                               [](auto const &entry) { return entry.second->code.objectLiterals != nullptr; });
+        auto it = std::find_if(context->bodies.begin(), context->bodies.end(), [](auto const &entry) {
+            tir::Value const *value = ReturnedValue(*entry.second);
+            return value != nullptr && value->Is<tir::ObjectLiteral>();
+        });
         ASSERT_NE(it, context->bodies.end());
         auto *function = it->first;
         auto *checked = it->second;
-        auto *literal = checked->code.objectLiterals;
+        auto *literal = ReturnedValue(*checked);
         ASSERT_EQ(context->loweredAllocations.erase(literal), 1U);
         if (cycle) {
             tir::Sequence indirect {context->Allocator()};
@@ -3370,7 +3441,7 @@ TEST_F(GlobalObjectTypeTest, SharedLiteralClassHasAppliedConstructorAndField)
         if (function->Id()->Name() != "pair") {
             continue;
         }
-        EXPECT_EQ(body->code.objectLiterals, nullptr);
+        EXPECT_TRUE(context->pendingLiterals.empty());
         ASSERT_TRUE(tir::VerifyBody(Checker()->Relation(), function, *body));
         auto *result = std::get<tir::Return>(body->code.statements.back()).value;
         auto const &steps = result->As<tir::Sequence>().code.statements;
@@ -3839,7 +3910,8 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     invalid.statements.emplace_back(tir::Return {arrows[2], read});
     // A missing constructor operand must fail before publishing either method.
     auto *missing = values.CreateClosure(arrows[2]->TsType());
-    EXPECT_FALSE(compiler::CommitClosure(context, *reader, std::move(invalid), *missing));
+    auto *invalidBody = tir::Body::Create(context, reader->implementation, std::move(invalid));
+    EXPECT_FALSE(compiler::CommitClosure(context, *reader, invalidBody, *missing));
     EXPECT_TRUE(missing->Is<tir::ClosureAllocation>());
     EXPECT_EQ(context->loweredAllocations.count(missing), 0U);
     auto prepared = PrepareUnboundClosure(context, source, {prefix.data(), prefix.size()});
@@ -3852,7 +3924,8 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     tir::Block code {prepared->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
     tir::ValueBuilder sourceValues(context, source);
     auto *closure = sourceValues.CreateClosure(sourceType);
-    EXPECT_FALSE(compiler::CommitClosure(context, *prepared, std::move(code), *closure));
+    auto *empty = tir::Body::Create(context, prepared->implementation, tir::Block {code});
+    EXPECT_FALSE(compiler::CommitClosure(context, *prepared, empty, *closure));
     EXPECT_EQ(context->loweredAllocations.count(closure), 0U);
     EXPECT_TRUE(closure->Is<tir::ClosureAllocation>());
     EXPECT_EQ(context->Names().NextTemporary(), temporary + 1U);
@@ -3862,7 +3935,8 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
 
     auto *id = sourceValues.CreateRead(prepared->bodyInputs[1]);
     code.statements.emplace_back(tir::Return {source, id});
-    ASSERT_TRUE(compiler::CommitClosure(context, *prepared, std::move(code), *closure));
+    auto *implementation = tir::Body::Create(context, prepared->implementation, std::move(code));
+    ASSERT_TRUE(compiler::CommitClosure(context, *prepared, implementation, *closure));
     EXPECT_TRUE(closure->Is<tir::ClosureAllocation>());
     EXPECT_EQ(closure->Type(), sourceType);
     auto *resolved = context->loweredAllocations.at(closure);
@@ -3871,7 +3945,8 @@ TEST_F(GlobalObjectTypeTest, PreparedClosureKeepsCheckedSourceAndPublishesPhysic
     auto const installed = binder->FunctionScopes().size();
     tir::Block duplicate {prepared->implementation->Scope(), ArenaVector<tir::Statement>(Allocator()->Adapter())};
     duplicate.statements.emplace_back(tir::Return {source, id});
-    EXPECT_FALSE(compiler::CommitClosure(context, *prepared, std::move(duplicate), *closure));
+    auto *duplicateBody = tir::Body::Create(context, prepared->implementation, std::move(duplicate));
+    EXPECT_FALSE(compiler::CommitClosure(context, *prepared, duplicateBody, *closure));
     EXPECT_EQ(context->loweredAllocations.at(closure), resolved);
     EXPECT_EQ(binder->FunctionScopes().size(), installed);
     EXPECT_EQ(allocation->site.kind, tir::CallSite::Kind::CONSTRUCT);
@@ -3947,7 +4022,8 @@ TEST_F(GlobalObjectTypeTest, PreparedClosurePreservesOptionalInvocationArity)
     auto *value = values.CreateRead(prepared->parameters[0]);
     code.statements.emplace_back(tir::Return {source, value});
     auto *closure = values.CreateClosure(source->TsType());
-    ASSERT_TRUE(compiler::CommitClosure(context, *prepared, std::move(code), *closure));
+    auto *implementation = tir::Body::Create(context, prepared->implementation, std::move(code));
+    ASSERT_TRUE(compiler::CommitClosure(context, *prepared, implementation, *closure));
     EXPECT_EQ(source->Function()->Signature(), signature);
     EXPECT_EQ(prepared->implementation->Signature()->MinArgCount(), 4U);
     EXPECT_EQ(prepared->implementation->Signature()->ArgCount(), 4U);

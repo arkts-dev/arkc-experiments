@@ -35,6 +35,7 @@
 #include "varbinder/variable.h"
 
 #include <algorithm>
+#include <iterator>
 #include <unordered_set>
 #include <variant>
 
@@ -63,17 +64,6 @@ bool FunctionBody::ReturnIf(tir::Value const *condition, tir::Value const *value
     tir::Block no {code_.scope, ArenaVector<tir::Statement>(allocator->Adapter())};
     code_.statements.emplace_back(allocator->New<tir::If>(tir::If {test, std::move(yes), std::move(no)}));
     return true;
-}
-
-bool DeferredClosure::Install(public_lib::Context *ctx)
-{
-    tir::ValueBuilder values(ctx, closure.source);
-    std::vector<tir::Value const *> captures;
-    captures.reserve(closure.captures.size());
-    for (auto const &entry : closure.captures) {
-        captures.push_back(entry.binding.ReadStorage(values));
-    }
-    return CommitClosure(ctx, closure, std::move(code), *allocation, {captures.data(), captures.size()});
 }
 
 bool BodyTransforms::IsThunk(ir::AstNode const *node) const
@@ -124,34 +114,27 @@ tir::Value const *PlannedCalls::BuildClosure(public_lib::Context *ctx, ir::Arrow
         code.FallsThrough()) {
         return nullptr;
     }
-    auto *value = tir::ValueBuilder(ctx, source).CreateClosure(source->TsType());
-    closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), value});
+    return DeferClosure(ctx, source->TsType()->AsArrowType(), std::move(*prepared), std::move(code));
+}
+
+tir::Value const *PlannedCalls::DeferClosure(public_lib::Context *ctx, checker::ArrowType const *type,
+                                             PreparedClosure &&closure, tir::Block &&code)
+{
+    auto *value = tir::ValueBuilder(ctx, closure.source).CreateClosure(type);
+    auto *body = tir::Body::Create(ctx, closure.implementation, std::move(code));
+    closures.push_back({value, DeferredClosure {std::move(closure), body}});
     return value;
 }
 
-bool PlannedCalls::InstallClosures(public_lib::Context *context, EntryParameters const &entries)
+void PlannedCalls::InstallBody(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &&code)
 {
-    for (auto &item : closures) {
-        ir::AstNode const *origin;
-        if (auto *closure = std::get_if<DeferredClosure>(&item)) {
-            if (closure->Install(context)) {
-                continue;
-            }
-            origin = closure->closure.source;
-        } else {
-            auto &reference = std::get<DeferredMethodReference>(item);
-            origin = reference.value->origin;
-            auto layout = entries.find(reference.target->Function());
-            if (BuildMethodReference(context, reference, layout == entries.end() ? nullptr : layout->second)) {
-                continue;
-            }
-        }
-        if (!context->GetChecker()->IsAnyError()) {
-            context->GetChecker()->LogError(diagnostic::POSTCOND_FAILED, {"typed closure"}, origin->Start());
-        }
-        return false;
+    tir::InstallBody(ctx, function, std::move(code));
+    if (ctx->GetChecker()->IsAnyError()) {
+        return;
     }
-    return true;
+    ctx->pendingLiterals.insert(ctx->pendingLiterals.end(), literals.begin(), literals.end());
+    ctx->pendingClosures.insert(ctx->pendingClosures.end(), std::make_move_iterator(closures.begin()),
+                                std::make_move_iterator(closures.end()));
 }
 
 static bool UsesCallableKind(checker::Signature const *signature)
@@ -242,7 +225,7 @@ bool RegisterTransforms(public_lib::Context *context, std::shared_ptr<BodyTransf
             return false;
         }
     }
-    EntryParameters entries;
+    decltype(context->entryLayouts) entries;
     std::unordered_set<ir::ScriptFunction const *> seen;
     auto prepare = [&](checker::Signature const *selected) {
         if (selected == nullptr || !selected->HasFunction()) {

@@ -52,7 +52,26 @@ interface Options {
     transform: Transform;
 }
 
+interface Reader {
+    callback(): () => Pair<int>;
+}
+
+function makeReader(start: int): () => Reader {
+    let value = start;
+    return (): Reader => ({
+        callback(): () => Pair<int> {
+            return (): Pair<int> => ({ first: value, second: ++value });
+        }
+    });
+}
+
 function main() {
+    const make = makeReader(7);
+    const read = make().callback();
+    arktest.assertEQ(read().second, 8);
+    arktest.assertEQ(make().callback()().first, 8);
+    arktest.assertEQ(read().first, 9);
+
     const options: Options = { label: "tag", transform: (value: string): string => value + value };
     arktest.assertEQ(options.transform("a"), "aa");
 

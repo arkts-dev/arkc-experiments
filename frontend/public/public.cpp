@@ -17,6 +17,7 @@
 #include "checker/checker.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
+#include "compiler/tir/transform.h"  // IWYU pragma: keep (Context owns closure plans.)
 #include "ir/base/scriptFunction.h"
 #include "parser/program/ImportCache.h"
 #include "parser/program/program.h"

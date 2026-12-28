@@ -525,11 +525,10 @@ static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *m
     }
     PlannedCalls calls;
     calls.locals = AnalyzeLocals(source, transforms);
-    if (!BuildAdaptedBody(ctx, source, code, calls, {leading.data(), leading.size()}, transform, &lifted) ||
-        !calls.InstallClosures(ctx, ctx->entryLayouts)) {
+    if (!BuildAdaptedBody(ctx, source, code, calls, {leading.data(), leading.size()}, transform, &lifted)) {
         return false;
     }
-    tir::InstallBody(ctx, function, std::move(code));
+    calls.InstallBody(ctx, function, std::move(code));
     return true;
 }
 
@@ -903,33 +902,25 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
     });
 
     std::vector<tir::Value const *> literals;
-    // A literal method may itself contain literals. Installing its typed body
-    // appends a scope, so walk the growing list without retaining an iterator.
-    auto const &scopes = ctx->parserProgram->Binder()->FunctionScopes();
-    for (size_t i = 0; i < scopes.size(); ++i) {
-        auto *scope = scopes[i];
-        auto it = ctx->bodies.find(scope->Node()->AsScriptFunction());
-        if (it == ctx->bodies.end()) {
+    // Building a literal method can append more literals, including ones
+    // inside its nested closures. Keep no iterators across that call.
+    auto &pending = ctx->pendingLiterals;
+    for (size_t i = 0; i < pending.size(); ++i) {
+        auto *value = pending[i];
+        auto const &literal = value->As<tir::ObjectLiteral>();
+        if (literal.methods == nullptr) {
+            requireClass(literal.type->GetDeclNode());
+            literals.push_back(value);
             continue;
         }
-        auto *head = it->second->code.objectLiterals;
-        while (head != nullptr) {
-            auto *value = head;
-            auto const &literal = value->As<tir::ObjectLiteral>();
-            head = literal.next;
-            if (literal.methods == nullptr) {
-                requireClass(literal.type->GetDeclNode());
-                literals.push_back(value);
-                continue;
-            }
-            varbinder::GlobalScopeContext global(ctx->GetChecker()->Binder(), scope->DeclaringProgram());
-            auto *decl = GenerateImplementation(ctx, literal.type->GetDeclNode(),
-                                                const_cast<ir::ObjectExpression *>(literal.methods->syntax), &literal);
-            if (!ctx->GetChecker()->IsAnyError()) {
-                LowerObjectLiteral(ctx, value, decl->Definition()->TsType());
-            }
+        varbinder::GlobalScopeContext global(ctx->GetChecker()->Binder(), literal.methods->scope->DeclaringProgram());
+        auto *decl = GenerateImplementation(ctx, literal.type->GetDeclNode(),
+                                            const_cast<ir::ObjectExpression *>(literal.methods->syntax), &literal);
+        if (!ctx->GetChecker()->IsAnyError()) {
+            LowerObjectLiteral(ctx, value, decl->Definition()->TsType());
         }
     }
+    pending.clear();
 
     auto *checker = ctx->GetChecker();
     auto *binder = checker->Binder();

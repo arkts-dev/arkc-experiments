@@ -410,9 +410,6 @@ struct Block {
     // Generated regions can introduce temporaries without entering a source scope.
     varbinder::Scope *scope;
     ArenaVector<Statement> statements;
-    // The function's root block owns this work list. Speculative bodies
-    // cannot publish implementation requests to the enclosing program.
-    Value const *objectLiterals {};
 
     bool FallsThrough() const;
 };
@@ -429,8 +426,7 @@ struct Sequence {
     Value const *result {};
 };
 
-// Shared implementation classes are emitted after closure conversion. Until
-// then, retain the checked inputs in the scope that will evaluate them.
+// Retain the checked inputs in the scope that will evaluate them.
 struct ObjectLiteral {
     struct Property {
         util::StringView name;
@@ -463,7 +459,6 @@ struct ObjectLiteral {
     varbinder::Scope *scope;
     ArenaVector<Property> properties;
     Methods const *methods;
-    Value const *next;
 };
 
 // A checked arrow remains at its evaluation point while compiling the group.
@@ -644,6 +639,7 @@ public:
     ir::BlockStatement *const source;
     Block const code;
 
+    static Body const *Create(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
     static bool Publish(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
     bool MatchesEntry(public_lib::Context const *context, ir::ScriptFunction const *function) const;
 
@@ -653,7 +649,13 @@ private:
 
 void ResolveAllocation(public_lib::Context *context, Value const &allocation, Value const *implementation);
 bool HasUninhabitedParameter(checker::TypeRelation *relation, checker::Signature const *signature);
-void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code);
+void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Body const *body);
+
+inline void InstallBody(public_lib::Context *context, ir::ScriptFunction *function, Block &&code)
+{
+    InstallBody(context, function, Body::Create(context, function, std::move(code)));
+}
+
 bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Block const &code);
 
 inline bool VerifyBody(checker::TypeRelation *relation, ir::ScriptFunction const *function, Body const &body)

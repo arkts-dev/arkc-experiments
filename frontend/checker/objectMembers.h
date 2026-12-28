@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_OBJECT_MEMBERS_H
 
 #include "checker/types/ets/objectType.h"
+#include "libarkbase/utils/span.h"
 
 #include <memory>
 
@@ -46,6 +47,7 @@ public:
     bool IsComplete(ObjectType const *object) const;
     void Insert(ObjectType const *object, PropertyType kind, varbinder::LocalVariable *variable,
                 util::StringView name = util::StringView {});
+    void Insert(ObjectType const *object, PropertyType kind, Span<varbinder::LocalVariable *const> variables);
     static void ReplaceDeclarationSignature(Signature const *previous, Signature const *current);
 
 private:

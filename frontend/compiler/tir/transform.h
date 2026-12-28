@@ -28,14 +28,14 @@
 namespace ark::es2panda::compiler {
 
 struct DeferredClosure {
-    PreparedClosure closure;
-    tir::Block code;
-    tir::Value const *allocation;
-
-    bool Install(public_lib::Context *ctx);
+    PreparedClosure prepared;
+    tir::Body const *body;
 };
 
-using EntryParameters = std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout const *>;
+struct ClosurePlan {
+    tir::Value const *allocation;
+    std::variant<DeferredClosure, DeferredMethodReference> target;
+};
 
 tir::EntryLayout const *CreateEntryLayout(public_lib::Context *ctx, ir::ScriptFunction const *function,
                                           BodyTransforms const &transforms);
@@ -43,12 +43,15 @@ tir::EntryLayout const *CreateEntryLayout(public_lib::Context *ctx, ir::ScriptFu
 struct PlannedCalls {
     std::unordered_map<ir::ScriptFunction const *, LocalBindings> bindings;
     LocalUsage locals;
-    std::vector<std::variant<DeferredClosure, DeferredMethodReference>> closures;
+    std::vector<tir::Value const *> literals;
+    std::vector<ClosurePlan> closures;
 
     tir::Value const *BuildClosure(public_lib::Context *ctx, ir::ArrowFunctionExpression const *source,
                                    LocalBindings const *outer, Span<varbinder::LocalVariable *const> inputs,
                                    ir::ScriptFunction const *enclosing, varbinder::LocalVariable *receiver);
-    bool InstallClosures(public_lib::Context *ctx, EntryParameters const &entries);
+    tir::Value const *DeferClosure(public_lib::Context *ctx, checker::ArrowType const *type, PreparedClosure &&closure,
+                                   tir::Block &&code);
+    void InstallBody(public_lib::Context *ctx, ir::ScriptFunction *function, tir::Block &&code);
 };
 
 struct LiftedInputs {

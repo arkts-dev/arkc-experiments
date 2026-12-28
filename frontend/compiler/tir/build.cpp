@@ -111,7 +111,7 @@ struct BodyBuilder {
     public_lib::Context *ctx;
     ir::ScriptFunction const *function;
     tir::Block &root;
-    PlannedCalls *calls {};
+    PlannedCalls &calls;
 
     struct JumpScope {
         ir::AstNode const *source;
@@ -1158,12 +1158,12 @@ static tir::Value const *BuildThunk(BodyBuilder const &body, ir::Expression cons
                                     BodyTransforms::Inputs inherited)
 {
     auto *outer = body.Bindings();
-    if (outer == nullptr || body.calls == nullptr) {
+    if (outer == nullptr) {
         return nullptr;
     }
     auto *receiver = body.adaptation == nullptr ? nullptr : body.adaptation->receiver;
     auto prepared =
-        PrepareThunk(body.ctx, source, type, {body.function, body.calls->locals, outer, receiver, inherited});
+        PrepareThunk(body.ctx, source, type, {body.function, body.calls.locals, outer, receiver, inherited});
     if (!prepared) {
         return nullptr;
     }
@@ -1181,9 +1181,7 @@ static tir::Value const *BuildThunk(BodyBuilder const &body, ir::Expression cons
         return nullptr;
     }
     code.statements.emplace_back(tir::Return {source, result});
-    auto *value = body.Values(source).CreateClosure(type);
-    body.calls->closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), value});
-    return value;
+    return body.calls.DeferClosure(body.ctx, type, std::move(*prepared), std::move(code));
 }
 
 static tir::Value const *BuildArgument(BodyBuilder const &body, ir::Expression const *argument,
@@ -1473,16 +1471,15 @@ static tir::Value const *BuildAnonymousLiteral(BodyBuilder const &body, ir::Obje
             captures.push_back({GenName(body.ctx).View(), nullptr, input, nullptr, nullptr});
         }
     }
-    auto &head = body.root.objectLiterals;
     tir::ObjectLiteral::Methods const *implementation = nullptr;
     if (!methods.empty()) {
         implementation = allocator->New<tir::ObjectLiteral::Methods>(
             tir::ObjectLiteral::Methods {expr, NearestScope(expr), std::move(methods), std::move(captures)});
     }
-    tir::ObjectLiteral literal {expr->TsType()->AsObjectType(), body.Scope(), std::move(properties), implementation,
-                                head};
-    head = body.Values(expr).CreateObjectLiteral(std::move(literal));
-    return head;
+    auto *value = body.Values(expr).CreateObjectLiteral(
+        {expr->TsType()->AsObjectType(), body.Scope(), std::move(properties), implementation});
+    body.calls.literals.push_back(value);
+    return value;
 }
 
 static tir::Value const *BuildMapSpread(BodyBuilder const &body, ir::SpreadElement const *spread,
@@ -1490,9 +1487,6 @@ static tir::Value const *BuildMapSpread(BodyBuilder const &body, ir::SpreadEleme
                                         checker::Signature const *forEach)
 {
     auto *source = spread->Argument();
-    if (body.calls == nullptr) {
-        return nullptr;
-    }
     auto *input = body.Operand(source, source->TsType());
     if (input == nullptr || input->Type()->IsNeverType()) {
         return input;
@@ -1517,9 +1511,7 @@ static tir::Value const *BuildMapSpread(BodyBuilder const &body, ir::SpreadEleme
     tir::Block code {scope, ArenaVector<tir::Statement>(allocator->Adapter())};
     code.statements.emplace_back(tir::Evaluate {store});
     code.statements.emplace_back(tir::Return {spread, nullptr});
-    auto *closure = values.CreateClosure(callback);
-    body.calls->closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), closure});
-    tir::Value const *argument = closure;
+    auto *argument = body.calls.DeferClosure(body.ctx, callback, std::move(*prepared), std::move(code));
     return values.CreateVirtualCall(forEach, input, {&argument, 1});
 }
 
@@ -1795,8 +1787,7 @@ static tir::Value const *BuildFactoryArgument(BodyBuilder const &body, ir::CallE
         return nullptr;
     }
     code.statements.emplace_back(tir::Return {call, instance});
-    auto *closure = body.Values(call).CreateClosure(arrow);
-    body.calls->closures.emplace_back(DeferredClosure {std::move(*prepared), std::move(code), closure});
+    auto *closure = body.calls.DeferClosure(body.ctx, arrow, std::move(*prepared), std::move(code));
     return ConvertForAssignment(body, closure, parameter);
 }
 
@@ -1837,8 +1828,7 @@ static tir::Value const *BuildCall(BodyBuilder const &body, ir::CallExpression c
                        ? receiver
                        : BuildCallOperands(body, site, arguments, receiver);
         }
-        auto *factory =
-            call->Factory() == nullptr || body.calls == nullptr ? nullptr : BuildFactoryArgument(body, call, target);
+        auto *factory = call->Factory() == nullptr ? nullptr : BuildFactoryArgument(body, call, target);
         if (call->Factory() != nullptr && factory == nullptr) {
             return nullptr;
         }
@@ -2354,11 +2344,8 @@ LocalBindings const *BodyBuilder::Bindings() const
     if (adaptation != nullptr) {
         return &adaptation->locals;
     }
-    if (calls == nullptr) {
-        return nullptr;
-    }
-    auto it = calls->bindings.find(function);
-    return it == calls->bindings.end() ? nullptr : &it->second;
+    auto it = calls.bindings.find(function);
+    return it == calls.bindings.end() ? nullptr : &it->second;
 }
 
 LocalBinding BodyBuilder::Binding(ir::Expression const *expr) const
@@ -3593,8 +3580,8 @@ static tir::Value const *QueueMethodReference(BodyBuilder const &body, ir::Expre
     auto *value = body.Values(expr).CreateClosure(type);
     bool const explicitTypes =
         expr->IsGenericInstantiatedNode() && expr->AsGenericInstantiatedNode()->TypeParams() != nullptr;
-    body.calls->closures.emplace_back(DeferredMethodReference {body.function->Scope()->DeclaringProgram(), value,
-                                                               target, receiver, receiverType, isSuper, explicitTypes});
+    body.calls.closures.push_back({value, DeferredMethodReference {body.function->Scope()->DeclaringProgram(), target,
+                                                                   receiver, receiverType, isSuper, explicitTypes}});
     return value;
 }
 
@@ -3604,7 +3591,7 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
         return nullptr;
     }
     auto *relation = ctx->GetChecker()->Relation();
-    if (calls != nullptr && expr->TsType()->IsArrowType()) {
+    if (expr->TsType()->IsArrowType()) {
         if (auto *reference = ReferencedMethod(expr)) {
             return QueueMethodReference(*this, expr, reference, expected);
         }
@@ -3687,11 +3674,11 @@ tir::Value const *BodyBuilder::Operand(ir::Expression const *expr, checker::Type
             return BuildConstant(ctx, expr, *value);
         }
     }
-    if (expr->IsArrowFunctionExpression() && calls != nullptr) {
+    if (expr->IsArrowFunctionExpression()) {
         auto inputs = adaptation == nullptr ? Span<varbinder::LocalVariable *const> {} : adaptation->leading;
         auto *receiver =
             function->IsArrow() && adaptation != nullptr ? adaptation->receiver : LexicalReceiver(function);
-        return calls->BuildClosure(ctx, expr->AsArrowFunctionExpression(), Bindings(), inputs, function, receiver);
+        return calls.BuildClosure(ctx, expr->AsArrowFunctionExpression(), Bindings(), inputs, function, receiver);
     }
     if (expr->IsCallExpression()) {
         auto *value = BuildCall(*this, expr->AsCallExpression());
@@ -4094,7 +4081,7 @@ bool BodyBuilder::Try(tir::Block &block, ir::TryStatement *statement) const
         auto *physical = DeclareStorage(*this, adaptation == nullptr ? scope : adaptation->scope, source);
         auto &handler =
             region->handlers.emplace_back(tir::Try::Catch {clause, physical, clause->TsType(), NewBlock(scope)});
-        if (calls != nullptr && calls->locals.shared.count(binding) != 0 &&
+        if (calls.locals.shared.count(binding) != 0 &&
             !DeclareLocal(*this, handler.body.statements, handler.body.scope, source, clause,
                           Values(clause).CreateRead(physical))) {
             return false;
@@ -4267,8 +4254,8 @@ static varbinder::LocalVariable *DeclareStorage(BodyBuilder const &body, varbind
                                                 varbinder::LocalVariable *source)
 {
     if (body.adaptation == nullptr) {
-        if (body.calls != nullptr && !body.calls->locals.shared.empty()) {
-            body.calls->bindings[body.function].emplace(source, LocalBinding {source});
+        if (!body.calls.locals.shared.empty()) {
+            body.calls.bindings[body.function].emplace(source, LocalBinding {source});
         }
         return source;
     }
@@ -4285,7 +4272,7 @@ static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &s
         steps.emplace_back(tir::Evaluate {input});
         return true;
     }
-    if (body.calls == nullptr || body.calls->locals.shared.count(binding) == 0) {
+    if (body.calls.locals.shared.count(binding) == 0) {
         if (input == nullptr) {
             input = body.Values(origin).CreateDefault(binding->TsType());
         }
@@ -4311,7 +4298,7 @@ static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &s
     auto *value = body.Values(origin).CreateCall({tir::CallSite::Kind::CONSTRUCT, origin, plan.type, plan.constructor},
                                                  std::move(args));
     auto *slot = tir::NewLocal(body.ctx, scope, plan.type);
-    auto &locals = body.adaptation == nullptr ? body.calls->bindings[body.function] : body.adaptation->locals;
+    auto &locals = body.adaptation == nullptr ? body.calls.bindings[body.function] : body.adaptation->locals;
     locals.insert_or_assign(binding, LocalBinding {slot, getter, setter});
     steps.emplace_back(tir::Evaluate {value, slot});
     return true;
@@ -4574,10 +4561,14 @@ bool BuildFieldConstructorBody(public_lib::Context *ctx, ir::ScriptFunction *fun
     if (!function->IsConstructor() || !HasFieldMethodLayout(function, fields.size())) {
         return false;
     }
+    // Generated field constructors must be complete when their class is
+    // lowered. They cannot request another implementation class.
+    PlannedCalls calls;
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
     if ((function->Signature()->Owner()->SuperType() != nullptr &&
          ctx->GetChecker()->ImplicitSuperConstructor(function) == nullptr) ||
-        !BuildConstructor({ctx, function, code}, code, {fields.data(), fields.size()})) {
+        !BuildConstructor({ctx, function, code, calls}, code, {fields.data(), fields.size()}) ||
+        !calls.literals.empty() || !calls.closures.empty()) {
         return false;
     }
     tir::InstallBody(ctx, function, std::move(code));
@@ -4600,7 +4591,7 @@ static std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::
         return std::nullopt;
     }
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(context->Allocator()->Adapter())};
-    BodyBuilder builder {context, function, code, &calls};
+    BodyBuilder builder {context, function, code, calls};
     calls.locals = AnalyzeLocals(function, context->bodyTransforms.get());
     if (auto *transforms = context->bodyTransforms.get()) {
         auto transform = transforms->bodies.find(function);
@@ -4663,9 +4654,8 @@ static std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::
 void BuildTypedBody(public_lib::Context *context, ir::ScriptFunction *function)
 {
     PlannedCalls calls;
-    if (auto code = TryBuildBody(context, function, calls);
-        code && calls.InstallClosures(context, context->entryLayouts)) {
-        tir::InstallBody(context, function, std::move(*code));
+    if (auto code = TryBuildBody(context, function, calls)) {
+        calls.InstallBody(context, function, std::move(*code));
     }
 }
 
@@ -4743,7 +4733,7 @@ bool BuildAdaptedBody(public_lib::Context *ctx, ir::ScriptFunction const *source
     }
     FunctionBody::ReturnMapper const identity;
     BodyBuilder::Adaptation adaptation {it->second, identity, leading, code.scope};
-    BodyBuilder builder {ctx, source, code, &calls, nullptr, &adaptation};
+    BodyBuilder builder {ctx, source, code, calls, nullptr, &adaptation};
     if (lifted != nullptr) {
         adaptation.locals = std::move(lifted->captures);
         adaptation.receiver = lifted->receiver;
@@ -4859,8 +4849,7 @@ bool BuildTypedBodies::Perform()
 {
     auto *context = Context();
     auto const &scopes = context->parserProgram->Binder()->FunctionScopes();
-    // Installing closures can append generated entries. Their constructor,
-    // invoke and implementation bodies are already supplied by lowering.
+    // Visit only the declarations available at phase entry.
     auto const count = scopes.size();
     for (size_t i = 0; i < count; ++i) {
         auto *function = scopes[i]->Node()->AsScriptFunction();

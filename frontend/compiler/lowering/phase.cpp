@@ -127,6 +127,7 @@ std::vector<Phase *> GetPhaseList()
         new InterfaceObjectLiteralLowering,
         // Build bodies still represented as syntax after the compatibility lowerings.
         new StackfulOnly<BuildTypedBodies>("BuildLoweredBodies"),
+        new ClosureLowering,
         new MethodBridgesPhase,
         new UnboxPhase,
         new FinalizeDiagnostics,

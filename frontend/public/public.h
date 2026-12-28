@@ -68,6 +68,7 @@ class Plugin;
 
 namespace ark::es2panda::compiler {
 struct BodyTransforms;
+struct ClosurePlan;
 class PhaseManager;
 class CompileQueue;
 class Emitter;
@@ -141,7 +142,9 @@ struct Context final {
     std::shared_ptr<compiler::BodyTransforms const> bodyTransforms;
     std::vector<compiler::LiteralBuffer> contextLiterals;
     std::unordered_map<ir::ScriptFunction const *, tir::Body const *> bodies;
-    // Generated classes become available after checked body construction.
+    // Only completed bodies contribute work to the allocation lowerings.
+    std::vector<tir::Value const *> pendingLiterals;
+    std::vector<compiler::ClosurePlan> pendingClosures;
     std::unordered_map<tir::Value const *, tir::Value const *> loweredAllocations;
     // A declaration and all of its applied calls share implicit parameter slots.
     std::unordered_map<ir::ScriptFunction const *, tir::EntryLayout const *> entryLayouts;
