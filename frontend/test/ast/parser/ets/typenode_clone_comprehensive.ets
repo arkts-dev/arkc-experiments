@@ -71,9 +71,7 @@ let test3: ComplexType<string>;
 /* @@? 21:34 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 21:45 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 21:56 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 35:48 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 35:48 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 35:49 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 35:47 Error Syntax error ESY49888: Indexed access types are not supported. */
 /* @@@ label2 Error Semantic error ESE0350: Class 'TupleType' is already defined with different type. */
 /* @@? 38:34 Error Semantic error ESE0371: Cannot find type 'a'. */
 /* @@? 38:35 Error Syntax error ESY0227: Unexpected token ':'. */
@@ -93,20 +91,16 @@ let test3: ComplexType<string>;
 /* @@? 41:32 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 41:33 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 41:35 Error Syntax error ESY0295: string is a predefined type, cannot be used as an identifier */
-/* @@? 44:49 Error Syntax error ESY0228: Unexpected token, expected ']'. */
+/* @@? 44:48 Error Syntax error ESY49888: Indexed access types are not supported. */
 /* @@@ label3 Error Semantic error ESE0350: Class 'UnionType' is already defined with different type. */
 /* @@? 54:28 Error Semantic error ESE0371: Cannot find type 'InvalidMap'. */
 /* @@? 57:45 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 58:12 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 59:23 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 59:23 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 59:24 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 59:22 Error Syntax error ESY49888: Indexed access types are not supported. */
 /* @@? 59:25 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 60:29 Error Syntax error ESY0228: Unexpected token, expected ']'. */
+/* @@? 60:28 Error Syntax error ESY49888: Indexed access types are not supported. */
 /* @@? 60:40 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 61:27 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 61:28 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 61:29 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 61:26 Error Syntax error ESY49888: Indexed access types are not supported. */
 /* @@? 61:30 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 62:13 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 62:16 Error Syntax error ESY97169: Index signatures are not supported. */

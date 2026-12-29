@@ -20,4 +20,4 @@ class Parent {
 }
 class Reader extends Parent implements Entry {}
 
-/* @@@ shadowed Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(value: String) => Int' will never be selected for a call, as the preceding entity with the signature '(value: Object) => Int' prevails. */
+/* @@@ shadowed Warning Warning W2323: Overload '(value: String) => Int' is unreachable. The earlier overload '(value: Object) => Int' accepts every matching call. */

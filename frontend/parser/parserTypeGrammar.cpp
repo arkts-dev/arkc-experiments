@@ -48,6 +48,7 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
+#include "lexer/keywordsUtil.h"
 #include "lexer/lexer.h"
 #include "parser.h"
 #include "parser/parserStatusContext.h"
@@ -557,16 +558,26 @@ ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiationImpl(Ty
         tmpOptions &= ~TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE;
         // Need to parse correctly the cases like `x: T|C<T|U>`
         tmpOptions &= ~TypeAnnotationParsingOptions::DISALLOW_UNION;
-        ir::TypeNode *currentParam = ParseTypeAnnotation(&tmpOptions);
-
-        if (currentParam == nullptr) {
-            return nullptr;
-        }
-
-        if (currentParam->IsBrokenTypeNode() && (*options & TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT) != 0) {
+        auto const &token = Lexer()->GetToken();
+        // A type can be named 'out'. Only the two-word form 'out T' is a modifier here.
+        bool const variance = token.KeywordType() == lexer::TokenType::KEYW_IN ||
+                              (token.KeywordType() == lexer::TokenType::KEYW_OUT &&
+                               lexer::KeywordsUtil::IsIdentifierStart(Lexer()->Lookahead()));
+        if (variance && (tmpOptions & TypeAnnotationParsingOptions::REPORT_ERROR) != 0) {
+            auto start = token.Start();
+            LogError(diagnostic::VARIANCE_NOD_ALLOWED);
             SkipInvalidTypeTail();
+            params.push_back(AllocBrokenType({start, Lexer()->GetToken().Start()}));
+        } else {
+            auto *argument = ParseTypeAnnotation(&tmpOptions);
+            if (argument == nullptr) {
+                return nullptr;
+            }
+            if (argument->IsBrokenTypeNode() && (tmpOptions & TypeAnnotationParsingOptions::REPORT_ERROR) != 0) {
+                SkipInvalidTypeTail();
+            }
+            params.push_back(argument);
         }
-        params.push_back(currentParam);
 
         switch (Lexer()->GetToken().Type()) {
             case lexer::TokenType::PUNCTUATOR_COMMA: {
@@ -618,7 +629,12 @@ ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiation(TypeAn
         if ((*options & TypeAnnotationParsingOptions::REPORT_ERROR) == 0) {
             return nullptr;
         }
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_GREATER_THAN);
+        auto const &token = Lexer()->GetToken();
+        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {">", token.ToString()});
+        if (!token.NewLine() && (token.IsLiteral() || IsPrimitiveType(token.KeywordType()))) {
+            SkipInvalidTypeTail();
+            ParsePunctuatorGreaterThan(false);
+        }
     } else {
         Lexer()->NextToken();  // eat '>'
     }

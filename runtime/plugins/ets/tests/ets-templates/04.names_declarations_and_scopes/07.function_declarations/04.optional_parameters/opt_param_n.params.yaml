@@ -52,7 +52,7 @@ cases:
         arktest.assertEQ( foo(,, 11), 14 )
         arktest.assertEQ( foo(11,, 11), 24 )
         arktest.assertEQ( foo(,,), 6 )
-      expected: "Semantic error ESE0124: Expected 2 to 3 arguments, got 1."
+      expected: "Syntax error ESY0227: Unexpected token ','."
 #6
     - decl: |-
         type OptL = () => int

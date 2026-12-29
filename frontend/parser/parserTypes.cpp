@@ -171,11 +171,18 @@ ir::TypeNode *Parser::ParseFunctionType(TypeAnnotationParsingOptions *options)
     bool hasReceiver = !params.empty() && params[0]->IsParameterExpression() &&
                        params[0]->AsParameterExpression()->Ident()->IsReceiver();
     if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_ARROW)) {
-        if (((*options) & TypeAnnotationParsingOptions::REPORT_ERROR) != 0) {
-            LogExpectedToken(lexer::TokenType::PUNCTUATOR_ARROW);
-            return AllocBrokenType(Lexer()->GetToken().Loc());
+        if ((*options & TypeAnnotationParsingOptions::REPORT_ERROR) == 0) {
+            return nullptr;
         }
-        return nullptr;
+        auto const &token = Lexer()->GetToken();
+        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {"=>", token.ToString()});
+        // Keep the enclosing delimiter or initializer intact. A colon often introduces
+        // a return type written as in a function declaration.
+        if (token.Type() == lexer::TokenType::PUNCTUATOR_COLON ||
+            (!token.NewLine() && (token.IsLiteral() || IsPrimitiveType(token.KeywordType())))) {
+            SkipInvalidTypeTail();
+        }
+        return AllocBrokenType({startLoc, Lexer()->GetToken().Start()});
     }
 
     TypeAnnotationParsingOptions returnTypeOptions = *options;
@@ -473,14 +480,16 @@ ir::TypeNode *Parser::ParseThisType(TypeAnnotationParsingOptions *options)
 
 ir::TypeNode *Parser::CreateErrorForWrongArrayType(lexer::SourcePosition &startPos)
 {
-    if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_STRING) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
-    } else {
-        Lexer()->NextToken();  // eat string lteral
-        Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
+    auto const &token = Lexer()->GetToken();
+    if (token.IsLiteral() || IsPrimitiveType(token.KeywordType()) ||
+        token.Type() == lexer::TokenType::PUNCTUATOR_MINUS) {
         LogError(diagnostic::INDEXED_ACCESS_TYPE, {}, startPos);
+        SkipInvalidTypeTail();
+        Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
+    } else {
+        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {"]", token.ToString()});
     }
-    return AllocBrokenType({startPos, Lexer()->GetToken().End()});
+    return AllocBrokenType({startPos, Lexer()->GetToken().Start()});
 }
 
 ir::TypeNode *Parser::ParseTsArrayType(ir::TypeNode *typeNode, TypeAnnotationParsingOptions *options)
@@ -534,10 +543,18 @@ ir::TypeNode *Parser::ParseTypeAnnotationNoPreferParam(TypeAnnotationParsingOpti
     auto [typeAnnotation, needFurtherProcessing] = GetTypeAnnotationFromToken(options);
 
     if (typeAnnotation == nullptr) {
+        auto const range = Lexer()->GetToken().Loc();
         if (reportError) {
             LogError(diagnostic::INVALID_TYPE);
+            // An unsupported literal type belongs to this position, not the next argument.
+            if (Lexer()->GetToken().IsPropNameLiteral()) {
+                Lexer()->NextToken();
+                if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_AS) {
+                    SkipInvalidTypeTail();
+                }
+            }
         }
-        return AllocBrokenType({Lexer()->GetToken().Start(), Lexer()->GetToken().End()});
+        return AllocBrokenType(range);
     }
 
     if (((*options) & TypeAnnotationParsingOptions::DISALLOW_UNION) == 0 &&

@@ -19,11 +19,5 @@ interface"actual : " + actual.result[i]
 /* @@? 16:10 Error Syntax error ESY0224: Identifier expected, got 'actual : '. */
 /* @@? 16:22 Error Syntax error ESY0228: Unexpected token, expected '{'. */
 /* @@? 16:30 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 16:38 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 16:38 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 16:38 Error Syntax error ESY0224: Identifier expected, got 'identification literal'. */
-/* @@? 16:39 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 16:39 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 16:39 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 30:1 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 30:1 Error Syntax error ESY0228: Unexpected token, expected '}'. */
+/* @@? 16:37 Error Syntax error ESY49888: Indexed access types are not supported. */
+/* @@? 24:1 Error Syntax error ESY0228: Unexpected token, expected '}'. */

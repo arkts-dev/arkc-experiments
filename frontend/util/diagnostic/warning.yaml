@@ -22,19 +22,9 @@ warning:
   suppression_name: async-main-bad-return
   message: "An async entry point must return 'Promise<void>' or 'Promise<int>'."
 
-- name: AWAIT_ASYNC_USAGE
-  id: 67
-  suppression_name: await-sync
-  message: "Avoid using the awaitSync method unless it is absolutely necessary: please refer to its description in standard
-    library documentation to make sure that you fully understand the implications and consequences."
-
 - name: BOOST_EQUALITY_STATEMENT
   id: 4
   message: "Boost Equality Statement. Change sides of binary expression."
-
-- name: CLASS_COMPOSITE_KEY_USE_STRING
-  id: 98268
-  message: "Key in class composite should be identifier, the use of strings as keys will be deprecated soon"
 
 - name: DUPLICATE_EXPORT_ALIASES
   id: 73
@@ -67,10 +57,6 @@ warning:
   id: 2002
   message: "A 'stdlib' source '{}' is resolved to a '.d.ets' file in '--gen-stdlib' mode. Please use '--arktsconfig=<panda_src>/plugins/ets/stdlib/stdconfig.json'"
 
-- name: GETTER_LOOP
-  id: 23
-  message: "Reading the value of the property inside its getter may lead to an endless loop."
-
 - name: IMPLICIT_MODULE_NAME
   id: 1024112
   suppression_name: implicit-module-name
@@ -79,6 +65,11 @@ warning:
 - name: INTERFACE_METHOD_COLLISION
   id: 90187
   message: "Method '{}' is declared in {} and {} interfaces."
+
+- name: LINT_AWAIT_SYNC
+  id: 67
+  suppression_name: await-sync
+  message: "Promise.awaitSync() blocks the current worker and can deadlock if the promise needs that worker."
 
 - name: LINT_CONSTANT_CONDITION
   id: 378312
@@ -126,10 +117,25 @@ warning:
   message: "Optional properties can hide missing implementations. Declare accessors explicitly."
   suppression_name: optional-interface-property
 
+- name: LINT_RECURSIVE_GETTER
+  id: 23
+  suppression_name: recursive-getter
+  message: "Reading this property calls its getter recursively."
+
+- name: LINT_RECURSIVE_SETTER
+  id: 24
+  suppression_name: recursive-setter
+  message: "Writing this property calls its setter recursively."
+
 - name: LINT_REDUNDANT_CAST
   id: 816719
   suppression_name: redundant-cast
   message: "This cast has no effect."
+
+- name: LINT_STRING_PROPERTY_NAME
+  id: 98268
+  suppression_name: string-property-name
+  message: "Use an identifier for the property name in this object literal."
 
 - name: LINT_TRUTHINESS
   id: 65467
@@ -150,6 +156,11 @@ warning:
   id: 73227
   message: "Narrow the union receiver before accessing this property."
   suppression_name: union-property
+
+- name: LINT_UNREACHABLE_OVERLOAD
+  id: 2323
+  suppression_name: unreachable-overload
+  message: "Overload '{}' is unreachable. The earlier overload '{}' accepts every matching call."
 
 - name: LINT_UNUSED_ALIAS_PARAMETER
   id: 9
@@ -213,12 +224,6 @@ warning:
   suppression_name: overloaded-main
   message: "Overloaded 'main' functions are ambiguous as entry points."
 
-- name: OVERLOAD_UNREACHABLE_WARNING
-  id: 2323
-  suppression_name: unreachable-overload
-  message: "The order of entities in an overload set implies that the overloaded entity with the signature '{}' will never
-    be selected for a call, as the preceding entity with the signature '{}' prevails."
-
 - name: OVERRIDE_FIELD_MUST_HAVE_INITIALIZER
   id: 1049305
   message: "Overriding field '{}' may be uninitialized."
@@ -246,10 +251,6 @@ warning:
 - name: REWRITE_OUTPUT_IN_CLI
   id: 77069
   message: "Output presented in config, used from cli args"
-
-- name: SETTER_LOOP
-  id: 24
-  message: "Assigning new value to the property inside its setter may lead to an endless loop."
 
 - name: SIMULTANEOUS_INCREMENTAL_OUTPUT
   id: 19

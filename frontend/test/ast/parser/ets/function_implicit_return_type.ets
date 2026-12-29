@@ -25,6 +25,4 @@ let void6: (i: int  )       /* @@ label */= void1 /* @@ label1 */; // CTE; need 
 function main() {}
 
 
-/* @@@ label Error Syntax error ESY0228: Unexpected token, expected '=>'. */
-/* @@@ label Error Syntax error ESY0227: Unexpected token '=>'. */
-/* @@? 23:45 Error Syntax error ESY0227: Unexpected token 'void1'. */
+/* @@@ label Error Syntax error ESY0230: Expected '=>', got '='. */

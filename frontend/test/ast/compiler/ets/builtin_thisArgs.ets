@@ -24,11 +24,9 @@ Class MyClass {
 /* @@? 17:3 Error Semantic error ESE0143: Unresolved reference compare */
 /* @@? 17:17 Error Syntax error ESY0228: Unexpected token, expected ')'. */
 /* @@? 17:19 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 17:19 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 17:19 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
-/* @@? 17:25 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 17:27 Error Syntax error ESY0227: Unexpected token 'index'. */
-/* @@? 17:33 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@? 17:11 Error Semantic error ESE0143: Unresolved reference value */
+/* @@? 17:27 Error Semantic error ESE0143: Unresolved reference index */
+/* @@? 17:32 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 17:33 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
 /* @@? 17:39 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 17:41 Error Syntax error ESY0227: Unexpected token 'arr'. */

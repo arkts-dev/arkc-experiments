@@ -874,6 +874,10 @@ ArenaVector<ir::Expression *> Parser::ParseCallExpressionArguments(bool &trailin
         lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE,
         [this, &trailingComma, &arguments](bool &) {
             trailingComma = false;
+            if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
+                LogUnexpectedToken(lexer_->GetToken());
+                return false;
+            }
             ir::Expression *argument {};
             if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD) {
                 argument = ParseSpreadElement();

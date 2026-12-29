@@ -718,7 +718,6 @@ bool Parser::TryEatTypeKeyword()
     return res;
 }
 
-// Satisfy the  code checker
 static void UpdateSourceEndIfNeeded(lexer::Lexer *lexer, lexer::SourcePosition *sourceEnd)
 {
     if (sourceEnd != nullptr) {
@@ -726,7 +725,21 @@ static void UpdateSourceEndIfNeeded(lexer::Lexer *lexer, lexer::SourcePosition *
     }
 }
 
-bool Parser::ParseList(std::optional<lexer::TokenType> termToken, lexer::NextTokenFlags flags,
+static bool CanRecoverMissingComma(lexer::Lexer *lexer)
+{
+    auto const &token = lexer->GetToken();
+    if (token.NewLine() || !token.IsLiteral()) {
+        return false;
+    }
+    // Require evidence of another list element. A sequence of bare words may be
+    // part of an already malformed element or the beginning of a new statement.
+    auto next = lexer->Lookahead();
+    return next == lexer::LEX_CHAR_COMMA || next == lexer::LEX_CHAR_RIGHT_PAREN ||
+           next == lexer::LEX_CHAR_RIGHT_SQUARE || next == lexer::LEX_CHAR_RIGHT_BRACE ||
+           next == lexer::LEX_CHAR_COLON || next == lexer::LEX_CHAR_LEFT_SQUARE;
+}
+
+bool Parser::ParseList(lexer::TokenType termToken, lexer::NextTokenFlags flags,
                        const std::function<bool(bool &typeKeywordOnSpecifier)> &parseElement,
                        lexer::SourcePosition *sourceEnd, ParseListOptions parseListOptions)
 {
@@ -742,6 +755,13 @@ bool Parser::ParseList(std::optional<lexer::TokenType> termToken, lexer::NextTok
         }
         auto savedPos = lexer_->Save();
         auto elemSuccess = parseElement(typeKeywordOnSpecifier);
+        // Keep a malformed numeric suffix such as GH in 0xABCDEFGH within one element.
+        if (savedPos.GetToken().Type() == lexer::TokenType::LITERAL_NUMBER &&
+            savedPos.GetToken().End().index == Lexer()->GetToken().Start().index && Lexer()->GetToken().IsLiteral()) {
+            LogUnexpectedToken(Lexer()->GetToken());
+            Lexer()->NextToken(flags);
+            success = false;
+        }
         bool hasSep = false;
         if (Lexer()->GetToken().Type() == sep) {
             Lexer()->NextToken(flags);
@@ -755,7 +775,7 @@ bool Parser::ParseList(std::optional<lexer::TokenType> termToken, lexer::NextTok
             }
             continue;
         }
-        if (termToken == Lexer()->GetToken().Type() || (!termToken.has_value() && !hasSep)) {
+        if (termToken == Lexer()->GetToken().Type()) {
             if (hasSep && (parseListOptions & ParseListOptions::ALLOW_TRAILING_SEP) == 0U) {
                 LogError(diagnostic::TRAILING_COMMA_NOT_ALLOWED);
             }
@@ -764,21 +784,16 @@ bool Parser::ParseList(std::optional<lexer::TokenType> termToken, lexer::NextTok
         if (hasSep) {
             continue;
         }
-        if (termToken.has_value()) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM_OR_PARAM,
-                     {lexer::TokenToString(sep), lexer::TokenToString(termToken.value())});
-        } else {
-            LogExpectedToken(sep);
+        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM_OR_PARAM,
+                 {lexer::TokenToString(sep), lexer::TokenToString(termToken)});
+        if (savedPos == lexer_->Save() || !CanRecoverMissingComma(Lexer())) {
+            UpdateSourceEndIfNeeded(Lexer(), sourceEnd);
+            return false;
         }
-        UpdateSourceEndIfNeeded(Lexer(), sourceEnd);
-
-        // comma or terminator not found
-        return false;
+        success = false;
     }
-    if (termToken) {
-        UpdateSourceEndIfNeeded(Lexer(), sourceEnd);
-        ExpectToken(termToken.value());
-    }
+    UpdateSourceEndIfNeeded(Lexer(), sourceEnd);
+    ExpectToken(termToken);
     return success;
 }
 

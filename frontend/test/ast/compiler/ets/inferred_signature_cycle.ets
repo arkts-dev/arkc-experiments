@@ -28,5 +28,4 @@ class MutualReturnCycle {
 
 /* @@? 17:5 Error Semantic error ESE292623: An explicit return type is required for recursive function 'read'. */
 /* @@? 21:9 Error Semantic error ESE292623: An explicit return type is required for recursive function 'value'. */
-/* @@? 21:31 Warning Warning W0023: Reading the value of the property inside its getter may lead to an endless loop. */
 /* @@? 25:5 Error Semantic error ESE292623: An explicit return type is required for recursive function 'first'. */

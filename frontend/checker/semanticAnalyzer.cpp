@@ -2342,23 +2342,6 @@ static void CheckDerivedStaticMemberAccess(Checker *checker, const varbinder::Va
     checker->LogDiagnostic(diagnostic::STATIC_PROP_INHERITANCE, {ident->Name(), declaringType}, ident->Start());
 }
 
-static void CheckRecursiveAccessor(Checker *checker, ir::MemberExpression const *member, PropertySearchFlags flags)
-{
-    if (!checker->IsCheckingSource() || !IsInstanceThis(member->Object())) {
-        return;
-    }
-    auto const *fn = util::Helpers::GetContainingFunction(member);
-    auto const *name = member->Property()->AsIdentifier();
-    if (fn == nullptr || !fn->IsGetterOrSetter() || fn->Id() == nullptr || fn->Id()->Name() != name->Name()) {
-        return;
-    }
-    if (fn->IsGetter() && (flags & PropertySearchFlags::IS_GETTER) != 0) {
-        checker->LogDiagnostic(diagnostic::GETTER_LOOP, name->Start());
-    } else if (fn->IsSetter() && (flags & PropertySearchFlags::IS_SETTER) != 0) {
-        checker->LogDiagnostic(diagnostic::SETTER_LOOP, name->Start());
-    }
-}
-
 // checker->NOLINTNEXTLINE(readability-function-size)
 static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
                                                            ir::MemberExpression const *memberExpr, ObjectType *target,
@@ -2381,9 +2364,6 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
     }
 
     const bool preferClassPropertyAccessor = prop != nullptr && checker->IsVariableGetterSetterClassProperty(prop);
-    if (!preferClassPropertyAccessor) {
-        CheckRecursiveAccessor(checker, memberExpr, searchFlag);
-    }
     // A generated property can resolve to its physical backing field. Only
     // method bindings represent accessor operations; preserve an actual field.
     if (preferClassPropertyAccessor && checker->IsVariableGetterSetter(prop) &&
@@ -4499,11 +4479,6 @@ checker::Type *NodeChecker::CheckMember(ir::MemberExpression *expr, Type *extrac
     }
 
     baseType = NamedMemberReceiver(baseType);
-
-    if (checker->IsPromiseType(baseType) &&
-        expr->Property()->AsIdentifier()->Name().Is(compiler::Signatures::AWAIT_SYNC)) {
-        checker->LogDiagnostic(diagnostic::AWAIT_ASYNC_USAGE, {}, expr->Start());
-    }
 
     if (baseType->IsArrayType()) {
         if (expr->Property()->AsIdentifier()->Name().Is("length")) {

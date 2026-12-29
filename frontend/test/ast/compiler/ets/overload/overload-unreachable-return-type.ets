@@ -22,6 +22,6 @@ function choose2(a: number): number { return 1; }
 function choose3(a: string|number): boolean { return true; }
 function choose3(a: string): object { return {}; }
 
-/* @@? 17:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double) => String' will never be selected for a call, as the preceding entity with the signature '(a: String|Double) => Boolean' prevails. */
-/* @@? 20:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Double) => Double' will never be selected for a call, as the preceding entity with the signature '(a: String|Double) => Boolean' prevails. */
-/* @@? 23:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: String) => Object' will never be selected for a call, as the preceding entity with the signature '(a: String|Double) => Boolean' prevails. */
+/* @@? 17:10 Warning Warning W2323: Overload '(a: Double) => String' is unreachable. The earlier overload '(a: String|Double) => Boolean' accepts every matching call. */
+/* @@? 20:10 Warning Warning W2323: Overload '(a: Double) => Double' is unreachable. The earlier overload '(a: String|Double) => Boolean' accepts every matching call. */
+/* @@? 23:10 Warning Warning W2323: Overload '(a: String) => Object' is unreachable. The earlier overload '(a: String|Double) => Boolean' accepts every matching call. */

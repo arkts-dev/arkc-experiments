@@ -19,7 +19,4 @@ class URIError extends /* @@ label */WebAssembly /* @@ label1 */{
 
 /* @@@ label Error Semantic error ESE0371: Cannot find type 'WebAssembly'. */
 /* @@@ label1 Error Semantic error ESE0349: Class 'URIError' is already defined. */
-/* @@? 17:26 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 17:26 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 17:27 Error Syntax error ESY0227: Unexpected token '6'. */
-/* @@? 17:28 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 17:25 Error Syntax error ESY49888: Indexed access types are not supported. */

@@ -768,6 +768,9 @@ void Checker::AssignTypeParameterConstraints(ir::TSTypeParameterDeclaration cons
 
 static bool CheckDefaultTypeParameter(Checker *checker, const ir::TSTypeParameter *param, TypeSet &typeParameterDecls)
 {
+    if (param->Name()->IsErrorPlaceHolder()) {
+        return false;
+    }
     bool ok = true;
     const auto typeParamVar = param->Name()->Variable();
     if (typeParameterDecls.count(typeParamVar) != 0U) {

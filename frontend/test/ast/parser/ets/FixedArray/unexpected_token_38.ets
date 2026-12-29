@@ -23,8 +23,4 @@ let func3: (f: (a: number, b: string) => FixedArray<number>): FixedArray<number>
 // let func3: (f: (a: number, b: string) => FixedArray<number>): FixedArray<number>) => (a: number, b: boolean) => true;
 
 
-/* @@? 22:61 Error Syntax error ESY0227: Unexpected token '=>'. */
-/* @@? 22:61 Error Syntax error ESY0228: Unexpected token, expected '=>'. */
-/* @@? 22:63 Error Syntax error ESY0227: Unexpected token 'FixedArray'. */
-/* @@? 22:82 Error Syntax error ESY0227: Unexpected token '=>'. */
-/* @@? 22:82 Error Syntax error ESY0016: Unexpected token. */
+/* @@? 22:61 Error Syntax error ESY0230: Expected '=>', got ':'. */

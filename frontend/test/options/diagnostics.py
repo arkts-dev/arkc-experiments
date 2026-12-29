@@ -391,6 +391,8 @@ def check_modifiers(root):
 
 
 def check_assignment_targets(root):
+    output = compile_source(root / "top.ets", "function foo(x: int): void { this.x = x; }")
+    assert codes(output) == ["ESE0203"], output
     for left, op in (("1", "="), ("a.n + 1", "="), ("a?.n", "+="), ("(a as A)", "="),
                      ("a.f()", "*="), ("{n: 1}", "="), ("{n}", "=")):
         output = compile_source(root / "bad.ets", f"""
@@ -404,6 +406,126 @@ function g(a: A, n: int): void {{ let x = {left} {op} missing }}
 class A { n: int = 0 }
 function f(a: A, n: int): void { [n] = [1]; n += 1; a.n = n }
 """, succeeds=True)
+
+
+def check_token_recovery(root):
+    for statement, error in (
+        ("type F = (x: int): int", "ESY0230"),
+        ("type F = (x: int);", "ESY0230"),
+        ("type F = (x: int) int", "ESY0230"),
+        ("let a: int[ = [2, 3]", "ESY0230"),
+        ("type F<T> = FixedArray<out T>", "ESY0098"),
+        ("type F<T> = FixedArray<FixedArray<in T>>", "ESY0098"),
+        ("class A<T> {} let a = new A<out int>()", "ESY0098"),
+        ("class A<T> {} let a = new A<in int>()", "ESY0098"),
+        ("type F<T> = FixedArray<Object T>", "ESY0230"),
+        ("let x: FixedArray<...number>", "ESY0138"),
+        ('enum B Red = "x", Green = "y" }', "ESY0230"),
+        ("enum B: int Red = 1, Blue = 2 }", "ESY0230"),
+        ("enum B ( Red = 1, Blue = 2 }", "ESY0230"),
+        ("enum B { Red, Red }", "ESE0351"),
+        ("let a: 8 as number = 8 as number", "ESY0138"),
+        ("type A<T, K> = T[K]", "ESY49888"),
+        ("type A<T> = T[0]", "ESY49888"),
+        ('type A<T> = T["key"]', "ESY49888"),
+        ("let a: int[] = [1 2, 3]", "ESY0229"),
+        ("function f(a:int b:int):void {}", "ESY0229"),
+        ("function f(x:int):void {} f(,1)", "ESY0227"),
+        ("function f(x:int,y:int):void {} f(1,,2)", "ESY0227"),
+        ("function f(x:int,y:int):void {} f(1 2)", "ESY0229"),
+        ("let n = new Long(0xABCDEFGH)", "ESY0227"),
+        ("function f(x:boolean):void {} f('x' instanceof 1)", "ESY0138"),
+    ):
+        output = compile_source(root / "bad.ets", statement + "\nfunction later():int { return unknown; }")
+        assert codes(output) == [error, "ESE0143"] and "unknown" in output, (statement, output)
+        if statement.endswith(": int"):
+            assert "Expected '=>', got ':'." in output, output
+    for declaration in ("class C<1,2> {}", "function f<1,2>():void {}", "interface I<1,2> {}",
+                        "type Alias<1,2> = int"):
+        output = compile_source(root / "params.ets", declaration)
+        assert codes(output) == ["ESY0224", "ESY0224"] and "*ERROR_" not in output, output
+    output = compile_source(root / "params.ets", "class C<1,T,T,2> { x: Missing; }")
+    assert codes(output) == ["ESY0224", "ESE0182", "ESY0224", "ESE0371"], output
+    assert "Duplicate type parameter 'T'." in output and "*ERROR_" not in output, output
+    for members in ("3, 5, Z", "3 = 1, 5 = 2, Z", "= 1, = 2, Z", ", , Z"):
+        output = compile_source(root / "enum.ets", f"enum E {{ {members} }}")
+        assert codes(output) == ["ESY0224", "ESY0224"] and "*ERROR_" not in output, output
+    compile_source(root / "ok.ets", """
+class out {}
+class A<T> {}
+let a = new A<out>()
+type F = (x: int) => int
+function call(f: F, arg: int): int { return f(arg) }
+function test(): int { return call((x: int) => x, 1,) }
+""", succeeds=True)
+
+
+def check_member_warnings(root):
+    source = """
+class Counter {
+    get value(): int { return ++this.value; }
+    set value(v: int) { this.value += v; }
+    static get count(): int { return Counter.count; }
+}
+function wait<T extends Promise<int>>(p: T): int { return p.awaitSync(); }
+interface I { name: string; }
+function make(): I { return { "name": "one" }; }
+"""
+    output = compile_source(root / "warn.ets", source, succeeds=True)
+    assert codes(output) == ["W0023", "W0024", "W0023", "W0067", "W98268"], output
+    output = compile_source(root / "off.ets", source, "--ets-semantic-lint=false",
+                            "--warnings-as-errors", succeeds=True)
+    assert not codes(output), output
+    compile_source(root / "valid.ets", """
+class A {
+    awaitSync(): int { return 1; }
+    get value(): int { return this.awaitSync(); }
+}
+class B extends A {
+    override get value(): int { return super.value + new A().value; }
+}
+function make(): Map<string, int> { return { "name": 1 }; }
+""", "--warnings-as-errors", succeeds=True)
+
+    suppressed = """
+class A {}
+class B extends A {}
+class C {
+    f(a: A): void {}
+    // @SuppressWarnings("unreachable-overload")
+    f(b: B): void {}
+    // @SuppressWarnings("W0023")
+    get x(): int { return this.x; }
+    // @SuppressWarnings("recursive-setter")
+    set x(v: int) { this.x = v; }
+}
+// @SuppressWarnings("await-sync")
+function wait(p: Promise<int>): int { return p.awaitSync(); }
+interface I { name: string; }
+// @SuppressWarnings("string-property-name")
+function make(): I { return { "name": "one" }; }
+"""
+    for mode in ("true", "false"):
+        compile_source(root / "suppressed.ets", suppressed, f"--ets-semantic-lint={mode}",
+                       "--warnings-as-errors", succeeds=True)
+
+
+def check_failed_argument_type(root):
+    for call, extra in (("f(a, 1)", []), ("f(a, missing)", ["ESE0143"]), ("f(a)", ["ESE0124"]),
+                        ("unknown(a, 1)", ["ESE0143"])):
+        output = compile_source(root / "failed.ets", f"""
+function f<T>(x: T, y: T): void {{}}
+function use(a: Missing): void {{ {call} }}
+""")
+        assert codes(output) == ["ESE0371", *extra], (call, output)
+    output = compile_source(root / "invalid.ets", """
+class A<T> {}
+function g(x: A<int>): void {
+    let dst: A<out int> = x
+    arktest.assertEQ(dst, x)
+}
+""")
+    assert codes(output) == ["ESY0098"], output
 
 
 def check_overload_warnings(root):
@@ -859,6 +981,9 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     check_operators(root / "operators")
     check_assignment_targets(root / "targets")
     check_overload_warnings(root / "overloads")
+    check_failed_argument_type(root / "bad-argument")
+    check_token_recovery(root / "recovery")
+    check_member_warnings(root / "members")
     check_field_types(root / "fields")
     check_recovery_dumps(root / "dumps")
     check_invalid_declarations(root / "declarations")

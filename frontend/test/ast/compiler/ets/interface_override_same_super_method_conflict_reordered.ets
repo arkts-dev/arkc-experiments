@@ -22,4 +22,4 @@ interface C extends I {
     foo(p: C): void
 }
 
-/* @@? 22:5 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(p: C) => undefined' will never be selected for a call, as the preceding entity with the signature '(p: I) => undefined' prevails. */
+/* @@? 22:5 Warning Warning W2323: Overload '(p: C) => undefined' is unreachable. The earlier overload '(p: I) => undefined' accepts every matching call. */

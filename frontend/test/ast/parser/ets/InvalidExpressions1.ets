@@ -38,9 +38,7 @@ a?.[1+2);
 let a = [1, 2, 3);
 
 /* @@? 16:16 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 16:18 Error Syntax error ESY0227: Unexpected token '2'. */
 /* @@? 16:18 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
-/* @@? 16:19 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 18:3 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 18:3 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
 /* @@? 18:6 Error Syntax error ESY0227: Unexpected token ','. */

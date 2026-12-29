@@ -24,7 +24,4 @@ let func3: (f: (a: number, b: string) => number[]): number[] => (a: number, b: b
 
 
 
-/* @@? 22:51 Error Syntax error ESY0228: Unexpected token, expected '=>'. */
-/* @@? 22:51 Error Syntax error ESY0227: Unexpected token '=>'. */
-/* @@? 22:53 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 22:62 Error Syntax error ESY0227: Unexpected token '=>'. */
+/* @@? 22:51 Error Syntax error ESY0230: Expected '=>', got ':'. */

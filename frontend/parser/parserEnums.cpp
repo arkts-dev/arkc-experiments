@@ -38,24 +38,47 @@ ir::Statement *Parser::ParseEnumDeclaration()
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
         auto options = TypeAnnotationParsingOptions::REPORT_ERROR;
         annotation = ParseTypeAnnotation(&options);
-    } else if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
     }
-    Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+
+    using TT = lexer::TokenType;
+    auto const opening = Lexer()->GetToken().Type();
+    if (opening != TT::PUNCTUATOR_LEFT_BRACE && !(opening == TT::EOS && key->IsErrorPlaceHolder())) {
+        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {"{", Lexer()->GetToken().ToString()});
+    }
+    bool const hasOpener = opening == TT::PUNCTUATOR_LEFT_BRACE || opening == TT::PUNCTUATOR_LEFT_PARENTHESIS ||
+                           opening == TT::PUNCTUATOR_LEFT_SQUARE_BRACKET;
+    if (hasOpener) {
+        Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+    }
 
     ArenaVector<ir::AstNode *> members(Allocator()->Adapter());
     auto const parseMember = [this, &members](bool &) {
+        auto const &token = Lexer()->GetToken();
+        if (token.Type() == lexer::TokenType::PUNCTUATOR_COMMA ||
+            token.Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+            LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {token.ToString()});
+            if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SUBSTITUTION)) {
+                ParseEnumExpression();
+            }
+            return false;
+        }
         auto *name = ExpectIdentifier(false, true);
         auto *init =
             Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SUBSTITUTION) ? ParseEnumExpression() : nullptr;
+        if (name->IsErrorPlaceHolder()) {
+            return false;
+        }
         auto *member = AllocNode<ir::TSEnumMember>(name, init, init == nullptr);
         member->SetRange({name->Start(), init == nullptr ? name->End() : init->End()});
         members.push_back(member);
         return true;
     };
-    lexer::SourcePosition end;
-    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT, parseMember, &end,
-              ParseListOptions::ALLOW_TRAILING_SEP);
+    // After a missing brace, keep a plausible first member or leave the next declaration to its owner.
+    auto end = Lexer()->GetToken().Start();
+    if (hasOpener || opening == TT::LITERAL_IDENT || opening == TT::PUNCTUATOR_RIGHT_BRACE) {
+        ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT, parseMember, &end,
+                  ParseListOptions::ALLOW_TRAILING_SEP);
+    }
     auto *decl = AllocNode<ir::TSEnumDeclaration>(
         Allocator(), key, std::move(members),
         ir::TSEnumDeclaration::ConstructorFlags {false, false, InAmbientContext()}, annotation);

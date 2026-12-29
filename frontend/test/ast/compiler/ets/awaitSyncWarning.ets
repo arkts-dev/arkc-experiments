@@ -17,4 +17,4 @@
  p.awaitSync()
 
 
-/* @@? 17:2 Warning Warning W0067: Avoid using the awaitSync method unless it is absolutely necessary: please refer to its description in standard library documentation to make sure that you fully understand the implications and consequences. */
+/* @@? 17:2 Warning Warning W0067: Promise.awaitSync() blocks the current worker and can deadlock if the promise needs that worker. */

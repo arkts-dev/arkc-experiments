@@ -38,4 +38,4 @@ function main(): int {
     return 0;
 }
 
-/* @@? 30:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(x: D) => String' will never be selected for a call, as the preceding entity with the signature '(x: I) => String' prevails. */
+/* @@? 30:10 Warning Warning W2323: Overload '(x: D) => String' is unreachable. The earlier overload '(x: I) => String' accepts every matching call. */

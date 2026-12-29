@@ -20,4 +20,3 @@ export {foo1 /* @@ label */foo2/* @@ label1 */}
 
 
 /* @@@ label Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
-/* @@@ label1 Error Syntax error ESY0227: Unexpected token '}'. */

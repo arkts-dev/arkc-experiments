@@ -704,6 +704,10 @@ std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> Parser::ParseTy
         *options |= TypeAnnotationParsingOptions::ALLOW_WILDCARD;
         typeParamInst = ParseTypeParameterInstantiation(options);
         *options &= ~(TypeAnnotationParsingOptions::ALLOW_WILDCARD);
+        // A malformed argument list is not an omitted argument list.
+        if (typeParamInst == nullptr && (*options & TypeAnnotationParsingOptions::REPORT_ERROR) != 0) {
+            return {nullptr, nullptr};
+        }
     }
 
     return {typeName, typeParamInst};

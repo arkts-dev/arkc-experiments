@@ -15,6 +15,4 @@
 
 enum a
 
-
-/* @@ label *//* @@? 20:79 Error Syntax error ESY0228: Unexpected token, expected '{'. */
-/* @@? 20:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 18:79 Error Syntax error ESY0230: Expected '{', got 'end of stream'. */

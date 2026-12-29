@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "checker/accessorResolution.h"
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
 #include "checker/declarations.h"
@@ -23,12 +24,14 @@
 #include "checker/typePrinter.h"
 #include "checker/types/ets/enumType.h"
 #include "checker/types/ets/methodType.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/semanticLint.h"
 #include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"
+#include "generated/signatures.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -45,6 +48,7 @@
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
+#include "ir/expressions/objectExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/doWhileStatement.h"
@@ -218,10 +222,30 @@ static void CheckOverloadOrder(checker::Checker *checker, ir::MethodDefinition *
         auto earlier = std::find_if(signatures.begin(), later,
                                     [&](auto *candidate) { return EarlierOverloadCovers(checker, candidate, *later); });
         if (earlier != later) {
-            checker->LogDiagnostic(diagnostic::OVERLOAD_UNREACHABLE_WARNING,
+            checker->LogDiagnostic(diagnostic::LINT_UNREACHABLE_OVERLOAD,
                                    {checker::TypePrinter::ToString(*later), checker::TypePrinter::ToString(*earlier)},
                                    (*later)->Function()->Id()->Start());
         }
+    }
+}
+
+static void CheckRecursiveAccessor(checker::Checker *checker, ir::MemberExpression const *member)
+{
+    auto const *access = member->Accessors();
+    if (access == nullptr) {
+        return;
+    }
+    auto const *function = util::Helpers::GetContainingFunction(member);
+    if (function == nullptr || !function->IsGetterOrSetter()) {
+        return;
+    }
+    // A compound update can invoke both accessors. Only one can be the enclosing function.
+    auto const *selected = function->IsGetter() ? access->Getter() : access->Setter();
+    if (selected != nullptr && selected->Function() == function &&
+        (selected->HasSignatureFlag(checker::SignatureFlags::STATIC) || checker::IsInstanceThis(member->Object()))) {
+        checker->LogDiagnostic(function->IsGetter() ? diagnostic::LINT_RECURSIVE_GETTER
+                                                    : diagnostic::LINT_RECURSIVE_SETTER,
+                               member->Property()->Start());
     }
 }
 
@@ -353,7 +377,16 @@ public:
     void VisitMemberExpression(ir::MemberExpression *node) override
     {
         auto *receiver = node->ReceiverType();
-        if (IsSourceNode(node) && receiver != nullptr && receiver->IsUnionType() &&
+        bool const source = IsSourceNode(node);
+        if (source && !node->IsComputed()) {
+            CheckRecursiveAccessor(checker_, node);
+            if (node->Property()->AsIdentifier()->Name().Is(Signatures::AWAIT_SYNC) && receiver != nullptr &&
+                receiver->IsObjectType() &&
+                receiver->AsObjectType()->GetOriginalBaseType() == checker_->GlobalBuiltinPromiseType()) {
+                checker_->LogDiagnostic(diagnostic::LINT_AWAIT_SYNC, node->Start());
+            }
+        }
+        if (source && receiver != nullptr && receiver->IsUnionType() &&
             !node->GetComponentTypeMemberAccessors().empty()) {
             auto *type = node->TsType();
             if (!node->IsComputed() && type != nullptr && type->IsMethodType()) {
@@ -405,6 +438,10 @@ public:
 
     void VisitProperty(ir::Property *node) override
     {
+        if (IsSourceNode(node) && node->Key()->IsStringLiteral() && node->Parent()->IsObjectExpression() &&
+            node->Parent()->AsObjectExpression()->MapEntries() == nullptr) {
+            checker_->LogDiagnostic(diagnostic::LINT_STRING_PROPERTY_NAME, node->Start());
+        }
         CheckConversion(node->Value(), node->TsType());
         Iterate(node);
     }

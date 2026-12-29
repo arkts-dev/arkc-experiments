@@ -1504,6 +1504,14 @@ static void LogOverloadMismatch(Checker *checker, Span<Signature const *const> s
                                std::string_view signatureKind, util::StringView sourceName = util::StringView(),
                                bool hasFactory = false)
 {
+    // A previous error can leave an argument untyped before the call is checked.
+    // It gives no evidence against the overloads. Arity and lookup are independent.
+    if (!signatures.Empty() && std::any_of(arguments.begin(), arguments.end(), [](auto *argument) {
+            auto *type = argument->TsType();
+            return type != nullptr && !NeedsArgumentContext(argument) && ContainsTypeError(type);
+        })) {
+        return;
+    }
     std::string name = sourceName.Mutf8();
     if (name.empty()) {
         if (arguments.empty() || signatures.Empty()) {

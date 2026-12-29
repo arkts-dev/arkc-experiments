@@ -34,9 +34,8 @@ class C {
 /* @@? 20:16 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 20:19 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 20:19 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 20:20 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 20:20 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 20:21 Error Syntax error ESY0227: Unexpected token ':'. */
+/* @@? 20:20 Error Syntax error ESY0194: This parameter requires an explicit type. */
+/* @@? 20:22 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 20:22 Error Syntax error ESY0227: Unexpected token '<'. */
 /* @@? 20:24 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 20:25 Error Syntax error ESY0227: Unexpected token 'extends'. */
@@ -65,9 +64,7 @@ class C {
 /* @@? 24:12 Error Semantic error ESE0143: Unresolved reference foo2 */
 /* @@? 24:23 Error Semantic error ESE0371: Cannot find type 'U'. */
 /* @@? 24:26 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 24:26 Error Syntax error ESY0227: Unexpected token 'c'. */
 /* @@? 24:26 Error Semantic error ESE0143: Unresolved reference c */
-/* @@? 24:27 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 24:28 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 24:30 Error Semantic error ESE0143: Unresolved reference U */
 /* @@? 24:32 Error Syntax error ESY0227: Unexpected token 'extends'. */

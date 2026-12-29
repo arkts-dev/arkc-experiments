@@ -19,12 +19,4 @@ function main(): void {
 }
 
 
-/* @@? 18:21 Error Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument. */
 /* @@? 18:32 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 18:32 Error Syntax error ESY0228: Unexpected token, expected '>'. */
-/* @@? 18:32 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
-/* @@? 18:32 Error Syntax error ESY0227: Unexpected token '>'. */
-/* @@? 18:35 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 18:35 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
-/* @@? 18:42 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 18:44 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */

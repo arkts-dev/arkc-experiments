@@ -443,9 +443,7 @@ static std::optional<util::StringView> GetNameForProperty(Checker *checker, ir::
 {
     auto *key = propExpr->AsProperty()->Key();
     auto name = GetPropertyNameFromKey(key);
-    if (key->IsStringLiteral()) {
-        checker->LogDiagnostic(diagnostic::CLASS_COMPOSITE_KEY_USE_STRING, {}, propExpr->Start());
-    } else if (!name.has_value()) {
+    if (!name.has_value()) {
         if (!key->IsIdentifier()) {
             checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_KEY, {}, propExpr->Start());
         }

@@ -22,6 +22,4 @@ class A {
 
 /* @@@ A_a Error Syntax error ESY0138: Invalid Type. */
 /* @@@ A_b Error Syntax error ESY0138: Invalid Type. */
-/* @@@ A_b Error Syntax error ESY0227: Unexpected token 'false'. */
 /* @@@ A_c Error Syntax error ESY0138: Invalid Type. */
-/* @@@ A_c Error Syntax error ESY0227: Unexpected token '1'. */

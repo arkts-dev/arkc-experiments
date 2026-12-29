@@ -46,9 +46,7 @@ let broken2: AnotherBroken<xny>;
 /* @@? 27:27 Error Semantic error ESE0371: Cannot find type 'InvalidInterface'. */
 /* @@? 30:46 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 31:14 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 32:26 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 32:26 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 32:27 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 32:25 Error Syntax error ESY49888: Indexed access types are not supported. */
 /* @@? 36:27 Error Semantic error ESE0371: Cannot find type 'UndefinedInterface'. */
 /* @@? 39:25 Error Semantic error ESE0371: Cannot find type 'xny'. */
 /* @@? 40:28 Error Semantic error ESE0371: Cannot find type 'xny'. */

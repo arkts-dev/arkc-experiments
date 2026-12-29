@@ -40,15 +40,7 @@ foo(,)
 /* @@? 24:15 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 28:9 Error Syntax error ESY167720: An array literal cannot contain omitted elements. */
 /* @@? 32:10 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 32:11 Error Syntax error ESY0227: Unexpected token 'a'. */
-/* @@? 32:11 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 32:15 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 33:10 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 34:5 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 34:6 Error Syntax error ESY0227: Unexpected token 'a'. */
-/* @@? 34:6 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 34:10 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 35:10 Error Syntax error ESY0227: Unexpected token 'a'. */
 /* @@? 35:10 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 35:14 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 36:5 Error Syntax error ESY0227: Unexpected token ','. */

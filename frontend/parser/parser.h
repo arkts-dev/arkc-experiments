@@ -395,7 +395,7 @@ private:
     }
 
     bool TryEatTypeKeyword();
-    bool ParseList(std::optional<lexer::TokenType> termToken, lexer::NextTokenFlags flags,
+    bool ParseList(lexer::TokenType termToken, lexer::NextTokenFlags flags,
                    const std::function<bool(bool &typeKeywordOnSpecifier)> &parseElement,
                    lexer::SourcePosition *sourceEnd = nullptr,
                    ParseListOptions parseListOptions = ParseListOptions::NO_OPT);

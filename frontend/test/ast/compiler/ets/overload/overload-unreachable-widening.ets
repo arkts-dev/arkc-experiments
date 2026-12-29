@@ -33,8 +33,8 @@ function choose5(value: Color): void {}
 function choose6(value: Color): void {}
 function choose6(value: int): void {}
 
-/* @@? 19:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Long) => undefined' prevails. */
-/* @@? 22:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Long) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double) => undefined' prevails. */
-/* @@? 25:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double) => undefined' prevails. */
-/* @@? 28:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Float) => undefined' will never be selected for a call, as the preceding entity with the signature '(a: Double) => undefined' prevails. */
-/* @@? 31:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(value: Color) => undefined' will never be selected for a call, as the preceding entity with the signature '(value: Int) => undefined' prevails. */
+/* @@? 19:10 Warning Warning W2323: Overload '(a: Int) => undefined' is unreachable. The earlier overload '(a: Long) => undefined' accepts every matching call. */
+/* @@? 22:10 Warning Warning W2323: Overload '(a: Long) => undefined' is unreachable. The earlier overload '(a: Double) => undefined' accepts every matching call. */
+/* @@? 25:10 Warning Warning W2323: Overload '(a: Int) => undefined' is unreachable. The earlier overload '(a: Double) => undefined' accepts every matching call. */
+/* @@? 28:10 Warning Warning W2323: Overload '(a: Float) => undefined' is unreachable. The earlier overload '(a: Double) => undefined' accepts every matching call. */
+/* @@? 31:10 Warning Warning W2323: Overload '(value: Color) => undefined' is unreachable. The earlier overload '(value: Int) => undefined' accepts every matching call. */

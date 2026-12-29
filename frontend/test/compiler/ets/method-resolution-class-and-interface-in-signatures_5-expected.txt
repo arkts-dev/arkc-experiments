@@ -2204,4 +2204,4 @@
     }
   }
 }
-[method-resolution-class-and-interface-in-signatures_5.ets:32:10] Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(x: B) => String' will never be selected for a call, as the preceding entity with the signature '(x: I) => String' prevails.
+[method-resolution-class-and-interface-in-signatures_5.ets:32:10] Warning W2323: Overload '(x: B) => String' is unreachable. The earlier overload '(x: I) => String' accepts every matching call.

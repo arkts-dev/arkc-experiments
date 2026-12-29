@@ -63,9 +63,6 @@ let var6: [a0: , a1: ];
 /* @@? 30:23 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 30:26 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 32:19 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
-/* @@? 32:19 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 32:19 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
-/* @@? 32:25 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 35:21 Error Syntax error ESY0044: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
 /* @@? 38:12 Error Semantic error ESE0371: Cannot find type 'a0'. */
 /* @@? 38:14 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */

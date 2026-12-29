@@ -25,9 +25,4 @@ async function foo() {
 /* @@? 16:30 Error Semantic error ESE0143: Unresolved reference byteFunc */
 /* @@? 17:41 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 17:41 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 17:41 Error Syntax error ESY0230: Expected '=>', got 'identification literal'. */
-/* @@? 17:48 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 17:50 Error Syntax error ESY0227: Unexpected token 'Object'. */
-/* @@? 17:50 Error Semantic error ESE0132: The type of parameter 'Object' cannot be inferred */
-/* @@? 18:12 Error Semantic error ESE0143: Unresolved reference value */
-/* @@? 20:2 Error Syntax error ESY0227: Unexpected token ')'. */
+/* @@? 17:41 Error Syntax error ESY0219: A required parameter cannot follow an optional parameter. */

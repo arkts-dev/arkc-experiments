@@ -17,11 +17,4 @@ let x: int[ = [1,2,3]
 let y: int = x [0]
 
 
-/* @@? 16:13 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 16:13 Error Syntax error ESY0227: Unexpected token ']'. */
-
-/* @@? 16:17 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 16:18 Error Syntax error ESY0227: Unexpected token '2'. */
-/* @@? 16:19 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 16:20 Error Syntax error ESY0227: Unexpected token '3'. */
-/* @@? 16:21 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 16:13 Error Syntax error ESY0230: Expected ']', got '='. */

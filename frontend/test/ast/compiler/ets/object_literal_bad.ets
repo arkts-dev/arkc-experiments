@@ -18,4 +18,4 @@ class A {
 }
 
 let a : A = { "age" : 30}
-/* @@? 20:15 Warning Warning W98268: Key in class composite should be identifier, the use of strings as keys will be deprecated soon */
+/* @@? 20:15 Warning Warning W98268: Use an identifier for the property name in this object literal. */

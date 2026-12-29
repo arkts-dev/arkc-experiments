@@ -46,5 +46,5 @@ class CounterWithStorage {
     }
 }
 
-/* @@? 21:14 Warning Warning W0024: Assigning new value to the property inside its setter may lead to an endless loop. */
-/* @@? 31:18 Warning Warning W0024: Assigning new value to the property inside its setter may lead to an endless loop. */
+/* @@? 21:14 Warning Warning W0024: Writing this property calls its setter recursively. */
+/* @@? 31:18 Warning Warning W0024: Writing this property calls its setter recursively. */
