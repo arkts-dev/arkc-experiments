@@ -357,7 +357,7 @@ class ThreeLevelChild extends ThreeLevelParent {
 }
 
 class OverridePropChild extends OverridePropParent {
-    prop: string = 'child';
+    constructor() { this.prop = 'child'; }
 }
 
 class TwoLevelParent {

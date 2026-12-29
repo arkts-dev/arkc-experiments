@@ -22,9 +22,8 @@ class Base {
 }
 
 class Derived extends Base {
-    field1: string = "Derived";
-
     constructor() {
+        this.field1 = "Derived";
         arktest.assertEQ(this.field1, "Derived");
     }
 }

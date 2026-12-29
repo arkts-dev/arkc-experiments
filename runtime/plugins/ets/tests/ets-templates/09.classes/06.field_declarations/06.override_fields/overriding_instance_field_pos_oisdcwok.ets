@@ -16,12 +16,7 @@ limitations under the License.
 {% for c in cases %}
 
 /*---
-desc: >-
-    When extending a class, an instance field declared in a superclass
-    can be overridden by a same-name, same-type field.
-    The new declaration adds no new field to the class type but allows
-    changing field initialization.
-params: overriding in second derived class with override keyword
+desc: Initialize a public field inherited through an intermediate class.
 ---*/
 
 class Base {
@@ -32,7 +27,7 @@ class A extends Base {
 }
 
 class B extends A {
-  override field: {{c.check_type}} = {{c.override_value}}
+  constructor() { this.field = {{c.override_value}} }
 }
 
 function get_field(a: Base): {{c.check_type}} {

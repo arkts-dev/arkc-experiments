@@ -32,14 +32,14 @@ class B<U> extends A<U> {}
 class C<U> extends A<U> {}
 
 class Base<T> {
-  f: {{c.base_type}}
+  protected f: {{c.base_type}}
   constructor() {
     this.f = new {{c.base_type}}()
   }
 }
 
 class D<T> extends Base<T> {
-  f: {{c.override_type}}
+  protected f: {{c.override_type}}
   constructor() {
     super()
     this.f = new {{c.override_type}}()

@@ -15,14 +15,13 @@ limitations under the License.
 
 /*---
 desc: >-
-    Compile-time error, conflict in overriding
+    The type of a field must match the interface property.
 tags: [compile-only, negative]
 expected_out: >-
   Semantic error ESE0319: Type 'Boolean' is not compatible with type 'Double' at property 'num'
 ---*/
 
 class C {
-  num: number = 1
 }
 
 interface I {

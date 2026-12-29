@@ -890,10 +890,6 @@ semantic:
   id: 140
   message: "No matching call signature with trailing lambda"
 
-- name: OBJECT_LITERAL_METHOD_BODY
-  id: 1024594
-  message: "Implement method '{}' with a method body or an inline arrow function."
-
 - name: OBJECT_LITERAL_METHOD_KEY
   id: 74
   message: "Class methods cannot be overridden within an object literal."
@@ -1013,6 +1009,10 @@ semantic:
 - name: PROP_OVERRIDE_ACCESSOR
   id: 129829
   message: "'{}' is defined as an accessor in class '{}', but is overridden here in '{}' as an instance property."
+
+- name: PUBLIC_FIELD_REDECLARATION
+  id: 1357366
+  message: "Cannot redeclare public field '{}' inherited from '{}'."
 
 - name: READONLY_ARRAYLIKE_MODIFICATION
   id: 58
@@ -1529,8 +1529,8 @@ graveyard:
 - 708183
 - 770590
 - 771273
+- 1024594
 - 1097099
 - 1195013
 - 1365480
 # See frontend/util/diagnostic/README.md before contributing.
-# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

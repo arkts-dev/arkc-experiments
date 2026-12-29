@@ -14,10 +14,7 @@ limitations under the License.
 ---*/
 
 /*---
-desc: >-
-    Providing implementation for the interface property
-    in the form of a field with overriding base class field
-params: generic class, union of type parameters
+desc: An inherited field of union type implements a generic interface property.
 ---*/
 
 interface I<U, V> {
@@ -32,7 +29,6 @@ abstract class B<U, V> {
 }
 
 class D<U, V> extends B<U, V> implements I<U, V> {
-  f: U | V
   constructor(v1: U | V, v2: U | V) {
     super(v1)
     this.f = v2

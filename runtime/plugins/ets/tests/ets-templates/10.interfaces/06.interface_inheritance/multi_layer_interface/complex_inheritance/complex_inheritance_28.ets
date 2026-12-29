@@ -38,7 +38,6 @@ interface G<T> {
 
 class B extends A<string> implements G<string> {
 
-    value: string = "";
     constructor(value: string) {
         super(value);
         this.value = value;

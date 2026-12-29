@@ -65,11 +65,11 @@ const handlerNothing: HandlerNothing = (): C => {
 }
 
 class Base {
-  field: HandlerReq = handlerReq
+  protected field: HandlerReq = handlerReq
 }
 
 class Derived extends Base {
-  override field: HandlerReq = {{c.check_value}}
+  protected override field: HandlerReq = {{c.check_value}}
 }
 
 function main(): void {

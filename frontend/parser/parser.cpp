@@ -1044,6 +1044,11 @@ bool Parser::ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result)
             LogError(diagnostic::UNEXPECTED_TOKEN_ID);
             return false;
         }
+        if ((GetContext().Status() & ParserStatus::IN_NAMESPACE) != 0) {
+            LogError(diagnostic::NAMESPACE_EXPORT_ALIAS);
+            Lexer()->NextToken();
+            return true;
+        }
         local = ParseNamedImport(&Lexer()->GetToken());
         Lexer()->NextToken();
     } else if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
@@ -1092,6 +1097,11 @@ bool Parser::ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,
     ir::Identifier *local = nullptr;
     CheckModuleAsModifier();
     if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_AS)) {
+        if ((GetContext().Status() & ParserStatus::IN_NAMESPACE) != 0) {
+            LogError(diagnostic::NAMESPACE_EXPORT_ALIAS);
+            return Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT) ||
+                   Lexer()->TryEatTokenType(lexer::TokenType::KEYW_DEFAULT);
+        }
         if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_DEFAULT) {
             auto *exportedAnonyConst = AllocNode<ir::ExportSpecifier>(imported, imported->Clone(Allocator(), nullptr));
             exportedAnonyConst->SetDefault();

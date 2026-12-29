@@ -17,7 +17,7 @@ class Parent {
     overridedField: int = 2;
 }
 class Child extends Parent {
-    overridedField: int = 4;
+    constructor() { this.overridedField = 4; }
 }
 
 function main() {

@@ -24,7 +24,7 @@ class Base {
     b: NonNullable<number|null> = 1
 }
 class Derived extends Base {
-    b: NonNullable<number|null> = 2
+    constructor() { this.b = 2 }
     d: NonNullable<number|null> = 3
 }
 

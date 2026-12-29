@@ -22,7 +22,7 @@ class Animal implements IName {
 }
 
 class Dog extends Animal {
-    name: string = "Dog"
+    constructor() { this.name = "Dog" }
 }
 
 function main(): void {

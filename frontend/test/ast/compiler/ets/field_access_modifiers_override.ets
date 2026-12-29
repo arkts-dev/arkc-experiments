@@ -46,5 +46,5 @@ class D3 extends C3 {
 }
 
 /* @@? 21:12 Error Semantic error ESE1600001: Access modifier of field 'foo' in class 'D' and in the base class 'C' must be the same. */
-/* @@? 29:13 Error Semantic error ESE1600001: Access modifier of field 'foo' in class 'D1' and in the base class 'C1' must be the same. */
-/* @@? 45:15 Error Semantic error ESE1600001: Access modifier of field 'foo' in class 'D3' and in the base class 'C3' must be the same. */
+/* @@? 29:13 Error Semantic error ESE1357366: Cannot redeclare public field 'foo' inherited from 'C1'. */
+/* @@? 45:15 Error Semantic error ESE1357366: Cannot redeclare public field 'foo' inherited from 'C3'. */

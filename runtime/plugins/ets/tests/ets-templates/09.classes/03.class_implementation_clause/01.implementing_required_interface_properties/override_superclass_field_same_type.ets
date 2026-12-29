@@ -30,7 +30,7 @@ class Base {
 }
 
 class Derived extends Base implements I {
-  f: {{c.check_type}} = {{c.derived_value}}
+  constructor() { this.f = {{c.derived_value}} }
 }
 
 function getProp(i: I): {{c.check_type}} {

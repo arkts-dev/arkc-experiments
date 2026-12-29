@@ -46,7 +46,7 @@ abstract class BaseComponent implements IComponent {
 }
 
 class UIComponent extends BaseComponent {
-    category: string = "UI";
+    constructor() { this.category = "UI"; }
     
     executeTask(): string {
         return "RenderUI";
@@ -58,8 +58,10 @@ class UIComponent extends BaseComponent {
 }
 
 class Button extends UIComponent {
-    category: string = "Button";
-    version: number = 2;
+    constructor() {
+        this.category = "Button";
+        this.version = 2;
+    }
 
     initialize(): void {
     }
@@ -74,7 +76,7 @@ class Button extends UIComponent {
 }
 
 class DataComponent extends BaseComponent {
-    category: string = "Data";
+    constructor() { this.category = "Data"; }
     
     executeTask(): string {
         return "FetchData";
@@ -90,7 +92,7 @@ class DataComponent extends BaseComponent {
 }
 
 class SecureDataComponent extends DataComponent {
-    category: string = "SecureData";
+    constructor() { this.category = "SecureData"; }
 
     process(input: string): string {
         return "Authorized " + super.process(input);

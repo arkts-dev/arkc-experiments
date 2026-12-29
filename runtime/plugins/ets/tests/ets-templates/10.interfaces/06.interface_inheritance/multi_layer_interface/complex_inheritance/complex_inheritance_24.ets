@@ -22,11 +22,10 @@ interface G {
 }
 
 class Person {
-    readonly name: string = 'Person';
+    name: string = 'Person';
 }
 
 class Student extends Person {
-    name: string;
     constructor(name: string) {
         super()
         this.name = name;

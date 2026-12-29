@@ -28,7 +28,7 @@ class A {
 
 class B extends A {
   static static_name: char = c'B';
-  name: char = c'B';
+  constructor() { this.name = c'B'; }
 
   static get_static_name(): char {
     return B.static_name;
@@ -41,7 +41,7 @@ class B extends A {
 
 final class C extends B {
   static static_name: char = c'C';
-  name: char = c'C';
+  constructor() { this.name = c'C'; }
 
   static get_static_name(): char {
     return C.static_name;

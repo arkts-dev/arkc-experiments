@@ -20,6 +20,9 @@ class A implements I{
     public callback:Object = (val:String[]):void=>{}
 }
 
-class B extends A {
-    public callback:Object = (val:String[]):void=>{}
+class B extends A {}
+
+function main() {
+    let b: I = new B()
+    arktest.assertTrue(b.callback instanceof Object)
 }

@@ -846,7 +846,7 @@ cases:
         arktest.assertEQ(a.field.data, [check_value])
 #24
   - desc: |-
-      Checking for initialization with overriding usage.
+      Reading and writing an inherited field.
     check_variants:
       - {check_type: "long", base_value: "0", check_value: "5"}
       - {check_type: "int", base_value: "0", check_value: "5"}
@@ -865,16 +865,12 @@ cases:
         class Base {
           field: [check_type] = [base_value]
         }
-        class A extends Base {
-          override field!: [check_type]
-        }
+        class A extends Base {}
       - |-
         class Base {
           field!: [check_type]
         }
-        class A extends Base {
-          override field!: [check_type]
-        }
+        class A extends Base {}
     sub_cases_logic:
       - |-
         let a: A = new A()
@@ -888,7 +884,7 @@ cases:
         arktest.assertEQ(a.field, [check_value])
 #25
   - desc: |-
-      Checking for initialization with overriding usage.
+      Reading and writing an inherited field.
     check_variants:
       - {check_type: "long", base_value: "3", check_value: "5"}
       - {check_type: "int", base_value: "3", check_value: "5"}
@@ -908,7 +904,7 @@ cases:
           field!: [check_type]
         }
         class A extends Base {
-          override field: [check_type] = [base_value]
+          constructor() { this.field = [base_value] }
         }
     sub_cases_logic:
       - |-
@@ -925,7 +921,7 @@ cases:
         arktest.assertEQ(a.field, [check_value])
 #26
   - desc: |-
-      Checking for initialization with overriding usage.
+      Reading and writing an inherited field.
     check_variants:
       - {check_type: "long", check_value: "5"}
       - {check_type: "int", check_value: "5"}
@@ -944,9 +940,7 @@ cases:
         class Base {
           field: [check_type] = [check_value]
         }
-        class A extends Base {
-          override field!: [check_type]
-        }
+        class A extends Base {}
     sub_cases_logic:
       - |-
         let a: A = new A()

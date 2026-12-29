@@ -22,7 +22,7 @@ class Parent {
 }
 
 class Child extends Parent {
-  constructorPublicVar: number = 200;
+  constructor() { this.constructorPublicVar = 200; }
 }
 
 function main(): void {

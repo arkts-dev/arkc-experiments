@@ -203,7 +203,9 @@ def check_export_bindings(root):
     check("nested", 'namespace N { class C {} export { C } }\nlet value = new N.C()')
     check("direct", "export class C {}\nexport { C }", ["W0073"])
     check("nestedDirect", "namespace N { export class C {} export { C } }", ["W0073"])
-    check("nestedConflict", "namespace N { export class C {} class D {} export { D as C } }", ["ESE0362"])
+    check("nestedConflict", "namespace N { export class C {} class D {} export { D as C } }", ["ESY328818"])
+    check("nestedDefault", "namespace N { class C {} export { C as default } }", ["ESY328818"])
+    check("nestedRename", "namespace N { export { default as C } }", ["ESY328818"])
     check("both", "export default class C {}\nexport { C }")
     check("bothList", "class C {}\nexport type { C, C as default }")
     check("distinct", 'export default class A {}\nexport { A } from "./left"')
@@ -598,6 +600,32 @@ class C {{
 
 
 def check_field_types(root):
+    for modifier in ("", "override ", "readonly ", "protected ", "private "):
+        output = compile_source(root / "redeclare.ets", f"""
+class A<T> {{ public x: T; constructor(v: T) {{ this.x = v }} }}
+class B extends A<int> {{ constructor() {{ super(1) }} }}
+class C extends B {{ {modifier}x: int = 2 }}
+""")
+        assert codes(output) == ["ESE1357366"] and "inherited from 'A'" in output, output
+    compile_source(root / "static.ets", """
+class A { static x: int = 1 }
+class B extends A { static x: int = 2 }
+""", succeeds=True)
+    compile_source(root / "private.ets", """
+class A { private x: int = 1 }
+class B extends A { x: int = 2 }
+""", succeeds=True)
+    output = compile_source(root / "rename.ets", "namespace N { class C {} export { C as X } }")
+    assert codes(output) == ["ESY328818"], output
+    output = compile_source(root / "nested.ets", "namespace N { namespace Inner {} class C {} export { C as X } }")
+    assert codes(output) == ["ESY328818"], output
+    compile_source(root / "names.ets", """
+namespace N { class C {} export { C } }
+let n = new N.C()
+class K {}
+export { K as X }
+""", succeeds=True)
+
     for declaration, expected in (("int = 1", ["ESE0337"]), ('string = "s"', ["ESE0319", "ESE0337"])):
         output = compile_source(root / "readonly.ets", f"""
 interface I {{ x: int }}
@@ -866,7 +894,7 @@ let y: ValueArray
 class B { x: int = 1 }
 class D extends B { x: Missing = 1 }
 """)
-    assert codes(output) == ["ESE1320121", "ESE324680", "ESE0223", "ESE0223", "ESE0371"], output
+    assert codes(output) == ["ESE1320121", "ESE324680", "ESE0223", "ESE0223", "ESE1357366", "ESE0371"], output
     assert "Type 'Awaited'" in output and "Type 'ValueArray'" in output, output
 
     output = compile_source(root / "jump.ets", """function f(x: boolean) {
@@ -1017,7 +1045,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     check_mandatory(root, "ESY0440", "api/@ohos.arkui.UIContext.d.ets", "const enum E { A, B }")
     check_mandatory(root, "ESE685267", "koala_projects/arkoala-arkts/arkui-preprocessed/arkui/index.ets",
                     'export * from "./a"\nexport * from "./b"')
-    check_mandatory(root, "ESE52491", "ohos-sdk/1/ets/static/api/sample.ets",
+    check_mandatory(root, "ESE1357366", "ohos-sdk/1/ets/static/api/sample.ets",
                     'class A { x: int = 0 }\nclass B extends A {\nx: string = "s"\n}', 2)
 
     output = compile_source(root / "override.ets", """class A { x: int = 0 }
@@ -1025,16 +1053,16 @@ class B extends A {
     // @SuppressWarnings("W1049305")
     x: double
 }""")
-    assert codes(output) == ["ESE52491"], output
+    assert codes(output) == ["ESE1357366"], output
 
-    check_mandatory(root, "ESE1049305", "test/xts/acts/override.ets",
+    check_mandatory(root, "ESE1357366", "test/xts/acts/override.ets",
                     "class A { x: int = 0 }\nclass B extends A {\nx: int\n}", 2)
     output = compile_source(root / "shadow.ets", """class A { x: int = 0 }
 class B extends A {
     x: int
     constructor() { let x = 1; x = 2 }
 }""")
-    assert codes(output) == ["ESE1049305"], output
+    assert codes(output) == ["ESE1357366"], output
 
     output = compile_source(root / "constructors.ets", """class A {
     x: string
@@ -1232,10 +1260,10 @@ let fourth: I = { run(): int { return 1 }, run(): int { return 2 } }
         assert "[literal.ets:7:17]" in output and "run(): Int from I" in output, output
 
         output = compile_source(root / "method_reference.ets", """interface I { read(): int }
-function getValue(): int { return 1 }
+function getValue(): string { return "one" }
 let reader: I = { read: getValue }
 """, *flags)
-        assert codes(output) == ["ESE1024594"] and "[method_reference.ets:4:25]" in output, output
+        assert codes(output) == ["ESE0319"] and "[method_reference.ets:4:25]" in output, output
 
         output = compile_source(root / "iteration.ets", """interface A { $_iterator(): Iterator<string> }
 interface B { $_iterator(): Iterator<string> }

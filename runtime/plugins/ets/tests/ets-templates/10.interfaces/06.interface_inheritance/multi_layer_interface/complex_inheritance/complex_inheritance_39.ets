@@ -27,7 +27,7 @@ class C {
 }
 
 class D extends C implements I {
-    num: number = 2
+    constructor() { this.num = 2 }
 }
 
 function main() {

@@ -21,4 +21,4 @@ class Derived extends Base {
     private field: number = 0;
 }
 
-/* @@? 21:13 Error Semantic error ESE1600001: Access modifier of field 'field' in class 'Derived' and in the base class 'Base' must be the same. */
+/* @@? 21:13 Error Semantic error ESE1357366: Cannot redeclare public field 'field' inherited from 'Base'. */

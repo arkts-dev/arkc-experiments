@@ -397,6 +397,28 @@ void BuildInvokeBody(public_lib::Context *ctx, ir::ScriptFunction *function, tir
     InstallForwarder(ctx, function, std::move(code), std::move(call));
 }
 
+static void PackInvocation(public_lib::Context *ctx, tir::CallSite const &site,
+                           ArenaVector<tir::Value const *> &inputs)
+{
+    auto *allocator = ctx->Allocator();
+    tir::ValueBuilder values(ctx, site.origin);
+    ES2PANDA_ASSERT(site.ParameterCount() == 1U && !inputs.empty());
+    auto *storage = site.ParameterType(0);
+    auto *element = tir::ArrayElementType(ctx->GetChecker(), storage);
+    tir::Sequence pack {allocator};
+    ArenaVector<tir::Value const *> elements(allocator->Adapter());
+    elements.reserve(inputs.size() - 1U);
+    // Evaluate and convert the arguments before allocating the invocation array.
+    for (size_t i = 1U; i < inputs.size(); ++i) {
+        auto *slot = tir::NewLocal(ctx, pack.code.scope, element);
+        pack.code.statements.emplace_back(tir::Evaluate {inputs[i], slot});
+        elements.push_back(values.CreateRead(slot));
+    }
+    pack.result = values.CreateArrayLiteral(storage, std::move(elements));
+    inputs.resize(1U);
+    inputs.push_back(values.CreateSequence(std::move(pack)));
+}
+
 static void BuildArityGetter(public_lib::Context *ctx, ir::ScriptFunction *function, size_t arity)
 {
     auto *allocator = ctx->Allocator();
@@ -562,6 +584,51 @@ static std::optional<tir::ArrayCopy::Calls> ArrayReadCalls(checker::Checker *che
     }
     return tir::ArrayCopy::Calls {{Kind::VIRTUAL, origin, length->ReturnType(), length},
                                   {Kind::VIRTUAL, origin, element->ReturnType(), element}};
+}
+
+void BuildDelegateBody(public_lib::Context *ctx, ir::ScriptFunction *function, varbinder::LocalVariable *field)
+{
+    auto *checker = ctx->GetChecker();
+    auto *signature = function->Signature();
+    auto arity = signature->RuntimeInvocationArity();
+    auto *invoke = tir::InvocationEntry(checker, arity);
+    tir::CallSite site {tir::CallSite::Kind::VIRTUAL, function, invoke->ReturnType(), invoke};
+    tir::ValueBuilder values(ctx, function);
+    tir::Block code {function->Scope(), ArenaVector<tir::Statement>(ctx->Allocator()->Adapter())};
+    ArenaVector<tir::Value const *> inputs(ctx->Allocator()->Adapter());
+    inputs.reserve(arity + 1U);
+    inputs.push_back(values.CreateFieldRead({ReadThis(ctx, function, function), field}));
+    if (auto entry = ctx->entryLayouts.find(function); entry != ctx->entryLayouts.end()) {
+        for (auto *input : entry->second->leading) {
+            inputs.push_back(values.CreateRead(input));
+        }
+    }
+    for (size_t i = 0; i < signature->ArgCount(); ++i) {
+        inputs.push_back(ReadParameter(ctx, function, i));
+    }
+    if (auto *rest = signature->RestContainer()) {
+        auto *input = ReadParameter(ctx, function, signature->ArgCount());
+        if (rest->IsTupleType()) {
+            auto *tuple = rest->AsTupleType();
+            for (size_t i = 0; i < tuple->GetTupleSize(); ++i) {
+                inputs.push_back(values.CreateFieldRead({input, GetTupleField(checker, tuple, i),
+                                                         tuple->GetTypeAtIndex(i)}));
+            }
+        } else {
+            auto *storage = checker->CreateArrayType(checker->GlobalAnyType());
+            auto calls = ArrayReadCalls(checker, rest, function);
+            ES2PANDA_ASSERT(rest->IsArrayType() || calls.has_value());
+            inputs.push_back(BuildArrayCopy(ctx, code.scope, function, input, storage, [](auto *item) { return item; },
+                                            calls));
+        }
+    }
+    ES2PANDA_ASSERT(inputs.size() == arity + 1U);
+    if (arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY) {
+        PackInvocation(ctx, site, inputs);
+    }
+    auto *result = values.CreateCall(site, std::move(inputs));
+    code.statements.emplace_back(tir::Return {function, values.CreateConversion(result, signature->ReturnType())});
+    tir::InstallBody(ctx, function, std::move(code));
 }
 
 static tir::Value const *BuildIndexedSpread(BodyBuilder const &body, ir::SpreadElement const *spread,
@@ -1350,24 +1417,8 @@ static tir::Value const *BuildCallOperands(BodyBuilder const &body, tir::CallSit
         return nullptr;
     }
     if (packed) {
-        // FunctionN accepts one Any[] slot. This outer array is distinct from
-        // the container already built for an open rest argument.
-        ES2PANDA_ASSERT(receiver != nullptr && site.ParameterCount() == 1U &&
-                        inputs.size() == arrow->RuntimeInvocationArity() + 1U);
-        auto *storage = site.ParameterType(0);
-        auto *element = tir::ArrayElementType(checker, storage);
-        tir::Sequence pack {allocator};
-        ArenaVector<tir::Value const *> elements(allocator->Adapter());
-        elements.reserve(inputs.size() - 1U);
-        // Evaluate and convert the arguments before allocating the invocation array.
-        for (size_t i = 1U; i < inputs.size(); ++i) {
-            auto *slot = tir::NewLocal(body.ctx, pack.code.scope, element);
-            pack.code.statements.emplace_back(tir::Evaluate {inputs[i], slot});
-            elements.push_back(values.CreateRead(slot));
-        }
-        pack.result = values.CreateArrayLiteral(storage, std::move(elements));
-        inputs.resize(1U);
-        inputs.push_back(values.CreateSequence(std::move(pack)));
+        ES2PANDA_ASSERT(receiver != nullptr && inputs.size() == arrow->RuntimeInvocationArity() + 1U);
+        PackInvocation(body.ctx, site, inputs);
     }
     if (discarded) {
         site.assignmentType = nullptr;
@@ -1429,7 +1480,15 @@ static tir::Value const *BuildAnonymousLiteral(BodyBuilder const &body, ir::Obje
         if (property->TsType() != nullptr && property->TsType()->IsMethodType()) {
             auto *method = property->Value();
             if (!method->IsArrowFunctionExpression()) {
-                return nullptr;
+                auto *type = method->TsType()->AsArrowType();
+                auto *input = BuildStoredValue(body, method, type);
+                if (input == nullptr) {
+                    return nullptr;
+                }
+                auto field = GenName(body.ctx).View();
+                properties.push_back({field, input, property, type, {}});
+                methods.push_back({name, tir::ObjectLiteral::Delegate {field, type, method}});
+                continue;
             }
             auto *function = method->AsArrowFunctionExpression()->Function();
             methods.push_back({name, function});

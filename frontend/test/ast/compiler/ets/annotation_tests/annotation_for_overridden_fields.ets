@@ -22,18 +22,18 @@
 }
 
 class TestFieldOverride {
-  x: int = 1
+  protected x: int = 1
 }
 
 class TestFieldOverrideOk extends TestFieldOverride {
   // @BeforeSpec({specVersion: "1.2.1-alpha"})
-  x: int = 2
+  protected x: int = 2
 }
 
 class TestFieldOverrideErr extends TestFieldOverride {
   @SinceSpec({specVersion: "1.2.1-alpha"})
-  x: int = 2
+  protected x: int = 2
 }
 
-/* !@@? 30:3 Warning Warning W122948: Cannot annotate this overriden field x in TestFieldOverride */
-/* @@? 35:3 Error Semantic error ESE489430: Cannot annotate this overridden field x in TestFieldOverride */
+/* !@@? 30:13 Warning Warning W122948: Cannot annotate this overriden field x in TestFieldOverride */
+/* @@? 35:13 Error Semantic error ESE489430: Cannot annotate this overridden field x in TestFieldOverride */

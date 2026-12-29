@@ -31,7 +31,7 @@ class Runner implements IOperate {
 }
 
 class SpecialRunner extends Runner {
-    id: number = 2;
+    constructor() { this.id = 2; }
 
     run(): string {
         return "Special:" + super.run();
@@ -39,7 +39,7 @@ class SpecialRunner extends Runner {
 }
 
 class SuperRunner extends SpecialRunner {
-    id: number = 3;
+    constructor() { this.id = 3; }
 
     run(n: number): string {
         return "Super:" + super.run(n);

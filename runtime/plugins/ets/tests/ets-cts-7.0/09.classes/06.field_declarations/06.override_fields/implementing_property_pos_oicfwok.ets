@@ -16,10 +16,7 @@ limitations under the License.
 {% for c in cases %}
 
 /*---
-desc: >-
-    Providing implementation for the interface property
-    in the form of a field with overriding implementation
-    class field with override keyword
+desc: The derived constructor can write a field implementing an interface in its base class.
 ---*/
 
 interface I {
@@ -31,7 +28,7 @@ class Base implements I {
 }
 
 class Derived extends Base {
-  override f: {{c.check_type}} = {{c.override_value}}
+  constructor() { this.f = {{c.override_value}} }
 }
 
 function get_prop(i: I): {{c.check_type}} {

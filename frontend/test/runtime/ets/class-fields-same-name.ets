@@ -20,7 +20,7 @@ class C {
 
 class D extends C {
     public static foo: int = 30
-    public foo: int = 40
+    constructor() { this.foo = 40 }
 }
 
 class E {

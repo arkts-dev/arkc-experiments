@@ -37,18 +37,22 @@ class A {
 }
 
 class B extends A {
-    f00 = foo()  // re-defined fields
-    f01 = foo()
-    f02 = foo()
-    f03 = foo()
-    f04 = foo()
-
     constructor(a: string) { // primary to primary
         super('')
+        this.f00 = foo()
+        this.f01 = foo()
+        this.f02 = foo()
+        this.f03 = foo()
+        this.f04 = foo()
     }
 
     constructor() {  // primary to secondary
         super()
+        this.f00 = foo()
+        this.f01 = foo()
+        this.f02 = foo()
+        this.f03 = foo()
+        this.f04 = foo()
     }
 }
 

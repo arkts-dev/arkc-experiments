@@ -14,11 +14,9 @@ limitations under the License.
 ---*/
 
 /*---
-desc: >-
-    A compile-time error occurs if: Access Modifiers of the overriding field
-    and of the overridden field are different.
+desc: An inherited public field cannot be redeclared with narrower access.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE1600001: Access modifier of field 'f' in class 'D' and in the base class 'Base' must be the same."
+expected_out: "Semantic error ESE1357366: Cannot redeclare public field 'f' inherited from 'Base'."
 ---*/
 
 class Base<T> {

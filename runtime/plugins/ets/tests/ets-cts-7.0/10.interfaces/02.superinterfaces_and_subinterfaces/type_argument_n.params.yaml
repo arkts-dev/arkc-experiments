@@ -21,7 +21,7 @@ cases:
         f: int = 9
       }
       class B extends A {
-        f: int = 10
+        constructor() { this.f = 10 }
       }
       interface I<T extends A> {
         foo(i: T) { return i.f }
@@ -38,7 +38,7 @@ cases:
         f: int = 9
       }
       class B extends A {
-        f: int = 10
+        constructor() { this.f = 10 }
       }
       interface I<T extends A> {
         foo(i: T) { return i.f }

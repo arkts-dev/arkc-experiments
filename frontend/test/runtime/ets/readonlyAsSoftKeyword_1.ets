@@ -14,10 +14,11 @@
  */
 
 class Base {
-  readonly field: number = 0
+  readonly field: number
+  constructor(value: number) { this.field = value }
 }
 class A extends Base {
-  override readonly field: number = 5
+  constructor() { super(5) }
 }
 
 function main(): void {

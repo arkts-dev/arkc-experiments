@@ -14,10 +14,7 @@ limitations under the License.
 ---*/
 
 /*---
-desc: >-
-    Initializers of overridden fields are preserved for execution,
-    and the initialization is normally performed in the context
-    of superclass constructors.
+desc: Constructor writes to an inherited field follow the base initializer in order.
 ---*/
 
 let res: string = ""
@@ -31,7 +28,7 @@ class C {
 }
 
 class D1 extends C {
-  override field: number = D1.init_D1()
+  constructor() { this.field = D1.init_D1() }
   private static init_D1() {
     res += ":init_in_D1"
     return 321
@@ -39,7 +36,7 @@ class D1 extends C {
 }
 
 class D2 extends D1 {
-  field: number = D2.init_D2()
+  constructor() { this.field = D2.init_D2() }
   private static init_D2() {
     res += ":init_in_D2"
     return 42

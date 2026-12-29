@@ -18,7 +18,7 @@ desc: Subtyping relation among the generic class types with same parameters
 ---*/
 
 class A { id: int = 1}
-final class B extends A {id: int = 2}
+final class B extends A { constructor() { this.id = 2 } }
 class C<T extends A> {
   t: T
   constructor (t: T) {this.t = t}

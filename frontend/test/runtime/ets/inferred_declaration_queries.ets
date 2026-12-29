@@ -31,7 +31,7 @@ class InferredBase {
 }
 
 class InferredDerived extends InferredBase {
-    value: string = "derived";
+    constructor() { this.value = "derived"; }
     read() { return this.value; }
 }
 

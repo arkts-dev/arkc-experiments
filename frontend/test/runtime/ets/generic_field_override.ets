@@ -21,8 +21,10 @@ class Middle<T> extends Base<T> {
     constructor(value: T) { super(value) }
 }
 class Derived extends Middle<int> {
-    x: int = 2
-    constructor() { super(1) }
+    constructor() {
+        super(1)
+        this.x = 2
+    }
 }
 
 function main(): void {

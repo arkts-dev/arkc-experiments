@@ -14,12 +14,7 @@ limitations under the License.
 ---*/
 
 /*---
-desc: >-
-    When extending a class, an instance field declared in a superclass
-    can be overridden by a same-name, same-type field.
-    The new declaration adds no new field to the class type but allows
-    changing field initialization.
-params: different covariant subtype values
+desc: Assign a different subtype to an inherited field.
 ---*/
 
 class Animal {
@@ -27,11 +22,11 @@ class Animal {
 }
 
 class Dog extends Animal {
-  override name: string = "dog"
+  constructor() { this.name = "dog" }
 }
 
 class Cat extends Animal {
-  override name: string = "cat"
+  constructor() { this.name = "cat" }
 }
 
 class Base {
@@ -39,7 +34,7 @@ class Base {
 }
 
 class A extends Base {
-  override field: Animal = new Cat
+  constructor() { this.field = new Cat }
 }
 
 function main(): void {

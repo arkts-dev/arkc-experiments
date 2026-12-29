@@ -16,8 +16,7 @@ limitations under the License.
 {% for c in cases %}
 
 /*---
-desc: >-
-    Overriding in first and second derived class
+desc: Two successive derived constructors write an inherited public field.
 ---*/
 
 class C {
@@ -28,11 +27,10 @@ class C {
 }
 
 class D extends C {
-  override field: {{c.check_type}} = {{c.override_value_1}}
+  constructor() { this.field = {{c.override_value_1}} }
 }
 
 class Derived extends D {
-  field: {{c.check_type}}
   constructor() {
     super()
     this.field = {{c.override_value_2}}

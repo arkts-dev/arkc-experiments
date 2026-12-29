@@ -31,7 +31,7 @@ class BaseProcessor implements IProcessor {
 }
 
 class ExtendedProcessor extends BaseProcessor {
-    prefix: string = "Ext";
+    constructor() { this.prefix = "Ext"; }
 
     process(val: number): string {
         return "Override-" + super.process(val);

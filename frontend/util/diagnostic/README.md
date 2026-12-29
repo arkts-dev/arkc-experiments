@@ -133,8 +133,9 @@ and lowering.
 
 The catalog fixes each diagnostic's category. The compiler checks the same
 rules in every source directory. Suppression applies only to warning IDs.
-A field override is always checked against the inherited type after generic
-substitution, even if an initialization warning was suppressed. An inferred
+Redeclaring a public instance field in a subclass is an error. A protected
+field override must match the inherited type after generic substitution,
+even if an initialization warning was suppressed. An inferred
 long enum literal needs no warning. The unsupported `const enum` modifier
 is a syntax error.
 

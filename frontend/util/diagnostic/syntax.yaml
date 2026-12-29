@@ -687,6 +687,10 @@ syntax:
   id: 7
   message: "Annotation conflict! Multiple namespace declarations for '{}' cannot each have annotations."
 
+- name: NAMESPACE_EXPORT_ALIAS
+  id: 328818
+  message: "Cannot rename an export inside a namespace."
+
 - name: NAMESPACE_MERGE_ERROR
   id: 6
   message: "Unable to merge namespaces '{}', because their modifiers are different."

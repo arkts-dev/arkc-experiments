@@ -18,11 +18,12 @@ interface IReadOnly {
 }
 
 class ReadonlyImpl implements IReadOnly {
-    readonly r: int = 42
+    readonly r: int
+    constructor(value: int = 42) { this.r = value }
 }
 
 class DerivedReadonly extends ReadonlyImpl {
-    readonly r: int = 100
+    constructor() { super(100) }
 }
 
 function main(): void {

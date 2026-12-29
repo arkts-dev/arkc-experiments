@@ -19,6 +19,6 @@ class Base {
 }
 
 class A extends Base {
-    override field : number = 1;
+    constructor() { this.field = 1; }
     static field1 : number = 1;
 }

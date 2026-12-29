@@ -23,12 +23,13 @@ interface G {
 
 class A implements G {
     static readonly CONSTANT = "Constant from A";
-    readonly CONSTANT: string = "Constant from class A";
+    readonly CONSTANT: string;
+    constructor(value: string = "Constant from class A") { this.CONSTANT = value; }
 }
 
 class B extends A {
     static readonly CONSTANT = "Constant from B";
-    readonly CONSTANT: string = "Constant from class B";
+    constructor() { super("Constant from class B"); }
 }
 
 let gb: G = new B();

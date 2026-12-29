@@ -73,8 +73,8 @@ cases:
         foo(d: Derived2): Base
       }
       class Base { b: string = "base"}
-      class Derived1 extends Base { b: string  = "derived1"}
-      class Derived2 extends Base { b: string  = "derived2"}
+      class Derived1 extends Base { constructor() { this.b = "derived1" } }
+      class Derived2 extends Base { constructor() { this.b = "derived2" } }
     type: |-
       I
     checks:

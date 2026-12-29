@@ -27,13 +27,13 @@ class A {
     overload foo {foo1}
 }
 class B extends A {
-    a: string = "b"
+    constructor() { this.a = "b" }
     foo2(x: B): string { return this.a }
     overload foo {foo2, foo1}
 }
 
 class C extends B {
-    a: string = "c"
+    constructor() { this.a = "c" }
     foo2(x: C): string { return this.a }
     overload foo {foo2, foo1}
 }

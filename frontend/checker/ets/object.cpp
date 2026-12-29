@@ -2170,6 +2170,12 @@ static void CheckValidInheritance(Checker *checker, ObjectType *classType, ir::C
 
         ObjectType *interfaceFound = nullptr;
         if (foundInSuper != nullptr) {
+            // CheckFieldOverride owns class field redeclarations. Comparing their
+            // modifiers here would report the same conflict at the extends clause.
+            if (node->IsClassProperty() && foundInSuper->HasFlag(varbinder::VariableFlags::PUBLIC) &&
+                foundInSuper->Declaration()->Node()->IsClassProperty()) {
+                continue;
+            }
             CheckProperties(checker, classType, classDef, it, foundInSuper, interfaceFound);
         }
 

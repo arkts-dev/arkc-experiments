@@ -476,10 +476,6 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
         }
 
         if (MethodCanOverride(checker, targetSignature, sourceSignature)) {
-            if (!value->IsArrowFunctionExpression()) {
-                checker->LogError(diagnostic::OBJECT_LITERAL_METHOD_BODY, {propertyName}, value->Start());
-                return false;
-            }
             return true;
         }
         if (!methodType.empty()) {

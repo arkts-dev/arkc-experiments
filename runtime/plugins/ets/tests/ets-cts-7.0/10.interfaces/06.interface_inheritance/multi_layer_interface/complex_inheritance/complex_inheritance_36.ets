@@ -22,11 +22,12 @@ interface G {
 }
 
 class A implements G {
-    readonly CONSTANT: string = "A";
+    readonly CONSTANT: string;
+    constructor(value: string = "A") { this.CONSTANT = value; }
 }
 
 class B extends A {
-    readonly CONSTANT: string = "B";
+    constructor() { super("B"); }
 }
 
 let g1: G = new A();

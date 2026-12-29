@@ -75,12 +75,12 @@ class TestClass5 {
 }
 
 class TestClass6 extends TestClass5 {
-    name1: string = 'class6'
+    constructor() { this.name1 = 'class6' }
     nickname: string = 'class6_nickname'
 }
 
 class TestClass7 extends TestClass5 {
-    name1: string = 'class7'
+    constructor() { this.name1 = 'class7' }
     nickname: string = 'class7_nickname'
 }
 
@@ -124,7 +124,7 @@ class TestClass14 extends TestClass13 {
     name10: string = 'TestClass14'
     name9: string = 'TestClass14'
     nicknametest: string = 'class14_nickname'
-    nickname3: string = 'class14_nickname3'
+    constructor() { this.nickname3 = 'class14_nickname3' }
 }
 
 class TestClass15 {

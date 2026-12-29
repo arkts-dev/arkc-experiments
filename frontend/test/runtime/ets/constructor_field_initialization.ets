@@ -18,7 +18,6 @@ class Base {
 }
 
 class Derived extends Base {
-    x: int
     readonly value: int = 1
 
     constructor() { this(2) }

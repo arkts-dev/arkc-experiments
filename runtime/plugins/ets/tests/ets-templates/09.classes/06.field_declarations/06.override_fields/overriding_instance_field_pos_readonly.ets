@@ -16,16 +16,17 @@ limitations under the License.
 {% for c in cases %}
 
 /*---
-desc: >-
-    Overriding readonly field
+desc: A derived constructor passes the initial value of a readonly field to the base class.
 ---*/
 
 class Base {
-  readonly field: {{c.check_type}} = {{c.base_value}}
+  readonly field: {{c.check_type}}
+  constructor(value: {{c.check_type}}) { this.field = value }
+  constructor() { this({{c.base_value}}) }
 }
 
 class A extends Base {
-  readonly field: {{c.check_type}} = {{c.override_value}}
+  constructor() { super({{c.override_value}}) }
 }
 
 function get_field(a: Base): {{c.check_type}} {

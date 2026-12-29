@@ -28,7 +28,7 @@ class A {
 }
 
 class B extends A {
-  public x: int = 5;
+  constructor() { this.x = 5; }
 }
 
 function main(): void {

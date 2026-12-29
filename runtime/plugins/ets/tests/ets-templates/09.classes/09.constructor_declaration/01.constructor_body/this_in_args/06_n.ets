@@ -33,7 +33,6 @@ class A {
 }
 
 class B extends A {
-    ref: A
     // primary
     constructor(a: A) {
         super(a)

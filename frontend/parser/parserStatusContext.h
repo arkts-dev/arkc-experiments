@@ -37,7 +37,7 @@ public:
     ~SavedStatusContext()
     {
         if (savedStatus_ == ParserStatus::NO_OPTS) {
-            ctx_->Status() &= ~savedStatus_;
+            ctx_->Status() &= ~STATUS;
         }
     }
 

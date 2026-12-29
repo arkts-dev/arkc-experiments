@@ -20,7 +20,7 @@ desc: Access to field
 
 
 class Base { id: int = 1 }
-class Derive extends Base { id: int = 2 }
+class Derive extends Base { constructor() { this.id = 2 } }
 
 function main() {
     let test = new Derive;

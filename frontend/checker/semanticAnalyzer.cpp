@@ -473,7 +473,11 @@ static void CheckOverriddenField(ir::ClassProperty *st, Checker *checker, ir::Cl
     }
 
     ES2PANDA_ASSERT(propVar != nullptr);
-    CheckOverriddenFieldImpl(st, checker, classDef, propVar, superType->AsObjectType()->Name());
+    if (propVar->HasFlag(varbinder::VariableFlags::PUBLIC)) {
+        checker->LogError(diagnostic::PUBLIC_FIELD_REDECLARATION, {st->Id()->Name(), superType->Name()}, st->Start());
+        return;
+    }
+    CheckOverriddenFieldImpl(st, checker, classDef, propVar, superType->Name());
 }
 
 static void CheckFieldOverride(ir::ClassProperty *st, Checker *checker)

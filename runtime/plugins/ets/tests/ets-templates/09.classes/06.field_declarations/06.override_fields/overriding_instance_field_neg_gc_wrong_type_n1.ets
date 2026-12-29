@@ -24,14 +24,14 @@ expected_out: "Semantic error ESE52491: Field 'f' in 'D' has type 'V'. The inher
 ---*/
 
 class B<T> {
-  f: T
+  protected f: T
   constructor(v: T) {
     this.f = v
   }
 }
 
 class D<U, V> extends B<U> {
-  f: V
+  protected f: V
   constructor(v: U) {
     super(v)
   }

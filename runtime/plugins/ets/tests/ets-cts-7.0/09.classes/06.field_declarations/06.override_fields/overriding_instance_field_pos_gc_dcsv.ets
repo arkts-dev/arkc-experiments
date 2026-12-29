@@ -14,12 +14,7 @@ limitations under the License.
 ---*/
 
 /*---
-desc: >-
-    The term same-type in case of generic classes means that the type
-    of a field in a derived class must be the same as in the base
-    class instantiated with a parameter of the same type as the type
-    of the field in the derived class.
-params: generic class, different covariant subtype values
+desc: Write a different generic subtype to an inherited field.
 ---*/
 
 class A<T> {
@@ -30,7 +25,6 @@ class A<T> {
 }
 
 class B<U> extends A<U> {
-  f: U
   constructor(v1: U, v2: U) {
     super(v1)
     this.f = v2
@@ -38,7 +32,6 @@ class B<U> extends A<U> {
 }
 
 class C<U> extends A<U> {
-  f: U
   constructor(v1: U, v2: U) {
     super(v1)
     this.f = v2
@@ -53,7 +46,6 @@ class Base<V> {
 }
 
 class D<T> extends Base<T> {
-  f: A<T>
   constructor(v1: T, v2: T) {
     super(v1, v2)
     this.f = new C<T>(v1, v2)

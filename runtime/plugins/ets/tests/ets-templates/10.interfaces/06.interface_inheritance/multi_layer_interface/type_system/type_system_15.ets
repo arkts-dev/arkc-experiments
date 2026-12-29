@@ -28,8 +28,10 @@ class B implements A<string, Boolean> {
 }
 
 class C extends B {
-    a: string = "C";
-    b: Boolean = false;
+    constructor() {
+        this.a = "C";
+        this.b = false;
+    }
 }
 
 function main(): void {

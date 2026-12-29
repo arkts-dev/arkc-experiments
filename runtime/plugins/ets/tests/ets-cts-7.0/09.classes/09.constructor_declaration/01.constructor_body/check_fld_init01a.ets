@@ -28,10 +28,9 @@ class A {
 }
 
 class B extends A {
-    fld: int = foo()  // re-defined field
-
     constructor(a: boolean) { // primary
         super()
+        this.fld = foo()
     }
 
     constructor() {  // secondary

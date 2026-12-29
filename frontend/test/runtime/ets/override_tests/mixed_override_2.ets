@@ -26,7 +26,7 @@ class InitBase {
 }
 
 class InitDerived extends InitBase {
-    value: string = "Derived"; 
+    constructor() { this.value = "Derived"; }
     
     getValue(): string {
         return "DerivedDesc";

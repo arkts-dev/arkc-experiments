@@ -30,11 +30,11 @@ class Dog extends Animal {}
 class Cat extends Animal {}
 
 class Base {
-  field: {{c.base_type}} = new {{c.base_type}}
+  protected field: {{c.base_type}} = new {{c.base_type}}
 }
 
 class A extends Base {
-  field: {{c.override_type}} = new {{c.override_type}}
+  protected field: {{c.override_type}} = new {{c.override_type}}
 }
 
 function main(): void {

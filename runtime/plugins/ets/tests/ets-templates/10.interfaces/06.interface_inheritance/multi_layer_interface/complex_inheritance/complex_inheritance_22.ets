@@ -23,14 +23,17 @@ interface Greetable {
 
 class GrandParent implements Greetable {
     static readonly MESSAGE = "Hello from GrandParent";
-    readonly MESSAGE = "Hello from GrandParent Instance";
+    readonly MESSAGE: string;
+    constructor(value: string = "Hello from GrandParent Instance") { this.MESSAGE = value; }
 }
 
-class Parent extends GrandParent {}
+class Parent extends GrandParent {
+    constructor(value: string = "Hello from GrandParent Instance") { super(value); }
+}
 
 class Child extends Parent {
     static readonly MESSAGE = "Hello from Child";
-    readonly MESSAGE = "Hello from Child Instance";
+    constructor() { super("Hello from Child Instance"); }
 }
 
 let i1: Greetable = new GrandParent();

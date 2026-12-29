@@ -14,8 +14,7 @@ limitations under the License.
 ---*/
 
 /*---
-desc: >-
-    Getting overridden field through function
+desc: Read an inherited field through a function argument.
 ---*/
 
 class Base {
@@ -23,7 +22,7 @@ class Base {
 }
 
 class A extends Base {
-  field: number = 7
+  constructor() { this.field = 7 }
 }
 
 function f(v: Base) {

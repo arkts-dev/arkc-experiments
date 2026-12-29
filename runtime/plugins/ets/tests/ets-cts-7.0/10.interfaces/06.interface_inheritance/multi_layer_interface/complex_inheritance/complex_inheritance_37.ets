@@ -27,7 +27,7 @@ class A implements G {
 }
 
 class B extends A {
-    CONSTANT: string = "B";
+    constructor() { this.CONSTANT = "B"; }
 }
 
 let g1: G = new A();

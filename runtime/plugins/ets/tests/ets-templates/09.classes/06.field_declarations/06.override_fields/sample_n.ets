@@ -15,8 +15,7 @@
 
 /*---
 desc: >-
-    While extending a class or implementing interfaces, a instance field declared in a superclass or
-    a superintertafce can be overridden by field with the same name.
+    A recursive field initializer runs before the derived constructor body.
 tags: [negative]
 expected_error:
   runtime: "E/runtime: Unhandled exception: std.core.StackOverflowError"
@@ -31,7 +30,7 @@ interface Base2 {
 }
 
 class Derived extends Base1 implements Base2 {
-    field: Base1 = new Derived(); // overriding 'field' and providing new initial value
+    constructor() { this.field = new Derived(); }
 }
 
 function main(): void {

@@ -113,7 +113,7 @@ cases:
             field: [check_type] = [base_value]
         }
         class A extends B implements I {
-          field: [check_type] = [new_value]
+          constructor() { this.field = [new_value] }
         }
     sub_cases_logic:
       - |-
@@ -240,10 +240,10 @@ cases:
             field: [check_type] = [base_value]
         }
         class C extends B {
-          field: [check_type] = [new_value]
+          constructor() { this.field = [new_value] }
         }
         class A extends C implements I {
-          field: [check_type] = [base_value]
+          constructor() { this.field = [base_value] }
         }
     sub_cases_logic:
       - |-

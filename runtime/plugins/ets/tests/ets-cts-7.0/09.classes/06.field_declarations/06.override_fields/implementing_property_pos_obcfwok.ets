@@ -16,10 +16,7 @@ limitations under the License.
 {% for c in cases %}
 
 /*---
-desc: >-
-    Providing implementation for the interface property
-    in the form of a field with overriding base class field
-    with override keyword
+desc: An explicit super call initializes the field before the derived constructor writes it.
 ---*/
 
 class C {
@@ -31,7 +28,7 @@ interface I {
 }
 
 class D extends C implements I {
-  override f: {{c.check_type}} = {{c.override_value}}
+  constructor() { super(); this.f = {{c.override_value}} }
 }
 
 function get_prop(i: I): {{c.check_type}} {

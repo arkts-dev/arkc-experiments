@@ -22,10 +22,10 @@ expected_out: "Semantic error ESE1484256: Class D cannot extend class C because 
 ---*/
 
 class C {
-  field = 1
+  protected field = 1
 }
 class D extends C {
-  readonly field = 2
+  protected readonly field = 2
 }
 
 function main(): void {

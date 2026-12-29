@@ -32,10 +32,10 @@ class E {
     e: string = 'e'
 }
 class F extends E {
-    e: string = 'f'
+    constructor() { this.e = 'f' }
 }
 class K extends F {
-    e: string = 'k'
+    constructor() { this.e = 'k' }
 }
 
 {% if c.abstract %}

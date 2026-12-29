@@ -17,7 +17,7 @@ class Base {
   readonly: number = 0
 }
 class A extends Base {
-  override readonly: number = 5
+  constructor() { this.readonly = 5 }
 }
 
 function main(): void {

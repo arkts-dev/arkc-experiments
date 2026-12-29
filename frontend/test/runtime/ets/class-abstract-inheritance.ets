@@ -34,7 +34,7 @@ abstract class B extends A {
 class BB extends B {}
 
 abstract class C extends B {
-    str: string = "C"
+    constructor() { this.str = "C" }
 
     public override get_str(): string {
         return this.str;

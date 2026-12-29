@@ -28,15 +28,15 @@ function trace(msg: string) {
 }
 
 class C {
-    C_field = trace("C1")
+    protected C_field = trace("C1")
     constructor() {
         trace("C2")
     }
 }
 
 class B extends C {
-    B_field = trace("B1")
-    override C_field = trace("C3")
+    protected B_field = trace("B1")
+    protected override C_field = trace("C3")
     constructor() {
         super ()
         trace ("B2")
@@ -45,8 +45,8 @@ class B extends C {
 
 class A extends B {
     A_field = trace("A1")
-    override B_field = trace("B3")
-    override C_field = trace("C4")
+    protected override B_field = trace("B3")
+    protected override C_field = trace("C4")
     constructor() {
         super()
         trace ("A2")

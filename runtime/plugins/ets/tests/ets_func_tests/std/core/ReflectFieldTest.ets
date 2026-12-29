@@ -37,7 +37,7 @@ class Point implements Serializable {
 
 class Point3D extends Point {
     z: double
-    y: double = 3.0
+    constructor() { this.y = 3.0 }
     private stateP: int
     state: int
     static ZERO: double = 0.0
@@ -175,8 +175,7 @@ class Child extends Parent {
     static EOL: char = c'\n'
     public EOL: string = '\n'
 
-    id: number = 1
-    str: string = ''
+    constructor() { this.id = 1 }
 }
 
 function testInstanceGetSetPrimitive(): void {

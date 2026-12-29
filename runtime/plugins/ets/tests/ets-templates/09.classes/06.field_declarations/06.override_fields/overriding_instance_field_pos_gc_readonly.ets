@@ -14,12 +14,7 @@ limitations under the License.
 ---*/
 
 /*---
-desc: >-
-    The term same-type in case of generic classes means that the type
-    of a field in a derived class must be the same as in the base
-    class instantiated with a parameter of the same type as the type
-    of the field in the derived class.
-params: generic class, readonly
+desc: A generic subclass initializes readonly fields through the base constructor.
 ---*/
 
 class B<T> {
@@ -32,32 +27,20 @@ class B<T> {
 }
 
 class D1<U> extends B<U> {
-  readonly f1: U
-  readonly f2: U
   constructor(v1: U, v2: U) {
-    super(v1)
-    this.f1 = v2
-    this.f2 = v2
+    super(v2)
   }
 }
 
 class D2<U, V> extends B<U> {
-  readonly f1: U
-  readonly f2: U
   constructor(v1: U, v2: U) {
-    super(v1)
-    this.f1 = v2
-    this.f2 = v2
+    super(v2)
   }
 }
 
 class D3<U, V> extends B<V> {
-  readonly f1: V
-  readonly f2: V
   constructor(v1: V, v2: V) {
-    super(v1)
-    this.f1 = v2
-    this.f2 = v2
+    super(v2)
   }
 }
 

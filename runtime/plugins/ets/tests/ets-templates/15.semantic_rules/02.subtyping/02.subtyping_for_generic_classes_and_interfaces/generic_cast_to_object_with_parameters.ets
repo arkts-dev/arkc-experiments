@@ -18,7 +18,7 @@ desc: Subtyping relation among the generic class and Object
 ---*/
 
 class A { id: int = 1 }
-final class B extends A { id: int = 2 }
+final class B extends A { constructor() { this.id = 2 } }
 
 final class C<T extends A> {
   t: T

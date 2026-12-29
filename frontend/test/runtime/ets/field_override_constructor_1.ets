@@ -22,14 +22,13 @@ class Base1 {
 }
 
 class Derived1 extends Base1 {
-    field: int = 2;
-
     foo() {
         return 4;
     }
 
     constructor() {
         super();
+        this.field = 2;
         arktest.assertEQ(this.field, 2);
         this.field = 3;
         arktest.assertEQ(this.field, 3);
@@ -51,14 +50,13 @@ class Base2 {
 }
 
 class Derived2 extends Base2 {
-    field: string = "derived";
-
     foo() {
         return "foo";
     }
 
     constructor() {
         super();
+        this.field = "derived";
         arktest.assertEQ(this.field, "derived");
         this.field = "bar";
         arktest.assertEQ(this.field, "bar");

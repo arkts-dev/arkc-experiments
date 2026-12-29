@@ -33,7 +33,6 @@ class A {
 }
 
 class B extends A {
-    ref: A
     constructor() {
         super(this.ref)  // CTE, cannot use super or this in arguments
     }

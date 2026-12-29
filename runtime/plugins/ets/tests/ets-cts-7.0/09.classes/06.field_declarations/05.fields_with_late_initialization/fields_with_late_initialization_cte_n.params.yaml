@@ -305,17 +305,17 @@ cases:
     decl_variants:
       - |-
         class Base {
-          field!: [base_type]
+          protected field!: [base_type]
         }
         class A extends Base {
-          override field: [override_type] = [override_value]
+          protected override field: [override_type] = [override_value]
         }
       - |-
         class Base {
-          field: [base_type] = [base_value]
+          protected field: [base_type] = [base_value]
         }
         class A extends Base {
-          override field!: [override_type]
+          protected override field!: [override_type]
         }
 
   - desc: |-

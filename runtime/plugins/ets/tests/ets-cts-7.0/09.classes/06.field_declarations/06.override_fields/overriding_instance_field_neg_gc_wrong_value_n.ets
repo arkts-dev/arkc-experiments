@@ -36,7 +36,6 @@ class Base<T> {
 }
 
 class D<T> extends Base<T> {
-  f: B<T>
   constructor() {
     super()
     this.f = new {{c.check_value_type}}()

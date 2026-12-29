@@ -27,12 +27,12 @@ class First {
 }
 
 class Child extends First {
-    override name: string = "ready";
+    constructor() { this.name = "ready"; }
 }
 
-class Base { name: string = "initial"; }
+class Base { protected name: string = "initial"; }
 class Late extends Base {
-    override /* @@ override */name!: string;
+    protected override /* @@ override */name!: string;
     constructor() { super(); this.name = "ready"; }
 }
 

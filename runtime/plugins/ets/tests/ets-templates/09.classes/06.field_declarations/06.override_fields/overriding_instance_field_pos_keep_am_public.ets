@@ -16,10 +16,7 @@ limitations under the License.
 {% for c in cases %}
 
 /*---
-desc: >-
-    A compile-time error occurs if: Access Modifiers of the overriding field
-    and of the overridden field are different.
-params: keep public access modifier
+desc: Read an inherited public field through a base method.
 ---*/
 
 class Base {
@@ -30,7 +27,7 @@ class Base {
 }
 
 class A extends Base {
-  field: {{c.check_type}} = {{c.override_value}}
+  constructor() { this.field = {{c.override_value}} }
 }
 
 function get_field(a: Base): {{c.check_type}} {

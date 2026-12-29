@@ -29,10 +29,19 @@ export interface RightEntry extends Base { value(): int { return 4; } }
 export interface NeedsOverride extends LeftEntry, RightEntry {}
 class ExplicitReader implements NeedsOverride { value(): int { return 5; } }
 
+interface First { value(): int { return 10; } }
+interface Second { value(): int { return 20; } }
+class Both implements First, Second {}
+function first(x: First): int { return x.value(); }
+function second(x: Second): int { return x.value(); }
+
 interface Callback { run: () => int }
 function answer(): int { return 42; }
 
 function main() {
+    const both = new Both();
+    arktest.assertEQ(first(both), 10);
+    arktest.assertEQ(second(both), 20);
     arktest.assertEQ(read(new Reader()), 1);
     const literal: Overloaded = {};
     arktest.assertEQ(read(literal), 1);

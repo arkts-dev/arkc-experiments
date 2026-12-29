@@ -95,8 +95,10 @@ The checker matches each object literal method against the applied target
 signature. Missing overloads are diagnosed at the literal, including
 inherited abstract methods. A field-only implementation can use a unique
 inherited default. The same rule decides whether to emit a shared class
-for clients of an exported type. A method needs a body or inline arrow.
-A callback field can store a function reference.
+for clients of an exported type. A method can have a body, an inline arrow
+or a compatible function value. The last form evaluates the expression once
+in literal order and stores the result in a readonly field. The generated
+method calls that value, preserving its bound receiver and rest arguments.
 
 For a union receiver the checker proves that each runtime guard selects
 a valid receiver for the chosen operation. It retains the applied method

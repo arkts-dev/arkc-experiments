@@ -30,6 +30,7 @@
 #include <vector>
 
 namespace ark::es2panda::checker {
+class ArrowType;
 class Checker;
 class ObjectType;
 class TypeRelation;
@@ -445,9 +446,16 @@ struct ObjectLiteral {
         checker::Signature const *getter;
         checker::Signature const *setter;
     };
+    // A delegate is a constructor input evaluated at its property position.
+    // The method reads the saved function on every invocation.
+    struct Delegate {
+        util::StringView field;
+        checker::ArrowType *type;
+        ir::Expression *origin;
+    };
     struct Method {
         util::StringView name;
-        ir::ScriptFunction *declaration;
+        std::variant<ir::ScriptFunction *, Delegate> implementation;
     };
     struct Methods {
         ir::ObjectExpression const *syntax;

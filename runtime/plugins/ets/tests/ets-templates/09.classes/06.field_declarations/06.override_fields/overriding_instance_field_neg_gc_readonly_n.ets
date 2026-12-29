@@ -22,14 +22,14 @@ expected_out: "Semantic error ESE1484256: Class D cannot extend class Base becau
 ---*/
 
 class Base<T> {
-  f: T
+  protected f: T
   constructor(v: T) {
     this.f = v
   }
 }
 
 class D<T> extends Base<T> {
-  readonly f: T
+  protected readonly f: T
   constructor(v: T) {
     super(v)
     this.f = v

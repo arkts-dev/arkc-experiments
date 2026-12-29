@@ -26,7 +26,7 @@ class BaseCalculator implements ICalculator {
 }
 
 class AdvancedCalculator extends BaseCalculator {
-    factor: number = 10;
+    constructor() { this.factor = 10; }
 
     calculate(x: number): number {
         return super.calculate(x) + 5; 

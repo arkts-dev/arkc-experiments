@@ -27,4 +27,4 @@ class B extends A{
 
 
 
-/* @@? 23:17 Error Semantic error ESE1484256: Class B cannot extend class A because field callback has readonly modifier. */
+/* @@? 24:14 Error Semantic error ESE1357366: Cannot redeclare public field 'callback' inherited from 'A'. */

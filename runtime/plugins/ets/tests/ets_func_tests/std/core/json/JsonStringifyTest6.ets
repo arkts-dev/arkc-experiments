@@ -170,7 +170,7 @@ class OverridePropParent {
 }
 
 class OverridePropChild extends OverridePropParent {
-    prop: string = 'child';
+    constructor() { this.prop = 'child'; }
 }
 
 class PublicPropParent {

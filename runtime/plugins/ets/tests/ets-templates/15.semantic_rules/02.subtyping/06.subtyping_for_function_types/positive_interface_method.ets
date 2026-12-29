@@ -32,7 +32,7 @@ class Base {
     b: string = 'b'
 }
 class Derived extends Base {
-    b: string = 'd'
+    constructor() { this.b = 'd' }
 }
 
 interface I {

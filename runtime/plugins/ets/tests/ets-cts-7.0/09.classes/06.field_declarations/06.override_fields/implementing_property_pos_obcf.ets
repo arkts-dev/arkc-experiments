@@ -16,9 +16,7 @@ limitations under the License.
 {% for c in cases %}
 
 /*---
-desc: >-
-    Providing implementation for the interface property
-    in the form of a field with overriding base class field
+desc: An inherited field implements an interface property.
 ---*/
 
 class C {
@@ -30,7 +28,7 @@ interface I {
 }
 
 class D extends C implements I {
-  f: {{c.check_type}} = {{c.override_value}}
+  constructor() { this.f = {{c.override_value}} }
 }
 
 function get_prop(i: I): {{c.check_type}} {

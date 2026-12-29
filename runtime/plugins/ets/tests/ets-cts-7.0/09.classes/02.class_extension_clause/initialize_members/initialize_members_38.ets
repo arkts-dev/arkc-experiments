@@ -28,8 +28,8 @@ class Parent {
 }
 
 class Child extends Parent {
-  public constructorPublicVar: number = 600;  
   constructor() {
+    this.constructorPublicVar = 600;
     this.constructorPublicVar = 200;
   }  
 }

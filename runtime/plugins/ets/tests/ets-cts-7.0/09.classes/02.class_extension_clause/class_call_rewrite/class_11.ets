@@ -26,7 +26,7 @@ class Animal {
 }
 
 class Dog extends Animal {
-  name: string = "Dog";
+  constructor() { this.name = "Dog"; }
 
   introduce() {
     return `I'm a ${this.name}`;

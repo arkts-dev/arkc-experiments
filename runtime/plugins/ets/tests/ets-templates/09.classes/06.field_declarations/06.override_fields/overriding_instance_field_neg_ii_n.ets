@@ -28,11 +28,11 @@ expected_out: "{{c.expected_out}}"
 {{c.cv_decl_data}}
 
 class Base {
-  field: {{c.check_type}} = {{c.base_value}}
+  protected field: {{c.check_type}} = {{c.base_value}}
 }
 
 class A extends Base {
-  field: {{c.check_type}}
+  protected field: {{c.check_type}}
 }
 
 function main(): void {

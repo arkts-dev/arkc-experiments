@@ -17,10 +17,10 @@ class A {
   name = c'A'
 }
 class B extends A {
-  name = c'B'
+  constructor() { this.name = c'B' }
 }
 class C extends B {
-  name = c'C';
+  constructor() { this.name = c'C' }
 }
 
 function clear_accumlator_type(As: FixedArray<A | undefined>): FixedArray<A | undefined> {

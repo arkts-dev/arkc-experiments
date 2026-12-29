@@ -25,11 +25,11 @@ expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type '{{names.g
 ---*/
 
 class Base {
-  field: {{c.base_type}} = {{c.base_value}}
+  protected field: {{c.base_type}} = {{c.base_value}}
 }
 
 class A extends Base {
-  field: {{c.override_type}} = {{c.override_value}}
+  protected field: {{c.override_type}} = {{c.override_value}}
 }
 
 function main(): void {

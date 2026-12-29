@@ -75,13 +75,13 @@ cases:
         name: string = ""
       }
       class Dog extends Animal {
-        override name: string = "dog"
+        constructor() { this.name = "dog" }
         bark(): string {
           return this.name
         }
       }
       class Cat extends Animal {
-        override name: string = "cat"
+        constructor() { this.name = "cat" }
       }
     logic: |-
       let a = new FixedArray<Animal>(30, new Animal)

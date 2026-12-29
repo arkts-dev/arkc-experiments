@@ -1959,3 +1959,26 @@ The VM sees only the erased slot. An old bridge on `Child` can accept a
 call intended for `Sink<S>` and fail when it casts the argument to `U`.
 Rechecking the child detects the conflict. Fix the hierarchy before
 deploying the new library with those subclasses.
+
+## 93. Can a subclass redeclare an inherited public field?
+
+**Decision.** A public instance field has one declaration in the class
+hierarchy. A second declaration is an error (ESE1357366), even with the
+same type, an initializer or an explicit `override`. To change its initial
+value, assign the inherited field in the derived constructor. For a
+readonly field, pass the value to the base constructor. This rule
+supersedes the public field override examples in the bundled specification.
+
+A class can still implement an interface property with a field. Private
+fields remain local to the declaring class. Protected field overrides
+still require identical types after substitution.
+
+**Open.** Static fields have independent storage per declaring class.
+Should a subclass be forbidden to reuse a public static field name too?
+The compiler currently allows it.
+
+## 94. Can a namespace rename a local export?
+
+**Decision.** Inside a namespace, export the declaration directly or use
+`export { C }`. Renaming it with `as` is an error (ESY328818). Module export
+lists and re-exports still support aliases.

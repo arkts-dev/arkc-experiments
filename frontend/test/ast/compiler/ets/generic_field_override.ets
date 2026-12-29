@@ -25,4 +25,4 @@ class Derived extends Middle<int> {
     constructor() { super(1) }
 }
 
-/* @@@ field Error Semantic error ESE52491: Field 'x' in 'Derived' has type 'String'. The inherited field in 'Base' has type 'Int'. */
+/* @@@ field Error Semantic error ESE1357366: Cannot redeclare public field 'x' inherited from 'Base'. */

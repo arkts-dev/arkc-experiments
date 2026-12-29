@@ -31,7 +31,7 @@ cases:
         b: number = 1
       }
       class Derived extends Base {
-        b: number = 2
+        constructor() { this.b = 2 }
       }
       type B = NonNullable<(n: NonNullable<Base|null>) => NonNullable<Derived|null|undefined>>;
       type D = (n: Derived) => Base;

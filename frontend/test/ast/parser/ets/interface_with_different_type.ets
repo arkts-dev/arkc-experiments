@@ -34,4 +34,9 @@ function main() {
     let d = new Derived
 }
 
-/* @@? 16:1 Error Semantic error ESE0215: Class Derived cannot implement interface Interface because the declaration type for field instance_field is not compatible with the declaration type required by the interface. */
+class Conflict implements Interface {
+    instance_field: number = -1
+}
+
+/* @@? 30:5 Error Semantic error ESE1357366: Cannot redeclare public field 'instance_field' inherited from 'Abstract'. */
+/* @@? 16:1 Error Semantic error ESE0215: Class Conflict cannot implement interface Interface because the declaration type for field instance_field is not compatible with the declaration type required by the interface. */

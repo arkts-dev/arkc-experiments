@@ -149,7 +149,7 @@ cases:
           }
 
           class A extends Super {
-              fld: number = 1
+              constructor() { this.fld = 1 }
           }
 
           let s: Super = new A

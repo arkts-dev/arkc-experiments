@@ -14,12 +14,7 @@ limitations under the License.
 ---*/
 
 /*---
-desc: >-
-    When extending a class, an instance field declared in a superclass
-    can be overridden by a same-name, same-type field.
-    The new declaration adds no new field to the class type but allows
-    changing field initialization.
-params: different covariant function subtype values
+desc: Assign functions of compatible types to an inherited field.
 ---*/
 
 class A {
@@ -71,11 +66,11 @@ class Base {
 }
 
 class Derived1 extends Base {
-  override field: HandlerBInt = handlerA
+  constructor() { this.field = handlerA }
 }
 
 class Derived2 extends Derived1 {
-  override field: HandlerBInt = handlerNothing
+  constructor() { this.field = handlerNothing }
 }
 
 function get_result(a: Base, b: B, c: int): A {

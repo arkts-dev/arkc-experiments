@@ -24,7 +24,7 @@ abstract class AbstractLogger {
 }
 
 class ConsoleLogger extends AbstractLogger {
-    prefix: string = "CONSOLE";
+    constructor() { this.prefix = "CONSOLE"; }
 
     log(msg: string): string {
         return "[" + this.getPrefix() + "] " + msg;
@@ -32,7 +32,7 @@ class ConsoleLogger extends AbstractLogger {
 }
 
 class FileLogger extends AbstractLogger {
-    prefix: string = "FILE";
+    constructor() { this.prefix = "FILE"; }
 
     log(msg: string): string {
         return "Write [" + this.getPrefix() + "] " + msg;

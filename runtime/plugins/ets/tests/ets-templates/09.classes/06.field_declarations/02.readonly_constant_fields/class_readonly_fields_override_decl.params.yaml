@@ -13,7 +13,7 @@
 
 cases:
   - desc: |-
-      Checking for initialization with overriding usage.
+      Initializing an inherited readonly field through the base constructor.
     check_variants:
       - {type: "long", check_type: "long",
         base_value: "0", check_value: "5"}
@@ -50,24 +50,21 @@ cases:
     decl_variants:
       - |-
         class Base {
-          readonly field: [type] = [base_value]
+          readonly field: [type]
+          constructor(value: [type]) { this.field = value }
+          constructor() { this([base_value]) }
         }
         class A extends Base {
-          override readonly field: [type] = [check_value]
+          constructor() { super([check_value]) }
         }
       - |-
         class Base {
           readonly field: [type]
-          constructor () {
-            this.field = [base_value]
-          }
+          constructor() { this.field = [base_value] }
+          constructor(value: [type]) { this.field = value }
         }
         class A extends Base {
-          override readonly field: [type]
-          constructor () {
-            super()
-            this.field = [check_value]
-          }
+          constructor() { super([check_value]) }
         }
     sub_cases_logic:
       - |-

@@ -38,18 +38,19 @@ class A {
 }
 
 class B extends A {
-    fld: int = foo()  // re-defined field
-
     constructor(a: boolean) { // primary to primary
         super(a)
+        this.fld = foo()
     }
 
     constructor() {  // primary to secondary
         super()
+        this.fld = foo()
     }
 
     constructor(a: number) { // primary to secondary
         super(a)
+        this.fld = foo()
     }
 }
 

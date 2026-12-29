@@ -19,6 +19,7 @@
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeResolver.h"
+#include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
@@ -335,18 +336,31 @@ static void AddMethodsFromLiteral(public_lib::Context *ctx, ArenaVector<ir::AstN
     AddCapturedVariables(ctx, classBody, objectExpr, capturedVariables);
 }
 
-// Only declarations enter class binding. The executable input stays attached to
-// its checked arrow, including references to locals and selected call targets.
-using LiteralMethods = std::vector<std::pair<ir::MethodDefinition *, ir::ScriptFunction *>>;
+using LiteralMethods = std::vector<std::pair<ir::MethodDefinition *, tir::ObjectLiteral::Method const *>>;
 
 static void AddTypedMembers(public_lib::Context *ctx, ArenaVector<ir::AstNode *> &members,
                             tir::ObjectLiteral::Methods const &inputs, ReadonlyFields &fields,
                             LiteralTypeParameters &typeParameters, LiteralMethods &methods)
 {
     auto *allocator = ctx->Allocator();
+    auto addField = [&](util::StringView fieldName, checker::Type *fieldType) {
+        auto *name = ctx->AllocNode<ir::Identifier>(fieldName, allocator);
+        auto *type = ctx->AllocNode<ir::OpaqueTypeNode>(fieldType, allocator);
+        auto *field = ctx->AllocNode<ir::ClassProperty>(
+            name, nullptr, type, ir::ModifierFlags::PUBLIC | ir::ModifierFlags::READONLY, allocator, false);
+        SetSourceRangesRecursively(field, inputs.syntax->Range());
+        fields.push_back(field);
+        members.push_back(field);
+    };
     for (auto const &member : inputs.members) {
-        auto *source = member.declaration;
-        auto *signature = source->Signature();
+        auto *delegate = std::get_if<tir::ObjectLiteral::Delegate>(&member.implementation);
+        auto *source = delegate == nullptr ? std::get<ir::ScriptFunction *>(member.implementation) : nullptr;
+        auto *signature = source != nullptr ? source->Signature() : delegate->type->ArrowSignature();
+        ir::AstNode *origin = source;
+        if (delegate != nullptr) {
+            origin = delegate->origin;
+            addField(delegate->field, delegate->type);
+        }
         ArenaVector<ir::Expression *> params(allocator->Adapter());
         for (auto *slot : signature->Params()) {
             auto *id = Gensym(ctx);
@@ -359,7 +373,9 @@ static void AddTypedMembers(public_lib::Context *ctx, ArenaVector<ir::AstNode *>
             rest->SetTypeAnnotation(ctx->AllocNode<ir::OpaqueTypeNode>(signature->RestVar()->TsType(), allocator));
             params.push_back(ctx->AllocNode<ir::ParameterExpression>(rest, false, allocator));
         }
-        auto *types = source->TypeParams() == nullptr ? nullptr : source->TypeParams()->Clone(allocator, nullptr);
+        auto *types = source != nullptr && source->TypeParams() != nullptr
+                          ? source->TypeParams()->Clone(allocator, nullptr)
+                          : nullptr;
         if (types != nullptr) {
             ClearTypesVariablesAndScopes(types);
             ES2PANDA_ASSERT(types->Params().size() == signature->TypeParams().size());
@@ -379,22 +395,16 @@ static void AddTypedMembers(public_lib::Context *ctx, ArenaVector<ir::AstNode *>
             ir::MethodDefinitionKind::METHOD, id->Clone(allocator, nullptr),
             ctx->AllocNode<ir::FunctionExpression>(function), ir::ModifierFlags::PUBLIC | ir::ModifierFlags::OVERRIDE,
             allocator, false);
-        function->SetOriginalNode(source);
+        function->SetOriginalNode(origin);
         if (signature->Kind() != nullptr) {
             ctx->declaredCallableKinds.emplace(function, signature->Kind());
         }
-        SetSourceRangesRecursively(method, source->Range());
+        SetSourceRangesRecursively(method, origin->Range());
         members.push_back(method);
-        methods.emplace_back(method, source);
+        methods.emplace_back(method, &member);
     }
     for (auto const &capture : inputs.captures) {
-        auto *name = ctx->AllocNode<ir::Identifier>(capture.name, allocator);
-        auto *type = ctx->AllocNode<ir::OpaqueTypeNode>(capture.storage->TsType(), allocator);
-        auto *field = ctx->AllocNode<ir::ClassProperty>(
-            name, nullptr, type, ir::ModifierFlags::PUBLIC | ir::ModifierFlags::READONLY, allocator, false);
-        SetSourceRangesRecursively(field, inputs.syntax->Range());
-        fields.push_back(field);
-        members.push_back(field);
+        addField(capture.name, capture.storage->TsType());
     }
 }
 
@@ -436,10 +446,30 @@ static void CheckImplementation(public_lib::Context *ctx, ir::ClassDeclaration *
     construction.TryCheckConstraints();
 }
 
-static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *method, ir::ScriptFunction *source,
-                               tir::ObjectLiteral::Methods const &inputs)
+static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *method,
+                               tir::ObjectLiteral::Method const &member, tir::ObjectLiteral::Methods const &inputs)
 {
     auto *function = method->Function();
+    auto *owner = function->Signature()->Owner();
+    auto *transforms = ctx->bodyTransforms.get();
+    std::vector<varbinder::LocalVariable *> leading;
+    if (function->Signature()->Kind() != nullptr) {
+        auto *layout = transforms == nullptr ? nullptr : CreateEntryLayout(ctx, function, *transforms);
+        if (layout == nullptr) {
+            return false;
+        }
+        ctx->entryLayouts.emplace(function, layout);
+        leading.assign(layout->leading.begin(), layout->leading.end());
+    }
+    if (auto *delegate = std::get_if<tir::ObjectLiteral::Delegate>(&member.implementation)) {
+        auto *field = owner->GetOwnProperty(ctx->GetChecker(), checker::PropertyType::INSTANCE_FIELD, delegate->field);
+        if (field == nullptr) {
+            return false;
+        }
+        BuildDelegateBody(ctx, function, field);
+        return true;
+    }
+    auto *source = std::get<ir::ScriptFunction *>(member.implementation);
     auto *allocator = ctx->Allocator();
     tir::Block code {function->Scope(), ArenaVector<tir::Statement>(allocator->Adapter())};
     auto const &slots = function->Scope()->ParamScope()->Params();
@@ -451,10 +481,10 @@ static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *m
     lifted.captures.emplace(self, LocalBinding {self});
     tir::ValueBuilder values(ctx, source);
     auto *receiver = values.CreateRead(self);
-    auto *owner = function->Signature()->Owner();
-    auto *transforms = ctx->bodyTransforms.get();
     bool const inherited = transforms != nullptr && transforms->capturesInputs.count(source) != 0;
-    std::vector<varbinder::LocalVariable *> leading;
+    if (inherited && !leading.empty()) {
+        return false;
+    }
     for (auto const &capture : inputs.captures) {
         if (capture.source == nullptr && !inherited) {
             continue;
@@ -476,14 +506,6 @@ static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *m
     if (transforms != nullptr) {
         if (auto it = transforms->bodies.find(source); it != transforms->bodies.end()) {
             transform = it->second;
-        }
-        if (function->Signature()->Kind() != nullptr) {
-            auto *layout = CreateEntryLayout(ctx, function, *transforms);
-            if (layout == nullptr || inherited) {
-                return false;
-            }
-            ctx->entryLayouts.emplace(function, layout);
-            leading.assign(layout->leading.begin(), layout->leading.end());
         }
     }
     PlannedCalls calls;
@@ -623,7 +645,7 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
         }
     }
     for (auto [method, sourceMethod] : methods) {
-        if (!BuildLiteralMethod(ctx, method, sourceMethod, *inputs->methods)) {
+        if (!BuildLiteralMethod(ctx, method, *sourceMethod, *inputs->methods)) {
             checker->LogError(diagnostic::POSTCOND_FAILED, {"object method body"}, method->Start());
         }
     }
