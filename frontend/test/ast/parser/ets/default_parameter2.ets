@@ -29,4 +29,3 @@ function foo(a : int) : int
 }
 
 /* @@? 18:19 Error Semantic error ESE0124: Expected 1 argument, got 0. */
-/* @@? 26:10 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(a: Int) => Int' will never be selected for a call, as the preceding entity with the signature '(a: Int, _?: Int|undefined) => Int' prevails. */

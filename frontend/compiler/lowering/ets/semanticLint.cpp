@@ -15,12 +15,16 @@
 
 #include "checker/checker.h"
 #include "checker/conditionFacts.h"
+#include "checker/declarations.h"
 #include "checker/queryCacheScope.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/typeNarrowing.h"
+#include "checker/typePrinter.h"
 #include "checker/types/ets/enumType.h"
+#include "checker/types/ets/methodType.h"
 #include "checker/types/ets/tupleType.h"
+#include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
 #include "compiler/lowering/ets/semanticLint.h"
 #include "compiler/lowering/util.h"
@@ -58,8 +62,10 @@
 #include "ir/visitor/IterateAstVisitor.h"
 #include "lexer/token/token.h"
 #include "parser/program/program.h"
+#include "util/helpers.h"
 #include "varbinder/variable.h"
 
+#include <algorithm>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -166,6 +172,59 @@ static bool IsRedundantCast(checker::Checker *checker, const ir::Expression *ope
     return checker->Relation()->IsIdenticalTo(source, target) && proof.IsComplete();
 }
 
+static bool EarlierOverloadCovers(checker::Checker *checker, checker::Signature const *earlier,
+                                  checker::Signature const *later)
+{
+    // An external caller can select the later overload if the earlier one is less visible.
+    if (earlier->ProtectionFlag() > later->ProtectionFlag() || earlier->HasTypeError() ||
+        earlier->HasSignatureFlag(checker::SignatureFlags::GETTER_OR_SETTER) ||
+        earlier->MinArgCount() > later->MinArgCount() || (later->HasRestParameter() && !earlier->HasRestParameter())) {
+        return false;
+    }
+
+    // One extra argument covers an array rest, but cannot prove coverage of a tuple rest.
+    auto hasTupleRest = [](checker::Signature const *signature) {
+        auto *rest = signature->RestVar();
+        return rest != nullptr && !util::Helpers::IsArrayType(rest->TsType());
+    };
+    checker::QueryCacheScope proof;
+    if (hasTupleRest(earlier) || hasTupleRest(later) || earlier->TypeParams().size() != later->TypeParams().size() ||
+        (!later->TypeParams().empty() && !checker::SameTypeParameterBounds(checker, earlier, later))) {
+        return false;
+    }
+
+    auto count = later->HasRestParameter() ? std::max(earlier->ArgCount(), later->ArgCount()) + 1U : later->ArgCount();
+    for (size_t i = 0; i < count; ++i) {
+        auto *source = checker::GetCallParameterType(checker, later, i, false);
+        auto *target = checker::GetCallParameterType(checker, earlier, i, false);
+        if (source == nullptr || target == nullptr || !checker->Relation()->IsAssignableTo(source, target)) {
+            return false;
+        }
+    }
+    return proof.IsComplete();
+}
+
+static void CheckOverloadOrder(checker::Checker *checker, ir::MethodDefinition *method)
+{
+    auto *type = method->TsType();
+    if (method->Overloads().empty() || type == nullptr || !type->IsMethodType()) {
+        return;
+    }
+    auto const &signatures = type->AsMethodType()->CallSignatures();
+    for (auto later = signatures.begin(); later != signatures.end(); ++later) {
+        if ((*later)->HasTypeError() || (*later)->HasSignatureFlag(checker::SignatureFlags::GETTER_OR_SETTER)) {
+            continue;
+        }
+        auto earlier = std::find_if(signatures.begin(), later,
+                                    [&](auto *candidate) { return EarlierOverloadCovers(checker, candidate, *later); });
+        if (earlier != later) {
+            checker->LogDiagnostic(diagnostic::OVERLOAD_UNREACHABLE_WARNING,
+                                   {checker::TypePrinter::ToString(*later), checker::TypePrinter::ToString(*earlier)},
+                                   (*later)->Function()->Id()->Start());
+        }
+    }
+}
+
 // Check written modifiers before interface properties become accessors and
 // the checker propagates the base field's initialization policy to overrides.
 class DeclarationLintVisitor final : public ir::visitor::IterateAstVisitor {
@@ -198,6 +257,12 @@ public:
     SemanticLintVisitor(checker::Checker *checker, bool checkAliasParameters)
         : checker_(checker), checkAliasParameters_(checkAliasParameters)
     {
+    }
+
+    void VisitMethodDefinition(ir::MethodDefinition *node) override
+    {
+        CheckOverloadOrder(checker_, node);
+        Iterate(node);
     }
 
     void VisitTSTypeAliasDeclaration(ir::TSTypeAliasDeclaration *node) override

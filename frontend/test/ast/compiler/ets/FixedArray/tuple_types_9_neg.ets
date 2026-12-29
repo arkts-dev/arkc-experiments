@@ -26,6 +26,5 @@ function main(): void {
 /* @@? 18:40 Error Syntax error ESY0227: Unexpected token '>'. */
 /* @@? 18:43 Error Syntax error ESY0227: Unexpected token 'Int'. */
 /* @@? 18:43 Error Semantic error ESE395839: Class cannot be used as an object. */
-/* @@? 18:43 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 18:47 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 18:49 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */

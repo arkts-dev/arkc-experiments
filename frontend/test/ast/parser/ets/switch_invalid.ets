@@ -37,7 +37,6 @@ switch:[11](q): [12]{: [13]case: [14]1:: [15]{: [16]q: [17] +=: [18]2;:
 
 /* @@? 16:53 Error Syntax error ESY0227: Unexpected token 'q'. */
 /* @@? 16:56 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 16:56 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 16:61 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
 /* @@? 16:63 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 16:69 Error Syntax error ESY0227: Unexpected token '2'. */
@@ -63,4 +62,5 @@ switch:[11](q): [12]{: [13]case: [14]1:: [15]{: [16]q: [17] +=: [18]2;:
 /* @@? 17:67 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:73 Error Syntax error ESY0227: Unexpected token 'throw'. */
 /* @@? 17:78 Error Syntax error ESY0227: Unexpected token ':'. */
+/* @@? 16:13 Error Semantic error ESE0143: Unresolved reference q */
 /* @@? 67:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

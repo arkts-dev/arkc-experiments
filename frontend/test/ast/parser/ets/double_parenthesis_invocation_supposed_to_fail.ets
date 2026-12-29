@@ -27,4 +27,3 @@ interface Test {
 /* @@? 18:12 Error Syntax error ESY0228: Unexpected token, expected ','. */
 /* @@? 18:12 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
 /* @@? 19:1 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 18:5 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => undefined' will never be selected for a call, as the preceding entity with the signature '() => undefined' prevails. */

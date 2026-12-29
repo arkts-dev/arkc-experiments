@@ -390,9 +390,52 @@ def check_modifiers(root):
         assert codes(output) == ["ESY0116"], output
 
 
+def check_assignment_targets(root):
+    for left, op in (("1", "="), ("a.n + 1", "="), ("a?.n", "+="), ("(a as A)", "="),
+                     ("a.f()", "*="), ("{n: 1}", "="), ("{n}", "=")):
+        output = compile_source(root / "bad.ets", f"""
+class A {{ n: int = 0; f(): int {{ return 1 }} }}
+function g(a: A, n: int): void {{ let x = {left} {op} missing }}
+""")
+        assert codes(output) == ["ESY0072", "ESE0143"] and "missing" in output, (left, output)
+    output = compile_source(root / "both.ets", "function f():void { missing() = other() }")
+    assert codes(output) == ["ESE0143", "ESY0072", "ESE0143"], output
+    compile_source(root / "valid.ets", """
+class A { n: int = 0 }
+function f(a: A, n: int): void { [n] = [1]; n += 1; a.n = n }
+""", succeeds=True)
+
+
+def check_overload_warnings(root):
+    for earlier in ("private", "protected", "public"):
+        for member in ("constructor", "f"):
+            use = "new C(b)" if member == "constructor" else "new C().f(b)"
+            source = f"""
+class A {{}}
+class B extends A {{}}
+class C {{
+    {earlier} {member}(a: A) {{}}
+    public {member}(b: B) {{}}
+}}
+function test(b: B): void {{ {use} }}
+"""
+            flags = [] if earlier == "public" else ["--warnings-as-errors"]
+            output = compile_source(root / "overloads.ets", source, *flags, succeeds=True)
+            assert codes(output) == (["W2323"] if earlier == "public" else []), (source, output)
+            output = compile_source(root / "off.ets", source, "--ets-semantic-lint=false", succeeds=True)
+            assert not codes(output), output
+    output = compile_source(root / "tuple.ets", """
+class C {
+    f(...values: int[]): void {}
+    f(...values: [string]): void {}
+}
+""", succeeds=True)
+    assert not codes(output), output
+
+
 def check_operators(root):
     for result, body, expected in (("", "a.missing + 1", ["ESE0087"]),
-                                   (": int", "a.missing + 1", ["ESE0087", "W2323"]),
+                                   (": int", "a.missing + 1", ["ESE0087"]),
                                    ("", "1", ["W2323"])):
         output = compile_source(root / "overloads.ets", f"""
 class A {{}}
@@ -814,6 +857,8 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     check_array_creation(root / "arrays")
     check_modifiers(root / "modifiers")
     check_operators(root / "operators")
+    check_assignment_targets(root / "targets")
+    check_overload_warnings(root / "overloads")
     check_field_types(root / "fields")
     check_recovery_dumps(root / "dumps")
     check_invalid_declarations(root / "declarations")

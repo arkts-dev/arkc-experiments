@@ -17,7 +17,6 @@
 desc: Verify whether this can not be used as a left-hand side value in extension function.
 tags: [compile-only, negative]
 expected_out:
-    - "Semantic error ESE0025: Invalid left-hand side of assignment expression"
     - "Syntax error ESY0072: Invalid left-hand side in assignment expression."
 
 ---*/

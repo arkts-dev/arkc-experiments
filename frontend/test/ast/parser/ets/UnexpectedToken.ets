@@ -21,7 +21,6 @@ function main(): void {
 }
 
 
-/* @@? 18:19 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 18:25 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@? 18:29 Error Syntax error ESY0228: Unexpected token, expected ')'. */
 /* @@? 18:31 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */

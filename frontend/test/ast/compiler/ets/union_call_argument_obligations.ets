@@ -37,7 +37,7 @@ function bound(value: BoundA | BoundB): Any { return /* @@ bound */value.f<int>(
 
 class ObjectFirst {
     f(value: Object): Any { return value; }
-    /* @@ shadowed */f(value: int): Any { return value; }
+    f(value: int): Any { return value; }
 }
 // Ordinary overload selection chooses f(Object). The union call must not skip
 // it to obtain the same enum-to-integer conversion as the other receiver.
@@ -45,4 +45,3 @@ function overloadOrder(value: ObjectFirst | Integer): Any {
     return /* @@ overload_order */value.f(E.One);
 }
 /* @@@ overload_order Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ shadowed Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(value: Int) => Any' will never be selected for a call, as the preceding entity with the signature '(value: Object) => Any' prevails. */

@@ -21,4 +21,3 @@ class Base<T> {
 class Derived<T> extends Base<T> {}
 
 /* @@@ label Error Semantic error ESE0131: Function foo with this assembly signature already declared. */
-/* @@? 19:2 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(p: Derived<Double>) => undefined' will never be selected for a call, as the preceding entity with the signature '(p: Base<Double>) => undefined' prevails. */

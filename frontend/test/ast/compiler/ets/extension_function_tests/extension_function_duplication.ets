@@ -27,4 +27,3 @@ function name(this: Fruit) {
 
 
 /* @@@ label Error Semantic error ESE0130: Function name is already declared. */
-/* @@? 24:24 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(=t: Fruit) => undefined' will never be selected for a call, as the preceding entity with the signature '(=t: Fruit) => undefined' prevails. */

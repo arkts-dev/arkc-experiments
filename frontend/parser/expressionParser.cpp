@@ -444,12 +444,6 @@ void Parser::ValidateParenthesizedExpression(ir::Expression *lhsExpression)
         case ir::AstNodeType::OBJECT_EXPRESSION:
             ValidateLiteral(this, lhsExpression);
             break;
-        case ir::AstNodeType::ASSIGNMENT_EXPRESSION: {
-            if (lhsExpression->AsAssignmentExpression()->ConvertibleToAssignmentPattern(false)) {
-                break;
-            }
-            [[fallthrough]];
-        }
         case ir::AstNodeType::SPREAD_ELEMENT: {
             LogError(diagnostic::INVALID_LEFT_SIDE_IN_ASSIGNMENT);
             break;
@@ -481,17 +475,6 @@ ir::Expression *Parser::ParseAssignmentExpressionHelper()
     return consequent;
 }
 
-ir::Expression *Parser::CreateBinaryAssignmentExpression(ir::Expression *assignmentExpression,
-                                                         ir::Expression *lhsExpression, lexer::TokenType tokenType)
-{
-    auto *binaryAssignmentExpression =
-        AllocNode<ir::AssignmentExpression>(lhsExpression, assignmentExpression, tokenType);
-    ES2PANDA_ASSERT(binaryAssignmentExpression != nullptr);
-
-    binaryAssignmentExpression->SetRange({lhsExpression->Start(), assignmentExpression->End()});
-    return binaryAssignmentExpression;
-}
-
 ir::Expression *Parser::ParseAssignmentExpression(ir::Expression *lhsExpression, ExpressionParseFlags flags,
                                                   bool leftParenthesized, lexer::TokenType precedingOperator,
                                                   lexer::TokenType *outerOperator)
@@ -520,24 +503,7 @@ ir::Expression *Parser::ParseAssignmentExpression(ir::Expression *lhsExpression,
             }
 
             return ParseArrowFunctionExpression(lhsExpression, nullptr, nullptr, false);
-        case lexer::TokenType::PUNCTUATOR_SUBSTITUTION: {
-            ValidateAssignmentTarget(flags, lhsExpression);
-
-            lexer_->NextToken();
-            ir::Expression *assignmentExpression = ParseExpression(CarryPatternFlags(flags));
-            return CreateBinaryAssignmentExpression(assignmentExpression, lhsExpression, tokenType);
-        }
-        default: {
-            auto *assignment = ParseAssignmentEqualExpression(tokenType, lhsExpression, flags);
-            return assignment != nullptr ? assignment : lhsExpression;
-        }
-    }
-}
-
-ir::Expression *Parser::ParseAssignmentEqualExpression(const lexer::TokenType tokenType, ir::Expression *lhsExpression,
-                                                       const ExpressionParseFlags flags)
-{
-    switch (tokenType) {
+        case lexer::TokenType::PUNCTUATOR_SUBSTITUTION:
         case lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT_EQUAL:
         case lexer::TokenType::PUNCTUATOR_LEFT_SHIFT_EQUAL:
@@ -550,31 +516,25 @@ ir::Expression *Parser::ParseAssignmentEqualExpression(const lexer::TokenType to
         case lexer::TokenType::PUNCTUATOR_BITWISE_OR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_BITWISE_XOR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL: {
-            ValidateLvalueAssignmentTarget(lhsExpression);
-
+            if (tokenType != lexer::TokenType::PUNCTUATOR_SUBSTITUTION || !lhsExpression->IsDestructuring()) {
+                ValidateLvalueAssignmentTarget(lhsExpression);
+            }
             lexer_->NextToken();
-            ir::Expression *assignmentExpression = ParseExpression(CarryPatternFlags(flags));
-
-            auto *binaryAssignmentExpression =
-                AllocNode<ir::AssignmentExpression>(lhsExpression, assignmentExpression, tokenType);
-            ES2PANDA_ASSERT(binaryAssignmentExpression != nullptr);
-
-            binaryAssignmentExpression->SetRange({lhsExpression->Start(), assignmentExpression->End()});
-            return binaryAssignmentExpression;
+            auto *right = ParseExpression(CarryPatternFlags(flags));
+            auto *assignment = AllocNode<ir::AssignmentExpression>(lhsExpression, right, tokenType);
+            assignment->SetRange({lhsExpression->Start(), right->End()});
+            return assignment;
         }
         case lexer::TokenType::PUNCTUATOR_LOGICAL_AND_EQUAL:
         case lexer::TokenType::PUNCTUATOR_LOGICAL_OR_EQUAL:
-        case lexer::TokenType::PUNCTUATOR_LOGICAL_NULLISH_EQUAL: {
+        case lexer::TokenType::PUNCTUATOR_LOGICAL_NULLISH_EQUAL:
             LogUnexpectedToken(tokenType);
-            lexer_->NextToken();  // eat token
-            ParseExpression();    // Try to parse expression, but skip the result.
-            [[fallthrough]];
-        }
+            lexer_->NextToken();
+            ParseExpression();
+            return lhsExpression;
         default:
-            break;
+            return lhsExpression;
     }
-
-    return nullptr;
 }
 
 ir::TemplateLiteral *Parser::ParseTemplateLiteral()
@@ -1513,13 +1473,8 @@ ir::ObjectExpression *Parser::ParseObjectExpression(ExpressionParseFlags flags)
         objectExpression->SetDeclaration();
     }
 
-    if ((flags & ExpressionParseFlags::POTENTIALLY_IN_PATTERN) == 0) {
-        if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION &&
-            !objectExpression->ConvertibleToObjectPattern()) {
-            LogError(diagnostic::INVALID_LEFT_SIDE_ARRAY_DESTRUCTURING, {}, objectExpression->Start());
-        } else if (!inPattern && lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-            ValidateLiteral(this, objectExpression);
-        }
+    if (!inPattern && (flags & ExpressionParseFlags::POTENTIALLY_IN_PATTERN) == 0) {
+        ValidateLiteral(this, objectExpression);
     }
 
     return objectExpression;

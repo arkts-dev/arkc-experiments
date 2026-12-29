@@ -23,7 +23,7 @@ cases:
         let a = new A();
         a?.fldA = 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #1
     - decl: |-
         class A {
@@ -83,7 +83,7 @@ cases:
         let a = new A();
         a?.fldA += 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #7
     - decl: |-
         class A {
@@ -93,7 +93,7 @@ cases:
         let a = new A();
         a?.fldA -= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #8
     - decl: |-
         class A {
@@ -103,7 +103,7 @@ cases:
         let a = new A();
         a?.fldA *= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #9
     - decl: |-
         class A {
@@ -113,7 +113,7 @@ cases:
         let a = new A();
         a?.fldA /= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #10
     - decl: |-
         class A {
@@ -123,7 +123,7 @@ cases:
         let a = new A();
         a?.fldA %= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #11
     - decl: |-
         class A {
@@ -133,7 +133,7 @@ cases:
         let a = new A();
         a?.fldA **= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #12
     - decl: |-
         class A {
@@ -143,7 +143,7 @@ cases:
         let a = new A();
         a?.fldA <<= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #13
     - decl: |-
         class A {
@@ -153,7 +153,7 @@ cases:
         let a = new A();
         a?.fldA >>= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #14
     - decl: |-
         class A {
@@ -163,7 +163,7 @@ cases:
         let a = new A();
         a?.fldA >>>= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #15
     - decl: |-
         class A {
@@ -232,7 +232,7 @@ cases:
       use: |-
         counts?.[1] = 0;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #22
     - decl: |-
         let counts: int[] = [1, 2];
@@ -283,56 +283,56 @@ cases:
       use: |-
         counts?.[0] -= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #29
     - decl: |-
         let counts: int[] = [1, 2];
       use: |-
         counts?.[0] *= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #30
     - decl: |-
         let counts: int[] = [1, 2];
       use: |-
         counts?.[0] /= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #31
     - decl: |-
         let counts: int[] = [1, 2];
       use: |-
         counts?.[0] %= 1;
       stdout: |-
-        " Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        " Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #32
     - decl: |-
         let counts: int[] = [1, 2];
       use: |-
         counts?.[0] **= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #33
     - decl: |-
         let counts: int[] = [1, 2];
       use: |-
         counts?.[0] <<= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #34
     - decl: |-
         let counts: int[] = [1, 2];
       use: |-
         counts?.[0] >>= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #35
     - decl: |-
         let counts: int[] = [1, 2];
       use: |-
         counts?.[0] >>>= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #36
     - decl: |-
         let counts: int[] = [1, 2];
@@ -346,14 +346,14 @@ cases:
       use: |-
         counts?.[0] |= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #38
     - decl: |-
         let counts: int[] = [1, 2];
       use: |-
         counts?.[0] ^= 1;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #39
     - decl: |-
         let counts: boolean[] = [true, true];
@@ -394,14 +394,14 @@ cases:
         const a1 = new A();
         a1.b.c?.value = 1
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #43
     - decl: |-
         let counts: int[][] = [[1, 2], [3. 4]];
       use: |-
         counts?.[0][0] = 0;
       stdout: |-
-        "Semantic error ESE0025: Invalid left-hand side of assignment expression"
+        "Syntax error ESY0072: Invalid left-hand side in assignment expression."
     #44
     - decl: |-
         class Calculator {

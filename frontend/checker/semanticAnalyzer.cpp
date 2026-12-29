@@ -616,61 +616,6 @@ static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDe
     return method->TsType();
 }
 
-// LEGACY W2323 estimates overload coverage using assignment conversions.
-// Its arity comparison handles fixed parameters and array rests. Treating a
-// tuple rest as an empty suffix used to mark (...xs: [string]) unreachable
-// after (...xs: int[]), even though a call with a string selects it.
-static bool EarlierOverloadCovers(Checker *checker, Signature const *earlier, Signature const *later)
-{
-    auto hasUnsupportedRest = [](Signature const *signature) {
-        auto *rest = signature->RestVar();
-        return rest != nullptr && !util::Helpers::IsArrayType(rest->TsType());
-    };
-    if (earlier->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) !=
-            later->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) ||
-        earlier->TypeParams().size() != later->TypeParams().size() ||
-        earlier->MinArgCount() > later->MinArgCount() || (later->HasRestParameter() && !earlier->HasRestParameter()) ||
-        hasUnsupportedRest(earlier) || hasUnsupportedRest(later)) {
-        return false;
-    }
-
-    auto count = std::max(earlier->ArgCount(), later->ArgCount()) +
-                 (earlier->HasRestParameter() || later->HasRestParameter());
-    for (size_t i = 0; i < count; ++i) {
-        auto *target = GetCallParameterType(checker, earlier, i, false);
-        if (target == nullptr) {
-            return false;
-        }
-        auto *source = GetCallParameterType(checker, later, i, false);
-        if (source == nullptr) {
-            break;
-        }
-        if (source->IsTypeError() || target->IsTypeError() ||
-            (source != target && !checker->Relation()->IsAssignableTo(source, target))) {
-            return false;
-        }
-    }
-    return true;
-}
-
-static void CheckOverloadOrder(Checker *checker, Type const *type)
-{
-    if (type == nullptr || !type->IsMethodType()) {
-        return;
-    }
-    auto const &signatures = type->AsMethodType()->CallSignatures();
-    for (auto later = signatures.begin(); later != signatures.end(); ++later) {
-        auto earlier = std::find_if(signatures.begin(), later, [&](auto *candidate) {
-            return EarlierOverloadCovers(checker, candidate, *later) && !candidate->HasTypeError();
-        });
-        if (earlier != later && !(*later)->HasTypeError()) {
-            checker->LogError(diagnostic::OVERLOAD_UNREACHABLE_WARNING,
-                              {TypePrinter::ToString(*later), TypePrinter::ToString(*earlier)},
-                              (*later)->Function()->Id()->Start());
-        }
-    }
-}
-
 static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node);
 
 checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
@@ -723,9 +668,7 @@ checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
         return node->TsType();
     }
 
-    auto *type = CheckMethodDefinitionHelper(checker, node);
-    CheckOverloadOrder(checker, type);
-    return type;
+    return CheckMethodDefinitionHelper(checker, node);
 }
 
 static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
@@ -2629,23 +2572,18 @@ static void ValidateWriteTarget(Checker *checker, varbinder::Variable *variable,
     }
 }
 
-// Resolve the target without giving a helper access to AssignmentExpression's private metadata.
-static std::optional<varbinder::Variable *> ResolveAssignmentExpressionTarget(ir::AssignmentExpression *const expr,
-                                                                              Checker *checker)
+static varbinder::Variable *ResolveAssignmentExpressionTarget(ir::AssignmentExpression *expr, Checker *checker)
 {
     if (expr->Left()->IsIdentifier()) {
-        return std::make_optional(expr->Left()->AsIdentifier()->Variable());
+        return expr->Left()->AsIdentifier()->Variable();
     }
-    if (expr->Left()->IsMemberExpression()) {
-        auto *member = expr->Left()->AsMemberExpression();
-        auto *receiver = member->ReceiverType();
-        if (!expr->IsIgnoreConstAssign() && !member->TsType()->IsTypeError() && receiver != nullptr &&
-            receiver->HasTypeFlag(TypeFlag::READONLY)) {
-            checker->LogError(diagnostic::READONLY_PROPERTY_REASSIGN, {}, expr->Left()->Start());
-        }
-        return std::make_optional(expr->Left()->AsMemberExpression()->PropVar());
+    auto *member = expr->Left()->AsMemberExpression();
+    auto *receiver = member->ReceiverType();
+    if (!expr->IsIgnoreConstAssign() && !member->TsType()->IsTypeError() && receiver != nullptr &&
+        receiver->HasTypeFlag(TypeFlag::READONLY)) {
+        checker->LogError(diagnostic::READONLY_PROPERTY_REASSIGN, {}, member->Start());
     }
-    return std::nullopt;
+    return member->PropVar();
 }
 
 // A named literal participates in the ambiguity diagnostic. Looking at its declaration
@@ -2844,32 +2782,34 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
         return expr->SetTsType(CheckDestructuringExpression(checker, expr->Left()->AsDestructuring(), expr->Right()));
     }
 
-    checker::Type *leftType = checker->Analyzer().CheckNode(expr->Left());
+    auto *left = expr->Left();
+    if (!left->IsIdentifier() && !left->IsMemberExpression()) {
+        // The parser diagnosed this target. Check independent expressions without
+        // asking a context-dependent object literal to infer the missing target.
+        for (auto *operand : {left, expr->Right()}) {
+            if (!operand->IsObjectExpression() && !operand->IsObjectPattern()) {
+                checker->Analyzer().CheckNode(operand);
+            }
+        }
+        return expr->SetTsType(checker->GlobalTypeError());
+    }
 
+    checker::Type *leftType = checker->Analyzer().CheckNode(left);
     if (IsInvalidArrayMemberAssignment(expr, checker) || IsInvalidMethodAssignment(expr, checker)) {
-        expr->SetTsType(checker->GlobalTypeError());
-        return expr->TsType();
+        return expr->SetTsType(checker->GlobalTypeError());
     }
 
-    auto const target = ResolveAssignmentExpressionTarget(expr, checker);
-    if (!target.has_value()) {
-        checker->LogError(diagnostic::ASSIGNMENT_INVALID_LHS, {}, expr->Left()->Start());
-        expr->SetTsType(checker->GlobalTypeError());
-        return expr->TsType();
-    }
-    expr->target_ = *target;
-
+    expr->target_ = ResolveAssignmentExpressionTarget(expr, checker);
     if (expr->target_ != nullptr && !expr->IsIgnoreConstAssign()) {
         ValidateWriteTarget(checker, expr->target_, expr);
     }
 
-    auto *accessors = expr->Left()->IsIdentifier() ? expr->Left()->AsIdentifier()->Accessors()
-                      : expr->Left()->IsMemberExpression() ? expr->Left()->AsMemberExpression()->Accessors()
-                                                          : nullptr;
+    auto *accessors =
+        left->IsIdentifier() ? left->AsIdentifier()->Accessors() : left->AsMemberExpression()->Accessors();
     if (accessors != nullptr && accessors->Setter() != nullptr &&
         expr->OperatorType() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
         leftType = accessors->Setter()->Params().back()->TsType();
-        expr->Left()->SetTsType(leftType);
+        left->SetTsType(leftType);
     }
 
     auto [rightType, relationNode, operationType] = CheckAssignmentExprOperatorType(checker, expr, leftType);

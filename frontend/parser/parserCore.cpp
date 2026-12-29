@@ -372,28 +372,6 @@ void Parser::ValidateLvalueAssignmentTarget(ir::Expression *node)
     }
 }
 
-void Parser::ValidateAssignmentTarget(ExpressionParseFlags flags, ir::Expression *node)
-{
-    switch (node->Type()) {
-        case ir::AstNodeType::ARRAY_PATTERN:
-        case ir::AstNodeType::OBJECT_PATTERN:
-        case ir::AstNodeType::DESTRUCTURING: {
-            break;
-        }
-        case ir::AstNodeType::ARRAY_EXPRESSION:
-        case ir::AstNodeType::OBJECT_EXPRESSION: {
-            if ((flags & ExpressionParseFlags::POTENTIALLY_IN_PATTERN) != 0) {
-                return;
-            }
-
-            [[fallthrough]];
-        }
-        default: {
-            return ValidateLvalueAssignmentTarget(node);
-        }
-    }
-}
-
 void Parser::ValidateArrowParameterBindings(const ir::Expression *node)
 {
     switch (node->Type()) {

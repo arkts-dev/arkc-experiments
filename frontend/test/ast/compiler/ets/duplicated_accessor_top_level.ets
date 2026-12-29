@@ -22,4 +22,3 @@ set duplicateSetter(x: string) {}
 /* @@? 17:1 Error Semantic error ESE0130: Function duplicateGetter is already declared. */
 /* @@? 17:5 Error Semantic error ESE0219: Duplicate accessor definition */
 /* @@? 20:5 Error Semantic error ESE0219: Duplicate accessor definition */
-/* @@? 17:5 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => String' will never be selected for a call, as the preceding entity with the signature '() => Double' prevails. */

@@ -166,12 +166,9 @@ private:
     ir::Expression *SetupChainExpr(ir::Expression *const top, lexer::SourcePosition startLoc);
     void ValidateParenthesizedExpression(ir::Expression *lhsExpression);
     void ValidateGroupedExpression(ir::Expression *lhsExpression);
-    void ValidateAssignmentTarget(ExpressionParseFlags flags, ir::Expression *node);
     void ValidateLvalueAssignmentTarget(ir::Expression *node);
     void ValidateArrowParameterBindings(const ir::Expression *node);
     ir::Identifier *ParseNamedExport(lexer::Token *exportedToken);
-    ir::Expression *CreateBinaryAssignmentExpression(ir::Expression *assignmentExpression,
-                                                     ir::Expression *lhsExpression, lexer::TokenType tokenType);
 
     // StatementParser.Cpp
 
@@ -256,8 +253,6 @@ private:
                                               bool leftParenthesized,
                                               lexer::TokenType precedingOperator = lexer::TokenType::EOS,
                                               lexer::TokenType *outerOperator = nullptr);
-    ir::Expression *ParseAssignmentEqualExpression(lexer::TokenType tokenType, ir::Expression *lhsExpression,
-                                                   ExpressionParseFlags flags);
     ir::SequenceExpression *ParseSequenceExpression(ir::Expression *startExpr, bool acceptRest = false);
     ir::FunctionExpression *ParseFunctionExpression(ParserStatus newStatus = ParserStatus::NO_OPTS);
     ir::ArrowFunctionExpression *ParseArrowFunctionExpression(ir::Expression *expr,

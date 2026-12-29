@@ -181,18 +181,15 @@ function main(): void {
 /* @@? 39:31 Error Syntax error ESY0163: return keyword should be used in function body. */
 /* @@? 41:1 Error Semantic error ESE0143: Unresolved reference type */
 /* @@? 41:6 Error Syntax error ESY0227: Unexpected token '123'. */
-/* @@? 41:6 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 41:10 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
 /* @@? 41:12 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 43:1 Error Semantic error ESE0143: Unresolved reference type */
 /* @@? 43:6 Error Syntax error ESY0227: Unexpected token 'null'. */
-/* @@? 43:6 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 43:11 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
 /* @@? 43:13 Error Syntax error ESY0227: Unexpected token 'byte'. */
 /* @@? 45:1 Error Semantic error ESE0143: Unresolved reference type */
 /* @@? 45:6 Error Syntax error ESY0227: Unexpected token 'this'. */
 /* @@? 45:6 Error Semantic error ESE0202: 'this' cannot be referenced from a static context */
-/* @@? 45:6 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 45:11 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
 /* @@? 47:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
 /* @@? 49:13 Error Syntax error ESY0194: This parameter requires an explicit type. */
@@ -255,7 +252,6 @@ function main(): void {
 /* @@? 123:5 Error Syntax error ESY0224: Identifier expected, got ','. */
 /* @@? 123:6 Error Syntax error ESY0227: Unexpected token 'abc'. */
 /* @@? 123:6 Error Semantic error ESE0143: Unresolved reference abc */
-/* @@? 125:16 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => Promise<undefined>' will never be selected for a call, as the preceding entity with the signature '(param?: Object|undefined) => undefined' prevails. */
 /* @@? 132:14 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 137:16 Error Syntax error ESY0101: Catch clause variable cannot have an initializer. */
 /* @@? 141:24 Error Semantic error ESE0046: Type 'undefined' is not compatible with type 'Boolean' at index 1 */

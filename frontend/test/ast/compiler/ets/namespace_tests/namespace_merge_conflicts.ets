@@ -34,4 +34,3 @@ namespace A.C {
 }
 
 /* @@? 29:5 Error Semantic error ESE0130: Function foo is already declared. */
-/* @@? 29:14 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => undefined' will never be selected for a call, as the preceding entity with the signature '() => undefined' prevails. */

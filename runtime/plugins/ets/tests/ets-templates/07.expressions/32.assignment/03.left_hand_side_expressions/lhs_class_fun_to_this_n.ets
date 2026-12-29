@@ -17,7 +17,6 @@
 desc: Verify whether this cannot be used as a left-hand side value.
 tags: [compile-only, negative]
 expected_out:
-    - "Semantic error ESE0025: Invalid left-hand side of assignment expression"
     - "Syntax error ESY0072: Invalid left-hand side in assignment expression."
 ---*/
 

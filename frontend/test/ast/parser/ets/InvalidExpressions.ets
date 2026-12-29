@@ -70,12 +70,10 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 24:22 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 24:22 Error Syntax error ESY0128: You didn't set the value. */
 /* @@? 24:23 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 27:5 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 27:8 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
 /* @@? 27:10 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 28:7 Error Syntax error ESY0053: Invalid left-hand side operator. */
 /* @@? 30:5 Error Syntax error ESY0071: Invalid left-hand side in prefix operation. */
-/* @@? 30:5 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 30:8 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
 /* @@? 33:27 Error Syntax error ESY0192: Rest parameter cannot have the default value. */
 /* @@? 33:29 Error Syntax error ESY0131: Identifier is needed here. */
@@ -103,4 +101,6 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 55:24 Error Syntax error ESY0227: Unexpected token '@@'. */
 /* @@? 57:1 Error Syntax error ESY0227: Unexpected token 'function'. */
 /* @@? 57:26 Error Syntax error ESY0133: Default value is allowed only for optional parameters. */
+/* @@? 30:10 Error Semantic error ESE0143: Unresolved reference type */
+/* @@? 35:9 Error Semantic error ESE0395: Invalid lambda parameter. Expected: 'identifier(: type)?', 'identifier?(: type)?' or '...identifier(: type)?'. */
 /* @@? 107:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
