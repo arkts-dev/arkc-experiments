@@ -37,10 +37,6 @@ semantic:
   id: 47
   message: "Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier."
 
-- name: ABSTRACT_METH_IN_ABSTRACT_CLASS
-  id: 257
-  message: "Abstract class has abstract method {}"
-
 - name: ACCESSOR_OVERRIDE_PROP
   id: 45073
   message: "'{}' is defined as a property in class '{}', but is overridden here in '{}' as an accessor."
@@ -755,10 +751,6 @@ semantic:
   id: 372
   message: "Interface redeclaration is not allowed"
 
-- name: INTERFACE_WITH_METHOD
-  id: 256
-  message: "Interface has methods"
-
 - name: INVALID_ASSIGNMNENT
   id: 318
   message: "Type '{}' cannot be assigned to type '{}'"
@@ -1081,6 +1073,10 @@ semantic:
 - name: NO_SUCH_SIG_WITH_TRAILING_LAMBDA
   id: 140
   message: "No matching call signature with trailing lambda"
+
+- name: OBJECT_LITERAL_METHOD_BODY
+  id: 1024594
+  message: "Implement method '{}' with a method body or an inline arrow function."
 
 - name: OBJECT_LITERAL_METHOD_KEY
   id: 74
@@ -1621,6 +1617,8 @@ graveyard:
 - 249
 - 253
 - 254
+- 256
+- 257
 - 263
 - 265
 - 268

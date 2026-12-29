@@ -798,6 +798,7 @@ std::vector<MethodDeclaration> MostSpecificInterfaceMethods(Checker *checker, Sp
                                                             Signature const *required)
 {
     ES2PANDA_ASSERT(declaringInterface->IsInterface() && required->HasFunction());
+    required = ResolveInferredReturnType(checker, required);
     std::vector<MethodDeclaration> candidates;
     for (auto *owner : interfaces) {
         if (!owner->IsInterface() || !checker->Relation()->IsSubtypeOf(owner, declaringInterface)) {
@@ -808,11 +809,15 @@ std::vector<MethodDeclaration> MostSpecificInterfaceMethods(Checker *checker, Sp
             continue;
         }
         for (auto *method : member->TsType()->AsMethodType()->CallSignatures()) {
-            if (method->HasFunction() && method->Owner()->GetDeclNode() == owner->GetDeclNode() &&
-                !method->HasSignatureFlag(SignatureFlags::STATIC | SignatureFlags::PRIVATE | SignatureFlags::BRIDGE |
-                                          SignatureFlags::CONSTRUCTOR) &&
-                MethodCanOverride(checker, required, method)) {
-                candidates.push_back({owner, method});
+            if (!method->HasFunction() || method->Owner()->GetDeclNode() != owner->GetDeclNode() ||
+                method->HasSignatureFlag(SignatureFlags::STATIC | SignatureFlags::PRIVATE | SignatureFlags::BRIDGE |
+                                         SignatureFlags::CONSTRUCTOR)) {
+                continue;
+            }
+            // A literal can demand a default before its declaration's body has been visited.
+            auto *completed = ResolveInferredReturnType(checker, method);
+            if (MethodCanOverride(checker, required, completed)) {
+                candidates.push_back({owner, completed});
             }
         }
     }

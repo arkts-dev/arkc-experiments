@@ -21,23 +21,23 @@ interface A {
   foo(a: string): string;
 }
 
-/* @@ label1 */interface B extends A {
+interface B extends A {
   value: string;
   foo(): string {
     return this.value;
   }
 }
 
-/* @@ label2 */interface C extends B {
+interface C extends B {
 }
 
 
 function main() {
-  let b = {name: "name", value: "value"} as B;
-  let c = {name: "name", value: "value"} as C;
+  let b = /* @@ label1 */{name: "name", value: "value"} as B;
+  let c = /* @@ label2 */{name: "name", value: "value"} as C;
 }
 
 
-/* @@@ label1 Error Semantic error ESE0256: Interface has methods */
-/* @@@ label2 Error Semantic error ESE0256: Interface has methods */
+/* @@@ label1 Error Semantic error ESE381904: Object literal must implement method foo(a: String): String from A. */
+/* @@@ label2 Error Semantic error ESE381904: Object literal must implement method foo(a: String): String from A. */
 /* @@? 17:3 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

@@ -25,4 +25,4 @@ function main(){
 }
 
 
-/* @@@ label Error Semantic error ESE0257: Abstract class has abstract method method1 */
+/* @@@ label Error Semantic error ESE381904: Object literal must implement method method1(): undefined from C4. */

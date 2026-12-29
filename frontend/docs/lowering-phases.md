@@ -91,6 +91,13 @@ property remains the public declaration. Its generated getter and setter
 provide runtime dispatch and are omitted from embedded declarations.
 Explicitly written accessors remain visible.
 
+The checker matches each object literal method against the applied target
+signature. Missing overloads are diagnosed at the literal, including
+inherited abstract methods. A field-only implementation can use a unique
+inherited default. The same rule decides whether to emit a shared class
+for clients of an exported type. A method needs a body or inline arrow.
+A callback field can store a function reference.
+
 For `interface I { name?: string }` a class can omit the field. If it
 supplies the field, its type must match `string | undefined`.
 `interface J { name: string | undefined }` requires an implementation.

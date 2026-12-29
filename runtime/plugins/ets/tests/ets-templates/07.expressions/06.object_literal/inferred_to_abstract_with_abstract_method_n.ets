@@ -17,7 +17,7 @@
 desc: A compile-time error occurs if The inferred type has abstract methods
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0257: Abstract class has abstract method foo
+    Semantic error ESE381904: Object literal must implement method foo(): undefined from AbstractPerson.
 ---*/
 
 abstract class AbstractPerson {

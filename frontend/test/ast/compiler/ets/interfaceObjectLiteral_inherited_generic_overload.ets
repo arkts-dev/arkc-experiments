@@ -34,7 +34,7 @@ interface Bad {
     m2(p: int): string { return "int"; }
 }
 
-let bad: Bad = {};
+let bad: Bad = /* @@ missing */{};
 
 bad.m2(1 as int);
-/* @@? 32:1 Error Semantic error ESE0256: Interface has methods */
+/* @@@ missing Error Semantic error ESE381904: Object literal must implement method m1<T>(p: T): String from Bad. */

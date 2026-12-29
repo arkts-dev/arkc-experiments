@@ -224,40 +224,14 @@ static bool CheckObjectLiteralCompatibility(Checker *checker, ir::ObjectExpressi
     return true;  // All properties found
 }
 
-static bool IsMethodOnlyAccessors(checker::Type *propertyType)
-{
-    if (!propertyType->IsMethodType()) {
-        return false;
-    }
-
-    auto methodType = propertyType->AsMethodType();
-    for (auto *sig : methodType->CallSignatures()) {
-        if (!sig->HasSignatureFlag(checker::SignatureFlags::GETTER) &&
-            !sig->HasSignatureFlag(checker::SignatureFlags::SETTER)) {
-            // Regular method found
-            return false;
-        }
-    }
-    return true;
-}
-
 static bool IsObjectTypeCompatibleWithLiteral(Checker *checker, ir::ObjectExpression *expr,
                                               checker::ObjectType *potentialObjType)
 {
     if (IsMap(checker, potentialObjType)) {
         return true;
     }
-
-    if (potentialObjType->HasObjectFlag(checker::ObjectFlags::INTERFACE)) {
-        // The candidate trial checks required properties, including inherited
-        // accessors. Do not infer optionality here from the property value type.
-        for (auto *property : potentialObjType->GetAllProperties(checker)) {
-            auto *type = checker->GetTypeOfVariable(property);
-            if (type->IsMethodType() && !IsMethodOnlyAccessors(type)) {
-                return false;
-            }
-        }
-    } else if (!HasParameterlessConstructor(potentialObjType, checker, expr)) {
+    // The candidate trial checks required properties and method implementations.
+    if (!potentialObjType->IsInterface() && !HasParameterlessConstructor(potentialObjType, checker, expr)) {
         return false;
     }
     return CheckObjectLiteralCompatibility(checker, expr, potentialObjType);
@@ -490,6 +464,9 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
     ES2PANDA_ASSERT(propertyType->IsMethodType() && !propertyType->AsMethodType()->CallSignatures().empty());
 
     Type *const valueType = value->TsType();
+    if (ContainsTypeError(valueType) || ContainsTypeError(propertyType)) {
+        return false;
+    }
     if (!valueType->IsArrowType()) {
         checker->LogError(diagnostic::PROP_INCOMPAT, {valueType, propertyType, propertyName}, value->Start());
         return false;
@@ -503,13 +480,21 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
             continue;
         }
 
-        if (checker::MethodCanOverride(checker, targetSignature, sourceSignature)) {
+        if (MethodCanOverride(checker, targetSignature, sourceSignature)) {
+            if (!value->IsArrowFunctionExpression()) {
+                checker->LogError(diagnostic::OBJECT_LITERAL_METHOD_BODY, {propertyName}, value->Start());
+                return false;
+            }
             return true;
         }
-        methodType += checker::TypePrinter::ToString(targetSignature) + " | ";
+        if (!methodType.empty()) {
+            methodType += " | ";
+        }
+        methodType += TypePrinter::ToString(targetSignature);
     }
-
-    methodType.resize(methodType.size() - 3U);
+    if (methodType.empty()) {
+        methodType = TypePrinter::ToString(propertyType);
+    }
     checker->LogError(diagnostic::PROP_INCOMPAT,
                       {checker::TypePrinter::ToString(sourceSignature), methodType, propertyName}, value->Start());
 
@@ -646,9 +631,75 @@ static bool IsPropertyAssignable(Checker *const checker, ir::Expression *const p
     return true;
 }
 
-static void CheckObjectExprPropsHelper(Checker *const checker, const ir::ObjectExpression *expr,
-                                       checker::ObjectType *objType, checker::PropertySearchFlags const searchFlags,
-                                       std::unordered_map<util::StringView, ObjectType *> &properties)
+struct LiteralMethod {
+    util::StringView name;
+    Signature const *signature;
+};
+
+static Signature const *MissingLiteralMethod(Checker *checker, ObjectType *type,
+                                             std::vector<LiteralMethod> const &methods)
+{
+    auto implements = [&](Signature const *required) {
+        return std::any_of(methods.begin(), methods.end(), [&](auto const &method) {
+            return method.name == required->Function()->Id()->Name() &&
+                   MethodCanOverride(checker, ResolveInferredReturnType(checker, required), method.signature);
+        });
+    };
+    if (!type->IsInterface()) {
+        for (auto *contract : checker->ValidateOverriding(type, type->GetDeclNode()->Start())) {
+            for (auto *required : contract->CallSignatures()) {
+                if (!implements(required)) {
+                    return required;
+                }
+            }
+        }
+        return nullptr;
+    }
+    auto interfaces = CollectSupertypes(type);
+    interfaces.push_back(type);
+    for (auto *owner : interfaces) {
+        if (!owner->IsInterface()) {
+            continue;
+        }
+        for (auto const &[name, member] : owner->InstanceMethods(checker)) {
+            if (member->TsType() == nullptr || !member->TsType()->IsMethodType()) {
+                continue;
+            }
+            for (auto *required : member->TsType()->AsMethodType()->CallSignatures()) {
+                // Storage implements accessors. Ordinary methods need a body in
+                // the literal or one unambiguous default for this exact overload.
+                if (required->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER | SignatureFlags::PRIVATE |
+                                               SignatureFlags::STATIC | SignatureFlags::BRIDGE |
+                                               SignatureFlags::CONSTRUCTOR) ||
+                    required->Owner()->GetDeclNode() != owner->GetDeclNode() || implements(required)) {
+                    continue;
+                }
+                auto defaults = MostSpecificInterfaceMethods(checker, Span<ObjectType const *const>(interfaces),
+                                                             owner, required);
+                if (defaults.size() != 1 || !IsInterfaceDefaultMethod(defaults.front().signature)) {
+                    return required;
+                }
+            }
+        }
+    }
+    return nullptr;
+}
+
+bool CanImplementWithFields(Checker *checker, ObjectType *type)
+{
+    if (!type->IsInterface()) {
+        auto const &constructors = type->ConstructSignatures(checker);
+        if (std::none_of(constructors.begin(), constructors.end(), [](auto *sig) { return sig->MinArgCount() == 0; })) {
+            return false;
+        }
+    }
+    return MissingLiteralMethod(checker, type, {}) == nullptr;
+}
+
+static void CheckObjectExprPropsHelper(Checker *checker, ir::ObjectExpression const *expr, ObjectType *objType,
+                                       PropertySearchFlags searchFlags,
+                                       std::unordered_map<util::StringView, ObjectType *> &properties,
+                                       std::vector<LiteralMethod> &methods)
 {
     std::unordered_set<util::StringView> initialized;
     for (ir::Expression *propExpr : expr->Properties()) {
@@ -688,9 +739,25 @@ static void CheckObjectExprPropsHelper(Checker *const checker, const ir::ObjectE
             continue;
         }
 
-        if (!IsPropertyAssignable(checker, propExpr, lv, *propertyName, objType)) {
+        if (!IsPropertyAssignable(checker, propExpr, lv, *propertyName, objType) || !propExpr->TsType()->IsMethodType()) {
             continue;
         }
+        auto *body = propExpr->AsProperty()->Value()->TsType()->AsArrowType()->ArrowSignature();
+        for (auto const &other : methods) {
+            if (other.name != *propertyName) {
+                continue;
+            }
+            if (VisibleParametersIdentical(checker->Relation(), other.signature, body)) {
+                checker->LogError(diagnostic::FUNCTION_REDECL_BY_TYPE_SIG, {propertyName->Utf8()}, propExpr->Start());
+                break;
+            }
+            if (other.signature->Kind() == body->Kind() &&
+                RuntimeSignatureParametersIdentical(RuntimeSignature(other.signature), RuntimeSignature(body))) {
+                checker->LogError(diagnostic::FUNCTION_REDECL_BY_ASM_SIG, {propertyName->Utf8()}, propExpr->Start());
+                break;
+            }
+        }
+        methods.push_back({*propertyName, body});
     }
 }
 
@@ -707,7 +774,19 @@ static void CheckObjectExprProps(Checker *checker, const ir::ObjectExpression *e
 
     CollectNonOptionalProperty(checker, objType, expr, propertyWithNonOptionalType);
 
-    CheckObjectExprPropsHelper(checker, expr, objType, searchFlags, propertyWithNonOptionalType);
+    std::vector<LiteralMethod> methods;
+    auto const &errors = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
+    auto const before = errors.size();
+    CheckObjectExprPropsHelper(checker, expr, objType, searchFlags, propertyWithNonOptionalType, methods);
+
+    if (errors.size() == before && objType->HasObjectFlag(ObjectFlags::INTERFACE | ObjectFlags::ABSTRACT)) {
+        if (auto *required = MissingLiteralMethod(checker, objType, methods)) {
+            checker->LogError(diagnostic::OBJECT_LITERAL_MISSING_METHOD,
+                              {required->Function()->Id()->Name(), required,
+                               checker->GetContainingObjectNameFromSignature(required)},
+                              expr->Start());
+        }
+    }
 
     for (const auto &[propName, ownerType] : propertyWithNonOptionalType) {
         if (objType == ownerType) {

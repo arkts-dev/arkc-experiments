@@ -367,3 +367,24 @@ class C {}""", "--exit-after-phase=CheckerPhase")
             output = result.stdout + result.stderr
             assert result.returncode == 1 and codes(output) == expected, (case, output)
             assert not (root / "bridge.abc").exists(), case
+
+    # The missing method can be inherited. No generated class is required to diagnose it.
+    for flags in (["--exit-after-phase=CheckerPhase"], []):
+        output = compile_source(root / "literal.ets", """abstract class Base { abstract read(): int }
+abstract class Derived extends Base {}
+interface I { run(): int }
+abstract class A implements I {}
+let first: Derived = {}
+let second: A = {}
+let third: I = { run: unknownName }
+let fourth: I = { run(): int { return 1 }, run(): int { return 2 } }
+""", *flags)
+        assert codes(output) == ["ESE381904", "ESE381904", "ESE0143", "ESE0130"], output
+        assert "[literal.ets:6:22]" in output and "read(): Int from Base" in output, output
+        assert "[literal.ets:7:17]" in output and "run(): Int from I" in output, output
+
+        output = compile_source(root / "method_reference.ets", """interface I { read(): int }
+function getValue(): int { return 1 }
+let reader: I = { read: getValue }
+""", *flags)
+        assert codes(output) == ["ESE1024594"] and "[method_reference.ets:4:25]" in output, output

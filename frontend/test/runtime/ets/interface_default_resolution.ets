@@ -29,9 +29,18 @@ export interface RightEntry extends Base { value(): int { return 4; } }
 export interface NeedsOverride extends LeftEntry, RightEntry {}
 class ExplicitReader implements NeedsOverride { value(): int { return 5; } }
 
+interface Callback { run: () => int }
+function answer(): int { return 42; }
+
 function main() {
     arktest.assertEQ(read(new Reader()), 1);
     const literal: Overloaded = {};
     arktest.assertEQ(read(literal), 1);
     arktest.assertEQ(new ExplicitReader().value(), 5);
+    const explicit: NeedsOverride = { value(): int { return 6; } };
+    arktest.assertEQ(explicit.value(), 6);
+    const callback: Callback = { run: answer };
+    arktest.assertEQ(callback.run(), 42);
+    const selected: Callback | LeftEntry = {};
+    arktest.assertEQ((selected as LeftEntry).value(), 3);
 }

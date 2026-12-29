@@ -68,4 +68,4 @@ cases:
       use: |-
           let a: A = { name: 'John' } // CTE, empty method foo is not specified in literal
       expected_out: |-
-          Semantic error ESE0256: Interface has methods
+          Semantic error ESE381904: Object literal must implement method foo(): undefined from A.

@@ -21,4 +21,4 @@ interface I {
 let c: I = /* @@ label */{ name: "Alice" };
 
 
-/* @@? 21:5 Error Semantic error ESE0256: Interface has methods */
+/* @@@ label Error Semantic error ESE381904: Object literal must implement method foo(): undefined from I. */

@@ -18,10 +18,10 @@ export interface A {
   foo(): string;
 }
 
-export /* @@ label */interface B extends A {}
+export interface B extends A {}
 
 function main() {
-  let a: B = {name: "test"};
+  let a: B = /* @@ label */{name: "test"};
 }
 
-/* @@? 21:1 Error Semantic error ESE0256: Interface has methods */
+/* @@@ label Error Semantic error ESE381904: Object literal must implement method foo(): String from A. */

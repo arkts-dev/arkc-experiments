@@ -17,6 +17,7 @@
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/scopeContext.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
@@ -179,44 +180,6 @@ static std::string GenerateAnonClassName(public_lib::Context *ctx, std::string_v
         anonClassName.append(GenNameString(ctx));
     }
     return anonClassName;
-}
-
-static bool CheckInterfaceShouldGenerateAnonClass(checker::Checker *checker, ir::TSInterfaceDeclaration *interfaceDecl)
-{
-    checker::Type *type = checker->Analyzer().CheckNode(interfaceDecl);
-    if (type == nullptr || !type->IsObjectType()) {
-        return false;
-    }
-    auto *interface = type->AsObjectType();
-    auto interfaces = checker::CollectSupertypes(interface);
-    interfaces.push_back(interface);
-    // Exported interfaces are legal even when no field-only object can
-    // implement them. Do not publish an unusable constructor merely because
-    // every method has some default somewhere in its ancestry. Abstract
-    // redeclarations and competing defaults must participate in resolution.
-    for (auto *owner : interfaces) {
-        if (!owner->IsInterface()) {
-            continue;
-        }
-        for (auto const &[name, member] : owner->InstanceMethods(checker)) {
-            (void)name;
-            for (auto *required : member->TsType()->AsMethodType()->CallSignatures()) {
-                // The generated storage fields implement property accessors.
-                if (required->HasSignatureFlag(checker::SignatureFlags::GETTER_OR_SETTER |
-                                               checker::SignatureFlags::PRIVATE | checker::SignatureFlags::STATIC |
-                                               checker::SignatureFlags::BRIDGE |
-                                               checker::SignatureFlags::CONSTRUCTOR)) {
-                    continue;
-                }
-                auto methods = checker::MostSpecificInterfaceMethods(
-                    checker, Span<checker::ObjectType const *const>(interfaces), owner, required);
-                if (methods.size() != 1 || !checker::IsInterfaceDefaultMethod(methods.front().signature)) {
-                    return false;
-                }
-            }
-        }
-    }
-    return true;
 }
 
 static ir::AstNode *TransformThisExpression(public_lib::Context *ctx, ir::ThisExpression *thisExpression,
@@ -670,35 +633,14 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
 static checker::Type *SharedImplementation(checker::Checker *checker, checker::ObjectType const *target,
                                            ir::AstNode const *origin)
 {
-    auto *declNode = target->GetDeclNode();
-    if (declNode->IsTSInterfaceDeclaration()) {
-        auto *interface = declNode->AsTSInterfaceDeclaration();
-        // Only a literal with its own methods has a use-site implementation.
-        // The shared field implementation belongs to the interface's module.
-        if (auto *implementation = interface->GetAnonClass()) {
-            return implementation->Definition()->TsType();
-        }
-        checker->LogError(diagnostic::INTERFACE_WITH_METHOD, {}, interface->Start());
+    auto *decl = target->GetDeclNode();
+    auto *implementation = decl->IsTSInterfaceDeclaration() ? decl->AsTSInterfaceDeclaration()->GetAnonClass()
+                                                            : decl->AsClassDefinition()->GetAnonClass();
+    if (implementation == nullptr) {
+        checker->LogError(diagnostic::POSTCOND_FAILED, {"object literal implementation"}, origin->Start());
         return checker->GlobalTypeError();
     }
-
-    auto *classDef = declNode->AsClassDefinition();
-    ES2PANDA_ASSERT(classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT));
-
-    if (classDef->GetAnonClass() == nullptr) {
-        for (auto it : classDef->Body()) {
-            if (!it->IsMethodDefinition() || !it->AsMethodDefinition()->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
-                continue;
-            }
-
-            ES2PANDA_ASSERT(it->AsMethodDefinition()->Id());
-            checker->LogError(diagnostic::ABSTRACT_METH_IN_ABSTRACT_CLASS, {it->AsMethodDefinition()->Id()->Name()},
-                              origin->Start());
-            return checker->GlobalTypeError();
-        }
-        ES2PANDA_UNREACHABLE();
-    }
-    return classDef->GetAnonClass()->Definition()->TsType();
+    return implementation->Definition()->TsType();
 }
 
 static checker::Type *LiteralImplementation(checker::Checker *checker, checker::ObjectType const *target,
@@ -733,7 +675,7 @@ struct LiteralLayout {
                                         checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
                                             checker::PropertySearchFlags::SEARCH_IN_BASE, origin);
         if (field == nullptr) {
-            checker->LogError(diagnostic::UNDEFINED_PROPERTY, {type->Name(), name}, origin->Start());
+            checker->LogError(diagnostic::POSTCOND_FAILED, {"object literal field storage"}, origin->Start());
         }
         return field;
     }
@@ -861,22 +803,6 @@ static void LowerObjectLiteral(public_lib::Context *ctx, tir::Value const *value
     tir::ResolveAllocation(ctx, *value, values.CreateSequence(std::move(sequence)));
 }
 
-static bool CheckAbstractClassShouldGenerateAnonClass(checker::Checker *checker, ir::ClassDefinition *classDef)
-{
-    auto constructorSigs = classDef->TsType()->AsObjectType()->ConstructSignatures(checker);
-    if (auto res = std::find_if(constructorSigs.cbegin(), constructorSigs.cend(),
-                                [](checker::Signature const *sig) -> bool { return sig->MinArgCount() == 0; });
-        res == constructorSigs.cend()) {
-        return false;
-    }
-    // This lowering runs after overriding validation. A declaration with no own
-    // abstract methods may still inherit an unimplemented contract; the checked
-    // worklist includes those contracts and removes methods already implemented.
-    // Only a field-only carrier can be generated here. Object literals supplying
-    // methods use the per-expression implementation path instead.
-    return checker->ValidateOverriding(classDef->TsType()->AsObjectType(), classDef->Start()).empty();
-}
-
 static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
 {
     // Exports need a class for clients compiled separately. For imported types the
@@ -936,12 +862,15 @@ static void PrepareObjectLiteralClasses(public_lib::Context *ctx)
         varbinder::GlobalScopeContext global(binder, owner);
         // The literal can retain an applied type while a lazy dependency's
         // declaration still needs checking. Complete it in its own scope.
-        if (node->IsTSInterfaceDeclaration() &&
-            CheckInterfaceShouldGenerateAnonClass(checker, node->AsTSInterfaceDeclaration())) {
-            node->AsTSInterfaceDeclaration()->SetAnonClass(GenerateImplementation(ctx, node));
-        } else if (node->IsClassDefinition() && node->AsTyped()->TsType() != nullptr &&
-                   CheckAbstractClassShouldGenerateAnonClass(checker, node->AsClassDefinition())) {
-            node->AsClassDefinition()->SetAnonClass(GenerateImplementation(ctx, node));
+        auto *type = node->IsTSInterfaceDeclaration() ? checker->Analyzer().CheckNode(node) : node->AsTyped()->TsType();
+        if (type == nullptr || !type->IsObjectType() || !checker::CanImplementWithFields(checker, type->AsObjectType())) {
+            continue;
+        }
+        auto *implementation = GenerateImplementation(ctx, node);
+        if (node->IsTSInterfaceDeclaration()) {
+            node->AsTSInterfaceDeclaration()->SetAnonClass(implementation);
+        } else {
+            node->AsClassDefinition()->SetAnonClass(implementation);
         }
     }
     for (auto *literal : literals) {
