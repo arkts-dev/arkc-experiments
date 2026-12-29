@@ -16,9 +16,10 @@
 #ifndef ES2PANDA_UTIL_DIAGNOSTIC_H
 #define ES2PANDA_UTIL_DIAGNOSTIC_H
 
-#include <initializer_list>
-#include <memory>
+#include <exception>
 #include <string>
+#include <string_view>
+#include <variant>
 #include <vector>
 #include "util/es2pandaMacros.h"
 #include "util/ustring.h"
@@ -53,7 +54,6 @@ enum DiagnosticType {
     RESERVED_7 = 7,
     RESERVED_8 = 8,
     ARKTS_CONFIG_ERROR,
-    SUGGESTION,
     COUNT,
     INVALID = COUNT
 };
@@ -76,7 +76,7 @@ public:
 
     virtual DiagnosticType Type() const = 0;
     virtual uint32_t GetId() const = 0;
-    virtual std::string Message() const = 0;
+    virtual const std::string &Message() const = 0;
 
     bool operator<(const DiagnosticBase &rhs) const;
     bool operator==(const DiagnosticBase &rhs) const;
@@ -194,106 +194,43 @@ public:
         return type_;
     }
 
-    std::string Message() const override
+    const std::string &Message() const override
     {
         return message_;
     }
 
     uint32_t GetId() const override
     {
-        return 0;
+        return id_;
     }
 
 private:
     DiagnosticType type_ {DiagnosticType::INVALID};
+    uint32_t id_ {};
     std::string message_ {};
-};
-
-class Suggestion final : public DiagnosticBase {
-public:
-    explicit Suggestion(const diagnostic::DiagnosticKind *kind, std::vector<std::string> &params,
-                        const char *substitutionCode, const char *title, const lexer::SourceRange *range);
-
-    const lexer::SourceRange *SourceRange() const
-    {
-        return range_;
-    }
-
-    std::string SubstitutionCode() const
-    {
-        return substitutionCode_;
-    }
-
-    std::string Title() const
-    {
-        return title_;
-    }
-
-    std::string Message() const override
-    {
-        return message_;
-    }
-
-    DiagnosticType Type() const override;
-
-    uint32_t GetId() const override;
-
-private:
-    const diagnostic::DiagnosticKind *kind_;
-    const std::string substitutionCode_;
-    const std::string title_;
-    const std::string message_;
-    const lexer::SourceRange *range_;
 };
 
 class Diagnostic final : public DiagnosticBase {
 public:
-    explicit Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                        const util::DiagnosticMessageParams &diagnosticParams);
-    explicit Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                        const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos);
-    explicit Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                        const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos,
-                        Suggestion *suggestion);
-    explicit Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                        const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos,
-                        std::initializer_list<Suggestion *> suggestions);
-    explicit Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                        const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos,
-                        std::vector<Suggestion *> &&suggestions);
+    explicit Diagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params,
+                        const lexer::SourcePosition &pos = lexer::SourcePosition {});
     NO_COPY_SEMANTIC(Diagnostic);
     DEFAULT_MOVE_SEMANTIC(Diagnostic);
     ~Diagnostic() override = default;
 
     DiagnosticType Type() const override;
-    void SetType(DiagnosticType type)
-    {
-        type_ = type;
-    }
     uint32_t GetId() const override;
-    std::string Message() const override;
 
-    bool HasSuggestions() const
+    const std::string &Message() const override
     {
-        return suggestions_ != nullptr;
-    }
-
-    const std::vector<class Suggestion *> &Suggestion() const
-    {
-        return *suggestions_;
-    }
-
-    const diagnostic::DiagnosticKind *Kind() const
-    {
-        return diagnosticKind_;
+        return message_;
     }
 
 private:
-    const diagnostic::DiagnosticKind *diagnosticKind_;
-    DiagnosticType type_;
-    std::vector<std::string> diagnosticParams_ {};
-    std::unique_ptr<std::vector<class Suggestion *>> suggestions_ {};
+    const diagnostic::DiagnosticKind *kind_;
+    std::string message_;
 };
+
 }  // namespace ark::es2panda::util
 
 #endif  // ES2PANDA_UTIL_DIAGNOSTICE_H

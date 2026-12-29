@@ -1318,6 +1318,10 @@ syntax:
   id: 261
   message: "Unsupported character literal."
 
+- name: UNSUPPORTED_CONST_ENUM
+  id: 440
+  message: "'const' is not supported on an enum declaration."
+
 - name: UNSUPPORTED_ENUM_TYPE
   id: 327
   message: "Unsupported enum type annotation. Supported enum types are: integral types, floating point types and string."

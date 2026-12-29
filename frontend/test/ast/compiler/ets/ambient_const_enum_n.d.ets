@@ -18,4 +18,4 @@ const enum E {
     B = 2
 }
 
-/* @@? 16:7 Error Semantic error ESE0440: Const enum is not yet supported. */
+/* @@? 16:7 Error Syntax error ESY0440: 'const' is not supported on an enum declaration. */

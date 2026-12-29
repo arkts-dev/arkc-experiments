@@ -690,26 +690,6 @@ void Parser::LogExpectedToken(lexer::TokenType tokenType)
     lexer_->GetToken().SetTokenType(tokenType);
 }
 
-void Parser::LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos)
-{
-    DiagnosticEngine().LogSyntaxError(errorMessage, pos);
-}
-
-void Parser::LogSyntaxError(std::string_view const errorMessage)
-{
-    DiagnosticEngine().LogSyntaxError(errorMessage, lexer_->GetToken().Start());
-}
-
-void Parser::LogSyntaxError(const util::DiagnosticMessageParams &list)
-{
-    DiagnosticEngine().LogSyntaxError(list, lexer_->GetToken().Start());
-}
-
-void Parser::LogSyntaxError(const util::DiagnosticMessageParams &list, const lexer::SourcePosition &pos)
-{
-    DiagnosticEngine().LogSyntaxError(list, pos);
-}
-
 void Parser::LogError(const diagnostic::DiagnosticKind &diagnostic,
                       const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos)
 {

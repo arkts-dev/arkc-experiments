@@ -521,13 +521,6 @@ static void CheckOverridenFieldImpl(ir::ClassProperty *st, Checker *checker, ir:
                           {st->Id()->Name(), classDef->Ident()->Name(), superTypeName}, st->Start());
     }
 
-    if (!st->TsType()->IsTypeParameter() && propVar->Declaration()->Node()->IsClassProperty()) {
-        auto *baseProp = propVar->Declaration()->Node()->AsClassProperty();
-        if (baseProp->TsType() != nullptr && baseProp->TsType()->IsTypeParameter()) {
-            return;
-        }
-    }
-
     if (!checker->Relation()->IsIdenticalTo(propVar->TsType(), st->TsType())) {
         checker->LogError(diagnostic::INCOMPATIBLE_TYPE_FOR_OVERRIDE,
                           {st->Id()->Name(), "", classDef->Ident()->Name(), propVar->Name(), "", superTypeName},
@@ -623,14 +616,11 @@ static void CheckOverridenField(ir::ClassProperty *st, Checker *checker, ir::Cla
         return;
     }
 
-    bool isInitialized = CheckOverridenFieldInitialization(st, classDef);
-    if (!isInitialized) {
-        checker->LogError(diagnostic::OVERRIDE_FIELD_MUST_HAVE_INITIALIZER, {st->Id()->Name()}, st->Start());
-        return;
-    }
-
     ES2PANDA_ASSERT(propVar != nullptr);
     CheckOverridenFieldImpl(st, checker, classDef, propVar, superType->AsObjectType()->Name());
+    if (!CheckOverridenFieldInitialization(st, classDef)) {
+        checker->LogDiagnostic(diagnostic::OVERRIDE_FIELD_MUST_HAVE_INITIALIZER, {st->Id()->Name()}, st->Start());
+    }
 }
 
 static void CheckFieldOverride(ir::ClassProperty *st, Checker *checker)

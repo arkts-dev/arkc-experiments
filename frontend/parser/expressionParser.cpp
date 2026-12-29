@@ -59,7 +59,6 @@
 #include "ir/ts/tsNonNullExpression.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/typeNode.h"
-#include "ir/validationInfo.h"
 #include "lexer/lexer.h"
 #include "lexer/token/letters.h"
 #include "lexer/token/sourceLocation.h"
@@ -72,185 +71,87 @@
 
 namespace ark::es2panda::parser {
 
-static ir::ValidationInfo ValidateExpression(ir::ArrayExpression *arrExpr);
-static ir::ValidationInfo ValidateExpression(ir::ObjectExpression *objExpr);
-static ir::ValidationInfo ValidateExpression(ir::SpreadElement *spreadElement);
+// Object and array literals can also be patterns. Validate their expression
+// syntax only once the surrounding production has ruled out a pattern.
+static bool ValidateLiteral(Parser *parser, ir::Expression *expr);
 
-static ir::ValidationInfo ValidateExpression(ir::Identifier *ident)
+static bool ValidateObject(Parser *parser, ir::ObjectExpression *object)
 {
-    if ((ident->IdFlags() & ir::IdentifierFlags::OPTIONAL) != 0U) {
-        return {diagnostic::UNEXPECTED_QUESTIONMARK.Message(), ident->Start()};
-    }
-
-    if (ident->TypeAnnotation() != nullptr) {
-        return {diagnostic::UNEXPECTED_TOKEN.Message(), ident->TypeAnnotation()->Start()};
-    }
-
-    ir::ValidationInfo info;
-    return info;
-}
-
-static ir::ValidationInfo ValidateExpression(ir::Property *prop)
-{
-    ir::ValidationInfo info;
-
-    if (!prop->IsComputed() && !prop->IsMethod() && !prop->IsAccessor() && !prop->IsShorthand()) {
-        bool currentIsProto = false;
-
-        if (prop->Key()->IsIdentifier()) {
-            currentIsProto = prop->Key()->AsIdentifier()->Name().Is("__proto__");
-        } else if (prop->Key()->IsStringLiteral()) {
-            currentIsProto = prop->Key()->AsStringLiteral()->Str().Is("__proto__");
+    bool foundProto = false;
+    for (auto *item : object->Properties()) {
+        if (item->IsSpreadElement()) {
+            if (!ValidateLiteral(parser, item->AsSpreadElement()->Argument())) {
+                return false;
+            }
+            continue;
         }
-
-        if (currentIsProto) {
+        if (item->IsArrayExpression() || item->IsObjectExpression()) {
+            parser->LogError(diagnostic::UNEXPECTED_TOKEN, {}, item->Start());
+            return false;
+        }
+        if (!item->IsProperty()) {
+            continue;
+        }
+        auto *prop = item->AsProperty();
+        auto *key = prop->Key();
+        if (!prop->IsComputed() && !prop->IsMethod() && !prop->IsAccessor() && !prop->IsShorthand() &&
+            ((key->IsIdentifier() && key->AsIdentifier()->Name().Is("__proto__")) ||
+             (key->IsStringLiteral() && key->AsStringLiteral()->Str().Is("__proto__")))) {
             prop->SetKind(ir::PropertyKind::PROTO);
         }
-    }
-
-    if (prop->Value() != nullptr) {
-        if (prop->Value()->IsAssignmentPattern()) {
-            return {diagnostic::INVALID_SHORTHAND_PROPERTY_INITIALIZER.Message(), prop->Value()->Start()};
+        if (prop->Kind() == ir::PropertyKind::PROTO) {
+            if (foundProto) {
+                parser->LogError(diagnostic::DUPLICATE_PROTO_FIELDS, {}, key->Start());
+                return false;
+            }
+            foundProto = true;
         }
-
-        if (prop->Value()->IsObjectExpression()) {
-            info = ValidateExpression(prop->Value()->AsObjectExpression());
-        } else if (prop->Value()->IsArrayExpression()) {
-            info = ValidateExpression(prop->Value()->AsArrayExpression());
+        auto *value = prop->Value();
+        if (value == nullptr) {
+            continue;
+        }
+        if (value->IsAssignmentPattern()) {
+            parser->LogError(diagnostic::INVALID_SHORTHAND_PROPERTY_INITIALIZER, {}, value->Start());
+            return false;
+        }
+        if (!ValidateLiteral(parser, value)) {
+            return false;
         }
     }
-
-    return info;
+    return true;
 }
 
-static std::pair<ir::ValidationInfo, bool> ValidateProperty(ir::Property *prop, bool &foundProto)
+static bool ValidateArray(Parser *parser, ir::ArrayExpression *array)
 {
-    ir::ValidationInfo info = ValidateExpression(prop);
-    if (prop->Kind() == ir::PropertyKind::PROTO) {
-        if (foundProto) {
-            return {{diagnostic::DUPLICATE_PROTO_FIELDS.Message(), prop->Key()->Start()}, true};
+    for (auto *element : array->Elements()) {
+        if (element->IsAssignmentExpression()) {
+            element = element->AsAssignmentExpression()->Left();
+        } else if (element->IsSpreadElement()) {
+            element = element->AsSpreadElement()->Argument();
         }
-
-        foundProto = true;
+        if (!ValidateLiteral(parser, element)) {
+            return false;
+        }
     }
-
-    return {info, false};
+    return true;
 }
 
-static ir::ValidationInfo ValidateExpression(ir::ObjectExpression *objExpr)
+static bool ValidateLiteral(Parser *parser, ir::Expression *expr)
 {
-    if (objExpr->IsOptional()) {
-        return {diagnostic::UNEXPECTED_QUESTIONMARK.Message(), objExpr->Start()};
+    if (!expr->IsObjectExpression() && !expr->IsArrayExpression()) {
+        return true;
     }
-
-    if (objExpr->TypeAnnotation() != nullptr) {
-        return {diagnostic::UNEXPECTED_TOKEN.Message(), objExpr->TypeAnnotation()->Start()};
+    auto *literal = expr->AsAnnotatedExpression();
+    if (expr->IsObjectExpression() ? expr->AsObjectExpression()->IsOptional() : expr->AsArrayExpression()->IsOptional()) {
+        parser->LogError(diagnostic::UNEXPECTED_QUESTIONMARK, {}, expr->Start());
+        return false;
     }
-
-    ir::ValidationInfo info;
-    bool foundProto = false;
-
-    for (auto *it : objExpr->Properties()) {
-        switch (it->Type()) {
-            case ir::AstNodeType::OBJECT_EXPRESSION:
-            case ir::AstNodeType::ARRAY_EXPRESSION: {
-                return {diagnostic::UNEXPECTED_TOKEN.Message(), it->Start()};
-            }
-            case ir::AstNodeType::SPREAD_ELEMENT: {
-                info = ValidateExpression(it->AsSpreadElement());
-                break;
-            }
-            case ir::AstNodeType::PROPERTY: {
-                auto *prop = it->AsProperty();
-                bool ret = false;
-                std::tie(info, ret) = ValidateProperty(prop, foundProto);
-                if (ret) {
-                    return info;
-                }
-                break;
-            }
-            default: {
-                break;
-            }
-        }
-
-        if (info.Fail()) {
-            break;
-        }
+    if (literal->TypeAnnotation() != nullptr) {
+        parser->LogError(diagnostic::UNEXPECTED_TOKEN, {}, literal->TypeAnnotation()->Start());
+        return false;
     }
-
-    return info;
-}
-
-static ir::ValidationInfo ValidateExpression(ir::SpreadElement *spreadElement)
-{
-    ir::ValidationInfo info;
-
-    switch (spreadElement->Argument()->Type()) {
-        case ir::AstNodeType::OBJECT_EXPRESSION: {
-            info = ValidateExpression(spreadElement->Argument()->AsObjectExpression());
-            break;
-        }
-        case ir::AstNodeType::ARRAY_EXPRESSION: {
-            info = ValidateExpression(spreadElement->Argument()->AsArrayExpression());
-            break;
-        }
-        default: {
-            break;
-        }
-    }
-
-    return info;
-}
-
-static ir::ValidationInfo ValidateExpression(ir::ArrayExpression *arrExpr)
-{
-    if (arrExpr->IsOptional()) {
-        return {diagnostic::UNEXPECTED_QUESTIONMARK.Message(), arrExpr->Start()};
-    }
-
-    if (arrExpr->TypeAnnotation() != nullptr) {
-        return {diagnostic::UNEXPECTED_TOKEN.Message(), arrExpr->TypeAnnotation()->Start()};
-    }
-
-    ir::ValidationInfo info;
-
-    for (auto *it : arrExpr->Elements()) {
-        switch (it->Type()) {
-            case ir::AstNodeType::OBJECT_EXPRESSION: {
-                info = ValidateExpression(it->AsObjectExpression());
-                break;
-            }
-            case ir::AstNodeType::ARRAY_EXPRESSION: {
-                info = ValidateExpression(it->AsArrayExpression());
-                break;
-            }
-            case ir::AstNodeType::ASSIGNMENT_EXPRESSION: {
-                auto *assignmentExpr = it->AsAssignmentExpression();
-
-                if (assignmentExpr->Left()->IsArrayExpression()) {
-                    info = ValidateExpression(assignmentExpr->Left()->AsArrayExpression());
-                } else if (assignmentExpr->Left()->IsObjectExpression()) {
-                    info = ValidateExpression(assignmentExpr->Left()->AsObjectExpression());
-                }
-
-                break;
-            }
-            case ir::AstNodeType::SPREAD_ELEMENT: {
-                info = ValidateExpression(it->AsSpreadElement());
-                break;
-            }
-            default: {
-                break;
-            }
-        }
-
-        if (info.Fail()) {
-            break;
-        }
-    }
-
-    return info;
+    return expr->IsObjectExpression() ? ValidateObject(parser, expr->AsObjectExpression())
+                                      : ValidateArray(parser, expr->AsArrayExpression());
 }
 
 ir::YieldExpression *Parser::ParseYieldExpression()
@@ -368,10 +269,7 @@ void Parser::ParseArrayExpressionErrorCheck(ir::ArrayExpression *arrayExpression
             !arrayExpressionNode->ConvertibleToArrayPattern()) {
             LogError(diagnostic::INVALID_LEFT_SIDE_ARRAY_DESTRUCTURING, {}, arrayExpressionNode->Start());
         } else if (!inPattern && lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-            ir::ValidationInfo info = ValidateExpression(arrayExpressionNode);
-            if (info.Fail()) {
-                LogSyntaxError(info.msg.Utf8(), info.pos);
-            }
+            ValidateLiteral(this, arrayExpressionNode);
         }
     }
 }
@@ -532,29 +430,20 @@ void Parser::ValidateParenthesizedExpression(ir::Expression *lhsExpression)
 {
     switch (lhsExpression->Type()) {
         case ir::AstNodeType::IDENTIFIER: {
-            auto info = ValidateExpression(lhsExpression->AsIdentifier());
-            if (info.Fail()) {
-                LogSyntaxError(info.msg.Utf8(), info.pos);
+            auto *ident = lhsExpression->AsIdentifier();
+            if ((ident->IdFlags() & ir::IdentifierFlags::OPTIONAL) != 0U) {
+                LogError(diagnostic::UNEXPECTED_QUESTIONMARK, {}, ident->Start());
+            } else if (ident->TypeAnnotation() != nullptr) {
+                LogError(diagnostic::UNEXPECTED_TOKEN, {}, ident->TypeAnnotation()->Start());
             }
             break;
         }
-        case ir::AstNodeType::MEMBER_EXPRESSION: {
+        case ir::AstNodeType::MEMBER_EXPRESSION:
             break;
-        }
-        case ir::AstNodeType::ARRAY_EXPRESSION: {
-            auto info = ValidateExpression(lhsExpression->AsArrayExpression());
-            if (info.Fail()) {
-                LogSyntaxError(info.msg.Utf8(), info.pos);
-            }
+        case ir::AstNodeType::ARRAY_EXPRESSION:
+        case ir::AstNodeType::OBJECT_EXPRESSION:
+            ValidateLiteral(this, lhsExpression);
             break;
-        }
-        case ir::AstNodeType::OBJECT_EXPRESSION: {
-            auto info = ValidateExpression(lhsExpression->AsObjectExpression());
-            if (info.Fail()) {
-                LogSyntaxError(info.msg.Utf8(), info.pos);
-            }
-            break;
-        }
         case ir::AstNodeType::ASSIGNMENT_EXPRESSION: {
             if (lhsExpression->AsAssignmentExpression()->ConvertibleToAssignmentPattern(false)) {
                 break;
@@ -1629,10 +1518,7 @@ ir::ObjectExpression *Parser::ParseObjectExpression(ExpressionParseFlags flags)
             !objectExpression->ConvertibleToObjectPattern()) {
             LogError(diagnostic::INVALID_LEFT_SIDE_ARRAY_DESTRUCTURING, {}, objectExpression->Start());
         } else if (!inPattern && lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-            ir::ValidationInfo info = ValidateExpression(objectExpression);
-            if (info.Fail()) {
-                LogSyntaxError(info.msg.Utf8(), info.pos);
-            }
+            ValidateLiteral(this, objectExpression);
         }
     }
 

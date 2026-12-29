@@ -178,6 +178,13 @@ unused name or ID produces a warning at the directive, including unknown names
 and IDs. The compiler checks for unused directives after successful checking
 and lowering.
 
+The catalog fixes each diagnostic's category. The compiler checks the same
+rules in every source directory. Suppression applies only to warning IDs.
+A field override is always checked against the inherited type after generic
+substitution, even if an initialization warning was suppressed. An inferred
+long enum literal needs no warning. The unsupported `const enum` modifier
+is a syntax error.
+
 Use `--warnings-as-errors=true` to fail compilation if any warning remains
 after source suppressions. Both standard library build targets use this flag.
 

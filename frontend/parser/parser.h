@@ -211,15 +211,10 @@ private:
     void LogUnexpectedToken(lexer::Token const &token);
 
 public:
-    void LogError(util::DiagnosticType errorType, std::string_view errorMessage, const lexer::SourcePosition &pos);
     void LogError(const diagnostic::DiagnosticKind &diagnostic,
                   const util::DiagnosticMessageParams &diagnosticParams = {});
     void LogError(const diagnostic::DiagnosticKind &diagnostic, const util::DiagnosticMessageParams &diagnosticParams,
                   const lexer::SourcePosition &pos);
-    void LogSyntaxError(std::string_view errorMessage);
-    void LogSyntaxError(const util::DiagnosticMessageParams &list);
-    void LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos);
-    void LogSyntaxError(const util::DiagnosticMessageParams &list, const lexer::SourcePosition &pos);
 
 private:
     // Error handling

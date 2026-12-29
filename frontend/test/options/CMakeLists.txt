@@ -79,3 +79,11 @@ add_custom_target(es2panda-module-test
     VERBATIM
 )
 add_dependencies(es2panda_tests_options es2panda-module-test)
+
+add_custom_target(es2panda-diagnostics-test
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/diagnostics.py
+            $<TARGET_FILE:es2panda> ${GENERATED_DIR}/arktsconfig.json ${CMAKE_CURRENT_BINARY_DIR}
+    DEPENDS es2panda etsstdlib
+    VERBATIM
+)
+add_dependencies(es2panda_tests_options es2panda-diagnostics-test)

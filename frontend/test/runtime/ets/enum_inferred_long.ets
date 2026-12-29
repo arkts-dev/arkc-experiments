@@ -23,4 +23,14 @@ enum E2: long {
     A = 0x80000000, B = 1, C = 2
 }
 
-/* @@? 19:9 Error Semantic error ESE2501: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+enum Wide {
+    First = 12345678910,
+    Next
+}
+
+function main(): void {
+    arktest.assertEQ(E1.A.valueOf(), 1)
+    arktest.assertEQ(E1.C.valueOf(), E2.A.valueOf())
+    arktest.assertEQ(Wide.First.valueOf(), 12345678910)
+    arktest.assertEQ(Wide.Next.valueOf(), 12345678911)
+}

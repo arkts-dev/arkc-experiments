@@ -16,9 +16,8 @@
 #include "diagnostic.h"
 #include "checker/typePrinter.h"
 #include <iomanip>
-#include <memory>
 #include <sstream>
-#include <vector>
+#include <tuple>
 #include "generated/diagnostic.h"
 #include "lexer/token/sourceLocation.h"
 #include "parser/program/program.h"
@@ -73,23 +72,8 @@ std::string Format(const DiagnosticMessageParams &list)
     return ss.str();
 }
 
-static std::vector<std::string> FormatParams(const DiagnosticMessageParams &list)
+static std::string Format(std::string_view formatString, const DiagnosticMessageParams &params)
 {
-    std::vector<std::string> params;
-    params.reserve(list.size());
-    for (const auto &it : list) {
-        std::stringstream ss;
-        ss << Format(it);
-        params.push_back(ss.str());
-    }
-    return params;
-}
-
-std::string Format(std::string_view formatString, const std::vector<std::string> &params)
-{
-    if (params.empty()) {
-        return std::string(formatString);
-    }
     std::string result;
     size_t pos = 0;
     size_t paramIndex = 0;
@@ -101,7 +85,7 @@ std::string Format(std::string_view formatString, const std::vector<std::string>
         result.append(formatString.substr(pos, nextPos - pos));
         ASSERT_PRINT(paramIndex < params.size(),
                      "Too few params (" + std::to_string(params.size()) + ") given for " + std::string(formatString));
-        result.append(params.at(paramIndex++));
+        result.append(Format(params.at(paramIndex++)));
         pos = nextPos + 2U;
     }
     ASSERT_PRINT(paramIndex == params.size(), "Placeholder and param count mismatch in " + std::string(formatString));
@@ -109,53 +93,31 @@ std::string Format(std::string_view formatString, const std::vector<std::string>
     return result;
 }
 
+static auto DiagnosticKey(const DiagnosticBase &diagnostic)
+{
+    return std::tuple<const std::string &, size_t, size_t, DiagnosticType, uint32_t, const std::string &> {
+        diagnostic.File(), diagnostic.Line(), diagnostic.Offset(), diagnostic.Type(), diagnostic.GetId(),
+        diagnostic.Message()};
+}
+
 bool DiagnosticBase::operator<(const DiagnosticBase &rhs) const
 {
-    if (File() != rhs.File()) {
-        return File() < rhs.File();
-    }
-    if (Line() != rhs.Line()) {
-        return Line() < rhs.Line();
-    }
-    if (Offset() != rhs.Offset()) {
-        return Offset() < rhs.Offset();
-    }
-    if (Type() != rhs.Type()) {
-        return Type() < rhs.Type();
-    }
-    return Message() < rhs.Message();
+    return DiagnosticKey(*this) < DiagnosticKey(rhs);
 }
 
 bool DiagnosticBase::operator==(const DiagnosticBase &rhs) const
 {
-    if (File() != rhs.File()) {
-        return false;
-    }
-    if (Line() != rhs.Line()) {
-        return false;
-    }
-    if (Offset() != rhs.Offset()) {
-        return false;
-    }
-    if (Type() != rhs.Type()) {
-        return false;
-    }
-    return Message() == rhs.Message();
+    return DiagnosticKey(*this) == DiagnosticKey(rhs);
 }
 
 DiagnosticType Diagnostic::Type() const
 {
-    return type_;
+    return kind_->Type();
 }
 
 uint32_t Diagnostic::GetId() const
 {
-    return diagnosticKind_->Id();
-}
-
-std::string Diagnostic::Message() const
-{
-    return Format(diagnosticKind_->Message(), diagnosticParams_);
+    return kind_->Id();
 }
 
 const char *DiagnosticTypeToString(DiagnosticType type)
@@ -175,8 +137,6 @@ const char *DiagnosticTypeToString(DiagnosticType type)
             return "Plugin error";
         case DiagnosticType::ARKTS_CONFIG_ERROR:
             return "ArkTS config error";
-        case DiagnosticType::SUGGESTION:
-            return "SUGGESTION";
         default:
             ES2PANDA_UNREACHABLE();
     }
@@ -199,8 +159,6 @@ static const char *DiagnosticTypePrefixSymbol(DiagnosticType type)
             return "EP";
         case DiagnosticType::ARKTS_CONFIG_ERROR:
             return "EAC";
-        case DiagnosticType::SUGGESTION:
-            return "S";
         default:
             ES2PANDA_UNREACHABLE();
     }
@@ -264,73 +222,14 @@ ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, const DiagnosticMe
 ThrowableDiagnostic::ThrowableDiagnostic(const DiagnosticType type, const diagnostic::DiagnosticKind &diagnosticKind,
                                          const util::DiagnosticMessageParams &diagnosticParams,
                                          const lexer::SourcePosition &pos)
-    : DiagnosticBase(pos), type_(type), message_(Format(diagnosticKind.Message(), FormatParams(diagnosticParams)))
+    : DiagnosticBase(pos), type_(type), id_(diagnosticKind.Id()), message_(Format(diagnosticKind.Message(), diagnosticParams))
 {
+    ES2PANDA_ASSERT(type == diagnosticKind.Type());
 }
 
-Suggestion::Suggestion(const diagnostic::DiagnosticKind *kind, std::vector<std::string> &params,
-                       const char *substitutionCode, const char *title, const lexer::SourceRange *range)
-    : kind_(kind),
-      substitutionCode_(substitutionCode),
-      title_(title),
-      message_(Format(kind->Message(), params)),
-      range_(range)
-{
-}
-
-DiagnosticType Suggestion::Type() const
-{
-    return kind_->Type();
-}
-
-uint32_t Suggestion::GetId() const
-{
-    return kind_->Id();
-}
-
-Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                       const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos,
-                       std::vector<class Suggestion *> &&suggestions)
-    : DiagnosticBase(pos),
-      diagnosticKind_(&diagnosticKind),
-      type_(diagnosticKind.Type()),
-      diagnosticParams_(FormatParams(diagnosticParams)),
-      suggestions_(std::make_unique<std::vector<class Suggestion *>>(std::move(suggestions)))
-{
-}
-
-Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                       const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos,
-                       std::initializer_list<class Suggestion *> suggestions)
-    : DiagnosticBase(pos),
-      diagnosticKind_(&diagnosticKind),
-      type_(diagnosticKind.Type()),
-      diagnosticParams_(FormatParams(diagnosticParams))
-{
-    if (suggestions.size() != 0) {
-        suggestions_ = std::make_unique<std::vector<class Suggestion *>>();
-        for (auto suggestion : suggestions) {
-            suggestions_->emplace_back(suggestion);
-        }
-    }
-}
-
-Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                       const util::DiagnosticMessageParams &diagnosticParams)
-    : Diagnostic(diagnosticKind, diagnosticParams, lexer::SourcePosition(), {})
-{
-}
-
-Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                       const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos,
-                       class Suggestion *suggestion)
-    : Diagnostic(diagnosticKind, diagnosticParams, pos, {suggestion})
-{
-}
-
-Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &diagnosticKind,
-                       const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos)
-    : Diagnostic(diagnosticKind, diagnosticParams, pos, {})
+Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params,
+                       const lexer::SourcePosition &pos)
+    : DiagnosticBase(pos), kind_(&kind), message_(Format(kind.Message(), params))
 {
 }
 

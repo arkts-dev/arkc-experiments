@@ -62,9 +62,10 @@ void CustomDiagnosticPrinter::Print(const DiagnosticBase &diagnostic, std::ostre
                                     [[maybe_unused]] const std::string &basePath) const
 {
     std::ostringstream stream;
-    stream << counter_++ << " ERROR: " << DiagnosticTypeToString(diagnostic.Type()) << " "
+    const bool warning = diagnostic.Type() == DiagnosticType::WARNING || diagnostic.Type() == DiagnosticType::PLUGIN_WARNING;
+    stream << counter_++ << (warning ? " WARNING: " : " ERROR: ") << DiagnosticTypeToString(diagnostic.Type()) << " "
            << diagnostic.ToStringUniqueNumber() << std::endl;
-    stream << "Error Message: " << diagnostic.Message();
+    stream << (warning ? "Warning Message: " : "Error Message: ") << diagnostic.Message();
     if (!diagnostic.File().empty()) {
         stream << " At File: " << diagnostic.File() << ":" << diagnostic.Line() << ":" << diagnostic.Offset()
                << std::endl;
@@ -113,15 +114,6 @@ void DiagnosticEngine::FinalizeProgramDiagnostics(const parser::Program &program
     }
 }
 
-void DiagnosticEngine::CleanDuplicateLog(DiagnosticType type)
-{
-    DiagnosticStorage &log = diagnostics_[type];
-    std::sort(log.begin(), log.end(), [](const auto &lhs, const auto &rhs) { return *lhs < *rhs; });
-    auto last =
-        std::unique(log.begin(), log.end(), [&](const auto &rhs, const auto &lhs) -> bool { return *rhs == *lhs; });
-    log.resize(std::distance(log.begin(), last));
-}
-
 const DiagnosticStorage &DiagnosticEngine::GetDiagnosticStorage(size_t slot)
 {
     return diagnostics_[slot];
@@ -148,11 +140,6 @@ void DiagnosticEngine::UndoRange(const DiagnosticCheckpoint &from, const Diagnos
     for (size_t i = 0; i < diagnostics_.size(); i++) {
         diagnostics_[i].erase(diagnostics_[i].begin() + from[i], diagnostics_[i].begin() + to[i]);
     }
-}
-
-[[noreturn]] void DiagnosticEngine::Throw(ThrowableDiagnostic diag) const
-{
-    throw diag;
 }
 
 void DiagnosticEngine::EnsureLocations()
@@ -188,40 +175,6 @@ DiagnosticStorage DiagnosticEngine::GetAllDiagnostic()
         merged.insert(merged.end(), log.begin(), log.end());
     }
     return merged;
-}
-
-DiagnosticStorage DiagnosticEngine::GetErrorDiagnostic()
-{
-    size_t errorCount = 0;
-    for (size_t type = 0; type < DiagnosticType::COUNT; ++type) {
-        const auto &vec = diagnostics_[type];
-        if (!vec.empty() && IsError(vec.front()->Type())) {
-            errorCount += vec.size();
-        }
-    }
-
-    DiagnosticStorage merged;
-    merged.reserve(errorCount);
-    for (size_t type = 0; type < DiagnosticType::COUNT; ++type) {
-        const auto &vec = diagnostics_[type];
-        if (!vec.empty() && IsError(vec.front()->Type())) {
-            merged.insert(merged.end(), vec.begin(), vec.end());
-        }
-    }
-    return merged;
-}
-
-std::string DiagnosticEngine::PrintAndFlushErrorDiagnostic()
-{
-    EnsureLocations();
-    auto log = GetErrorDiagnostic();
-    std::sort(log.begin(), log.end(), [](const auto &lhs, const auto &rhs) { return *lhs < *rhs; });
-    auto last = std::unique(log.begin(), log.end(), [](const auto &lhs, const auto &rhs) { return *lhs == *rhs; });
-    std::ostringstream oss;
-    for (auto it = log.begin(); it != last; ++it) {
-        printer_->Print(**it, oss, basePath_);
-    }
-    return oss.str();
 }
 
 void DiagnosticEngine::FlushDiagnostic()
@@ -276,7 +229,14 @@ const DiagnosticBase &DiagnosticEngine::GetAnyError() const
     ES2PANDA_UNREACHABLE();
 }
 
-bool DiagnosticEngine::IsError(DiagnosticType type) const
+bool DiagnosticEngine::CompilationFailed() const noexcept
+{
+    return IsAnyError() ||
+           (wError_ && (!diagnostics_[DiagnosticType::WARNING].empty() ||
+                        !diagnostics_[DiagnosticType::PLUGIN_WARNING].empty()));
+}
+
+bool DiagnosticEngine::IsError(DiagnosticType type)
 {
     switch (type) {
         case DiagnosticType::FATAL:
@@ -287,8 +247,6 @@ bool DiagnosticEngine::IsError(DiagnosticType type) const
             return true;
         case DiagnosticType::WARNING:
         case DiagnosticType::PLUGIN_WARNING:
-            return wError_;
-        case DiagnosticType::SUGGESTION:
             return false;
         default:
             ES2PANDA_UNREACHABLE();

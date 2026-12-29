@@ -162,8 +162,10 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ir::TSEnumDeclaration *decl, b
             } else if (require(number.IsInteger()) && number.IsLong()) {
                 ES2PANDA_ASSERT(hasLongLiteral != nullptr);
                 *hasLongLiteral = true;
-                LogError(diagnostic::ERROR_NO_ENUM_MIXED_TYPES, {}, init->Start());
-                require(!member->IsGenerated() || number.GetLong() != std::numeric_limits<int64_t>::min());
+                if (member->IsGenerated() && number.GetLong() == std::numeric_limits<int64_t>::min()) {
+                    LogError(diagnostic::CONSTANT_VALUE_OUT_OF_RANGE, {}, member->Start());
+                    hasLoggedError = true;
+                }
             }
         } else if constexpr (TYPE_NODE == LONG) {
             require(number.CanGetValue<int64_t>());

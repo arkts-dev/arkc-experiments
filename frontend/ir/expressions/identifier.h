@@ -18,7 +18,6 @@
 
 #include "es2panda.h"
 #include "ir/expression.h"
-#include "ir/validationInfo.h"
 #include "util/ustring.h"
 
 namespace ark::es2panda::varbinder {

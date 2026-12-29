@@ -17,7 +17,6 @@
 #define ES2PANDA_IR_EXPRESSION_ARRAY_EXPRESSION_H
 
 #include "ir/expression.h"
-#include "ir/validationInfo.h"
 #include "checker/types/ets/arrayType.h"
 
 namespace ark::es2panda::checker {

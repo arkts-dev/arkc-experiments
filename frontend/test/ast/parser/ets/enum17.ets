@@ -19,5 +19,4 @@ enum InvalidInitTypeEnum {
   Blue
 }
 
-/* @@? 18:25 Error Semantic error ESE2501: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
-/* @@? 19:7 Error Semantic error ESE2501: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@? 19:3 Error Semantic error ESE0345: Value is out of range */

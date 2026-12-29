@@ -13,12 +13,6 @@
 
 warning:
 
-- name: ALREADY_EXPORTED
-  id: 685267
-  message: "Entity named '{}' is already exported"
-  strict: true
-  softlist: ["allow_reexport"]
-
 - name: ANNOTATION_UNUSED_GENERIC_ALIAS_WARN
   id: 9
   message: "Type alias generic parameter '{}' is not used in type annotation"
@@ -78,20 +72,6 @@ warning:
   id: 20000
   message: "The source file '{}' is empty."
 
-- name: ERROR_NO_ENUM_MIXED_TYPES
-  id: 2501
-  message: "Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the
-    same type."
-  strict: true
-  softlist: ["allow_implicit_enum_long"]
-
-- name: EXPORTED_ENTITIES_DOESNOT_HAS_TYPEANNO
-  id: 71336
-  strict: true
-  message: "Exported {} '{}' requires type annotation."
-  softlist: ["export_type_anno"]
-  hardlist: ["export_type_anno"]
-
 - name: EXTENSION_MISMATCH
   id: 25
   message: "Not matching extensions! Sourcefile: {}, Manual(used): {}"
@@ -125,18 +105,6 @@ warning:
 - name: IMPLICIT_UNBOXING_TO
   id: 8
   message: "Implicit Unboxing to {}{}."
-
-- name: INCOMPATIBLE_TYPE_FOR_OVERRIDE
-  id: 52491
-  message: "{}{} in {} cannot override {}{} in {} because overriding type is not compatible with the base type."
-  strict: true
-  softlist: ["override_field_allowed"]
-
-- name: INITIALIZERS_IN_AMBIENT_CONTEXTS
-  id: 125125
-  message: "Initializers are not allowed in ambient contexts: {}"
-  strict: true
-  softlist: ["ambient_context_and_missing_type_annotation"]
 
 - name: INTERFACE_METHOD_COLLISION
   id: 90187
@@ -235,12 +203,6 @@ warning:
   id: 17
   message: "{} '{}' might already have been assigned."
 
-- name: MISSING_TYPE_ANNOTATION
-  id: 1111
-  message: "Missing type annotation for the '{}'."
-  strict: true
-  softlist: ["ambient_context_and_missing_type_annotation"]
-
 - name: NON_EXHAUSTIVE_SWITCH
   id: 192773
   suppression_name: non-exhaustive-switch
@@ -282,9 +244,7 @@ warning:
 
 - name: OVERRIDE_FIELD_MUST_HAVE_INITIALIZER
   id: 1049305
-  message: "An overridden field '{}' must be initialized explicitly, either by using an initializer or in a constructor."
-  strict: true
-  softlist: ["override_field_init"]
+  message: "Overriding field '{}' may be uninitialized."
 
 - name: PROHIBIT_TOP_LEVEL_STATEMENTS
   id: 3
@@ -334,22 +294,9 @@ warning:
   message: "Unreachable statement."
   code_fix_ids: [FixUnreachableCode]
 
-- name: UNSUPPORTED_CONST_ENUM
-  id: 440
-  message: "Const enum is not yet supported."
-  strict: true
-  softlist: ["allow_const_enum"]
-
 - name: UNUSED_WARNING_SUPPRESSION
   id: 326047
   message: "No warning '{}' to suppress on the next line."
-
-- name: USED_TYPE_IS_NOT_EXPORTED
-  id: 1236581
-  message: "Type '{}' used in export declaration(s) is not exported."
-  strict: true
-  softlist: ["allow_implicit_export"]
-  hardlist: ["disallow_implicit_export"]
 
 graveyard:
 - 18
@@ -362,15 +309,23 @@ graveyard:
 - 153
 - 304
 - 326
+- 440
+- 1111
+- 2501
 - 11567
 - 49710
+- 52491
 - 59220
 - 65000
 - 65001
 - 65002
+- 71336
 - 122948
+- 125125
 - 163154
 - 670214
+- 685267
 - 696291
 - 1001506
+- 1236581
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

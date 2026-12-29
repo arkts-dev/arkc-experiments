@@ -1840,9 +1840,11 @@ TEST_F(GlobalObjectTypeTest, LineWarningSuppressionsPreserveErrorsAndSourceLifet
         EXPECT_FALSE(engine->IsAnyError());
         auto const checkpoint = engine->Save();
         EXPECT_NE(engine->LogDiagnostic(diagnostic::UNCHECKED_CAST, params, secondPosition), nullptr);
-        EXPECT_TRUE(engine->IsAnyError());
+        EXPECT_FALSE(engine->IsAnyError());
+        EXPECT_TRUE(engine->CompilationFailed());
         engine->Rollback(checkpoint);
         EXPECT_FALSE(engine->IsAnyError());
+        EXPECT_FALSE(engine->CompilationFailed());
         engine->LogDiagnostic(diagnostic::INVALID_CAST_CONVERSION, params, firstPosition);
         EXPECT_TRUE(engine->IsAnyError());
         engine->ClearDiagnostics();
@@ -1858,7 +1860,8 @@ TEST_F(GlobalObjectTypeTest, LineWarningSuppressionsPreserveErrorsAndSourceLifet
         program->SetSource(replacement);
         EXPECT_FALSE(program->IsWarningSuppressed(first, id));
         EXPECT_NE(engine->LogDiagnostic(diagnostic::UNCHECKED_CAST, params, firstPosition), nullptr);
-        EXPECT_TRUE(engine->IsAnyError());
+        EXPECT_FALSE(engine->IsAnyError());
+        EXPECT_TRUE(engine->CompilationFailed());
         checked = true;
     });
     EXPECT_TRUE(checked);

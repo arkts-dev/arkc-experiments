@@ -53,6 +53,10 @@ semantic:
   id: 771273
   message: "`{}` narrows the access modifier of the implemented field."
 
+- name: ALREADY_EXPORTED
+  id: 685267
+  message: "Entity named '{}' is already exported"
+
 - name: AMBIENT_ANNOT_FIELD_INIT_MISMATCH
   id: 36
   message: "The initial value does not match the expected value."
@@ -493,6 +497,10 @@ semantic:
   id: 295768
   message: "The operands of exponentiation must both be numeric type or bigint type."
 
+- name: EXPORTED_TYPE_ANNOTATION_REQUIRED
+  id: 71336
+  message: "Exported {} '{}' requires type annotation."
+
 - name: EXPORT_INCORRECT
   id: 361
   message: "Incorrect export '{}'"
@@ -663,6 +671,10 @@ semantic:
   id: 123811
   message: "'As' expression for cast is deprecated for numeric types. Use explicit conversion function {}.to{}(...) instead."
 
+- name: INCOMPATIBLE_TYPE_FOR_OVERRIDE
+  id: 52491
+  message: "{}{} in {} cannot override {}{} in {} because overriding type is not compatible with the base type."
+
 - name: INDEX_NEGATIVE_OR_FRACTIONAL
   id: 248
   message: "Index value cannot be less than zero or fractional."
@@ -704,6 +716,10 @@ semantic:
   id: 215
   message: "Class {} cannot implement interface {} because the declaration type for {} {} is not compatible with the declaration
     type required by the interface."
+
+- name: INITIALIZERS_IN_AMBIENT_CONTEXTS
+  id: 125125
+  message: "Initializers are not allowed in ambient contexts: {}"
 
 - name: INIT_DOESNT_COMPLETE
   id: 101
@@ -954,6 +970,10 @@ semantic:
 - name: MISSING_RETURN_TYPE
   id: 18
   message: "Native and Declare methods should have explicit return type."
+
+- name: MISSING_TYPE_ANNOTATION
+  id: 1111
+  message: "Missing type annotation for the '{}'."
 
 - name: MODULE_INDEX_MISSING
   id: 359
@@ -1509,6 +1529,10 @@ semantic:
 - name: UNSUPPORTED_CLASS_LITERAL
   id: 20
   message: "Class literal is not yet supported."
+
+- name: USED_TYPE_IS_NOT_EXPORTED
+  id: 1236581
+  message: "Type '{}' used in export declaration(s) is not exported."
 
 - name: USE_BEFORE_INIT
   id: 375

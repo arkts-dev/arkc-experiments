@@ -160,7 +160,7 @@ static void CheckExportedMethod(Checker *checker, ir::MethodDefinition *method)
     auto *function = method->Function();
     if (function->ReturnTypeAnnotation() == nullptr && !method->IsConstructor() && !function->IsSetter() &&
         !method->HasAnyModifier(ir::ModifierFlags::PRIVATE) && util::Helpers::IsExported(method)) {
-        checker->LogError(diagnostic::EXPORTED_ENTITIES_DOESNOT_HAS_TYPEANNO, {"function", method->Id()->Name()},
+        checker->LogError(diagnostic::EXPORTED_TYPE_ANNOTATION_REQUIRED, {"function", method->Id()->Name()},
                           method->Start());
     }
 }
@@ -182,7 +182,7 @@ static void CheckExportAnnotations(Checker *checker, ArenaVector<ir::AstNode *> 
                 auto *kind = field->Parent()->IsClassDefinition() && field->Parent()->AsClassDefinition()->IsGlobal()
                                  ? "variable"
                                  : "class property";
-                checker->LogError(diagnostic::EXPORTED_ENTITIES_DOESNOT_HAS_TYPEANNO, {kind, field->Id()->Name()},
+                checker->LogError(diagnostic::EXPORTED_TYPE_ANNOTATION_REQUIRED, {kind, field->Id()->Name()},
                                   field->Start());
             }
         }

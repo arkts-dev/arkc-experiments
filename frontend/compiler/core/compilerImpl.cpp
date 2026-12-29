@@ -291,6 +291,9 @@ static bool ParseAndRunPhases(public_lib::Context *context)
         return false;
     }
 
+    if (context->diagnosticEngine->CompilationFailed()) {
+        return false;
+    }
     WriteSourceDependencies(context);
     return !context->diagnosticEngine->IsAnyError();
 }

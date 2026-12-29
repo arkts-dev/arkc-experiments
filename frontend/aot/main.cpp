@@ -66,7 +66,7 @@ static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile 
         const auto &err = compiler.GetError();
 
         if (err.Type() == util::DiagnosticType::INVALID) {
-            if (diagnosticEngine.IsAnyError()) {
+            if (diagnosticEngine.CompilationFailed()) {
                 return 1;
             }
             // Intentional exit or --parse-only option usage.
@@ -229,7 +229,7 @@ static int Run(Span<const char *const> args)
     if (options->IsDumpPerfMetrics()) {
         util::DumpPerfMetrics();
     }
-    if (res == 0 && diagnosticEngine.IsAnyError()) {
+    if (res == 0 && diagnosticEngine.CompilationFailed()) {
         res = 1;
     }
     diagnosticEngine.FlushDiagnostic();

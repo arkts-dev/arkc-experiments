@@ -17,7 +17,6 @@
 #define ES2PANDA_PARSER_INCLUDE_AST_SPREAD_ELEMENT_H
 
 #include "ir/expression.h"
-#include "ir/validationInfo.h"
 
 namespace ark::es2panda::checker {
 class Type;

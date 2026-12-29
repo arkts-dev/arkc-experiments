@@ -17,7 +17,6 @@
 #define ES2PANDA_PARSER_INCLUDE_AST_PROPERTY_H
 
 #include "ir/expression.h"
-#include "ir/validationInfo.h"
 
 #include <cstddef>
 #include <variant>

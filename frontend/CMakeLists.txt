@@ -50,11 +50,6 @@ else()
     set(DEFAULT_ARKTSCONFIG "${CMAKE_BINARY_DIR}/bin")
 endif()
 
-if(PANDA_STRICT_MODE)
-  add_definitions(-DES2PANDA_STRICT=${PANDA_STRICT_MODE})
-  message(STATUS "PANDA_STRICT_MODE                      = ${PANDA_STRICT_MODE}")
-endif()
-
 file(MAKE_DIRECTORY "${GENERATED_DIR}")
 set(DEFAULT_CACHE_DIR "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}stdlib${DELIM}decls")
 file(MAKE_DIRECTORY "${DEFAULT_CACHE_DIR}")
@@ -185,14 +180,8 @@ set(DIAGNOSTIC_DIR
    ${CMAKE_CURRENT_SOURCE_DIR}/util/diagnostic/
 )
 
-set(WARNING_LISTS_DIR
-   ${CMAKE_CURRENT_SOURCE_DIR}/util/diagnostic/warnings-lists
-)
-
 panda_gen(
     DATA
-        ${WARNING_LISTS_DIR}/hardlist.yaml
-        ${WARNING_LISTS_DIR}/softlist.yaml
         ${DIAGNOSTIC_DIR}/syntax.yaml
         ${DIAGNOSTIC_DIR}/semantic.yaml
         ${DIAGNOSTIC_DIR}/warning.yaml
@@ -203,8 +192,6 @@ panda_gen(
     SOURCE ${DIAGNOSTIC_DIR}
     DESTINATION ${GENERATED_DIR}
     API
-        ${DIAGNOSTIC_DIR}/diagnostic.rb
-        ${DIAGNOSTIC_DIR}/diagnostic.rb
         ${DIAGNOSTIC_DIR}/diagnostic.rb
         ${DIAGNOSTIC_DIR}/diagnostic.rb
         ${DIAGNOSTIC_DIR}/diagnostic.rb

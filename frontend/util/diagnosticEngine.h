@@ -21,9 +21,9 @@
 #include "util/diagnostic.h"
 #include "util/es2pandaMacros.h"
 
+#include <array>
 #include <cstddef>
 #include <memory>
-#include <type_traits>
 #include <utility>
 
 namespace ark::es2panda::public_lib {
@@ -104,7 +104,9 @@ public:
 
     void UndoRange(const DiagnosticCheckpoint &from, const DiagnosticCheckpoint &to);
 
+    // Warnings affect build success only after semantic analysis and suppression handling.
     [[nodiscard]] bool IsAnyError() const noexcept;
+    [[nodiscard]] bool CompilationFailed() const noexcept;
 
     void InsertLog(std::shared_ptr<DiagnosticBase> &&logInfo)
     {
@@ -113,15 +115,9 @@ public:
     }
 
     template <typename... T>
-    Suggestion *CreateSuggestion(T &&...args)
-    {
-        return CreateDiagnostic<Suggestion>(std::forward<T>(args)...);
-    }
-
-    template <typename... T>
     Diagnostic *LogDiagnostic(T &&...args)
     {
-        return LogDiagnostic<Diagnostic>(std::forward<T>(args)...);
+        return CreateDiagnostic<Diagnostic>(std::forward<T>(args)...);
     }
 
     // Make sure locations are accessible before all Programs mentioned in Positions
@@ -144,11 +140,6 @@ public:
     };
 
     template <typename... T>
-    void LogSyntaxError(T &&...args)
-    {
-        LogThrowableDiagnostic(DiagnosticType::SYNTAX, std::forward<T>(args)...);
-    }
-    template <typename... T>
     void LogSemanticError(T &&...args)
     {
         LogThrowableDiagnostic(DiagnosticType::SEMANTIC, std::forward<T>(args)...);
@@ -159,25 +150,7 @@ public:
         LogThrowableDiagnostic(DiagnosticType::FATAL, std::forward<T>(args)...);
     }
 
-    // NOTE(schernykh): should not be able from
-    template <typename... T>
-    [[noreturn]] void ThrowSyntaxError(T &&...args)
-    {
-        ThrowDiagnostic(DiagnosticType::SYNTAX, std::forward<T>(args)...);
-    }
-    template <typename... T>
-    [[noreturn]] void ThrowSemanticError(T &&...args)
-    {
-        ThrowDiagnostic(DiagnosticType::SEMANTIC, std::forward<T>(args)...);
-    }
-    template <typename... T>
-    [[noreturn]] void ThrowFatalError(T &&...args)
-    {
-        ThrowDiagnostic(DiagnosticType::FATAL, std::forward<T>(args)...);
-    }
-
     void FlushDiagnostic();
-    std::string PrintAndFlushErrorDiagnostic();
     void SetWError(bool wError)
     {
         wError_ = wError;
@@ -193,8 +166,6 @@ public:
         printer_ = std::move(printer);
     }
 
-    void CleanDuplicateLog(DiagnosticType type);
-
     const DiagnosticStorage &GetDiagnosticStorage(size_t slot);
 
     void FinalizeProgramDiagnostics(const parser::Program &program);
@@ -207,49 +178,25 @@ private:
     template <typename DIAGNOSTIC, typename... T>
     DIAGNOSTIC *CreateDiagnostic(T &&...args)
     {
-        auto diag = std::make_unique<DIAGNOSTIC>(std::forward<T>(args)...);
+        auto diag = std::make_shared<DIAGNOSTIC>(std::forward<T>(args)...);
         if (IsSuppressedWarning(*diag)) {
             diagnostics_[SUPPRESSED_WARNINGS].push_back(std::move(diag));
             return nullptr;
         }
-        auto type = diag->Type();
-        if constexpr (std::is_same_v<Diagnostic, DIAGNOSTIC>) {
-            if (type == DiagnosticType::WARNING) {
-                if (diag->Kind() != nullptr &&
-                    (diag->Kind()->IsInHardList(diag->File()) || !diag->Kind()->IsInSoftList(diag->File()))) {
-                    diag->SetType(DiagnosticType::SEMANTIC);
-                    type = DiagnosticType::SEMANTIC;
-                }
-            }
-        }
-        diagnostics_[type].push_back(std::move(diag));
-        return reinterpret_cast<DIAGNOSTIC *>(diagnostics_[type].back().get());
-    }
-
-    template <typename DIAGNOSTIC, typename... T>
-    DIAGNOSTIC *LogDiagnostic(T &&...args)
-    {
-        return CreateDiagnostic<DIAGNOSTIC>(std::forward<T>(args)...);
+        auto *result = diag.get();
+        diagnostics_[result->Type()].push_back(std::move(diag));
+        return result;
     }
 
     template <typename... T>
     ThrowableDiagnostic *LogThrowableDiagnostic(T &&...args)
     {
-        return LogDiagnostic<ThrowableDiagnostic>(std::forward<T>(args)...);
+        return CreateDiagnostic<ThrowableDiagnostic>(std::forward<T>(args)...);
     }
-
-    template <typename... T>
-    [[noreturn]] void ThrowDiagnostic(T &&...args) const
-    {
-        Throw(ThrowableDiagnostic {std::forward<T>(args)...});
-    }
-    [[noreturn]] void Throw(ThrowableDiagnostic diag) const;
 
     static bool IsSuppressedWarning(DiagnosticBase const &diagnostic);
-    bool IsError(DiagnosticType type) const;
+    static bool IsError(DiagnosticType type);
     DiagnosticStorage GetAllDiagnostic();
-    DiagnosticStorage GetErrorDiagnostic();
-    void WriteLog(const DiagnosticBase &error);
 
 private:
     static constexpr size_t SUPPRESSED_WARNINGS = DiagnosticType::COUNT;

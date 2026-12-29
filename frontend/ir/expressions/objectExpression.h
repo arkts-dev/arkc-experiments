@@ -17,7 +17,6 @@
 #define ES2PANDA_IR_EXPRESSION_OBJECT_EXPRESSION_H
 
 #include "ir/expression.h"
-#include "ir/validationInfo.h"
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::checker {
