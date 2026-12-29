@@ -31,6 +31,7 @@ namespace ark::es2panda::checker {
 class Checker;
 class Signature;
 class Type;
+struct UnionDispatchArm;
 
 struct IteratorEntry {
     Type *receiver;
@@ -45,7 +46,7 @@ struct IteratorProtocol {
     varbinder::LocalVariable const *done {};
     varbinder::LocalVariable const *value {};
     Type *receiverView {};
-    Span<IteratorEntry const> entries {};  // Structural sources with no shared open operation.
+    Span<UnionDispatchArm const> dispatch {};  // Structural sources with no shared open operation.
 };
 
 // Use the common Iterable entry when its applied contract covers every

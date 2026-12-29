@@ -25,7 +25,7 @@ cases:
     - use: |-
           for (let v: int of []) res += v  // shouldn't be allowed
           arktest.assertEQ(res, "")
-      expected_out: "Semantic error ESE0076: 'For-of' statement source expression is not of iterable type."
+      expected_out: "Semantic error ESE0301: Can't resolve array type"
 #2
     - use: |-
           for (const ch: char of "ABCD") {
@@ -40,7 +40,7 @@ cases:
           // wrong expr type
           for (const ch: char of 123) res += ch
           arktest.assertEQ(res, "123")
-      expected_out: "Semantic error ESE0076: 'For-of' statement source expression is not of iterable type."
+      expected_out: "Semantic error ESE0258: Object type doesn't have proper iterator method."
 #4
     - use: |-
           let obj: Object = new Object()

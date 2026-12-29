@@ -20,10 +20,10 @@ class AIterator implements Iterator<string> {
         this.base = base;
     }
     next(): IteratorResult<string> {
-        return {
-            done: this.index >= this.base.data.length,
-            value: this.index >= this.base.data.length ? undefined : this.base.data[this.index++]
+        if (this.index >= this.base.data.length) {
+            return new IteratorResult<string>()
         }
+        return new IteratorResult<string>(this.base.data[this.index++])
     }
 }
 
@@ -46,4 +46,3 @@ function main(): int {
 
 
 /* @@? 40:19 Error Semantic error ESE0259: Cannot find iterator method with the required signature. */
-/* @@? 40:19 Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */

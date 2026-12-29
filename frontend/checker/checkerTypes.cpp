@@ -24,6 +24,7 @@
 #include "checker/types/ets/typeAliasType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
+#include "checker/unionDispatch.h"
 #include "es2panda.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -431,6 +432,8 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
                 if ((node->IsClassDefinition() || node->IsTSInterfaceDeclaration()) &&
                     !node->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
                     implementations_.Check(node->AsTyped()->TsType()->AsObjectType());
+                } else if (node->IsMemberExpression()) {
+                    CheckUnionDispatch(this, node->AsMemberExpression());
                 }
             });
             CheckReachability(this, &graphs, Program()->Ast());

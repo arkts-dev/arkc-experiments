@@ -82,13 +82,13 @@ export class StringFasta  {
         return ret;
     }
     static fastaRandom(n : int, table : HashMap<Char, Double>): int {
-        let line : FixedArray<char> = new FixedArray<char>(60)
+        let line : FixedArray<char> = new FixedArray<char>(60, 0 as char)
         makeCumulative(table);
         let ret : int = 0;
         while(n > 0)
         {
             if (n < line.length) {
-                line = new FixedArray<char>(n)
+                line = new FixedArray<char>(n, 0 as char)
             }
             for (let i : int = 0; i < line.length; i++) {
                 let r : double = Random.rand(1);
@@ -156,7 +156,6 @@ function main(): void {
 /* @@? 52:35 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
 /* @@? 53:27 Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'Char' */
 /* @@? 54:26 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
-/* @@? 54:57 Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
 /* @@? 71:33 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 72:24 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 77:33 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
@@ -165,7 +164,6 @@ function main(): void {
 /* @@? 86:9 Error Semantic error ESE0173: Static property 'makeCumulative' must be accessed through it's class 'StringFasta' */
 /* @@? 94:34 Error Semantic error ESE0173: Static property 'Random' must be accessed through it's class 'StringFasta' */
 /* @@? 95:34 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
-/* @@? 95:65 Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
 /* @@? 103:20 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 112:16 Error Semantic error ESE0173: Static property 'fastaRepeat' must be accessed through it's class 'StringFasta' */
 /* @@? 113:16 Error Semantic error ESE0173: Static property 'fastaRandom' must be accessed through it's class 'StringFasta' */

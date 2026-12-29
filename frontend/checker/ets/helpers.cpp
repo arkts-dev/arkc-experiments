@@ -40,6 +40,7 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "checker/types/typeRelation.h"
+#include "checker/unionDispatch.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -1196,9 +1197,22 @@ IteratorProtocol SelectUnionIterator(Checker *checker, Type *receiver, Type *ele
         objects.push_back(entry.receiver);
     }
     protocol.receiverView = CreateUnionType(checker, std::move(objects));
-    auto *saved = checker->Allocator()->New<ArenaVector<IteratorEntry>>(entries.begin(), entries.end(),
-                                                                        checker->Allocator()->Adapter());
-    protocol.entries = {saved->data(), saved->size()};
+    // Planning copies the selected signatures into the arms, so the temporary
+    // overload bindings need no arena storage.
+    std::vector<SignatureMatch> methods;
+    std::vector<ir::MemberExpression::ComponentAccessorView::value_type> bindings;
+    methods.reserve(entries.size());
+    bindings.reserve(entries.size());
+    for (auto const &entry : entries) {
+        methods.push_back({entry.open->Function()->Signature(), entry.open});
+        bindings.emplace_back(entry.receiver, &methods.back());
+    }
+    protocol.dispatch = PlanUnionDispatch(checker, protocol.receiverView, {bindings.data(), bindings.size()}, false);
+    if (protocol.dispatch.empty()) {
+        checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER,
+                          {compiler::Signatures::ITERATOR_METHOD, protocol.receiverView}, use->Start());
+        return {checker->GlobalTypeError()};
+    }
     return protocol;
 }
 

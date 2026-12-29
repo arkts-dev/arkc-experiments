@@ -775,11 +775,10 @@ static void CheckObjectExprProps(Checker *checker, const ir::ObjectExpression *e
     CollectNonOptionalProperty(checker, objType, expr, propertyWithNonOptionalType);
 
     std::vector<LiteralMethod> methods;
-    auto const &errors = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
-    auto const before = errors.size();
+    auto const before = checker->SemanticErrorCount();
     CheckObjectExprPropsHelper(checker, expr, objType, searchFlags, propertyWithNonOptionalType, methods);
 
-    if (errors.size() == before && objType->HasObjectFlag(ObjectFlags::INTERFACE | ObjectFlags::ABSTRACT)) {
+    if (checker->SemanticErrorCount() == before && objType->HasObjectFlag(ObjectFlags::INTERFACE | ObjectFlags::ABSTRACT)) {
         if (auto *required = MissingLiteralMethod(checker, objType, methods)) {
             checker->LogError(diagnostic::OBJECT_LITERAL_MISSING_METHOD,
                               {required->Function()->Id()->Name(), required,

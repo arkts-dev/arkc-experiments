@@ -357,6 +357,8 @@ class C {}""", "--exit-after-phase=CheckerPhase")
     for case, expected in (
         ("bridge_conflicts_with_class_parameter_overload", ["ESE293850"]),
         ("method_rest_header_conflicts", ["ESE293850"] * 7),
+        ("union_call_overlapping_receivers", ["ESE1010340"] * 3),
+        ("union_erased_member_selection", ["ESE1010340"] * 2),
         ("bridge_declared_generic_parent_conflict", ["ESE293851"]),
         ("ambiguous_inherited_interface_defaults", ["ESE293852"]),
     ):
@@ -388,3 +390,14 @@ function getValue(): int { return 1 }
 let reader: I = { read: getValue }
 """, *flags)
         assert codes(output) == ["ESE1024594"] and "[method_reference.ets:4:25]" in output, output
+
+        output = compile_source(root / "iteration.ets", """interface A { $_iterator(): Iterator<string> }
+interface B { $_iterator(): Iterator<string> }
+interface C {}
+function read(values: A | B, other: C): void {
+    for (let item of values) {}
+    for (let item of other) {}
+}
+""", *flags)
+        assert codes(output) == ["ESE1010340", "ESE0258"], output
+        assert "[iteration.ets:6:22]" in output and "'$_iterator'" in output, output

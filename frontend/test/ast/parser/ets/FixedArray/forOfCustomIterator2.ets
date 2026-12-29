@@ -28,26 +28,19 @@ class CIterator implements Iterator<string> {
     }
     next(): IteratorResult<string> {
         if (this.index >= this.base.data.length) {
-            return {
-                done: true,
-                value: undefined
-            }
+            return new IteratorResult<string>()
         }
-        return {
-          done: this.index >= this.base.data.length,
-          value: this.base.data[this.index++]
-        }
+        return new IteratorResult<string>(this.base.data[this.index++])
     }
 }
 
 function main(): void {
     let res = "";
     let a = new A();
-    for (let x of a) res += x;
+    for (let x of /* @@ invalid */a) res += x;
     arktest.assertEQ(res, "abc");
 }
 
 
 /* @@? 18:15 Error Semantic error ESE0096: The return type of '$_iterator' must be a type that implements Iterator interface. */
-/* @@? 46:19 Error Semantic error ESE0261: Iterator method must return an object which implements Iterator<T> */
-/* @@? 46:19 Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
+/* @@@ invalid Error Semantic error ESE0261: Iterator method must return an object which implements Iterator<T> */

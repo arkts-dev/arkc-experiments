@@ -19,6 +19,7 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
+#include "checker/unionDispatch.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
@@ -38,8 +39,9 @@ MemberExpression::MemberExpression([[maybe_unused]] Tag const tag, MemberExpress
     property_ = other.property_ != nullptr ? other.property_->Clone(allocator, this)->AsExpression() : nullptr;
     auto bindings = other.GetComponentTypeMemberAccessors();
     if (!bindings.Empty()) {
-        componentTypeMemberAccessors_ =
-            allocator->New<ComponentTypeMemberAccessors>(bindings.begin(), bindings.end(), allocator->Adapter());
+        unionAccess_ = allocator->New<UnionAccess>(allocator);
+        unionAccess_->bindings.assign(bindings.begin(), bindings.end());
+        SetUnionDispatch(other.ReadDispatch(), other.WriteDispatch());
     }
 }
 
@@ -66,12 +68,26 @@ void MemberExpression::SubstituteAccessTypes(checker::TypeRelation *relation, ch
             accessors_ = receiverType_->Domain().Allocator()->New<checker::AccessorResolution>(getter, setter);
         }
     }
-    if (componentTypeMemberAccessors_ == nullptr) {
+    if (unionAccess_ == nullptr) {
         return;
     }
+    auto substituteDispatch = [&](Dispatch plan) -> Dispatch {
+        if (plan.empty()) {
+            return {};
+        }
+        auto *arms = plan[0].receiver->Domain().Allocator()->New<checker::UnionDispatchArm[]>(plan.size());
+        for (size_t i = 0; i < plan.size(); ++i) {
+            auto const &arm = plan[i];
+            arms[i] = {arm.binding, arm.receiver->Substitute(relation, &substitution),
+                       arm.test != nullptr ? arm.test->Substitute(relation, &substitution) : nullptr,
+                       arm.method != nullptr ? arm.method->Substitute(relation, &substitution) : nullptr};
+        }
+        return {arms, plan.size()};
+    };
+    SetUnionDispatch(substituteDispatch(ReadDispatch()), substituteDispatch(WriteDispatch()));
     // Checked calls in a moved union operation keep the type arguments of
     // each selected generic alternative.
-    for (auto &[type, binding] : *componentTypeMemberAccessors_) {
+    for (auto &[type, binding] : unionAccess_->bindings) {
         type = type->Substitute(relation, &substitution);
         auto *selected = std::get_if<checker::SignatureMatch const *>(&binding);
         if (selected == nullptr) {
@@ -187,17 +203,14 @@ std::string MemberExpression::ToString() const
 void MemberExpression::AddComponentTypeMemberAccessor(ArenaAllocator *allocator, checker::Type *type,
                                                       MemberAccessor accessor)
 {
-    if (componentTypeMemberAccessors_ == nullptr) {
-        componentTypeMemberAccessors_ = allocator->New<ComponentTypeMemberAccessors>(allocator->Adapter());
+    if (unionAccess_ == nullptr) {
+        unionAccess_ = allocator->New<UnionAccess>(allocator);
     }
-    componentTypeMemberAccessors_->emplace_back(type, accessor);
+    unionAccess_->bindings.emplace_back(type, accessor);
 }
 
 MemberExpression::ComponentAccessorView MemberExpression::GetComponentTypeMemberAccessors() const
 {
-    if (componentTypeMemberAccessors_ == nullptr) {
-        return {};
-    }
-    return {componentTypeMemberAccessors_->data(), componentTypeMemberAccessors_->size()};
+    return unionAccess_ != nullptr ? ComponentAccessorView(unionAccess_->bindings) : ComponentAccessorView {};
 }
 }  // namespace ark::es2panda::ir

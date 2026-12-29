@@ -156,7 +156,6 @@ function main(): void {
 /* @@? 52:35 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
 /* @@? 53:27 Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'Char' */
 /* @@? 54:26 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
-/* @@? 54:57 Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
 /* @@? 71:33 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 72:24 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 77:33 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
@@ -165,7 +164,6 @@ function main(): void {
 /* @@? 86:9 Error Semantic error ESE0173: Static property 'makeCumulative' must be accessed through it's class 'StringFasta' */
 /* @@? 94:34 Error Semantic error ESE0173: Static property 'Random' must be accessed through it's class 'StringFasta' */
 /* @@? 95:34 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
-/* @@? 95:65 Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
 /* @@? 103:20 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 112:16 Error Semantic error ESE0173: Static property 'fastaRepeat' must be accessed through it's class 'StringFasta' */
 /* @@? 113:16 Error Semantic error ESE0173: Static property 'fastaRandom' must be accessed through it's class 'StringFasta' */

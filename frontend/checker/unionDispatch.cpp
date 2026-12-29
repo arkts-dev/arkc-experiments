@@ -17,6 +17,7 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/queryCacheScope.h"
+#include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureMatch.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
@@ -25,9 +26,10 @@
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/tir/unionDispatch.h"
+#include "checker/unionDispatch.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "util/perfMetrics.h"
 #include "varbinder/declaration.h"
@@ -39,7 +41,7 @@
 #include <variant>
 #include <vector>
 
-namespace ark::es2panda::compiler {
+namespace ark::es2panda::checker {
 
 // Declaration identity is independent of the receiver application. A common
 // operation still needs its complete applied contract checked below; equal
@@ -137,11 +139,13 @@ static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker
     auto substitution = checker::BuildApplicationSubstitution(receiver->AsObjectType());
     auto const &first = bindings[candidates.front()].second;
     auto *method = std::get_if<checker::SignatureMatch const *>(&first);
-    UnionDispatchArm arm {
-        candidates.front(), receiver, nullptr,
-        method != nullptr ? checker::ProjectSelectedMethod(checker, receiver->AsObjectType(), **method) : std::nullopt};
-    if (method != nullptr && !arm.projectedMethod) {
-        return std::nullopt;
+    UnionDispatchArm arm {candidates.front(), receiver, nullptr};
+    if (method != nullptr) {
+        auto projected = ProjectSelectedMethod(checker, receiver->AsObjectType(), **method);
+        if (!projected) {
+            return std::nullopt;
+        }
+        arm.method = projected->applied;
     }
     for (auto index : candidates) {
         auto const &operation = bindings[index].second;
@@ -158,17 +162,17 @@ static std::optional<UnionDispatchArm> CommonOperation(checker::Checker *checker
             // The common receiver hides its type arguments. For each actual receiver
             // the checker already knows the result of this same declaration. Only
             // its inputs must agree to emit a single call with those arguments.
-            if (!checker::SignatureParametersIdentical(checker->Relation(), (*match)->applied,
-                                                       arm.projectedMethod->applied)) {
+            if (!SignatureParametersIdentical(checker->Relation(), (*match)->applied, arm.method)) {
                 return std::nullopt;
             }
         } else if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
             auto *selected = store ? (*accessors)->Setter() : (*accessors)->Getter();
             auto *declaration = selected->Function()->Signature();
-            if (declaration->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) ||
-                (store && !checker::SignatureIsIdenticalTo(checker->Relation(),
-                                                           declaration->Substitute(checker->Relation(), &substitution),
-                                                           selected))) {
+            if (arm.method == nullptr) {
+                arm.method = declaration->Substitute(checker->Relation(), &substitution);
+            }
+            if (declaration->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE) ||
+                (store && !SignatureIsIdenticalTo(checker->Relation(), arm.method, selected))) {
                 return std::nullopt;
             }
         } else {
@@ -225,9 +229,8 @@ static bool HasMoreSpecificClassCarrier(checker::Checker *checker, checker::Type
 // actual guard. The final operation needs no check when the remaining input
 // already belongs to its facet. This finite elimination constructs no overlap
 // approximation and never treats erased generic applications as source types.
-std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker *checker, checker::Type const *source,
-                                                               ir::MemberExpression::ComponentAccessorView bindings,
-                                                               bool store)
+Span<UnionDispatchArm const> PlanUnionDispatch(Checker *checker, Type const *source,
+                                              ir::MemberExpression::ComponentAccessorView bindings, bool store)
 {
     ES2PANDA_PERF_SCOPE("@union dispatch planning");
     auto *relation = checker->Relation();
@@ -259,13 +262,16 @@ std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker 
         for (auto i : candidates) {
             if (relation->IsSubtypeOf(remaining, bindings[i].first) && canSelect(i)) {
                 plan.push_back({i, bindings[i].first, nullptr});
-                return plan;
+                break;
             }
+        }
+        if (!plan.empty() && plan.back().test == nullptr) {
+            break;
         }
         if (auto common = CommonOperation(checker, bindings, candidates, store);
             common && relation->IsSubtypeOf(remaining, common->receiver)) {
             plan.push_back(*common);
-            return plan;
+            break;
         }
         size_t next = candidates.size();
         for (size_t position = 0; position < candidates.size(); ++position) {
@@ -291,14 +297,59 @@ std::optional<std::vector<UnionDispatchArm>> PlanUnionDispatch(checker::Checker 
             }
         }
         if (next == candidates.size()) {
-            return std::nullopt;
+            return {};
         }
         auto selected = candidates[next];
         plan.push_back({selected, bindings[selected].first, tests[selected]});
         candidates.erase(candidates.begin() + static_cast<std::ptrdiff_t>(next));
         remaining = checker->GetNormalizedType(CreateDifferenceType(checker, remaining, bindings[selected].first));
     }
-    return std::nullopt;  // No unconditional tail was established by completed source proofs.
+    if (plan.empty() || plan.back().test != nullptr) {
+        return {};
+    }
+    for (auto &arm : plan) {
+        auto const &operation = bindings[arm.binding].second;
+        if (arm.method != nullptr) {
+            continue;
+        }
+        if (auto *match = std::get_if<SignatureMatch const *>(&operation)) {
+            arm.method = (*match)->applied;
+        } else if (auto *accessors = std::get_if<AccessorResolution const *>(&operation)) {
+            arm.method = store ? (*accessors)->Setter() : (*accessors)->Getter();
+            if (arm.method == nullptr || arm.method->IsExtensionAccessor()) {
+                return {};
+            }
+        }
+    }
+    auto *saved = checker->Allocator()->New<UnionDispatchArm[]>(plan.size());
+    std::copy(plan.begin(), plan.end(), saved);
+    return {saved, plan.size()};
 }
 
-}  // namespace ark::es2panda::compiler
+void CheckUnionDispatch(Checker *checker, ir::MemberExpression *member)
+{
+    auto bindings = member->GetComponentTypeMemberAccessors();
+    if (bindings.empty()) {
+        return;
+    }
+    auto flags = GetInitialSearchFlags(member);
+    bool const store = (flags & PropertySearchFlags::IS_SETTER) != 0;
+    bool const load = !store || (flags & PropertySearchFlags::IS_GETTER) != 0;
+    auto *source = member->Object()->TsType();
+    Span<UnionDispatchArm const> reads;
+    Span<UnionDispatchArm const> writes;
+    if (load) {
+        reads = PlanUnionDispatch(checker, source, bindings, false);
+    }
+    if (store) {
+        writes = PlanUnionDispatch(checker, source, bindings, true);
+    }
+    if ((load && reads.empty()) || (store && writes.empty())) {
+        auto name = member->IsComputed() ? util::StringView {"index"} : member->Property()->AsIdentifier()->Name();
+        checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER, {name, source}, member->Start());
+        return;
+    }
+    member->SetUnionDispatch(reads, writes);
+}
+
+}  // namespace ark::es2panda::checker

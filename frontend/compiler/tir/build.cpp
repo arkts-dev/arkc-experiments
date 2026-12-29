@@ -33,6 +33,7 @@
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/signature.h"
 #include "checker/types/typeRelation.h"
+#include "checker/unionDispatch.h"
 #include "compiler/base/memberAccess.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
@@ -41,7 +42,6 @@
 #include "compiler/tir/build.h"
 #include "compiler/tir/stringConcat.h"
 #include "compiler/tir/transform.h"
-#include "compiler/tir/unionDispatch.h"
 #include "compiler/tir/value.h"
 #include "generated/signatures.h"
 #include "ir/base/catchClause.h"
@@ -106,6 +106,7 @@
 #include <variant>
 
 namespace ark::es2panda::compiler {
+using checker::UnionDispatchArm;
 
 struct BodyBuilder {
     public_lib::Context *ctx;
@@ -2643,7 +2644,6 @@ static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberEx
                                            tir::Value const *index)
 {
     auto *checker = body.ctx->GetChecker();
-    auto const &[facet, operation] = member->GetComponentTypeMemberAccessors()[arm.binding];
     auto values = body.Values(member);
     auto *receiver = values.CreateCast(object, arm.receiver);
     if (arm.receiver->IsArrayType()) {
@@ -2658,29 +2658,15 @@ static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberEx
         }
         return values.CreateArrayAccess(read);
     }
-    if (auto *match = std::get_if<checker::SignatureMatch const *>(&operation)) {
-        auto const &selection = arm.projectedMethod ? *arm.projectedMethod : **match;
-        auto *method = selection.applied;
-        if (index == nullptr || method->ArgCount() != 1U) {
+    if (auto *method = arm.method) {
+        if (index == nullptr) {
+            return values.CreateVirtualCall(method, receiver);
+        }
+        if (method->ArgCount() != 1U) {
             return nullptr;
         }
         auto *argument = ConvertForAssignment(body, index, method->Params()[0]->TsType());
         return values.CreateVirtualCall(method, receiver, {&argument, 1});
-    }
-    if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
-        auto *getter = (*accessors)->Getter();
-        if (getter == nullptr || getter->IsExtensionAccessor()) {
-            return nullptr;
-        }
-        if (arm.receiver != facet) {
-            auto application = checker::BuildApplicationSubstitution(arm.receiver->AsObjectType());
-            getter = getter->Function()->Signature()->Substitute(checker->Relation(), &application);
-        }
-        if (index != nullptr && getter->ArgCount() == 1U) {
-            auto *argument = ConvertForAssignment(body, index, getter->Params()[0]->TsType());
-            return values.CreateVirtualCall(getter, receiver, {&argument, 1});
-        }
-        return values.CreateVirtualCall(getter, receiver);
     }
     auto field = ResolveUnionField(checker, member, arm, receiver);
     return field ? values.CreateFieldRead(*field) : nullptr;
@@ -2688,7 +2674,7 @@ static tir::Value const *BuildUnionReadArm(BodyBuilder const &body, ir::MemberEx
 
 template <class Build>
 static tir::Value const *BuildUnionDispatch(BodyBuilder const &body, ir::AstNode const *origin,
-                                            checker::Type const *type, std::vector<UnionDispatchArm> const &plan,
+                                            checker::Type const *type, Span<UnionDispatchArm const> plan,
                                             tir::Value const *object, tir::Sequence sequence, Build build)
 {
     auto *checker = body.ctx->GetChecker();
@@ -2724,22 +2710,13 @@ static tir::Value const *BuildUnionStoreArm(BodyBuilder const &body, ir::Express
 {
     auto *checker = body.ctx->GetChecker();
     auto *allocator = body.ctx->Allocator();
-    auto const &[facet, operation] = member->GetComponentTypeMemberAccessors()[arm.binding];
     auto values = body.Values(assignment);
     auto *receiver = values.CreateCast(object, arm.receiver);
     if (receiver == nullptr) {
         return nullptr;
     }
     tir::Sequence branch {allocator};
-    if (auto *accessors = std::get_if<checker::AccessorResolution const *>(&operation)) {
-        auto *setter = (*accessors)->Setter();
-        if (setter == nullptr || setter->IsExtensionAccessor()) {
-            return nullptr;
-        }
-        if (arm.receiver != facet) {
-            auto application = checker::BuildApplicationSubstitution(arm.receiver->AsObjectType());
-            setter = setter->Function()->Signature()->Substitute(checker->Relation(), &application);
-        }
+    if (auto *setter = arm.method) {
         auto *store = values.CreateVirtualCall(setter, receiver, {&input, 1});
         if (store == nullptr) {
             return nullptr;
@@ -2756,25 +2733,12 @@ static tir::Value const *BuildUnionStoreArm(BodyBuilder const &body, ir::Express
     return values.CreateSequence(std::move(branch));
 }
 
-static std::optional<std::vector<UnionDispatchArm>> PlanMemberDispatch(checker::Checker *checker,
-                                                                       ir::MemberExpression const *member, bool store)
-{
-    auto *source = member->Object()->TsType();
-    auto plan = PlanUnionDispatch(checker, source, member->GetComponentTypeMemberAccessors(), store);
-    if (!plan) {
-        auto name = member->IsComputed() ? util::StringView {"index"} : member->Property()->AsIdentifier()->Name();
-        checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER, {name, source}, member->Start());
-    }
-    return plan;
-}
-
 static tir::Value const *BuildUnionStore(BodyBuilder const &body, ir::AssignmentExpression const *assignment,
                                          ir::MemberExpression const *member)
 {
-    auto *checker = body.ctx->GetChecker();
     auto *source = member->Object();
-    auto plan = PlanMemberDispatch(checker, member, true);
-    if (!plan) {
+    auto plan = member->WriteDispatch();
+    if (plan.empty()) {
         return nullptr;
     }
     auto *object = body.Operand(source, source->TsType());
@@ -2796,7 +2760,7 @@ static tir::Value const *BuildUnionStore(BodyBuilder const &body, ir::Assignment
     // A named property or tuple slot admits one common conversion. Evaluate
     // both source expressions once before selecting the receiver entry.
     input = BindSequenceValue(body, sequence, input);
-    return BuildUnionDispatch(body, assignment, type, *plan, object, std::move(sequence), [&](auto const &arm) {
+    return BuildUnionDispatch(body, assignment, type, plan, object, std::move(sequence), [&](auto const &arm) {
         return BuildUnionStoreArm(body, assignment, member, arm, object, input);
     });
 }
@@ -2805,41 +2769,21 @@ static tir::Value const *OpenIterator(BodyBuilder const &body, ir::AstNode const
                                       checker::IteratorProtocol const &protocol, tir::Value const *input)
 {
     auto values = body.Values(origin);
-    if (protocol.entries.Empty()) {
+    if (protocol.dispatch.empty()) {
         return values.CreateVirtualCall(protocol.open, input);
     }
-    auto *checker = body.ctx->GetChecker();
-    auto *allocator = body.ctx->Allocator();
-    ir::MemberExpression::ComponentTypeMemberAccessors bindings(allocator->Adapter());
-    ArenaVector<checker::SignatureMatch> methods(allocator->Adapter());
-    methods.reserve(protocol.entries.Size());
-    for (auto const &entry : protocol.entries) {
-        methods.push_back({entry.open->Function()->Signature(), entry.open});
-        bindings.emplace_back(entry.receiver, &methods.back());
-    }
-    auto plan = PlanUnionDispatch(checker, protocol.receiverView, {bindings.data(), bindings.size()}, false);
-    if (!plan) {
-        checker->LogError(diagnostic::UNRESOLVED_UNION_MEMBER, {Signatures::ITERATOR_METHOD, protocol.receiverView},
-                          origin->Start());
-        return nullptr;
-    }
-    tir::Sequence sequence {allocator};
+    tir::Sequence sequence {body.ctx->Allocator()};
     input = values.CreateTemporary(sequence.code, input);
     return BuildUnionDispatch(
-        body, origin, protocol.next->Owner(), *plan, input, std::move(sequence), [&](auto const &arm) {
-            auto *method = arm.projectedMethod ? arm.projectedMethod->applied : protocol.entries[arm.binding].open;
-            return values.CreateVirtualCall(method, values.CreateCast(input, arm.receiver));
+        body, origin, protocol.next->Owner(), protocol.dispatch, input, std::move(sequence), [&](auto const &arm) {
+            return values.CreateVirtualCall(arm.method, values.CreateCast(input, arm.receiver));
         });
 }
 
 static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpression const *member)
 {
-    if (member->IsOptional()) {
-        return nullptr;
-    }
-    auto *checker = body.ctx->GetChecker();
-    auto plan = PlanMemberDispatch(checker, member, false);
-    if (!plan) {
+    auto plan = member->ReadDispatch();
+    if (member->IsOptional() || plan.empty()) {
         return nullptr;
     }
     auto *object = body.Operand(member->Object(), member->Object()->TsType());
@@ -2850,13 +2794,13 @@ static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpre
     tir::Sequence sequence {allocator};
     object = BindSequenceValue(body, sequence, object);
     tir::Value const *index = nullptr;
-    if (member->IsComputed() && std::any_of(plan->begin(), plan->end(), [&](auto const &arm) {
+    if (member->IsComputed() && std::any_of(plan.begin(), plan.end(), [&](auto const &arm) {
             return !member->GetComponentTypeMemberAccessors()[arm.binding].first->IsTupleType();
         })) {
         auto *key = member->Property();
         index = body.Operand(key, key->TsType());
         if (key->TsType()->IsNumericEnumType() &&
-            std::any_of(plan->begin(), plan->end(), [](auto const &arm) { return arm.receiver->IsArrayType(); })) {
+            std::any_of(plan.begin(), plan.end(), [](auto const &arm) { return arm.receiver->IsArrayType(); })) {
             // A native array consumes the payload. Union index checking
             // requires the same conversion for each nominal indexer here.
             index = ReadEnumValue(body, key->TsType(), index);
@@ -2870,21 +2814,18 @@ static tir::Value const *BuildUnionRead(BodyBuilder const &body, ir::MemberExpre
         }
         index = BindSequenceValue(body, sequence, index);
     }
-    return BuildUnionDispatch(body, member, member->TsType(), *plan, object, std::move(sequence),
+    return BuildUnionDispatch(body, member, member->TsType(), plan, object, std::move(sequence),
                               [&](auto const &arm) { return BuildUnionReadArm(body, member, arm, object, index); });
 }
 
 static tir::Value const *BuildUnionCallArm(BodyBuilder const &body, ir::CallExpression const *call,
-                                           ir::MemberExpression const *member, UnionDispatchArm const &arm,
-                                           tir::Value const *object, Span<tir::Value const *const> arguments)
+                                           UnionDispatchArm const &arm, tir::Value const *object,
+                                           Span<tir::Value const *const> arguments)
 {
-    auto const &binding = member->GetComponentTypeMemberAccessors()[arm.binding].second;
-    auto *match = std::get_if<checker::SignatureMatch const *>(&binding);
-    if (match == nullptr) {
+    if (arm.method == nullptr) {
         return nullptr;
     }
-    auto const &selection = arm.projectedMethod ? *arm.projectedMethod : **match;
-    auto *target = tir::ProjectCallTarget(body.ctx, call, checker::BindMethodResult(selection.applied, arm.receiver));
+    auto *target = tir::ProjectCallTarget(body.ctx, call, checker::BindMethodResult(arm.method, arm.receiver));
     if (!HasTypedCallLayout(target, arguments.Size()) || target->HasSignatureFlag(checker::SignatureFlags::STATIC)) {
         return nullptr;
     }
@@ -2928,8 +2869,8 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
         return nullptr;
     }
     auto *checker = body.ctx->GetChecker();
-    auto plan = PlanMemberDispatch(checker, member, false);
-    if (!plan) {
+    auto plan = member->ReadDispatch();
+    if (plan.empty()) {
         return nullptr;
     }
     auto *object = body.Operand(member->Object(), member->Object()->TsType());
@@ -3010,8 +2951,8 @@ static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpress
         }
         arguments.push_back(BindSequenceValue(body, sequence, rest));
     }
-    return BuildUnionDispatch(body, call, call->TsType(), *plan, object, std::move(sequence), [&](auto const &arm) {
-        return BuildUnionCallArm(body, call, member, arm, object, {arguments.data(), arguments.size()});
+    return BuildUnionDispatch(body, call, call->TsType(), plan, object, std::move(sequence), [&](auto const &arm) {
+        return BuildUnionCallArm(body, call, arm, object, {arguments.data(), arguments.size()});
     });
 }
 
@@ -3100,19 +3041,19 @@ static tir::Value const *BuildUnionUpdate(BodyBuilder const &body, ir::Expressio
         }
     }
 
-    auto loads = PlanMemberDispatch(checker, member, false);
-    auto stores = PlanMemberDispatch(checker, member, true);
-    if (!loads || !stores) {
+    auto loads = member->ReadDispatch();
+    auto stores = member->WriteDispatch();
+    if (loads.empty() || stores.empty()) {
         return nullptr;
     }
     tir::Sequence sequence {allocator};
     object = BindSequenceValue(body, sequence, object);
     auto *left =
-        BuildUnionDispatch(body, member, member->TsType(), *loads, object, tir::Sequence {allocator},
+        BuildUnionDispatch(body, member, member->TsType(), loads, object, tir::Sequence {allocator},
                            [&](auto const &arm) { return BuildUnionReadArm(body, member, arm, object, nullptr); });
     return FinishUpdate(body, expr, std::move(sequence), left, discarded, [&](tir::Block &code, auto *input) {
         auto *store = BuildUnionDispatch(
-            body, expr, expr->TsType(), *stores, object, tir::Sequence {allocator},
+            body, expr, expr->TsType(), stores, object, tir::Sequence {allocator},
             [&](auto const &arm) { return BuildUnionStoreArm(body, expr, member, arm, object, input); });
         if (store == nullptr) {
             return false;

@@ -98,6 +98,12 @@ inherited default. The same rule decides whether to emit a shared class
 for clients of an exported type. A method needs a body or inline arrow.
 A callback field can store a function reference.
 
+For a union receiver the checker proves that each runtime guard selects
+a valid receiver for the chosen operation. It retains the applied method
+or accessor and the final unconditional case. Updates need both the read
+and write plans. Structural iteration uses the same selection rule for
+`$_iterator`. TIR evaluates each operand once and emits the checked branches.
+
 For `interface I { name?: string }` a class can omit the field. If it
 supplies the field, its type must match `string | undefined`.
 `interface J { name: string | undefined }` requires an implementation.

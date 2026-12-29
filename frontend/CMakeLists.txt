@@ -275,7 +275,6 @@ set(ES2PANDA_LIB_SRC
   compiler/tir/builder.cpp
   compiler/tir/call.cpp
   compiler/tir/transform.cpp
-  compiler/tir/unionDispatch.cpp
   compiler/tir/value.cpp
   compiler/lowering/checkerPhase.cpp
   compiler/lowering/scopesInit/savedBindingsCtx.cpp
@@ -453,6 +452,7 @@ set(ES2PANDA_LIB_SRC
   checker/signatureRelations.cpp
   checker/typeCheckRootContext.cpp
   checker/typeResolver.cpp
+  checker/unionDispatch.cpp
   checker/typeContext.cpp
   checker/checker.cpp
   checker/flowState.cpp

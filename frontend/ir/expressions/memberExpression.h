@@ -27,6 +27,7 @@
 namespace ark::es2panda::checker {
 class ObjectType;
 struct SignatureMatch;
+struct UnionDispatchArm;
 class MethodType;
 class NodeChecker;
 }  // namespace ark::es2panda::checker
@@ -164,9 +165,7 @@ public:
         accessors_ = nullptr;
         receiverType_ = nullptr;
         uncheckedType_ = nullptr;
-        if (componentTypeMemberAccessors_ != nullptr) {
-            componentTypeMemberAccessors_->clear();
-        }
+        unionAccess_ = nullptr;
     }
 
     // The checked receiver facet is independent of all source facts retained by
@@ -209,6 +208,23 @@ public:
     // Union access records each alternative. Single accessors use Accessors().
     ComponentAccessorView GetComponentTypeMemberAccessors() const;
 
+    using Dispatch = Span<checker::UnionDispatchArm const>;
+    void SetUnionDispatch(Dispatch reads, Dispatch writes)
+    {
+        unionAccess_->reads = reads;
+        unionAccess_->writes = writes;
+    }
+
+    Dispatch ReadDispatch() const
+    {
+        return unionAccess_->reads;
+    }
+
+    Dispatch WriteDispatch() const
+    {
+        return unionAccess_->writes;
+    }
+
     std::string ToString() const override;
 
     void Accept(ASTVisitorT *v) override
@@ -235,7 +251,14 @@ private:
     EPtr<checker::AccessorResolution const> accessors_ {nullptr};
     EPtr<checker::Type> uncheckedType_ {};
     EPtr<checker::Type> receiverType_ {};
-    EPtr<ComponentTypeMemberAccessors> componentTypeMemberAccessors_ {};
+    struct UnionAccess {
+        explicit UnionAccess(ArenaAllocator *allocator) : bindings(allocator->Adapter()) {}
+
+        ComponentTypeMemberAccessors bindings;
+        Dispatch reads;
+        Dispatch writes;
+    };
+    EPtr<UnionAccess> unionAccess_ {};
 };
 }  // namespace ark::es2panda::ir
 

@@ -25,4 +25,3 @@ function main(): void {
 
 
 /* @@? 22:20 Error Semantic error ESE0258: Object type doesn't have proper iterator method. */
-/* @@? 22:20 Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */

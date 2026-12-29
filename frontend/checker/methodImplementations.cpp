@@ -126,8 +126,7 @@ std::optional<MethodDeclaration> MethodImplementations::InheritedImplementation(
     ObjectType const *type, ObjectType const *requiredOwner, Signature const *required,
     std::vector<ObjectType const *> const &ancestors)
 {
-    auto const &errors = checker_->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
-    auto const before = errors.size();
+    auto const before = checker_->SemanticErrorCount();
     for (auto *base = type->SuperType(); base != nullptr; base = base->SuperType()) {
         if (requiredOwner->IsInterface() && checker_->Relation()->IsSubtypeOf(base, requiredOwner)) {
             // An application preserves its declaration's implementation binding.
@@ -142,7 +141,7 @@ std::optional<MethodDeclaration> MethodImplementations::InheritedImplementation(
         if (auto *method = FindImplementation(checker_, base, required, false, type); method != nullptr) {
             return MethodDeclaration {base, method};
         }
-        if (errors.size() != before) {
+        if (checker_->SemanticErrorCount() != before) {
             return std::nullopt;
         }
     }
@@ -362,8 +361,7 @@ MethodImplementations::DeclarationPlan const &MethodImplementations::Plan(Object
     // Accessors can only implement accessors. Defer that part of a class's
     // contract when an implementation is supplied by a field in its hierarchy.
     // A conflict invalidates the plan being built. Other declarations in the same file remain checkable.
-    auto const &errors = checker_->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
-    auto const before = errors.size();
+    auto const before = checker_->SemanticErrorCount();
     auto ancestors = CollectSupertypes(type);
     bool const accessorsOnly = !inserted;
     auto pending = [this](auto *owner) { return fields_.count(owner->GetDeclNode()) != 0; };
@@ -371,7 +369,7 @@ MethodImplementations::DeclarationPlan const &MethodImplementations::Plan(Object
         !fields_.empty() && (pending(type) || std::any_of(ancestors.begin(), ancestors.end(), pending));
     if (!definition->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         ValidateRuntimeOverrides(type, ancestors, accessorsOnly);
-        if (errors.size() != before) {
+        if (checker_->SemanticErrorCount() != before) {
             return plan;
         }
     }
@@ -387,10 +385,10 @@ MethodImplementations::DeclarationPlan const &MethodImplementations::Plan(Object
                 std::optional<MethodDeclaration> implementation;
                 if (auto *own = FindImplementation(checker_, type, required, recorded, type)) {
                     implementation = MethodDeclaration {type, own};
-                } else if (errors.size() == before && owner->IsInterface() && !type->IsInterface()) {
+                } else if (checker_->SemanticErrorCount() == before && owner->IsInterface() && !type->IsInterface()) {
                     implementation = InheritedImplementation(type, owner, required, ancestors);
                 }
-                if (errors.size() != before) {
+                if (checker_->SemanticErrorCount() != before) {
                     return plan;
                 }
                 if (!implementation.has_value() || (!type->IsInterface() && implementation->owner->IsInterface() &&
@@ -411,7 +409,7 @@ MethodImplementations::DeclarationPlan const &MethodImplementations::Plan(Object
                 if (implementation->owner->IsInterface() || !SameEntry(required, implementation->signature)) {
                     CheckEntry(plan, type, contract, *implementation, ancestors);
                 }
-                if (errors.size() != before) {
+                if (checker_->SemanticErrorCount() != before) {
                     return plan;
                 }
             }

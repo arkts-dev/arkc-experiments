@@ -194,6 +194,11 @@ public:
 
     [[nodiscard]] bool IsAnyError();
 
+    [[nodiscard]] size_t SemanticErrorCount()
+    {
+        return diagnosticEngine_.GetDiagnosticStorage(util::DiagnosticType::SEMANTIC).size();
+    }
+
 private:
     parser::Program *Program() const;
     void SetProgram(parser::Program *program);

@@ -5357,8 +5357,12 @@ static IteratorProtocol SelectIteration(Checker *checker, Type *type, ir::Expres
 
 static IteratorProtocol CheckIterationSource(Checker *checker, Type *receiver, ir::Expression const *source)
 {
+    if (ContainsTypeError(receiver)) {
+        return {checker->GlobalTypeError()};
+    }
+    auto const before = checker->SemanticErrorCount();
     auto selection = SelectIteration(checker, receiver, source);
-    if (selection.element->IsTypeError()) {
+    if (selection.element->IsTypeError() && checker->SemanticErrorCount() == before) {
         checker->LogError(diagnostic::FOROF_SOURCE_NONITERABLE, {}, source->Start());
     }
     return selection;
