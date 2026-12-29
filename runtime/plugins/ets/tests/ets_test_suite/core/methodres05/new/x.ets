@@ -16,11 +16,11 @@
 export namespace test6 {
     export class A1 { }
 
-    class C1 {
+    export class C1 {
         m(x: Object): string { return "C1" }
     }
 
-    class C2 {
+    export class C2 {
         m(x: A1): string { return "C2" }
     }
 
@@ -39,6 +39,6 @@ export namespace test6 {
     export class C4 extends C1 implements I1 { }
     export class C5 extends C2 implements I1 { }
     export class C7 extends C2 implements I2 { }
-    class C8 extends C1 { }
+    export class C8 extends C1 { }
     export class C9 extends C8 implements I1 { }
 }

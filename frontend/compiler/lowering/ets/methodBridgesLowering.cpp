@@ -16,6 +16,7 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/methodImplementations.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeErasure.h"
 #include "checker/types/ets/methodType.h"
@@ -44,183 +45,12 @@
 #include "parser/program/program.h"
 #include "varbinder/binder.h"
 
-#include <algorithm>
-#include <cstddef>
-#include <map>
-#include <optional>
-#include <utility>
 #include <vector>
 
 namespace ark::es2panda::compiler {
-using checker::MethodDeclaration;
-using checker::ObjectType;
+using checker::MethodBridge;
 using checker::Signature;
 using checker::SignatureFlags;
-
-namespace {
-struct BridgePlan final {
-    Signature const *requirement;
-    MethodDeclaration implementation;
-    Signature const *annotations;
-};
-
-struct MethodBinding final {
-    MethodDeclaration requirement;
-    MethodDeclaration implementation;
-};
-
-struct DeclarationPlan final {
-    std::vector<MethodBinding> bindings;
-    std::vector<BridgePlan> bridges;
-};
-
-// Plan once in the declaration's type parameter scope. An application can
-// specialize a binding but must never select a different overload.
-class BridgePlanner final {
-public:
-    explicit BridgePlanner(checker::Checker *checker) : checker_(checker) {}
-
-    DeclarationPlan const &Plan(ObjectType const *type);
-
-private:
-    std::optional<MethodDeclaration> ClassImplementation(ObjectType const *owner, MethodDeclaration const &required);
-    std::optional<MethodDeclaration> InheritedImplementation(ObjectType const *type, ObjectType const *requiredOwner,
-                                                             Signature const *required,
-                                                             std::vector<ObjectType const *> const &ancestors);
-    void CheckEntry(DeclarationPlan &plan, ObjectType const *type, MethodDeclaration const &required,
-                    MethodDeclaration const &implementation, std::vector<ObjectType const *> const &ancestors);
-
-    checker::Checker *const checker_;
-    std::map<ir::AstNode const *, DeclarationPlan> plans_;
-    DeclarationPlan const empty_ {};
-};
-
-}  // namespace
-
-static bool SameMethodRole(Signature const *first, Signature const *second)
-{
-    return (first->Flags() & SignatureFlags::GETTER_OR_SETTER) == (second->Flags() & SignatureFlags::GETTER_OR_SETTER);
-}
-
-static bool IsInstanceEntry(Signature const *signature)
-{
-    return signature->HasFunction() &&
-           !signature->HasSignatureFlag(SignatureFlags::CONSTRUCTOR | SignatureFlags::PRIVATE | SignatureFlags::STATIC |
-                                        SignatureFlags::BRIDGE);
-}
-
-static void ReportAmbiguousImplementation(checker::Checker *checker, ObjectType const *type, Signature const *required)
-{
-    auto *node = type->GetDeclNode();
-    auto const &position = node->IsClassDefinition() && node->AsClassDefinition()->Ident() != nullptr
-                               ? node->AsClassDefinition()->Ident()->Start()
-                               : node->Start();
-    checker->LogError(diagnostic::AMBIGUOUS_METHOD_IMPLEMENTATION, {required->Function()->Id()->Name(), type},
-                      position);
-}
-
-static Signature const *FindImplementation(checker::Checker *checker, ObjectType const *owner,
-                                           Signature const *required, bool recordedOverride,
-                                           ObjectType const *implementingType)
-{
-    auto const &methods = owner->InstanceMethods(checker);
-    auto entry = methods.find(required->Function()->Id()->Name());
-    if (entry == methods.end() || !entry->second->TsType()->IsMethodType()) {
-        return nullptr;
-    }
-    Signature const *selected = nullptr;
-    // Implementing an interface is a declaration-level obligation, not an
-    // overloaded call. Neither source order nor an already matching runtime
-    // header gives one of several satisfying declarations priority. Establish
-    // uniqueness before deciding whether an adapter is necessary.
-    for (auto *candidate : entry->second->TsType()->AsMethodType()->CallSignatures()) {
-        if (!IsInstanceEntry(candidate) || candidate->Owner()->GetDeclNode() != owner->GetDeclNode()) {
-            continue;
-        }
-        if (recordedOverride && !checker->Overrides(candidate->Function(), required->Function())) {
-            continue;
-        }
-        if (checker::MethodCanOverride(checker, required, candidate)) {
-            if (selected != nullptr && selected->Function() != candidate->Function()) {
-                ReportAmbiguousImplementation(checker, implementingType, required);
-                return nullptr;
-            }
-            selected = candidate;
-        }
-    }
-    return selected;
-}
-
-static bool SameImplementation(checker::Checker *checker, Signature const *first, Signature const *second)
-{
-    if (first->Function() != second->Function()) {
-        return false;
-    }
-    auto *adapted = checker->AdjustForTypeParameters(first, second);
-    return adapted != nullptr && checker::SignatureIsIdenticalTo(checker->Relation(), first, adapted);
-}
-
-std::optional<MethodDeclaration> BridgePlanner::ClassImplementation(ObjectType const *owner,
-                                                                    MethodDeclaration const &required)
-{
-    auto const &plan = Plan(owner);
-    auto substitution = checker::BuildApplicationSubstitution(owner);
-    for (auto const &binding : plan.bindings) {
-        if (binding.requirement.owner->GetDeclNode() != required.owner->GetDeclNode() ||
-            binding.requirement.signature->Function() != required.signature->Function() ||
-            !SameImplementation(checker_,
-                                binding.requirement.signature->Substitute(checker_->Relation(), &substitution),
-                                required.signature)) {
-            continue;
-        }
-        if (binding.implementation.owner->IsInterface()) {
-            return std::nullopt;
-        }
-        // Class ancestry has a unique applied receiver for the source body.
-        // Read that existing application rather than reconstructing its type.
-        auto *receiver = owner;
-        while (receiver != nullptr && receiver->GetDeclNode() != binding.implementation.owner->GetDeclNode()) {
-            receiver = receiver->SuperType();
-        }
-        ES2PANDA_ASSERT(receiver != nullptr);
-        return MethodDeclaration {receiver,
-                                  binding.implementation.signature->Substitute(checker_->Relation(), &substitution)};
-    }
-    return std::nullopt;
-}
-
-std::optional<MethodDeclaration> BridgePlanner::InheritedImplementation(
-    ObjectType const *type, ObjectType const *requiredOwner, Signature const *required,
-    std::vector<ObjectType const *> const &ancestors)
-{
-    for (auto *base = type->SuperType(); base != nullptr; base = base->SuperType()) {
-        if (requiredOwner->IsInterface() && checker_->Relation()->IsSubtypeOf(base, requiredOwner)) {
-            // An application preserves its declaration's implementation binding.
-            // Newly applicable overloads after substituting T must not compete
-            // again. A default binding can still be refined by a subinterface.
-            auto implementation = ClassImplementation(base, {requiredOwner, required});
-            if (implementation.has_value()) {
-                return implementation;
-            }
-            break;
-        }
-        if (auto *method = FindImplementation(checker_, base, required, false, type); method != nullptr) {
-            return MethodDeclaration {base, method};
-        }
-        if (checker_->IsAnyError()) {
-            return std::nullopt;
-        }
-    }
-    auto methods = checker::MostSpecificInterfaceMethods(checker_, Span<ObjectType const *const>(ancestors),
-                                                         requiredOwner, required);
-    if (methods.size() == 1) {
-        return methods.front();
-    }
-    if (methods.size() > 1 && !type->GetDeclNode()->HasAnyModifier(ir::ModifierFlags::ABSTRACT)) {
-        ReportAmbiguousImplementation(checker_, type, required);
-    }
-    return std::nullopt;
-}
 
 static Signature const *HeaderAnnotations(checker::Checker *checker, Signature const *declaration)
 {
@@ -234,156 +64,14 @@ static Signature const *HeaderAnnotations(checker::Checker *checker, Signature c
         });
 }
 
-static bool SourceImplementationOverrides(checker::Checker *checker, Signature const *implementation,
-                                          Signature const *base)
-{
-    if (SameImplementation(checker, implementation, base)) {
-        return true;
-    }
-    if (checker->Overrides(implementation->Function(), base->Function())) {
-        return true;
-    }
-    // Synthetic accessors and inherited implementations need not have a recorded
-    // own-declaration override. A distinct concrete body can only be replaced
-    // along its declaration's ancestry; accepting its inputs alone is not enough.
-    if (!base->HasSignatureFlag(SignatureFlags::ABSTRACT) &&
-        (implementation->Owner()->GetDeclNode() == base->Owner()->GetDeclNode() ||
-         !checker::IsDerivedFromDeclaration(implementation->Owner(), base->Owner()->GetDeclNode()))) {
-        return false;
-    }
-    return checker::MethodCanOverride(checker, base, implementation);
-}
-
-static bool SameEntry(checker::Checker *checker, Signature const *first, Signature const *second)
-{
-    if (first->Function()->Id()->Name() != second->Function()->Id()->Name() || !SameMethodRole(first, second)) {
-        return false;
-    }
-    if (first->Kind() == second->Kind()) {
-        return checker::RuntimeSignatureIsIdenticalTo(first, second);
-    }
-    auto *transforms = checker->Binder()->GetContext()->bodyTransforms.get();
-    if (transforms == nullptr) {
-        return false;
-    }
-    return checker::RuntimeSignatureIsIdenticalTo(checker::RuntimeSignature(first, transforms->Prefix(first)),
-                                                  checker::RuntimeSignature(second, transforms->Prefix(second)));
-}
-
-static Signature const *FindEntry(checker::Checker *checker, ObjectType const *owner, Signature const *required)
-{
-    auto const &methods = owner->InstanceMethods(checker);
-    auto found = methods.find(required->Function()->Id()->Name());
-    if (found != methods.end() && found->second->TsType()->IsMethodType()) {
-        for (auto *method : found->second->TsType()->AsMethodType()->CallSignatures()) {
-            if (IsInstanceEntry(method) && method->Owner()->GetDeclNode() == owner->GetDeclNode() &&
-                SameEntry(checker, method, required)) {
-                return method;
-            }
-        }
-    }
-    return nullptr;
-}
-
-static BridgePlan const *FindBridge(checker::Checker *checker, DeclarationPlan const &plan, Signature const *required)
-{
-    auto it = std::find_if(plan.bridges.begin(), plan.bridges.end(), [checker, required](auto const &bridge) {
-        return SameEntry(checker, bridge.requirement, required);
-    });
-    return it != plan.bridges.end() ? &*it : nullptr;
-}
-
-void BridgePlanner::CheckEntry(DeclarationPlan &plan, ObjectType const *type, MethodDeclaration const &required,
-                               MethodDeclaration const &implementation, std::vector<ObjectType const *> const &ancestors)
-{
-    auto *entry = required.signature;
-    auto *target = implementation.signature;
-    auto conflict = [&](ObjectType const *owner) {
-        auto *node = type->GetDeclNode();
-        auto const &position = node->IsClassDefinition() && node->AsClassDefinition()->Ident() != nullptr
-                                   ? node->AsClassDefinition()->Ident()->Start()
-                                   : node->Start();
-        checker_->LogError(diagnostic::BRIDGE_MEMBER_CONFLICT, {entry->Function()->Id()->Name(), owner}, position);
-    };
-    if (auto *existing = FindBridge(checker_, plan, entry)) {
-        if (!SameImplementation(checker_, existing->implementation.signature, target)) {
-            conflict(type);
-        }
-        return;
-    }
-    if (auto *own = FindEntry(checker_, type, entry)) {
-        if (own->Function() != target->Function()) {
-            conflict(type);
-        }
-        return;
-    }
-
-    // A class entry takes precedence over every interface default. A bridge
-    // must not redirect an unrelated inherited overload with the same erasure.
-    bool shadowsClassEntry = false;
-    for (auto *base = type->SuperType(); base != nullptr; base = base->SuperType()) {
-        if (auto *source = FindEntry(checker_, base, entry)) {
-            if (source->Function() == target->Function()) {
-                return;
-            }
-            if (source->IsFinal() || !SourceImplementationOverrides(checker_, target, source)) {
-                conflict(base);
-                return;
-            }
-            shadowsClassEntry = true;
-            break;
-        }
-        if (auto *bridge = FindBridge(checker_, Plan(base), entry)) {
-            auto substitution = checker::BuildApplicationSubstitution(base);
-            auto *inherited = bridge->implementation.signature->Substitute(checker_->Relation(), &substitution);
-            if (!SourceImplementationOverrides(checker_, target, inherited)) {
-                conflict(base);
-                return;
-            }
-            if (!inherited->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
-                // The inherited bridge invokes its target virtually. Any
-                // override of that target supplies its own exact entry.
-                return;
-            }
-            shadowsClassEntry = true;
-            break;
-        }
-    }
-
-    if (implementation.owner->IsInterface() && !type->IsInterface()) {
-        return;
-    }
-    // The subinterface itself adapts its overridden entries. A class which
-    // implements the specialized method inherits that virtual dispatch too.
-    if (!shadowsClassEntry && !type->IsInterface() && required.owner->IsInterface()) {
-        auto methods = checker::MostSpecificInterfaceMethods(checker_, Span<ObjectType const *const>(ancestors),
-                                                              required.owner, entry);
-        if (methods.size() == 1 && FindBridge(checker_, Plan(methods.front().owner), entry) != nullptr &&
-            checker::MethodCanOverride(checker_, methods.front().signature, target)) {
-            return;
-        }
-    }
-    for (auto *ancestor : ancestors) {
-        if (!ancestor->IsInterface()) {
-            continue;
-        }
-        auto *source = FindEntry(checker_, ancestor, entry);
-        if (source != nullptr && !checker::MethodCanOverride(checker_, source, target)) {
-            conflict(ancestor);
-            return;
-        }
-    }
-    plan.bridges.push_back({entry, implementation, HeaderAnnotations(checker_, entry->Function()->Signature())});
-}
-
 static ir::MethodDefinition *BuildAdapterHeader(public_lib::Context *context, ir::AstNode *definition,
-                                                BridgePlan const &plan, bool hasBody)
+                                                MethodBridge const &plan, bool hasBody)
 {
     auto *allocator = context->Allocator();
     auto *required = plan.requirement;
     auto *requiredFunction = required->Function();
     auto implementation = plan.implementation;
-    auto *header = plan.annotations;
+    auto *header = HeaderAnnotations(context->GetChecker(), requiredFunction->Signature());
     ArenaVector<ir::Expression *> parameterNodes(allocator->Adapter());
     for (size_t index = 0; index < header->ArgCount(); ++index) {
         auto *identifier = Gensym(context);
@@ -496,7 +184,7 @@ static checker::Substitution BindAdapterTypeParameters(public_lib::Context *cont
     return substitution;
 }
 
-static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition, BridgePlan const &plan)
+static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition, MethodBridge const &plan)
 {
     auto *implementation = plan.implementation.signature;
     bool hasBody = definition->IsTSInterfaceDeclaration() || !implementation->HasSignatureFlag(SignatureFlags::ABSTRACT);
@@ -537,98 +225,13 @@ static void CreateAdapter(public_lib::Context *context, ir::AstNode *definition,
     }
     if (hasBody) {
         auto *target = implementation->ApplyTypeArguments(checker->Relation(), &substitution);
-        ES2PANDA_ASSERT(IsInstanceEntry(target));
+        ES2PANDA_ASSERT(target->HasFunction() &&
+                         !target->HasSignatureFlag(SignatureFlags::STATIC | SignatureFlags::CONSTRUCTOR |
+                                                   SignatureFlags::PRIVATE | SignatureFlags::BRIDGE));
         BuildBridgeBody(context, method->Function(), target);
     }
     ES2PANDA_ASSERT(checker->IsAnyError() || checker::RuntimeSignatureIsIdenticalTo(method->BridgeDeclaration(),
                                                                                 method->Function()->Signature()));
-}
-
-// Emitted class methods must not replace ancestor methods that they do not
-// override in the source hierarchy. This includes unrelated applied parameters
-// as well as different method-binder counts; checking counts alone misses a
-// class parameter whose erased bound accepts more than the symbolic type.
-// Fixed/rest declarations can also lower to the same parameter slots.
-static bool HasRuntimeOverrideConflict(checker::Checker *checker, std::vector<ObjectType const *> const &ancestors,
-                                       Signature const *signature)
-{
-    if (!IsInstanceEntry(signature)) {
-        return false;
-    }
-    return std::any_of(ancestors.begin(), ancestors.end(), [&](auto *ancestor) {
-        auto *base = FindEntry(checker, ancestor, signature);
-        return base != nullptr && !SourceImplementationOverrides(checker, signature, base);
-    });
-}
-
-static void ValidateRuntimeOverrides(checker::Checker *checker, ObjectType const *type)
-{
-    auto ancestors = checker::CollectSupertypes(type);
-    for (auto const &[name, member] : type->InstanceMethods(checker)) {
-        (void)name;
-        for (auto *signature : member->TsType()->AsMethodType()->CallSignatures()) {
-            if (signature->Owner()->GetDeclNode() == type->GetDeclNode() &&
-                HasRuntimeOverrideConflict(checker, ancestors, signature)) {
-                checker->LogError(diagnostic::RUNTIME_OVERRIDE_CONFLICT, {signature->Function()->Id()->Name(), type},
-                                  signature->Function()->Id()->Start());
-            }
-        }
-    }
-}
-
-DeclarationPlan const &BridgePlanner::Plan(ObjectType const *receiver)
-{
-    auto *type = receiver->GetConstOriginalBaseType();
-    auto *definition = type->GetDeclNode();
-    if (definition == nullptr || (!definition->IsClassDefinition() && !definition->IsTSInterfaceDeclaration())) {
-        return empty_;
-    }
-    if (auto found = plans_.find(definition); found != plans_.end()) {
-        return found->second;
-    }
-    auto &plan = plans_[definition];
-    auto ancestors = checker::CollectSupertypes(type);
-    for (auto *owner : ancestors) {
-        for (auto const &[name, member] : owner->InstanceMethods(checker_)) {
-            for (auto *required : member->TsType()->AsMethodType()->CallSignatures()) {
-                if (!IsInstanceEntry(required) || required->Owner()->GetDeclNode() != owner->GetDeclNode()) {
-                    continue;
-                }
-                bool recorded = !owner->IsInterface() && !definition->HasAnyModifier(ir::ModifierFlags::DECLARE);
-                std::optional<MethodDeclaration> implementation;
-                if (auto *own = FindImplementation(checker_, type, required, recorded, type)) {
-                    implementation = MethodDeclaration {type, own};
-                } else if (owner->IsInterface() && !type->IsInterface()) {
-                    implementation = InheritedImplementation(type, owner, required, ancestors);
-                }
-                if (checker_->IsAnyError()) {
-                    return plan;
-                }
-                if (!implementation.has_value() || (!type->IsInterface() && implementation->owner->IsInterface() &&
-                                                    !checker::IsInterfaceDefaultMethod(implementation->signature))) {
-                    // Opaque superclasses can promise an implementation without
-                    // exposing a method body in their declaration file.
-                    if (!type->IsInterface() && owner->IsInterface() &&
-                        !definition->HasAnyModifier(ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::DECLARE) &&
-                        (type->SuperType() == nullptr || !checker_->Relation()->IsSubtypeOf(type->SuperType(), owner))) {
-                        checker_->LogError(diagnostic::MISSING_OVERRIDE_OF_ABSTRACT_METH,
-                                           {type->Name(), name, required, owner->Name()}, definition->Start());
-                        return plan;
-                    }
-                    continue;
-                }
-                MethodDeclaration contract {owner, required};
-                plan.bindings.push_back({contract, *implementation});
-                if (implementation->owner->IsInterface() || !SameEntry(checker_, required, implementation->signature)) {
-                    CheckEntry(plan, type, contract, *implementation, ancestors);
-                }
-                if (checker_->IsAnyError()) {
-                    return plan;
-                }
-            }
-        }
-    }
-    return plan;
 }
 
 bool MethodBridgesPhase::PerformForProgram(parser::Program *program)
@@ -641,22 +244,27 @@ bool MethodBridgesPhase::PerformForProgram(parser::Program *program)
         }
     });
     auto *checker = Context()->GetChecker();
+    auto &methods = checker->Implementations();
+    // Generated classes and field accessors now have signatures. Resolve all
+    // of them before installing adapters into any overload group.
     for (auto *definition : definitions) {
-        ValidateRuntimeOverrides(checker, definition->AsTyped()->TsType()->AsObjectType());
-    }
-    if (checker->IsAnyError()) {
-        return true;
-    }
-    BridgePlanner planner(checker);
-    for (auto *definition : definitions) {
-        (void)planner.Plan(definition->AsTyped()->TsType()->AsObjectType());
+        methods.Check(definition->AsTyped()->TsType()->AsObjectType());
         if (checker->IsAnyError()) {
             return true;
         }
     }
+    auto const *transforms = Context()->bodyTransforms.get();
+    for (auto const &[first, second] : methods.TakeMixedEntries()) {
+        if (transforms != nullptr &&
+            checker::RuntimeSignatureIsIdenticalTo(checker::RuntimeSignature(first, transforms->Prefix(first)),
+                                                   checker::RuntimeSignature(second, transforms->Prefix(second)))) {
+            auto *name = first->Function()->Id();
+            checker->LogError(diagnostic::RUNTIME_OVERRIDE_CONFLICT, {name->Name(), first->Owner()}, name->Start());
+            return true;
+        }
+    }
     for (auto *definition : definitions) {
-        auto const &plan = planner.Plan(definition->AsTyped()->TsType()->AsObjectType());
-        for (auto const &bridge : plan.bridges) {
+        for (auto const &bridge : methods.Bridges(definition->AsTyped()->TsType()->AsObjectType())) {
             CreateAdapter(Context(), definition, bridge);
             if (checker->IsAnyError()) {
                 return true;

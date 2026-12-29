@@ -35,10 +35,10 @@ export namespace test3a {
     export interface I1 {
         m(): string
     }
-    interface I2 extends I1 {
+    export interface I2 extends I1 {
         m(): string { return "I2" }
     }
-    interface I3 extends I1 {
+    export interface I3 extends I1 {
         m(): string { return "I3" }
     }
     export interface I4a extends I2, I3 { }
@@ -48,10 +48,10 @@ export namespace test3b {
     export interface I1 {
         m(): string
     }
-    interface I2 extends I1 {
+    export interface I2 extends I1 {
         m(): string { return "I2" }
     }
-    interface I3 extends I1 {
+    export interface I3 extends I1 {
         m(): string { return "I3" }
     }
     export interface I4b extends I3, I2 { }

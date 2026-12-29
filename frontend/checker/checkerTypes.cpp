@@ -156,6 +156,7 @@ bool Checker::StartChecker(varbinder::Binder *varbinder, const util::Options &op
     InitializeBuiltins(binder);
 
     CheckProgram(Program(), true);
+    implementations_.FinishSourceChecks();
 
 #ifndef NDEBUG
     for (auto *func : varbinder->FunctionScopes()) {
@@ -426,6 +427,12 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         ValidateConstants(program, true);
         if (!IsAnyError()) {
             CheckAccessRestrictions(program);
+            program->Ast()->IterateRecursively([this](ir::AstNode *node) {
+                if ((node->IsClassDefinition() || node->IsTSInterfaceDeclaration()) &&
+                    !node->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
+                    implementations_.Check(node->AsTyped()->TsType()->AsObjectType());
+                }
+            });
             CheckReachability(this, &graphs, Program()->Ast());
             CheckDefiniteAssignment(this, &graphs, Program()->Ast());
         }

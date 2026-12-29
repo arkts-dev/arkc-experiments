@@ -200,7 +200,12 @@ values stay immutable. Only stackful compilation runs the compatibility
 passes for updates, async methods, boxed locals, syntax-based closure
 conversion and residual body construction.
 
-Method bridges preserve the selected virtual target. `Unbox` assigns
+The checker selects inherited implementations in the declaration's type
+parameter scope and checks erasure conflicts. A field supplies its accessor
+signatures during field lowering. Generated classes supply their methods when
+created. The bridge phase uses these bindings and checks collisions between
+different calling conventions once plugins have supplied their hidden inputs.
+`Unbox` assigns
 physical slots and verifies typed bodies. Physical lowering, verification
 and emission walk the left side of arithmetic chains iteratively. Each
 step retains its own source origin, conversions and evaluation order.

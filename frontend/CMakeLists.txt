@@ -488,6 +488,7 @@ set(ES2PANDA_LIB_SRC
   checker/typePrinter.cpp
   checker/typeErasure.cpp
   checker/typeNarrowing.cpp
+  checker/methodImplementations.cpp
   checker/objectMembers.cpp
   checker/objectHeaderConstruction.cpp
   checker/types/typeRelationCompound.cpp

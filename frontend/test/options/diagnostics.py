@@ -352,3 +352,18 @@ class C {}""", "--exit-after-phase=CheckerPhase")
         output = compile_source(root / f"{name}.ets", "class H {}\n" + declaration, "--exit-after-phase=CheckerPhase")
         assert codes(output) == ["ESE1236581"] and f"[{name}.ets:3:{column}]" in output, output
         assert f"type 'H' declared at {name}.ets:2:7." in output, output
+
+    cases = Path(__file__).resolve().parents[1] / "ast/compiler/ets"
+    for case, expected in (
+        ("bridge_conflicts_with_class_parameter_overload", ["ESE293850"]),
+        ("method_rest_header_conflicts", ["ESE293850"] * 7),
+        ("bridge_declared_generic_parent_conflict", ["ESE293851"]),
+        ("ambiguous_inherited_interface_defaults", ["ESE293852"]),
+    ):
+        for flags in (["--exit-after-phase=CheckerPhase"], []):
+            result = subprocess.run([compiler, "--extension=ets", f"--arktsconfig={config}", "--opt-level=0",
+                                     "--warn-implicit-module-name=false", *flags, f"--output={root / 'bridge.abc'}",
+                                     cases / (case + ".ets")], capture_output=True, text=True, timeout=30)
+            output = result.stdout + result.stderr
+            assert result.returncode == 1 and codes(output) == expected, (case, output)
+            assert not (root / "bridge.abc").exists(), case

@@ -15,7 +15,7 @@
 
 import { test3 as Contracts } from "@dep/contracts";
 export namespace test3 {
-    class A implements Contracts.I2 { }
+    export class A implements Contracts.I2 { }
 
     export class B extends A implements Contracts.I3 {
         m(): string { throw new Error() }

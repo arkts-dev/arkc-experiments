@@ -17,6 +17,7 @@
 #define ES2PANDA_CHECKER_CHECKER_H
 
 #include "checker/constantValue.h"
+#include "checker/methodImplementations.h"
 #include "checker/signatureMatch.h"
 #include "checker/typeCheckRootContext.h"
 #include "checker/typeContext.h"
@@ -218,6 +219,7 @@ private:
     GlobalTypeContext &types_;
     ArenaAllocator *allocator_;
     TypeCheckRootContext root_;
+    MethodImplementations implementations_ {this};
     std::vector<FieldImplementation> fieldImplementations_;
     std::unordered_map<const ir::AstNode *, Type *> expectedTypes_;
     std::unordered_map<const ir::Expression *, constant::Value> constants_;
@@ -490,8 +492,14 @@ public:
         return constantChecks_[program];
     }
 
+    MethodImplementations &Implementations()
+    {
+        return implementations_;
+    }
+
     void RequireFieldAccessors(FieldImplementation implementation)
     {
+        implementations_.ExpectFieldAccessors(implementation.owner);
         fieldImplementations_.push_back(implementation);
     }
 
