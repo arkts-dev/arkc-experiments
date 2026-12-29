@@ -247,18 +247,15 @@ semantic:
 
 - name: CANNOT_OVERRIDE_INCOMPATIBLE_TYPEPARAM
   id: 150729
-  message: "Class member {} with type {} in {} cannot override {} with type {} field from class {} because the overriding
-    type parameter's constraints are not compatible with type parameter constraints of the overridden method."
+  message: "Method '{}' in '{}' must have the same type parameter constraints as the method in '{}'."
 
 - name: CANNOT_OVERRIDE_OVERRIDDEN_FINAL
   id: 1324203
-  message: "Class member {} with type {} in {} cannot override {} with type {} field from class {} because the overridden
-    method is final."
+  message: "Cannot override '{}' in '{}' because the overridden method is final in '{}'."
 
 - name: CANNOT_OVERRIDE_OVERRIDDEN_WEAKER
   id: 873275
-  message: "Class member {} with type {} in {} cannot override {} with type {} field from class {} because the overridden
-    method has weaker access privileges."
+  message: "Method '{}' in '{}' cannot reduce the visibility of the method in '{}'."
 
 - name: CIRCULAR_DEPENDENCY
   id: 308
@@ -771,11 +768,6 @@ semantic:
 - name: MEMBER_TYPE_MISMATCH_ACROSS_UNION
   id: 244
   message: "Member type must be the same for all union objects."
-
-- name: MERGED_DECLS
-  id: 370
-  message: "Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in
-    the codebase!"
 
 - name: METHOD_ACCESSOR_COLLISION
   id: 218
@@ -1532,6 +1524,7 @@ graveyard:
 - 354
 - 363
 - 368
+- 370
 - 372
 - 373
 - 379

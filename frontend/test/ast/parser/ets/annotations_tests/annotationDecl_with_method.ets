@@ -24,5 +24,4 @@
 /* @@? 17:8 Error Syntax error ESY0224: Identifier expected, got '('. */
 /* @@? 17:9 Error Syntax error ESY0224: Identifier expected, got ')'. */
 /* @@? 17:10 Error Syntax error ESY0224: Identifier expected, got '{'. */
-/* @@? 17:11 Error Syntax error ESY0224: Identifier expected, got '}'. */
 /* @@? 18:1 Error Syntax error ESY0227: Unexpected token '}'. */

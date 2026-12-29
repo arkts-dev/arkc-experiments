@@ -24,8 +24,8 @@ expected_out:
   - "Semantic error ESE0351: Variable 'k' has already been declared."
   - "Semantic error ESE0351: Variable 'j' has already been declared."
   - "Semantic error ESE0351: Variable 'V1' has already been declared."
-  - "Semantic error ESE0351: Variable 'B' has already been declared."
-  - "Semantic error ESE0351: Variable 'Enk' has already been declared."
+  - "Semantic error ESE0369: Identifier 'B' has already been declared."
+  - "Semantic error ESE0369: Identifier 'Enk' has already been declared."
   - "Semantic error ESE0130: Function f is already declared. "
 ---*/
 

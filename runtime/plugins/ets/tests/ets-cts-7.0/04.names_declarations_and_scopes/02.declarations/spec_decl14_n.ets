@@ -16,7 +16,7 @@
 /*---
 desc: Declarations must be distinguishable in a declaration space.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0351: Variable 'Person' has already been declared."
+expected_out: "Semantic error ESE0369: Identifier 'Person' has already been declared."
 ---*/
 
 class A {

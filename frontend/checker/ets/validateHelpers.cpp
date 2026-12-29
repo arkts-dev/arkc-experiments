@@ -141,7 +141,9 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
 
     // Invalid uses must not poison the shared declaration type: unreachable optional-call
     // branches are checked with diagnostics suppressed, then removed by lowering.
-    std::ignore = TypeError(ident, diagnostic::EXPR_NOT_CALLABLE, {}, ident->Start());
+    if (!ContainsTypeError(type)) {
+        std::ignore = TypeError(ident, diagnostic::EXPR_NOT_CALLABLE, {}, ident->Start());
+    }
 }
 
 static void ValidateAssignmentIdentifier(Checker *checker, ir::Identifier *const ident, Type *const type)

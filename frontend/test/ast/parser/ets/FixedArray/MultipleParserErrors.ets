@@ -212,19 +212,15 @@ function main(): void {
 /* @@? 55:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 59:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 63:26 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
-/* @@? 67:7 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 67:7 Error Semantic error ESE0351: Variable 'A' has already been declared. */
+/* @@? 67:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
 /* @@? 68:3 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 73:7 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 73:7 Error Semantic error ESE0351: Variable 'A' has already been declared. */
+/* @@? 73:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
 /* @@? 74:11 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
 /* @@? 77:22 Error Semantic error ESE0070: 'I' type does not exist. */
 /* @@? 78:22 Error Semantic error ESE0136: Method fee(): Int in B not overriding any method */
-/* @@? 83:7 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 83:7 Error Semantic error ESE0351: Variable 'A' has already been declared. */
+/* @@? 83:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
 /* @@? 84:3 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 92:7 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 92:7 Error Semantic error ESE0351: Variable 'A' has already been declared. */
+/* @@? 92:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
 /* @@? 93:3 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
 /* @@? 103:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 104:21 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */

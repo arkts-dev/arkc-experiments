@@ -29,7 +29,7 @@ cases:
     - {keyword: enum, specific_error: 'Syntax error ESY0126: Variable declaration expected.'}
     - {keyword: export}
     - {keyword: extends}
-    - {keyword: 'false', specific_error: 'Syntax error ESY0315: Number, string or computed value property name ''false'' is not allowed, use classes to access data by property names that are identifiers'}
+    - {keyword: 'false', specific_error: 'Syntax error ESY0224: Identifier expected, got ''false''.'}
     - {keyword: final}
     - {keyword: for}
     - {keyword: function}
@@ -42,7 +42,7 @@ cases:
     - {keyword: let}
     - {keyword: native}
     - {keyword: new}
-    - {keyword: 'null', specific_error: 'Syntax error ESY0315: Number, string or computed value property name ''null'' is not allowed, use classes to access data by property names that are identifiers'}
+    - {keyword: 'null', specific_error: 'Syntax error ESY0224: Identifier expected, got ''null''.'}
     - {keyword: overload}
     - {keyword: override}
     - {keyword: private}
@@ -54,7 +54,7 @@ cases:
     - {keyword: switch}
     - {keyword: this}
     - {keyword: throw}
-    - {keyword: 'true', specific_error: '[hard_n_41.ets:35:5] Syntax error ESY0315: Number, string or computed value property name ''true'' is not allowed, use classes to access data by property names that are identifiers'}
+    - {keyword: 'true', specific_error: '[hard_n_41.ets:35:5] Syntax error ESY0224: Identifier expected, got ''true''.'}
     - {keyword: try}
     - {keyword: typeof}
     - {keyword: undefined}

@@ -32,5 +32,4 @@ function main() {
     arktest.assertEQ(res, 2)
 }
 
-/* @@? 25:17 Error Semantic error ESE150729: Class member foo with type undefined in B cannot override foo with type undefined field from class A because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method. */
-/* @@? 25:17 Error Semantic error ESE0136: Method foo<T>(x: T): undefined in B not overriding any method */
+/* @@? 25:17 Error Semantic error ESE150729: Method 'foo' in 'B' must have the same type parameter constraints as the method in 'A'. */

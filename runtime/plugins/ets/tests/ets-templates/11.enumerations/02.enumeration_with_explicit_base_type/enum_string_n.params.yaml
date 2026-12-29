@@ -90,7 +90,7 @@ cases:
         enum Enum: string { first = "a", second = "b" }
     stdout:
       - |-
-        "Semantic error ESE0351: Variable 'Enum' has already been declared."
+        "Semantic error ESE0369: Identifier 'Enum' has already been declared."
     test_suffix: "setn"
 
   - desc: |-

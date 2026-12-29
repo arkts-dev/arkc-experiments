@@ -61,9 +61,9 @@ function main() {
     arktest.assertTrue(WithValue.derived(reader, item) === item);
 }
 
-/* @@? 17:34 Error Semantic error ESE150729: Class member read with type T in Derived cannot override read with type T field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method. */
+/* @@? 17:34 Error Semantic error ESE150729: Method 'read' in 'Derived' must have the same type parameter constraints as the method in 'Base'. */
 /* @@? 19:41 Error Semantic error ESE0190: Implementation is not abstract and does not override abstract method read<T>(): T in Base */
-/* @@? 20:9 Error Semantic error ESE150729: Class member read with type T in Implementation cannot override read with type T field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method. */
-/* @@? 43:45 Error Semantic error ESE150729: Class member read with type T in Derived cannot override read with type T field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method. */
+/* @@? 20:9 Error Semantic error ESE150729: Method 'read' in 'Implementation' must have the same type parameter constraints as the method in 'Base'. */
+/* @@? 43:45 Error Semantic error ESE150729: Method 'read' in 'Derived' must have the same type parameter constraints as the method in 'Base'. */
 /* @@? 44:44 Error Semantic error ESE0190: Reader is not abstract and does not override abstract method read<T>(value: T): T in Base */
-/* @@? 45:13 Error Semantic error ESE150729: Class member read with type T in Reader cannot override read with type T field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method. */
+/* @@? 45:13 Error Semantic error ESE150729: Method 'read' in 'Reader' must have the same type parameter constraints as the method in 'Base'. */

@@ -183,6 +183,7 @@ public:
     }
 
     [[nodiscard]] bool HasOpenRest() const;
+    [[nodiscard]] bool HasTypeError() const;
     [[nodiscard]] bool HasSameParameterShape(Signature const *other) const;
     [[nodiscard]] plugin::CallableKind const *Kind() const noexcept
     {

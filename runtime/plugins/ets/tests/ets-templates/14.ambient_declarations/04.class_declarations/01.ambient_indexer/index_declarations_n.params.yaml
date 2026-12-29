@@ -19,7 +19,7 @@ declarations:
         [index: string]: string
       }
     stdout: |-
-      "Syntax error ESY0228: Unexpected token, expected ']'."
+      "Syntax error ESY97169: Index signatures are not supported."
   # Ambient indexer declaration is supported in ambient contexts only.
   - decl: |-
       class MyIndexable {

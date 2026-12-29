@@ -22,4 +22,3 @@
 /* @@? 17:5 Error Semantic error ESE0012: Invalid value for annotation field, expected a constant literal. */
 /* @@@ label1 Error Syntax error ESY0224: Identifier expected, got ':'. */
 /* @@? 17:35 Error Syntax error ESY0295: number is a predefined type, cannot be used as an identifier */
-/* @@? 18:1 Error Syntax error ESY0224: Identifier expected, got '}'. */

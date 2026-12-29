@@ -18,5 +18,4 @@ class Derived extends Base { override foo(): Any { return 2 } }
 
 
 /* @@? 17:42 Error Semantic error ESE0141: Class member foo with type Any in Derived cannot override foo with type Object field from class Base because the overriding return type is not compatible with the other return type. */
-/* @@? 17:42 Error Semantic error ESE0136: Method foo(): Any in Derived not overriding any method */
 

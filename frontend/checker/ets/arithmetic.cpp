@@ -342,11 +342,12 @@ static Type *ComparisonType(Checker *checker, BinaryOperatorContext const &op)
 }
 
 static std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(Checker *checker, const ir::Expression *right,
-                                                                Type *leftType, Type *rightType, lexer::SourcePosition)
+                                                                Type *leftType, Type *rightType)
 {
-    RepairTypeErrorsInOperands(&leftType, &rightType);
-    ERROR_TYPE_CHECK(checker, leftType,
-                     return std::make_tuple(checker->GlobalBooleanBuiltinType(), checker->GlobalTypeError()));
+    // Only the written target determines whether the test is possible at runtime.
+    if (ContainsTypeError(rightType)) {
+        return {checker->GlobalBooleanBuiltinType(), checker->GlobalTypeError()};
+    }
 
     // A successful predicate promises membership even when the operand reached
     // its static type through an unchecked assertion.
@@ -427,7 +428,7 @@ static std::optional<NumericOperatorKind> NumericOperatorKindForToken(lexer::Tok
 static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, BinaryOperatorContext op)
 {
     if (op.operationType == lexer::TokenType::KEYW_INSTANCEOF) {
-        return CheckBinaryOperatorInstanceOf(checker, op.right, op.leftType, op.rightType, op.pos);
+        return CheckBinaryOperatorInstanceOf(checker, op.right, op.leftType, op.rightType);
     }
 
     if (auto kind = NumericOperatorKindForToken(op.operationType); kind.has_value()) {

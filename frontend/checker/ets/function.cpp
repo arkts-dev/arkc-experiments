@@ -1563,35 +1563,33 @@ static bool IsOverridableIn(Signature const *signature)
     return signature->HasSignatureFlag(SignatureFlags::PROTECTED);
 }
 
-enum class OverrideErrorCode {
-    NO_ERROR,
-    OVERRIDDEN_FINAL,
-    INCOMPATIBLE_RETURN,
-    INCOMPATIBLE_TYPEPARAM,
-    OVERRIDDEN_WEAKER,
-};
-
-static OverrideErrorCode CheckOverride(Checker *checker, Signature const *signature, Signature const *other)
+static bool CheckOverrideCompatibility(Checker *checker, Signature const *signature, Signature const *base,
+                                       Signature const *adjusted)
 {
-    if (other->HasSignatureFlag(SignatureFlags::STATIC)) {
-        ES2PANDA_ASSERT(signature->HasSignatureFlag(SignatureFlags::STATIC));
-        return OverrideErrorCode::NO_ERROR;
+    auto *function = signature->Function();
+    auto name = function->Id()->Name();
+    if (base->IsFinal()) {
+        checker->LogError(diagnostic::CANNOT_OVERRIDE_OVERRIDDEN_FINAL, {name, signature->Owner(), base->Owner()},
+                          function->Start());
+        return false;
     }
-
-    if (other->IsFinal()) {
-        return OverrideErrorCode::OVERRIDDEN_FINAL;
+    if (signature->ProtectionFlag() > base->ProtectionFlag()) {
+        checker->LogError(diagnostic::CANNOT_OVERRIDE_OVERRIDDEN_WEAKER, {name, signature->Owner(), base->Owner()},
+                          function->Start());
+        return false;
     }
-    if (signature->ProtectionFlag() > other->ProtectionFlag()) {
-        return OverrideErrorCode::OVERRIDDEN_WEAKER;
+    if (checker->IsReturnTypeSubstitutable(signature, adjusted)) {
+        return true;
     }
-
-    // Return type substitutability is checked via the type relation system.
-    // Any is handled correctly: it is only a subtype of itself.
-    if (!checker->IsReturnTypeSubstitutable(signature, other)) {
-        return OverrideErrorCode::INCOMPATIBLE_RETURN;
+    if (!ContainsTypeError(signature->ReturnType()) && !ContainsTypeError(base->ReturnType())) {
+        const auto &kind = base->Owner()->IsInterface() ? diagnostic::CANNOT_IMPLEMENT_INCOMPATIBLE_RETURN
+                                                        : diagnostic::CANNOT_OVERRIDE_INCOMPATIBLE_RETURN;
+        checker->LogError(kind,
+                          {name, signature->ReturnType(), signature->Owner(), base->Function()->Id()->Name(),
+                           base->ReturnType(), base->Owner()},
+                          function->Start());
     }
-
-    return OverrideErrorCode::NO_ERROR;
+    return false;
 }
 
 static Substitution RenameTypeParameters(Checker *checker, Signature const *from, Signature const *to)
@@ -1633,56 +1631,6 @@ bool SameTypeParameterBounds(Checker *checker, Signature const *first, Signature
     return true;
 }
 
-static void ReportOverrideError(Checker *checker, Signature const *signature, Signature const *overriddenSignature,
-                                const OverrideErrorCode &errorCode)
-{
-    switch (errorCode) {
-        case OverrideErrorCode::OVERRIDDEN_FINAL: {
-            checker->LogError(diagnostic::CANNOT_OVERRIDE_OVERRIDDEN_FINAL,
-                              {signature->Function()->Id()->Name(), signature->ReturnType(), signature->Owner(),
-                               overriddenSignature->Function()->Id()->Name(), overriddenSignature->ReturnType(),
-                               overriddenSignature->Owner()},
-                              signature->Function()->Start());
-            return;
-        }
-        case OverrideErrorCode::INCOMPATIBLE_RETURN: {
-            if (overriddenSignature->Owner()->HasObjectFlag(ObjectFlags::INTERFACE)) {
-                checker->LogError(diagnostic::CANNOT_IMPLEMENT_INCOMPATIBLE_RETURN,
-                                  {signature->Function()->Id()->Name(), signature->ReturnType(), signature->Owner(),
-                                   overriddenSignature->Function()->Id()->Name(), overriddenSignature->ReturnType(),
-                                   overriddenSignature->Owner()},
-                                  signature->Function()->Start());
-                return;
-            }
-            checker->LogError(diagnostic::CANNOT_OVERRIDE_INCOMPATIBLE_RETURN,
-                              {signature->Function()->Id()->Name(), signature->ReturnType(), signature->Owner(),
-                               overriddenSignature->Function()->Id()->Name(), overriddenSignature->ReturnType(),
-                               overriddenSignature->Owner()},
-                              signature->Function()->Start());
-            return;
-        }
-        case OverrideErrorCode::OVERRIDDEN_WEAKER: {
-            checker->LogError(diagnostic::CANNOT_OVERRIDE_OVERRIDDEN_WEAKER,
-                              {signature->Function()->Id()->Name(), signature->ReturnType(), signature->Owner(),
-                               overriddenSignature->Function()->Id()->Name(), overriddenSignature->ReturnType(),
-                               overriddenSignature->Owner()},
-                              signature->Function()->Start());
-            return;
-        }
-        case OverrideErrorCode::INCOMPATIBLE_TYPEPARAM: {
-            checker->LogError(diagnostic::CANNOT_OVERRIDE_INCOMPATIBLE_TYPEPARAM,
-                              {signature->Function()->Id()->Name(), signature->ReturnType(), signature->Owner(),
-                               overriddenSignature->Function()->Id()->Name(), overriddenSignature->ReturnType(),
-                               overriddenSignature->Owner()},
-                              signature->Function()->Start());
-            return;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
-
 static bool SameOverloadParameters(Checker *checker, Signature const *first, Signature const *second)
 {
     auto hasBinders = [](auto *signature) {
@@ -1721,10 +1669,10 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
     PropertySearchFlags flags =
         PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
     auto *target = site->GetProperty(checker, signature->Function()->Id()->Name(), flags);
-    bool isOverridingAnySignature = false;
+    bool found = false;
 
     if (target == nullptr || target->TsType() == nullptr || target->TsType()->IsTypeError()) {
-        return isOverridingAnySignature;
+        return false;
     }
 
     auto const &signatures = target->TsType()->AsMethodType()->CallSignatures();
@@ -1748,9 +1696,13 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
             continue;
         }
 
+        // The base member exists even if this override is invalid. Record only valid overrides in the map.
+        found = true;
         if (!SameTypeParameterBounds(checker, signature, it)) {
-            ReportOverrideError(checker, signature, it, OverrideErrorCode::INCOMPATIBLE_TYPEPARAM);
-            return false;
+            auto *function = signature->Function();
+            checker->LogError(diagnostic::CANNOT_OVERRIDE_INCOMPATIBLE_TYPEPARAM,
+                              {function->Id()->Name(), signature->Owner(), it->Owner()}, function->Start());
+            return true;
         }
         if (!OverrideParameterDescriptorsMatch(it, signature)) {
             auto *id = signature->Function()->Id();
@@ -1759,9 +1711,8 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
             return true;
         }
 
-        if (auto err = CheckOverride(checker, signature, itSubst); err != OverrideErrorCode::NO_ERROR) {
-            ReportOverrideError(checker, signature, it, err);
-            return false;
+        if (!CheckOverrideCompatibility(checker, signature, it, itSubst)) {
+            return true;
         }
 
         if (compareAppliedOverloads) {
@@ -1784,10 +1735,9 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
                 bases.push_back(it->Function());
             }
         }
-        isOverridingAnySignature = true;
     }
 
-    return isOverridingAnySignature;
+    return found;
 }
 
 bool Checker::Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const
@@ -1838,7 +1788,8 @@ void Checker::CheckOverride(Signature const *signature)
     lexer::SourcePosition ownerPos = signature->Owner()->GetDeclNode()->Start();
     lexer::SourcePosition signaturePos = signature->Function()->Start();
     lexer::SourcePosition pos = signaturePos.line == 0 && signaturePos.index == 0 ? ownerPos : signaturePos;
-    if (!isOverriding && signature->Function()->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
+    if (!isOverriding && signature->Function()->HasAnyModifier(ir::ModifierFlags::OVERRIDE) &&
+        !signature->HasTypeError()) {
         LogError(diagnostic::OVERRIDE_DOESNT_OVERRIDE,
                  {signature->Function()->Id()->Name(), signature, signature->Owner()}, pos);
     }

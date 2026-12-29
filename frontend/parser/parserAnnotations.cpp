@@ -183,20 +183,6 @@ ArenaVector<ir::AstNode *> Parser::ParseAnnotationProperties(ir::ModifierFlags m
 
         auto *fieldName = ExpectIdentifier();
         ES2PANDA_ASSERT(fieldName != nullptr);
-        if (fieldName->IsErrorPlaceHolder()) {
-            //  Try to recover from error: simplest strategy: only one step ahead.
-            //  Probably we can seek for identifier till the enclosing right brace (staring after the next comma?)
-            //  if the simplest case failed.
-            auto const pos = Lexer()->Save();
-            auto *fieldName1 = ExpectIdentifier();
-            ES2PANDA_ASSERT(fieldName1 != nullptr);
-            if (fieldName1->IsErrorPlaceHolder()) {
-                Lexer()->Rewind(pos);
-            } else {
-                fieldName = fieldName1;
-            }
-        }
-
         bool needTypeAnnotation = (memberModifiers & ir::ModifierFlags::ANNOTATION_USAGE) == 0U;
         properties.emplace_back(ParseAnnotationProperty(fieldName, memberModifiers, needTypeAnnotation));
 

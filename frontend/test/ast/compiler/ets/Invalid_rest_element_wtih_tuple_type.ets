@@ -23,6 +23,4 @@ function main() {
 }
 
 /* @@? 17:38 Error Semantic error ESE170021: Static members cannot reference class type parameters 'B' */
-/* @@? 17:38 Error Semantic error ESE0371: Cannot find type 'B'. */
 /* @@? 17:41 Error Semantic error ESE170021: Static members cannot reference class type parameters 'C' */
-/* @@? 17:41 Error Semantic error ESE0371: Cannot find type 'C'. */

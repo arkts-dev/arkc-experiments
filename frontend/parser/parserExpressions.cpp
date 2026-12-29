@@ -232,6 +232,10 @@ ir::Expression *Parser::ParsePropertyDefinition(ExpressionParseFlags flags)
     Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
     lexer::SourcePosition start = Lexer()->GetToken().Start();
 
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
+        LogUnexpectedToken(Lexer()->GetToken());
+        return nullptr;
+    }
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD) {
         return ParseSpreadElement(flags);
     }

@@ -174,15 +174,15 @@ static bool HasParameterlessConstructor(ObjectType *objType, Checker *checker, i
 }
 
 // Helper to resolve property name from key expression
-static std::optional<util::StringView> GetPropertyNameFromKey(ir::Expression *key)
+static std::optional<util::StringView> GetPropertyNameFromKey(ir::Expression const *key)
 {
     if (key->IsStringLiteral()) {
         return key->AsStringLiteral()->Str();
     }
-    if (key->IsIdentifier()) {
+    if (key->IsIdentifier() && !key->AsIdentifier()->IsErrorPlaceHolder()) {
         return key->AsIdentifier()->Name();
     }
-    return std::nullopt;  // Indicates invalid key type
+    return std::nullopt;
 }
 
 // Helper to determine property search flags based on object type
@@ -441,20 +441,17 @@ static void CollectNonOptionalProperty(Checker *checker, const ObjectType *objTy
 
 static std::optional<util::StringView> GetNameForProperty(Checker *checker, ir::Expression *const propExpr) noexcept
 {
-    ir::Expression const *const key = propExpr->AsProperty()->Key();
+    auto *key = propExpr->AsProperty()->Key();
+    auto name = GetPropertyNameFromKey(key);
     if (key->IsStringLiteral()) {
         checker->LogDiagnostic(diagnostic::CLASS_COMPOSITE_KEY_USE_STRING, {}, propExpr->Start());
-        return std::make_optional(key->AsStringLiteral()->Str());
+    } else if (!name.has_value()) {
+        if (!key->IsIdentifier()) {
+            checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_KEY, {}, propExpr->Start());
+        }
+        propExpr->SetTsType(checker->GlobalTypeError());
     }
-
-    if (key->IsIdentifier()) {
-        return std::make_optional(key->AsIdentifier()->Name());
-    }
-
-    checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_KEY, {}, propExpr->Start());
-    propExpr->SetTsType(checker->GlobalTypeError());
-
-    return std::nullopt;
+    return name;
 }
 
 // Checks a method-valued property against its declared overloads.

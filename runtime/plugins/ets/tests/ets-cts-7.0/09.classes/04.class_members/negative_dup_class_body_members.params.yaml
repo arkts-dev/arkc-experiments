@@ -21,10 +21,10 @@ class_members:
       "Semantic error ESE0130: Function m is already declared."
   - m: "class B{}"
     exp_out: |-
-      "Semantic error ESE0351: Variable 'B' has already been declared."
+      "Semantic error ESE0369: Identifier 'B' has already been declared."
   - m: "interface I{}"
     exp_out: |-
-      "Semantic error ESE0351: Variable 'I' has already been declared."
+      "Semantic error ESE0369: Identifier 'I' has already been declared."
   - m: "enum E{V1, V2}"
     exp_out: |-
       "Semantic error ESE0351: Variable 'E' has already been declared."

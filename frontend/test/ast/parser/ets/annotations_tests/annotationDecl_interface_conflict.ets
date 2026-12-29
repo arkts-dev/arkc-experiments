@@ -17,5 +17,4 @@
 /* @@ label */interface MyAnno {}
 
 
-/* @@@ label Error Semantic error ESE0351: Variable 'MyAnno' has already been declared. */
-/* @@@ label Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@@ label Error Semantic error ESE0369: Identifier 'MyAnno' has already been declared. */

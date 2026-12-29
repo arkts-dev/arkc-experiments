@@ -82,17 +82,8 @@ Variable *Binder::AddParamDecl(ir::Expression *param, bool throwRedeclaration)
 
 void Binder::ThrowRedeclaration(const lexer::SourcePosition &pos, const util::StringView &name, DeclType declType) const
 {
-    ThrowError(pos, diagnostic::VARIABLE_REDECLARED, {name});
-
-    switch (declType) {
-        case DeclType::CLASS:
-        case DeclType::INTERFACE:
-        case DeclType::ENUM:
-            ThrowError(pos, diagnostic::MERGED_DECLS);
-            break;
-        default:
-            break;
-    }
+    bool const type = declType == DeclType::CLASS || declType == DeclType::INTERFACE || declType == DeclType::ENUM;
+    ThrowError(pos, type ? diagnostic::ID_REDECLARED : diagnostic::VARIABLE_REDECLARED, {name});
 }
 
 void Binder::ThrowLocalRedeclaration(const lexer::SourcePosition &pos, const util::StringView &className) const

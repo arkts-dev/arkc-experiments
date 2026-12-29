@@ -240,9 +240,6 @@ private:
     ir::Identifier *ValidateIdentifierAndReportErrors(const lexer::Token &token, bool isUserDefinedType,
                                                       TypeAnnotationParsingOptions options,
                                                       const lexer::SourcePosition &tokenStart);
-    ir::Identifier *HandleEmptyTokenNameError(const lexer::Token &token, lexer::TokenType tokenType,
-                                              const lexer::SourcePosition &tokenStart,
-                                              TypeAnnotationParsingOptions options);
     ir::Identifier *ExpectIdentifier(bool isReference = false, bool isUserDefinedType = false,
                                      TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR);
     void ExpectToken(lexer::TokenType tokenType, bool consumeToken = true);
@@ -617,7 +614,7 @@ private:
     ir::ModifierFlags ParseClassModifiers();
     ir::ModifierFlags ParseInterfaceMethodModifiers();
     ir::AstNode *ParseInterfaceField();
-    void SkipIndexSignature();
+    void RejectBracketedMember(const lexer::SourcePosition &start);
     ir::TypeNode *ParseInterfaceTypeAnnotation();
     void ParseInterfaceModifiers(ir::ModifierFlags &fieldModifiers, bool &optionalField);
     void ThrowOptionalMethodErrorIfNeeded();

@@ -654,17 +654,6 @@ static bool EarlierOverloadCovers(Checker *checker, Signature const *earlier, Si
     return true;
 }
 
-static bool HasInvalidSignatureType(Signature const *signature)
-{
-    auto const &parameters = signature->Params();
-    auto const &typeParameters = signature->TypeParams();
-    return ContainsTypeError(signature->ReturnType()) ||
-           (signature->RestVar() != nullptr && ContainsTypeError(signature->RestVar()->TsType())) ||
-           std::any_of(typeParameters.begin(), typeParameters.end(), ContainsTypeError) ||
-           std::any_of(parameters.begin(), parameters.end(),
-                       [](auto *param) { return ContainsTypeError(param->TsType()); });
-}
-
 static void CheckOverloadOrder(Checker *checker, Type const *type)
 {
     if (type == nullptr || !type->IsMethodType()) {
@@ -673,9 +662,9 @@ static void CheckOverloadOrder(Checker *checker, Type const *type)
     auto const &signatures = type->AsMethodType()->CallSignatures();
     for (auto later = signatures.begin(); later != signatures.end(); ++later) {
         auto earlier = std::find_if(signatures.begin(), later, [&](auto *candidate) {
-            return EarlierOverloadCovers(checker, candidate, *later) && !HasInvalidSignatureType(candidate);
+            return EarlierOverloadCovers(checker, candidate, *later) && !candidate->HasTypeError();
         });
-        if (earlier != later && !HasInvalidSignatureType(*later)) {
+        if (earlier != later && !(*later)->HasTypeError()) {
             checker->LogError(diagnostic::OVERLOAD_UNREACHABLE_WARNING,
                               {TypePrinter::ToString(*later), TypePrinter::ToString(*earlier)},
                               (*later)->Function()->Id()->Start());
@@ -3399,7 +3388,10 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
     }
     if (arrows.empty() && !calleeType->IsMethodType() && !expr->IsConstructorCall() &&
         !calleeType->IsExtensionFuncHelperType()) {
-        checker->LogError(diagnostic::NO_CALL_SIGNATURE, {calleeType}, expr->Start());
+        if (!ContainsTypeError(calleeType)) {
+            checker->LogError(diagnostic::NO_CALL_SIGNATURE, {calleeType}, expr->Start());
+        }
+        CheckRejectedArguments(checker, expr->Arguments());
         return checker->GlobalTypeError();
     }
 
@@ -5213,7 +5205,9 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
     for (auto *it : annoDecl->Properties()) {
         auto *field = it->AsClassProperty();
         ES2PANDA_ASSERT(field->Id() != nullptr);
-        fieldMap.insert(std::make_pair(field->Id()->Name(), field));
+        if (!field->Id()->IsErrorPlaceHolder()) {
+            fieldMap.emplace(field->Id()->Name(), field);
+        }
     }
 
     if (annoDecl->Properties().size() < st->Properties().size()) {
@@ -6197,7 +6191,9 @@ checker::Type *NodeChecker::Check(ir::TSAsExpression *expr)
     }
 
     auto const sourceType = checker->Analyzer().CheckNode(castExpr);
-    FORWARD_TYPE_ERROR(checker, sourceType, expr);
+    if (ContainsTypeError(sourceType) || ContainsTypeError(targetType)) {
+        return checker->InvalidateType(expr);
+    }
 
     if (auto number = checker->ConstantNumber(castExpr)) {
         if (targetType->IsBuiltinNumeric() && ConvertNumber(checker, *number, targetType)) {

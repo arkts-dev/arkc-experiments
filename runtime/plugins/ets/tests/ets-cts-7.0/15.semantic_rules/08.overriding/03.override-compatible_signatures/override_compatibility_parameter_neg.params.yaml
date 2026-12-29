@@ -44,7 +44,7 @@ cases:
           }
       params: override-incompatible type parameter (covariant)
       expected_out: |-
-        "Semantic error ESE150729: Class member foo with type undefined in Derived cannot override foo with type undefined field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method."
+        "Semantic error ESE150729: Method 'foo' in 'Derived' must have the same type parameter constraints as the method in 'Base'."
 
     - decl: |-
           interface I {}
@@ -63,7 +63,7 @@ cases:
           }
       params: override-incompatible type parameter (covariance)
       expected_out: |-
-        "Semantic error ESE150729: Class member foo with type undefined in Derived cannot override foo with type undefined field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method."
+        "Semantic error ESE150729: Method 'foo' in 'Derived' must have the same type parameter constraints as the method in 'Base'."
 
     - decl: |-
           interface I {}
@@ -100,7 +100,7 @@ cases:
           }
       params: override-incompatible constraints (covariance)
       expected_out: |-
-        "Semantic error ESE150729: Class member foo with type J in Derived cannot override foo with type T field from class Base because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method."
+        "Semantic error ESE150729: Method 'foo' in 'Derived' must have the same type parameter constraints as the method in 'Base'."
 
     - base: |-
           class Base {

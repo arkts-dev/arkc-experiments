@@ -24,6 +24,7 @@
 #include "varbinder/declaration.h"
 #include "varbinder/variable.h"
 
+#include <algorithm>
 #include <optional>
 
 namespace ark::es2panda::checker {
@@ -116,6 +117,14 @@ bool Signature::HasOpenRest() const
 {
     auto *rest = RestContainer();
     return rest != nullptr && !rest->IsTupleType();
+}
+
+bool Signature::HasTypeError() const
+{
+    return ContainsTypeError(ReturnType()) || (RestVar() != nullptr && ContainsTypeError(RestVar()->TsType())) ||
+           std::any_of(TypeParams().begin(), TypeParams().end(), ContainsTypeError) ||
+           std::any_of(Params().begin(), Params().end(),
+                       [](auto *param) { return ContainsTypeError(param->TsType()); });
 }
 
 bool Signature::HasSameParameterShape(Signature const *other) const

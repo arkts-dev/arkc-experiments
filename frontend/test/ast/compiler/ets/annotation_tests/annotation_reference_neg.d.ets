@@ -24,8 +24,7 @@ namespace MySpace {
     AuthorName: number = 1
 }
 
-/* @@? 16:11 Error Semantic error ESE0351: Variable 'MySpace' has already been declared. */
-/* @@? 16:11 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@? 16:11 Error Semantic error ESE0369: Identifier 'MySpace' has already been declared. */
 /* @@? 23:19 Error Syntax error ESY0230: Expected '{', got '.'. */
 /* @@? 23:20 Error Syntax error ESY1111: Missing type annotation for 'ClassAuthor'. */
 /* @@? 23:32 Error Syntax error ESY0224: Identifier expected, got '{'. */

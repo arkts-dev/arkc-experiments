@@ -28,4 +28,4 @@ let 1: number
 /* @@? import_2.ets:20:5 Error Syntax error ESY0297: 'var' keyword is not supported. Use 'let' instead. */
 
 /* @@? import_1.ets:21:17 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
-/* @@? import_1.ets:24:5 Error Syntax error ESY0315: Number, string or computed value property name '1' is not allowed, use classes to access data by property names that are identifiers */
+/* @@? import_1.ets:24:5 Error Syntax error ESY0224: Identifier expected, got '1'. */

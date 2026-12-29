@@ -30,7 +30,7 @@ def compile_source(path, source, *options, succeeds=False, module="sample"):
     text = result.stdout + result.stderr
     assert result.returncode == (0 if succeeds else 1), (path, text, result.returncode)
     assert abc.exists() == succeeds, (path, text)
-    assert "*ERROR_TYPE*" not in text, (path, text)
+    assert "*ERROR_TYPE*" not in text and "*ERROR_LITERAL*" not in text, (path, text)
     return text
 
 
@@ -283,6 +283,16 @@ def check_parser_recovery(root):
         ("let x = 's' as const", "ESY0311"),
         ("type Bad = Awaited<1 ? number : string>", "ESY0138"),
         ("type FixedArray = number", "ESY0242"),
+        ("class {}", "ESY0122"),
+        ("interface {}", "ESY0122"),
+        ("enum { x }", "ESY0122"),
+        ("class 'invalid' {}", "ESY0224"),
+        ("interface I { [i: string]: int }", "ESY97169"),
+        ("interface I { [2]: int; next: string }", "ESY97170"),
+        ("@interface Mark { [1, [2, 3], 4] }", "ESY97170"),
+        ("class C { ['name']: int = 0 }", "ESY97170"),
+        ("class C { [Symbol.other](): int { return 1 } }", "ESY97170"),
+        ("interface null {}", "ESY0224"),
     ]
     for index, (source, error) in enumerate(cases):
         path = root / f"grammar{index}.ets"
@@ -336,6 +346,68 @@ function f() {
     b = []
 }""")
     assert codes(output) == ["ESE0371", "ESE0371", "ESE0371", "ESE0143"], output
+
+    output = compile_source(root / "invalid-callable.ets", """
+let value = ((...args) => args.length)(unknown())
+function invoke(f: (x: Bad) => int) { f(other()) }
+""")
+    assert codes(output) == ["ESE0132", "ESE0143", "ESE0371", "ESE0143"], output
+
+    output = compile_source(root / "invalid-target.ets", """
+function test(x: Array<int>) { return x instanceof Missing }
+function both(x?: Unknown) { return x instanceof Absent }
+function erased(x: Object) { return x instanceof Array<int> }
+""")
+    assert codes(output) == ["ESE0371", "ESE0371", "ESE0371", "ESE18871"], output
+
+    output = compile_source(root / "static-type.ets", """
+class Box<T> {
+    static invalid(x: T): T { return x }
+    static valid<T>(x: T): T { return x }
+    instance(x: T): T { return x }
+}
+let other: Missing
+""")
+    assert codes(output) == ["ESE170021", "ESE170021", "ESE0371"], output
+
+    output = compile_source(root / "override.ets", """
+class A { f(): int { return 1 } }
+class B extends A { override f() { return missing() } }
+class C extends A { override f(): string { return "s" } }
+class D extends A { override g(): int { return 1 } }
+""")
+    assert codes(output) == ["ESE0143", "ESE0141", "ESE0136"], output
+
+    output = compile_source(root / "annotation-recovery.ets", """
+@interface Mark { [1, 2, 3] }
+@Mark
+class Annotated {}
+let later: int = "wrong"
+""")
+    assert codes(output) == ["ESY97170", "ESE0318"], output
+
+    output = compile_source(root / "recursive-cast.ets", """
+type I = () => I | null
+function f() { const i: I = () => (() => null) as I }
+""")
+    assert codes(output) == ["ESE0311"], output
+
+    output = compile_source(root / "literal-key.ets", """
+class Person { age: int = 0 }
+let p: Person = { age: 25,, }
+""")
+    assert codes(output) == ["ESY0227"] and "Unexpected token ','." in output, output
+    output = compile_source(root / "literal-next.ets", """
+class Person { age: int = 0 }
+let p: Person = { ,age: 25, ,extra: 1 }
+let later: int = "wrong"
+""")
+    assert codes(output) == ["ESY0227", "ESY0227", "ESE0065", "ESE0318"], output
+    assert "extra" in output, output
+    compile_source(root / "trailing.ets", """
+class Person { age: int = 0 }
+let p: Person = { age: 25, }
+""", succeeds=True)
 
     output = compile_source(root / "failed-targets.ets", """@missing.Anno()
 class C {}

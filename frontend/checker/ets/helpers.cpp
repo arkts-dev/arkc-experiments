@@ -444,6 +444,9 @@ varbinder::Variable *FindLocalBinding(const ir::Identifier *use)
 
 Type *Checker::ResolveIdentifier(ir::Identifier *ident, Type *extracted)
 {
+    if (ident->IsErrorPlaceHolder()) {
+        return ident->SetTsType(GlobalTypeError());
+    }
     auto *resolved = ident->Variable();
     if (resolved != nullptr && !resolved->HasFlag(varbinder::VariableFlags::LOCAL)) {
         return GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident, extracted));

@@ -982,9 +982,8 @@ ir::AstNode *Parser::ParseInterfaceField()
         }
     }
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET)) {
-        SkipIndexSignature();
-        LogError(diagnostic::INDEX_SIGNATURE, {}, startLoc);
-        return AllocBrokenExpression(Lexer()->GetToken().Start());
+        RejectBracketedMember(startLoc);
+        return AllocBrokenExpression(startLoc);
     }
 
     ES2PANDA_ASSERT(name != nullptr);

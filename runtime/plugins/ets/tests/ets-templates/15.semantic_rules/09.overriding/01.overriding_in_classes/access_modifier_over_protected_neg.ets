@@ -27,8 +27,7 @@ desc: |-
 
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE873275: Class member protected_foo with type undefined in Derived cannot override protected_foo with type undefined field from class Base
-    because the overridden method has weaker access privileges.
+    Semantic error ESE873275: Method 'protected_foo' in 'Derived' cannot reduce the visibility of the method in 'Base'.
 ---*/
 
 let res: number = 0;

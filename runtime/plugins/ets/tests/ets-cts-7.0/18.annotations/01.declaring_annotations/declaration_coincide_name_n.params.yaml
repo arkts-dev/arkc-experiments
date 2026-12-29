@@ -18,7 +18,7 @@ cases:
       class
     name: |-
       ClassName
-    expected: "Semantic error ESE0351: Variable 'ClassName' has already been declared."
+    expected: "Semantic error ESE0369: Identifier 'ClassName' has already been declared."
 #1
   - type: |-
       type
@@ -30,7 +30,7 @@ cases:
       interface
     name: |-
       InterfaceName
-    expected: "Semantic error ESE0351: Variable 'InterfaceName' has already been declared."
+    expected: "Semantic error ESE0369: Identifier 'InterfaceName' has already been declared."
 #3
   - type: |-
       enum

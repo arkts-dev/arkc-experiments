@@ -17,8 +17,7 @@
 desc: Cannot override final method.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE1324203: Class member process with type String in Child cannot override process with type String field from class Base<T>
-    because the overridden method is final.
+    Semantic error ESE1324203: Cannot override 'process' in 'Child' because the overridden method is final in 'Base<T>'.
 ---*/
 
 class Base<T> {

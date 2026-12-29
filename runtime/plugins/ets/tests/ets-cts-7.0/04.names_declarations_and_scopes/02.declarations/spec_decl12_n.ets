@@ -16,7 +16,7 @@
 /*---
 desc: Declarations must be distinguishable in a declaration space.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0351: Variable 'Person' has already been declared."
+expected_out: "Semantic error ESE0369: Identifier 'Person' has already been declared."
 ---*/
 
 // CTE: Class and enum have the same name.

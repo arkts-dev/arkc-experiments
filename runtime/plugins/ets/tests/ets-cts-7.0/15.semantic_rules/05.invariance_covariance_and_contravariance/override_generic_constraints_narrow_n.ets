@@ -18,7 +18,7 @@ desc: >-
     Override-compatible signatures require type parameter constraints to be contravariant (15.8.3 rule 6).
     Narrowing a constraint (Object -> String) violates this rule.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE150729: Class member foo with type T in WidenSubN cannot override foo with type T field from class WidenBaseN because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method."
+expected_out: "Semantic error ESE150729: Method 'foo' in 'WidenSubN' must have the same type parameter constraints as the method in 'WidenBaseN'."
 ---*/
 
 class WidenBaseN {

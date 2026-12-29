@@ -1312,6 +1312,9 @@ void Checker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::S
         auto *param = it->AsClassProperty();
         auto *id = param->Id();
         ES2PANDA_ASSERT(id != nullptr);
+        if (id->IsErrorPlaceHolder()) {
+            continue;
+        }
         auto result = fieldMap.find(id->Name());
         if (result == fieldMap.end()) {
             LogError(diagnostic::ANNOT_PROP_UNDEFINED, {id->Name(), baseName}, param->Start());

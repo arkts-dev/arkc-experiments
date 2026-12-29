@@ -23,4 +23,3 @@ const e = 123
 /* @@? 18:16 Error Syntax error ESY15348: An element access requires an index. */
 /* @@? 18:29 Error Syntax error ESY0224: Identifier expected, got ','. */
 /* @@? 18:30 Error Syntax error ESY0224: Identifier expected, got '%'. */
-/* @@? 27:1 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */

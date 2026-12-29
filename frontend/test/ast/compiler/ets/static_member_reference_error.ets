@@ -24,16 +24,9 @@ class A<T> {
 }
 
 /* @@? 18:23 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 18:23 Error Semantic error ESE0371: Cannot find type 'T'. */
 /* @@? 19:21 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 19:21 Error Semantic error ESE0371: Cannot find type 'T'. */
 /* @@? 20:24 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 20:24 Error Semantic error ESE0371: Cannot find type 'T'. */
 /* @@? 21:22 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 21:22 Error Semantic error ESE0371: Cannot find type 'T'. */
 /* @@? 22:21 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 22:21 Error Semantic error ESE0371: Cannot find type 'T'. */
 /* @@? 23:26 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 23:26 Error Semantic error ESE0371: Cannot find type 'T'. */
 /* @@? 23:32 Error Semantic error ESE170021: Static members cannot reference class type parameters 'T' */
-/* @@? 23:32 Error Semantic error ESE0371: Cannot find type 'T'. */

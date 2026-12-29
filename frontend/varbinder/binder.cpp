@@ -161,13 +161,12 @@ static bool IsInStaticMember(ir::AstNode *node)
 static void CheckAndSetVariableReference(Binder *varBinder, ir::Identifier *ident,
                                          ark::es2panda::varbinder::Variable *resVar)
 {
-    bool isIdentInStaticMethod = IsInStaticMember(ident);
-    bool isVarInStaticMethod = IsInStaticMember(resVar->Declaration()->Node());
-    if (isIdentInStaticMethod && !isVarInStaticMethod) {
+    if (IsInStaticMember(ident) && !IsInStaticMember(resVar->Declaration()->Node())) {
         varBinder->ThrowError(ident->Start(), diagnostic::STATIC_METHOD_CANNOT_REFERENCE_CLASS_TYPE, {ident->Name()});
-    } else {
-        ident->SetVariable(resVar);
+        CreateDummyVariable(varBinder, ident);
+        return;
     }
+    ident->SetVariable(resVar);
 }
 
 void Binder::LookupTypeReference(ir::Identifier *ident)

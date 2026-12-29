@@ -77,7 +77,7 @@ cases:
       use: |-
           B()
       expected: |-
-          Semantic error ESE0371: Cannot find type 'T'.
+          Semantic error ESE170021: Static members cannot reference class type parameters 'T'
 
 #5
     - decl: |-

@@ -518,19 +518,37 @@ util::StringView Parser::ParseSymbolIteratorIdentifier() const noexcept
     return util::StringView {compiler::Signatures::ITERATOR_METHOD};
 }
 
-// The opening bracket has already been consumed. Use the type parser for
-// recovery so a primitive type or a missing delimiter cannot stall the lexer.
-void Parser::SkipIndexSignature()
+// The opening bracket was consumed by the member parser. Do not retry its contents as separate declarations.
+void Parser::RejectBracketedMember(const lexer::SourcePosition &start)
 {
-    if (!lexer_->TryEatTokenType(lexer::TokenType::LITERAL_IDENT) ||
-        !lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
-        return;
+    using TT = lexer::TokenType;
+    const auto &token = lexer_->GetToken();
+    const bool index = token.Type() == TT::PUNCTUATOR_COLON ||
+                       (token.Type() == TT::LITERAL_IDENT && lexer_->Lookahead() == lexer::LEX_CHAR_COLON);
+    LogError(index ? diagnostic::INDEX_SIGNATURE : diagnostic::COMPUTED_MEMBER_NAME, {}, start);
+
+    size_t depth = 1;
+    while (depth != 0) {
+        auto kind = lexer_->GetToken().Type();
+        if (kind == TT::EOS || kind == TT::PUNCTUATOR_RIGHT_BRACE || kind == TT::PUNCTUATOR_SEMI_COLON) {
+            return;
+        }
+        if (kind == TT::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
+            ++depth;
+        } else if (kind == TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
+            --depth;
+        }
+        lexer_->NextToken();
     }
-    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
-    ParseTypeAnnotation(&options);
-    if (lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET) &&
-        lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
-        ParseTypeAnnotation(&options);
+
+    if (lexer_->TryEatTokenType(TT::PUNCTUATOR_COLON) || lexer_->GetToken().Type() == TT::PUNCTUATOR_LEFT_PARENTHESIS) {
+        SkipInvalidTypeTail();
+    }
+    if (lexer_->TryEatTokenType(TT::PUNCTUATOR_SUBSTITUTION)) {
+        ParseExpression();
+    } else if (lexer_->GetToken().Type() == TT::PUNCTUATOR_LEFT_BRACE) {
+        FunctionContext functionContext(this, ParserStatus::FUNCTION);
+        ParseBlockStatement();
     }
 }
 
@@ -561,24 +579,6 @@ ir::Identifier *Parser::ValidateIdentifierAndReportErrors(const lexer::Token &to
     return nullptr;
 }
 
-ir::Identifier *Parser::HandleEmptyTokenNameError(const lexer::Token &token, lexer::TokenType tokenType,
-                                                  const lexer::SourcePosition &tokenStart,
-                                                  TypeAnnotationParsingOptions options)
-{
-    if ((options & TypeAnnotationParsingOptions::REPORT_ERROR) == 0) {
-        return nullptr;
-    }
-    if (token.IsLiteral()) {
-        LogError(diagnostic::LITERAL_VALUE_IDENT, {token.ToString()}, tokenStart);
-    } else if (token.IsKeyword()) {
-        LogError(diagnostic::HARD_KEYWORD_IDENT, {token.ToString()}, tokenStart);
-    } else {
-        LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {TokenToString(tokenType)}, tokenStart);
-    }
-    lexer_->NextToken();
-    return AllocBrokenExpression(tokenStart);
-}
-
 ir::Identifier *Parser::ExpectIdentifier([[maybe_unused]] bool isReference, bool isUserDefinedType,
                                          TypeAnnotationParsingOptions options)
 {
@@ -604,14 +604,20 @@ ir::Identifier *Parser::ExpectIdentifier([[maybe_unused]] bool isReference, bool
         // Special case for processing of special '[Symbol.iterator]` identifier using in stdlib.
         tokenName = ParseSymbolIteratorIdentifier();
         if (tokenName.Empty()) {
-            LogError(diagnostic::INDEX_SIGNATURE, {}, tokenStart);
-            SkipIndexSignature();
-            return AllocBrokenExpression(Lexer()->GetToken().Start());
+            RejectBracketedMember(tokenStart);
+            return AllocBrokenExpression(tokenStart);
         }
     }
 
     if (tokenName.Empty()) {
-        return HandleEmptyTokenNameError(token, tokenType, tokenStart, options);
+        if ((options & TypeAnnotationParsingOptions::REPORT_ERROR) == 0) {
+            return nullptr;
+        }
+        auto const &kind = !token.IsLiteral() && token.IsKeyword() ? diagnostic::HARD_KEYWORD_IDENT
+                                                                   : diagnostic::IDENTIFIER_EXPECTED_HERE;
+        LogError(kind, {token.ToString()}, tokenStart);
+        lexer_->NextToken();
+        return AllocBrokenExpression(tokenStart);
     }
 
     auto *ident = AllocNode<ir::Identifier>(tokenName, Allocator());

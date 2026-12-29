@@ -42,8 +42,7 @@ cases:
 
     - doc: Same name used for different types - function and class
       expected_out: |-
-          Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase!
-          Semantic error ESE0351: Variable 'i' has already been declared.
+          Semantic error ESE0369: Identifier 'i' has already been declared.
       decl: |-
           namespace ns {
             export function i(): void {}
@@ -61,8 +60,7 @@ cases:
 
     - doc: Same name used for different types - type and enum
       expected_out: |-
-          Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase!
-          Semantic error ESE0351: Variable 'i' has already been declared.
+          Semantic error ESE0369: Identifier 'i' has already been declared.
           Semantic error ESE0365: Variable 'i' is accessed before it's initialization.
       decl: |-
           namespace ns {
@@ -72,8 +70,7 @@ cases:
 
     - doc: Same name used for different types - variable and namespace
       expected_out: |-
-          Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase!
-          Semantic error ESE0351: Variable 'i' has already been declared.
+          Semantic error ESE0369: Identifier 'i' has already been declared.
       decl: |-
           namespace ns {
             export let i: int = 1

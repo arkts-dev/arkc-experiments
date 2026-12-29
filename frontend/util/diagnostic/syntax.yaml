@@ -155,6 +155,10 @@ syntax:
   id: 427078
   message: "Class expressions are not supported."
 
+- name: COMPUTED_MEMBER_NAME
+  id: 97170
+  message: "Computed member names are not supported."
+
 - name: CONDITIONAL_TYPE
   id: 234660
   message: "Conditional types are not supported."
@@ -646,11 +650,6 @@ syntax:
 - name: LEXICAL_DEC_NOT_ALLOWED_IN_SINGLE_STATEMENT_CONTEXT
   id: 175
   message: "Lexical declaration is not allowed in single statement context."
-
-- name: LITERAL_VALUE_IDENT
-  id: 315
-  message: "Number, string or computed value property name '{}' is not allowed, use classes to access data by property names
-    that are identifiers"
 
 - name: LOCAL_CLASS_ACCESS_MOD
   id: 30
@@ -1198,6 +1197,7 @@ graveyard:
 - 296
 - 302
 - 310
+- 315
 - 317
 - 318
 - 322

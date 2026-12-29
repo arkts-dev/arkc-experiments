@@ -135,7 +135,7 @@ cases:
         enum Color: [check_type] { Red, Green, Blue }
     stdout:
       - |-
-        "Semantic error ESE0351: Variable 'Color' has already been declared."
+        "Semantic error ESE0369: Identifier 'Color' has already been declared."
     test_suffix: "setn"
 
   - desc: |-

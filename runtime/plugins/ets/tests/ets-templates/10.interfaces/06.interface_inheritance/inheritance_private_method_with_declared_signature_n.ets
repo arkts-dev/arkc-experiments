@@ -22,8 +22,7 @@ assert: >-
         𝑚′ is otherwise accessible to code in I.
 tags: [negative, compile-only]
 expected_out: >-
-    Semantic error ESE873275: Class member foo with type Int in B cannot override foo with type Int field from class A
-    because the overridden method has weaker access privileges.
+    Semantic error ESE873275: Method 'foo' in 'B' cannot reduce the visibility of the method in 'A'.
 ---*/
 
 interface A {

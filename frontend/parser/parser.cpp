@@ -1947,6 +1947,11 @@ ir::TSTypeParameter *Parser::ParseTypeParameter([[maybe_unused]] TypeAnnotationP
 
 ir::Identifier *Parser::ParseDeclaredTypeName(bool isAlias)
 {
+    if (!isAlias && Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
+        // The body still belongs to this declaration.
+        LogError(diagnostic::ID_EXPECTED);
+        return AllocBrokenExpression(Lexer()->GetToken().Start());
+    }
     auto *id = ExpectIdentifier(false, !isAlias);
     auto const name = id->Name();
     if (name == compiler::Signatures::FIXED_ARRAY_TYPE_NAME || name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME ||

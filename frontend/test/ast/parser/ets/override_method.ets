@@ -27,5 +27,4 @@ final class T extends P {
 
 
 /* @@? 22:23 Error Semantic error ESE0178: Cannot inherit with 'final' modifier. */
-/* @@? 23:24 Error Semantic error ESE1324203: Class member foo with type Int in T cannot override foo with type Int field from class P because the overridden method is final. */
-/* @@? 23:24 Error Semantic error ESE0136: Method foo(): Int in T not overriding any method */
+/* @@? 23:24 Error Semantic error ESE1324203: Cannot override 'foo' in 'T' because the overridden method is final in 'P'. */

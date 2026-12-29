@@ -20,4 +20,4 @@ class General implements Restricted {
 function restricted(value: Restricted): string { return value.read<string>("broader"); }
 
 /* @@? 17:37 Error Semantic error ESE0190: General is not abstract and does not override abstract method read<T>(value: T): T in Restricted */
-/* @@? 18:9 Error Semantic error ESE150729: Class member read with type A in General cannot override read with type T field from class Restricted because the overriding type parameter's constraints are not compatible with type parameter constraints of the overridden method. */
+/* @@? 18:9 Error Semantic error ESE150729: Method 'read' in 'General' must have the same type parameter constraints as the method in 'Restricted'. */

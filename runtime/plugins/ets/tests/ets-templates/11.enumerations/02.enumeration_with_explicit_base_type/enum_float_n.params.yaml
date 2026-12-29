@@ -92,7 +92,7 @@ cases:
         enum Enum: float { first = 15.7f, second = 3.4f }
     stdout:
       - |-
-        "Semantic error ESE0351: Variable 'Enum' has already been declared."
+        "Semantic error ESE0369: Identifier 'Enum' has already been declared."
     test_suffix: "setn"
 
   - desc: |-

@@ -29,9 +29,9 @@ cases:
   
 # 5-6 Duplicate
   - type: "class Point {} class Point {}"
-    exp_out: "Semantic error ESE0351: Variable 'Point' has already been declared."
+    exp_out: "Semantic error ESE0369: Identifier 'Point' has already been declared."
   - type: "interface A {} interface A {}"
-    exp_out: "Semantic error ESE0351: Variable 'A' has already been declared."
+    exp_out: "Semantic error ESE0369: Identifier 'A' has already been declared."
   
 # 7 Incorrect generic
   - type: "class GenericClass<T, T> {}"
