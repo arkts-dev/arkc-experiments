@@ -15,7 +15,8 @@
 
 function main(): int {
     let tuple: [number, number] = [0,5];
-    tuple[/* @@ label */MathPartialSums.g_flag = 0] = 12; 
+    let index: int = 1;
+    tuple[/* @@ label */index = 0] = 12;
     return 0;
 }
 

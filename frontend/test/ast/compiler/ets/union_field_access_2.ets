@@ -18,7 +18,6 @@
 (a ? delete arguments==({: false, Float64Array: []}) : [ArrayBuffer[false]])
 
 
-/* @@? 18:1 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
 /* @@? 18:2 Error Semantic error ESE0143: Unresolved reference a */
 /* @@? 18:6 Error Semantic error ESE55815: Types cannot be modified at runtime with 'delete'. */
 /* @@? 18:13 Error Syntax error ESY0016: Unexpected token. */

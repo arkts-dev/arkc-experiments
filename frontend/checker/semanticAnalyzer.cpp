@@ -1854,23 +1854,6 @@ static Type *RecordAssignment(Checker *checker, ir::Expression *target, varbinde
     return stored;
 }
 
-static Type *CheckAssignmentValue(Checker *checker, ir::AssignmentExpression *expr, Type *leftType, Type *rightType,
-                                  ir::Expression *relationNode)
-{
-    if (leftType->IsTypeError()) {
-        return rightType;
-    }
-
-    if (const auto ctx =
-            checker::AssignmentContext(checker->Relation(), relationNode, rightType, leftType, expr->Right()->Start(),
-                                       {{diagnostic::INVALID_ASSIGNMNENT, {rightType, leftType}}});
-        !ctx.IsAssignable()) {
-        return rightType;
-    }
-
-    return RecordAssignment(checker, expr->Left(), expr->Target(), rightType, leftType);
-}
-
 namespace {
 enum class ResolvedKind { PROPERTY, EXTENSION_FUNCTION, EXTENSION_ACCESSOR };
 
@@ -2599,23 +2582,43 @@ static const ir::NumberLiteral *UnionLiteral(const ir::Expression *value)
     return value != nullptr && value->IsNumberLiteral() ? value->AsNumberLiteral() : nullptr;
 }
 
-// LEGACY: declarations, assignments, and returns reject 127 for byte | long,
-// while ordinary calls pass it as long. See the open literal context rule.
-static void IsAmbiguousUnionInit(checker::UnionType *unionType, ir::Expression *initExpr, Checker *checker)
+// Only a valid conversion can be ambiguous. Calls still use their own
+// literal rules (see the open literal context question).
+static bool CheckNumericUnionLiteral(Checker *checker, Type *target, ir::Expression *value)
 {
-    auto *literal = UnionLiteral(initExpr);
+    if (!target->IsUnionType()) {
+        return true;
+    }
+    auto *literal = UnionLiteral(value);
     if (literal == nullptr) {
-        return;
+        return true;
     }
-    const auto &number = literal->Number();
+    auto const &number = literal->Number();
     if (number.ConversionError() || number.IsReal()) {
-        return;
+        return true;
     }
-    const auto &members = unionType->ConstituentTypes();
+    auto const &members = target->AsUnionType()->ConstituentTypes();
     auto fits = std::count_if(members.begin(), members.end(), [&](Type *type) { return FitsNumericType(type, number); });
-    if (fits > 1) {
-        checker->LogError(diagnostic::AMBIGUOUS_UNION_VALUE, {literal->ToString()}, initExpr->Start());
+    if (fits <= 1) {
+        return true;
     }
+    checker->LogError(diagnostic::AMBIGUOUS_UNION_VALUE, {literal->ToString()}, value->Start());
+    return false;
+}
+
+static Type *CheckAssignmentValue(Checker *checker, ir::AssignmentExpression *expr, Type *leftType, Type *rightType,
+                                  ir::Expression *relationNode)
+{
+    if (leftType->IsTypeError()) {
+        return leftType;
+    }
+    checker::AssignmentContext const context(checker->Relation(), relationNode, rightType, leftType,
+                                             expr->Right()->Start(),
+                                             {{diagnostic::INVALID_ASSIGNMNENT, {rightType, leftType}}});
+    if (!context.IsAssignable() || !CheckNumericUnionLiteral(checker, leftType, expr->Right())) {
+        return checker->GlobalTypeError();
+    }
+    return RecordAssignment(checker, expr->Left(), expr->Target(), rightType, leftType);
 }
 
 static Type *CheckDestructuringTarget(Checker *checker, ir::Expression *target, Type *element, bool declaration)
@@ -2833,10 +2836,6 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
     }
     if (rightType->IsTypeError()) {
         return expr->SetTsType(rightType);
-    }
-
-    if (leftType->IsUnionType()) {
-        IsAmbiguousUnionInit(leftType->AsUnionType(), expr->Right(), checker);
     }
 
     return expr->SetTsType(CheckAssignmentValue(checker, expr, leftType, rightType, relationNode));
@@ -5475,10 +5474,11 @@ static Type *CheckReturnOperand(Checker *checker, ir::ScriptFunction *function, 
         !ValidateThisReturnOperand(argument, statement, checker)) {
         return checker->GlobalTypeError();
     }
-    if (expected->IsUnionType()) {
-        IsAmbiguousUnionInit(expected->AsUnionType(), argument, checker);
+    if (!CheckReturnType(checker, expected, type, argument, function) ||
+        !CheckNumericUnionLiteral(checker, expected, argument)) {
+        return checker->GlobalTypeError();
     }
-    return CheckReturnType(checker, expected, type, argument, function) ? preferred : checker->GlobalTypeError();
+    return preferred;
 }
 
 checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
@@ -5871,14 +5871,10 @@ checker::Type *NodeChecker::Check(ir::VariableDeclarator *st)
         }
     }
 
-    // Record a cover of the value after its successful initialization conversion.
-    auto *smartType = InferSmartType(checker, variableType, ident, init);
-
-    if (variableType != nullptr && variableType->IsUnionType() && init != nullptr) {
-        IsAmbiguousUnionInit(variableType->AsUnionType(), init, checker);
+    if (variableType != nullptr && init != nullptr && !CheckNumericUnionLiteral(checker, variableType, init)) {
+        return st->SetTsType(checker->GlobalTypeError());
     }
-
-    return st->SetTsType(smartType);
+    return st->SetTsType(InferSmartType(checker, variableType, ident, init));
 }
 
 checker::Type *NodeChecker::Check(ir::VariableDeclaration *st)

@@ -292,7 +292,7 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(Checker *checker
 {
     // Only the written target determines whether the test is possible at runtime.
     if (ContainsTypeError(rightType)) {
-        return {checker->GlobalBooleanBuiltinType(), checker->GlobalTypeError()};
+        return {checker->GlobalTypeError(), checker->GlobalTypeError()};
     }
 
     // A successful predicate promises membership even when the operand reached
@@ -303,7 +303,10 @@ static std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(Checker *checker
     if (!retained) {
         checker->LogError(diagnostic::ERASED_TYPE_TEST, {rightType}, right->Start());
     }
-    return {checker->GlobalBooleanBuiltinType(), retained ? checker->GlobalObjectType() : leftType};
+    if (!retained || IsTypeError(leftType)) {
+        return {checker->GlobalTypeError(), checker->GlobalTypeError()};
+    }
+    return {checker->GlobalBooleanBuiltinType(), checker->GlobalObjectType()};
 }
 
 static Type *CheckBinaryOperatorNullishCoalescing(Checker *checker, Type *leftType, Type *rightType,
@@ -383,7 +386,8 @@ static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, Bi
         }
         return {type, type};
     }
-    return {checker->GlobalBooleanBuiltinType(), ComparisonType(checker, op)};
+    auto *comparison = ComparisonType(checker, op);
+    return {comparison->IsTypeError() ? comparison : checker->GlobalBooleanBuiltinType(), comparison};
 }
 
 static bool CanContextualizeIntegerLiteral(Checker *checker, Type const *target, lexer::Number const &number)

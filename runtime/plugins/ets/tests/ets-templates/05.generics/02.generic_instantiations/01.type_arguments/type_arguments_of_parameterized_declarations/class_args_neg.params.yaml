@@ -190,9 +190,9 @@ cases:
       "Semantic error ESE0318: Type 'A<[X, X]>' cannot be assigned to type 'A<null|[X, X]>'"
   #25
   - use: |-
-      let v: A<A<[X, X]>> = new A<A<[X, X]>>(new A<[Y, Y]]>([new Y(), new Y()]))  // A<Y> is not A<X>
+      let v: A<A<[X, X]>> = new A<A<[X, X]>>(new A<[Y, Y]>([new Y(), new Y()]))
     stdout: |-
-      "Semantic error ESE0046: Type 'Boolean' is not compatible with type 'A<[X, X]>' at index 1"
+      "Semantic error ESE0046: Type 'A<[Y, Y]>' is not compatible with type 'A<[X, X]>' at index 1"
 
   # type argument is FixedArray
   #26
