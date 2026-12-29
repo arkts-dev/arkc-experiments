@@ -23,7 +23,7 @@ console.log(notExist)
 /* @@? import_in_package_with_error.ets:20:30 Error Syntax error ESY0228: Unexpected token, expected ')'. */
 /* @@? import_in_package_with_error.ets:20:32 Error Syntax error ESY0227: Unexpected token ')'. */
 
-/* @@? distant_package.ets:22:22 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
+/* @@? distant_package.ets:22:14 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
 
 /* @@? master_file.ets:16:10 Error Semantic error ESE0356: Cannot find imported element 'moreImportantInfo' */
 /* @@? master_file.ets:16:38 Error Semantic error ESE0356: Cannot find imported element 'notExist' */

@@ -53,11 +53,13 @@ function mdin() {    let a = new A();
 /* @@? 26:19 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 27:5 Error Syntax error ESY0227: Unexpected token 'A'. */
 /* @@? 27:7 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 28:5 Error Syntax error ESY0224: Identifier expected, got 'constructor'. */
 /* @@? 28:5 Error Syntax error ESY0316: Hard keyword 'constructor' cannot be used as identifier */
-/* @@? 28:16 Error Syntax error ESY0329: Invalid annotation name. */
-/* @@? 28:19 Error Syntax error ESY0028: Annotations are not allowed on this type of declaration. */
 /* @@? 29:18 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 31:2 Error Syntax error ESY0227: Unexpected token '*'. */
-/* @@? 32:1 Error Syntax error ESY0135: Nested functions are not allowed. */
-/* @@? 64:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 66:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 28:5 Error Syntax error ESY125879: No white space or line separator is allowed between '@' and the annotation name. */
+/* @@? 28:5 Error Syntax error ESY0329: Invalid annotation name. */
+/* @@? 28:16 Error Syntax error ESY0028: Annotations are not allowed on this type of declaration. */
+/* @@? 28:17 Error Syntax error ESY0227: Unexpected token ')'. */
+/* @@? 28:19 Error Syntax error ESY0228: Unexpected token, expected ')'. */
+/* @@? 32:1 Error Syntax error ESY0227: Unexpected token 'function'. */

@@ -360,11 +360,6 @@ void BuildFunctionSignature(Checker *checker, ir::ScriptFunction *func, Signatur
     auto *nameVar = isArrow ? nullptr : func->Id()->Variable();
     auto funcName = nameVar == nullptr ? util::StringView() : nameVar->Name();
 
-    if (func->IsConstructor() && func->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        checker->LogError(diagnostic::INVALID_DECORATOR_CONSTRUCTOR, {}, func->Start());
-        return;
-    }
-
     if ((func->IsConstructor() || !func->HasAnyModifier(ir::ModifierFlags::STATIC)) && !func->IsArrow()) {
         if (!func->Scope()->ParamScope()->Params().empty()) {
             func->Scope()->ParamScope()->Params().front()->SetTsType(util::Helpers::GetContainingObjectType(func));

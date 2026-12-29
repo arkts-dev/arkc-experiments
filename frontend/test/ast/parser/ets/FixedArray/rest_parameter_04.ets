@@ -18,7 +18,7 @@ function hehe(...items: FixedArray<number>/* @@ label */: void /* @@ label1 */{
 }
 
 
-/* @@? 16:10 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 16:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@@ label Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
 /* @@? 16:59 Error Syntax error ESY0227: Unexpected token 'void'. */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token '{'. */

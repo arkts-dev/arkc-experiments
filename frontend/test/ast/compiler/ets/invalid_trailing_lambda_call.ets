@@ -28,4 +28,4 @@ foo5(){}
 /* @@? 17:17 Error Semantic error ESE0371: Cannot find type 'Required'. */
 /* @@? 18:17 Error Semantic error ESE0371: Cannot find type 'Partial'. */
 /* @@? 19:17 Error Semantic error ESE0371: Cannot find type 'Readonly'. */
-/* @@? 20:17 Error Semantic error ESE0277: FixedArray<T> must have only one type parameter. */
+/* @@? 20:17 Error Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument. */

@@ -23,4 +23,4 @@ let rectangle = class {
 }
 
 
-/* @@? 26:82 Error Semantic error ESE0020: Class literal is not yet supported. */
+/* @@? 16:17 Error Syntax error ESY427078: Class expressions are not supported. */

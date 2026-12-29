@@ -25,6 +25,6 @@ get getterWithParam(x: number): number { return x }
 
 /* @@? 16:12 Error Semantic error ESE0018: Native and Declare methods should have explicit return type. */
 /* @@? 18:37 Error Semantic error ESE0083: Native, Abstract and Declare methods cannot have body. */
-/* @@? 20:5 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 20:5 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 22:1 Error Syntax error ESY0241: Setter must not have return type even if it is void. */
 /* @@? 24:1 Error Syntax error ESY0058: Getter must not have formal parameters. */

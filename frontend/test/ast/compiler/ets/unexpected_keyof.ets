@@ -15,7 +15,7 @@
 
 export function foo<T eStends keyof A,P extends keyof B[T]>
 
-/* @@? 16:17 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 16:17 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 16:23 Error Syntax error ESY0228: Unexpected token, expected '>'. */
 /* @@? 16:31 Error Syntax error ESY0228: Unexpected token, expected '('. */
 /* @@? 16:38 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */

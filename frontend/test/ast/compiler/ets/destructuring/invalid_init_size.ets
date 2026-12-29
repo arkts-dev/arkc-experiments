@@ -19,4 +19,4 @@ function main() {
     [n,s] = tuple;
 }
 
-/* @@? 19:13 Error Syntax error ESY82935: Initializer of length '1' provides no value for every element in destructuring of length '2'. */
+/* @@? 19:13 Error Semantic error ESE1181350: Tuple has 1 elements, but this pattern needs 2. */

@@ -16,7 +16,7 @@
 /*---
 desc: Ambient enum member must not have a non-const initializer
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+expected_out: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
 ---*/
 let x = 5
 

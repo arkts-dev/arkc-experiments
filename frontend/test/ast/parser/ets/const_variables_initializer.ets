@@ -29,9 +29,9 @@ function main() {
 }
 
 
-/* @@? 18:7 Error Semantic error ESE0363: Missing initializer in const declaration */
-/* @@? 19:7 Error Semantic error ESE0363: Missing initializer in const declaration */
-/* @@? 20:7 Error Semantic error ESE0363: Missing initializer in const declaration */
-/* @@? 23:9 Error Semantic error ESE0363: Missing initializer in const declaration */
-/* @@? 24:9 Error Semantic error ESE0363: Missing initializer in const declaration */
-/* @@? 25:9 Error Semantic error ESE0363: Missing initializer in const declaration */
+/* @@? 18:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
+/* @@? 19:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
+/* @@? 20:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
+/* @@? 23:9 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
+/* @@? 24:9 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
+/* @@? 25:9 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */

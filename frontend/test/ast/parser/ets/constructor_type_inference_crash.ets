@@ -21,6 +21,6 @@ class C {
 let c = new C(10, 'foo');
 
 
-/* @@? 17:14 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 17:14 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 19:19 Error Semantic error ESE0371: Cannot find type 'xny'. */
 /* @@? 19:28 Error Semantic error ESE0371: Cannot find type 'xny'. */

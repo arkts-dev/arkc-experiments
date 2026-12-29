@@ -38,14 +38,14 @@ cases:
         enum Enum { A = 5, B, C, D = foo(), E = 11, F, G }
     stdout:
       - |-
-        "Syntax error ESY133690: If an initializer for an enumeration member is not a constant expression, then all subsequent members must be explicitly initialized."
+        "Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer."
       - |-
-        "Syntax error ESY133690: If an initializer for an enumeration member is not a constant expression, then all subsequent members must be explicitly initialized."
+        "Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer."
       - |-
-        "Syntax error ESY133690: If an initializer for an enumeration member is not a constant expression, then all subsequent members must be explicitly initialized."
+        "Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer."
       - |-
-        "Syntax error ESY133690: If an initializer for an enumeration member is not a constant expression, then all subsequent members must be explicitly initialized."
+        "Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer."
       - |-
-        "Syntax error ESY133690: If an initializer for an enumeration member is not a constant expression, then all subsequent members must be explicitly initialized."
+        "Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer."
     test_suffix: "asmmbei"
     ids: "0-4"

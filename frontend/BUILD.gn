@@ -200,7 +200,6 @@ libes2panda_sources = [
   "ir/base/spreadElement.cpp",
   "ir/base/templateElement.cpp",
   "ir/brokenTypeNode.cpp",
-  "ir/ets/classLiteral.cpp",
   "ir/ets/destructuring.cpp",
   "ir/ets/functionType.cpp",
   "ir/ets/genericInstantiatedNode.cpp",

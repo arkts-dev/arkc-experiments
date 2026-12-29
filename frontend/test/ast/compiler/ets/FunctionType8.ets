@@ -41,4 +41,4 @@ function main(): void {
 /* @@? 30:26 Warning Warning W0010: The instance field initializer expression cannot use the this. */
 /* @@? 30:31 Error Semantic error ESE0307: Overloaded method is used as value */
 /* @@? 36:3 Error Semantic error ESE0124: Expected 1 argument, got 2. */
-/* @@? 30:3 Error Semantic error ESE52491: cb in A cannot override cb in B because overriding type is not compatible with the base type. */
+/* @@? 30:3 Error Semantic error ESE52491: Field 'cb' in 'A' has type '((p1: Int) => undefined)'. The inherited field in 'B' has type '((p1: Int, p2: Int) => undefined)'. */

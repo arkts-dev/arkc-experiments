@@ -24,7 +24,6 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
-#include "ir/ets/classLiteral.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newArrayInstanceExpression.h"

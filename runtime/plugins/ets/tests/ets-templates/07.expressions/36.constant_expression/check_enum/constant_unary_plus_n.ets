@@ -22,7 +22,7 @@ desc: >-
     all subsequent members must be explicitly initialized.
     Otherwise, a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0276: All items of non-Integer enumeration should be explicitly initialized."
+expected_out: "Semantic error ESE147809: Every member of a non-integer enum requires an initializer."
 ---*/
 
 enum TestEnum:{{c.type}} { One = +{{c.value}}, Two }

@@ -21,7 +21,7 @@ interface Preferences {
     delenager.Preferences.Core yncCallback): void;
 }
 
-/* @@? 17:5 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 17:5 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 17:9 Error Semantic error ESE0371: Cannot find type 'W'. */
 /* @@? 17:23 Error Semantic error ESE0070: 'f9' type does not exist. */
 /* @@? 17:25 Error Syntax error ESY0227: Unexpected token '-'. */

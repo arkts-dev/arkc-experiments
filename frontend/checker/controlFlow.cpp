@@ -898,7 +898,7 @@ private:
         }
         bool const mayThrow = expression->IsUnaryExpression() || expression->IsTypeofExpression() ||
                               expression->IsBigIntLiteral() || expression->IsStringLiteral() ||
-                              expression->IsClassLiteral() || expression->IsSpreadElement();
+                              expression->IsSpreadElement();
         return Sequence(expression, Complete(expression, next, context, mayThrow), context);
     }
 

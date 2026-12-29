@@ -18,7 +18,7 @@ limitations under the License.
 desc: >-
     Overriding does not apply to constructors.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0201: The modifier for a constructor should be limited to access modifiers (private, protected, public), and 'native' modifiers."
+expected_out: "Syntax error ESY0201: Only access modifiers and 'native' are allowed on a constructor."
 ---*/
 
 let res: number = 0;

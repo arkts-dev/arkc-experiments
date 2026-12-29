@@ -22,4 +22,4 @@ function wrong(again: boolean) {
 }
 function main() {}
 
-/* @@? 19:22 Error Syntax error ESY0165: Illegal continue statement. */
+/* @@? 19:31 Error Semantic error ESE843723: The target of 'continue' must be a loop. Label 'target' names a different statement. */

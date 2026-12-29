@@ -24,4 +24,4 @@ export const notInit ;
 
 /* @@? 20:12 Error Semantic error ESE71336: Exported variable 'importantInfo' requires type annotation. */
 /* @@? 22:14 Error Semantic error ESE71336: Exported variable 'notInit' requires type annotation. */
-/* @@? 22:22 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
+/* @@? 22:14 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */

@@ -25,7 +25,6 @@ function main() {
 
 /* @@? 17:7 Error Semantic error ESE0174: Cannot infer type for obj because class composite needs an explicit target type */
 /* @@? 23:7 Error Syntax error ESY0224: Identifier expected, got '{'. */
-/* @@? 23:8 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
 /* @@? 23:8 Error Syntax error ESY0227: Unexpected token 'str'. */
 /* @@? 23:8 Error Semantic error ESE0143: Unresolved reference str */
 /* @@? 23:11 Error Syntax error ESY0227: Unexpected token ','. */

@@ -34,14 +34,14 @@ enum Fraction3 {
     D
 }
 
-/* @@? 17:6 Error Syntax error ESY0276: All items of non-Integer enumeration should be explicitly initialized. */
-/* @@? 18:6 Error Syntax error ESY0276: All items of non-Integer enumeration should be explicitly initialized. */
+/* @@? 17:6 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */
+/* @@? 18:6 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */
 
-/* @@? 20:6 Error Syntax error ESY0276: All items of non-Integer enumeration should be explicitly initialized. */
-/* @@? 24:6 Error Syntax error ESY0276: All items of non-Integer enumeration should be explicitly initialized. */
+/* @@? 20:6 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */
+/* @@? 24:6 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */
 
-/* @@? 25:6 Error Syntax error ESY0276: All items of non-Integer enumeration should be explicitly initialized. */
-/* @@? 27:6 Error Syntax error ESY0276: All items of non-Integer enumeration should be explicitly initialized. */
+/* @@? 25:6 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */
+/* @@? 27:6 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */
 
 /* @@? 33:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
 /* @@? 34:6 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */

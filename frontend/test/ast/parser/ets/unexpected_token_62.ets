@@ -34,7 +34,7 @@ int = 10
 /* @@? 19:11 Error Semantic error ESE0143: Unresolved reference Nu */
 /* @@? 20:1 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 20:1 Error Semantic error ESE0143: Unresolved reference nt */
-/* @@? 20:10 Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@? 20:10 Error Semantic error ESE395839: Class cannot be used as an object. */
 /* @@? 20:10 Error Syntax error ESY0227: Unexpected token 'A'. */
 /* @@? 20:12 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 22:11 Error Syntax error ESY0227: Unexpected token 'Nu'. */
@@ -49,7 +49,7 @@ int = 10
 /* @@? 24:21 Error Syntax error ESY0038: Label must be followed by a loop statement. */
 /* @@? 24:21 Error Semantic error ESE0143: Unresolved reference s */
 /* @@? 24:23 Error Syntax error ESY0227: Unexpected token 'A'. */
-/* @@? 24:23 Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@? 24:23 Error Semantic error ESE395839: Class cannot be used as an object. */
 /* @@? 24:25 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 25:1 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 26:1 Error Syntax error ESY0227: Unexpected token ')'. */

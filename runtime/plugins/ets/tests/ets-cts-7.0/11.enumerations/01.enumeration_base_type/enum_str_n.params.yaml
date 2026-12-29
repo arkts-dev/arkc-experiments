@@ -34,7 +34,7 @@ cases:
         enum Enum { first, second = "b" }
     stdout:
       - |-
-        "Syntax error ESY0276: All items of non-Integer enumeration should be explicitly initialized."
+        "Semantic error ESE147809: Every member of a non-integer enum requires an initializer."
       - |-
         "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
     test_suffix: "asemvsbse"
@@ -138,6 +138,6 @@ cases:
       const v: Color
     stdout:
       - |-
-        "Semantic error ESE0363: Missing initializer in const declaration"
+        "Syntax error ESY0100: A 'const' declaration requires an initializer."
     test_suffix: "cevwi"
     ids: "10"

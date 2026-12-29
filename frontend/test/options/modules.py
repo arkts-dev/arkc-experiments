@@ -305,7 +305,7 @@ function main(): void { console.log(render(), greet()); }
     body = second.read_text()
     second.write_text(body + "export const missing: int;")
     for mode in ([first], [second], ["--simultaneous"]):
-        errors = run(*args, *mode, error="ESE0363")
+        errors = run(*args, *mode, error="ESY0100")
         assert errors.count("error E") == 1, errors
     unused = '// @SuppressWarnings("unchecked-cast")\n'
     second.write_text(unused + body)
@@ -319,7 +319,7 @@ function main(): void { console.log(render(), greet()); }
     run(*args, first, error="ESE0130")
     for statement in ["console.log(1);", "let n = 1;", "const n = hidden();", "static { console.log(2); }"]:
         second.write_text(body + statement)
-        run(*args, first, error="ESY1024114")
+        run(*args, first, error="ESE1351145")
     second.write_text(body.replace("my.component", "other"))
     run(*args, first, error="Unresolved reference second")
     second.write_text(body.replace("module my.component", ""))
@@ -508,7 +508,7 @@ function main(): void { console.log(render(), greet()); }
     # The AST suite compiles these imports in isolation. Selecting the full
     # source set also checks the rules that need more than one member.
     fixtures = Path(__file__).resolve().parents[1] / "ast/compiler/ets"
-    for folder, diagnostic in [("package_static_block_multi_files", "ESY1024114"),
+    for folder, diagnostic in [("package_static_block_multi_files", "ESE1351145"),
                                ("package_namespace_static_block_multi", "ESY0034")]:
         directory = fixtures / folder
         project = {"extends": str(base_config), "files": sorted(str(p) for p in directory.rglob("*.ets"))}
@@ -1515,10 +1515,10 @@ console.log(Values.Third.valueOf(), Names.Initial.valueOf());
 function next(): int { return 7; }
 export enum Steps: int { First = next(), Second, Third = 3, Fourth }
 """)
-    output = run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", error="ESY133690")
-    assert output.count("ESY133690") == 2, output
+    output = run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", error="ESE545720")
+    assert output.count("ESE545720") == 2, output
 
-    for base, member, error in (("int", "1 / 0", "ESY133690"), ("byte", "100 + 50", "ESE0345")):
+    for base, member, error in (("int", "1 / 0", "ESE545720"), ("byte", "100 + 50", "ESE0345")):
         source.write_text(f"module library\nexport enum Steps: {base} {{ First = {member}, Second }}")
         output = run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", error=error)
         assert output.count(error) == 1 and output.count(" error ") == 1, output

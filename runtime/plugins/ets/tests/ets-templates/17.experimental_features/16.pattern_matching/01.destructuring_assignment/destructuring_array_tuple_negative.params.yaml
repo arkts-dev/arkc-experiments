@@ -21,7 +21,7 @@ cases:
       let n: number = 1;
       let s: string = "a";
       [n,s] = [1.5];
-    expected_out: "Syntax error ESY82935: Initializer of length '1' provides no value for every element in destructuring of length '2'."
+    expected_out: "Semantic error ESE1181350: Tuple has 1 elements, but this pattern needs 2."
 
   - doc: "Destructuring Assignment - FixedArrays"
     decl: |-

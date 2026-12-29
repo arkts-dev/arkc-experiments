@@ -55,7 +55,7 @@ cases:
     impl: |-
       let f = (a: string, ...b: string) => a + b
     output:
-      - "Syntax error ESY0193: Rest parameter should be either array or tuple type."
+      - "Semantic error ESE1320121: A rest parameter must have an array or tuple type."
 
   - desc: Generic lambda.
     impl: |-

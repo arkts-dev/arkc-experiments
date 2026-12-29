@@ -19,4 +19,4 @@ const a: int;
 function main(): void {}
 
 
-/* @@? 17:7 Error Semantic error ESE0363: Missing initializer in const declaration */
+/* @@? 17:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */

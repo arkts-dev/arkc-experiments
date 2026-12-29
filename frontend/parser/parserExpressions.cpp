@@ -18,7 +18,6 @@
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
-#include "ir/ets/classLiteral.h"
 #include "ir/ets/destructuring.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
@@ -77,7 +76,7 @@ ir::Expression *Parser::ParseFunctionParameterExpression(ir::AnnotatedExpression
         }
 
         if (isOptional) {
-            LogError(diagnostic::DEFAULT_UNDEF_NOT_ALLOWED);
+            LogError(diagnostic::PARAM_CANNOT_HAVE_QUESTION_MARK, {}, paramIdent->Start());
         }
         if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS ||
             Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
@@ -345,42 +344,19 @@ ir::Expression *Parser::ParsePropertyKey([[maybe_unused]] ExpressionParseFlags f
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Expression *Parser::ParseDefaultPrimaryExpression(ExpressionParseFlags flags)
 {
-    auto startLoc = Lexer()->GetToken().Start();
-    auto savedPos = Lexer()->Save();
-    const auto diagnostics = DiagnosticEngine().Save();
-    TypeAnnotationParsingOptions options =
-        TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL | TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE |
-        TypeAnnotationParsingOptions::DISALLOW_UNION;
-    ir::TypeNode *potentialType = ParseTypeAnnotation(&options);
-
-    if (potentialType != nullptr) {
-        // #29702 remove special handling for TSArray.
-        if (potentialType->IsTSArrayType()) {
-            auto currentSavedPos = Lexer()->Save();
-            Lexer()->Rewind(savedPos);
-            const auto tokenNow = Lexer()->GetToken();
-            LogUnexpectedToken(tokenNow);
-            Lexer()->Rewind(currentSavedPos);
-            return AllocBrokenExpression(tokenNow.Loc());
+    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS) {
+        auto const start = Lexer()->GetToken().Start();
+        LogError(diagnostic::CLASS_EXPRESSION);
+        Lexer()->NextToken();
+        Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
+        ParseSuperClass();
+        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
+            ParseClassBody({});
         }
-
-        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD) {
-            Lexer()->NextToken();  // eat '.'
-        }
-
-        if ((Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS || IsStructKeyword()) &&
-            potentialType->IsBrokenTypeNode()) {
-            Lexer()->NextToken();  // eat 'class' and 'struct'
-            auto *classLiteral = AllocNode<ir::ClassLiteral>(potentialType);
-            ES2PANDA_ASSERT(classLiteral != nullptr);
-            classLiteral->SetRange({startLoc, Lexer()->GetToken().End()});
-            return classLiteral;
-        }
+        return AllocBrokenExpression({start, Lexer()->GetToken().Start()});
     }
 
-    Lexer()->Rewind(savedPos);
-    DiagnosticEngine().Rollback(diagnostics);
-
+    auto savedPos = Lexer()->Save();
     Lexer()->NextToken();
     bool pretendArrow = Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_ARROW;
     bool checkNextTokenOfTypeof = CheckNextTokenOfTypeof(Lexer()->GetToken());
@@ -767,12 +743,14 @@ ir::Expression *Parser::ParsePostPrimaryExpression(ir::Expression *primaryExpr, 
 
     while (guard.ShouldContinue()) {
         auto expr = GetPostPrimaryExpression(returnExpression, startLoc, ignoreCallExpression, isChainExpression);
-        if (expr.has_value()) {
-            returnExpression = expr.value();
-            continue;
+        if (!expr.has_value()) {
+            break;
         }
-
-        break;
+        returnExpression = *expr;
+        if (returnExpression->IsBrokenExpression()) {
+            // A discarded access no longer has an optional receiver for chain lowering.
+            *isChainExpression = false;
+        }
     }
 
     if (guard.IsLimitReached()) {
@@ -788,6 +766,7 @@ ir::Expression *Parser::ParsePotentialAsExpression(ir::Expression *primaryExpr)
     Lexer()->NextToken();
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CONST) {
         LogError(diagnostic::AS_CONST_USAGE);
+        Lexer()->NextToken();
         return nullptr;
     }
     TypeAnnotationParsingOptions options =
@@ -926,6 +905,15 @@ ir::Expression *Parser::ParseArrayOrDestructuringExpression(const ExpressionPars
     auto *array = ParseArrayExpressionImpl(flags, true);
     auto &elements = array->Elements();
     if (array->IsArrayPattern()) {
+        for (auto *element : elements) {
+            if (element->IsArrayPattern()) {
+                LogError(diagnostic::NESTED_ARRAY_PATTERN, {}, element->Start());
+            } else if (element->IsRestElement()) {
+                LogError(diagnostic::REST_UNSUPPORTED_IN_DESTRUCTURING, {}, element->Start());
+            } else if (element->IsAssignmentPattern()) {
+                LogError(diagnostic::DEFAULT_UNSUPPORTED_IN_DESTRUCTURING, {}, element->Start());
+            }
+        }
         auto *pattern = AllocNode<ir::Destructuring>(std::move(elements));
         pattern->SetRange(array->Range());
         return pattern;

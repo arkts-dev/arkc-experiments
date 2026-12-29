@@ -37,7 +37,7 @@ types:
     - use: |-
           let x: never = ((): never => { return never })()
       stdout: |-
-          "Syntax error ESY0318: Class cannot be used as object."
+          "Semantic error ESE395839: Class cannot be used as an object."
     #5
     - use: |-
           let x: never[] = new never[10](never)

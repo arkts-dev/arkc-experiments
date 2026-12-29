@@ -19,13 +19,13 @@ type Loop<T, U extends Loop<T, U>> = {
 
 /* @@? 16:24 Error Semantic error ESE0311: Circular type alias reference */
 /* @@? 16:38 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@? 17:6 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@? 17:5 Error Syntax error ESY97169: Index signatures are not supported. */
 /* @@? 17:8 Error Syntax error ESY0227: Unexpected token 'in'. */
 /* @@? 17:12 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 17:12 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 17:13 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:16 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 17:17 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@? 17:16 Error Syntax error ESY97169: Index signatures are not supported. */
 /* @@? 17:18 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 17:20 Error Syntax error ESY0227: Unexpected token 'extends'. */
 /* @@? 17:28 Error Syntax error ESY0295: boolean is a predefined type, cannot be used as an identifier */

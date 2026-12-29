@@ -45,6 +45,7 @@ cases:
         arktest.assertEQ(Enum.second.valueOf(), b)
         arktest.assertEQ(Enum.third.valueOf(), b - 1)
     test_suffix: "ahnacei1"
+    expected: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
     ids: "13"
 
   - desc: |-
@@ -80,6 +81,7 @@ cases:
         arktest.assertEQ(Enum.second.valueOf(), b)
         arktest.assertEQ(Enum.third.valueOf(), b - 1)
     test_suffix: "ahnacei2"
+    expected: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
     ids: "14"
 
   - desc: |-
@@ -119,6 +121,7 @@ cases:
         arktest.assertEQ(Enum.C.valueOf(), a)
         arktest.assertEQ(Enum.D.valueOf(), 1)
     test_suffix: "phnacei1"
+    expected: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
     ids: "16"
 
   - desc: |-
@@ -169,6 +172,7 @@ cases:
         arktest.assertEQ(Enum2.second.valueOf(), 125)
         arktest.assertEQ(Enum2.third.valueOf(), 123)
     test_suffix: "phnacei2"
+    expected: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
     ids: "17"
 
   - desc: |-
@@ -219,6 +223,7 @@ cases:
         arktest.assertEQ(Enum2.second.valueOf(), 125)
         arktest.assertEQ(Enum2.third.valueOf(), 123)
     test_suffix: "phnacei2"
+    expected: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
     ids: "18"
 
   - desc: |-
@@ -275,4 +280,5 @@ cases:
         arktest.assertEQ(Enum.E, 9)
         arktest.assertEQ(Enum.F, 13)
     test_suffix: "phnacei3"
+    expected: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
     ids: "19"

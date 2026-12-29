@@ -31,7 +31,7 @@ class C {
 /* @@? 17:43 Error Semantic error ESE0170: Type 'B<X>' is generic but type argument were not provided. */
 /* @@? 18:12 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
 /* @@? 18:30 Error Semantic error ESE0170: Type 'B<X>' is generic but type argument were not provided. */
-/* @@? 20:16 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 20:16 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 20:19 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 20:19 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 20:20 Error Syntax error ESY0121: Field type annotation expected. */
@@ -41,13 +41,13 @@ class C {
 /* @@? 20:24 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 20:25 Error Syntax error ESY0227: Unexpected token 'extends'. */
 /* @@? 20:33 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
-/* @@? 20:34 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 20:34 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 20:40 Error Syntax error ESY0228: Unexpected token, expected '('. */
 /* @@? 20:44 Error Syntax error ESY0227: Unexpected token 'extends'. */
 /* @@? 20:44 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 20:44 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 20:52 Error Semantic error ESE0369: Identifier 'B' has already been declared. */
-/* @@? 20:53 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 20:53 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 20:55 Error Syntax error ESY0228: Unexpected token, expected '>'. */
 /* @@? 20:58 Error Syntax error ESY0228: Unexpected token, expected '('. */
 /* @@? 20:63 Error Syntax error ESY0112: Unexpected token, expected an identifier. */

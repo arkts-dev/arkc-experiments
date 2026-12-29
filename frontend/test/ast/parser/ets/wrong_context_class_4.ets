@@ -27,4 +27,4 @@ function main()
 }
 
 
-/* @@? 26:5 Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@? 26:5 Error Semantic error ESE395839: Class cannot be used as an object. */

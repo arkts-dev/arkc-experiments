@@ -25,4 +25,4 @@ let fecthResult = await checkAsyncDelay(async (): Promise< AA.B<string> > => {
 
 
 /* @@? 19:25 Error Semantic error ESE0143: Unresolved reference checkAsyncDelay */
-/* @@? 19:25 Error Semantic error ESE173979: Await in a non-async function is deprecated; please move it to an async function. */
+/* @@? 19:25 Error Semantic error ESE173979: 'await' requires an async function. */

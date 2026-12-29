@@ -20,7 +20,7 @@ desc: >-
     indicating the lack of an implementation. It is a compile-time error if a method declaration is neither abstract
     nor native and has a semicolon for its body.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0017: Only abstract or native methods can't have body."
+expected_out: "Semantic error ESE0017: A concrete function or method requires a body."
 ---*/
 
 class A {

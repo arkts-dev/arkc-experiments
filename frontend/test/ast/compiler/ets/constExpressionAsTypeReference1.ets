@@ -30,5 +30,3 @@ let variable: constExpr.constClass.constField = 42
 
 
 /* @@? 29:15 Error Semantic error ESE0371: Cannot find type 'constExpr'. */
-/* @@? 29:25 Error Semantic error ESE0070: 'constClass' type does not exist. */
-/* @@? 29:36 Error Semantic error ESE0070: 'constField' type does not exist. */

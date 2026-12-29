@@ -37,17 +37,9 @@ let vfloat: ValueArray<float>;
 let vchar: ValueArray<char>;
 
 /* @@? 21:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 21:32 Error Semantic error ESE0301: Can't resolve array type */
 /* @@? 22:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 22:32 Error Semantic error ESE0301: Can't resolve array type */
 /* @@? 23:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 23:27 Error Semantic error ESE0301: Can't resolve array type */
 /* @@? 24:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 24:27 Error Semantic error ESE0301: Can't resolve array type */
 /* @@? 25:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 25:36 Error Semantic error ESE0301: Can't resolve array type */
-/* @@? 26:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 26:22 Error Semantic error ESE153545: 'any' type annotation is forbidden */
-/* @@? 26:29 Error Semantic error ESE0301: Can't resolve array type */
+/* @@? 26:22 Error Syntax error ESY102460: 'any' and 'unknown' types are not supported. Specify types explicitly. */
 /* @@? 27:11 Error Semantic error ESE1547180: ValueArray requires a primitive type argument: numeric, boolean or char type. */
-/* @@? 27:30 Error Semantic error ESE0301: Can't resolve array type */

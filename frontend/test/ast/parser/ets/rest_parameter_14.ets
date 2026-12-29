@@ -22,5 +22,5 @@ class B {
 }
 
 
-/* @@@ label1 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
-/* @@@ label2 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
+/* @@@ label1 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
+/* @@@ label2 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */

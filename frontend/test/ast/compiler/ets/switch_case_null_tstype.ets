@@ -23,8 +23,8 @@ switch (arg){
         break;
 }
 
-/* @@? 17:7 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
+/* @@? 17:5 Error Syntax error ESY0105: A variable declaration requires a type or an initializer. */
 /* @@? 17:7 Error Syntax error ESY0227: Unexpected token 'null'. */
 /* @@? 17:7 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */
 /* @@? 17:12 Error Syntax error ESY0227: Unexpected token 'int'. */
-/* @@? 22:10 Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@? 22:10 Error Semantic error ESE395839: Class cannot be used as an object. */

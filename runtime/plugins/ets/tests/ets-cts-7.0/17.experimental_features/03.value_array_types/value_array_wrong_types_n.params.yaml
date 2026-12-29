@@ -25,6 +25,7 @@ cases:
     - type: string
     - type: String
     - type: "'2'"
+      expected: "Syntax error ESY0138: Invalid Type."
     - type: Object
     - type: number[]
     - type: Function
@@ -34,7 +35,9 @@ cases:
     - type: void
     - type: Any
     - type: Record<number, int>
+      expected: "Semantic error ESE0371: Cannot find type 'Record'."
     #multidimensional insted of value type
     - type: ValueArray<int>
     #generic
     - type: T
+      expected: "Semantic error ESE0371: Cannot find type 'T'."

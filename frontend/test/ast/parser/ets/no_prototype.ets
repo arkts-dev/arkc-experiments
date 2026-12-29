@@ -25,8 +25,5 @@ C.prototype = {
 
 
 /* @@? 18:3 Error Semantic error ESE0087: Property 'prototype' does not exist on type 'C' */
-/* @@? 18:13 Error Syntax error ESY30818: Runtime prototype assignment is not supported because of static typing */
 /* @@? 18:22 Error Semantic error ESE0087: Property 'prototype' does not exist on type 'Object' */
-/* @@? 20:1 Error Syntax error ESY30818: Runtime prototype assignment is not supported because of static typing */
 /* @@? 20:3 Error Semantic error ESE0087: Property 'prototype' does not exist on type 'C' */
-/* @@? 20:13 Error Syntax error ESY30818: Runtime prototype assignment is not supported because of static typing */

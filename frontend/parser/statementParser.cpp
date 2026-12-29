@@ -128,9 +128,8 @@ ir::Statement *Parser::ParseStatementControlFlowTokenHelper(StatementParsingFlag
         case lexer::TokenType::KEYW_WHILE:
             return ParseWhileStatement();
         case lexer::TokenType::KEYW_BREAK:
-            return ParseBreakStatement();
         case lexer::TokenType::KEYW_CONTINUE:
-            return ParseContinueStatement();
+            return ParseJumpStatement();
         case lexer::TokenType::KEYW_THROW:
             return ParseThrowStatement();
         case lexer::TokenType::KEYW_RETURN:
@@ -439,118 +438,27 @@ ir::BlockStatement *Parser::ParseBlockStatement()
     return blockNode;
 }
 
-void Parser::ReportPossibleOutOfBoundaryJumpError([[maybe_unused]] bool allowBreak) {}
-
-void Parser::ReportIllegalBreakError(const lexer::SourcePosition &startLoc)
+ir::Statement *Parser::ParseJumpStatement()
 {
-    LogError(diagnostic::ILLEGAL_BREAK, {}, startLoc);
-}
-
-ir::Statement *Parser::ParseBreakStatement()
-{
-    bool allowBreak = (context_.Status() & (ParserStatus::IN_ITERATION | ParserStatus::IN_SWITCH)) != 0;
-
-    ReportPossibleOutOfBoundaryJumpError(allowBreak);
-
-    lexer::SourcePosition startLoc = lexer_->GetToken().Start();
+    auto const keyword = lexer_->GetToken();
     lexer_->NextToken();
-
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON ||
-        lexer_->GetToken().Type() == lexer::TokenType::EOS || lexer_->GetToken().NewLine() ||
-        lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        if (!allowBreak) {
-            ReportIllegalBreakError(startLoc);
-        }
-
-        auto *breakStatement = AllocNode<ir::BreakStatement>();
-        ES2PANDA_ASSERT(breakStatement != nullptr);
-        breakStatement->SetRange({startLoc, lexer_->GetToken().End()});
-
-        if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-            lexer_->NextToken();
-        }
-
-        return breakStatement;
+    auto const &token = lexer_->GetToken();
+    ir::Identifier *label = nullptr;
+    if (!token.NewLine() && token.Type() != lexer::TokenType::EOS &&
+        token.Type() != lexer::TokenType::PUNCTUATOR_SEMI_COLON &&
+        token.Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
+        label = ExpectIdentifier();
     }
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
+    ir::Statement *jump;
+    if (keyword.Type() == lexer::TokenType::KEYW_BREAK) {
+        jump = AllocNode<ir::BreakStatement>(label);
+    } else {
+        jump = AllocNode<ir::ContinueStatement>(label);
     }
-
-    const auto &label = lexer_->GetToken().Ident();
-    if (!ValidateBreakLabel(label)) {
-        LogError(diagnostic::UNDEFINED_LABEL);
-    }
-
-    auto *identNode = AllocNode<ir::Identifier>(label, Allocator());
-    ES2PANDA_ASSERT(identNode != nullptr);
-    identNode->SetRange(lexer_->GetToken().Loc());
-
-    auto *breakStatement = AllocNode<ir::BreakStatement>(identNode);
-    ES2PANDA_ASSERT(breakStatement != nullptr);
-    breakStatement->SetRange({startLoc, lexer_->GetToken().End()});
-
-    lexer_->NextToken();
-    ConsumeSemicolon(breakStatement);
-
-    return breakStatement;
-}
-
-void Parser::ReportIllegalContinueError()
-{
-    LogError(diagnostic::ILLEGALE_CONTINUE);
-}
-
-ir::Statement *Parser::ParseContinueStatement()
-{
-    ReportPossibleOutOfBoundaryJumpError((context_.Status() & (ParserStatus::IN_ITERATION | ParserStatus::IN_SWITCH)) !=
-                                         0U);
-
-    if ((context_.Status() & ParserStatus::IN_ITERATION) == 0) {
-        ReportIllegalContinueError();
-    }
-
-    lexer::SourcePosition startLoc = lexer_->GetToken().Start();
-    lexer::SourcePosition endLoc = lexer_->GetToken().End();
-    lexer_->NextToken();
-
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-        auto *continueStatement = AllocNode<ir::ContinueStatement>();
-        ES2PANDA_ASSERT(continueStatement != nullptr);
-        continueStatement->SetRange({startLoc, lexer_->GetToken().End()});
-        lexer_->NextToken();
-        return continueStatement;
-    }
-
-    if (lexer_->GetToken().NewLine() || lexer_->GetToken().Type() == lexer::TokenType::EOS ||
-        lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        auto *continueStatement = AllocNode<ir::ContinueStatement>();
-        ES2PANDA_ASSERT(continueStatement != nullptr);
-        continueStatement->SetRange({startLoc, endLoc});
-        return continueStatement;
-    }
-
-    if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
-    }
-
-    const auto &label = lexer_->GetToken().Ident();
-    if (!ValidateContinueLabel(label)) {
-        LogError(diagnostic::UNDEFINED_LABEL);
-    }
-
-    auto *identNode = AllocNode<ir::Identifier>(label, Allocator());
-    ES2PANDA_ASSERT(identNode != nullptr);
-    identNode->SetRange(lexer_->GetToken().Loc());
-
-    auto *continueStatement = AllocNode<ir::ContinueStatement>(identNode);
-    ES2PANDA_ASSERT(continueStatement != nullptr);
-    continueStatement->SetRange({startLoc, lexer_->GetToken().End()});
-
-    lexer_->NextToken();
-    ConsumeSemicolon(continueStatement);
-
-    return continueStatement;
+    jump->SetRange({keyword.Start(), label == nullptr ? keyword.End() : label->End()});
+    ConsumeSemicolon(jump);
+    return jump;
 }
 
 ir::Statement *Parser::ParseDoWhileStatement()
@@ -896,37 +804,16 @@ std::tuple<ir::Expression *, ir::Expression *> Parser::ParseForUpdate()
 
 std::tuple<ir::Expression *, ir::Statement *> Parser::ParseForLoopInitializer(bool &leftParenthesized)
 {
-    VariableParsingFlags varFlags = VariableParsingFlags::IN_FOR;
-
+    constexpr auto varFlags = VariableParsingFlags::IN_FOR;
     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
-
-    lexer::TokenType tokenType;
-    auto const currentPosition = lexer_->Save();
-    do {
-        tokenType = lexer_->GetToken().Type();
-        if (lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_OF) {
-            varFlags |= VariableParsingFlags::FOR_OF;
-            break;
-        }
-        if (tokenType == lexer::TokenType::KEYW_IN) {
-            varFlags |= VariableParsingFlags::STOP_AT_IN;
-            break;
-        }
-        lexer_->NextToken();
-    } while (tokenType != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS &&
-             tokenType != lexer::TokenType::PUNCTUATOR_LEFT_BRACE &&
-             tokenType != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS && tokenType != lexer::TokenType::EOS);
-    lexer_->Rewind(currentPosition);
 
     switch (lexer_->GetToken().Type()) {
         case lexer::TokenType::KEYW_VAR:
             return {nullptr, ParseVariableDeclaration(varFlags | VariableParsingFlags::VAR)};
         case lexer::TokenType::KEYW_LET:
             return {nullptr, ParseVariableDeclaration(varFlags | VariableParsingFlags::LET)};
-        case lexer::TokenType::KEYW_CONST: {
-            return {nullptr, ParseVariableDeclaration(varFlags | VariableParsingFlags::CONST |
-                                                      VariableParsingFlags::ACCEPT_CONST_NO_INIT)};
-        }
+        case lexer::TokenType::KEYW_CONST:
+            return {nullptr, ParseVariableDeclaration(varFlags | VariableParsingFlags::CONST)};
         case lexer::TokenType::PUNCTUATOR_SEMI_COLON:
             lexer_->NextToken();
             return {nullptr, nullptr};
@@ -1326,11 +1213,6 @@ ir::Statement *Parser::ParseVariableDeclaration(VariableParsingFlags flags)
         ir::VariableDeclarator *declarator = ParseVariableDeclarator(flags);
         if (declarator != nullptr) {  // Error processing.
             declarators.push_back(declarator);
-            if (declarator->Init() != nullptr && declarator->Init()->IsClassLiteral()) {
-                ParseClassBody({});
-                LogError(diagnostic::UNSUPPORTED_CLASS_LITERAL);
-                return AllocBrokenStatement(declarator->Init()->Start());
-            }
         }
 
         if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COMMA) {

@@ -19,7 +19,7 @@ function main(): void {
 }
 
 
-/* @@? 18:21 Error Semantic error ESE0277: FixedArray<T> must have only one type parameter. */
+/* @@? 18:21 Error Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument. */
 /* @@? 18:32 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 18:32 Error Syntax error ESY0228: Unexpected token, expected '>'. */
 /* @@? 18:32 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */

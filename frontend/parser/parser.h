@@ -72,7 +72,6 @@ enum class TypeAnnotationParsingOptions : uint32_t {
     CAN_BE_TS_TYPE_PREDICATE = 1U << 5U,
     BREAK_AT_NEW_LINE = 1U << 6U,
     RETURN_TYPE = 1U << 7U,
-    POTENTIAL_CLASS_LITERAL = 1U << 8U,
     ALLOW_INTERSECTION = 1U << 9U,
     ADD_TYPE_PARAMETER_BINDING = 1U << 10U,
     DISALLOW_PRIMARY_TYPE = 1U << 11U,
@@ -286,7 +285,7 @@ private:
     ir::StringLiteral *ParseStringLiteral();
     ir::UndefinedLiteral *ParseUndefinedLiteral();
     ir::SuperExpression *ParseSuperExpression();
-    ir::MemberExpression *ParseElementAccess(ir::Expression *primaryExpr, bool isOptional = false);
+    ir::Expression *ParseElementAccess(ir::Expression *primaryExpr, bool isOptional = false);
     ir::MemberExpression *ParsePropertyAccess(ir::Expression *primaryExpr, lexer::SourcePosition periodPos,
                                               bool isOptional = false);
 
@@ -300,8 +299,7 @@ private:
     ir::Statement *ParseStatementBasedOnTokenType(StatementParsingFlags flags);
     ir::Statement *ParseVarStatement();
     ir::Statement *ParseLetStatement(StatementParsingFlags flags);
-    ir::Statement *ParseBreakStatement();
-    ir::Statement *ParseContinueStatement();
+    ir::Statement *ParseJumpStatement();
     ir::Statement *ParseDoWhileStatement();
     ir::Statement *ParseWhileStatement();
     ir::Statement *ParseSwitchStatement();
@@ -358,13 +356,9 @@ private:
     void ValidateClassGetter(ClassElementDescriptor *desc, const ArenaVector<ir::AstNode *> &properties,
                              ir::Expression *propName, ir::ScriptFunction *func);
     ir::Statement *ParseConstStatement(StatementParsingFlags flags);
-    void ReportPossibleOutOfBoundaryJumpError(bool allowBreak);
-    void ReportIllegalBreakError(const lexer::SourcePosition &startLoc);
-    void ReportIllegalContinueError();
     void ReportIfBodyEmptyError(ir::Statement *consequent);
     void ReportMultipleDefaultError();
     void ReportIllegalNewLineErrorAfterThrow();
-    void CheckIfStaticConstructor(ir::ModifierFlags flags);
     ir::ClassElement *ParseClassStaticBlock();
     ArrowFunctionDescriptor ConvertToArrowParameter(ir::Expression *expr, bool isAsync);
 
@@ -500,9 +494,6 @@ private:
     ParserStatus ValidateArrowParameterAssignment(ir::AssignmentExpression *assignmentExpr);
     ParserStatus ValidateArrowParameterArray(ir::ArrayExpression *arrayPattern);
     ParserStatus ValidateArrowParameterObject(ir::ObjectExpression *objectPattern);
-
-    ir::Expression *ParseLiteralIndent(ir::Expression *typeName, ExpressionParseFlags flags,
-                                       const lexer::SourcePosition &startLoc);
 
 public:
     Program *GetGlobalProgram() const;
@@ -690,7 +681,7 @@ private:
     void ReportIfVarDeclaration(VariableParsingFlags flags);
     ir::TypeNode *ParsePotentialFunctionalType(TypeAnnotationParsingOptions *options);
     std::pair<ir::TypeNode *, bool> ParseNonNullableType(TypeAnnotationParsingOptions *options);
-    void CheckForConditionalTypeError(TypeAnnotationParsingOptions options, lexer::TokenType tokenType);
+    void SkipInvalidTypeTail();
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromToken(TypeAnnotationParsingOptions *options);
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromParentheses(TypeAnnotationParsingOptions *options);
     ir::TypeNode *ParseLiteralIdent(TypeAnnotationParsingOptions *options);
@@ -754,9 +745,8 @@ private:
     ir::Expression *ParsePotentialAsExpression(ir::Expression *primaryExpr);
     bool ValidateLabeledStatement(lexer::TokenType type);
     ir::Expression *ParseCatchParam();
-    void ParseCatchParamTypeAnnotation([[maybe_unused]] ir::AnnotatedExpression *param);
     ir::Expression *ParseSuperClassReference();
-    ir::Identifier *ParseClassIdent(ir::ClassDefinitionModifiers modifiers);
+    ir::Identifier *ParseDeclaredTypeName(bool isAlias = false);
     // NOLINTNEXTLINE(google-default-arguments)
     ir::Statement *ParseClassStatement(StatementParsingFlags flags, ir::ClassDefinitionModifiers modifiers,
                                        ir::ModifierFlags modFlags = ir::ModifierFlags::NONE);
@@ -826,8 +816,6 @@ private:
     ir::Statement *ParseEnumDeclaration();
     ir::Statement *ParsePotentialConstEnum(VariableParsingFlags flags);
     void ValidateRestParameter(ir::Expression *param);
-    bool ValidateBreakLabel(util::StringView label);
-    bool ValidateContinueLabel(util::StringView label);
     void CheckPredefinedMethods(ir::ScriptFunction const *function, const lexer::SourcePosition &position);
     bool CheckClassElement(ir::AstNode *property, ir::MethodDefinition *&ctor, ArenaVector<ir::AstNode *> &properties);
     void CreateImplicitConstructor(ArenaVector<ir::AstNode *> &properties, ir::ClassDefinitionModifiers modifiers,

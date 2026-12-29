@@ -16,7 +16,7 @@
 /*---
 desc: Rest function with record literals as param
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0193: Rest parameter should be either array or tuple type."
+expected_out: "Semantic error ESE1320121: A rest parameter must have an array or tuple type."
 ---*/
 
 type TEntity = Record<number, string>

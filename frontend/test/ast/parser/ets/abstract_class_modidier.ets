@@ -14,8 +14,8 @@
  */
 
 abstract class A{
-    abstract /* @@ label */constructor(val: int);
+    /* @@ label */abstract constructor(val: int);
 };
 
 
-/* @@@ label Error Syntax error ESY0201: The modifier for a constructor should be limited to access modifiers (private, protected, public), and 'native' modifiers. */
+/* @@@ label Error Syntax error ESY0201: Only access modifiers and 'native' are allowed on a constructor. */

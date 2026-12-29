@@ -32,7 +32,7 @@ ir::Statement *Parser::ParseEnumDeclaration()
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::KEYW_ENUM);
     auto start = Lexer()->GetToken().Start();
     Lexer()->NextToken();
-    auto *key = ExpectIdentifier(false, true);
+    auto *key = ParseDeclaredTypeName();
 
     ir::TypeNode *annotation = nullptr;
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {

@@ -35,7 +35,7 @@ WeakSet [12] = new undefined()
 /* @@? 19:1 Error Semantic error ESE0290: Type 'never' is not constructible. */
 /* @@? 20:1 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 23:1 Error Semantic error ESE0300: The union type is not constructible. */
-/* @@? 26:1 Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@? 26:1 Error Semantic error ESE395839: Class cannot be used as an object. */
 
 /* @@? 26:16 Error Semantic error ESE0290: Type 'undefined' is not constructible. */
 /* @@? 25:1 Error Semantic error ESE0300: The union type is not constructible. */

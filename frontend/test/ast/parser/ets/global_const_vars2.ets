@@ -18,4 +18,4 @@ const date: Date/* @@ label */;
 function main(): void {}
 
 
-/* @@? 16:7 Error Semantic error ESE0363: Missing initializer in const declaration */
+/* @@? 16:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */

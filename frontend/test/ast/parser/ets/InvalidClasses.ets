@@ -80,7 +80,7 @@ interface I1 {
 
 /* @@? 16:9 Error Semantic error ESE0190: A is not abstract and does not override abstract method f5(): Promise<undefined> in A */
 /* @@? 17:12 Error Syntax error ESY0115: Duplicated modifier is not allowed. */
-/* @@? 17:20 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 17:20 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 18:12 Error Syntax error ESY0115: Duplicated modifier is not allowed. */
 /* @@? 18:30 Error Semantic error ESE0083: Native, Abstract and Declare methods cannot have body. */
 /* @@? 22:12 Error Syntax error ESY0120: Access modifier must precede field and method modifiers. */
@@ -96,7 +96,7 @@ interface I1 {
 /* @@? 41:20 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
 /* @@? 45:11 Error Syntax error ESY0220: The special predefined method '$_set' cannot be asynchronous. */
 /* @@? 45:11 Error Syntax error ESY0222: The special predefined method '$_set' should have exactly two required parameter. */
-/* @@? 45:16 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 45:16 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 47:11 Error Syntax error ESY0220: The special predefined method '$_iterator' cannot be asynchronous. */
 /* @@? 47:11 Error Syntax error ESY0223: The special predefined method '$_iterator' should not have parameters. */
 /* @@? 47:21 Error Semantic error ESE0096: The return type of '$_iterator' must be a type that implements Iterator interface. */

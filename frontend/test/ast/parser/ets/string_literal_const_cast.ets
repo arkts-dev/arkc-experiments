@@ -17,6 +17,3 @@ let x = "literal str" as const
 
 
 /* @@? 16:26 Error Syntax error ESY0311: 'as const' assertion is not supported. */
-/* @@? 16:26 Error Syntax error ESY0227: Unexpected token 'const'. */
-/* @@? 22:105 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 22:105 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */

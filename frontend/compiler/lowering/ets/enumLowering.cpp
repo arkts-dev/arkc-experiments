@@ -625,7 +625,7 @@ ir::AstNode *EnumLoweringPhase::LowerInferredEnum(ir::TSEnumDeclaration *enumDec
     });
     if (witness == members.end()) {
         auto *first = members.front()->AsTSEnumMember()->Init();
-        LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, first != nullptr ? first->Start() : enumDecl->Start());
+        LogError(diagnostic::ENUM_TYPE_INFERENCE, {}, first != nullptr ? first->Start() : enumDecl->Start());
         return enumDecl;
     }
     auto *const itemInit = (*witness)->AsTSEnumMember()->Init();

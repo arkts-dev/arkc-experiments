@@ -41,4 +41,4 @@ final class C4 extends C3 {
 }
 
 
-/* @@@ label Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@@ label Error Semantic error ESE0017: A concrete function or method requires a body. */

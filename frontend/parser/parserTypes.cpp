@@ -244,6 +244,10 @@ ir::TypeNode *Parser::ParseTupleType(TypeAnnotationParsingOptions *const options
             return false;
         }
 
+        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_QUESTION_MARK) {
+            LogError(diagnostic::OPTIONAL_TUPLE_ELEMENT);
+            Lexer()->NextToken();
+        }
         currentTypeAnnotation->SetParent(tupleType);
         tupleTypeList.push_back(currentTypeAnnotation);
 
@@ -315,15 +319,6 @@ std::pair<ir::TypeNode *, bool> Parser::ParseNonNullableType(TypeAnnotationParsi
     return std::make_pair(node, true);
 }
 
-// Helper function to reduce line count of GetTypeAnnotationFromToken(...)
-void Parser::CheckForConditionalTypeError(TypeAnnotationParsingOptions options, lexer::TokenType tokenType)
-{
-    if ((options & TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT) != 0 &&
-        (tokenType == lexer::TokenType::KEYW_EXTENDS || tokenType == lexer::TokenType::PUNCTUATOR_QUESTION_MARK)) {
-        LogError(diagnostic::ERROR_ARKTS_NO_CONDITIONAL_TYPES);
-    }
-}
-
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 // Just to reduce the size of ParseTypeAnnotation(...) method
 std::pair<ir::TypeNode *, bool> Parser::GetTypeAnnotationFromToken(TypeAnnotationParsingOptions *options)
@@ -334,13 +329,7 @@ std::pair<ir::TypeNode *, bool> Parser::GetTypeAnnotationFromToken(TypeAnnotatio
 
     if (IsPrimitiveType(Lexer()->GetToken().KeywordType()) ||
         Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-        auto typeAnnotation = ParseLiteralIdent(options);
-        CheckForConditionalTypeError(*options, Lexer()->GetToken().Type());
-        if (((*options) & TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL) != 0 &&
-            (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS || IsStructKeyword())) {
-            return std::make_pair(typeAnnotation, false);
-        }
-        return std::make_pair(typeAnnotation, true);
+        return {ParseLiteralIdent(options), true};
     }
 
     ir::TypeNode *typeAnnotation;
@@ -590,10 +579,62 @@ ir::TypeNode *Parser::ParseTypeAnnotation(TypeAnnotationParsingOptions *options)
 
     if (((*options) & TypeAnnotationParsingOptions::DISALLOW_UNION) == 0 &&
         Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_BITWISE_OR) {
-        return ParseUnionType(typeAnnotation);
+        typeAnnotation = ParseUnionType(typeAnnotation);
     }
 
+    if ((*options & TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT) != 0 &&
+        Lexer()->GetToken().Type() == lexer::TokenType::KEYW_EXTENDS) {
+        LogError(diagnostic::CONDITIONAL_TYPE);
+        SkipInvalidTypeTail();
+        return AllocBrokenType({startPos, Lexer()->GetToken().Start()});
+    }
     return typeAnnotation;
+}
+
+void Parser::SkipInvalidTypeTail()
+{
+    // A branch can use syntax outside the ArkTS type grammar, including 'infer' and literal types.
+    // Leave the enclosing alias, tuple or type argument list to its caller.
+    using TT = lexer::TokenType;
+    size_t depth = 0;
+    bool expectType = true;
+    do {
+        auto const &token = Lexer()->GetToken();
+        auto const kind = token.Type();
+        if (kind == TT::EOS || (depth == 0 && kind == TT::PUNCTUATOR_SEMI_COLON)) {
+            return;
+        }
+        if (token.NewLine() && (kind == TT::KEYW_LET || kind == TT::KEYW_CONST || kind == TT::KEYW_EXPORT ||
+                                kind == TT::KEYW_CLASS || kind == TT::KEYW_FUNCTION || kind == TT::KEYW_INTERFACE)) {
+            return;
+        }
+        if (depth == 0) {
+            if (kind == TT::PUNCTUATOR_COMMA || kind == TT::PUNCTUATOR_GREATER_THAN ||
+                kind == TT::PUNCTUATOR_RIGHT_SHIFT || kind == TT::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT) {
+                return;
+            }
+            if (token.NewLine() && !expectType && kind != TT::PUNCTUATOR_QUESTION_MARK &&
+                kind != TT::PUNCTUATOR_COLON && kind != TT::PUNCTUATOR_BITWISE_OR && kind != TT::KEYW_EXTENDS) {
+                return;
+            }
+        }
+        expectType = kind == TT::KEYW_EXTENDS || kind == TT::PUNCTUATOR_QUESTION_MARK ||
+                     kind == TT::PUNCTUATOR_COLON || kind == TT::PUNCTUATOR_BITWISE_OR || kind == TT::PUNCTUATOR_ARROW;
+        if (kind == TT::PUNCTUATOR_LEFT_PARENTHESIS || kind == TT::PUNCTUATOR_LEFT_SQUARE_BRACKET ||
+            kind == TT::PUNCTUATOR_LEFT_BRACE || kind == TT::PUNCTUATOR_LESS_THAN) {
+            ++depth;
+        } else if (kind == TT::PUNCTUATOR_RIGHT_PARENTHESIS || kind == TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET ||
+                   kind == TT::PUNCTUATOR_RIGHT_BRACE) {
+            if (depth == 0) {
+                return;
+            }
+            --depth;
+        } else if (depth > 0 && ParsePunctuatorGreaterThan(false)) {
+            --depth;
+            continue;
+        }
+        Lexer()->NextToken();
+    } while (true);
 }
 
 }  // namespace ark::es2panda::parser

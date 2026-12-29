@@ -35,7 +35,6 @@ class /* @@ label4 */{/* @@ label5 */}
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@? 24:17 Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Double' */
 /* @@@ label3 Error Syntax error ESY0315: Number, string or computed value property name '77' is not allowed, use classes to access data by property names that are identifiers */
-/* @@@ label3 Error Syntax error ESY0224: Identifier expected, got 'number literal'. */
 /* @@@ label4 Error Syntax error ESY0224: Identifier expected, got '{'. */
 /* @@@ label5 Error Syntax error ESY0230: Expected '{', got '}'. */
-/* @@? 41:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 41:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

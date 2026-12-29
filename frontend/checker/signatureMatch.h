@@ -47,6 +47,8 @@ struct SignatureMatch final {
     Span<Type *const> const typeArguments {};
 };
 
+void CheckRejectedArguments(Checker *checker, ArenaVector<ir::Expression *> const &arguments);
+
 std::optional<SignatureMatch> MatchArgumentsWithValues(Checker *checker, Span<Signature const *const> signatures,
                                                        const ArenaVector<ir::Expression *> &syntax,
                                                        Span<Type *const> values, ir::Expression *use);

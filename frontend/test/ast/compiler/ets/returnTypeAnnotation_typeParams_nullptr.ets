@@ -16,8 +16,8 @@ class Arr<T> {
 	public mp<U>(a: int): FixedArray<()> 
 }
 
-/* @@? 16:11 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
-/* @@? 16:24 Error Semantic error ESE0277: FixedArray<T> must have only one type parameter. */
+/* @@? 16:11 Error Semantic error ESE0017: A concrete function or method requires a body. */
+/* @@? 16:24 Error Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument. */
 /* @@? 16:37 Error Syntax error ESY0228: Unexpected token, expected '=>'. */
 /* @@? 16:37 Error Syntax error ESY0228: Unexpected token, expected '>'. */
 /* @@? 16:37 Error Syntax error ESY0227: Unexpected token '>'. */

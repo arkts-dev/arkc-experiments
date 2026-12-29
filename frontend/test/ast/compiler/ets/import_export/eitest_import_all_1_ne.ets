@@ -17,5 +17,3 @@ import * as ns from "./eitest_import_all_2_ne"
 const f: ns.qw.Root.Foo = {x:10}
 
 /* @@? 17:13 Error Semantic error ESE0070: 'qw' type does not exist. */
-/* @@? 17:16 Error Semantic error ESE0070: 'Root' type does not exist. */
-/* @@? 17:21 Error Semantic error ESE0070: 'Foo' type does not exist. */

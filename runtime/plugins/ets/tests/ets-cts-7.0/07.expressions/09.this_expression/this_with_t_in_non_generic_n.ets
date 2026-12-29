@@ -18,7 +18,6 @@ desc: A compile-time error occurs if the qualified this expression occurs in a c
 tags: [compile-only, negative]
 expected_out: 
   - "Syntax error ESY0316: Hard keyword 'this' cannot be used as identifier"
-  - "Syntax error ESY0224: Identifier expected, got 'this'."
 ---*/
 
 class T {}

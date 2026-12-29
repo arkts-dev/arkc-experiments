@@ -54,6 +54,87 @@ def check_mandatory(root, expected, sdk_path, source, line=-1):
         assert codes(output) == [expected], (variant, output)
 
 
+def check_parser_recovery(root):
+    # The next declaration must still be checked, even if the invalid syntax is nested.
+    cases = [
+        ("type X<T> = T extends number ? T : T extends string ? string : boolean", "ESY234660"),
+        ("type X<T> = Array<T extends (infer U)[] ? U : T>", "ESY234660"),
+        ("type X<T> = [T, T] extends [string, string] ? true : false", "ESY234660"),
+        ("type X = [int, string?]", "ESY771384"),
+        ("function f(a: Object) {}\nf(class C { value: int = 1 })", "ESY427078"),
+        ("class C {}\nlet value = C[]", "ESY15348"),
+        ("function f(a: int[]) { a?.[] }", "ESY15348"),
+        ("function f(a: int[]) { a?.b[].foo() }", "ESY15348"),
+        ("type X<T> = T extends", "ESY234660"),
+        ("type X<T> = T extends string ? T :", "ESY234660"),
+        ("type X<T> = T extends { key: string; value: int } ? T : never", "ESY234660"),
+        ("try {} catch (e: Missing) {}", "ESY477937"),
+        ("function f(x?: string = 's') {}", "ESY0216"),
+        ("function f(x: [[int, int], int]) { let [[a, b], c] = x }", "ESY385758"),
+        ("function f(of: boolean) { for (let x; of; ) { break } }", "ESY0105"),
+        ("function f() { for (const x: int; ; ) { break } }", "ESY0100"),
+        ("class C { static constructor() {} }", "ESY0201"),
+        ("let a: Array<any>", "ESY102460"),
+        ("let x: unknown", "ESY102460"),
+        ("let x = 's' as const", "ESY0311"),
+        ("type Bad = Awaited<1 ? number : string>", "ESY0138"),
+        ("type FixedArray = number", "ESY0242"),
+    ]
+    for index, (source, error) in enumerate(cases):
+        path = root / f"grammar{index}.ets"
+        source += '\nlet marker: int = "wrong"'
+        early = compile_source(path, source, "--exit-before-phase=ScopesInitPhase")
+        assert codes(early) == [error], (source, early)
+        full = compile_source(path, source)
+        assert codes(full) == [error, "ESE0318"], (source, full)
+
+    for access in ["a?.[4)", "a?.b[c"]:
+        source = f'function f(a: int[]) {{ {access} }}\nlet marker: int = "wrong"'
+        output = compile_source(root / "access.ets", source)
+        assert "ESY0228" in codes(output) and "ESE0318" in codes(output), output
+
+    output = compile_source(root / "base.ets", """class A<T> { constructor(v: T) {} }
+class B extends A<Missing> { constructor() { super(1) } }
+class C extends Missing { constructor() { super(unknownName) } }
+class D { constructor() { super(1) } }
+""")
+    assert codes(output) == ["ESE0371", "ESE0371", "ESE0143", "ESE0124"], output
+
+    output = compile_source(root / "arrays.ets", """let a: Missing = []
+function f() {
+    let b: Missing = []
+    let c: Missing = [unresolved()]
+    b = []
+}""")
+    assert codes(output) == ["ESE0371", "ESE0371", "ESE0371", "ESE0143"], output
+
+    output = compile_source(root / "failed-targets.ets", """@missing.Anno()
+class C {}
+@C()
+class D {}
+function replace(xs: readonly int[][]) { xs[0] = [] }
+""")
+    assert codes(output) == ["ESE0371", "ESE0067", "ESE0058"], output
+
+    output = compile_source(root / "typed.ets", """function f(...xs: int) {}
+function g(s: string) { let [c] = s }
+let x: Awaited
+let y: ValueArray
+class B { x: int = 1 }
+class D extends B { x: Missing = 1 }
+""")
+    assert codes(output) == ["ESE1320121", "ESE324680", "ESE0223", "ESE0223", "ESE0371"], output
+    assert "Type 'Awaited'" in output and "Type 'ValueArray'" in output, output
+
+    output = compile_source(root / "jump.ets", """function f(x: boolean) {
+    break
+    continue
+    continue missing
+    while (x) { label: switch (x) { default: continue label } }
+}""")
+    assert codes(output) == ["ESE0161", "ESE0161", "ESE0143", "ESE843723"], output
+
+
 def check_publication(root):
     root.mkdir()
     source = root / "library.ets"
@@ -160,6 +241,7 @@ def check_project_publication(root):
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
+    check_parser_recovery(root / "parser")
     check_publication(root / "outputs")
     check_project_publication(root / "project")
     ambient = "api/@ohos.app.ability.AbilityConstant.d.ets"

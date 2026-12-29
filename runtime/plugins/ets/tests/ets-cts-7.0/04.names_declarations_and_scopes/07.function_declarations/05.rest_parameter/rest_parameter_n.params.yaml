@@ -49,13 +49,13 @@ cases:
       foo(...p: Object): Object
     def: |-
       return new Object();
-    expected: "Syntax error ESY0193: Rest parameter should be either array or tuple type."
+    expected: "Semantic error ESE1320121: A rest parameter must have an array or tuple type."
 
   - sig: |-
       foo(...p: int): int
     def: |-
       return 1;
-    expected: "Syntax error ESY0193: Rest parameter should be either array or tuple type."
+    expected: "Semantic error ESE1320121: A rest parameter must have an array or tuple type."
 
   # 5. missing type
   - sig: |-
@@ -68,7 +68,7 @@ cases:
       foo(a: int, ...p): int
     def: |-
       return a;
-    expected: "Syntax error ESY0193: Rest parameter should be either array or tuple type."
+    expected: "Semantic error ESE1320121: A rest parameter must have an array or tuple type."
 
   # 7. same name parameters
   - sig: |-

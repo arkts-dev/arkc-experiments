@@ -25,5 +25,5 @@ function main(){
 
 /* @@? 23:30 Error Syntax error ESY150811: Annotation usage must have parentheses when used in front of a parenthesized type. */
 /* @@? 23:30 Error Syntax error ESY0227: Unexpected token '('. */
-/* @@? 23:31 Error Syntax error ESY0318: Class cannot be used as object. */
-/* @@? 23:34 Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@? 23:31 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@? 23:34 Error Semantic error ESE395839: Class cannot be used as an object. */

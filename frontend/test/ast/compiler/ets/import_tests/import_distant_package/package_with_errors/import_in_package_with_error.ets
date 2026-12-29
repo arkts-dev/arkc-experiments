@@ -23,4 +23,4 @@ function bar(x: notInit) { (=_=) }
 /* @@? import_in_package_with_error.ets:20:29 Error Syntax error ESY0227: Unexpected token '='. */
 /* @@? import_in_package_with_error.ets:20:30 Error Syntax error ESY0228: Unexpected token, expected ')'. */
 /* @@? import_in_package_with_error.ets:20:32 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? distant_package.ets:22:22 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
+/* @@? distant_package.ets:22:14 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */

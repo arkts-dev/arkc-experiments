@@ -20,4 +20,3 @@ function replace(rows: (readonly int[])[]): void {
 }
 
 /* @@? 19:5 Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
-/* @@? 19:5 Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */

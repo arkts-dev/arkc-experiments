@@ -34,5 +34,5 @@ class A{
 /* @@? 24:6 Error Semantic error ESE0043: Annotation 'ClassAuthor' requires multiple fields to be specified. */
 /* @@? 27:6 Error Semantic error ESE0044: The required field 'au' must be specified. Fields without default values cannot be omitted. */
 /* @@? 27:19 Error Semantic error ESE0045: The parameter 'authorName' does not match any declared property in the annotation 'ClassAuthor'. */
-/* @@? 28:9 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 28:9 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 38:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

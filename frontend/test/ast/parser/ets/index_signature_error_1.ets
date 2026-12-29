@@ -14,7 +14,7 @@
  */
 
 class StringArray {
-  [/* @@ label1 */index: number]: string
+  /* @@ label1 */[index: number]: string
 }
 function getStringArray(): StringArray {
   return /* @@ label2 */["a", "b", "c"]
@@ -23,6 +23,6 @@ let myArray: StringArray = getStringArray()
 let secondItem = /* @@ label3 */myArray[1]
 
 
-/* @@@ label1 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@@ label1 Error Syntax error ESY97169: Index signatures are not supported. */
 /* @@@ label2 Error Semantic error ESE0091: Type 'Array<String>' is not compatible with the enclosing method's return type 'StringArray' */
 /* @@@ label3 Error Semantic error ESE0250: Object type doesn't have proper index access method. */

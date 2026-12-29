@@ -17,22 +17,22 @@ cases:
   - use: |-
       let res: int|undefined = A?.no_params_with_return()
     stdout: |-
-      "Syntax error ESY0318: Class cannot be used as object." 
+      "Semantic error ESE395839: Class cannot be used as an object."
 
   - use: |-
       let res: int|undefined = A?.with_params_with_return(1)
     stdout: |-
-      "Syntax error ESY0318: Class cannot be used as object." 
+      "Semantic error ESE395839: Class cannot be used as an object."
 
   - use: |-
       A?.with_params_no_return(1)
     stdout: |-
-      "Syntax error ESY0318: Class cannot be used as object." 
+      "Semantic error ESE395839: Class cannot be used as an object."
 
   - use: |-
       A?.no_params_no_return()
     stdout: |-
-      "Syntax error ESY0318: Class cannot be used as object." 
+      "Semantic error ESE395839: Class cannot be used as an object."
 
   - use: |-
       let cond: boolean = Math.random() > 0.5
@@ -47,7 +47,7 @@ cases:
     use: |-
       let res: int|undefined = B?.no_params_with_return()
     stdout: |-
-      "Syntax error ESY0318: Class cannot be used as object." 
+      "Semantic error ESE395839: Class cannot be used as an object."
 
   - decl: |-
       class B extends A {}

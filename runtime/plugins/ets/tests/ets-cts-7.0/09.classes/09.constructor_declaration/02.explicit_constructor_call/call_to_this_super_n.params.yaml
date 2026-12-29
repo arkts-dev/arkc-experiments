@@ -94,9 +94,9 @@ cases:
     - stmt: |-
         this.super(this.childField2)
       expected_out: |-
-        Syntax error ESY0224: Identifier expected, got 'super'.
+        Syntax error ESY0316: Hard keyword 'super' cannot be used as identifier
 
     - stmt: |-
         this.super(this.childMethod2())
       expected_out: |-
-        Syntax error ESY0224: Identifier expected, got 'super'.
+        Syntax error ESY0316: Hard keyword 'super' cannot be used as identifier

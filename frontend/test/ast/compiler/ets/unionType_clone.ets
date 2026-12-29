@@ -31,7 +31,7 @@ function castValueKoBoolean(value ?: boolect) {
 /* @@? 21:5 Error Semantic error ESE0143: Unresolved reference xml */
 /* @@? 21:36 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 21:36 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 21:38 Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@? 21:38 Error Semantic error ESE395839: Class cannot be used as an object. */
 /* @@? 21:38 Error Syntax error ESY0227: Unexpected token 'Object'. */
 /* @@? 21:44 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 21:46 Error Syntax error ESY0227: Unexpected token '{'. */

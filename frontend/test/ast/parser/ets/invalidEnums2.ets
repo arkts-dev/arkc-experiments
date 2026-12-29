@@ -33,5 +33,5 @@ enum Eshort: short  {
     Str2
 }
 
-/* @@? 18:12 Error Syntax error ESY0276: All items of non-Integer enumeration should be explicitly initialized. */
-/* @@? 23:12 Error Syntax error ESY0276: All items of non-Integer enumeration should be explicitly initialized. */
+/* @@? 18:12 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */
+/* @@? 23:12 Error Semantic error ESE147809: Every member of a non-integer enum requires an initializer. */

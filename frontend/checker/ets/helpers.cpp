@@ -557,8 +557,9 @@ bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression
         LogError(diagnostic::MEMBER_OF_OBJECT_LIT, {}, expr->Start());
     }
 
-    if (annotationType != nullptr && annotationType->HasTypeFlag(TypeFlag::TYPE_ERROR)) {
-        return false;
+    if (annotationType != nullptr && annotationType->IsTypeError()) {
+        // Non-empty arrays can still be checked without a contextual element type.
+        return init->IsArrayExpression() && !init->AsArrayExpression()->Elements().empty();
     }
 
     if (annotationType == nullptr) {

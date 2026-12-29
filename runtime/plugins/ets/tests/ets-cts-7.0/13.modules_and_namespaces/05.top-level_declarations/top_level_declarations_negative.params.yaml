@@ -45,13 +45,13 @@ cases:
   
 # 10 Incorrect conditional types
   - type: "type InvalidConditional = T extends ? string : number;"
-    exp_out: "Semantic error ESE0371: Cannot find type 'T'."
+    exp_out: "Syntax error ESY234660: Conditional types are not supported."
   
 # 11-12 Errors in async functions
   - type: "async function badAsync(): string { return 'data'; }"
     exp_out: "Semantic error ESE0001: Return type of async function must be 'Promise'."
   - type: "async function missingAwait(): Promise<string> { return Promise; }"
-    exp_out: "Syntax error ESY0318: Class cannot be used as object."
+    exp_out: "Semantic error ESE395839: Class cannot be used as an object."
   
 # 13 Readonly violation
   - type: "interface Point { readonly x: number; } let p: Point = { x: 1 }; p.x = 2;"
@@ -123,9 +123,9 @@ cases:
   
 # 33-34 Invalid enum values
   - type: "enum BadEnum { A = computedValue }"
-    exp_out: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+    exp_out: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
   - type: "enum AnotherBad { A = {} }"
-    exp_out: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+    exp_out: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
   
 # 35-36 Type assertion errors
   - type: "let x = 'hello' as number;"

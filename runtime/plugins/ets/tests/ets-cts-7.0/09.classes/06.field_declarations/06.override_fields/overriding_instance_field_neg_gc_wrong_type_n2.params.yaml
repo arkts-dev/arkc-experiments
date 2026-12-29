@@ -13,8 +13,8 @@
 
 cases:
   - {base_type: "A<T>", override_type: "B<T>",
-      expected_out: "Semantic error ESE52491: f in D cannot override f in Base because overriding type is not compatible with the base type."}
+      expected_out: "Semantic error ESE52491: Field 'f' in 'D' has type 'B<T>'. The inherited field in 'Base' has type 'A<T>'."}
   - {base_type: "B<T>", override_type: "A<T>",
-      expected_out: "Semantic error ESE52491: f in D cannot override f in Base because overriding type is not compatible with the base type."}
+      expected_out: "Semantic error ESE52491: Field 'f' in 'D' has type 'A<T>'. The inherited field in 'Base' has type 'B<T>'."}
   - {base_type: "B<T>", override_type: "C<T>",
-      expected_out: "Semantic error ESE52491: f in D cannot override f in Base because overriding type is not compatible with the base type."}
+      expected_out: "Semantic error ESE52491: Field 'f' in 'D' has type 'C<T>'. The inherited field in 'Base' has type 'B<T>'."}

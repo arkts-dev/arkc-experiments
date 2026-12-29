@@ -24,4 +24,4 @@ enum Color {
 
 
 /* @@@ label Error Semantic error ESE0350: Class 'Date' is already defined with different type. */
-/* @@@ label1 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@@ label1 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */

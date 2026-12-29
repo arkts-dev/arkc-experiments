@@ -1485,7 +1485,7 @@ static bool NeedsArgumentContext(ir::Expression const *argument)
            argument->IsConditionalExpression();
 }
 
-static void CheckRejectedArguments(Checker *checker, ArenaVector<ir::Expression *> const &arguments)
+void CheckRejectedArguments(Checker *checker, ArenaVector<ir::Expression *> const &arguments)
 {
     // A rejection can leave later arguments unchecked. Keep independent errors,
     // but do not infer a callback or object literal without a parameter type.

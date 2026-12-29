@@ -852,7 +852,7 @@
               "loc": {
                 "start": {
                   "line": 29,
-                  "column": 19,
+                  "column": 3,
                   "program": "ambient_object_iterable_api.d.ets"
                 },
                 "end": {
@@ -877,7 +877,7 @@
                   "loc": {
                     "start": {
                       "line": 29,
-                      "column": 19,
+                      "column": 3,
                       "program": "ambient_object_iterable_api.d.ets"
                     },
                     "end": {
@@ -968,7 +968,7 @@
             "loc": {
               "start": {
                 "line": 29,
-                "column": 19,
+                "column": 3,
                 "program": "ambient_object_iterable_api.d.ets"
               },
               "end": {

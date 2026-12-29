@@ -98,12 +98,6 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
         return;
     }
 
-    if (ident->Variable()->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)) {
-        if (callExpr->Callee()->Variable() != nullptr && callExpr->Callee()->Variable()->Name().Is("with")) {
-            LogError(diagnostic::ERROR_ARKTS_NO_WITH, callExpr->Start());
-        }
-    }
-
     if (ident->Variable()->HasFlag(varbinder::VariableFlags::CLASS) && callExpr->Callee() != ident &&
         callExpr->Callee() != ident->Parent()) {
         std::ignore = TypeError(ident, diagnostic::CLASS_AS_OBJ, {ident->ToString()}, ident->Start());

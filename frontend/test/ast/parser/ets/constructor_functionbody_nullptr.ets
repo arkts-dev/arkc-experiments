@@ -18,4 +18,4 @@ class A {
 }
 
 
-/* @@? 17:14 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 17:14 Error Semantic error ESE0017: A concrete function or method requires a body. */

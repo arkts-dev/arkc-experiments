@@ -86,7 +86,7 @@ let test3: ComplexType<string>;
 /* @@? 38:48 Error Semantic error ESE0144: Type name 'string' used in the wrong context */
 /* @@? 38:54 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 41:19 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@? 41:22 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@? 41:22 Error Syntax error ESY97169: Index signatures are not supported. */
 /* @@? 41:24 Error Syntax error ESY0227: Unexpected token 'in'. */
 /* @@? 41:21 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 41:32 Error Syntax error ESY0227: Unexpected token ']'. */
@@ -109,11 +109,11 @@ let test3: ComplexType<string>;
 /* @@? 61:29 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 61:30 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 62:13 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@? 62:16 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@? 62:16 Error Syntax error ESY97169: Index signatures are not supported. */
 /* @@? 62:18 Error Syntax error ESY0227: Unexpected token 'in'. */
 /* @@? 62:22 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 62:22 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 62:23 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 62:35 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 62:36 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@? 62:36 Error Syntax error ESY97169: Index signatures are not supported. */
 /* @@? 62:37 Error Syntax error ESY0227: Unexpected token ']'. */

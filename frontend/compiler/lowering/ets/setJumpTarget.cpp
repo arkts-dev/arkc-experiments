@@ -37,13 +37,14 @@ void ValidateJumpTarget(varbinder::Binder *binder, ir::AstNode const *node)
     auto *context = binder->GetContext();
     if (destination == nullptr) {
         if (label == nullptr) {
-            LogError(context, diagnostic::FLOW_REDIRECTION_INVALID_CTX, {}, node->Start());
+            LogError(context, diagnostic::FLOW_REDIRECTION_INVALID_CTX,
+                     {continues ? "continue" : "break", continues ? "loop" : "loop or switch"}, node->Start());
         } else if (!label->IsErrorPlaceHolder()) {
             LogError(context, diagnostic::UNRESOLVED_REF, {label->Name()}, label->Start());
         }
     } else if (continues && destination->IsLabelledStatement() &&
                destination->AsLabelledStatement()->ContinueTarget() == nullptr) {
-        LogError(context, diagnostic::ILLEGALE_CONTINUE, {}, node->Start());
+        LogError(context, diagnostic::CONTINUE_NON_LOOP, {label->Name()}, label->Start());
     }
 }
 

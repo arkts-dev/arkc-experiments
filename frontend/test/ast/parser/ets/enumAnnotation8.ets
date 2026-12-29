@@ -19,4 +19,4 @@ enum Item: customInt{
 	A = 1
 }
 
-/* @@? 18:12 Error Syntax error ESY0327: Unsupported enum type annotation. Supported enum types are: integral types, floating point types and string. */
+/* @@? 18:12 Error Semantic error ESE769229: An enum requires a numeric or string base type. */

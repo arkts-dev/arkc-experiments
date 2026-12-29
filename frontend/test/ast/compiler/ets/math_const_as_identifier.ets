@@ -28,5 +28,3 @@ function foo1() {
 /* @@? 22:9 Error Semantic error ESE0351: Variable 'Infinity' has already been declared. */
 /* @@? 22:20 Error Semantic error ESE0143: Unresolved reference test */
 /* @@? 23:9 Error Syntax error ESY0316: Hard keyword 'undefined' cannot be used as identifier */
-/* @@? 23:9 Error Syntax error ESY0224: Identifier expected, got 'undefined'. */
-/* @@? 24:1 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */

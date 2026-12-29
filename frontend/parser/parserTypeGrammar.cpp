@@ -521,19 +521,6 @@ ir::Expression *Parser::ParseQualifiedName(ExpressionParseFlags flags)
     return expr;
 }
 
-ir::Expression *Parser::ParseLiteralIndent(ir::Expression *typeName, ExpressionParseFlags flags,
-                                           const lexer::SourcePosition &startLoc)
-{
-    if ((flags & ExpressionParseFlags::POTENTIAL_CLASS_LITERAL) != 0 &&
-        Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS) {
-        typeName->SetRange({startLoc, Lexer()->GetToken().End()});
-        return typeName;
-    }
-
-    LogError(diagnostic::ID_EXPECTED);
-    return AllocBrokenExpression(Lexer()->GetToken().Loc());
-}
-
 ir::Expression *Parser::ParseQualifiedReference(ir::Expression *typeName, ExpressionParseFlags flags)
 {
     lexer::SourcePosition startLoc = typeName->Start();
@@ -550,10 +537,6 @@ ir::Expression *Parser::ParseQualifiedReference(ir::Expression *typeName, Expres
         } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT) {
             propName = ParseIdentifierFormatPlaceholder(std::nullopt);
         } else if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-            if ((flags & ExpressionParseFlags::POTENTIAL_CLASS_LITERAL) != 0 &&
-                Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS) {
-                return ParseLiteralIndent(typeName, flags, startLoc);
-            }
             LogError(diagnostic::ID_EXPECTED);
             propName = AllocBrokenExpression(Lexer()->GetToken().Loc());
         } else {
@@ -586,7 +569,8 @@ ir::AstNode *Parser::ParseTypeParameterInstantiationImpl(TypeAnnotationParsingOp
     ir::TypeArgumentBuilder params;
 
     while (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_GREATER_THAN) {
-        TypeAnnotationParsingOptions tmpOptions = *options &= ~TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE;
+        auto tmpOptions = *options;
+        tmpOptions &= ~TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE;
         // Need to parse correctly the cases like `x: T|C<T|U>`
         tmpOptions &= ~TypeAnnotationParsingOptions::DISALLOW_UNION;
         ir::TypeNode *currentParam = ParseTypeAnnotation(&tmpOptions);
@@ -595,6 +579,9 @@ ir::AstNode *Parser::ParseTypeParameterInstantiationImpl(TypeAnnotationParsingOp
             return nullptr;
         }
 
+        if (currentParam->IsBrokenTypeNode() && (*options & TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT) != 0) {
+            SkipInvalidTypeTail();
+        }
         params.push_back(currentParam);
 
         switch (Lexer()->GetToken().Type()) {

@@ -28,7 +28,7 @@ cases:
       check: arktest.assertEQ(a[4], 0)
 
     - decl: FixedArray(5,0)
-      exp_out: "Semantic error ESE0277: FixedArray<T> must have only one type parameter."
+      exp_out: "Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument."
 
     - decl: FixedArray<boolean>(5,0)
       exp_out: "Semantic error ESE0318: Type 'Int' cannot be assigned to type 'Boolean'"

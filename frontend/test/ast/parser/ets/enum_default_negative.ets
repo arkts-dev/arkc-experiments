@@ -25,13 +25,13 @@ enum D {
     a = 9?(1)
 }
 
-/* @@? 17:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@? 17:9 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */
 /* @@? 17:10 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 18:1 Error Syntax error ESY0228: Unexpected token, expected ')'. */
 /* @@? 20:1 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
 /* @@? 21:9 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 21:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
-/* @@? 25:9 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@? 21:9 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */
+/* @@? 25:9 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */
 /* @@? 26:1 Error Syntax error ESY0228: Unexpected token, expected ':'. */
 /* @@? 38:1 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
 /* @@? 38:1 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */

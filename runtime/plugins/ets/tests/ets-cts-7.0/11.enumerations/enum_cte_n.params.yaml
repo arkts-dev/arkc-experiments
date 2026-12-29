@@ -362,25 +362,32 @@ cases:
     check_variants:
       - decl_data: |-
           enum Enum { A = 5.5 }
+        error: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
       - decl_data: |-
           enum Enum { A = 5.5f }
+        error: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
       - decl_data: |-
           enum Enum { A = c'5' }
+        error: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
       - decl_data: |-
           enum Enum { A = 5n }
+        error: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
       - decl_data: |-
           enum Enum { A = null }
+        error: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
       - decl_data: |-
           enum Enum { A = undefined }
+        error: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
       - decl_data: |-
           const tuple: [int, int] = [5, 10]
           enum Enum { A = tuple }
+        error: "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
     decl: |-
       [decl_data]
     logic: ""
     stdout:
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "[error]"
     test_suffix: "weibt"
     ids: "74-80"
 
@@ -415,7 +422,7 @@ cases:
     logic: ""
     stdout:
       - |-
-        "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer."
     test_suffix: "leibt1"
     ids: "83-85"
 

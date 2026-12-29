@@ -55,7 +55,7 @@ interface I1 {
 /* @@? 20:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 21:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 22:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
-/* @@? 22:27 Error Syntax error ESY0132: Not enable default value with default undefined. */
+/* @@? 22:14 Error Syntax error ESY0216: A parameter cannot have both '?' and an initializer. */
 /* @@? 23:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 24:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 25:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
@@ -65,7 +65,7 @@ interface I1 {
 /* @@? 32:21 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 33:21 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 34:21 Error Syntax error ESY13534: Setter cannot have optional parameter. */
-/* @@? 34:34 Error Syntax error ESY0132: Not enable default value with default undefined. */
+/* @@? 34:21 Error Syntax error ESY0216: A parameter cannot have both '?' and an initializer. */
 /* @@? 35:21 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 36:21 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 37:21 Error Syntax error ESY13534: Setter cannot have optional parameter. */
@@ -75,7 +75,7 @@ interface I1 {
 /* @@? 44:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 45:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 46:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
-/* @@? 46:27 Error Syntax error ESY0132: Not enable default value with default undefined. */
+/* @@? 46:14 Error Syntax error ESY0216: A parameter cannot have both '?' and an initializer. */
 /* @@? 47:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 48:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */
 /* @@? 49:14 Error Syntax error ESY13534: Setter cannot have optional parameter. */

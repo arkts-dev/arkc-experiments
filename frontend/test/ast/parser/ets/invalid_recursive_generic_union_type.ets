@@ -14,9 +14,9 @@
  */
 
 // Recover through the complete result type, including its type arguments.
-type Container<T> = T | /* @@ literal */{ [/* @@ key */i: string]: Container<T> };
+type Container<T> = T | /* @@ literal */{ /* @@ key */[i: string]: Container<T> };
 
 namespace Test1 {}
 
 /* @@@ literal Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@@ key Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@@ key Error Syntax error ESY97169: Index signatures are not supported. */

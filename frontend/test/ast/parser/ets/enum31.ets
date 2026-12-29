@@ -26,4 +26,4 @@ enum ColorC {
 
 
 /* @@? 19:11 Error Semantic error ESE0046: Type 'Color' is not compatible with type 'String' at index 2 */
-/* @@? 23:11 Error Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type. */
+/* @@? 23:11 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */

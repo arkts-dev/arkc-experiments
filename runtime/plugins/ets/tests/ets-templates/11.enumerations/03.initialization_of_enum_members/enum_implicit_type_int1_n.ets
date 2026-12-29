@@ -25,7 +25,7 @@
 desc: {{c.desc}}
 params: {{c.params}}
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+expected_out: "{{c.expected}}"
 test_suffix: "{{c.test_suffix}}_{{decl_id}}_{{scl_id}}_{{c.ids}}"
 ---*/
 

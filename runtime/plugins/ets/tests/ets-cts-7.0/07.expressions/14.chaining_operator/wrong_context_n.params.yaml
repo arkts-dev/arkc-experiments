@@ -412,4 +412,4 @@ cases:
       use: |-
         Calculator?.add(1, 2)
       stdout: |-
-        "Syntax error ESY0318: Class cannot be used as object."
+        "Semantic error ESE395839: Class cannot be used as an object."

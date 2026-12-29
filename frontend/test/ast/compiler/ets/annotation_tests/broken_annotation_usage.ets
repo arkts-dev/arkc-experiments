@@ -17,5 +17,3 @@
 class A{}
 
 /* @@? 16:2 Error Semantic error ESE0371: Cannot find type 'ns'. */
-/* @@? 16:5 Error Semantic error ESE0070: 'Anno' type does not exist. */
-/* @@? 16:5 Error Semantic error ESE0067: 'Anno' is not an annotation. */

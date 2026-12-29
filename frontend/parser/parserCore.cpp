@@ -106,8 +106,6 @@ void Parser::LogIfPrivateIdent(ClassElementDescriptor *desc, const diagnostic::D
     }
 }
 
-void Parser::CheckIfStaticConstructor([[maybe_unused]] ir::ModifierFlags flags) {}
-
 // NOLINTNEXTLINE(google-default-arguments)
 
 void Parser::ValidateClassSetter([[maybe_unused]] ClassElementDescriptor *desc,
@@ -580,8 +578,9 @@ ir::Identifier *Parser::HandleEmptyTokenNameError(const lexer::Token &token, lex
         LogError(diagnostic::LITERAL_VALUE_IDENT, {token.ToString()}, tokenStart);
     } else if (token.IsKeyword()) {
         LogError(diagnostic::HARD_KEYWORD_IDENT, {token.ToString()}, tokenStart);
+    } else {
+        LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {TokenToString(tokenType)}, tokenStart);
     }
-    LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {TokenToString(tokenType)}, tokenStart);
     lexer_->NextToken();
     return AllocBrokenExpression(tokenStart);
 }
@@ -597,7 +596,7 @@ ir::Identifier *Parser::ExpectIdentifier([[maybe_unused]] bool isReference, bool
         }
     }
 
-    auto const &tokenStart = token.Start();
+    auto const tokenStart = token.Start();
     if (auto *errorIdent = ValidateIdentifierAndReportErrors(token, isUserDefinedType, options, tokenStart);
         errorIdent != nullptr) {
         return errorIdent;
@@ -611,7 +610,7 @@ ir::Identifier *Parser::ExpectIdentifier([[maybe_unused]] bool isReference, bool
         // Special case for processing of special '[Symbol.iterator]` identifier using in stdlib.
         tokenName = ParseSymbolIteratorIdentifier();
         if (tokenName.Empty()) {
-            LogError(diagnostic::ERROR_ARKTS_NO_PROPERTIES_BY_INDEX, {});
+            LogError(diagnostic::INDEX_SIGNATURE, {}, tokenStart);
             SkipIndexSignature();
             return AllocBrokenExpression(Lexer()->GetToken().Start());
         }

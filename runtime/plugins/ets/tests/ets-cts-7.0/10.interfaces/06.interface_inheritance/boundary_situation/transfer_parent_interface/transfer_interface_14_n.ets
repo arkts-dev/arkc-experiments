@@ -16,7 +16,7 @@
 /*---
 desc: Null interfaces and conditional types.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0144: Interface name 'EmptyInterface' used in the wrong context"
+expected_out: "Syntax error ESY234660: Conditional types are not supported."
 ---*/
 
 interface ParentInterface {

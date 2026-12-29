@@ -183,8 +183,8 @@
                                   "program": "switch_alive_4.ets"
                                 },
                                 "end": {
-                                  "line": 20,
-                                  "column": 7,
+                                  "line": 19,
+                                  "column": 9,
                                   "program": "switch_alive_4.ets"
                                 }
                               }
@@ -197,8 +197,8 @@
                               "program": "switch_alive_4.ets"
                             },
                             "end": {
-                              "line": 20,
-                              "column": 7,
+                              "line": 19,
+                              "column": 9,
                               "program": "switch_alive_4.ets"
                             }
                           }
@@ -232,8 +232,8 @@
                                   "program": "switch_alive_4.ets"
                                 },
                                 "end": {
-                                  "line": 22,
-                                  "column": 3,
+                                  "line": 21,
+                                  "column": 9,
                                   "program": "switch_alive_4.ets"
                                 }
                               }
@@ -246,8 +246,8 @@
                               "program": "switch_alive_4.ets"
                             },
                             "end": {
-                              "line": 22,
-                              "column": 3,
+                              "line": 21,
+                              "column": 9,
                               "program": "switch_alive_4.ets"
                             }
                           }

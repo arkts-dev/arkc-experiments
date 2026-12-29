@@ -20,7 +20,7 @@ desc: |-
     • Explicit type is different from any numeric or string type.
 assert: Checking unsupported enum explicit type annotations
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0327: Unsupported enum type annotation. Supported enum types are: integral types, floating point types and string."
+expected_out: "Semantic error ESE769229: An enum requires a numeric or string base type."
 ---*/
 
 {{c.decl}}

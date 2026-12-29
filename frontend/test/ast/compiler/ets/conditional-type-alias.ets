@@ -17,8 +17,4 @@
 type X<T> = T extends number ? T : string
 
 
-/* @@? 17:15 Error Syntax error ESY0227: Unexpected token 'extends'. */
-/* @@? 17:15 Error Semantic error ESE136365: Conditional type aliases are not supported. Introduce a new type with constraints explicitly, or rewrite logic using Object! */
-/* @@? 17:23 Error Syntax error ESY0227: Unexpected token 'number'. */
-/* @@? 17:23 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
-/* @@? 17:32 Error Semantic error ESE0143: Unresolved reference T */
+/* @@? 17:15 Error Syntax error ESY234660: Conditional types are not supported. */

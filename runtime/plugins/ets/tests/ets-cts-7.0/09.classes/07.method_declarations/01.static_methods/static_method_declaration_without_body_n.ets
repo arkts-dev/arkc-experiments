@@ -18,7 +18,7 @@ desc: >-
     Static method declaration. Must have a body. Must have code block in the body.
     A method that is declared static is called a class method.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0017: Only abstract or native methods can't have body."
+expected_out: "Semantic error ESE0017: A concrete function or method requires a body."
 ---*/
 
 class A {

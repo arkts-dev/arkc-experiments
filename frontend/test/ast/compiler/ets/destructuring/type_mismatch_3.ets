@@ -27,5 +27,5 @@ function main() {
   [d, str] = bar();
 }
 
-/* @@? 26:15 Error Syntax error ESY0049: Invalid destructuring assignment target. */
-/* @@? 27:14 Error Syntax error ESY0049: Invalid destructuring assignment target. */
+/* @@? 26:15 Error Semantic error ESE324680: Destructuring requires an array or tuple, got 'String'. */
+/* @@? 27:14 Error Semantic error ESE324680: Destructuring requires an array or tuple, got 'Double'. */

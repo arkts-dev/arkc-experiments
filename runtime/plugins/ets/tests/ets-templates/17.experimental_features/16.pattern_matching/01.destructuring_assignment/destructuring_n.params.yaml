@@ -13,12 +13,12 @@
 
 ---
 cases:
-    - undefined
-    - 'null'
-    - 1
-    - 1.1
-    - new Object()
-    - new string()
-    - Color.Red
-    - foo()
-    - foo
+    - { expression: "undefined", type: "undefined" }
+    - { expression: "null", type: "null" }
+    - { expression: "1", type: "Int" }
+    - { expression: "1.1", type: "Double" }
+    - { expression: "new Object()", type: "Object" }
+    - { expression: "new string()", type: "String" }
+    - { expression: "Color.Red", type: "Color" }
+    - { expression: "foo()", type: "Array<Double>|[Double, Double]" }
+    - { expression: "foo", type: "(() => Array<Double>|[Double, Double])" }

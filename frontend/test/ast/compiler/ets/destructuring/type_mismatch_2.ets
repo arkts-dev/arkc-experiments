@@ -24,5 +24,5 @@ function main() {
   [d, str] = new A().str;
 }
 
-/* @@? 23:15 Error Syntax error ESY0049: Invalid destructuring assignment target. */
-/* @@? 24:14 Error Syntax error ESY0049: Invalid destructuring assignment target. */
+/* @@? 23:15 Error Semantic error ESE324680: Destructuring requires an array or tuple, got 'Double'. */
+/* @@? 24:14 Error Semantic error ESE324680: Destructuring requires an array or tuple, got 'String'. */

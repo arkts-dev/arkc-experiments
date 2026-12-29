@@ -40,7 +40,7 @@ cases:
     - decl: |-
           function foo(e?: string = 'abc') {} // CTE, ambiguity
       call: foo()
-      expected: "Syntax error ESY0132: Not enable default value with default undefined."
+      expected: "Syntax error ESY0216: A parameter cannot have both '?' and an initializer."
 #5
     - decl: |-
         // omitting different arguments
@@ -61,7 +61,7 @@ cases:
         }
       call: |-
         foo(0)
-      expected: "Syntax error ESY0132: Not enable default value with default undefined."
+      expected: "Syntax error ESY0216: A parameter cannot have both '?' and an initializer."
 #7
     - decl: |-
         type OptL = () => int
@@ -73,7 +73,7 @@ cases:
       call: |-
         const test = new OptionalMethodOwner
         arktest.assertEQ(0, test.test(1))
-      expected: "Syntax error ESY0132: Not enable default value with default undefined."
+      expected: "Syntax error ESY0216: A parameter cannot have both '?' and an initializer."
 #8
     - decl: |-
         type OptL = () => int
@@ -84,14 +84,14 @@ cases:
         }
       call: |-
         arktest.assertEQ(0, OptionalMethodOwner.test(1))
-      expected: "Syntax error ESY0132: Not enable default value with default undefined."
+      expected: "Syntax error ESY0216: A parameter cannot have both '?' and an initializer."
 #9
     - decl: |-
         //This form with the default value can be used only for functions or methods with an implementation body
         function foo(p: number | undefined = undefined)
         function foo(...p: Any[]): Any {}
       call: foo()
-      expected: "Semantic error ESE0017: Only abstract or native methods can't have body."
+      expected: "Semantic error ESE0017: A concrete function or method requires a body."
 #10
     - decl: |-
         //This form with the default value can be used only for functions or methods with an implementation body
@@ -102,7 +102,7 @@ cases:
       call: |-
         let test = new OMO
         test.foo()
-      expected: "Semantic error ESE0017: Only abstract or native methods can't have body."
+      expected: "Semantic error ESE0017: A concrete function or method requires a body."
 
 #11
     - decl: |-

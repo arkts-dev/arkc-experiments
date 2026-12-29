@@ -67,7 +67,6 @@
 #include "ir/base/spreadElement.h"
 #include "ir/base/templateElement.h"
 #include "ir/brokenTypeNode.h"
-#include "ir/ets/classLiteral.h"
 #include "ir/ets/destructuring.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/genericInstantiatedNode.h"
@@ -442,9 +441,10 @@ static void CheckOverriddenFieldImpl(ir::ClassProperty *st, Checker *checker, ir
                           {st->Id()->Name(), classDef->Ident()->Name(), superTypeName}, st->Start());
     }
 
-    if (!checker->Relation()->IsIdenticalTo(propVar->TsType(), st->TsType())) {
+    if (!ContainsTypeError(propVar->TsType()) && !ContainsTypeError(st->TsType()) &&
+        !checker->Relation()->IsIdenticalTo(propVar->TsType(), st->TsType())) {
         checker->LogError(diagnostic::INCOMPATIBLE_TYPE_FOR_OVERRIDE,
-                          {st->Id()->Name(), "", classDef->Ident()->Name(), propVar->Name(), "", superTypeName},
+                          {st->Id()->Name(), classDef->Ident()->Name(), st->TsType(), superTypeName, propVar->TsType()},
                           st->Start());
     }
 
@@ -855,16 +855,6 @@ checker::Type *NodeChecker::Check(ir::TemplateElement *expr)
 {
     Checker *checker = GetChecker();
     expr->SetTsType(checker->GlobalBuiltinStringType());
-    return expr->TsType();
-}
-
-checker::Type *NodeChecker::Check(ir::ClassLiteral *expr)
-{
-    Checker *checker = GetChecker();
-    auto *const literal = expr->Expr();
-
-    checker->LogError(diagnostic::UNSUPPORTED_CLASS_LITERAL, {}, literal->Start());
-    expr->SetTsType(checker->GlobalTypeError());
     return expr->TsType();
 }
 
@@ -2092,11 +2082,7 @@ static void ValidateResolvedProperty(Checker *checker, varbinder::LocalVariable 
 
     auto *newProp = target->GetProperty(checker, ident->Name(), newFlags, ident);
     if (newProp == nullptr) {
-        if (ident->Name() == "setPrototypeOf") {
-            checker->LogError(diagnostic::ERROR_ARKTS_NO_RUNTIME_PROTOTYPE_INHERITANCE, {}, ident->Start());
-        } else {
-            checker->LogError(diagnostic::PROPERTY_NONEXISTENT, {ident->Name(), target->Name()}, ident->Start());
-        }
+        checker->LogError(diagnostic::PROPERTY_NONEXISTENT, {ident->Name(), target->Name()}, ident->Start());
         return;
     }
 
@@ -2338,7 +2324,7 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
     }
     if (setter != nullptr && setter->IsExtensionAccessor() && expression->Parent()->IsAssignmentExpression() &&
         !expression->Parent()->Parent()->IsExpressionStatement()) {
-        checker->LogError(diagnostic::EXTENSION_GETTER_INVALID_CTX, {}, expression->Parent()->Start());
+        checker->LogError(diagnostic::EXTENSION_SETTER_VALUE, {}, expression->Parent()->Start());
     }
     if (getter != nullptr && getter->IsExtensionAccessor() && expression->Parent()->IsCallExpression() &&
         expression->Parent()->AsCallExpression()->Callee() == expression) {
@@ -2739,7 +2725,8 @@ static std::optional<varbinder::Variable *> ResolveAssignmentExpressionTarget(ir
     if (expr->Left()->IsMemberExpression()) {
         auto *member = expr->Left()->AsMemberExpression();
         auto *receiver = member->ReceiverType();
-        if (!expr->IsIgnoreConstAssign() && receiver != nullptr && receiver->HasTypeFlag(TypeFlag::READONLY)) {
+        if (!expr->IsIgnoreConstAssign() && !member->TsType()->IsTypeError() && receiver != nullptr &&
+            receiver->HasTypeFlag(TypeFlag::READONLY)) {
             checker->LogError(diagnostic::READONLY_PROPERTY_REASSIGN, {}, expr->Left()->Start());
         }
         return std::make_optional(expr->Left()->AsMemberExpression()->PropVar());
@@ -2790,19 +2777,8 @@ static void IsAmbiguousUnionInit(checker::UnionType *unionType, ir::Expression *
 
 static Type *CheckDestructuringTarget(Checker *checker, ir::Expression *target, Type *element, bool declaration)
 {
-    if (target->IsOmittedExpression()) {
-        return nullptr;
-    }
-    if (target->IsArrayPattern()) {
-        checker->LogError(diagnostic::NOT_IMPLEMENTED, {}, target->Start());
-        return nullptr;
-    }
-    if (target->IsRestElement()) {
-        checker->LogError(diagnostic::REST_UNSUPPORTED_IN_DESTRUCTURING, {}, target->Start());
-        return nullptr;
-    }
-    if (target->IsAssignmentPattern()) {
-        checker->LogError(diagnostic::DEFAULT_UNSUPPORTED_IN_DESTRUCTURING, {}, target->Start());
+    if (target->IsOmittedExpression() || target->IsArrayPattern() || target->IsRestElement() ||
+        target->IsAssignmentPattern()) {
         return nullptr;
     }
     if (declaration) {
@@ -2875,11 +2851,11 @@ static Type *CheckDestructuringExpression(Checker *checker, ir::Destructuring *p
         } else {
             analyzer.CheckNode(pattern);
         }
-        if (initializerType->IsTypeError()) {
-            return initializerType;
+        if (ContainsTypeError(initializerType)) {
+            return checker->GlobalTypeError();
         }
         if (tuple == nullptr) {
-            checker->LogError(diagnostic::INVALID_DESTRUCTURING_TARGET, {}, initializer->Start());
+            checker->LogError(diagnostic::DESTRUCTURING_SOURCE_TYPE, {initializerType}, initializer->Start());
         } else {
             checker->LogError(diagnostic::INVALID_DESTRUCTURING_INIT_SIZE, {tuple->GetTupleSize(), pattern->Size()},
                               initializer->Start());
@@ -3059,6 +3035,10 @@ static bool ShouldSkipContextualTypingForArrayLiteral(Checker *checker, Type *le
 
 static checker::Type *HandleSubstitution(Checker *checker, ir::AssignmentExpression *expr, Type *const leftType)
 {
+    if (leftType->IsTypeError() && expr->Right()->IsArrayExpression() &&
+        expr->Right()->AsArrayExpression()->Elements().empty()) {
+        return checker->InvalidateType(expr->Right());
+    }
     bool possibleInferredTypeOfArray =
         util::Helpers::IsArrayType(leftType) || leftType->IsTupleType() || leftType->IsUnionType();
     if (expr->Right()->IsArrayExpression() && possibleInferredTypeOfArray) {
@@ -3133,7 +3113,7 @@ checker::Type *NodeChecker::Check(ir::AwaitExpression *expr)
     const auto ancestor = util::Helpers::FindAncestorGivenByType(expr, ir::AstNodeType::SCRIPT_FUNCTION);
     const auto isAncestorAsync = (ancestor != nullptr) && (ancestor->AsScriptFunction()->IsDeclaredAsync());
     if (!isAncestorAsync) {
-        checker->LogError(diagnostic::AWAIT_IN_NON_ASYNC_DEPRECATED, {}, expr->Argument()->Start());
+        checker->LogError(diagnostic::AWAIT_OUTSIDE_ASYNC, {}, expr->Start());
     }
 
     return expr->SetTsType(checker->HandleAwaitedUtilityType(checker->Analyzer().CheckNode(expr->argument_)));
@@ -3411,10 +3391,6 @@ static Type *CheckClassCall(Checker *checker, ir::CallExpression *call, ObjectTy
 
 static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *calleeType)
 {
-    if (calleeType->IsTypeError()) {
-        return checker->GlobalTypeError();
-    }
-
     auto arrows = checker->Relation()->GetArrowTypes(expr->Callee()->TsType());
     if (arrows.empty() && calleeType->IsObjectType() && !expr->IsConstructorCall()) {
         if (auto *result = CheckClassCall(checker, expr, calleeType->AsObjectType()); result != nullptr) {
@@ -3538,6 +3514,7 @@ checker::Type *NodeChecker::Check(ir::CallExpression *expr)
 
     checker::Type *calleeType = checker->GetMemberLookupType(checker->Analyzer().CheckNode(expr->Callee()));
     if (calleeType->IsTypeError()) {
+        CheckRejectedArguments(checker, expr->Arguments());
         return checker->InvalidateType(expr);
     }
 
@@ -4735,6 +4712,14 @@ checker::Type *NodeChecker::Check(ir::SuperExpression *expr)
     }
 
     auto *owner = util::Helpers::GetContainingObjectType(expr);
+    if (owner != nullptr && owner->GetDeclNode()->IsClassDefinition()) {
+        auto *base = owner->GetDeclNode()->AsClassDefinition()->Super();
+        // Object keeps the hierarchy traversable after a failed base type. Its members and
+        // constructor are not the ones a source 'super' expression refers to.
+        if (base != nullptr && ContainsTypeError(base->TsType())) {
+            return checker->InvalidateType(expr);
+        }
+    }
     return expr->SetTsType(
         checker->CheckThisOrSuperAccess(expr, owner != nullptr ? owner->SuperType() : nullptr, "super"));
 }
@@ -5208,12 +5193,12 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
     checker->Analyzer().CheckNode(st->Expr());
 
     auto *baseName = st->GetBaseName();
-    if (baseName->Variable() == nullptr || !baseName->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
-        if (!baseName->IsErrorPlaceHolder()) {
-            checker->LogError(diagnostic::NOT_AN_ANNOTATION, {baseName->Name()}, baseName->Start());
-        }
-
-        ES2PANDA_ASSERT(checker->IsAnyError());
+    auto *binding = baseName->Variable();
+    if (binding == nullptr || baseName->IsErrorPlaceHolder()) {
+        return nullptr;
+    }
+    if (!binding->Declaration()->Node()->IsAnnotationDeclaration()) {
+        checker->LogError(diagnostic::NOT_AN_ANNOTATION, {baseName->Name()}, baseName->Start());
         return nullptr;
     }
 
@@ -5221,7 +5206,7 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
         checker->LogError(diagnostic::UNSAFE_VARIANCE_ONLY_IN_STDLIB, {}, st->Start());
     }
 
-    auto *annoDecl = baseName->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
+    auto *annoDecl = binding->Declaration()->Node()->AsAnnotationDeclaration();
     checker->Analyzer().CheckNode(annoDecl);
 
     ArenaUnorderedMap<util::StringView, ir::ClassProperty *> fieldMap {checker->Allocator()->Adapter()};
@@ -5417,19 +5402,6 @@ checker::Type *NodeChecker::Check(ir::ForOfStatement *const st)
     return nullptr;
 }
 
-static bool HasMissingInitOrType(ir::VariableDeclaration *varDecl, Checker *checker)
-{
-    for (auto *decl : varDecl->Declarators()) {
-        if (decl->Id()->IsIdentifier() && (decl->Id()->AsIdentifier()->TypeAnnotation() == nullptr) &&
-            (decl->Init() == nullptr)) {
-            auto *ident = decl->Id()->AsIdentifier();
-            checker->LogError(diagnostic::MISSING_INIT_OR_TYPE, {}, ident->Start());
-            return true;
-        }
-    }
-    return false;
-}
-
 checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
 {
     Checker *checker = GetChecker();
@@ -5437,12 +5409,6 @@ checker::Type *NodeChecker::Check(ir::ForUpdateStatement *st)
 
     if (st->Init() != nullptr) {
         checker->Analyzer().CheckNode(st->Init());
-        if (st->Init()->IsVariableDeclaration()) {
-            auto *varDecl = st->Init()->AsVariableDeclaration();
-            if (HasMissingInitOrType(varDecl, checker)) {
-                return checker->GlobalTypeError();
-            }
-        }
     }
 
     auto &analyzer = checker->Analyzer();
@@ -5689,14 +5655,6 @@ checker::Type *NodeChecker::Check(ir::ReturnStatement *st)
     ES2PANDA_ASSERT(ancestor->IsScriptFunction());
 
     auto *containingFunc = ancestor->AsScriptFunction();
-    auto const *owner = containingFunc->IsStaticBlock()
-                            ? util::Helpers::FindAncestorGivenByType(containingFunc, ir::AstNodeType::CLASS_DEFINITION)
-                            : nullptr;
-    // Module and namespace statements have no source return target. Lowering
-    // puts them in a static block, including blocks detached from a call.
-    if (owner != nullptr && owner->AsClassDefinition()->IsModule()) {
-        checker->LogError(diagnostic::RETURN_IN_FUN_BODY, {}, st->Start());
-    }
     containingFunc->AddFlag(ir::ScriptFunctionFlags::HAS_RETURN);
 
     if (containingFunc->Signature() == nullptr) {
@@ -6321,6 +6279,9 @@ checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
 
     Checker *checker = GetChecker();
     checker::Type *baseType = checker->Analyzer().CheckNode(expr->Left());
+    if (baseType->IsTypeError()) {
+        return checker->InvalidateType(expr);
+    }
     if (baseType->IsObjectType()) {
         auto searchName = expr->Right()->Name();
         auto *object = baseType->AsObjectType();

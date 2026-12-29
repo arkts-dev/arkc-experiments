@@ -30,23 +30,12 @@
 #include "ir/typeNode.h"
 
 #include <algorithm>
-#include <optional>
 #include <vector>
 
 namespace ark::es2panda::checker {
 
 static void ValidateReturnTypeUtilityType(Checker *checker, const Type *typeToValidate, const Type *baseType,
                                           const ir::TSTypeParameterInstantiation *typeParams);
-
-static std::optional<ir::TypeNode *> GetUtilityTypeTypeParamNode(
-    Checker *checker, const ir::TSTypeParameterInstantiation *const typeParams, const std::string_view &utilityTypeName)
-{
-    if (typeParams->Params().size() != 1) {
-        checker->LogError(diagnostic::UTIL_TYPE_INVALID_TYPE_PARAM_COUNT, {utilityTypeName}, typeParams->Start());
-        return std::nullopt;
-    }
-    return typeParams->Params()[0];
-}
 
 static bool HasUnresolvedRecursiveAlias(const Type *type)
 {
@@ -67,18 +56,9 @@ static bool HasUnresolvedRecursiveAlias(const Type *type)
 Type *Checker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantiation *const typeParams,
                                               const ir::Identifier *const ident)
 {
-    if (typeParams == nullptr) {
-        LogError(diagnostic::USING_RESERVED_NAME_AS_VARIABLE_OR_TYPE_NAME, {ident->Name().Utf8()}, ident->Start());
-        return GlobalTypeError();
-    }
-    const std::string_view &utilityType = ident->Name().Utf8();
-    std::optional<ir::TypeNode *> possiblyTypeParam = GetUtilityTypeTypeParamNode(this, typeParams, utilityType);
-    if (!possiblyTypeParam.has_value()) {
-        return GlobalTypeError();
-    }
-
-    Type *baseType = Analyzer().CheckNode(possiblyTypeParam.value());
-
+    ES2PANDA_ASSERT(typeParams != nullptr && typeParams->Params().size() == 1);
+    auto const utilityType = ident->Name().Utf8();
+    Type *baseType = Analyzer().CheckNode(typeParams->Params()[0]);
     if (baseType->IsTypeError()) {
         return baseType;
     }

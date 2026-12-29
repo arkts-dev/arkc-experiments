@@ -1020,20 +1020,30 @@ ir::ArrowFunctionExpression *Parser::ParsePotentialArrowExpression(ir::Expressio
     return nullptr;
 }
 
-ir::MemberExpression *Parser::ParseElementAccess(ir::Expression *primaryExpr, bool isOptional)
+ir::Expression *Parser::ParseElementAccess(ir::Expression *primaryExpr, bool isOptional)
 {
+    auto const start = lexer_->GetToken().Start();
     lexer_->NextToken();  // eat '['
-    ir::Expression *propertyNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
+    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
+        if (!primaryExpr->IsBrokenExpression()) {
+            LogError(diagnostic::MISSING_ELEMENT_INDEX, {}, start);
+        }
+        auto const end = lexer_->GetToken().End();
+        lexer_->NextToken();
+        return AllocBrokenExpression({primaryExpr->Start(), end});
+    }
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
+    auto *propertyNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
+    auto const end = lexer_->GetToken().End();
+    if (!lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET)) {
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
+        return AllocBrokenExpression({primaryExpr->Start(), propertyNode->End()});
     }
 
     auto *memberExpr = AllocNode<ir::MemberExpression>(primaryExpr, propertyNode,
                                                        ir::MemberExpressionKind::ELEMENT_ACCESS, true, isOptional);
     ES2PANDA_ASSERT(memberExpr != nullptr);
-    memberExpr->SetRange({primaryExpr->Start(), lexer_->GetToken().End()});
-    lexer_->NextToken();
+    memberExpr->SetRange({primaryExpr->Start(), end});
     return memberExpr;
 }
 
@@ -1042,9 +1052,6 @@ ir::MemberExpression *Parser::ParsePropertyAccess(ir::Expression *primaryExpr, l
 {
     ir::Identifier *ident = ExpectIdentifier(true);
     ident->SetRange({periodPos, ident->Range().end});
-    if (ident->Name().Is("prototype")) {
-        LogError(diagnostic::PROTOTYPE_ACCESS);
-    }
     auto *memberExpr = AllocNode<ir::MemberExpression>(primaryExpr, ident, ir::MemberExpressionKind::PROPERTY_ACCESS,
                                                        false, isOptional);
     ES2PANDA_ASSERT(memberExpr != nullptr);

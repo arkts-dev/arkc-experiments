@@ -18,7 +18,7 @@ class A {
 
 
 
-/* @@? 17:14 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 17:14 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 17:64 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 17:64 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 17:65 Error Syntax error ESY0121: Field type annotation expected. */

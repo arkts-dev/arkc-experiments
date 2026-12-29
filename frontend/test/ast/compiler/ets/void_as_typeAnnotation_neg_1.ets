@@ -15,4 +15,4 @@
 function foo (): void
 let y = foo()
 
-/* @@? 15:10 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 15:10 Error Semantic error ESE0017: A concrete function or method requires a body. */

@@ -30,5 +30,5 @@ function main() {
 }
 
 /* @@? 18:10 Error Syntax error ESY125256: Default is not supported in destructuring. */
-/* @@? 18:20 Error Syntax error ESY82935: Initializer of length '2' provides no value for every element in destructuring of length '3'. */
+/* @@? 18:20 Error Semantic error ESE1181350: Tuple has 2 elements, but this pattern needs 3. */
 /* @@? 24:4 Error Syntax error ESY125256: Default is not supported in destructuring. */

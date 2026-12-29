@@ -65,8 +65,8 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 17:21 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 17:24 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 18:14 Error Semantic error ESE0365: Variable 'x' is accessed before it's initialization. */
-/* @@? 22:23 Error Syntax error ESY0132: Not enable default value with default undefined. */
-/* @@? 24:10 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 22:13 Error Syntax error ESY0216: A parameter cannot have both '?' and an initializer. */
+/* @@? 24:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 24:22 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 24:22 Error Syntax error ESY0128: You didn't set the value. */
 /* @@? 24:23 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
@@ -79,7 +79,7 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 30:8 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
 /* @@? 33:27 Error Syntax error ESY0192: Rest parameter cannot have the default value. */
 /* @@? 33:29 Error Syntax error ESY0131: Identifier is needed here. */
-/* @@? 33:41 Error Syntax error ESY0132: Not enable default value with default undefined. */
+/* @@? 33:31 Error Syntax error ESY0216: A parameter cannot have both '?' and an initializer. */
 /* @@? 35:10 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 35:12 Error Syntax error ESY0228: Unexpected token, expected ')'. */
 /* @@? 35:16 Error Syntax error ESY0227: Unexpected token '=>'. */
@@ -99,7 +99,7 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 51:13 Error Syntax error ESY0227: Unexpected token '.99'. */
 /* @@? 51:16 Error Syntax error ESY0053: Invalid left-hand side operator. */
 /* @@? 55:1 Error Syntax error ESY0227: Unexpected token 'function'. */
-/* @@? 55:12 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 55:12 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 55:24 Error Syntax error ESY0010: There is no any node to insert at the placeholder position. */
 /* @@? 55:24 Error Syntax error ESY0227: Unexpected token '@@'. */
 /* @@? 55:24 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
@@ -108,4 +108,4 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 55:29 Error Syntax error ESY0295: void is a predefined type, cannot be used as an identifier */
 /* @@? 57:1 Error Syntax error ESY0227: Unexpected token 'function'. */
 /* @@? 57:26 Error Syntax error ESY0133: Default value is allowed only for optional parameters. */
-/* @@? 111:80 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 112:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

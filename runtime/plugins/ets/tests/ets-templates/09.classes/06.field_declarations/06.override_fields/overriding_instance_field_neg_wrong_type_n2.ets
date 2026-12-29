@@ -20,7 +20,7 @@ desc: >-
     The type of the overriding field is to be the same as that of the
     overridden field. Otherwise, a compile-time error occurs
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."
+expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type '{{c.override_type}}'. The inherited field in 'Base' has type '{{c.base_type}}'."
 ---*/
 
 class Animal {}

@@ -487,16 +487,6 @@ static bool CheckObjectTypeAndSuperType(Checker *checker, ObjectType *type)
 
     ES2PANDA_ASSERT(type->Variable() && type->GetDeclNode()->IsClassDefinition());
     auto *classDef = type->GetDeclNode()->AsClassDefinition();
-    auto cName = classDef->Ident()->Name();
-    if (cName == compiler::Signatures::FIXED_ARRAY_TYPE_NAME ||
-        cName == compiler::Signatures::VALUE_ARRAY_TYPE_NAME || cName == compiler::Signatures::AWAITED_TYPE_NAME ||
-        cName == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
-        checker->LogError(diagnostic::USING_RESERVED_NAME_AS_VARIABLE_OR_TYPE_NAME, {cName},
-                          type->GetDeclNode()->Start());
-        type->SetSuperType(checker->GlobalObjectType());
-        return true;
-    }
-
     if (classDef->Super() == nullptr || !classDef->Super()->IsTypeNode()) {
         type->MarkHeaderResolved(ObjectFlags::RESOLVED_SUPER);
         if (type != checker->GlobalObjectType() && !RuntimeTypeQuery::IsNullClass(type)) {

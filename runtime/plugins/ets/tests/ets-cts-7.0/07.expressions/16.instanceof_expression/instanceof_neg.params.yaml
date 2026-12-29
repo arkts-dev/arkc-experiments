@@ -47,60 +47,60 @@ cases:
     - expr: never
       types:
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
             type: Any
 
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
                 Warning W1001506: the value of the instanceof expression is known at compile-time as false
             type: 'null'
 
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
                 Warning W1001506: the value of the instanceof expression is known at compile-time as false
             type: undefined
 
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
                 Warning W1001506: the value of the instanceof expression is known at compile-time as true
             type: Object
 
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
             type: never
 
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
                 Warning W1001506: the value of the instanceof expression is known at compile-time as false
             type: void
 
     - expr: Object
       types:
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
             type: Any
 
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
                 Warning W1001506: the value of the instanceof expression is known at compile-time as false
             type: 'null'
 
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
                 Warning W1001506: the value of the instanceof expression is known at compile-time as false
             type: undefined
 
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
                 Warning W1001506: the value of the instanceof expression is known at compile-time as true
             type: Object
 
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
             type: never
 
           - expected_out: |-
-                Syntax error ESY0310: The left operand of 'instanceof' operator cannot be a type.
+                Semantic error ESE1035737: The left operand of 'instanceof' cannot be a type.
                 Warning W1001506: the value of the instanceof expression is known at compile-time as false
             type: void
 
@@ -120,7 +120,7 @@ cases:
 
           - expected_out: |-
                 Warning W1001506: the value of the instanceof expression is known at compile-time as true
-                Semantic error ESE0277: FixedArray<T> must have only one type parameter.
+                Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument.
                 Semantic error ESE0127: No matching call signature for (Boolean)
             type: FixedArray
 
@@ -132,7 +132,7 @@ cases:
             type: Array<number>
 
           - expected_out: |-
-                Semantic error ESE0277: FixedArray<T> must have only one type parameter.
+                Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument.
                 Semantic error ESE0127: No matching call signature for (Boolean)
             type: FixedArray
 
@@ -144,7 +144,7 @@ cases:
             type: Array<number>
 
           - expected_out: |-
-                Semantic error ESE0277: FixedArray<T> must have only one type parameter.
+                Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument.
                 Semantic error ESE0127: No matching call signature for (Boolean)
             type: FixedArray
 
@@ -158,7 +158,7 @@ cases:
             type: Array<int>
 
           - expected_out: |-
-                Semantic error ESE0277: FixedArray<T> must have only one type parameter.
+                Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument.
                 Semantic error ESE0127: No matching call signature for (Boolean)
             type: FixedArray
 

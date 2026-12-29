@@ -23,9 +23,9 @@ function foo(bar: () => int) {
  }
 
 
-/* @@? 18:11 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
+/* @@? 18:13 Error Syntax error ESY0105: A variable declaration requires a type or an initializer. */
 /* @@? 18:13 Error Semantic error ESE0351: Variable 'bar' has already been declared. */
-/* @@? 18:16 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
+/* @@? 18:9 Error Syntax error ESY0105: A variable declaration requires a type or an initializer. */
 /* @@? 18:16 Error Syntax error ESY0227: Unexpected token '('. */
 /* @@? 18:17 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 18:18 Error Syntax error ESY0228: Unexpected token, expected ')'. */

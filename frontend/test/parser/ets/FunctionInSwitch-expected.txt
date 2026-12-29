@@ -795,8 +795,8 @@
                                               "program": "FunctionInSwitch.ets"
                                             },
                                             "end": {
-                                              "line": 30,
-                                              "column": 17,
+                                              "line": 29,
+                                              "column": 22,
                                               "program": "FunctionInSwitch.ets"
                                             }
                                           }
@@ -809,8 +809,8 @@
                                           "program": "FunctionInSwitch.ets"
                                         },
                                         "end": {
-                                          "line": 30,
-                                          "column": 17,
+                                          "line": 29,
+                                          "column": 22,
                                           "program": "FunctionInSwitch.ets"
                                         }
                                       }
@@ -844,8 +844,8 @@
                                               "program": "FunctionInSwitch.ets"
                                             },
                                             "end": {
-                                              "line": 32,
-                                              "column": 20,
+                                              "line": 31,
+                                              "column": 22,
                                               "program": "FunctionInSwitch.ets"
                                             }
                                           }
@@ -858,8 +858,8 @@
                                           "program": "FunctionInSwitch.ets"
                                         },
                                         "end": {
-                                          "line": 32,
-                                          "column": 20,
+                                          "line": 31,
+                                          "column": 22,
                                           "program": "FunctionInSwitch.ets"
                                         }
                                       }

@@ -26,7 +26,7 @@ function main() {
     let a2 = new A(...nums);
 }
 
-/* @@? 18:16 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 18:16 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 18:31 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
 /* @@? 18:39 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 18:41 Error Syntax error ESY0227: Unexpected token '{'. */

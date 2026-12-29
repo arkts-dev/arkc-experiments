@@ -25,7 +25,7 @@ function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: 
 function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: string) {
 }
 
-/* @@? 19:10 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 19:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 19:20 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 19:20 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 19:20 Error Semantic error ESE0062: need to specify target type for class composite */

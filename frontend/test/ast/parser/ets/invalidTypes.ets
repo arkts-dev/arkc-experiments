@@ -56,9 +56,7 @@ let var6: [a0: , a1: ];
 /* @@? 26:25 Error Syntax error ESY0227: Unexpected token 'string'. */
 /* @@? 26:25 Error Semantic error ESE0144: Type name 'string' used in the wrong context */
 /* @@? 26:31 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 28:18 Error Syntax error ESY0227: Unexpected token '?'. */
-/* @@? 28:18 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
-/* @@? 28:19 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 28:18 Error Syntax error ESY771384: Optional tuple elements are not supported. */
 /* @@? 30:18 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
 /* @@? 30:18 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 30:20 Error Syntax error ESY0227: Unexpected token '...'. */

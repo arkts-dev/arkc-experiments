@@ -217,5 +217,5 @@ cases:
       const v: Color
     stdout:
       - |-
-        "Semantic error ESE0363: Missing initializer in const declaration"
+        "Syntax error ESY0100: A 'const' declaration requires an initializer."
     test_suffix: "cevwi"

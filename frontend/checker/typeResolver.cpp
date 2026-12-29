@@ -70,13 +70,10 @@ static bool CheckConstituentTypesValid(std::vector<checker::Type *> const &const
 
 static checker::Type *HandleArrayType(checker::Checker *checker, ir::TypeReferencePart *ref, bool isValueArray)
 {
-    auto typeParams = ref->TypeParams();
-    if (typeParams == nullptr || typeParams->Params().size() != 1) {
-        checker->LogError(diagnostic::FIXED_ARRAY_PARAM_ERROR, {}, ref->Start());
+    auto *elementType = checker::TypeResolver(checker).Resolve(ref->TypeParams()->Params()[0]);
+    if (ContainsTypeError(elementType)) {
         return checker->GlobalTypeError();
     }
-
-    checker::Type *elementType = checker::TypeResolver(checker).Resolve(typeParams->Params()[0]);
     if (!isValueArray) {
         elementType = checker->MaybeBoxType(elementType);
     }
@@ -95,10 +92,6 @@ static checker::Type *CheckPredefinedBuiltinTypes(checker::Checker *const checke
     if (ident->Name() == compiler::Signatures::ANY_TYPE_NAME) {
         return checker->GlobalAnyType();
     }
-    if (ident->Name() == compiler::Signatures::ANY) {
-        checker->LogError(diagnostic::ANY_TYPE_ANNOTATION_FORBIDDEN, {}, ident->Start());
-        return checker->GlobalTypeError();
-    }
     if (ident->Name() == compiler::Signatures::UNDEFINED) {
         return checker->GlobalUndefinedType();
     }
@@ -109,17 +102,21 @@ static checker::Type *CheckPredefinedBuiltinTypes(checker::Checker *const checke
         return checker->GlobalNeverType();
     }
 
-    if (ident->Name() == compiler::Signatures::AWAITED_TYPE_NAME ||
-        ident->Name() == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
-        return checker->HandleUtilityTypeParameterNode(ref->TypeParams(), ident);
+    auto const name = ident->Name();
+    bool const isArray = name == compiler::Signatures::FIXED_ARRAY_TYPE_NAME ||
+                         name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME;
+    if (!isArray && name != compiler::Signatures::AWAITED_TYPE_NAME &&
+        name != compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
+        return nullptr;
     }
-    if (ident->Name() == compiler::Signatures::FIXED_ARRAY_TYPE_NAME) {
-        return HandleArrayType(checker, ref, false);
+    if (ref->TypeParams() == nullptr || ref->TypeParams()->Params().size() != 1) {
+        checker->LogError(diagnostic::BUILTIN_TYPE_ARGUMENT, {name}, ident->Start());
+        return checker->GlobalTypeError();
     }
-    if (ident->Name() == compiler::Signatures::VALUE_ARRAY_TYPE_NAME) {
-        return HandleArrayType(checker, ref, true);
+    if (isArray) {
+        return HandleArrayType(checker, ref, name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME);
     }
-    return nullptr;
+    return checker->HandleUtilityTypeParameterNode(ref->TypeParams(), ident);
 }
 
 [[maybe_unused]] static bool CheckTypeAliaLoop(ir::TypeReferencePart *ref, varbinder::Variable *variable)

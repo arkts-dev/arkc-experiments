@@ -15,4 +15,4 @@ import type { ClassAnnotation } from "./to_export_2"
 * limitations under the License.
 */
 
-/* @@? 1:15 Error Syntax error ESY7095: Import type notation to import annotations is forbidden */
+/* @@? 1:15 Error Semantic error ESE626389: Use a regular import to import an annotation. */

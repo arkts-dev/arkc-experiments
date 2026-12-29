@@ -25,7 +25,6 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/base/spreadElement.h"
 #include "ir/brokenTypeNode.h"
-#include "ir/ets/classLiteral.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newArrayInstanceExpression.h"
@@ -808,7 +807,7 @@ ir::Statement *Parser::ParseInterfaceDeclaration(bool isStatic)
     lexer::SourcePosition interfaceStart = Lexer()->GetToken().Start();
     Lexer()->NextToken();  // eat interface keyword
 
-    auto *id = ExpectIdentifier(false, true);
+    auto *id = ParseDeclaredTypeName();
 
     auto *declNode = ParseInterfaceBody(id, isStatic);
     ES2PANDA_ASSERT(declNode != nullptr);
@@ -822,7 +821,7 @@ ir::ClassDefinition *Parser::ParseClassDefinition(ir::ClassDefinitionModifiers m
 {
     Lexer()->NextToken();
 
-    ir::Identifier *identNode = ParseClassIdent(modifiers);
+    ir::Identifier *identNode = ParseDeclaredTypeName();
     ir::TSTypeParameterDeclaration *typeParamDecl = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
         auto options =
@@ -981,7 +980,7 @@ ir::AstNode *Parser::ParseInterfaceField()
     }
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET)) {
         SkipIndexSignature();
-        LogError(diagnostic::ERROR_ARKTS_NO_PROPERTIES_BY_INDEX, {}, startLoc);
+        LogError(diagnostic::INDEX_SIGNATURE, {}, startLoc);
         return AllocBrokenExpression(Lexer()->GetToken().Start());
     }
 

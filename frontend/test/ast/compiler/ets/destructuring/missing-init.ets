@@ -17,4 +17,4 @@ function main() {
   let [a,b,c];
 }
 
-/* @@? 17:14 Error Syntax error ESY0186: Missing initializer in destructuring declaration. */
+/* @@? 17:7 Error Syntax error ESY0186: Missing initializer in destructuring declaration. */

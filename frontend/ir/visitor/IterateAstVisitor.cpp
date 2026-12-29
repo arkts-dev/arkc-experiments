@@ -24,7 +24,6 @@
 #include "ir/base/spreadElement.h"
 #include "ir/base/templateElement.h"
 #include "ir/brokenTypeNode.h"
-#include "ir/ets/classLiteral.h"
 #include "ir/ets/destructuring.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/genericInstantiatedNode.h"

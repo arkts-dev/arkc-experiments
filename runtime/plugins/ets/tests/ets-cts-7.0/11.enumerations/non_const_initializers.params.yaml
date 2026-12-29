@@ -20,24 +20,24 @@ cases:
 
           enum E { A = f(), B = f() + 1 }
       expected_out: |-
-          Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type.
+          Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer.
 
     - decl: |-
           let x = 5
           enum E { A = x, B = x + 1 }
       expected_out: |-
-          Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type.
+          Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer.
 
     - decl: |-
           enum E1 { X = 1, Y = 2 }
           enum E2 { A = E1.X, B = E1.Y }
       expected_out: |-
-          Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type.
+          Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer.
 
     - decl: |-
           enum E { A = (5).toInt() }
       expected_out: |-
-          Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type.
+          Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer.
 
     - decl: |-
           enum E: long { A = (5).toLong(), B = (10).toLong() }

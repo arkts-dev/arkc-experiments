@@ -24,6 +24,5 @@ class CustomError extends Error {
 }
 
 
-/* @@? 22:12 Error Syntax error ESY167923: Runtime prototype inheritance is not supported because of static typing. */
+/* @@? 22:12 Error Semantic error ESE0087: Property 'setPrototypeOf' does not exist on type 'Object' */
 /* @@? 22:36 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 22:53 Error Syntax error ESY30818: Runtime prototype assignment is not supported because of static typing */

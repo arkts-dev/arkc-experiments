@@ -18,39 +18,39 @@ cases:
     doc: |-
       missing type parameter
     error: |-
-      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable/type name"
+      "Semantic error ESE0223: Type 'Awaited' requires exactly one type argument."
 
   - decl: |-
       type t = Awaited<Awaited>
     doc: |-
       missing type parameter
     error: |-
-      "Syntax error ESY0242: 'Awaited' is reserved and cannot be used as a variable/type name"
+      "Semantic error ESE0223: Type 'Awaited' requires exactly one type argument."
 
   - decl: |-
       type t = Awaited<>
     doc: |-
       empy type parameter
     error: |-
-      "Semantic error ESE0223: Invalid number of type parameters for Awaited type, should be 1."
+      "Semantic error ESE0223: Type 'Awaited' requires exactly one type argument."
 
   - decl: |-
       type t = Awaited<int, number>
     doc: |-
       multiple type parameters
     error: |-
-      "Semantic error ESE0223: Invalid number of type parameters for Awaited type, should be 1."
+      "Semantic error ESE0223: Type 'Awaited' requires exactly one type argument."
 
   - decl: |-
       type t = Awaited<T, V>
     doc: |-
       undefined type parameters
     error: |-
-      "Semantic error ESE0223: Invalid number of type parameters for Awaited type, should be 1."
+      "Semantic error ESE0223: Type 'Awaited' requires exactly one type argument."
 
   - decl: |-
       type t = Awaited<Awaited<int>, number>
     doc: |-
       multiple type parameters
     error: |-
-      "Semantic error ESE0223: Invalid number of type parameters for Awaited type, should be 1."
+      "Semantic error ESE0223: Type 'Awaited' requires exactly one type argument."

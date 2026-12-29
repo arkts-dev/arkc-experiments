@@ -39,7 +39,7 @@ let var6: [a0: , a1: ];
 
 
 /* @@? 18:23 Error Syntax error ESY0140: Type annotation isn't allowed for constructor. */
-/* @@? 24:12 Error Semantic error ESE0277: FixedArray<T> must have only one type parameter. */
+/* @@? 24:12 Error Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument. */
 /* @@? 24:23 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 24:23 Error Syntax error ESY0227: Unexpected token '>'. */
 /* @@? 24:23 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
@@ -54,7 +54,7 @@ let var6: [a0: , a1: ];
 /* @@? 24:49 Error Syntax error ESY0227: Unexpected token 'string'. */
 /* @@? 24:49 Error Semantic error ESE0144: Type name 'string' used in the wrong context */
 /* @@? 24:56 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 26:12 Error Semantic error ESE0277: FixedArray<T> must have only one type parameter. */
+/* @@? 26:12 Error Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument. */
 /* @@? 26:23 Error Syntax error ESY0227: Unexpected token '>'. */
 /* @@? 26:23 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
 /* @@? 26:23 Error Syntax error ESY0228: Unexpected token, expected '>'. */
@@ -65,9 +65,7 @@ let var6: [a0: , a1: ];
 /* @@? 26:35 Error Syntax error ESY0227: Unexpected token 'string'. */
 /* @@? 26:35 Error Semantic error ESE0144: Type name 'string' used in the wrong context */
 /* @@? 26:41 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 28:18 Error Syntax error ESY0227: Unexpected token '?'. */
-/* @@? 28:18 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
-/* @@? 28:19 Error Syntax error ESY0227: Unexpected token ']'. */
+/* @@? 28:18 Error Syntax error ESY771384: Optional tuple elements are not supported. */
 /* @@? 30:18 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 30:18 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
 /* @@? 30:18 Error Syntax error ESY0227: Unexpected token ':'. */

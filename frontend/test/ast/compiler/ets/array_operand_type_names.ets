@@ -33,6 +33,6 @@ function check(values: FixedArray<int>): void {
 /* @@@ alias Error Semantic error ESE0144: Type name 'Alias' used in the wrong context */
 /* @@@ index Error Semantic error ESE0144: Enum name 'Code' used in the wrong context */
 /* @@? 26:18 Error Semantic error ESE0087: Property 'Count' does not exist on type 'Names' */
-/* @@@ width Error Syntax error ESY0318: Class cannot be used as object. */
-/* @@@ fill Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@@ width Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@@ fill Error Semantic error ESE395839: Class cannot be used as an object. */
 /* @@@ enumFill Error Semantic error ESE0144: Enum name 'Code' used in the wrong context */

@@ -19,7 +19,7 @@
 desc: >-
     An rhsExpression must be of array or tuple type, a compile-time error occurs otherwise.
 tags: [negative, compile-only]
-expected_out: "Syntax error ESY0049: Invalid destructuring assignment target."
+expected_out: "Semantic error ESE324680: Destructuring requires an array or tuple, got '{{c.type}}'."
 ---*/
 
 enum Color {Red, Green, Blue}
@@ -30,7 +30,7 @@ function foo(): number[] | [number,number] {
 
 function main() {
     let o: Object;
-    [o] = {{c}};
+    [o] = {{c.expression}};
 }
 
 {%- endfor %}

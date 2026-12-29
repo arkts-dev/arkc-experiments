@@ -19,4 +19,3 @@ namespace super {
 
 
 /* @@? 16:11 Error Syntax error ESY0316: Hard keyword 'super' cannot be used as identifier */
-/* @@? 16:11 Error Syntax error ESY0224: Identifier expected, got 'super'. */

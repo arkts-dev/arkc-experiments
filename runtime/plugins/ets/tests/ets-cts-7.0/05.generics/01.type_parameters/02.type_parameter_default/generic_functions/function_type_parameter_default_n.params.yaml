@@ -37,7 +37,7 @@ cases:
   - parametrize:
       T = true
     stdout: |-
-      " Semantic error ESE0017: Only abstract or native methods can't have body."
+      " Semantic error ESE0017: A concrete function or method requires a body."
   #5
   - parametrize:
       T = Base<T>

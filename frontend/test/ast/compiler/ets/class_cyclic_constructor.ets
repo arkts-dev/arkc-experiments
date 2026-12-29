@@ -29,7 +29,7 @@ class A {
     }
 }
 
-/* @@? 23:23 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 23:23 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 24:9 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
 /* @@? 24:9 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 24:9 Error Syntax error ESY0227: Unexpected token 'let'. */

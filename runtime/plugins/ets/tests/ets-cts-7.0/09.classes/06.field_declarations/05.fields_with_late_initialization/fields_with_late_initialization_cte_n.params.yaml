@@ -274,34 +274,34 @@ cases:
     check_variants:
       - {base_type: "Object", override_type: "number",
         base_value: "0", override_value: "0",
-        expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."}
+        expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type 'Double'. The inherited field in 'Base' has type 'Object'."}
       - {base_type: "number", override_type: "Object",
         base_value: "0", override_value: "0",
-        expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."}
+        expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type 'Object'. The inherited field in 'Base' has type 'Double'."}
       - {base_type: "number", override_type: "int",
         base_value: "0", override_value: "0",
-        expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."}
+        expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type 'Int'. The inherited field in 'Base' has type 'Double'."}
       - {base_type: "int", override_type: "number",
         base_value: "0", override_value: "0",
-        expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."}
+        expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type 'Double'. The inherited field in 'Base' has type 'Int'."}
       - {base_type: "float", override_type: "int",
         base_value: "0", override_value: "0",
-        expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."}
+        expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type 'Int'. The inherited field in 'Base' has type 'Float'."}
       - {base_type: "int", override_type: "float",
         base_value: "0", override_value: "0",
-        expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."}
+        expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type 'Float'. The inherited field in 'Base' has type 'Int'."}
       - {base_type: "number", override_type: "bigint",
         base_value: "0", override_value: "0n",
-        expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."}
+        expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type 'BigInt'. The inherited field in 'Base' has type 'Double'."}
       - {base_type: "bigint", override_type: "number",
         base_value: "0n", override_value: "0",
-        expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."}
+        expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type 'Double'. The inherited field in 'Base' has type 'BigInt'."}
       - {base_type: "string", override_type: "char",
         base_value: "\"\"", override_value: "c'0'",
-        expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."}
+        expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type 'Char'. The inherited field in 'Base' has type 'String'."}
       - {base_type: "char", override_type: "string",
         base_value: "c'0'", override_value: "\"\"",
-        expected_out: "Semantic error ESE52491: field in A cannot override field in Base because overriding type is not compatible with the base type."}
+        expected_out: "Semantic error ESE52491: Field 'field' in 'A' has type 'String'. The inherited field in 'Base' has type 'Char'."}
     decl_variants:
       - |-
         class Base {

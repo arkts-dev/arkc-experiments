@@ -151,6 +151,14 @@ syntax:
   id: 101
   message: "Catch clause variable cannot have an initializer."
 
+- name: CATCH_PARAMETER_TYPE
+  id: 477937
+  message: "A catch parameter cannot have a type annotation."
+
+- name: CLASS_EXPRESSION
+  id: 427078
+  message: "Class expressions are not supported."
+
 - name: CLASS_FIELD_CONSTRUCTOR
   id: 144
   message: "Classes may not have a field named 'constructor'."
@@ -158,6 +166,10 @@ syntax:
 - name: CLASS_OUT_OF_ORDER
   id: 80
   message: "Class range out of order."
+
+- name: CONDITIONAL_TYPE
+  id: 234660
+  message: "Conditional types are not supported."
 
 - name: CONFLICTING_FIELD_MODIFIERS
   id: 127
@@ -170,6 +182,10 @@ syntax:
 - name: CONSTRUCTOR_TYPE_PARAMETERS
   id: 330
   message: "Constructor should not have type parameters."
+
+- name: CONST_WITHOUT_INIT
+  id: 100
+  message: "A 'const' declaration requires an initializer."
 
 - name: DECLARE_MODIFIER
   id: 104
@@ -190,10 +206,6 @@ syntax:
 - name: DEFAULT_PARAM_IN_DECLARE
   id: 328
   message: "A parameter initializer is only allowed in a function or constructor implementation."
-
-- name: DEFAULT_UNDEF_NOT_ALLOWED
-  id: 132
-  message: "Not enable default value with default undefined."
 
 - name: DEFAULT_UNSUPPORTED_IN_DESTRUCTURING
   id: 125256
@@ -231,18 +243,9 @@ syntax:
   id: 10292
   message: "The import clause contains an empty list."
 
-- name: ENUM_IMPLICIT_AFTER_NON_CONST_INIT
-  id: 133690
-  message: "If an initializer for an enumeration member is not a constant expression, then all subsequent members must be
-    explicitly initialized."
-
 - name: ENUM_INVALID_INIT
   id: 36
   message: "Invalid enum initialization value"
-
-- name: ENUM_NON_INT_TYPE_ALL_ITEMS_INIT
-  id: 276
-  message: "All items of non-Integer enumeration should be explicitly initialized."
 
 - name: ERROR_ARKTS_NO_COMMA_OUTSIDE_LOOPS
   id: 133681
@@ -291,10 +294,6 @@ syntax:
   id: 312
   message: "Importing by 'require' and 'import' assignment is not supported, use 'import * as ... from ...' form instead!"
 
-- name: ERROR_ARKTS_NO_RUNTIME_PROTOTYPE_INHERITANCE
-  id: 167923
-  message: "Runtime prototype inheritance is not supported because of static typing."
-
 - name: ERROR_ARKTS_NO_SIDE_EFFECT_IMPORT
   id: 73297
   message: "Importing for side-effect only is prohibited! Please provide objects to be imported explicitly or use * to import
@@ -307,10 +306,6 @@ syntax:
 - name: ERROR_ARKTS_NO_VAR
   id: 297
   message: "'var' keyword is not supported. Use 'let' instead."
-
-- name: ERROR_ARKTS_NO_WITH
-  id: 116901
-  message: "'with' statement is not supported, please use fully qualified names!"
 
 - name: ESCAPE_SEQUENCES_IN_AS
   id: 108
@@ -445,17 +440,9 @@ syntax:
   id: 122
   message: "Identifier expected."
 
-- name: ILLEGALE_CONTINUE
-  id: 165
-  message: "Illegal continue statement."
-
 - name: ILLEGAL_AWAIT_IN_ASYNC_FUN
   id: 65
   message: "Illegal await-expression in formal parameters of async function."
-
-- name: ILLEGAL_BREAK
-  id: 209
-  message: "Illegal break statement."
 
 - name: ILLEGAL_EXPRESSION_WRAP
   id: 196
@@ -507,10 +494,6 @@ syntax:
   message: "Import declarations can only be used on the top level and before any other declaration, top level statement or
     directive."
 
-- name: IMPORT_TYPE_NOT_ALLOWED
-  id: 7095
-  message: "Import type notation to import annotations is forbidden"
-
 - name: IMPROPER_NESTING_CLASS
   id: 233
   message: "Unexpected token. A constructor, method, accessor, or property was expected."
@@ -530,6 +513,10 @@ syntax:
 - name: INDEX_MISSING_TYPE
   id: 20
   message: "An index signature must have a type annotation."
+
+- name: INDEX_SIGNATURE
+  id: 97169
+  message: "Index signatures are not supported."
 
 - name: INDEX_TYPE_EXPECTED
   id: 17
@@ -615,6 +602,10 @@ syntax:
   id: 75
   message: "Invalid closing parenthesis."
 
+- name: INVALID_CONSTRUCTOR_MODIFIER
+  id: 201
+  message: "Only access modifiers and 'native' are allowed on a constructor."
+
 - name: INVALID_CONTROL_ESCAPE
   id: 92
   message: "Invalid control escape."
@@ -622,15 +613,6 @@ syntax:
 - name: INVALID_DECIMAL_ESCAPE
   id: 81
   message: "Invalid decimal escape."
-
-- name: INVALID_DECORATOR_CONSTRUCTOR
-  id: 201
-  message: "The modifier for a constructor should be limited to access modifiers (private, protected, public), and 'native'
-    modifiers."
-
-- name: INVALID_DESTRUCTURING_INIT_SIZE
-  id: 82935
-  message: "Initializer of length '{}' provides no value for every element in destructuring of length '{}'."
 
 - name: INVALID_DESTRUCTURING_TARGET
   id: 49
@@ -818,17 +800,17 @@ syntax:
   id: 39
   message: "A try statement should contain either finally clause or at least one catch clause."
 
+- name: MISSING_ELEMENT_INDEX
+  id: 15348
+  message: "An element access requires an index."
+
 - name: MISSING_INIT_IN_DEST_DEC
   id: 186
   message: "Missing initializer in destructuring declaration."
 
-- name: MISSING_INIT_OR_CONST_DEC
-  id: 100
-  message: "Missing initializer in const declaration."
-
 - name: MISSING_INIT_OR_TYPE
   id: 105
-  message: "Variable must be initialized or it's type must be declared."
+  message: "A variable declaration requires a type or an initializer."
 
 - name: MISSING_LOOP_AFTER_LABEL
   id: 38
@@ -866,10 +848,6 @@ syntax:
   id: 171
   message: "Multiple default clauses."
 
-- name: MULTIPLE_MODULE_INITIALIZERS
-  id: 1024114
-  message: "Only one file in module '{}' may execute top-level code."
-
 - name: MULTIPLE_STATIC_BLOCK
   id: 34
   message: "Only one static block is allowed in one namespace or class."
@@ -894,6 +872,10 @@ syntax:
   id: 116
   message: "Native method cannot be async."
 
+- name: NESTED_ARRAY_PATTERN
+  id: 385758
+  message: "Nested array patterns are not supported."
+
 - name: NESTED_FUNCTIONS_NOT_ALLOWED
   id: 135
   message: "Nested functions are not allowed."
@@ -917,10 +899,6 @@ syntax:
 - name: NOT_ALLOWED_USER_DEFINED_TYPE
   id: 145
   message: "Cannot be used as user-defined type."
-
-- name: NOT_AS_OBJECT
-  id: 318
-  message: "{} cannot be used as object."
 
 - name: NO_DEFAULT_FOR_REST
   id: 192
@@ -950,10 +928,6 @@ syntax:
   id: 181
   message: "Only ambient modules can use quoted names."
 
-- name: ONLY_ARRAY_OR_TUPLE_FOR_REST
-  id: 193
-  message: "Rest parameter should be either array or tuple type."
-
 - name: ONLY_SPREAD_AT_LAST_INDEX
   id: 143
   message: "Only one spread type declaration allowed, at the last index."
@@ -965,6 +939,10 @@ syntax:
 - name: OPTIONAL_METHOD
   id: 129375
   message: "Optional methods are not supported."
+
+- name: OPTIONAL_TUPLE_ELEMENT
+  id: 771384
+  message: "Optional tuple elements are not supported."
 
 - name: OPTIONAL_VARIABLE
   id: 306
@@ -992,7 +970,7 @@ syntax:
 
 - name: PARAM_CANNOT_HAVE_QUESTION_MARK
   id: 216
-  message: "Parameter cannot have question mark and initializer."
+  message: "A parameter cannot have both '?' and an initializer."
 
 - name: PARAM_MODIFIER_CANNOT_APPEAR_ON_PARAMETER
   id: 232
@@ -1009,10 +987,6 @@ syntax:
 - name: PRIMITIVE_NOT_ALLOWED
   id: 137
   message: "Primitive type is not allowed here."
-
-- name: PRIVATE_FIELD_MISMATCH
-  id: 302
-  message: "Private field '{}' must be declared in an enclosing class"
 
 - name: PRIVATE_FIELD_REDEC
   id: 154
@@ -1037,10 +1011,6 @@ syntax:
 - name: PROHIBITED_ACCESS_MODIFIER_IN_AMBIENT_CLASS
   id: 238
   message: "Methods or fields should not be decorated with {} in ambient class."
-
-- name: PROTOTYPE_ACCESS
-  id: 30818
-  message: "Runtime prototype assignment is not supported because of static typing"
 
 - name: QUANTIFIER_OUT_OF_ORDER
   id: 78
@@ -1202,10 +1172,6 @@ syntax:
   id: 191
   message: "Type parameter list cannot be empty."
 
-- name: UNDEFINED_LABEL
-  id: 162
-  message: "Undefined label."
-
 - name: UNEXPECTED_ARROWPARAM_ELEMENT
   id: 148
   message: "Unexpected ArrowParameter element."
@@ -1314,10 +1280,6 @@ syntax:
   id: 440
   message: "'const' is not supported on an enum declaration."
 
-- name: UNSUPPORTED_ENUM_TYPE
-  id: 327
-  message: "Unsupported enum type annotation. Supported enum types are: integral types, floating point types and string."
-
 - name: UNSUPPORTED_IN_OPERATOR_TYPE
   id: 58212
   message: "The in operator is not supported in binary expression."
@@ -1362,10 +1324,6 @@ syntax:
   id: 56791
   message: "Member type {} cannot be assigned to enum type {}."
 
-- name: WRONG_LEFT_OF_INSTANCEOF
-  id: 310
-  message: "The left operand of 'instanceof' operator cannot be a type."
-
 - name: YIELD_IN_ARROW_FUN_PARAM
   id: 66
   message: "yield is not allowed in arrow function parameters."
@@ -1388,11 +1346,16 @@ graveyard:
 - 111
 - 123
 - 124
+- 132
 - 139
 - 142
 - 152
 - 157
+- 162
+- 165
+- 193
 - 208
+- 209
 - 218
 - 235
 - 236
@@ -1401,6 +1364,7 @@ graveyard:
 - 273
 - 274
 - 275
+- 276
 - 282
 - 283
 - 284
@@ -1414,12 +1378,24 @@ graveyard:
 - 293
 - 294
 - 296
+- 302
+- 310
 - 317
+- 318
 - 322
 - 323
 - 324
 - 325
+- 327
+- 7095
 - 18871
+- 30818
+- 82935
+- 116901
+- 133690
+- 167923
 - 206401
 - 1024113
+# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.
+- 1024114
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

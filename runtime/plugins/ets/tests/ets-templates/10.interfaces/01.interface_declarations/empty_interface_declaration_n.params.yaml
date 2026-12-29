@@ -28,7 +28,7 @@ identifiers:
       Syntax error ESY0316: Hard keyword 'implements' cannot be used as identifier
   - id: "null"
     error: |-
-      Syntax error ESY0224: Identifier expected, got 'null'.
+      Syntax error ESY0315: Number, string or computed value property name 'null' is not allowed, use classes to access data by property names that are identifiers
   - id: var
     error: |-
       Syntax error ESY0145: Cannot be used as user-defined type.

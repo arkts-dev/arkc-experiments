@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: A constant declaration introduces a named entity with mandatory initial value
 tags: [negative, compile-only]
-expected_out: 'Semantic error ESE0363: Missing initializer in const declaration'
+expected_out: "Syntax error ESY0100: A 'const' declaration requires an initializer."
 ---*/
 
 export interface TEntry {}

@@ -386,7 +386,6 @@ set(ES2PANDA_LIB_SRC
   ir/statements/variableDeclaration.cpp
   ir/statements/variableDeclarator.cpp
   ir/statements/whileStatement.cpp
-  ir/ets/classLiteral.cpp
   ir/ets/destructuring.cpp
   ir/ets/intrinsicNode.cpp
   ir/ets/functionType.cpp

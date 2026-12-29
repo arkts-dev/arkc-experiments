@@ -18,7 +18,7 @@ cases:
         namespace A {}
         namespace B {}
         A = B
-    expected: "Syntax error ESY0318: Namespace cannot be used as object."
+    expected: "Semantic error ESE395839: Namespace cannot be used as an object."
 
   - doc: Namespace identifier is not a string literal
     decl: |-

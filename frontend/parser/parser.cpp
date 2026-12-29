@@ -436,9 +436,11 @@ ir::AstNode *Parser::ParseInnerTypeDeclaration(ir::ModifierFlags memberModifiers
 ir::AstNode *Parser::ParseInnerConstructorDeclaration(ir::ModifierFlags memberModifiers,
                                                       const lexer::SourcePosition &startLoc, bool isDefault)
 {
-    if ((memberModifiers & (~(ir::ModifierFlags::ACCESS | ir::ModifierFlags::DECLARE | ir::ModifierFlags::NATIVE))) !=
-        0) {
-        LogError(diagnostic::INVALID_DECORATOR_CONSTRUCTOR);
+    constexpr auto allowed = ir::ModifierFlags::ACCESS | ir::ModifierFlags::DECLARE | ir::ModifierFlags::NATIVE;
+    if ((memberModifiers & ~allowed) != 0) {
+        LogError(diagnostic::INVALID_CONSTRUCTOR_MODIFIER, {}, startLoc);
+        // Preserve the parsed body form for recovery. A constructor always has an instance receiver.
+        memberModifiers &= ~ir::ModifierFlags::STATIC;
     }
 
     lexer::Token constructorToken = Lexer()->GetToken();
@@ -631,7 +633,7 @@ ir::TSTypeAliasDeclaration *Parser::ParseTypeAliasDeclaration()
         LogError(diagnostic::TYPE_ALIAS_INVALID_NAME, {TokenToString(Lexer()->GetToken().KeywordType())});
     }
 
-    ir::Identifier *id = ExpectIdentifier();
+    auto *id = ParseDeclaredTypeName(true);
 
     auto *typeAliasDecl = AllocNode<ir::TSTypeAliasDeclaration>(Allocator(), id);
     ES2PANDA_ASSERT(typeAliasDecl != nullptr);
@@ -690,40 +692,22 @@ void Parser::ValidateRestParameter(ir::Expression *param)
     }
 }
 
-bool Parser::ValidateBreakLabel([[maybe_unused]] util::StringView label)
-{
-    // For  validate labels in checker via variables
-    return true;
-}
-
-bool Parser::ValidateContinueLabel([[maybe_unused]] util::StringView label)
-{
-    // For  validate labels in checker via variables
-    return true;
-}
-
 std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> Parser::ParseTypeReferencePart(
     TypeAnnotationParsingOptions *options)
 {
     ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS;
-
-    if (((*options) & TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL) != 0) {
-        flags |= ExpressionParseFlags::POTENTIAL_CLASS_LITERAL;
-    }
 
     if (((*options) & TypeAnnotationParsingOptions::POTENTIAL_NEW_ARRAY) != 0) {
         flags |= ExpressionParseFlags::POTENTIAL_NEW_ARRAY;
     }
 
     auto *typeName = ParseQualifiedName(flags);
-    if (((*options) & TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL) != 0 &&
-        (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS || IsStructKeyword())) {
-        return {typeName, nullptr};
-    }
-
     ir::TSTypeParameterInstantiation *typeParamInst = nullptr;
+    // In a type alias '<' cannot start a comparison.
+    bool const inAlias = (*options & TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT) != 0;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT ||
-        (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN && Lexer()->HasMatchingGreaterThan())) {
+        (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN &&
+         (inAlias || Lexer()->HasMatchingGreaterThan()))) {
         if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SHIFT) {
             Lexer()->BackwardToken(lexer::TokenType::PUNCTUATOR_LESS_THAN, 1);
         }
@@ -749,6 +733,12 @@ ir::TypeNode *Parser::ParseTypeReference(TypeAnnotationParsingOptions *options)
         auto [typeName, typeParams] = ParseTypeReferencePart(options);
         if (typeName == nullptr) {
             typeName = AllocBrokenExpression(partPos);
+        } else if (typeRefPart == nullptr && typeName->IsIdentifier()) {
+            auto const name = typeName->AsIdentifier()->Name();
+            if (name.Is("any") || name.Is("unknown")) {
+                LogError(diagnostic::ANY_UNKNOWN_TYPES, {}, partPos);
+                typeName = AllocBrokenExpression(typeName->Range());
+            }
         }
 
         typeRefPart = AllocNode<ir::TypeReferencePart>(typeName, typeParams, typeRefPart, Allocator());
@@ -764,11 +754,6 @@ ir::TypeNode *Parser::ParseTypeReference(TypeAnnotationParsingOptions *options)
                 LogError(diagnostic::ERROR_ARKTS_NO_IS_OPERATOR, {}, isPos);
                 return AllocBrokenType({partPos, Lexer()->GetToken().End()});
             }
-            break;
-        }
-
-        if (((*options) & TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL) != 0 &&
-            (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS || IsStructKeyword())) {
             break;
         }
     }
@@ -1592,7 +1577,8 @@ ir::Expression *Parser::ParseVariableDeclaratorKey(VariableParsingFlags flags)
     ir::TypeNode *typeAnnotation = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_QUESTION_MARK) {
         Lexer()->NextToken();  // eat '?'
-        if ((flags & VariableParsingFlags::FOR_OF) != 0U) {
+        if ((flags & VariableParsingFlags::IN_FOR) != 0U &&
+            Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_OF) {
             LogError(diagnostic::OPTIONAL_VAR_IN_FOR_OF);
         } else {
             init->AddModifiers(ir::ModifierFlags::OPTIONAL);
@@ -1639,14 +1625,22 @@ ir::VariableDeclarator *Parser::ParseVariableDeclarator(ir::Expression *init, le
         return ParseVariableDeclaratorInitializer(init, flags, startLoc);
     }
 
+    bool const iterationBinding = (flags & VariableParsingFlags::IN_FOR) != 0U && Lexer()->GetToken().IsForInOf();
     if (init->IsDestructuring()) {
-        LogError(diagnostic::MISSING_INIT_IN_DEST_DEC);
-    } else if (!InAmbientContext() && init->AsIdentifier()->TypeAnnotation() == nullptr &&
-               (flags & VariableParsingFlags::FOR_OF) == 0U) {
-        LogError(diagnostic::MISSING_INIT_OR_TYPE);
-    } else if (!IsExternal() && (flags & VariableParsingFlags::CONST) && !InAmbientContext() &&
-               (flags & (VariableParsingFlags::FOR_OF | VariableParsingFlags::IN_FOR)) == 0U) {
-        LogError(diagnostic::CONST_WITHOUT_INIT, {}, startLoc);
+        LogError(diagnostic::MISSING_INIT_IN_DEST_DEC, {}, startLoc);
+    } else if (!init->IsBrokenExpression() && !InAmbientContext() && !iterationBinding) {
+        bool const hasType = init->AsIdentifier()->TypeAnnotation() != nullptr;
+        if ((flags & VariableParsingFlags::CONST) != 0U) {
+            // The standard library initializes typed module constants in a shared static block.
+            bool const local = GetContext().IsFunctionOrParam() ||
+                               (GetContext().Status() & ParserStatus::STATIC_BLOCK) != 0 ||
+                               (flags & VariableParsingFlags::IN_FOR) != 0U;
+            if (local || !hasType || !util::Helpers::IsStdLib(GetProgram())) {
+                LogError(diagnostic::CONST_WITHOUT_INIT, {}, startLoc);
+            }
+        } else if (!hasType) {
+            LogError(diagnostic::MISSING_INIT_OR_TYPE, {}, startLoc);
+        }
     }
 
     lexer::SourcePosition endLoc = init->End();
@@ -1680,26 +1674,19 @@ ir::Expression *Parser::ParseCatchParam()
 
     CheckRestrictedBinding();
     param = ExpectIdentifier();
-    ParseCatchParamTypeAnnotation(param);
-
-    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-    return param;
-}
-
-void Parser::ParseCatchParamTypeAnnotation([[maybe_unused]] ir::AnnotatedExpression *param)
-{
-    if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
-        LogError(diagnostic::MULTI_CATCH_DEPRECATED);
-        TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
-        if (auto *typeAnnotation = ParseTypeAnnotation(&options); typeAnnotation != nullptr) {
-            ES2PANDA_ASSERT(param != nullptr);
-            param->SetTypeAnnotation(typeAnnotation);
-        }
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
+        LogError(diagnostic::CATCH_PARAMETER_TYPE);
+        Lexer()->NextToken();
+        auto options = TypeAnnotationParsingOptions::REPORT_ERROR;
+        ParseTypeAnnotation(&options);
     }
-
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
         LogError(diagnostic::CATCH_CLAUSE_VAR_HAS_INIT);
+        Lexer()->NextToken();
+        ParseExpression();
     }
+    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
+    return param;
 }
 
 ir::Statement *Parser::ParseImportDeclaration([[maybe_unused]] StatementParsingFlags flags)
@@ -1954,9 +1941,16 @@ ir::TSTypeParameter *Parser::ParseTypeParameter([[maybe_unused]] TypeAnnotationP
     return typeParam;
 }
 
-ir::Identifier *Parser::ParseClassIdent([[maybe_unused]] ir::ClassDefinitionModifiers modifiers)
+ir::Identifier *Parser::ParseDeclaredTypeName(bool isAlias)
 {
-    return ExpectIdentifier(false, true);
+    auto *id = ExpectIdentifier(false, !isAlias);
+    auto const name = id->Name();
+    if (name == compiler::Signatures::FIXED_ARRAY_TYPE_NAME || name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME ||
+        name.Is("unknown")) {
+        LogError(diagnostic::USING_RESERVED_NAME_AS_VARIABLE_OR_TYPE_NAME, {name}, id->Start());
+        return AllocBrokenExpression(id->Range());
+    }
+    return id;
 }
 
 bool Parser::IsStructKeyword() const

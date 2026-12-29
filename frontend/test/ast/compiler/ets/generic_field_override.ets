@@ -25,4 +25,4 @@ class Derived extends Middle<int> {
     constructor() { super(1) }
 }
 
-/* @@@ field Error Semantic error ESE52491: x in Derived cannot override x in Base because overriding type is not compatible with the base type. */
+/* @@@ field Error Semantic error ESE52491: Field 'x' in 'Derived' has type 'String'. The inherited field in 'Base' has type 'Int'. */

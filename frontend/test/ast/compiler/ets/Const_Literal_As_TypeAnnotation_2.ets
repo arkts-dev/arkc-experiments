@@ -20,6 +20,7 @@ const e = true
 
 
 /* @@? 18:7 Error Semantic error ESE0371: Cannot find type 'e'. */
-/* @@? 18:17 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 18:29 Error Syntax error ESY0228: Unexpected token, expected ']'. */
-/* @@? 25:78 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
+/* @@? 18:16 Error Syntax error ESY15348: An element access requires an index. */
+/* @@? 18:29 Error Syntax error ESY0224: Identifier expected, got ','. */
+/* @@? 18:30 Error Syntax error ESY0224: Identifier expected, got '%'. */
+/* @@? 27:1 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */

@@ -37,7 +37,7 @@ cases:
         arktest.assertTrue(
             ((): Object => x)() instanceof FixedArray // CTE expected
         )
-      expected_out: "Semantic error ESE0277: FixedArray<T> must have only one type parameter."
+      expected_out: "Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument."
 
     #03-05 union with Array
     - decl: |-
@@ -79,7 +79,7 @@ cases:
         arktest.assertTrue(
             ((): Object => x)() instanceof FixedArray|Promise|Array // CTE expected
         )
-      expected_out: "Semantic error ESE0277: FixedArray<T> must have only one type parameter."
+      expected_out: "Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument."
 
     #08-10 union with various elements
     - decl: |-

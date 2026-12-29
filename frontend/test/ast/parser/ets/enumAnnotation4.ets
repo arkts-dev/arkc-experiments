@@ -18,4 +18,4 @@ enum Fraction: customInt {
     B = 2
 }
 
-/* @@? 16:16 Error Syntax error ESY0327: Unsupported enum type annotation. Supported enum types are: integral types, floating point types and string.*/
+/* @@? 16:16 Error Semantic error ESE769229: An enum requires a numeric or string base type.*/

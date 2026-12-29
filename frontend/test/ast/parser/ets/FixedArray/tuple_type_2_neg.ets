@@ -17,7 +17,7 @@
 let a: [number, FixedArray<...number>, number] = [1, 2, 3];
 
 
-/* @@? 17:17 Error Semantic error ESE0277: FixedArray<T> must have only one type parameter. */
+/* @@? 17:17 Error Semantic error ESE0223: Type 'FixedArray' requires exactly one type argument. */
 /* @@? 17:28 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 17:28 Error Syntax error ESY0228: Unexpected token, expected '>'. */
 /* @@? 17:28 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */

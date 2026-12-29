@@ -23,4 +23,4 @@ enum InvalidInitTypeEnum {
 
 
 /* @@? 18:11 Error Semantic error ESE0143: Unresolved reference a2b */
-/* @@? 19:3 Error Syntax error ESY133690: If an initializer for an enumeration member is not a constant expression, then all subsequent members must be explicitly initialized. */
+/* @@? 19:3 Error Semantic error ESE545720: After a non-constant enum initializer, each subsequent member requires an explicit initializer. */

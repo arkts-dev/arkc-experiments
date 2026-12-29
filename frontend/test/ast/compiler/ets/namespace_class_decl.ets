@@ -66,7 +66,7 @@ function retC() {
 /* @@? 26:25 Error Syntax error ESY0227: Unexpected token '.'. */
 /* @@? 26:37 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 26:37 Error Syntax error ESY0227: Unexpected token '--'. */
-/* @@? 36:29 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
-/* @@? 37:37 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
-/* @@? 38:35 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
-/* @@? 39:33 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@? 36:28 Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@? 37:36 Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@? 38:34 Error Syntax error ESY97169: Index signatures are not supported. */
+/* @@? 39:32 Error Syntax error ESY97169: Index signatures are not supported. */

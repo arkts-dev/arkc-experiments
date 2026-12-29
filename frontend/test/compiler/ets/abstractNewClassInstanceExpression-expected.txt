@@ -901,6 +901,6 @@
 [abstractNewClassInstanceExpression.ets:26:22] Syntax error ESY0227: Unexpected token '{'.
 [abstractNewClassInstanceExpression.ets:27:21] Semantic error ESE0136: Method foo(): undefined in B not overriding any method
 [abstractNewClassInstanceExpression.ets:32:11] Syntax error ESY0038: Label must be followed by a loop statement.
-[abstractNewClassInstanceExpression.ets:32:11] Syntax error ESY0318: Class cannot be used as object.
+[abstractNewClassInstanceExpression.ets:32:11] Semantic error ESE395839: Class cannot be used as an object.
 [abstractNewClassInstanceExpression.ets:32:23] Syntax error ESY0227: Unexpected token '{'.
 [abstractNewClassInstanceExpression.ets:35:1] Syntax error ESY0227: Unexpected token '}'.

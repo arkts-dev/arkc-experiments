@@ -14,8 +14,8 @@
  */
 
 class Example {
-    [/* @@ key */key: string]: int;
+    /* @@ key */[key: string]: int;
     value: int = 0;
 }
 
-/* @@@ key Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@@ key Error Syntax error ESY97169: Index signatures are not supported. */

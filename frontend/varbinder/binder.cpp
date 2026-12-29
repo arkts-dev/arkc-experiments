@@ -121,7 +121,7 @@ void Binder::LookupTypeArgumentReferences(ir::TypeReference *typeRef)
 
 bool Binder::IsSpecialName(const util::StringView &name)
 {
-    constexpr std::array SPECIAL_KEYWORDS = {compiler::Signatures::ANY_TYPE_NAME, compiler::Signatures::ANY,
+    constexpr std::array SPECIAL_KEYWORDS = {compiler::Signatures::ANY_TYPE_NAME,
                                              compiler::Signatures::UNDEFINED, compiler::Signatures::NULL_LITERAL};
 
     constexpr std::array UTILITY_TYPES = {
@@ -131,15 +131,6 @@ bool Binder::IsSpecialName(const util::StringView &name)
 
     return std::find(SPECIAL_KEYWORDS.begin(), SPECIAL_KEYWORDS.end(), name.Utf8()) != SPECIAL_KEYWORDS.end() ||
            std::find(UTILITY_TYPES.begin(), UTILITY_TYPES.end(), name.Utf8()) != UTILITY_TYPES.end();
-}
-
-static bool IsAnyOrUnknown(Binder *binder, const util::StringView &name, const lexer::SourcePosition &pos)
-{
-    if (name.Is("any") || name.Is("unknown")) {
-        binder->ThrowError(pos, diagnostic::ANY_UNKNOWN_TYPES);
-        return true;
-    }
-    return false;
 }
 
 //  Auxiliary method extracted from LookupTypeReference(...) to avoid too large size
@@ -189,7 +180,7 @@ void Binder::LookupTypeReference(ir::Identifier *ident)
         return;
     }
 
-    if (ident->IsErrorPlaceHolder() || IsAnyOrUnknown(this, name, ident->Start())) {
+    if (ident->IsErrorPlaceHolder()) {
         CreateDummyVariable(this, ident);
         return;
     }

@@ -32,7 +32,7 @@ Class MyClass {
 /* @@? 17:33 Error Semantic error ESE0144: Type name 'number' used in the wrong context */
 /* @@? 17:39 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 17:41 Error Syntax error ESY0227: Unexpected token 'arr'. */
-/* @@? 17:46 Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@? 17:46 Error Semantic error ESE395839: Class cannot be used as an object. */
 /* @@? 17:46 Error Syntax error ESY0038: Label must be followed by a loop statement. */
 /* @@? 17:59 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 17:60 Error Syntax error ESY0227: Unexpected token ')'. */

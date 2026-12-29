@@ -23,7 +23,7 @@ B = 1;
 B + 1;
 B || 1
 
-/* @@? 21:1 Error Syntax error ESY0318: Class cannot be used as object. */
-/* @@? 22:1 Error Syntax error ESY0318: Class cannot be used as object. */
-/* @@? 23:1 Error Syntax error ESY0318: Class cannot be used as object. */
-/* @@? 24:1 Error Syntax error ESY0318: Class cannot be used as object. */
+/* @@? 21:1 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@? 22:1 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@? 23:1 Error Semantic error ESE395839: Class cannot be used as an object. */
+/* @@? 24:1 Error Semantic error ESE395839: Class cannot be used as an object. */

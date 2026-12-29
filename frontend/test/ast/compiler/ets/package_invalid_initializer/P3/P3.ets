@@ -44,6 +44,6 @@ static {
 
 
 /* @@? 29:14 Error Semantic error ESE71336: Exported variable 'c_nn' requires type annotation. */
-/* @@? 29:18 Error Syntax error ESY0105: Variable must be initialized or it's type must be declared. */
+/* @@? 29:14 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
 /* @@? 31:14 Error Semantic error ESE0297: Cannot reassign constant c_nn2 */
-/* @@? 39:14 Error Semantic error ESE0363: Missing initializer in const declaration */
+/* @@? 39:14 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
