@@ -24,7 +24,5 @@ let fecthResult = await checkAsyncDelay(async (): Promise< AA.B<string> > => {
 }, 'getPhotoAssetByUri --> getAssets');
 
 
-/* @@? 19:19 Error Semantic error ESE0303: Type '*ERROR_TYPE*' can not be awaited, it is not a Promise. */
 /* @@? 19:25 Error Semantic error ESE0143: Unresolved reference checkAsyncDelay */
-/* @@? 19:25 Error Semantic error ESE0289: This expression is not callable. */
-/* @@? 19:25 Warning Warning W173979: Await in a non-async function is deprecated; please move it to an async function. */
+/* @@? 19:25 Error Semantic error ESE173979: Await in a non-async function is deprecated; please move it to an async function. */

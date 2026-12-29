@@ -54,5 +54,3 @@ export const updateIfChanged = (t: Map<string, Object>) => {
 /* @@? 32:5 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 33:12 Error Semantic error ESE0143: Unresolved reference reduceResult */
 /* @@? 35:1 Error Syntax error ESY0227: Unexpected token '}'. */
-
-/* @@? 20:36 Error Semantic error ESE0318: Type '((p1: String) => *ERROR_TYPE*)' cannot be assigned to type '((p1: String) => Map<String,Object>)' */

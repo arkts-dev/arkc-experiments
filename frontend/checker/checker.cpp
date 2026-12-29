@@ -106,7 +106,7 @@ ScopeContext::ScopeContext(Checker *checker, varbinder::Scope *newScope)
 
 InferMatchContext::~InferMatchContext() noexcept
 {
-    if (!isLogError_ && !ValidMatchStatus()) {
+    if (!reportErrors_ && HasErrors()) {
         Discard();
     }
 }
@@ -124,7 +124,8 @@ void InferMatchContext::Discard(util::DiagnosticStorage *errors)
         for (size_t index = diagnosticCheckpoint_[kind]; index < current[kind]; ++index) {
             if (!IsInRange(*log[index])) {
                 retained.push_back(log[index]);
-            } else if (errors != nullptr && kind == diagnosticKind_) {
+            } else if (errors != nullptr &&
+                       (kind == util::DiagnosticType::SYNTAX || kind == util::DiagnosticType::SEMANTIC)) {
                 errors->push_back(log[index]);
             }
         }
@@ -136,26 +137,17 @@ void InferMatchContext::Discard(util::DiagnosticStorage *errors)
     diagnosticCheckpoint_ = diagnosticEngine_.Save();
 }
 
-bool InferMatchContext::ValidMatchStatus() noexcept
+bool InferMatchContext::HasErrors() const noexcept
 {
-    const auto diagnosticCheckpoint = diagnosticEngine_.Save();
-    const size_t currentErrorCnt = diagnosticCheckpoint[diagnosticKind_];
-    const size_t savedErrorCnt = diagnosticCheckpoint_[diagnosticKind_];
-
-    if (savedErrorCnt == currentErrorCnt) {
-        return true;
-    }
-
-    const util::DiagnosticStorage &currentErrorLog = diagnosticEngine_.GetDiagnosticStorage(diagnosticKind_);
-    bool allErrorsOutsideRange = true;
-    for (size_t idx = savedErrorCnt; idx < currentErrorCnt; ++idx) {
-        if (IsInRange(*(currentErrorLog[idx]))) {
-            allErrorsOutsideRange = false;
-            break;
+    for (auto kind : {util::DiagnosticType::SYNTAX, util::DiagnosticType::SEMANTIC}) {
+        auto const &log = diagnosticEngine_.GetDiagnosticStorage(kind);
+        for (size_t i = diagnosticCheckpoint_[kind]; i < log.size(); ++i) {
+            if (IsInRange(*log[i])) {
+                return true;
+            }
         }
     }
-
-    return allErrorsOutsideRange;
+    return false;
 }
 
 bool InferMatchContext::IsInRange(const util::DiagnosticBase &errorLog) const noexcept
@@ -165,13 +157,8 @@ bool InferMatchContext::IsInRange(const util::DiagnosticBase &errorLog) const no
     }
     auto *pos = errorLog.Position();
 
-    /* Workaround for plugins that don't set node ranges properly */
-    if (pos->Program() == nullptr || range_.start.Program() == nullptr || pos->index == 0 ||
-        (range_.start.index == 0 && range_.end.index == 0)) {
-        return true;
-    }
-
-    if (range_.start.Program() != pos->Program()) {
+    // A trial can force resolution of a declaration in another file, even at offset zero.
+    if (pos->Program() != range_.start.Program()) {
         return false;
     }
 

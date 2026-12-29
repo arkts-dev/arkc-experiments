@@ -812,6 +812,17 @@ static bool EarlierOverloadCovers(Checker *checker, Signature const *earlier, Si
     return true;
 }
 
+static bool HasInvalidSignatureType(Signature const *signature)
+{
+    auto const &parameters = signature->Params();
+    auto const &typeParameters = signature->TypeParams();
+    return ContainsTypeError(signature->ReturnType()) ||
+           (signature->RestVar() != nullptr && ContainsTypeError(signature->RestVar()->TsType())) ||
+           std::any_of(typeParameters.begin(), typeParameters.end(), ContainsTypeError) ||
+           std::any_of(parameters.begin(), parameters.end(),
+                       [](auto *param) { return ContainsTypeError(param->TsType()); });
+}
+
 static void CheckOverloadOrder(Checker *checker, Type const *type)
 {
     if (type == nullptr || !type->IsMethodType()) {
@@ -820,9 +831,9 @@ static void CheckOverloadOrder(Checker *checker, Type const *type)
     auto const &signatures = type->AsMethodType()->CallSignatures();
     for (auto later = signatures.begin(); later != signatures.end(); ++later) {
         auto earlier = std::find_if(signatures.begin(), later, [&](auto *candidate) {
-            return EarlierOverloadCovers(checker, candidate, *later);
+            return EarlierOverloadCovers(checker, candidate, *later) && !HasInvalidSignatureType(candidate);
         });
-        if (earlier != later) {
+        if (earlier != later && !HasInvalidSignatureType(*later)) {
             checker->LogError(diagnostic::OVERLOAD_UNREACHABLE_WARNING,
                               {TypePrinter::ToString(*later), TypePrinter::ToString(*earlier)},
                               (*later)->Function()->Id()->Start());
@@ -1555,11 +1566,11 @@ static bool CheckArrayLiteralCandidate(Checker *checker, ir::ArrayExpression *li
     auto &analyzer = checker->Analyzer();
     FlowScope trial(analyzer, analyzer.State().ForkForTrial());
     ArgumentInferenceScope::Trial conversions(analyzer);
-    InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, literal->Range(), false);
+    InferMatchContext diagnostics(checker, literal->Range(), false);
     checker->Expect(literal, candidate);
     bool valid = CheckArrayClass(checker, candidate, literal) &&
                  ValidArrayExprSizeForTupleSize(checker, candidate, literal) &&
-                 CheckArrayExpressionElements(checker, literal) && diagnostics.ValidMatchStatus();
+                 CheckArrayExpressionElements(checker, literal) && !diagnostics.HasErrors();
     diagnostics.Discard();
     DiscardExpressionTrial(checker, literal);
     return valid;
@@ -1869,13 +1880,13 @@ static bool TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Ty
             continue;
         }
         ArgumentInferenceScope::Trial conversions(checker->Analyzer());
-        InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
+        InferMatchContext specificTypeMatchCtx(checker, expr->Range(), false);
         auto *context = ct->AsArrowType()->ArrowSignature();
         ApplyLambdaContext(checker, lambda, context);
         checker::BuildFunctionSignature(checker, lambda, context->IsExtensionFunction() == lambda->HasReceiver()
                                                              ? context : nullptr);
         CheckArrowFunctionAfterSignatureBuild(checker, expr);
-        if (specificTypeMatchCtx.ValidMatchStatus()) {
+        if (!specificTypeMatchCtx.HasErrors()) {
             conversions.Commit();
             return true;
         }
@@ -2407,11 +2418,11 @@ static Signature const *ResolveExtensionAccessor(Checker *checker, ir::MemberExp
     }
     ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
     if (extracted != nullptr) {
-        InferMatchContext diagnostics {checker, util::DiagnosticType::SEMANTIC, expression->Range(), reportErrors};
+        InferMatchContext diagnostics {checker, expression->Range(), reportErrors};
         const std::array<Type *, 2> operands {expression->Object()->TsType(), extracted};
         auto match = MatchArgumentsWithValues(checker, Span<Signature const *const>(candidates), arguments,
                                               Span<Type *const>(operands), expression);
-        return match.has_value() && diagnostics.ValidMatchStatus() ? match->applied : nullptr;
+        return match.has_value() && !diagnostics.HasErrors() ? match->applied : nullptr;
     }
     arguments.push_back(expression->Object());
     if (kind == AccessorKind::SETTER) {
@@ -2420,10 +2431,10 @@ static Signature const *ResolveExtensionAccessor(Checker *checker, ir::MemberExp
     auto *use = kind == AccessorKind::SETTER ? expression->Parent()->AsExpression() : expression;
     // Overload rollback must cover the assigned operand too. A property-name
     // range excludes the RHS and would retain errors from rejected candidates.
-    InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, use->Range(), reportErrors};
+    InferMatchContext context {checker, use->Range(), reportErrors};
     auto match =
         checker->MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use);
-    return match && context.ValidMatchStatus() ? match->applied : nullptr;
+    return match && !context.HasErrors() ? match->applied : nullptr;
 }
 
 static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression *expression, MethodType *ordinary,
@@ -3540,10 +3551,6 @@ static Type *CheckClassCall(Checker *checker, ir::CallExpression *call, ObjectTy
         member = target->GetProperty(checker, compiler::Signatures::STATIC_INVOKE_METHOD, search, call);
     }
     if (member == nullptr) {
-        checker->LogError(diagnostic::NO_STATIC_INVOKE,
-                          {compiler::Signatures::STATIC_INVOKE_METHOD, compiler::Signatures::STATIC_INSTANTIATE_METHOD,
-                           ident->Name(), ident->Name()},
-                          ident->Start());
         return nullptr;
     }
     auto *method = checker->GetTypeOfVariable(member);

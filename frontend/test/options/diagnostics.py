@@ -94,3 +94,18 @@ class B extends A {
     output = compile_source(root / "unwritable.ets", "export function f(): void {}",
                             "--generate-decl:enabled", f"--generate-decl:path={root}")
     assert codes(output) == ["F0002"], output
+
+    for name, declaration in (("absent", ""), ("hidden", "private static $_invoke(): int { return 1 }")):
+        source = "class A { " + declaration + " }\nfunction f(): void { A() }"
+        output = compile_source(root / f"{name}.ets", source)
+        assert codes(output) == ["ESE0002"] and "$_invoke" not in output, output
+
+    output = compile_source(root / "bad_base.ets", "class X implements Missing<Array<Oops>> {}")
+    assert codes(output) == ["ESE0371", "ESE0371"] and "'Missing'" in output and "'Oops'" in output, output
+
+    output = compile_source(root / "recovery.ets", """function f(x: Array<Missing>): void {
+    let strings: Array<string> = x
+    let a: int = "bad"
+    let b: int = "bad"
+}""")
+    assert codes(output) == ["ESE0371", "ESE0318", "ESE0318"], output

@@ -19,6 +19,4 @@ function main() {
 }
 
 /* @@? 16:18 Error Semantic error ESE0371: Cannot find type 'Record'. */
-/* @@? 16:18 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */
 /* @@? 18:9 Error Semantic error ESE0371: Cannot find type 'Record'. */
-/* @@? 18:9 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */

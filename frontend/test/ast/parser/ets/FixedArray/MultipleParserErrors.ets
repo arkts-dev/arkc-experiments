@@ -218,7 +218,6 @@ function main(): void {
 /* @@? 73:7 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
 /* @@? 73:7 Error Semantic error ESE0351: Variable 'A' has already been declared. */
 /* @@? 74:11 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 77:20 Error Semantic error ESE0179: Interface expected here. */
 /* @@? 77:22 Error Semantic error ESE0070: 'I' type does not exist. */
 /* @@? 78:22 Error Semantic error ESE0136: Method fee(): Int in B not overriding any method */
 /* @@? 83:7 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
@@ -290,4 +289,4 @@ function main(): void {
 /* @@? 163:9 Error Syntax error ESY0224: Identifier expected, got 'new'. */
 /* @@? 166:5 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
 /* @@? 166:5 Error Semantic error ESE0127: No matching call signature for f() */
-/* @@? 294:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 293:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

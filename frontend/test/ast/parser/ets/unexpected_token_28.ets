@@ -21,8 +21,6 @@ interface C extends A, B [}
 /* @@? 18:26 Error Syntax error ESY0228: Unexpected token, expected ','. */
 /* @@? 18:27 Error Syntax error ESY0122: Identifier expected. */
 /* @@? 18:27 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 18:27 Error Semantic error ESE0179: Interface expected here. */
-/* @@? 28:71 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 28:71 Error Syntax error ESY0228: Unexpected token, expected '{'. */
-/* @@? 28:71 Error Syntax error ESY0228: Unexpected token, expected '}'. */
-/* @@? 28:71 Error Semantic error ESE0179: Interface expected here. */
+/* @@? 27:1 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 27:1 Error Syntax error ESY0228: Unexpected token, expected '{'. */
+/* @@? 27:1 Error Syntax error ESY0228: Unexpected token, expected '}'. */

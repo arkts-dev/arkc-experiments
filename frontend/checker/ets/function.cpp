@@ -109,9 +109,9 @@ static std::pair<Type *, bool> GetArgumentTypeForInfer(Checker *checker, ir::Exp
 {
     if (arg->IsArrowFunctionExpression()) {
         ArgumentInferenceScope::Trial conversions(checker->Analyzer());
-        InferMatchContext inferMatchContext(checker, util::DiagnosticType::SEMANTIC, arg->Range(), false);
+        InferMatchContext inferMatchContext(checker, arg->Range(), false);
         Type *argType = checker->Analyzer().CheckNode(arg);
-        if (argType->IsTypeError() || !inferMatchContext.ValidMatchStatus()) {
+        if (argType->IsTypeError() || inferMatchContext.HasErrors()) {
             inferMatchContext.Discard();
             DiscardExpressionTrial(checker, arg);
             return {nullptr, true};
@@ -2062,7 +2062,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
         }
         hasArityMatch = true;
         ArgumentInferenceScope::Trial conversions(checker->Analyzer());
-        InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, expr->Range(), reportErrorsWhileChecking);
+        InferMatchContext diagnostics(checker, expr->Range(), reportErrorsWhileChecking);
         std::optional<FlowState> entry;
         if (!reportErrorsWhileChecking) {
             entry.emplace(checker->Analyzer().State().ForkForTrial());
@@ -2094,7 +2094,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
             if (match.has_value()) {
                 return SignatureMatch {sig, match->applied};
             }
-        } else if (trailingCall != nullptr && !diagnostics.ValidMatchStatus()) {
+        } else if (trailingCall != nullptr && diagnostics.HasErrors()) {
             return std::nullopt;
         }
     };
@@ -2294,7 +2294,7 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
         if (!CheckCallArity(checker, source, call.operands, call.source->Start(), reportErrors)) {
             continue;
         }
-        InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, call.source->Range(), reportErrors);
+        InferMatchContext diagnostics(checker, call.source->Range(), reportErrors);
         auto substitution = BuildSignatureSubstitution(checker, source, call.typeParams, call.operands,
                                                        call.source->Range(), arguments);
         if (!substitution.has_value()) {
@@ -2405,7 +2405,7 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
             if (!IsSignatureAccessible(source, owner, relation)) {
                 continue;
             }
-            InferMatchContext diagnostics(checker, util::DiagnosticType::SEMANTIC, call.source->Range(), false);
+            InferMatchContext diagnostics(checker, call.source->Range(), false);
             Substitution substitution;
             if (call.typeParams != nullptr) {
                 auto explicitArguments =
@@ -2529,13 +2529,13 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
     // A failed deferred conversion still leaves a completed argument context
     // for the ordinary argument check and its diagnostics.
     if (!ValidateOrderSignatureRequiredParams(checker, signature, arguments, range.start) ||
-        !substitution->conversionsValid || !diagnostics.ValidMatchStatus()) {
+        !substitution->conversionsValid || diagnostics.HasErrors()) {
         return std::nullopt;
     }
 
     // Check rest parameter(s) if any exists
     if (hasRestParameter && (count < argCount || !signature->HasOpenRest()) &&
-        (!ValidateSignatureRestParams(checker, signature, arguments, range.start) || !diagnostics.ValidMatchStatus())) {
+        (!ValidateSignatureRestParams(checker, signature, arguments, range.start) || diagnostics.HasErrors())) {
         return std::nullopt;
     }
 

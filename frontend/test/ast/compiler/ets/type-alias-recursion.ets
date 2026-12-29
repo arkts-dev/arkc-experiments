@@ -21,4 +21,3 @@ function baz() : bar {
 }
 
 /* @@? 17:1 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 20:10 Error Semantic error ESE0091: Type '(() => (() => (() => *ERROR_TYPE*)))' is not compatible with the enclosing method's return type '(() => (() => *ERROR_TYPE*))' */

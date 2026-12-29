@@ -579,7 +579,10 @@ static bool ComputeSuperType(Checker *checker, ObjectType *type)
     }
     if (!superType->IsObjectType() || !superType->AsObjectType()->HasObjectFlag(ObjectFlags::CLASS) ||
         superType->AsObjectType()->HasTypeFlag(TypeFlag::ENUM)) {
-        checker->LogError(diagnostic::EXTENDING_UTILITY_TYPE, {classDef->Ident()->Name()}, classDef->Super()->Start());
+        if (!superType->IsTypeError()) {
+            checker->LogError(diagnostic::EXTENDING_UTILITY_TYPE, {classDef->Ident()->Name()},
+                              classDef->Super()->Start());
+        }
         type->SetSuperType(checker->GlobalObjectType());
         return true;
     }
@@ -620,6 +623,9 @@ static void ValidateImplementedInterface(Checker *checker, ObjectType *type, Typ
                                          const lexer::SourcePosition &pos, bool isImplementsClause)
 {
     ES2PANDA_ASSERT_POS(interface != nullptr, checker->GetPositionForDiagnostic());
+    if (interface->IsTypeError()) {
+        return;
+    }
     if (interface->IsObjectType() && interface->AsObjectType()->HasObjectFlag(ObjectFlags::CLASS)) {
         checker->LogError(isImplementsClause ? diagnostic::NOT_INTERFACE : diagnostic::INTERFACE_EXTENDS_CLASS, {},
                           pos);

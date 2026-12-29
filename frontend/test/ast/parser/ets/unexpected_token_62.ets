@@ -67,7 +67,7 @@ int = 10
 /* @@? 26:32 Error Syntax error ESY0227: Unexpected token '_ew'. */
 /* @@? 26:32 Error Semantic error ESE0143: Unresolved reference _ew */
 /* @@? 26:36 Error Syntax error ESY0227: Unexpected token 'B'. */
-/* @@? 26:36 Error Semantic error ESE0172: No static $_invoke method and static $_instantiate method in B. B() is not allowed. */
+/* @@? 26:36 Error Semantic error ESE0002: Type 'B' has no call signatures. */
 /* @@? 26:40 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 27:2 Error Semantic error ESE0143: Unresolved reference ó */
-/* @@? 73:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 74:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

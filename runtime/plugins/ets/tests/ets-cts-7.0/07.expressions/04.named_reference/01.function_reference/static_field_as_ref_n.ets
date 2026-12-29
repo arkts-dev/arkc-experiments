@@ -20,7 +20,6 @@ desc: >-
 tags: [compile-only, negative]
 expected_out: |-
     Semantic error ESE0002: Type 'Function' has no call signatures.
-    Semantic error ESE0172: No static $_invoke method and static $_instantiate method in ref. ref() is not allowed.
 ---*/
 
 function fooE(): void { console.log('I am fooE') }

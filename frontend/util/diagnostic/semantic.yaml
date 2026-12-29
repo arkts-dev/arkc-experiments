@@ -1090,10 +1090,6 @@ semantic:
   message: "Type {} has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless
     constructor. Declare the parameterless constructor explicitly or remove parametered constructors!"
 
-- name: NO_STATIC_INVOKE
-  id: 172
-  message: "No static {} method and static {} method in {}. {}() is not allowed."
-
 - name: NO_SUCH_CTOR_SIG
   id: 204
   message: "No matching call signature for constructor"

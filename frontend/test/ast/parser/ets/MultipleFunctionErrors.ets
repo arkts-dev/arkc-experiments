@@ -24,7 +24,6 @@ function /* @@ label1 */(): /* @@ label2 */{
 /* @@@ label Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@@ label1 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@@ label1 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
-/* @@@ label1 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => *ERROR_TYPE*' will never be selected for a call, as the preceding entity with the signature '() => undefined' prevails. */
 /* @@@ label2 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@@ label3 Error Syntax error ESY0227: Unexpected token 'return'. */
 /* @@@ label4 Error Syntax error ESY0227: Unexpected token '77'. */

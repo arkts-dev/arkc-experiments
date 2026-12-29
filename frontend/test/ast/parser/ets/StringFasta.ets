@@ -123,10 +123,8 @@ function main(): void {
 }
 
 /* @@? 18:18 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
-/* @@? 18:18 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */
 /* @@? 18:46 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
 /* @@? 19:22 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
-/* @@? 19:22 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */
 /* @@? 19:50 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
 /* @@? 21:9 Error Semantic error ESE0143: Unresolved reference IUB */
 /* @@? 22:9 Error Semantic error ESE0143: Unresolved reference IUB */
@@ -156,7 +154,6 @@ function main(): void {
 /* @@? 48:26 Error Semantic error ESE0173: Static property 'last' must be accessed through it's class 'Random' */
 /* @@? 48:33 Error Semantic error ESE0173: Static property 'M' must be accessed through it's class 'Random' */
 /* @@? 52:35 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
-/* @@? 52:35 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */
 /* @@? 53:27 Error Semantic error ESE0318: Type 'null' cannot be assigned to type 'Char' */
 /* @@? 54:26 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
 /* @@? 54:57 Error Semantic error ESE0076: 'For-of' statement source expression is not of iterable type. */
@@ -165,7 +162,6 @@ function main(): void {
 /* @@? 77:33 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 78:24 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 84:41 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
-/* @@? 84:41 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */
 /* @@? 86:9 Error Semantic error ESE0173: Static property 'makeCumulative' must be accessed through it's class 'StringFasta' */
 /* @@? 94:34 Error Semantic error ESE0173: Static property 'Random' must be accessed through it's class 'StringFasta' */
 /* @@? 95:34 Error Semantic error ESE0371: Cannot find type 'HashMap'. */

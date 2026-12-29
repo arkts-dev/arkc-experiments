@@ -28,10 +28,7 @@ export default class TreeMap<K, V> implements ReadonlyTreeMap<K, V> {
 }
 
 /* @@? 16:47 Error Semantic error ESE0371: Cannot find type 'ReadonlyTreeMap'. */
-/* @@? 16:47 Error Semantic error ESE0179: Interface expected here. */
-/* @@? 16:47 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */
 /* @@? 18:39 Error Semantic error ESE0371: Cannot find type 'TreeMapEntry'. */
-/* @@? 18:39 Error Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic. */
 /* @@? 19:9 Error Syntax error ESY0227: Unexpected token 'export'. */
 /* @@? 19:16 Error Syntax error ESY0227: Unexpected token 'default'. */
 /* @@? 19:24 Error Syntax error ESY0134: Namespace is allowed only at the top level or inside a namespace. */

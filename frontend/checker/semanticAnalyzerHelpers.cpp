@@ -21,7 +21,6 @@
 #include "checker/literalValue.h"
 #include "checker/scopeContext.h"
 #include "checker/semanticAnalyzerHelpers.h"
-#include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
@@ -127,9 +126,24 @@ static bool IsValidReceiverParameter(Type *const thisType)
     return thisObjectType->HasObjectFlag(ObjectFlags::CLASS | ObjectFlags::INTERFACE);
 }
 
-static void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *checker, checker::ObjectType *objType,
-                                                              ir::ScriptFunction *extensionFunc,
-                                                              checker::Signature const *signature)
+// Extension and member calls share a source name, but never a runtime owner.
+// Compare the parameters after the receiver, including accessor parameters.
+static bool SameExtensionParameters(TypeRelation *relation, Signature const *extension, Signature const *member)
+{
+    if (member->Kind() != extension->Kind() || member->ArgCount() + 1U != extension->ArgCount() ||
+        member->HasRestParameter() != extension->HasRestParameter()) {
+        return false;
+    }
+    for (size_t i = 0; i < member->ArgCount(); ++i) {
+        if (!relation->IsIdenticalTo(extension->Params()[i + 1U]->TsType(), member->Params()[i]->TsType())) {
+            return false;
+        }
+    }
+    return !member->HasRestParameter() ||
+           relation->IsIdenticalTo(extension->RestVar()->TsType(), member->RestVar()->TsType());
+}
+
+static void CheckExtensionInType(Checker *checker, ObjectType *objType, ir::ScriptFunction *extensionFunc)
 {
     const auto methodName = extensionFunc->Id()->Name();
 
@@ -148,21 +162,13 @@ static void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *
     }
 
     const auto *const funcType = methodVariable->TsType()->AsMethodType();
-    // LEGACY: shadowing compares erased applied source-call parameter shapes.
-    // The receiver-free extension signature and instantiated member signature
-    // are deliberate projections, not two methods emitted in a common record.
-    // Keep these views explicit instead of recovering their functions' raw
-    // declarations. The source-level shadowing rule requires a separate audit.
-    auto const extension = checker::RuntimeSignature(signature, signature);
     for (auto *funcSignature : funcType->CallSignatures()) {
-        ES2PANDA_ASSERT(signature != nullptr);
-        auto const member = checker::RuntimeSignature(funcSignature, funcSignature);
-        if (!checker::SignatureParametersIdentical(checker->Relation(), signature, funcSignature) &&
-            !checker::RuntimeSignatureParametersIdentical(extension, member)) {
+        if (funcSignature->HasSignatureFlag(SignatureFlags::PRIVATE) ||
+            !SameExtensionParameters(checker->Relation(), extensionFunc->Signature(), funcSignature)) {
             continue;
         }
 
-        if (signature->Function()->IsGetter() || signature->Function()->IsSetter()) {
+        if (extensionFunc->IsGetter() || extensionFunc->IsSetter()) {
             checker->LogError(diagnostic::EXTENSION_NAME_CONFLICT_WITH_METHOD, {funcType->Name(), objType->Name()},
                               extensionFunc->Body()->Start());
         } else if (funcSignature->HasSignatureFlag(SignatureFlags::PUBLIC)) {
@@ -176,55 +182,33 @@ static void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *
     }
 }
 
-static void CheckExtensionIsShadowedByMethod(checker::Checker *checker, checker::ObjectType *objType,
-                                             ir::ScriptFunction *extensionFunc, checker::Signature const *signature)
+static void CheckExtensionIsShadowedByMethod(Checker *checker, ObjectType *type, ir::ScriptFunction *extension)
 {
-    if (objType == nullptr) {
+    if (type == nullptr) {
         return;
     }
-
-    CheckExtensionIsShadowedInCurrentClassOrInterface(checker, objType, extensionFunc, signature);
-
-    for (auto *interface : objType->Interfaces()) {
-        CheckExtensionIsShadowedByMethod(checker, interface, extensionFunc, signature);
+    CheckExtensionInType(checker, type, extension);
+    for (auto *interface : type->Interfaces()) {
+        CheckExtensionIsShadowedByMethod(checker, interface, extension);
     }
-
-    CheckExtensionIsShadowedByMethod(checker, objType->SuperType(), extensionFunc, signature);
+    CheckExtensionIsShadowedByMethod(checker, type->SuperType(), extension);
 }
 
-void CheckExtensionMethod(checker::Checker *checker, ir::ScriptFunction *extensionFunc, ir::AstNode *node)
+void CheckExtensionMethod(Checker *checker, ir::ScriptFunction *extension, ir::AstNode *node)
 {
-    auto *const thisType =
-        !extensionFunc->Signature()->Params().empty() ? extensionFunc->Signature()->Params()[0]->TsType() : nullptr;
-
-    // "Extension Functions" are only allowed for classes, interfaces, arrays and type parameters extends from object.
-    if (IsValidReceiverParameter(thisType)) {
-        if (extensionFunc->IsArrow()) {
-            return;
-        }
-
-        checker::SignatureInfo *originalExtensionSigInfo =
-            checker->Allocator()->New<checker::SignatureInfo>(extensionFunc->Signature()->GetSignatureInfo());
-        ES2PANDA_ASSERT(originalExtensionSigInfo != nullptr);
-        originalExtensionSigInfo->minArgCount -= 1U;
-        originalExtensionSigInfo->params.erase(originalExtensionSigInfo->params.begin());
-        checker::Signature const *originalExtensionSignature =
-            checker->CreateSignature(originalExtensionSigInfo, extensionFunc->Signature()->ReturnType(), extensionFunc);
-
-        // The shadowing check is only relevant for classes and interfaces,
-        // since for arrays there are no other ways to declare a method other than "Extension Functions".
-        if (thisType->IsObjectType()) {
-            CheckExtensionIsShadowedByMethod(checker, thisType->AsObjectType(), extensionFunc,
-                                             originalExtensionSignature);
-        }
-
-        // etsArrayType may extends method from GlobalObjectType
-        if (thisType->IsArrayType()) {
-            CheckExtensionIsShadowedByMethod(checker, checker->GlobalObjectType(), extensionFunc,
-                                             originalExtensionSignature);
-        }
-    } else {
+    auto const &params = extension->Signature()->Params();
+    auto *receiver = params.empty() ? nullptr : params.front()->TsType();
+    if (!IsValidReceiverParameter(receiver)) {
         checker->LogError(diagnostic::EXTENSION_FUNC_ON_INEXETENSIBLE, {}, node->Start());
+        return;
+    }
+    if (extension->IsArrow()) {
+        return;
+    }
+    if (receiver->IsObjectType()) {
+        CheckExtensionIsShadowedByMethod(checker, receiver->AsObjectType(), extension);
+    } else if (receiver->IsArrayType()) {
+        CheckExtensionIsShadowedByMethod(checker, checker->GlobalObjectType(), extension);
     }
 }
 
@@ -492,10 +476,10 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     {
         auto entry = checker->Analyzer().State().ForkForTrial();
         ArgumentInferenceScope::Trial conversions(checker->Analyzer());
-        InferMatchContext context {checker, util::DiagnosticType::SEMANTIC, expr->Range(), false};
+        InferMatchContext context {checker, expr->Range(), false};
         auto const &methods = type->ClassMethodType()->CallSignatures();
         auto match = checker->FirstMatchSignatures(Span<Signature const *const>(methods), expr->Arguments(), expr);
-        if (match.has_value() && context.ValidMatchStatus()) {
+        if (match.has_value() && !context.HasErrors()) {
             conversions.Commit();
             member->Property()->AsIdentifier()->SetVariable(type->ClassMethodType()->Variable());
             return match;
@@ -784,7 +768,9 @@ bool CheckReturnType(Checker *checker, checker::Type *funcReturnType, checker::T
         return true;
     }
 
-    checker->LogError(diagnostic::ARROW_TYPE_MISMATCH, {argumentType, funcReturnType}, stArgument->Start());
+    if (!ContainsTypeError(argumentType) && !ContainsTypeError(funcReturnType)) {
+        checker->LogError(diagnostic::ARROW_TYPE_MISMATCH, {argumentType, funcReturnType}, stArgument->Start());
+    }
     return false;
 }
 

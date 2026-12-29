@@ -25,5 +25,4 @@ function apply(): int {
 function main(): void { apply(); }
 
 /* @@@ call Error Semantic error ESE0127: No matching call signature for invoke((() => undefined), undefined, ...) */
-/* @@@ lambda Error Semantic error ESE0046: Type '(() => *ERROR_TYPE*)' is not compatible with type '(() => Int)' at index 3 */
 /* @@@ replaced Error Semantic error ESE0010: Value is possibly nullish. */

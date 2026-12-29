@@ -18,7 +18,6 @@ class URIError extends /* @@ label */WebAssembly /* @@ label1 */{
 }
 
 /* @@@ label Error Semantic error ESE0371: Cannot find type 'WebAssembly'. */
-/* @@@ label Error Semantic error ESE0176: The super type of 'URIError' class is not extensible. */
 /* @@@ label1 Error Semantic error ESE0349: Class 'URIError' is already defined. */
 /* @@? 17:26 Error Syntax error ESY0228: Unexpected token, expected ']'. */
 /* @@? 17:26 Error Syntax error ESY0227: Unexpected token ']'. */

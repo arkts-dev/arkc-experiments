@@ -18,7 +18,7 @@ desc: >-
     Static fields are declared with the modifier static. A static field is not part of a class instance. There is one
     copy of a static field irrespective of how many instances of the class (even if zero) are eventually created.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0172: No static $_invoke method and static $_instantiate method in x. x() is not allowed."
+expected_out: "Semantic error ESE0002: Type 'Int' has no call signatures."
 ---*/
 
 class A {

@@ -616,18 +616,15 @@ private:
 
 class InferMatchContext final {
 public:
-    explicit InferMatchContext(Checker *checker, util::DiagnosticType diagnosticKind, lexer::SourceRange const &range,
-                               bool isLogError = true)
+    InferMatchContext(Checker *checker, lexer::SourceRange const &range, bool reportErrors)
         : diagnosticEngine_(checker->DiagnosticEngine()),
-          diagnosticCheckpoint_(),
-          diagnosticKind_(diagnosticKind),
+          diagnosticCheckpoint_(diagnosticEngine_.Save()),
           range_(range),
-          isLogError_(isLogError)
+          reportErrors_(reportErrors)
     {
-        diagnosticCheckpoint_ = diagnosticEngine_.Save();
     }
 
-    [[nodiscard]] bool ValidMatchStatus() noexcept;
+    [[nodiscard]] bool HasErrors() const noexcept;
     void Discard(util::DiagnosticStorage *errors = nullptr);
 
     // NOLINTNEXTLINE(bugprone-exception-escape)
@@ -641,9 +638,8 @@ private:
 
     util::DiagnosticEngine &diagnosticEngine_;
     util::DiagnosticCheckpoint diagnosticCheckpoint_;
-    util::DiagnosticType diagnosticKind_;
     const lexer::SourceRange range_;
-    bool isLogError_;
+    bool reportErrors_;
 };
 
 }  // namespace ark::es2panda::checker

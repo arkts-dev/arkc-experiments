@@ -93,5 +93,4 @@ export default _exported;
 /* @@? 61:63 Error Syntax error ESY145527: Intersection types are not supported, use inheritance instead! */
 /* @@? 62:12 Error Syntax error ESY0038: Label must be followed by a loop statement. */
 /* @@? 62:12 Error Semantic error ESE0144: Type name 'IndexableType' used in the wrong context */
-/* @@? 66:36 Error Semantic error ESE0179: Interface expected here. */
 /* @@? 73:6 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */

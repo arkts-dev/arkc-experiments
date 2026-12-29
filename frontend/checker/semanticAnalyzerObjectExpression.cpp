@@ -350,10 +350,10 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
         FlowScope flow(analyzer, analyzer.State().ForkForTrial());
         ArgumentInferenceScope::Trial conversions(analyzer);
         checker->Expect(expr, potentialObjType);
-        InferMatchContext specificTypeMatchCtx(checker, util::DiagnosticType::SEMANTIC, expr->Range(), false);
+        InferMatchContext specificTypeMatchCtx(checker, expr->Range(), false);
         CheckObjectExprBaseOnObjectType(checker, expr, potentialObjType);
 
-        if (specificTypeMatchCtx.ValidMatchStatus()) {
+        if (!specificTypeMatchCtx.HasErrors()) {
             matchingObjectTypes.emplace_back(potentialObjType);
         }
         specificTypeMatchCtx.Discard();

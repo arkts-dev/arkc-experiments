@@ -14,12 +14,16 @@
  */
 
 class B {}
-
 class A {
-    foo(g: (this: B) => void) {}
+    foo(g: (this: B) => void): int { return 1 }
 }
 
-function foo(this: A, f: (this: A) => void) /* @@ label1 */{}
+function foo(this: A, f: (this: A) => void): int { return 2 }
 
-
-/* @@@ label1 Error Semantic error ESE0081: The extension function 'foo' has the same name with public method in class A */
+function main(): void {
+    let a = new A()
+    let forB = (this: B) => {}
+    let forA = (this: A) => {}
+    arktest.assertEQ(a.foo(forB), 1)
+    arktest.assertEQ(a.foo(forA), 2)
+}

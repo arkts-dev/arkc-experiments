@@ -33,9 +33,7 @@ interface I {
 
 /* @@? 16:21 Error Syntax error ESY0228: Unexpected token, expected ','. */
 /* @@? 16:21 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 16:21 Error Semantic error ESE0179: Interface expected here. */
 /* @@? 16:23 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 16:23 Error Semantic error ESE0179: Interface expected here. */
 /* @@? 18:1 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
 /* @@? 18:1 Error Semantic error ESE0351: Variable 'C' has already been declared. */
 /* @@? 18:23 Error Syntax error ESY0228: Unexpected token, expected ','. */
@@ -53,4 +51,4 @@ interface I {
 /* @@? 28:1 Error Semantic error ESE0351: Variable 'I' has already been declared. */
 /* @@? 28:1 Error Semantic error ESE0370: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
 /* @@? 29:5 Error Syntax error ESY0189: 'override' modifier cannot appear in interfaces. */
-/* @@? 56:76 Error Syntax error ESY0228: Unexpected token, expected '}'. */
+/* @@? 55:1 Error Syntax error ESY0228: Unexpected token, expected '}'. */

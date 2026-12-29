@@ -24,4 +24,3 @@ let c = new C()
 /* @@@ label1 Error Syntax error ESY0228: Unexpected token, expected 'as'. */
 /* @@@ label2 Error Semantic error ESE0371: Cannot find type 'A'. */
 /* @@@ label3 Error Semantic error ESE0371: Cannot find type 'B'. */
-/* @@@ label3 Error Semantic error ESE0179: Interface expected here. */

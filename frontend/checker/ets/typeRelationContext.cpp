@@ -144,6 +144,25 @@ static std::optional<util::DiagnosticWithParams> CompleteConversionDiagnostic(
     return util::DiagnosticWithParams {diagnostic->kind, std::move(parameters)};
 }
 
+static bool CheckConversion(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
+                            lexer::SourcePosition const &pos, std::optional<util::DiagnosticWithParams> const &diag)
+{
+    auto result = GetExpressionAssignmentResult(relation, node, source, target);
+    if (result == AssignmentResult::ACCEPTED) {
+        return true;
+    }
+    // A recovered type can be nested in a callback, tuple or generic argument.
+    // The failed conversion still rejects the candidate.
+    if (diag && !ContainsTypeError(source) && !ContainsTypeError(target)) {
+        if (result == AssignmentResult::AMBIGUOUS) {
+            relation->GetChecker()->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, pos);
+        } else {
+            relation->GetChecker()->LogError(diag->kind, diag->params, pos);
+        }
+    }
+    return false;
+}
+
 AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
                                      const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag)
 {
@@ -164,15 +183,7 @@ AssignmentContext::AssignmentContext(TypeRelation *relation, ir::Expression *nod
         return;
     }
 
-    auto result = GetExpressionAssignmentResult(relation, node, source, target);
-    assignable_ = result == AssignmentResult::ACCEPTED;
-    if (!assignable_ && diag.has_value()) {
-        if (result == AssignmentResult::AMBIGUOUS) {
-            relation->GetChecker()->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, pos);
-        } else {
-            relation->GetChecker()->LogError(diag->kind, diag->params, pos);
-        }
-    }
+    assignable_ = CheckConversion(relation, node, source, target, pos, diag);
 }
 
 InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *node, Type *source, Type *target,
@@ -187,15 +198,7 @@ InvocationContext::InvocationContext(TypeRelation *relation, ir::Expression *nod
         invocable_ = true;
         return;
     }
-    auto result = GetExpressionAssignmentResult(relation, node, source, target);
-    invocable_ = result == AssignmentResult::ACCEPTED;
-    if (!invocable_ && diag.has_value()) {
-        if (result == AssignmentResult::AMBIGUOUS) {
-            relation->GetChecker()->LogError(diagnostic::AMBIGUOUS_UNION_TYPE_OP, {}, pos);
-        } else {
-            relation->GetChecker()->LogError(diag->kind, diag->params, pos);
-        }
-    }
+    invocable_ = CheckConversion(relation, node, source, target, pos, diag);
 }
 
 static bool CheckInstantiationArgument(Checker *checker, Type *argument, Type *constraint, lexer::SourcePosition pos)
@@ -213,7 +216,9 @@ static bool CheckInstantiationArgument(Checker *checker, Type *argument, Type *c
             })) {
         return true;
     }
-    checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {argument, constraint}, pos);
+    if (!ContainsTypeError(argument) && !ContainsTypeError(constraint)) {
+        checker->LogError(diagnostic::TYPEARG_TYPEPARAM_SUBTYPING, {argument, constraint}, pos);
+    }
     return false;
 }
 

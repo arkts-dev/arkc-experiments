@@ -295,7 +295,7 @@ static Type *ResolveNode(Checker *checker, ir::TypeReferencePart *node)
             checker::InstantiateType(checker, baseType->AsObjectType(), node->TypeParams(), node->Start()));
     }
 
-    if (node->TypeParams() != nullptr) {
+    if (node->TypeParams() != nullptr && !baseType->IsTypeError()) {
         checker->LogError(diagnostic::NOT_GENERIC, {baseType}, node->Start());
         return node->SetTsType(checker->GlobalTypeError());
     }
