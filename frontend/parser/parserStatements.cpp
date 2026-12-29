@@ -91,7 +91,6 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "lexer/lexer.h"
-#include "nolintParser.h"
 #include "parser.h"
 #include "parser/parserFlags.h"
 #include "util/errorRecovery.h"

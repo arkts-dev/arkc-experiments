@@ -75,7 +75,6 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "lexer/lexer.h"
-#include "nolintParser.h"
 #include "parser.h"
 #include "parser/parserFlags.h"
 #include "parser/parserStatusContext.h"

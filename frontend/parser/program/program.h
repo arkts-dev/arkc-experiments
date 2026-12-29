@@ -30,7 +30,6 @@
 
 #include <memory>
 #include <optional>
-#include <set>
 
 namespace ark::es2panda::ir {
 class BlockStatement;
@@ -196,8 +195,6 @@ public:
 
     using ExternalDecls = ExternalDeclsImpl<ModuleKind::MODULE, ModuleKind::SOURCE_DECL,
                                             ModuleKind::CACHE_DECL, ModuleKind::METADATA_DECL>;
-
-    using NolintsCollectionMap = ArenaUnorderedMap<const ir::AstNode *, ArenaSet<Warnings>>;
 
     template <util::ModuleKind KIND = util::ModuleKind::MODULE>
     static ProgramAdapter<KIND> *New(const util::ImportInfo &importInfo, public_lib::Context *context);
@@ -410,9 +407,6 @@ public:
 
     void DumpSilent() const;
 
-    void AddNodeToNolintCollection(const ir::AstNode *node, const std::set<Warnings> &warningsCollection);
-    bool NodeContainsNolint(const ir::AstNode *node, Warnings warning);
-
 #ifndef NDEBUG
     bool IsDied() const
     {
@@ -467,7 +461,6 @@ private:
     bool isASTlowered_ {};
     bool isBuiltSimultaneously_ {false};
 
-    NolintsCollectionMap etsnolintCollection_;
     // Additional files share this program's AST but retain their own source positions and suppressions.
     ArenaVector<Program *> moduleSources_ {allocator_->Adapter()};
     bool hasModuleDeclaration_ {false};

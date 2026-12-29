@@ -98,24 +98,17 @@ options:
 - name: ets-warnings
   description: Enable ETS-warnings
   enum: &Warnings
-    # Warinings that keep code in subset:
     subset_aware:
-    - ets-prohibit-top-level-statements  # Prohibit top-level statements
-    - ets-boost-equality-statement       # Suggest boosting Equality Statements
-    - ets-remove-lambda                  # Suggestions to replace lambda with regular functions
-    - ets-implicit-boxing-unboxing       # Check if a program contains implicit boxing or unboxing
-    - ets-annotation-unused-generic-alias-warn # Check if type alias unused
-    # Warinings that do not keep code in subset:
+    - ets-annotation-unused-generic-alias-warn
     subset_unaware:
-    - ets-suggest-final           # Suggest final keyword warning
-    - ets-remove-async            # Suggests replacing async functions with coroutines
+    - ets-suggest-final
   sub_options:
   - name: werror
     type: bool
     default: false
     description: Treat all enabled warnings as errors
   - name: enable
-    description: Specify warnings to enable. Overrided by ':disable=' suboption.
+    description: Select additional lint warnings. The disable list takes precedence.
     type: arg_list_t
     default: [ subset_aware, subset_unaware ]
     possible_values: *Warnings

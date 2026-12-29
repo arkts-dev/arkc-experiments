@@ -494,10 +494,6 @@ syntax:
   id: 329
   message: "Invalid annotation name."
 
-- name: INVALID_ARGUMENTNOLINT
-  id: 278
-  message: "Invalid argument for NOLINT!"
-
 - name: INVALID_ARGUMENT_PASSED
   id: 26
   message: "Invalid argument passed to '{}'."
@@ -947,10 +943,6 @@ syntax:
   id: 148
   message: "Unexpected ArrowParameter element."
 
-- name: UNEXPECTED_CHARNOLINT
-  id: 277
-  message: "Unexpected character for NOLINT argument! [VALID ONLY: a-z, '-']."
-
 - name: UNEXPECTED_ID
   id: 45
   message: "Unexpected identifier."
@@ -1161,6 +1153,8 @@ graveyard:
 - 274
 - 275
 - 276
+- 277
+- 278
 - 279
 - 280
 - 281
@@ -1200,4 +1194,3 @@ graveyard:
 - 1024113
 - 1024114
 # See frontend/util/diagnostic/README.md before contributing.
-# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

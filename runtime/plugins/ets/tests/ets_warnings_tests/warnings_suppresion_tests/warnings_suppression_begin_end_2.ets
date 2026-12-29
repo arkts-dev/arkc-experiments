@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-// ETSNOLINT-BEGIN(ets-suggest-final)
 let num_of_cycles = 1
 
 if (num_of_cycles == 1) {
@@ -22,12 +21,12 @@ if (num_of_cycles == 1) {
 
 class A
 {
+    // @SuppressWarnings("W0002")
     async foo() : Promise<String>
     {
         return "5";
     }
 }
-
 
 async function foo_1() : Promise<String>
 {
@@ -47,11 +46,11 @@ function bench_body() : void
 let ref: Int = new Int(3);
 class AA {
     s: String = "Hello, World!";
+    // @SuppressWarnings("W0002")
     foo(): void {
         console.println(this.s);
     }
 }
-
 
 function main()
 {
@@ -66,7 +65,6 @@ function main()
 
     let TOTAL_NUMBER = 10
 
-
     for (let i = 0; i < TOTAL_NUMBER; i++) {
 
     }
@@ -77,9 +75,9 @@ function main()
         }
 
         let new_ref: AA = new AA();
+        // @SuppressWarnings("W378312")
         if (new_ref != null) {
             ref = ref + 3;
         }
     }
 }
-// ETSNOLINT-END(ets-suggest-final)

@@ -13,26 +13,15 @@
  * limitations under the License.
  */
 
-
-
-
-
-
-
-
-class A                                         // ETSNOLINT(ets-suggest-final)
+// @SuppressWarnings("suggest-final-class")
+class A
 {
-    async foo() : Promise<String>               // ETSNOLINT(ets-remove-async)
+    // @SuppressWarnings("suggest-final-method")
+    async foo() : Promise<String>
     {
         return "5";
     }
 }
-
-
-
-
-
-
 
 function bench_body() : void
 {
@@ -44,41 +33,42 @@ function bench_body() : void
     }
 }
 
-
-class AA {                                      // ETSNOLINT(ets-suggest-final)
+// @SuppressWarnings("suggest-final-class")
+class AA {
     s: String = "Hello, World!";
-    foo(): void {                               // ETSNOLINT(ets-suggest-final)
+    // @SuppressWarnings("suggest-final-method")
+    foo(): void {
         console.println(this.s);
     }
 }
-
 
 function main()
 {
     bench_body()
     let a : Number[] = new Number[10](0)
-    let x : Number = 5.0                        // ETSNOLINT(ets-implicit-boxing-unboxing)
+    let x : Number = 5.0
     for (let x : Number of a) {
     }
 
     let foo: (i : int) => int
-    foo = (i : int): int => {return i+1}        // ETSNOLINT(ets-remove-lambda)
+    foo = (i : int): int => {return i+1}
 
     let TOTAL_NUMBER = 10
 
     let tmp = 0
     for (let i = 0; i < TOTAL_NUMBER; i++) {
-        tmp = foo(tmp)        // ETSNOLINT(ets-implicit-boxing-unboxing)
+        tmp = foo(tmp)
     }
     let ref: Int = new Int(3);
     for (let aa : int = 1; aa < 10; aa++) {
-        if (ref != null) {                          // ETSNOLINT(ets-boost-equality-statement)
-            ref = ref + 1;                          // ETSNOLINT(ets-implicit-boxing-unboxing)
+        // @SuppressWarnings("constant-condition")
+        if (ref != null) {
+            ref = ref + 1;
         }
 
         let new_ref: AA = new AA();
-        if (new_ref != null) {                      // ETSNOLINT(ets-boost-equality-statement)
-            ref = ref + 3;                          // ETSNOLINT(ets-implicit-boxing-unboxing)
+        if (new_ref != null) {
+            ref = ref + 3;
         }
     }
 }

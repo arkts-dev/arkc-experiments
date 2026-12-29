@@ -19,7 +19,6 @@
 #include "checker/checker.h"
 #include "checker/declarations.h"
 #include "checker/ets/typeRelationContext.h"
-#include "checker/ets/warningAnalyzer.h"
 #include "checker/objectMembers.h"
 #include "checker/semanticAnalyzer.h"
 #include "checker/semanticAnalyzerHelpers.h"
@@ -6381,19 +6380,21 @@ TEST_F(GlobalObjectTypeTest, WarningQueriesDoNotRetainPreviousClassPair)
     auto *unrelated = findClass("E");
     ASSERT_NE(base, nullptr);
     ASSERT_NE(unrelated, nullptr);
-    auto &diagnostics = Checker()->DiagnosticEngine();
-    checker::WarningAnalyzer(Checker(), program, base, Warnings::SUGGEST_FINAL);
-    auto methodWarnings = [&]() {
-        const auto &warnings = diagnostics.GetDiagnosticStorage(util::DiagnosticType::WARNING);
-        return std::count_if(warnings.begin(), warnings.end(), [](const auto &warning) {
-            return warning->GetId() == diagnostic::SUGGEST_FINAL_MODIFIER_FOR_METHOD.Id();
-        });
+    auto method = [](ir::ClassDeclaration *decl) -> ir::ScriptFunction * {
+        for (auto *member : decl->Definition()->Body()) {
+            if (member->IsMethodDefinition() && member->AsMethodDefinition()->Id()->Name() == "f") {
+                return member->AsMethodDefinition()->Function();
+            }
+        }
+        return nullptr;
     };
-    EXPECT_EQ(methodWarnings(), 0);
-    diagnostics.ClearDiagnostics();
-    checker::WarningAnalyzer(Checker(), program, unrelated, Warnings::SUGGEST_FINAL);
-    // B.f overrides A.f, not E.f: the second query must use its own class pair.
-    EXPECT_EQ(methodWarnings(), 1);
+    auto *derived = findClass("B");
+    ASSERT_NE(derived, nullptr);
+    ASSERT_NE(method(derived), nullptr);
+    auto overridden = Checker()->OverriddenMethods(method(derived));
+    ASSERT_EQ(overridden.size(), 1U);
+    EXPECT_EQ(overridden[0], method(base));
+    EXPECT_NE(overridden[0], method(unrelated));
 }
 
 TEST_F(GlobalObjectTypeTest, AnalyzerSurvivesDriverStackAndKeepsRootState)

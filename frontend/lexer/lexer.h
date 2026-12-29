@@ -25,11 +25,6 @@
 #include <limits>
 #include <type_traits>
 
-namespace ark::es2panda::parser {
-class NolintParser;
-}  // namespace ark::es2panda::parser
-
-
 namespace ark::es2panda::lexer {
 class Keywords;
 class KeywordsUtil;
@@ -394,7 +389,6 @@ private:
 
     friend class KeywordsUtil;
     friend class TemplateLiteralParserContext;
-    friend class parser::NolintParser;
 
     LexerPosition &Pos();
     const LexerPosition &Pos() const;

@@ -102,6 +102,18 @@ type. Continue checking independent operations. Cover both the failure and
 a nearby valid case. CLI tests can check the exact sequence of IDs as well
 as the exit status and the absence of partial outputs.
 
+## Optional lint warnings
+
+`--ets-warnings` enables suggestions for final classes and methods and
+unused type alias parameters. Select one with `--ets-warnings:enable=ets-suggest-final`
+or `--ets-warnings:enable=ets-annotation-unused-generic-alias-warn`.
+Both follow `--ets-semantic-lint=false`.
+
+The compiler no longer suggests swapping operands, removing async functions
+or lambdas, or prohibiting top-level statements. The old implicit boxing
+option had no producer. Remove these options from compiler invocations.
+Replace `ETSNOLINT` comments with individual line suppressions.
+
 ## Suppressing a warning on one source line
 
 Use a single-line comment immediately before the physical line containing the warning:

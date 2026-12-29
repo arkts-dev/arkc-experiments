@@ -66,7 +66,6 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "lexer/lexer.h"
-#include "nolintParser.h"
 #include "parser.h"
 #include "parser/parserStatusContext.h"
 #include "program/ImportCache.h"
@@ -150,15 +149,10 @@ ir::ExpressionStatement *Parser::ParseFileHeaderFlag()
 
 ir::Module *Parser::ParseGlobalScript(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements)
 {
-    NolintParser etsnolintParser(this);
-    etsnolintParser.CollectNolints();
-
     ParseImportDeclarations(statements);
 
     auto topLevelStatements = ParseTopLevelDeclaration();
     statements.insert(statements.end(), topLevelStatements.begin(), topLevelStatements.end());
-
-    etsnolintParser.ApplyNolintsToStatements(statements);
 
     auto name = GetProgram()->HasModuleDeclaration() ? GetProgram()->ModuleName() : compiler::Signatures::GLOBAL_CLASS;
     auto ident = AllocNode<ir::Identifier>(util::StringView(name), Allocator());

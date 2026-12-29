@@ -144,7 +144,7 @@ def normalize(in_path):
                 pass
             out_file.write(line)
             prev=line
-        usage_comment = "# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.\n"
+        usage_comment = "# See frontend/util/diagnostic/README.md before contributing.\n"
         if prev.strip() != usage_comment.strip():
             out_file.write(usage_comment)
     os.rename(out_path, in_path)

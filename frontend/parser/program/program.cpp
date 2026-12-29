@@ -207,23 +207,6 @@ const Program::WarningSuppression *Program::FindWarningSuppression(size_t source
     return warning != line.warnings.end() ? &*warning : nullptr;
 }
 
-void Program::AddNodeToNolintCollection(const ir::AstNode *node, const std::set<Warnings> &warningsCollection)
-{
-    ArenaSet<Warnings> tmp(allocator_->Adapter());
-    tmp.insert(warningsCollection.begin(), warningsCollection.end());
-    etsnolintCollection_.insert({node, tmp});
-}
-
-bool Program::NodeContainsNolint(const ir::AstNode *node, Warnings warning)
-{
-    auto nodeEtsnolints = etsnolintCollection_.find(node);
-    if (nodeEtsnolints == etsnolintCollection_.end()) {
-        return false;
-    }
-
-    return nodeEtsnolints->second.find(warning) != nodeEtsnolints->second.end();
-}
-
 void Program::Clear()
 {
     ResetAst();

@@ -440,7 +440,6 @@ set(ES2PANDA_LIB_SRC
   parser/parserNamespaces.cpp
   parser/parserStatements.cpp
   parser/parserTypes.cpp
-  parser/nolintParser.cpp
   parser/parserTypeGrammar.cpp
   parser/program/ImportCache.cpp
   parser/program/program.cpp
@@ -470,7 +469,6 @@ set(ES2PANDA_LIB_SRC
   checker/semanticAnalyzerHelpers.cpp
   checker/checkerTypes.cpp
   checker/ets/reachability.cpp
-  checker/ets/warningAnalyzer.cpp
   checker/ets/accessRestriction.cpp
   checker/ets/arithmetic.cpp
   checker/ets/definiteAssignment.cpp

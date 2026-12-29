@@ -43,6 +43,11 @@ def check_invalid_arguments():
         (["--unknown-option"], "unknown-option"),
         (["--thread=no"], "thread"),
         (["--extension=js"], "extension"),
+        (["--ets-warnings:enable=ets-remove-async"], "ets-remove-async"),
+        (["--ets-warnings:disable=ets-remove-lambda"], "ets-remove-lambda"),
+        (["--ets-warnings:enable=ets-prohibit-top-level-statements"], "ets-prohibit-top-level-statements"),
+        (["--ets-warnings:enable=ets-boost-equality-statement"], "ets-boost-equality-statement"),
+        (["--ets-warnings:enable=ets-implicit-boxing-unboxing"], "ets-implicit-boxing-unboxing"),
         (["--", "a.ets"], "--simultaneous"),
     ]:
         result = subprocess.run([compiler, *args], capture_output=True, text=True, timeout=30)
@@ -676,6 +681,11 @@ def check_suggest_final(root):
     ):
         check(source, [])
     check("class A { private f(): void {} static g(): void {} }", ["W0001"])
+    check("""class A { f(): void {} }
+final class B extends A { override f(): void {} }
+class E { f(): void {} }""", ["W0001", "W0002"])
+    check('// @SuppressWarnings("suggest-final-class", "suggest-final-method")\nclass A { f(): void {} }', [])
+    check('// ETSNOLINT-NEXTLINE(ets-suggest-final)\nclass A {}', ["W0001"])
     output = check("""class Base<T> {
     f(x: T): void {}
     other(): void {}

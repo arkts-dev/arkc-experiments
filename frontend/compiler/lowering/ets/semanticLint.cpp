@@ -34,7 +34,9 @@
 #include "generated/signatures.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
+#include "ir/base/scriptFunction.h"
 #include "ir/base/property.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/newClassInstanceExpression.h"
@@ -51,6 +53,7 @@
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/classDeclaration.h"
 #include "ir/statements/doWhileStatement.h"
 #include "ir/statements/forUpdateStatement.h"
 #include "ir/statements/ifStatement.h"
@@ -67,6 +70,7 @@
 #include "lexer/token/token.h"
 #include "parser/program/program.h"
 #include "util/helpers.h"
+#include "varbinder/binder.h"
 #include "varbinder/variable.h"
 
 #include <algorithm>
@@ -206,6 +210,53 @@ static bool EarlierOverloadCovers(checker::Checker *checker, checker::Signature 
         }
     }
     return proof.IsComplete();
+}
+
+static void SuggestFinal(checker::Checker *checker, parser::Program *program)
+{
+    std::unordered_set<const ir::AstNode *> extended;
+    std::unordered_set<const ir::ScriptFunction *> overridden;
+    program->Ast()->IterateRecursively([&](const ir::AstNode *child) {
+        if (child->IsClassDefinition()) {
+            auto *type = child->AsClassDefinition()->TsType();
+            if (type != nullptr && type->IsObjectType()) {
+                if (auto *base = type->AsObjectType()->SuperType()) {
+                    extended.insert(base->GetDeclNode());
+                }
+            }
+        } else if (child->IsMethodDefinition()) {
+            auto bases = checker->OverriddenMethods(child->AsMethodDefinition()->Function());
+            overridden.insert(bases.begin(), bases.end());
+        }
+    });
+
+    auto *defaultExport = varbinder::Binder::FindDefaultExport(program);
+    program->Ast()->IterateRecursively([&](const ir::AstNode *decl) {
+        if (!decl->IsClassDeclaration()) {
+            return;
+        }
+        auto *cls = decl->AsClassDeclaration()->Definition();
+        if (cls->IsGlobal() || (defaultExport != nullptr && defaultExport == cls->Ident()->Variable()) ||
+            ir::IsExported(decl) || ir::IsDefaultExported(decl) || ir::HasExportAlias(decl) ||
+            cls->HasAnyModifier(ir::ModifierFlags::FINAL | ir::ModifierFlags::STATIC | ir::ModifierFlags::DECLARE)) {
+            return;
+        }
+        if (!cls->HasAnyModifier(ir::ModifierFlags::ABSTRACT) && extended.count(cls) == 0) {
+            checker->LogDiagnostic(diagnostic::LINT_SUGGEST_FINAL_CLASS, cls->Ident()->Start());
+        }
+        for (auto *member : cls->Body()) {
+            if (!member->IsMethodDefinition() ||
+                member->HasAnyModifier(ir::ModifierFlags::STATIC | ir::ModifierFlags::PRIVATE |
+                                       ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::FINAL)) {
+                continue;
+            }
+            auto *method = member->AsMethodDefinition();
+            auto *function = method->Function();
+            if (!method->IsConstructor() && !function->IsSynthetic() && overridden.count(function) == 0) {
+                checker->LogDiagnostic(diagnostic::LINT_SUGGEST_FINAL_METHOD, method->Id()->Start());
+            }
+        }
+    });
 }
 
 static void CheckOverloadOrder(checker::Checker *checker, ir::MethodDefinition *method)
@@ -686,6 +737,10 @@ bool SemanticLint::PerformForProgram(parser::Program *program)
         return true;
     }
 
+    if (!program->IsDeclarationModule() && !DE()->IsAnyError() &&
+        Options()->IsWarningEnabled(diagnostic::LINT_SUGGEST_FINAL_CLASS.Id())) {
+        SuggestFinal(Context()->GetChecker(), program);
+    }
     const bool checkAliases = Options()->IsWarningEnabled(diagnostic::LINT_UNUSED_ALIAS_PARAMETER.Id());
     SemanticLintVisitor visitor(Context()->GetChecker(), checkAliases);
     visitor.Iterate(program->Ast());

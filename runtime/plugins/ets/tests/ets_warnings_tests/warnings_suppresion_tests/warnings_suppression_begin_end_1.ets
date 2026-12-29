@@ -13,13 +13,7 @@
  * limitations under the License.
  */
 
-// ETSNOLINT-BEGIN
-
-
-
-
-
-
+// @SuppressWarnings("suggest-final-class")
 class A
 {
     async foo() : Promise<String>
@@ -27,12 +21,6 @@ class A
         return "5";
     }
 }
-
-
-
-
-
-
 
 function bench_body() : void
 {
@@ -44,14 +32,13 @@ function bench_body() : void
     }
 }
 
-
+// @SuppressWarnings("suggest-final-class")
 class AA {
     s: String = "Hello, World!";
     foo(): void {
         console.println(this.s);
     }
 }
-
 
 function main()
 {
@@ -82,4 +69,3 @@ function main()
         }
     }
 }
-// ETSNOLINT-END

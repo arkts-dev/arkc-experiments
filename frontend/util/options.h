@@ -128,11 +128,6 @@ public:
 
     bool IsWarningEnabled(uint32_t id) const;
 
-    const std::vector<Warnings> &GetEtsWarningCollection() const
-    {
-        return etsWarningCollection_;
-    }
-
     bool IsAstVerifierBeforePhases() const
     {
         return astVerifierBeforePhases_ || astVerifierEachPhase_;
@@ -182,7 +177,7 @@ private:
     std::set<std::string> dumpEtsSrcBeforePhases_ {};
     std::set<std::string> dumpAfterPhases_ {};
     std::set<std::string> dumpEtsSrcAfterPhases_ {};
-    std::vector<Warnings> etsWarningCollection_ = {};
+    std::array<bool, Warnings::COUNT> enabledWarnings_ {};
     std::string parserInputContents_;
     Logger::Level logLevel_ {Logger::Level::ERROR};
     util::DiagnosticEngine &diagnosticEngine_;

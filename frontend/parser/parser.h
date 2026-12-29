@@ -195,7 +195,6 @@ private:
     friend class Lexer;
     friend class SavedParserContext;
     friend class ArrowFunctionContext;
-    friend class NolintParser;
     friend class util::SourcePositionHelper;
     friend class util::ImportPathManager;
 

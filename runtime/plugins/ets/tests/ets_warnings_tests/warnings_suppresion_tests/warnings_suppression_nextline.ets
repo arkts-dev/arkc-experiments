@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-// ETSNOLINT-NEXTLINE(ets-suggest-final)
+// @SuppressWarnings("suggest-final-class")
 class foo {}
 
 function main()

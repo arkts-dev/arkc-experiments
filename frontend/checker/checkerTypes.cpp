@@ -18,7 +18,6 @@
 #include "checker/diagnosticChecks.h"
 #include "checker/ets/definiteAssignment.h"
 #include "checker/ets/reachability.h"
-#include "checker/ets/warningAnalyzer.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
 #include "checker/types/ets/typeAliasType.h"
@@ -61,7 +60,6 @@
 
 namespace ark::es2panda::checker {
 
-static void CheckWarnings(Checker *checker, parser::Program *program, const util::Options &options);
 
 void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
 {
@@ -164,8 +162,6 @@ bool Checker::StartChecker(varbinder::Binder *varbinder, const util::Options &op
         ES2PANDA_ASSERT(!func->Node()->AsScriptFunction()->Scope()->Name().Empty());
     }
 #endif
-
-    CheckWarnings(this, Program(), options);
 
     return !IsAnyError();
 }
@@ -451,14 +447,6 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
     ES2PANDA_ASSERT(Program() == program);
 
     SetProgram(savedProgram);
-}
-
-static void CheckWarnings(Checker *checker, parser::Program *program, const util::Options &options)
-{
-    const auto &etsWarningCollection = options.GetEtsWarningCollection();
-    for (const auto warning : etsWarningCollection) {
-        WarningAnalyzer(checker, program, program->Ast(), warning);
-    }
 }
 
 bool Checker::IsClassStaticMethod(checker::ObjectType *objType, checker::Signature const *signature)

@@ -22,10 +22,6 @@ warning:
   suppression_name: async-main-bad-return
   message: "An async entry point must return 'Promise<void>' or 'Promise<int>'."
 
-- name: BOOST_EQUALITY_STATEMENT
-  id: 4
-  message: "Boost Equality Statement. Change sides of binary expression."
-
 - name: DUPLICATE_EXPORT_ALIASES
   id: 73
   suppression_name: duplicate-export
@@ -137,6 +133,16 @@ warning:
   suppression_name: string-property-name
   message: "Use an identifier for the property name in this object literal."
 
+- name: LINT_SUGGEST_FINAL_CLASS
+  id: 1
+  suppression_name: suggest-final-class
+  message: "Suggest 'final' modifier for class."
+
+- name: LINT_SUGGEST_FINAL_METHOD
+  id: 2
+  suppression_name: suggest-final-method
+  message: "Suggest 'final' modifier for method."
+
 - name: LINT_TRUTHINESS
   id: 65467
   message: "This condition uses implicit truthiness. Write an explicit Boolean test."
@@ -236,18 +242,6 @@ warning:
   id: 375
   message: "Property '{}' may be read before initialization."
 
-- name: PROHIBIT_TOP_LEVEL_STATEMENTS
-  id: 3
-  message: "Prohibit top-level statements."
-
-- name: REPLACE_ASYNC_FUNCTION_WITH_COROUTINE
-  id: 5
-  message: "Replace asynchronous function with coroutine."
-
-- name: REPLACE_LAMBDA_FUNCTION_WITH_REGULAR_FUNCTION
-  id: 6
-  message: "Replace the lambda function with a regular function."
-
 - name: REWRITE_OUTPUT_IN_CLI
   id: 77069
   message: "Output presented in config, used from cli args"
@@ -255,14 +249,6 @@ warning:
 - name: SIMULTANEOUS_INCREMENTAL_OUTPUT
   id: 19
   message: "This output option has no effect in simultaneous incremental build."
-
-- name: SUGGEST_FINAL_MODIFIER_FOR_CLASS
-  id: 1
-  message: "Suggest 'final' modifier for class."
-
-- name: SUGGEST_FINAL_MODIFIER_FOR_METHOD
-  id: 2
-  message: "Suggest 'final' modifier for method."
 
 - name: THIS_OR_SUPER_IN_FIELD_INITIALIZER
   id: 10
@@ -285,6 +271,10 @@ warning:
   message: "No warning '{}' to suppress on the next line."
 
 graveyard:
+- 3
+- 4
+- 5
+- 6
 - 7
 - 8
 - 11

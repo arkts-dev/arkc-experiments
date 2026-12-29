@@ -249,36 +249,21 @@ void Options::InitializeWarnings()
         diagnosticEngine_.SetBasePath(GetEtsWarningsBasePath());
     }
     diagnosticEngine_.SetBuildSystemFormat(GetEtsWarningsDiagnosticFormat() == "build-system");
-    std::array<bool, Warnings::COUNT> warningSet {};
-    ES2PANDA_ASSERT(Warnings::LAST < Warnings::COUNT);
-
-    const auto processWarningList = [&warningSet](const auto &list, bool v) {
-        static const std::map<std::string_view, std::pair<size_t, size_t>> WARNING_GROUPS {
-            {"subset_aware", {Warnings::SUBSET_AWARE_FIRST, Warnings::SUBSET_AWARE_LAST}},
-            {"subset_unaware", {Warnings::SUBSET_UNAWARE_FIRST, Warnings::SUBSET_UNAWARE_LAST}}};
-        const auto setWarningRange = [&warningSet, v](size_t first, size_t last) {
-            ES2PANDA_ASSERT(last < Warnings::COUNT);
-            for (size_t i = first; i <= last; i++) {
-                warningSet[i] = v;
+    auto processWarningList = [this](const auto &list, bool enabled) {
+        for (auto const &name : list) {
+            if (name == "subset_aware") {
+                enabledWarnings_[Warnings::ANNOTATION_UNUSED_GENERIC_ALIAS_WARN] = enabled;
+            } else if (name == "subset_unaware") {
+                enabledWarnings_[Warnings::SUGGEST_FINAL] = enabled;
+            } else {
+                auto warning = ets_warnings::FromString(name);
+                ES2PANDA_ASSERT(warning != Warnings::INVALID);
+                enabledWarnings_[warning] = enabled;
             }
-        };
-        for (const auto &warningOrGroup : list) {
-            if (WARNING_GROUPS.find(warningOrGroup) != WARNING_GROUPS.end()) {
-                auto [first, last] = WARNING_GROUPS.at(warningOrGroup);
-                setWarningRange(first, last);
-                continue;
-            }
-            ES2PANDA_ASSERT(ets_warnings::FromString(warningOrGroup) != Warnings::INVALID);
-            warningSet[ets_warnings::FromString(warningOrGroup)] = v;
         }
     };
     processWarningList(GetEtsWarningsEnable(), true);
     processWarningList(GetEtsWarningsDisable(), false);
-    for (size_t i = Warnings::FIRST; i <= Warnings::LAST; i++) {
-        if (warningSet[i]) {
-            etsWarningCollection_.emplace_back(static_cast<Warnings>(i));
-        }
-    }
 }
 
 bool Options::IsWarningEnabled(uint32_t id) const
@@ -287,8 +272,10 @@ bool Options::IsWarningEnabled(uint32_t id) const
         return false;
     }
     if (id == diagnostic::LINT_UNUSED_ALIAS_PARAMETER.Id()) {
-        auto const &warnings = GetEtsWarningCollection();
-        return std::find(warnings.begin(), warnings.end(), Warnings::ANNOTATION_UNUSED_GENERIC_ALIAS_WARN) != warnings.end();
+        return enabledWarnings_[Warnings::ANNOTATION_UNUSED_GENERIC_ALIAS_WARN];
+    }
+    if (id == diagnostic::LINT_SUGGEST_FINAL_CLASS.Id() || id == diagnostic::LINT_SUGGEST_FINAL_METHOD.Id()) {
+        return enabledWarnings_[Warnings::SUGGEST_FINAL];
     }
     return true;
 }
