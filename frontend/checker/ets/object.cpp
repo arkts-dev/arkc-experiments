@@ -1276,7 +1276,7 @@ static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType)
 
 static bool ImplementsSignature(Checker *checker, Signature const *candidate, Signature const *required)
 {
-    if (candidate->Function()->HasAnyModifier(ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::STATIC) ||
+    if (candidate->HasSignatureFlag(SignatureFlags::PRIVATE | SignatureFlags::ABSTRACT | SignatureFlags::STATIC) ||
         candidate->Function()->Id()->Name() != required->Function()->Id()->Name()) {
         return false;
     }
@@ -1762,7 +1762,7 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig
         return;
     }
 
-    const auto &candidates = classType->SuperType()->ConstructSignatures(this);
+    auto candidates = classType->SuperType()->LookupConstructors(this, function);
     if (std::none_of(candidates.begin(), candidates.end(),
                      [](Signature const *signature) { return signature->MinArgCount() == 0; })) {
         LogError(diagnostic::CTOR_MISSING_SUPER_CALL, {}, function->Start());
@@ -1770,20 +1770,12 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig
     }
 
     auto *classDef = classType->GetDeclNode()->AsClassDefinition();
-    if (std::none_of(candidates.begin(), candidates.end(), [](Signature const *signature) {
-            return signature->MinArgCount() == 0 && !signature->HasSignatureFlag(SignatureFlags::PRIVATE);
-        })) {
-        LogError(diagnostic::EXTENDING_CLASS_WITH_PRIVATE_CTOR, {classType->SuperType()->Name()},
-                 classDef->Super()->Start());
-        return;
-    }
-
     const ir::Expression *use = function->IsSynthetic() ? classDef->Ident() : function->Id();
     if (use == nullptr) {
         use = function->Parent()->AsFunctionExpression();
     }
     ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
-    auto selected = MatchOrderSignatures(Span<Signature const *const>(candidates), arguments, use);
+    auto selected = MatchOrderSignatures(candidates, arguments, use);
     if (selected.has_value() && CheckRestArrayClass(this, selected->applied, use)) {
         root_.implicitSuperConstructors_.emplace(function, selected->applied);
     }

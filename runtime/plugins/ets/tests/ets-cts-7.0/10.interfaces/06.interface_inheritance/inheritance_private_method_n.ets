@@ -18,7 +18,7 @@ desc: Inheritance private method from superinterface.
 assert: An interface does not inherit private or static methods from its superinterfaces.
 tags: [negative, compile-only]
 expected_out: >-
-    Semantic error ESE0139: Signature foo(): Int is not visible here.
+    Semantic error ESE0087: Property 'foo' does not exist on type 'C'
 ---*/
 
 interface A {

@@ -18,7 +18,7 @@ desc: >-
     Declaring a constructor inaccessible prevents class instantiation from using this constructor.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0139: Signature constructor(p: Int): undefined is not visible here.
+    Semantic error ESE0127: No matching construct signature for constructor_declaration_private_n.A(42)
 ---*/
 
 class A {

@@ -505,10 +505,6 @@ semantic:
   id: 289
   message: "This expression is not callable."
 
-- name: EXTENDING_CLASS_WITH_PRIVATE_CTOR
-  id: 201875
-  message: "Cannot extend the superclass '{}' as it has no accessible constructor which can be called without arguments."
-
 - name: EXTENDING_FINAL
   id: 178
   message: "Cannot inherit with 'final' modifier."
@@ -1146,10 +1142,6 @@ semantic:
 - name: OVERRIDE_NOT_IN_BASE
   id: 49702
   message: "The 'override' modifier is invalid here because the base class '{}' does not declare this member."
-
-- name: OVERRIDE_NOT_PRIVATE
-  id: 1365480
-  message: "The 'override' modifier is invalid here because the property '{}' is private in class '{}'."
 
 - name: OVERRIDE_PARAMETER_DESCRIPTOR
   id: 293853

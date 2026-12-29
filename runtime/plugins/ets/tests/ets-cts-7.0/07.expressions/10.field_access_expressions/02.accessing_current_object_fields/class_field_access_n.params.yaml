@@ -47,10 +47,10 @@ cases:
       check: c.pb2 = 1;
       text: does not name an accessible member field in type T.
       expected_out: |-
-          Semantic error ESE0293: Property pb2 is not visible here.
+          Semantic error ESE0087: Property 'pb2' does not exist on type 'B'
 
     - init: 'let c: B = new B();'
       check: c.pa3 = 1;
       text: does not name an accessible member field in type T.
       expected_out: |-
-        Semantic error ESE0293: Property pa3 is not visible here.
+        Semantic error ESE0087: Property 'pa3' does not exist on type 'B'

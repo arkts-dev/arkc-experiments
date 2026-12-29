@@ -15,13 +15,10 @@
 
 {% for c in cases %}
 /*---
-desc: >-
-    Class members declared internal are accessible within the package
-    the current class resides in. They are inherited by all subclasses
-    of the current class.
+desc: Access to a protected or private accessor from another module.
 tags: [compile-only, negative]
 files: [{{c.files}}]
-expected_out: "Semantic error ESE0139: Signature foo(p: Double): undefined is not visible here."
+expected_out: "{{c.error}}"
 ---*/
 
 {{c.decl}}

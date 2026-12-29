@@ -710,6 +710,7 @@ export class Base {
     private constructor() {}
     private constructor(s: string) {}
     protected constructor(x: Object) { this.value = 42 }
+    read(x: int): int { return this.value + x }
 }
 """)
     sources = sorted(src.glob("*.ets"))
@@ -729,27 +730,40 @@ import {Pick, make, named} from "lib/named"
 import {Other, Item} from "lib/namespace"
 import {First, Second} from "lib/aliases"
 import {Closed, Base} from "lib/factory"
-class Child extends Base { constructor() { super("public") } }
+class Child extends Base {
+    constructor() { super("public") }
+    label(): int { return 7 }
+    score: int = 9
+}
 function main(): void {
+    let child = new Child()
+    let read = child.read
     console.log(new Pick().x + named().x, make().x, new Other().x + new Item().x,
-                new First().x + new Second().x, Closed.create().value, new Child().value)
+                new First().x + new Second().x, Closed.create().value, child.value, read(1), child.label(), child.score)
 }
 """)
         run(*args, entry, f"--output={app}")
-        execute(app, lib, expected="22 10 22 20 32 42")
+        execute(app, lib, expected="22 10 22 20 32 42 43 7 9")
         image = app.read_bytes()
-        # A declaration reports an absent signature. Only source can diagnose its private visibility.
-        for statement, error in (("function f(): void { new Closed() }", "ESE0127" if dependencies else "ESE0139"),
+        failures = []
+        for statement, error in (("function f(): void { new Closed() }", "ESE0127"),
                                  ("function f(): void { new WithArg() }", "ESE0127"),
-                                 ("class Child extends Closed {}", "ESE0192" if dependencies else "ESE201875")):
-            entry.write_text('module app\nimport {Closed, WithArg} from "lib/factory"\n' + statement)
-            run(*args, entry, f"--output={app}", error=error)
-        return image
+                                 ("class Child extends Closed {}", "ESE0192"),
+                                 ("function f(): Closed { return {value: 1} }", "ESE0291"),
+                                 ("function f(a: Base): void { a.label }", "ESE0087"),
+                                 ("function f(a: Base): void { a.score() }", "ESE0087"),
+                                 ('function f(a: Base): void { a.read("x") }', "ESE0127")):
+            entry.write_text('module app\nimport {Closed, WithArg, Base} from "lib/factory"\n' + statement)
+            failures.append(run(*args, entry, f"--output={app}", error=error))
+        return image, failures
 
-    # Replacing a more specific private overload must leave the published API unchanged.
+    # Private edits cannot change lookup, diagnostics or code generation even with source dependencies.
     original = publish_library()
     before = check_client({})
-    factory.write_text(factory.read_text().replace("private constructor(s: string)", "private constructor(n: int)"))
+    factory.write_text(factory.read_text().replace("private constructor(s: string) {}", """private constructor(n: int) {}
+    private read(x: string): int { return 0 }
+    private label: int = 0
+    private score(): int { return 0 }"""))
     updated = publish_library()
     assert updated == original
     after = check_client({})

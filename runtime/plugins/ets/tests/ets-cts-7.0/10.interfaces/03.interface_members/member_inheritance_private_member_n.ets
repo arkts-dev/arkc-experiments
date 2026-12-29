@@ -19,7 +19,7 @@ desc: >-
     of the superinterfaces that are both accessible to code in the interface
     and not hidden by a declaration in the interface.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0127: No matching call signature for m()"
+expected_out: "Semantic error ESE0087: Property 'm' does not exist on type 'D'"
 ---*/
 
 interface A {

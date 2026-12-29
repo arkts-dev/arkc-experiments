@@ -14,7 +14,7 @@
  */
 
 class Process {
-private
+public
     id : number;
     constructor(id : number)
     {

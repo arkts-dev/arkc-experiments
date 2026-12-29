@@ -15,9 +15,7 @@ limitations under the License.
 
 /*---
 desc: >-
-    Method declaration with existed name in class body declaration.
-    It is a compile-time error for the body of a class declaration to declare a method with the name
-    that is already used for field or a member type in this declaration.
+    A subclass method cannot reuse the name of an inherited protected field.
 tags: [compile-only, negative]
 expected_out: >-
     Semantic error ESE0216: Class Derive cannot extend class Base
@@ -25,7 +23,7 @@ expected_out: >-
 ---*/
 
 class Base {
-    private run: int;
+    protected run: int;
 }
 
 final class Derive extends Base {

@@ -510,21 +510,13 @@ static void CheckOverridenFieldImpl(ir::ClassProperty *st, Checker *checker, ir:
 {
     auto *propNode = propVar->Declaration()->Node();
     checker->Analyzer().CheckNode(propNode);
-    if (propNode->HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
-        if (st->HasAnyModifier(ir::ModifierFlags::OVERRIDE)) {
-            checker->LogError(diagnostic::OVERRIDE_NOT_PRIVATE, {propVar->Declaration()->Name(), superTypeName},
-                              st->Start());
-        }
-        return;
-    }
 
     if (st->HasAnnotations()) {
         checker->LogError(diagnostic::CANNOT_ANNOTATE, {propVar->Declaration()->Name(), superTypeName}, st->Start());
     }
 
-    size_t baseAccessLevel = propNode->HasAnyModifier(ir::ModifierFlags::PRIVATE) ? 0 : propNode->HasAnyModifier(ir::ModifierFlags::PROTECTED) ? 1 : 2;
-    size_t derivedAccessLevel = st->HasAnyModifier(ir::ModifierFlags::PRIVATE) ? 0 : st->HasAnyModifier(ir::ModifierFlags::PROTECTED) ? 1 : 2;
-    if (baseAccessLevel != derivedAccessLevel) {
+    if (st->HasAnyModifier(ir::ModifierFlags::PRIVATE) ||
+        st->HasAnyModifier(ir::ModifierFlags::PROTECTED) != propNode->HasAnyModifier(ir::ModifierFlags::PROTECTED)) {
         checker->LogError(diagnostic::ACCESS_MODIFIER_MISMATCH,
                           {st->Id()->Name(), classDef->Ident()->Name(), superTypeName}, st->Start());
     }
@@ -1082,12 +1074,11 @@ static Signature const *ValidateParameterlessConstructor(Checker *checker, Signa
     return signature;
 }
 
-static Signature const *CollectParameterlessConstructor(Checker *checker,
-                                                        ArenaVector<Signature const *> const &signatures,
+static Signature const *CollectParameterlessConstructor(Checker *checker, Span<Signature const *const> signatures,
                                                         const lexer::SourcePosition &pos)
 {
     // We are able to provide more specific error messages.
-    bool throwError = signatures.size() == 1;
+    bool throwError = signatures.Size() == 1;
     for (auto *sig : signatures) {
         if (auto *concreteSig = ValidateParameterlessConstructor(checker, sig, pos, throwError);
             concreteSig != nullptr) {
@@ -1164,8 +1155,10 @@ static void CheckDefaultArrayElement(Checker *checker, ir::NewMultiDimArrayInsta
         if (!calleeObj->HasObjectFlag(flags)) {
             // A workaround check for new Interface[...] in test cases
             expr->SetSignature(CollectParameterlessConstructor(
-                checker, calleeObj->ConstructSignatures(checker), expr->Start()));
-            checker->ValidateSignatureAccessibility(calleeObj, expr->Signature(), expr);
+                checker, calleeObj->LookupConstructors(checker, expr), expr->Start()));
+            if (expr->Signature() != nullptr) {
+                checker->ValidateSignatureAccessibility(calleeObj, expr->Signature(), expr);
+            }
         } else {
             checker->LogError(diagnostic::ABSTRACT_CLASS_AS_ARRAY_ELEMENT_TYPE, {}, expr->Start());
             return;
@@ -2247,7 +2240,7 @@ static void ValidateResolvedProperty(Checker *checker, varbinder::LocalVariable 
     const Utype x = (flagsNum ^ (flagsNum >> 3U)) & 7U;
     const auto newFlags = PropertySearchFlags {flagsNum ^ (x | (x << 3U))};
 
-    auto *newProp = target->GetProperty(checker, ident->Name(), newFlags);
+    auto *newProp = target->GetProperty(checker, ident->Name(), newFlags, ident);
     if (newProp == nullptr) {
         if (ident->Name() == "setPrototypeOf") {
             checker->LogError(diagnostic::ERROR_ARKTS_NO_RUNTIME_PROTOTYPE_INHERITANCE, {}, ident->Start());
@@ -2279,6 +2272,10 @@ static bool IsUsedAsCall(const ir::Expression *expr)
 static varbinder::Variable *ResolveInstanceExtension(Checker *checker, ir::MemberExpression const *memberExpr,
                                                      varbinder::LocalVariable const *member)
 {
+    // A visible field already supplies the value, including a callable one.
+    if (member != nullptr && !member->HasFlag(varbinder::VariableFlags::METHOD)) {
+        return nullptr;
+    }
     auto propertyName = memberExpr->Property()->AsIdentifier()->Name();
     auto *scope = ir::EnclosingScope(memberExpr);
     if (scope == nullptr) {
@@ -2295,8 +2292,11 @@ static varbinder::Variable *ResolveInstanceExtension(Checker *checker, ir::Membe
         return nullptr;
     }
 
-    if (member != nullptr && !IsUsedAsCall(memberExpr) && !type->AsMethodType()->IsExtensionAccessorType()) {
-        return nullptr;
+    if (member != nullptr) {
+        bool const accessor = type->AsMethodType()->IsExtensionAccessorType();
+        if (accessor != checker->IsVariableGetterSetter(member) || (!accessor && !IsUsedAsCall(memberExpr))) {
+            return nullptr;
+        }
     }
     return globalFunctionVar;
 }
@@ -2443,12 +2443,11 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
     Signature const *getter = nullptr;
     Signature const *setter = nullptr;
     if ((flags & PropertySearchFlags::IS_GETTER) != 0) {
-        getter = ResolveExtensionAccessor(checker, expression, extensions, AccessorKind::GETTER);
-        if (getter == nullptr && ordinary != nullptr) {
-            getter = ResolveOrdinaryGetter(checker, ordinary, position);
-        }
+        bool const hasGetter = ordinary != nullptr && HasOrdinaryAccessor(ordinary, AccessorKind::GETTER);
+        getter = hasGetter ? ResolveOrdinaryGetter(checker, ordinary, position)
+                           : ResolveExtensionAccessor(checker, expression, extensions, AccessorKind::GETTER);
         if (getter == nullptr) {
-            if (ordinary == nullptr || !HasOrdinaryAccessor(ordinary, AccessorKind::GETTER)) {
+            if (!hasGetter) {
                 checker->LogError(diagnostic::READ_FROM_WRITEONLY_PROP, {}, position);
             }
             return nullptr;
@@ -2460,11 +2459,11 @@ static MethodType *ResolveMemberAccessors(Checker *checker, ir::MemberExpression
     }
     if ((flags & PropertySearchFlags::IS_SETTER) != 0) {
         bool const hasOrdinarySetter = ordinary != nullptr && HasOrdinaryAccessor(ordinary, AccessorKind::SETTER);
-        setter = ResolveExtensionAccessor(checker, expression, extensions, AccessorKind::SETTER, !hasOrdinarySetter,
-                                          extracted);
-        if (setter == nullptr && ordinary != nullptr) {
+        if (hasOrdinarySetter) {
             auto *use = extracted == nullptr ? expression->Parent()->AsExpression() : expression;
             setter = ResolveOrdinarySetter(checker, ordinary, GetStoreOperand(expression, extracted), use);
+        } else {
+            setter = ResolveExtensionAccessor(checker, expression, extensions, AccessorKind::SETTER, true, extracted);
         }
         if (setter == nullptr) {
             bool const hasExtensionSetter = extensions != nullptr &&
@@ -2674,7 +2673,7 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
 {
     const auto *const targetRef = GetTargetRef(memberExpr);
     auto searchFlag = GetSearchFlags(memberExpr, targetRef, target);
-    auto *prop = target->GetProperty(checker, name, searchFlag);
+    auto *prop = target->GetProperty(checker, name, searchFlag, memberExpr);
 
     CheckAnnotationReference(checker, memberExpr, prop);
     CheckDerivedStaticMemberAccess(checker, targetRef, target, prop, memberExpr->Property()->AsIdentifier());
@@ -3390,9 +3389,10 @@ static std::optional<SignatureMatch> ResolveSignature(Checker *checker, ir::Call
             return checked;
         }
     }
-    auto const &signatures = expr->IsConstructorCall() ? calleeType->AsObjectType()->ConstructSignatures(checker)
-                                                       : calleeType->AsMethodType()->CallSignatures();
-    return checker->FirstMatchSignatures(Span<Signature const *const>(signatures), expr->Arguments(), expr);
+    auto signatures = expr->IsConstructorCall()
+                          ? calleeType->AsObjectType()->LookupConstructors(checker, expr)
+                          : Span<Signature const *const>(calleeType->AsMethodType()->CallSignatures());
+    return checker->FirstMatchSignatures(signatures, expr->Arguments(), expr);
 }
 
 static ObjectType *GetCallExpressionCalleeObject(Checker *checker, ir::CallExpression *expr, Type *calleeType)
@@ -3526,9 +3526,8 @@ static Signature const *ResolveFactoryConstructor(Checker *checker, ir::Expressi
         checker->LogError(diagnostic::INTERFACE_INSTANTIATION, {type->Name()}, use->Start());
         return nullptr;
     }
-    auto const &constructors = type->ConstructSignatures(checker);
     ArenaVector<ir::Expression *> const arguments(checker->Allocator()->Adapter());
-    auto match = checker->MatchOrderSignatures(Span<Signature const *const>(constructors), arguments, use, "construct");
+    auto match = checker->MatchOrderSignatures(type->LookupConstructors(checker, use), arguments, use, "construct");
     if (!match || !CheckCallRestArrayClass(checker, match->applied, use, arguments)) {
         return nullptr;
     }
@@ -3545,10 +3544,10 @@ static Type *CheckClassCall(Checker *checker, ir::CallExpression *call, ObjectTy
 
     constexpr auto search = PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE |
                             PropertySearchFlags::SEARCH_STATIC_METHOD;
-    auto *member = target->GetProperty(checker, compiler::Signatures::STATIC_INSTANTIATE_METHOD, search);
+    auto *member = target->GetProperty(checker, compiler::Signatures::STATIC_INSTANTIATE_METHOD, search, call);
     bool const constructs = member != nullptr;
     if (!constructs) {
-        member = target->GetProperty(checker, compiler::Signatures::STATIC_INVOKE_METHOD, search);
+        member = target->GetProperty(checker, compiler::Signatures::STATIC_INVOKE_METHOD, search, call);
     }
     if (member == nullptr) {
         checker->LogError(diagnostic::NO_STATIC_INVOKE,
@@ -4307,12 +4306,12 @@ static bool CheckArrayIndexValue(Checker *checker, ir::MemberExpression *expr)
     return true;
 }
 
-static Type *FindIndexMethod(Checker *checker, ObjectType *object, std::string_view methodName)
+static Type *FindIndexMethod(Checker *checker, ObjectType *object, ir::Expression const *use, std::string_view methodName)
 {
     // Include static methods so an invalid static index declaration gets its diagnostic.
     auto flags = PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::SEARCH_IN_BASE |
                  PropertySearchFlags::SEARCH_IN_INTERFACES;
-    auto *method = object->GetProperty(checker, methodName, flags);
+    auto *method = object->GetProperty(checker, methodName, flags, use);
     auto *type = method == nullptr ? nullptr : checker->GetTypeOfVariable(method);
     if (type == nullptr || type->IsTypeError()) {
         return type;
@@ -4362,7 +4361,7 @@ static Signature const *FindUpdateAccessor(Checker *checker, ir::MemberExpressio
         return nullptr;
     }
     auto name = writes ? compiler::Signatures::GET_INDEX_METHOD : compiler::Signatures::SET_INDEX_METHOD;
-    auto *method = FindIndexMethod(checker, expr->ObjType(), name);
+    auto *method = FindIndexMethod(checker, expr->ObjType(), expr, name);
     if (method == nullptr || method->IsTypeError()) {
         return nullptr;
     }
@@ -4408,7 +4407,7 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
     bool const writes = IsMemberAssignment(expr);
     std::string_view const methodName =
         writes ? compiler::Signatures::SET_INDEX_METHOD : compiler::Signatures::GET_INDEX_METHOD;
-    auto *const method = FindIndexMethod(checker, expr->ObjType(), methodName);
+    auto *const method = FindIndexMethod(checker, expr->ObjType(), expr, methodName);
     if (writes && expr->ObjType()->IsReadonlyArrayType()) {
         checker->LogError(diagnostic::READONLY_ARRAYLIKE_MODIFICATION, {}, expr->Start());
         return nullptr;
@@ -4509,7 +4508,7 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
         } else if (receiver->IsEnumType()) {
             return checker->TypeError(expr, diagnostic::ENUM_INDEX_REQUIRES_TYPE_NAME, {}, expr->Object()->Start());
         } else if (receiver->IsObjectType()) {
-            auto *method = FindIndexMethod(checker, receiver->AsObjectType(), compiler::Signatures::GET_INDEX_METHOD);
+            auto *method = FindIndexMethod(checker, receiver->AsObjectType(), expr, compiler::Signatures::GET_INDEX_METHOD);
             if (method == nullptr) {
                 checker->LogError(diagnostic::NO_INDEX_ACCESS_METHOD, {}, expr->Start());
                 return checker->GlobalTypeError();
@@ -4619,9 +4618,9 @@ static bool HasMemberForLookup(Checker *checker, ir::MemberExpression const *exp
             return true;
         }
         return receiver->IsObjectType() &&
-               FindIndexMethod(checker, receiver->AsObjectType(), IsMemberAssignment(expr)
-                                                                    ? compiler::Signatures::SET_INDEX_METHOD
-                                                                    : compiler::Signatures::GET_INDEX_METHOD) != nullptr;
+               FindIndexMethod(checker, receiver->AsObjectType(), expr, IsMemberAssignment(expr)
+                                                                        ? compiler::Signatures::SET_INDEX_METHOD
+                                                                        : compiler::Signatures::GET_INDEX_METHOD) != nullptr;
     }
     auto name = expr->Property()->AsIdentifier()->Name();
     if (receiver->IsArrayType() && name == "length") {
@@ -4633,7 +4632,7 @@ static bool HasMemberForLookup(Checker *checker, ir::MemberExpression const *exp
                   : receiver->IsArrayType() ? checker->GlobalObjectType()
                                             : nullptr;
     return object != nullptr &&
-           object->GetProperty(checker, name, GetSearchFlags(expr, GetTargetRef(expr), object)) != nullptr;
+           object->GetProperty(checker, name, GetSearchFlags(expr, GetTargetRef(expr), object), expr) != nullptr;
 }
 
 // Compare the contracts of applicable declarations without manufacturing an
@@ -4674,12 +4673,13 @@ static Type *SelectCommonMethodReceiver(Checker *checker, ir::MemberExpression *
         auto *object = receiver->AsObjectType();
         Type *type;
         if (expression->IsComputed()) {
-            type = FindIndexMethod(checker, object, IsMemberAssignment(expression) ? compiler::Signatures::SET_INDEX_METHOD
-                                                                                  : compiler::Signatures::GET_INDEX_METHOD);
+            auto name = IsMemberAssignment(expression) ? compiler::Signatures::SET_INDEX_METHOD
+                                                       : compiler::Signatures::GET_INDEX_METHOD;
+            type = FindIndexMethod(checker, object, expression, name);
         } else {
             auto *property = object->GetProperty(
                 checker, expression->Property()->AsIdentifier()->Name(),
-                GetSearchFlags(expression, GetTargetRef(expression), object));
+                GetSearchFlags(expression, GetTargetRef(expression), object), expression);
             type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
         }
         if (type == nullptr || !type->IsMethodType() || type->AsMethodType()->IsAccessor()) {
@@ -4733,7 +4733,7 @@ static Type *SelectIntersectionMemberReceiver(Checker *checker, ir::MemberExpres
             continue;
         }
         auto *object = receiver->AsObjectType();
-        auto *property = object->GetProperty(checker, name, GetSearchFlags(expr, GetTargetRef(expr), object));
+        auto *property = object->GetProperty(checker, name, GetSearchFlags(expr, GetTargetRef(expr), object), expr);
         auto *type = property == nullptr ? nullptr : checker->GetTypeOfVariable(property);
         if (type == nullptr) {
             continue;
@@ -6574,7 +6574,7 @@ checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
     if (baseType->IsObjectType()) {
         auto searchName = expr->Right()->Name();
         auto *object = baseType->AsObjectType();
-        varbinder::Variable *prop = object->GetProperty(checker, searchName, PropertySearchFlags::SEARCH_DECL);
+        varbinder::Variable *prop = object->GetProperty(checker, searchName, PropertySearchFlags::SEARCH_DECL, expr);
         // NOTE(dslynko): in debugger evaluation mode must lazily generate module's properties here.
         if (prop == nullptr) {
             checker->LogError(diagnostic::NONEXISTENT_TYPE, {expr->Right()->Name()}, expr->Right()->Start());

@@ -60,10 +60,8 @@ static bool IsMap(Checker *checker, const ObjectType *type)
 
 static bool CheckLiteralConstructor(Checker *checker, ir::ObjectExpression *expr, ObjectType *type)
 {
-    auto const &constructors = type->ConstructSignatures(checker);
     ArenaVector<ir::Expression *> arguments(checker->Allocator()->Adapter());
-    auto selected =
-        checker->MatchOrderSignatures(Span<Signature const *const>(constructors), arguments, expr, "construct");
+    auto selected = checker->MatchOrderSignatures(type->LookupConstructors(checker, expr), arguments, expr, "construct");
     if (!selected || !CheckRestArrayClass(checker, selected->applied, expr)) {
         return false;
     }
@@ -168,9 +166,9 @@ static void CheckMapLiteral(Checker *checker, ir::ObjectExpression *expr, Object
     }
 }
 
-static bool HasParameterlessConstructor(ObjectType *objType, Checker *checker)
+static bool HasParameterlessConstructor(ObjectType *objType, Checker *checker, ir::ObjectExpression const *expr)
 {
-    auto const &constructors = objType->ConstructSignatures(checker);
+    auto constructors = objType->LookupConstructors(checker, expr);
     return std::any_of(constructors.begin(), constructors.end(),
                        [](Signature const *sig) { return sig->MinArgCount() == 0; });
 }
@@ -213,7 +211,7 @@ static bool CheckSinglePropertyCompatibility(Checker *checker, ir::Expression *p
     util::StringView pname = optPname.value();
 
     checker::PropertySearchFlags searchFlags = DetermineSearchFlagsForLiteral(potentialObjType);
-    return potentialObjType->GetProperty(checker, pname, searchFlags) != nullptr;
+    return potentialObjType->GetProperty(checker, pname, searchFlags, propExpr) != nullptr;
 }
 
 static bool CheckObjectLiteralCompatibility(Checker *checker, ir::ObjectExpression *expr, checker::ObjectType *potentialObjType)
@@ -259,7 +257,7 @@ static bool IsObjectTypeCompatibleWithLiteral(Checker *checker, ir::ObjectExpres
                 return false;
             }
         }
-    } else if (!HasParameterlessConstructor(potentialObjType, checker)) {
+    } else if (!HasParameterlessConstructor(potentialObjType, checker, expr)) {
         return false;
     }
     return CheckObjectLiteralCompatibility(checker, expr, potentialObjType);
@@ -295,7 +293,7 @@ static checker::Type *CheckObjectExprBaseOnObjectType(Checker *checker, ir::Obje
     }
 
     // If we reach here, objType is a class. It must have a parameterless constructor
-    if (!HasParameterlessConstructor(objType, checker)) {
+    if (!HasParameterlessConstructor(objType, checker, expr)) {
         expr->SetTsType(checker->TypeError(expr, diagnostic::NO_PARAMLESS_CTOR, {objType->Name()}, expr->Start()));
         return expr->TsType();
     }
@@ -433,7 +431,7 @@ static void CollectNonOptionalPropertyInterface(checker::Checker *checker, const
     }
 }
 
-static void CollectLateInitPropertyClass(Checker *checker, const ObjectType *objType,
+static void CollectLateInitPropertyClass(Checker *checker, const ObjectType *objType, ir::ObjectExpression const *expr,
                                          std::unordered_map<util::StringView, ObjectType *> &props)
 {
     auto const &fields = objType->InstanceFields(checker);
@@ -442,24 +440,27 @@ static void CollectLateInitPropertyClass(Checker *checker, const ObjectType *obj
         if (!node->IsClassProperty() || !node->AsClassProperty()->Storage()->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
             continue;
         }
+        if (objType->GetProperty(checker, propName, PropertySearchFlags::SEARCH_INSTANCE_FIELD, expr) == nullptr) {
+            continue;
+        }
         props.insert({propName, const_cast<ObjectType *>(objType)});
     }
 }
 
-static void CollectNonOptionalProperty(Checker *checker, const ObjectType *objType,
+static void CollectNonOptionalProperty(Checker *checker, const ObjectType *objType, ir::ObjectExpression const *expr,
                                        std::unordered_map<util::StringView, ObjectType *> &props)
 {
     if (objType->HasObjectFlag(ObjectFlags::INTERFACE)) {
         CollectNonOptionalPropertyInterface(checker, objType, props);
         for (auto const *superInterface : objType->Interfaces()) {
-            CollectNonOptionalProperty(checker, superInterface, props);
+            CollectNonOptionalProperty(checker, superInterface, expr, props);
         }
     }
 
     if (objType->HasObjectFlag(ObjectFlags::CLASS)) {
-        CollectLateInitPropertyClass(checker, objType, props);
+        CollectLateInitPropertyClass(checker, objType, expr, props);
         if (objType->SuperType() != nullptr) {
-            CollectNonOptionalProperty(checker, objType->SuperType(), props);
+            CollectNonOptionalProperty(checker, objType->SuperType(), expr, props);
         }
     }
 }
@@ -662,7 +663,7 @@ static void CheckObjectExprPropsHelper(Checker *const checker, const ir::ObjectE
             continue;
         }
 
-        varbinder::LocalVariable *lv = objType->GetProperty(checker, *propertyName, searchFlags);
+        varbinder::LocalVariable *lv = objType->GetProperty(checker, *propertyName, searchFlags, propExpr);
         if (lv == nullptr) {
             checker->LogError(diagnostic::UNDEFINED_PROPERTY, {objType->Name(), *propertyName}, propExpr->Start());
             propExpr->SetTsType(checker->GlobalTypeError());
@@ -704,7 +705,7 @@ static void CheckObjectExprProps(Checker *checker, const ir::ObjectExpression *e
 
     std::unordered_map<util::StringView, ObjectType *> propertyWithNonOptionalType;
 
-    CollectNonOptionalProperty(checker, objType, propertyWithNonOptionalType);
+    CollectNonOptionalProperty(checker, objType, expr, propertyWithNonOptionalType);
 
     CheckObjectExprPropsHelper(checker, expr, objType, searchFlags, propertyWithNonOptionalType);
 

@@ -17,7 +17,7 @@ limitations under the License.
 desc: >-
     Literal interface object cannot have own methods
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0139: Signature foo(): Int is not visible here."
+expected_out: "Semantic error ESE0087: Property 'foo' does not exist on type 'I'"
 ---*/
 
 interface I {

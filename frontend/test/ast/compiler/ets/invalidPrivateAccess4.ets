@@ -24,5 +24,4 @@ class B extends A {
 }
 
 
-/* @@? 22:15 Error Semantic error ESE0377: Class field 'a' defined by the parent class is not accessible in the child class via super. */
-/* @@? 22:15 Error Semantic error ESE0293: Property a is not visible here. */
+/* @@? 22:15 Error Semantic error ESE0087: Property 'a' does not exist on type 'A' */

@@ -17,6 +17,4 @@ class A { private f(cb: (x: string) => string): int { return cb("a").length; } }
 class B { f(cb: (x: string) => string): int { return cb("a").length; } }
 function invalid(value: A | B): int { return /* @@ call */value.f(x => x); }
 
-/* @@@ call Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ call Error Semantic error ESE0127: No matching call signature for f(((p1: String) => String)) */
-/* @@@ call Error Semantic error ESE0139: Signature f(cb: ((p1: String) => String)): Int is not visible here. */
+/* @@? 18:65 Error Semantic error ESE0087: Property 'f' does not exist on type 'A' */

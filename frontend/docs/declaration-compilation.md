@@ -1,5 +1,28 @@
 # Declaration builds and static O1 emission
 
+## Private members and source lookup
+
+Outside the declaring class, lookup treats a private member as absent.
+This applies equally to a class in the same file, an imported source and
+a compiled dependency. The checker filters individual overloads before
+checking arguments, inferring callback types or binding a method as a value.
+A private base member cannot block a subclass declaration or implement an
+interface obligation.
+
+For example, adding a private `read(string)` alongside a public `read(int)`
+leaves `let f = obj.read` unambiguous for callers. A call to an unavailable
+overload reports a mismatch against the visible signatures. If the entire
+name is unavailable, the caller gets the usual missing member diagnostic.
+
+An extension can use a name that is private in its receiver class. Inside
+the class, a visible field or accessor still supplies the operation. Getter
+and setter lookup are independent, so an extension may supply a missing
+operation. Ordinary method calls try applicable members before extensions.
+
+This makes the accessibility rule in the ArkTS class specification explicit
+at lookup time. Private storage remains part of the object. A change that
+removes an implicit public constructor still changes the public contract.
+
 ## Constructors and imports
 
 Only a class implementation can acquire an implicit constructor. The

@@ -16,9 +16,9 @@
 {%- for c in cases %}
 /*---
 desc: >-
-    Class declarations with default constructors declared implicitly.
+    Explicit non-public constructors prevent implicit public construction.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0139: Signature constructor(): undefined is not visible here."
+expected_out: "{{c.error}}"
 ---*/
 
 class A {

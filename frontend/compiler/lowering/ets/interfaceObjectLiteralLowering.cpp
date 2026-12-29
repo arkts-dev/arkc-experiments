@@ -497,7 +497,7 @@ static bool BuildLiteralMethod(public_lib::Context *ctx, ir::MethodDefinition *m
             continue;
         }
         auto *field =
-            owner->GetProperty(ctx->GetChecker(), capture.name, checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD);
+            owner->GetOwnProperty(ctx->GetChecker(), checker::PropertyType::INSTANCE_FIELD, capture.name);
         if (field == nullptr) {
             return false;
         }
@@ -731,7 +731,7 @@ struct LiteralLayout {
     {
         auto *field = type->GetProperty(checker, name,
                                         checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD |
-                                            checker::PropertySearchFlags::SEARCH_IN_BASE);
+                                            checker::PropertySearchFlags::SEARCH_IN_BASE, origin);
         if (field == nullptr) {
             checker->LogError(diagnostic::UNDEFINED_PROPERTY, {type->Name(), name}, origin->Start());
         }

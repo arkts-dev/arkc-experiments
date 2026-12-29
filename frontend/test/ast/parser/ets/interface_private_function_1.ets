@@ -34,5 +34,4 @@ function main(): void {
     i.xyz();
 }
 
-/* @@? 34:5 Error Semantic error ESE0139: Signature xyz(): Int is not visible here. */
-/* @@? 34:5 Error Semantic error ESE0127: No matching call signature for xyz() */
+/* @@? 34:7 Error Semantic error ESE0087: Property 'xyz' does not exist on type 'C' */

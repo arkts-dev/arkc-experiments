@@ -22,7 +22,7 @@ assert: >-
     If the superconstructor requires a non-empty list of arguments,
     then a compile-time error occurs.
 expected_out: |-
-    Semantic error ESE201875: Cannot extend the superclass 'A' as it has no accessible constructor which can be called without arguments.
+    Semantic error ESE0192: Must call super constructor
 tags: [compile-only, negative]
 ---*/
 

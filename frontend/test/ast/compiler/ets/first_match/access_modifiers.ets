@@ -43,10 +43,8 @@ function main() {
 }
 
 /* @@@ label Error Semantic error ESE0127: No matching call signature for foo(String) */
-/* @@@ label Error Semantic error ESE0139: Signature foo(x: String): undefined is not visible here. */
 /* @@@ label1 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Boolean' at index 1 */
 /* @@@ label2 Error Semantic error ESE0127: No matching call signature for foo(String) */
-/* @@@ label2 Error Semantic error ESE0139: Signature foo(x: String): undefined is not visible here. */
 /* @@? 40:26 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Boolean' at index 1 */
 /* @@@ label3 Error Semantic error ESE0127: No matching call signature for foo(Int) */
 /* @@@ label3 Error Semantic error ESE0139: Signature foo(x: Double): undefined is not visible here. */

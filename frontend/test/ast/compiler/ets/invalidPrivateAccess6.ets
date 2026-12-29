@@ -41,4 +41,5 @@ class D {
 
 /* @@@ label Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
 /* @@@ label1 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 37:11 Error Semantic error ESE0293: Property c is not visible here. */
+/* @@? 24:15 Error Semantic error ESE0087: Property 'a' does not exist on type 'A' */
+/* @@? 37:11 Error Semantic error ESE0087: Property 'c' does not exist on type 'C' */

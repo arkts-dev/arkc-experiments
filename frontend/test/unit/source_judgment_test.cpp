@@ -755,12 +755,19 @@ TEST_F(GlobalObjectTypeTest, VerifyVisibilityOfBoundUnionMembers)
             auto *checker = Checker();
             auto *allocator = checker->Allocator();
             auto *first = FindTypeAlias(checker, "FirstAccess")->AsObjectType();
-            auto *hidden = first->GetProperty(checker, "hidden", checker::PropertySearchFlags::SEARCH_ALL);
+            constexpr auto search = checker::PropertySearchFlags::SEARCH_ALL;
+            EXPECT_EQ(first->GetProperty(checker, "hidden", search, field), nullptr);
+            EXPECT_EQ(first->GetProperty(checker, "hiddenNext", search, method), nullptr);
+
+            // Deliberately forge bindings that source lookup cannot produce.
+            auto *hidden = first->GetOwnProperty(checker, checker::PropertyType::INSTANCE_FIELD, "hidden");
+            ASSERT_NE(hidden, nullptr);
             auto *badField = field->Clone(allocator, field->Parent());
             badField->AddComponentTypeMemberAccessor(allocator, first, hidden->AsLocalVariable());
             EXPECT_EQ(verify(badField), verifier::CheckDecision::INCORRECT);
 
-            auto *hiddenMethod = first->GetProperty(checker, "hiddenNext", checker::PropertySearchFlags::SEARCH_ALL);
+            auto *hiddenMethod = first->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, "hiddenNext");
+            ASSERT_NE(hiddenMethod, nullptr);
             auto *signature = hiddenMethod->TsType()->AsMethodType()->CallSignatures().front();
             auto *badCall = method->Parent()->AsCallExpression()->Clone(allocator, method->Parent()->Parent());
             badCall->Callee()->AsMemberExpression()->AddComponentTypeMemberAccessor(

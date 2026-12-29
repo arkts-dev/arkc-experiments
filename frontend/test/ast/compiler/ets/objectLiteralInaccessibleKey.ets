@@ -22,4 +22,4 @@ let c: C = {
 };
 
 
-/* @@@ label Error Semantic error ESE0293: Property f is not visible here. */
+/* @@@ label Error Semantic error ESE0065: type C has no property named f */

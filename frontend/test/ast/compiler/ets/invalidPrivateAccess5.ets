@@ -29,7 +29,5 @@ class Outer {
 
 /* @@? 17:19 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
 /* @@? 21:20 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 24:13 Error Semantic error ESE0139: Signature a(): undefined is not visible here. */
-/* @@? 24:13 Error Semantic error ESE0127: No matching call signature for a() */
-/* @@? 25:13 Error Semantic error ESE0139: Signature a(): undefined is not visible here. */
-/* @@? 25:13 Error Semantic error ESE0127: No matching call signature for a() */
+/* @@? 24:18 Error Semantic error ESE0087: Property 'a' does not exist on type 'Base' */
+/* @@? 25:18 Error Semantic error ESE0087: Property 'a' does not exist on type 'Derived' */

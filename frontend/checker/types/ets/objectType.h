@@ -116,6 +116,7 @@ public:
     }
 
     const ArenaVector<Signature const *> &ConstructSignatures(Checker *checker) const;
+    Span<Signature const *const> LookupConstructors(Checker *checker, ir::AstNode const *use) const;
 
     const ArenaVector<ObjectType *> &Interfaces() const
     {
@@ -247,7 +248,9 @@ public:
     }
 
     std::vector<const varbinder::LocalVariable *> ForeignProperties(Checker *checker) const;
-    varbinder::LocalVariable *GetProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
+    // Without a lexical use site, lookup sees only the non-private surface.
+    varbinder::LocalVariable *GetProperty(Checker *checker, util::StringView name, PropertySearchFlags flags,
+                                           ir::AstNode const *use = nullptr) const;
     std::vector<varbinder::LocalVariable *> GetAllProperties(Checker *checker) const;
     void ForEachAllOwnProperties(Checker *checker, const PropertyTraverser &cb) const;
     void ForEachAllNonOwnProperties(Checker *checker, const PropertyTraverser &cb) const;
@@ -274,13 +277,7 @@ private:
     friend class RuntimeTypeQuery;
     friend class TypeRelation;
 
-    varbinder::LocalVariable *CreateSyntheticVarFromEverySignature(Checker *checker, const util::StringView &name,
-                                                                   PropertySearchFlags flags) const;
-    void CollectSignaturesForSyntheticType(Checker *checker, std::vector<Signature const *> &signatures,
-                                                                const util::StringView &name,
-                                                                PropertySearchFlags flags) const;
-    void AddSignatureFromFunction(std::vector<Signature const *> &signatures, PropertySearchFlags flags, Checker *checker,
-                                  varbinder::LocalVariable *found) const;
+    struct Lookup;
 
     const PropertyMap &Properties(Checker *checker, PropertyType kind) const;
 
@@ -291,10 +288,6 @@ private:
         }
     }
 
-    varbinder::LocalVariable *SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
-    varbinder::LocalVariable *SearchInterfacesProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
-    varbinder::LocalVariable *SearchMethods(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
-    varbinder::LocalVariable *SearchOwnMethod(Checker *checker, util::StringView name, PropertySearchFlags flags) const;
     ObjectType *ApplyTypeArguments(TypeRelation *relation, std::vector<Type *> &&arguments,
                                    Substitution const &substitution, bool readonlyArray);
     void InitializeApplication(TypeRelation *const relation, ObjectType *const copiedType,

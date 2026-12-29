@@ -25,4 +25,4 @@ function main(): void {
 }
 
 
-/* @@? 24:19 Error Semantic error ESE0293: Property a is not visible here. */
+/* @@? 24:19 Error Semantic error ESE0087: Property 'a' does not exist on type 'Klass' */

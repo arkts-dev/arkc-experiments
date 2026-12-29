@@ -24,7 +24,7 @@ cases:
       A
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0293: Property a is not visible here.
+      Semantic error ESE0065: type A has no property named a
 
   - decl: |-
       class A {
@@ -149,7 +149,7 @@ cases:
       A
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0139: Signature constructor(): undefined is not visible here.
+      Semantic error ESE0291: Type A has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless constructor. Declare the parameterless constructor explicitly or remove parametered constructors!
 
   - decl: |-
       class A {
@@ -162,7 +162,7 @@ cases:
       A
     literal: "{a: 'a'}"
     expected: |-
-      Semantic error ESE0139: Signature constructor(): undefined is not visible here.
+      Semantic error ESE0291: Type A has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless constructor. Declare the parameterless constructor explicitly or remove parametered constructors!
 
   - decl: |-
       class A {

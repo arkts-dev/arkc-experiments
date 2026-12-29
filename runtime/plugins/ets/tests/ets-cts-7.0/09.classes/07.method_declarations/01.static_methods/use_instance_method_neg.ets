@@ -19,7 +19,7 @@ desc: >-
     or derived one represented as parameters or local variables
     Access inherited private method
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0127: No matching call signature for count()"
+expected_out: "Semantic error ESE0087: Property 'count' does not exist on type 'C'"
 ---*/
 
 class B {

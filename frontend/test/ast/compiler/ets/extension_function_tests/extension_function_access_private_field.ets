@@ -27,4 +27,4 @@ function main() {
 }
 
 
-/* @@? 21:21 Error Semantic error ESE0293: Property id is not visible here. */
+/* @@? 21:21 Error Semantic error ESE0087: Property 'id' does not exist on type 'Banana' */

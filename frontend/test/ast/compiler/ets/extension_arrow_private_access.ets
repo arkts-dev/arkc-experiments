@@ -26,5 +26,5 @@ function readArrow(this: A, a: A): int {
     return get();
 }
 
-/* @@? 21:14 Error Semantic error ESE0293: Property n is not visible here. */
-/* @@? 25:30 Error Semantic error ESE0293: Property n is not visible here. */
+/* @@? 21:14 Error Semantic error ESE0087: Property 'n' does not exist on type 'A' */
+/* @@? 25:30 Error Semantic error ESE0087: Property 'n' does not exist on type 'A' */

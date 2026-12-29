@@ -368,9 +368,11 @@ const ir::ClassDefinition *Helpers::GetClassDefinition(const ir::ScriptFunction 
     ES2PANDA_ASSERT(node->IsConstructor());
     ES2PANDA_ASSERT(node->Parent()->IsFunctionExpression());
     ES2PANDA_ASSERT(node->Parent()->Parent()->IsMethodDefinition());
-    ES2PANDA_ASSERT(node->Parent()->Parent()->Parent()->IsClassDefinition());
-
-    return node->Parent()->Parent()->Parent()->AsClassDefinition();
+    auto *method = node->Parent()->Parent()->AsMethodDefinition();
+    auto *group = method->BaseOverloadMethod();
+    auto *owner = (group == nullptr ? method : group)->Parent();
+    ES2PANDA_ASSERT(owner->IsClassDefinition());
+    return owner->AsClassDefinition();
 }
 
 bool Helpers::IsConstantPropertyKey(const ir::Expression *expr, bool isComputed)

@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs if an attempt is made
     to override private member
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE1365480: The 'override' modifier is invalid here because the property 'num' is private in class 'C'."
+expected_out: "Semantic error ESE49702: The 'override' modifier is invalid here because the base class 'C' does not declare this member."
 ---*/
 
 class C {

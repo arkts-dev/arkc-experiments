@@ -134,7 +134,7 @@ static void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *
     const auto methodName = extensionFunc->Id()->Name();
 
     // check if there are class and interfaces' instance fields with the same name as extensions.
-    auto *const fieldVariable = objType->GetOwnProperty(checker, checker::PropertyType::INSTANCE_FIELD, methodName);
+    auto *const fieldVariable = objType->GetProperty(checker, methodName, PropertySearchFlags::SEARCH_INSTANCE_FIELD);
     if (fieldVariable != nullptr) {
         checker->LogError(diagnostic::EXTENSION_NAME_CONFLICT_WITH_FIELD, {methodName, objType->Name()},
                           extensionFunc->Body()->Start());
@@ -142,14 +142,11 @@ static void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::Checker *
     }
 
     // check if there are class and interfaces' instance methods with the same name as extensions.
-    auto *const methodVariable = objType->GetOwnProperty(checker, checker::PropertyType::INSTANCE_METHOD, methodName);
+    auto *const methodVariable = objType->GetProperty(checker, methodName, PropertySearchFlags::SEARCH_INSTANCE_METHOD);
     if (methodVariable == nullptr || methodVariable->TsType()->IsTypeError()) {
         return;
     }
 
-    if (methodVariable->TsType()->IsTypeError()) {
-        return;
-    }
     const auto *const funcType = methodVariable->TsType()->AsMethodType();
     // LEGACY: shadowing compares erased applied source-call parameter shapes.
     // The receiver-free extension signature and instantiated member signature

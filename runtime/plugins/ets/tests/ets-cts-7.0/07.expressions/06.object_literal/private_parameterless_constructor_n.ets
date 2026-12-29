@@ -17,7 +17,7 @@
 desc: Compilation error if constructor is not accessible
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0139: Signature constructor(): undefined is not visible here.
+    Semantic error ESE0291: Type MyClass has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless constructor. Declare the parameterless constructor explicitly or remove parametered constructors!
 ---*/
 
 class MyClass {

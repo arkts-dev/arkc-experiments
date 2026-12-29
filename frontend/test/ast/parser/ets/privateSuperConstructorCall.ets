@@ -32,5 +32,4 @@ function main(): void {
 }
 
 
-/* @@? 25:5 Error Semantic error ESE0139: Signature constructor(alma: Int): undefined is not visible here. */
-/* @@? 25:5 Error Semantic error ESE0127: No matching call signature for privateSuperConstructorCall.Alma(Int) */
+/* @@? 25:5 Error Semantic error ESE0128: No matching call signature */

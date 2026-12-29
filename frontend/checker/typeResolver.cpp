@@ -160,7 +160,7 @@ static Type *ResolveInternalType(Checker *checker, ir::TypeReferencePart *node)
             name->AsTSQualifiedName()->Left()->Variable()->TsType() != nullptr &&
             name->AsTSQualifiedName()->Left()->Variable()->TsType()->IsObjectType()) {
             variable = name->AsTSQualifiedName()->Left()->Variable()->TsType()->AsObjectType()->GetProperty(
-                checker, ident->Name(), checker::PropertySearchFlags::SEARCH_DECL);
+                checker, ident->Name(), checker::PropertySearchFlags::SEARCH_DECL, ident);
         }
     }
 

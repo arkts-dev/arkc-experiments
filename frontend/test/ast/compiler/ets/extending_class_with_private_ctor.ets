@@ -20,4 +20,4 @@ class A {
 class B extends /* @@ label */A {
 }
 
-/* @@? 20:31 Error Semantic error ESE201875: Cannot extend the superclass 'A' as it has no accessible constructor which can be called without arguments. */
+/* @@? 20:34 Error Semantic error ESE0192: Must call super constructor */

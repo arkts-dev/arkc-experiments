@@ -103,7 +103,7 @@ class C extends B {
 /* @@? 28:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A' */
 
 /* errors in foo_a(b: B) */
-/* @@? 31:28 Error Semantic error ESE0293: Property b_priv is not visible here. */
+/* @@? 31:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'B' */
 /* @@? 31:39 Error Semantic error ESE0293: Property b_prot is not visible here. */
 /* @@? 32:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B' */
 /* @@? 32:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B' */
@@ -111,20 +111,20 @@ class C extends B {
 /* @@? 32:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B' */
 
 /* errors in foo_a(c: C) */
-/* @@? 35:28 Error Semantic error ESE0293: Property b_priv is not visible here. */
+/* @@? 35:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'C' */
 /* @@? 35:39 Error Semantic error ESE0293: Property b_prot is not visible here. */
-/* @@? 36:28 Error Semantic error ESE0293: Property c_priv is not visible here. */
+/* @@? 36:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'C' */
 /* @@? 36:39 Error Semantic error ESE0293: Property c_prot is not visible here. */
 
 /* errors in foo_b() */
-/* @@? 45:27 Error Semantic error ESE0293: Property a_priv is not visible here. */
+/* @@? 45:27 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'B' */
 /* @@? 47:27 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B' */
 /* @@? 47:41 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B' */
 /* @@? 47:55 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B' */
 /* @@? 47:68 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B' */
 
 /* errors in foo_b(a: A) */
-/* @@? 49:28 Error Semantic error ESE0293: Property a_priv is not visible here. */
+/* @@? 49:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'A' */
 /* @@? 50:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'A' */
 /* @@? 50:39 Error Semantic error ESE0087: Property 'b_prot' does not exist on type 'A' */
 /* @@? 50:50 Error Semantic error ESE0087: Property 'b_pub' does not exist on type 'A' */
@@ -135,23 +135,23 @@ class C extends B {
 /* @@? 51:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A' */
 
 /* errors in foo_b(b: B) */
-/* @@? 53:28 Error Semantic error ESE0293: Property a_priv is not visible here. */
+/* @@? 53:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'B' */
 /* @@? 55:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B' */
 /* @@? 55:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B' */
 /* @@? 55:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B' */
 /* @@? 55:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B' */
 
 /* errors in foo_b(c: C) */
-/* @@? 57:28 Error Semantic error ESE0293: Property a_priv is not visible here. */
-/* @@? 59:28 Error Semantic error ESE0293: Property c_priv is not visible here. */
+/* @@? 57:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'C' */
+/* @@? 59:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'C' */
 /* @@? 59:39 Error Semantic error ESE0293: Property c_prot is not visible here. */
 
 /* errors in foo_c() */
-/* @@? 68:27 Error Semantic error ESE0293: Property a_priv is not visible here. */
-/* @@? 69:27 Error Semantic error ESE0293: Property b_priv is not visible here. */
+/* @@? 68:27 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'C' */
+/* @@? 69:27 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'C' */
 
 /* errors in foo_c(a: A) */
-/* @@? 72:28 Error Semantic error ESE0293: Property a_priv is not visible here. */
+/* @@? 72:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'A' */
 /* @@? 73:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'A' */
 /* @@? 73:39 Error Semantic error ESE0087: Property 'b_prot' does not exist on type 'A' */
 /* @@? 73:50 Error Semantic error ESE0087: Property 'b_pub' does not exist on type 'A' */
@@ -162,16 +162,16 @@ class C extends B {
 /* @@? 74:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'A' */
 
 /* errors in foo_c(b: B) */
-/* @@? 76:28 Error Semantic error ESE0293: Property a_priv is not visible here. */
-/* @@? 77:28 Error Semantic error ESE0293: Property b_priv is not visible here. */
+/* @@? 76:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'B' */
+/* @@? 77:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'B' */
 /* @@? 78:28 Error Semantic error ESE0087: Property 'c_priv' does not exist on type 'B' */
 /* @@? 78:39 Error Semantic error ESE0087: Property 'c_prot' does not exist on type 'B' */
 /* @@? 78:50 Error Semantic error ESE0087: Property 'c_pub' does not exist on type 'B' */
 /* @@? 78:60 Error Semantic error ESE0087: Property 'c_public' does not exist on type 'B' */
 
 /* errors in foo_c(c: C) */
-/* @@? 80:28 Error Semantic error ESE0293: Property a_priv is not visible here. */
-/* @@? 81:28 Error Semantic error ESE0293: Property b_priv is not visible here. */
+/* @@? 80:28 Error Semantic error ESE0087: Property 'a_priv' does not exist on type 'C' */
+/* @@? 81:28 Error Semantic error ESE0087: Property 'b_priv' does not exist on type 'C' */
 /* @@? 30:5 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(b: B) => Int' will never be selected for a call, as the preceding entity with the signature '(a: A) => Int' prevails. */
 /* @@? 34:5 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(c: C) => Int' will never be selected for a call, as the preceding entity with the signature '(a: A) => Int' prevails. */
 /* @@? 53:5 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '(b: B) => Int' will never be selected for a call, as the preceding entity with the signature '(a: A) => Int' prevails. */

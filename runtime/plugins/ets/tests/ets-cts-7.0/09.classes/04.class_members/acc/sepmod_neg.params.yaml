@@ -15,6 +15,7 @@
 cases:
   # protected access modifier
   - files: './dir_prot_1/file_A.ets'
+    error: "Semantic error ESE0139: Signature foo(p: Double): undefined is not visible here."
     decl: |-
       import { A } from './dir_prot_1/file_A';
     use: |-
@@ -25,6 +26,7 @@ cases:
 
   # private access modifier
   - files: './dir_priv_1/file_A.ets'
+    error: "Semantic error ESE0087: Property 'foo' does not exist on type 'A'"
     decl: |-
       import { A } from './dir_priv_1/file_A';
     use: |-
@@ -34,6 +36,7 @@ cases:
       arktest.assertEQ( a.foo, 42 )
 
   - files: './dir_priv_2/file_B.ets'
+    error: "Semantic error ESE0087: Property 'foo' does not exist on type 'A'"
     decl: |-
       import { B } from './dir_priv_2/file_B';
     use: |-

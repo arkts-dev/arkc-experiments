@@ -1519,10 +1519,11 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
 {
     LambdaInfo info;
 
-    if (method->Parent()->Parent()->IsClassDeclaration()) {
-        info.calleeClass = method->Parent()->Parent()->AsClassDeclaration();
-    } else if (method->Parent()->Parent()->IsTSInterfaceDeclaration()) {
-        info.calleeInterface = method->Parent()->Parent()->AsTSInterfaceDeclaration();
+    auto *owner = method->Function()->Signature()->Owner()->GetDeclNode();
+    if (owner->IsClassDefinition()) {
+        info.calleeClass = owner->Parent()->AsClassDeclaration();
+    } else if (owner->IsTSInterfaceDeclaration()) {
+        info.calleeInterface = owner->AsTSInterfaceDeclaration();
     } else {
         ES2PANDA_UNREACHABLE();
     }
@@ -1540,20 +1541,28 @@ static ir::Expression const *MethodReferenceExpression(ir::Expression const *exp
                                                    : expression;
 }
 
+static ir::MethodDefinition *SelectedMethod(ir::Expression const *source)
+{
+    // The checked binding has one visible signature. Its OwnerVar can name
+    // the whole overload group, whose first declaration may be private.
+    auto *binding = source->IsIdentifier() ? source->Variable() : source->AsMemberExpression()->PropVar();
+    auto const &group = binding->TsType()->AsMethodType()->CallSignatures();
+    ES2PANDA_ASSERT(group.size() == 1U);
+    auto *function = group.front()->Function();
+    auto *method = function->Parent()->Parent()->AsMethodDefinition();
+    ES2PANDA_ASSERT(method->Function() == function);
+    return method;
+}
+
 static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expression *funcRef)
 {
     ES2PANDA_ASSERT(funcRef->IsIdentifier() ||
                     (funcRef->IsMemberExpression() &&
                      funcRef->AsMemberExpression()->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS &&
                      funcRef->AsMemberExpression()->Property()->IsIdentifier()));
-    // The checked arrow retains the selected source operation's identity. The
-    // lookup group may be synthetic and has no single declaration to borrow.
     auto *funcRefType = MethodReferenceValueType(funcRef);
     auto *selected = funcRefType->ArrowSignature();
-    auto *binding = selected->OwnerVar();
-    ES2PANDA_ASSERT(binding != nullptr && binding->Declaration() != nullptr &&
-                    binding->Declaration()->Node()->IsMethodDefinition());
-    auto *method = binding->Declaration()->Node()->AsMethodDefinition();
+    auto *method = SelectedMethod(funcRef);
 
     auto *physical = funcRefType;
     if (auto it = ctx->entryLayouts.find(method->Function()); it != ctx->entryLayouts.end()) {
@@ -1643,9 +1652,7 @@ ir::MethodDefinition *ReferencedMethod(ir::Expression const *expression)
         !expression->TsType()->IsArrowType()) {
         return nullptr;
     }
-    auto *binding = expression->TsType()->AsArrowType()->ArrowSignature()->OwnerVar();
-    auto *decl = binding != nullptr && binding->Declaration() != nullptr ? binding->Declaration()->Node() : nullptr;
-    return decl != nullptr && decl->IsMethodDefinition() ? decl->AsMethodDefinition() : nullptr;
+    return SelectedMethod(source);
 }
 
 static bool LowerMethodReference(public_lib::Context *ctx, tir::Value const &allocation,

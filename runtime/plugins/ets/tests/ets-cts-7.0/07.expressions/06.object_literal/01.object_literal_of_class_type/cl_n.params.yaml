@@ -42,7 +42,7 @@ cases:
       use: |-
           let a: A = {} // CTE, parameterless constructor is not accessible
       expected_out: |-
-          Semantic error ESE0139: Signature constructor(): undefined is not visible here.
+          Semantic error ESE0291: Type A has no parameterless constructor. Initialization with literals is not supported if the type has no parameterless constructor. Declare the parameterless constructor explicitly or remove parametered constructors!
 
     - decl: |-
           class A {
@@ -60,7 +60,7 @@ cases:
       use: |-
           let a: A = { name: "John" } // CTE, field is not accessible
       expected_out: |-
-          Semantic error ESE0293: Property name is not visible here.
+          Semantic error ESE0065: type A has no property named name
 
     - decl: |-
           class B {
@@ -119,5 +119,5 @@ cases:
       use: |-
           let f1: Person = { _name: 'Alice', _age: 17 }
       expected_out: |-
-          Semantic error ESE0293: Property _name is not visible here.
-          Semantic error ESE0293: Property _age is not visible here.
+          Semantic error ESE0065: type Person has no property named _name
+          Semantic error ESE0065: type Person has no property named _age

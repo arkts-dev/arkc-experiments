@@ -102,10 +102,11 @@ static std::pair<varbinder::Variable *, const ObjectType *> FindVariableInClassO
     const auto searchFlags = PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE |
                              PropertySearchFlags::SEARCH_IN_INTERFACES |
                              PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-    auto *resolved = classType->GetProperty(checker, name, searchFlags);
+    auto *const use = classType->GetDeclNode();
+    auto *resolved = classType->GetProperty(checker, name, searchFlags, use);
     while (classType->EnclosingType() != nullptr && resolved == nullptr) {
         classType = classType->EnclosingType();
-        resolved = classType->GetProperty(checker, name, searchFlags);
+        resolved = classType->GetProperty(checker, name, searchFlags, use);
     }
 
     return {resolved, classType};
@@ -1059,7 +1060,8 @@ static IteratorProtocol ResolveIteratorNext(Checker *checker, Type *returnType, 
         return {checker->GlobalTypeError()};
     }
 
-    auto *const nextMethod = returnType->AsObjectType()->GetProperty(checker, ir::ITERATOR_INTERFACE_METHOD, searchFlags);
+    auto *const nextMethod = returnType->AsObjectType()->GetProperty(
+        checker, ir::ITERATOR_INTERFACE_METHOD, searchFlags, owner == nullptr ? nullptr : owner->GetDeclNode());
     if (nextMethod == nullptr || !nextMethod->HasFlag(varbinder::VariableFlags::METHOD)) {
         if (reportDiagnostics) {
             checker->LogError(diagnostic::ITERATOR_MISSING_NEXT, {}, position);
@@ -1093,7 +1095,7 @@ IteratorProtocol Checker::ResolveIterator(ObjectType *sourceType, const ir::Expr
     auto const *owner = util::Helpers::GetContainingObjectType(expr);
     auto const searchFlags = BuildIteratorMethodSearchFlags(sourceType);
 
-    auto *const method = sourceType->GetProperty(this, compiler::Signatures::ITERATOR_METHOD, searchFlags);
+    auto *const method = sourceType->GetProperty(this, compiler::Signatures::ITERATOR_METHOD, searchFlags, expr);
     if (method == nullptr || !method->HasFlag(varbinder::VariableFlags::METHOD)) {
         if (reportDiagnostics) {
             LogError(diagnostic::MISSING_ITERATOR_METHOD, {}, position);

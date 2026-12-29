@@ -37,6 +37,6 @@ function unresolved<T>(): Rest<T> {
     return {};
 }
 
-/* @@? 28:36 Error Semantic error ESE0139: Signature value(n: Int): undefined is not visible here. */
+/* @@? 28:36 Error Semantic error ESE4002: Cannot assign to a readonly field value */
 /* @@? 29:34 Error Semantic error ESE4002: Cannot assign to a readonly field value */
 /* @@? 37:12 Error Semantic error ESE748216: Cannot determine the runtime array class for 'FixedArray<T>'. */

@@ -19,7 +19,7 @@ desc: >-
     or derived one represented as parameters or local variables
     Access inherited private field
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0293: Property count is not visible here."
+expected_out: "Semantic error ESE0087: Property 'count' does not exist on type 'C'"
 ---*/
 
 class B {

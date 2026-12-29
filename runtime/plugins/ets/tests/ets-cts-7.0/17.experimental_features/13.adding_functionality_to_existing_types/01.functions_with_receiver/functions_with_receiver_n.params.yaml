@@ -35,7 +35,7 @@ cases:
       function f(this: A): number {
         return this.num
       }
-    expected_out: "Semantic error ESE0293: Property num is not visible here."
+    expected_out: "Semantic error ESE0087: Property 'num' does not exist on type 'A'"
 
   - decl: |
       class A<T> {}

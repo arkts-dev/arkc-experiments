@@ -23,6 +23,7 @@
 #include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "objectType.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::checker {
 
@@ -61,93 +62,80 @@ void ObjectType::SetSuperType(ObjectType *super)
     superType_ = super;
 }
 
-varbinder::LocalVariable *ObjectType::SearchFieldsDecls(Checker *checker, util::StringView name, PropertySearchFlags flags) const
+struct ObjectType::Lookup {
+    Checker *checker;
+    util::StringView name;
+    PropertySearchFlags flags;
+    ir::AstNode const *use;
+
+    bool CanSeePrivate(ObjectType const *owner) const
+    {
+        return use != nullptr && util::Helpers::GetContainingTypeDeclaration(use) == owner->GetDeclNode();
+    }
+
+    varbinder::LocalVariable *Own(ObjectType const *owner, PropertyType kind) const
+    {
+        auto *member = owner->GetOwnProperty(checker, kind, name);
+        if (member == nullptr) {
+            return nullptr;
+        }
+        // Overloads can have different visibility even when they share one binding.
+        auto *type = member->TsType();
+        if (type != nullptr && type->IsMethodType()) {
+            auto const &signatures = type->AsMethodType()->CallSignatures();
+            if (!signatures.empty() && std::all_of(signatures.begin(), signatures.end(), [](auto *sig) {
+                    return sig->HasSignatureFlag(SignatureFlags::PRIVATE);
+                }) && !CanSeePrivate(owner)) {
+                return nullptr;
+            }
+        } else if (member->HasFlag(varbinder::VariableFlags::PRIVATE) && !CanSeePrivate(owner)) {
+            return nullptr;
+        }
+        return member;
+    }
+
+    varbinder::LocalVariable *OwnMethod(ObjectType const *owner) const
+    {
+        if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
+            if (auto *method = Own(owner, PropertyType::INSTANCE_METHOD); method != nullptr) {
+                return method;
+            }
+        }
+        return (flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0 ? Own(owner, PropertyType::STATIC_METHOD) : nullptr;
+    }
+
+    void Collect(ObjectType const *owner, std::vector<Signature const *> &signatures) const;
+    varbinder::LocalVariable *Methods(ObjectType const *owner) const;
+};
+
+varbinder::LocalVariable *ObjectType::GetProperty(Checker *checker, util::StringView name, PropertySearchFlags flags,
+                                                  ir::AstNode const *use) const
 {
-    varbinder::LocalVariable *res {};
-    if ((flags & PropertySearchFlags::SEARCH_INSTANCE_FIELD) != 0) {
-        res = GetOwnProperty(checker, PropertyType::INSTANCE_FIELD, name);
-    }
-
-    if (res == nullptr && ((flags & PropertySearchFlags::SEARCH_STATIC_FIELD) != 0)) {
-        res = GetOwnProperty(checker, PropertyType::STATIC_FIELD, name);
-    }
-
-    if (res == nullptr && ((flags & PropertySearchFlags::SEARCH_INSTANCE_DECL) != 0)) {
-        res = GetOwnProperty(checker, PropertyType::INSTANCE_DECL, name);
-    }
-
-    if (res == nullptr && ((flags & PropertySearchFlags::SEARCH_STATIC_DECL) != 0)) {
-        res = GetOwnProperty(checker, PropertyType::STATIC_DECL, name);
-    }
-
-    return res;
-}
-
-varbinder::LocalVariable *ObjectType::SearchOwnMethod(Checker *checker, util::StringView name, PropertySearchFlags flags) const
-{
-    if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
-        if (auto *res = GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, name); res != nullptr) {
-            return res;
+    Lookup lookup {checker, name, flags, use};
+    constexpr std::pair<PropertySearchFlags, PropertyType> fields[] = {
+        {PropertySearchFlags::SEARCH_INSTANCE_FIELD, PropertyType::INSTANCE_FIELD},
+        {PropertySearchFlags::SEARCH_STATIC_FIELD, PropertyType::STATIC_FIELD},
+        {PropertySearchFlags::SEARCH_INSTANCE_DECL, PropertyType::INSTANCE_DECL},
+        {PropertySearchFlags::SEARCH_STATIC_DECL, PropertyType::STATIC_DECL},
+    };
+    for (auto [flag, kind] : fields) {
+        if ((flags & flag) != 0) {
+            if (auto *field = lookup.Own(this, kind); field != nullptr) {
+                return field;
+            }
         }
     }
 
-    if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
-        if (auto *res = GetOwnProperty(checker, PropertyType::STATIC_METHOD, name); res != nullptr) {
-            return res;
-        }
-    }
-
-    return nullptr;
-}
-
-varbinder::LocalVariable *ObjectType::SearchMethods(Checker *checker, util::StringView name, PropertySearchFlags flags) const
-{
-    if ((flags & PropertySearchFlags::SEARCH_METHOD) == 0) {
-        return nullptr;
-    }
-
-    if ((flags & PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION) != 0) {
-        return SearchOwnMethod(checker, name, flags);
-    }
-
-    return CreateSyntheticVarFromEverySignature(checker, name, flags);
-}
-
-varbinder::LocalVariable *ObjectType::SearchInterfacesProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const
-{
-    if (((flags & PropertySearchFlags::SEARCH_INSTANCE) == 0 && (flags & PropertySearchFlags::SEARCH_STATIC) != 0) ||
-        (flags & PropertySearchFlags::SEARCH_IN_INTERFACES) == 0) {
-        return nullptr;
-    }
-
-    EnsureInterfacesInitialized();
-    for (auto *interface : *interfaces_) {
-        if (auto *res = interface->GetProperty(checker, name, flags); res != nullptr) {
-            return res;
-        }
-    }
-
-    return nullptr;
-}
-
-varbinder::LocalVariable *ObjectType::GetProperty(Checker *checker, util::StringView name, PropertySearchFlags flags) const
-{
-    if (auto *res = SearchFieldsDecls(checker, name, flags); res != nullptr) {
-        return res;
-    }
-
-    // A public inherited field takes precedence over an interface default.
-    // For protected storage, look for a public accessor first and fall back
-    // to ordinary base lookup with its visibility checks.
-    if (superType_ != nullptr && (flags & PropertySearchFlags::SEARCH_IN_BASE) != 0 &&
+    // Public inherited storage takes precedence over an interface default.
+    if ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0 &&
         (flags & PropertySearchFlags::SEARCH_INSTANCE_FIELD) != 0 &&
         (flags & (PropertySearchFlags::IS_GETTER | PropertySearchFlags::IS_SETTER)) != 0) {
         for (auto *owner = this; owner->superType_ != nullptr; owner = owner->superType_) {
-            if (owner->SearchOwnMethod(checker, name, flags) != nullptr) {
+            if (lookup.OwnMethod(owner) != nullptr) {
                 break;
             }
-            auto *field = owner->superType_->GetOwnProperty(checker, PropertyType::INSTANCE_FIELD, name);
-            if (field != nullptr && !field->HasFlag(varbinder::VariableFlags::PRIVATE)) {
+            auto *field = lookup.Own(owner->superType_, PropertyType::INSTANCE_FIELD);
+            if (field != nullptr) {
                 if (field->HasFlag(varbinder::VariableFlags::PUBLIC)) {
                     return field;
                 }
@@ -155,26 +143,30 @@ varbinder::LocalVariable *ObjectType::GetProperty(Checker *checker, util::String
             }
         }
     }
-
-    if (auto *res = SearchMethods(checker, name, flags); res != nullptr) {
-        return res;
+    if ((flags & PropertySearchFlags::SEARCH_METHOD) != 0) {
+        if (auto *method = lookup.Methods(this); method != nullptr) {
+            return method;
+        }
     }
-
-    if (auto *res = SearchInterfacesProperty(checker, name, flags); res != nullptr) {
-        return res;
+    if ((flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0 &&
+        ((flags & PropertySearchFlags::SEARCH_INSTANCE) != 0 || (flags & PropertySearchFlags::SEARCH_STATIC) == 0)) {
+        for (auto *interface : Interfaces()) {
+            if (auto *member = interface->GetProperty(checker, name, flags, use); member != nullptr) {
+                return member;
+            }
+        }
     }
-
     if ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0 && superType_ != nullptr) {
-        return superType_->GetProperty(checker, name, flags);
+        return superType_->GetProperty(checker, name, flags, use);
     }
-
     return nullptr;
 }
 
 bool ObjectType::IsPropertyInherited(Checker *checker, const varbinder::Variable *var)
 {
     if (var->HasFlag(varbinder::VariableFlags::PRIVATE)) {
-        return GetProperty(checker, var->Name(), PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL) == var;
+        return GetProperty(checker, var->Name(), PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_DECL,
+                           GetDeclNode()) == var;
     }
 
     if (var->HasFlag(varbinder::VariableFlags::PROTECTED)) {
@@ -226,28 +218,29 @@ bool ObjectType::IsDescendantOf(const ObjectType *ascendant) const
     return this->SuperType()->IsDescendantOf(ascendant);
 }
 
-varbinder::LocalVariable *ObjectType::CreateSyntheticVarFromEverySignature(Checker *checker, const util::StringView &name,
-                                                                           PropertySearchFlags flags) const
+varbinder::LocalVariable *ObjectType::Lookup::Methods(ObjectType const *owner) const
 {
+    if ((flags & PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION) != 0) {
+        return OwnMethod(owner);
+    }
     std::vector<Signature const *> signatures;
-    CollectSignaturesForSyntheticType(checker, signatures, name, flags);
+    Collect(owner, signatures);
     if (signatures.empty()) {
-        // A rejected header still declares this member. Preserve its error
-        // binding instead of reporting that the declared method does not exist.
-        auto *declared = SearchOwnMethod(checker, name, flags);
+        // Keep a rejected header's error binding to avoid a second diagnostic.
+        auto *declared = OwnMethod(owner);
         return declared != nullptr && declared->TsType()->IsTypeError() ? declared : nullptr;
     }
 
-    auto *res = allocator_->New<varbinder::LocalVariable>(
+    auto *allocator = owner->Allocator();
+    auto *res = allocator->New<varbinder::LocalVariable>(
         varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD);
     ES2PANDA_ASSERT(checker != nullptr);
-    auto *funcType = Allocator()->New<MethodType>(
-        checker->Types(), name, ArenaVector<Signature const *>(signatures.begin(), signatures.end(), Allocator()->Adapter()));
+    auto *funcType = allocator->New<MethodType>(
+        checker->Types(), name, ArenaVector<Signature const *>(signatures.begin(), signatures.end(), allocator->Adapter()));
     ES2PANDA_ASSERT(funcType != nullptr);
     ES2PANDA_ASSERT(res != nullptr);
     res->SetTsType(funcType);
     funcType->SetVariable(res);
-
     return res;
 }
 
@@ -277,49 +270,40 @@ static bool MergeOverriddenSignature(std::vector<Signature const *> &signatures,
     return false;
 }
 
-void ObjectType::AddSignatureFromFunction(std::vector<Signature const *> &signatures, PropertySearchFlags flags,
-                                          Checker *checker, varbinder::LocalVariable *found) const
+void ObjectType::Lookup::Collect(ObjectType const *owner, std::vector<Signature const *> &signatures) const
 {
-    if (found == nullptr || !found->TsType()->IsMethodType()) {
-        return;
-    }
-
-    for (auto *it : found->TsType()->AsMethodType()->CallSignatures()) {
-        if (std::find(signatures.begin(), signatures.end(), it) != signatures.end()) {
-            continue;
+    auto add = [&](PropertyType kind) {
+        auto *found = owner->GetOwnProperty(checker, kind, name);
+        if (found == nullptr || !found->TsType()->IsMethodType()) {
+            return;
         }
-        if (((flags & PropertySearchFlags::IGNORE_ABSTRACT) != 0) && it->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
-            continue;
+        for (auto *sig : found->TsType()->AsMethodType()->CallSignatures()) {
+            // A private signature must never suppress an inherited overload.
+            if (sig->HasSignatureFlag(SignatureFlags::PRIVATE) && !CanSeePrivate(owner)) {
+                continue;
+            }
+            if ((flags & PropertySearchFlags::IGNORE_ABSTRACT) != 0 && sig->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
+                continue;
+            }
+            if (std::find(signatures.begin(), signatures.end(), sig) == signatures.end() &&
+                !MergeOverriddenSignature(signatures, sig, checker->Relation())) {
+                signatures.emplace_back(sig);
+            }
         }
-        if (MergeOverriddenSignature(signatures, it, checker->Relation())) {
-            continue;
-        }
-        signatures.emplace_back(it);
-    }
-}
-
-void ObjectType::CollectSignaturesForSyntheticType(Checker *checker, std::vector<Signature const *> &signatures,
-                                                                        const util::StringView &name,
-                                                                        PropertySearchFlags flags) const
-{
+    };
 
     if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
-        auto *found = GetOwnProperty(checker, PropertyType::STATIC_METHOD, name);
-        AddSignatureFromFunction(signatures, flags, checker, found);
+        add(PropertyType::STATIC_METHOD);
     }
-
     if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
-        auto *found = GetOwnProperty(checker, PropertyType::INSTANCE_METHOD, name);
-        AddSignatureFromFunction(signatures, flags, checker, found);
+        add(PropertyType::INSTANCE_METHOD);
     }
-
-    if (superType_ != nullptr && ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0)) {
-        superType_->CollectSignaturesForSyntheticType(checker, signatures, name, flags);
+    if (owner->superType_ != nullptr && (flags & PropertySearchFlags::SEARCH_IN_BASE) != 0) {
+        Collect(owner->superType_, signatures);
     }
-
     if ((flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
-        for (auto *interface : Interfaces()) {
-            interface->CollectSignaturesForSyntheticType(checker, signatures, name, flags);
+        for (auto *interface : owner->Interfaces()) {
+            Collect(interface, signatures);
         }
     }
 }
@@ -645,6 +629,23 @@ ObjectType::PropertyMap const &ObjectType::Properties(Checker *checker, Property
 ArenaVector<Signature const *> const &ObjectType::ConstructSignatures(Checker *checker) const
 {
     return ObjectMemberQuery(checker).Constructors(this);
+}
+
+Span<Signature const *const> ObjectType::LookupConstructors(Checker *checker, ir::AstNode const *use) const
+{
+    auto const &all = ConstructSignatures(checker);
+    auto isPrivate = [](Signature const *sig) { return sig->HasSignatureFlag(SignatureFlags::PRIVATE); };
+    auto const hidden = std::count_if(all.begin(), all.end(), isPrivate);
+    if (hidden == 0 || util::Helpers::GetContainingTypeDeclaration(use) == GetDeclNode()) {
+        return {all.data(), all.size()};
+    }
+    if (static_cast<size_t>(hidden) == all.size()) {
+        return {};
+    }
+    auto const count = all.size() - hidden;
+    auto *visible = allocator_->New<Signature const *[]>(count);
+    std::remove_copy_if(all.begin(), all.end(), visible, isPrivate);
+    return {visible, count};
 }
 
 ir::TSTypeParameterDeclaration *ObjectType::GetTypeParams() const

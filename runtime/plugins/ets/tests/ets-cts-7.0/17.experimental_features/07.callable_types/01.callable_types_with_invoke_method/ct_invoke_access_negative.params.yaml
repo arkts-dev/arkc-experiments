@@ -52,7 +52,7 @@ cases:
       use: |-
           arktest.assertEQ(C(), 'abc')
       expected: |-
-          Semantic error ESE0127: No matching call signature for $_invoke(\"abc\")
+          Semantic error ESE0002: Type 'B' has no call signatures.
 #3
     - decl: |-
           // private invoke from subclass method
@@ -67,7 +67,7 @@ cases:
       use: |-
           arktest.assertEQ(new C().meth(), 'abcabc')
       expected: |-
-          Semantic error ESE0127: No matching call signature for $_invoke(\"abc\")
+          Semantic error ESE0002: Type 'B' has no call signatures.
 #4
     - decl: |-
           class B<T> {

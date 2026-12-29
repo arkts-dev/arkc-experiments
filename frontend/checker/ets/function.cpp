@@ -1526,9 +1526,7 @@ void Checker::LogSignatureMismatch(Span<Signature const *const> signatures,
 Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)
 {
     const ArenaVector<ir::Expression *> &arguments = expr->GetArguments();
-    auto const &signatures = type->ConstructSignatures(this);
-    auto match =
-        MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, expr, "construct");
+    auto match = MatchOrderSignatures(type->LookupConstructors(this, expr), arguments, expr, "construct");
     return match ? match->applied : nullptr;
 }
 
