@@ -19,4 +19,4 @@ this.context;
 /* @@? 17:1 Error Syntax error ESY0316: Hard keyword 'this' cannot be used as identifier */
 /* @@? 17:1 Error Syntax error ESY0329: Invalid annotation name. */
 /* @@? 17:5 Error Syntax error ESY0230: Expected '{', got '.'. */
-/* @@? 17:13 Error Semantic error ESE1111: Missing type annotation for the 'context'. */
+/* @@? 17:6 Error Syntax error ESY1111: Missing type annotation for 'context'. */

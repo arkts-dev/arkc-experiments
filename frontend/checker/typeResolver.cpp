@@ -86,23 +86,34 @@ static checker::Type *HandleArrayType(checker::Checker *checker, ir::TypeReferen
     return checker->CreateArrayType(elementType, isValueArray);
 }
 
-static checker::Type *CheckPredefinedBuiltinTypes(checker::Checker *const checker, ir::TypeReferencePart *ref)
+static Type *NonGenericBuiltin(Checker *checker, util::StringView name)
 {
-    auto const ident = ref->GetIdent();
-    if (ident->Name() == compiler::Signatures::ANY_TYPE_NAME) {
+    if (name == compiler::Signatures::ANY_TYPE_NAME) {
         return checker->GlobalAnyType();
     }
-    if (ident->Name() == compiler::Signatures::UNDEFINED) {
+    if (name == compiler::Signatures::UNDEFINED) {
         return checker->GlobalUndefinedType();
     }
-    if (ident->Name() == compiler::Signatures::NULL_LITERAL) {
+    if (name == compiler::Signatures::NULL_LITERAL) {
         return checker->GlobalNullType();
     }
-    if (ident->Name() == compiler::Signatures::NEVER_TYPE_NAME) {
+    if (name == compiler::Signatures::NEVER_TYPE_NAME) {
         return checker->GlobalNeverType();
     }
+    return nullptr;
+}
 
+static Type *CheckPredefinedBuiltinTypes(Checker *checker, ir::TypeReferencePart *ref)
+{
+    auto const ident = ref->GetIdent();
     auto const name = ident->Name();
+    if (auto *type = NonGenericBuiltin(checker, name); type != nullptr) {
+        if (ref->TypeParams() != nullptr) {
+            checker->LogError(diagnostic::NOT_GENERIC, {name}, ident->Start());
+            return checker->GlobalTypeError();
+        }
+        return type;
+    }
     bool const isArray = name == compiler::Signatures::FIXED_ARRAY_TYPE_NAME ||
                          name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME;
     if (!isArray && name != compiler::Signatures::AWAITED_TYPE_NAME &&

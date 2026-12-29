@@ -16,4 +16,4 @@
 
 declare let a = /* @@ label */5;
 
-/* @@@ label Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: a */
+/* @@@ label Error Syntax error ESY125125: Cannot initialize a in a declaration file. */

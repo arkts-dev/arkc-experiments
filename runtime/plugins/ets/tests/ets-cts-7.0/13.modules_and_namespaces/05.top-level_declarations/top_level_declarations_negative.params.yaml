@@ -73,7 +73,7 @@ cases:
   
 # 18-19 Errors in ambient declarations
   - type: "declare const x;"
-    exp_out: "Semantic error ESE1111: Missing type annotation for the 'x'."
+    exp_out: "Syntax error ESY1111: Missing type annotation for 'x'."
   - type: "declare function f();"
     exp_out: "Semantic error ESE0018: Native and Declare methods should have explicit return type."
   

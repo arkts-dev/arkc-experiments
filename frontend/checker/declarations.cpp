@@ -525,14 +525,6 @@ Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method)
     return method->TsType();
 }
 
-void CheckAmbientInitializer(Checker *checker, ir::Identifier *ident, ir::Expression *init, ir::ModifierFlags flags)
-{
-    if ((flags & ir::ModifierFlags::DECLARE) != 0 && (flags & ir::ModifierFlags::ABSTRACT) == 0 &&
-        init != nullptr && !init->IsUndefinedLiteral()) {
-        checker->LogError(diagnostic::INITIALIZERS_IN_AMBIENT_CONTEXTS, {ident->Name()}, init->Start());
-    }
-}
-
 void ObjectMemberQuery::DeclareMembers(ObjectType const *owner)
 {
     auto *decl = owner->GetDeclNode();
@@ -571,10 +563,6 @@ void ObjectMemberQuery::DeclareMembers(ObjectType const *owner)
     auto declare = [&](varbinder::LocalScope *members, PropertyType kind) {
         for (auto const &[_, variable] : members->Bindings()) {
             auto *node = variable->Declaration()->Node();
-            if (node->IsClassProperty()) {
-                auto *field = node->AsClassProperty();
-                CheckAmbientInitializer(checker_, field->Id(), field->Value(), field->Modifiers());
-            }
             variable->AddFlag(checker_->GetAccessFlagFromNode(node));
             Insert(owner, kind, variable->AsLocalVariable());
         }

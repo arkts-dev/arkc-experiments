@@ -16,8 +16,8 @@
 class A{}
 
 @interface MyAnno {
-    testProperty1
-/* @@ label */}
+    /* @@ label */testProperty1
+}
 
 
-/* @@@ label Error Semantic error ESE1111: Missing type annotation for the 'testProperty1'. */
+/* @@@ label Error Syntax error ESY1111: Missing type annotation for 'testProperty1'. */

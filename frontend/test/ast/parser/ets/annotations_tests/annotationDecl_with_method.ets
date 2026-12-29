@@ -20,7 +20,7 @@
 
 
 /* @@? 17:8 Error Syntax error ESY0025: Annotation can not have method as property. */
-/* @@? 17:8 Error Semantic error ESE1111: Missing type annotation for the 'foo'. */
+/* @@? 17:5 Error Syntax error ESY1111: Missing type annotation for 'foo'. */
 /* @@? 17:8 Error Syntax error ESY0224: Identifier expected, got '('. */
 /* @@? 17:9 Error Syntax error ESY0224: Identifier expected, got ')'. */
 /* @@? 17:10 Error Syntax error ESY0224: Identifier expected, got '{'. */

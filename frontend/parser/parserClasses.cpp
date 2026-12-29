@@ -478,6 +478,9 @@ void Parser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::ModifierFl
     ir::Expression *initializer = nullptr;
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SUBSTITUTION)) {
         initializer = ParseExpression();
+        if (InAmbientContext() && !fieldName->IsErrorPlaceHolder()) {
+            LogError(diagnostic::AMBIENT_INITIALIZER, {fieldName->Name()}, initializer->Start());
+        }
     } else if (typeAnnotation == nullptr) {
         typeAnnotation = AllocNode<ir::BrokenTypeNode>(Allocator());
         typeAnnotation->SetRange({endLoc, endLoc});

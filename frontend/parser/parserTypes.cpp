@@ -582,8 +582,8 @@ ir::TypeNode *Parser::ParseTypeAnnotation(TypeAnnotationParsingOptions *options)
         typeAnnotation = ParseUnionType(typeAnnotation);
     }
 
-    if ((*options & TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT) != 0 &&
-        Lexer()->GetToken().Type() == lexer::TokenType::KEYW_EXTENDS) {
+    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_EXTENDS &&
+        (*options & TypeAnnotationParsingOptions::REPORT_ERROR) != 0) {
         LogError(diagnostic::CONDITIONAL_TYPE);
         SkipInvalidTypeTail();
         return AllocBrokenType({startPos, Lexer()->GetToken().Start()});
@@ -605,12 +605,14 @@ void Parser::SkipInvalidTypeTail()
             return;
         }
         if (token.NewLine() && (kind == TT::KEYW_LET || kind == TT::KEYW_CONST || kind == TT::KEYW_EXPORT ||
-                                kind == TT::KEYW_CLASS || kind == TT::KEYW_FUNCTION || kind == TT::KEYW_INTERFACE)) {
+                                kind == TT::KEYW_CLASS || kind == TT::KEYW_FUNCTION || kind == TT::KEYW_INTERFACE ||
+                                kind == TT::KEYW_ENUM || token.KeywordType() == TT::KEYW_TYPE || IsNamespaceDecl())) {
             return;
         }
         if (depth == 0) {
             if (kind == TT::PUNCTUATOR_COMMA || kind == TT::PUNCTUATOR_GREATER_THAN ||
-                kind == TT::PUNCTUATOR_RIGHT_SHIFT || kind == TT::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT) {
+                kind == TT::PUNCTUATOR_RIGHT_SHIFT || kind == TT::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT ||
+                kind == TT::PUNCTUATOR_SUBSTITUTION || (!expectType && kind == TT::PUNCTUATOR_LEFT_BRACE)) {
                 return;
             }
             if (token.NewLine() && !expectType && kind != TT::PUNCTUATOR_QUESTION_MARK &&

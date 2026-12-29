@@ -16,32 +16,32 @@ cases:
   - decl: |-
       declare const x: int = 1;
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: x"
+      "Syntax error ESY125125: Cannot initialize x in a declaration file."
   - decl: |-
       declare const PI: double = 3.14;
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: PI"
+      "Syntax error ESY125125: Cannot initialize PI in a declaration file."
   - decl: |-
       declare class A {
         s: string = "should fail"
       }
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: s"
+      "Syntax error ESY125125: Cannot initialize s in a declaration file."
   # No literals allowed for const declaration type definition, only explicit typing
   - decl: |-
       declare const x = 1;
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: x"
+      "Syntax error ESY125125: Cannot initialize x in a declaration file."
   - decl: |-
       declare const PI = 3.14;
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: PI"
+      "Syntax error ESY125125: Cannot initialize PI in a declaration file."
   - decl: |-
       declare class A {
         s = "should fail"
       }
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: s"
+      "Syntax error ESY125125: Cannot initialize s in a declaration file."
   # Ambient functions, methods, and constructors have no body.
   - decl: |-
       declare function fun(x: int): void {}
@@ -117,13 +117,13 @@ cases:
   - decl: |-
       declare const HelloWithType: String = "Hello"
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: HelloWithType"
+      "Syntax error ESY125125: Cannot initialize HelloWithType in a declaration file."
   - decl: |-
       declare const ConstWithType: int = 42
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: ConstWithType"
+      "Syntax error ESY125125: Cannot initialize ConstWithType in a declaration file."
   - decl: |-
       class A {}
       declare const a: A = new A;
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: a"
+      "Syntax error ESY125125: Cannot initialize a in a declaration file."

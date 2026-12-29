@@ -245,7 +245,7 @@ ir::AstNode *Parser::ParseAnnotationProperty(ir::Identifier *fieldName, ir::Modi
 
     if (typeAnnotation == nullptr && (memberModifiers & ir::ModifierFlags::ANNOTATION_DECLARATION) != 0 &&
         !fieldName->IsErrorPlaceHolder()) {
-        LogError(diagnostic::MISSING_TYPE_ANNOTATION, {fieldName->Name().Mutf8()}, Lexer()->GetToken().Start());
+        LogError(diagnostic::MISSING_TYPE_ANNOTATION, {fieldName->Name()}, fieldName->Start());
         typeAnnotation = AllocNode<ir::BrokenTypeNode>(Allocator());
         typeAnnotation->SetRange({endLoc, endLoc});
     }

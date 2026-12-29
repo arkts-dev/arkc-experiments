@@ -706,10 +706,6 @@ semantic:
   message: "Class {} cannot implement interface {} because the declaration type for {} {} is not compatible with the declaration
     type required by the interface."
 
-- name: INITIALIZERS_IN_AMBIENT_CONTEXTS
-  id: 125125
-  message: "Initializers are not allowed in ambient contexts: {}"
-
 - name: INIT_DOESNT_COMPLETE
   id: 101
   message: "Initializer must be able to complete normally."
@@ -951,10 +947,6 @@ semantic:
 - name: MISSING_RETURN_TYPE
   id: 18
   message: "Native and Declare methods should have explicit return type."
-
-- name: MISSING_TYPE_ANNOTATION
-  id: 1111
-  message: "Missing type annotation for the '{}'."
 
 - name: MODULE_INDEX_MISSING
   id: 359
@@ -1670,6 +1662,7 @@ graveyard:
 - 397
 - 456
 - 464
+- 1111
 - 4101
 - 33781
 - 53205
@@ -1678,6 +1671,7 @@ graveyard:
 - 123454
 - 124644
 
+- 125125
 - 136365
 - 153545
 - 602430

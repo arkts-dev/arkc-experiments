@@ -25,9 +25,17 @@ syntax:
   id: 120
   message: "Access modifier must precede field and method modifiers."
 
+- name: AMBIENT_BINDING_PATTERN
+  id: 183369
+  message: "A declaration file cannot use a destructuring pattern."
+
 - name: AMBIENT_CLASS_MISSING_BODY
   id: 4
   message: "Ambient class declarations must have a body."
+
+- name: AMBIENT_INITIALIZER
+  id: 125125
+  message: "Cannot initialize {} in a declaration file."
 
 - name: AMBIGUOUS_FUNC_TYPE_INUNION
   id: 113981
@@ -823,6 +831,10 @@ syntax:
 - name: MISSING_LOOP_CONDITION
   id: 301
   message: "Missing condition in {} statement"
+
+- name: MISSING_TYPE_ANNOTATION
+  id: 1111
+  message: "Missing type annotation for '{}'."
 
 - name: MODIFIERS_OF_GET_SET_LIMITED
   id: 107

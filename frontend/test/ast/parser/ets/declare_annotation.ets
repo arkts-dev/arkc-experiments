@@ -28,7 +28,7 @@ class A{
     foo3()
 
 
-/* @@? 17:7 Error Semantic error ESE1111: Missing type annotation for the 'au'. */
+/* @@? 17:5 Error Syntax error ESY1111: Missing type annotation for 'au'. */
 /* @@? 17:7 Error Syntax error ESY0224: Identifier expected, got '`'. */
 /* @@? 21:6 Error Semantic error ESE0044: The required field 'au' must be specified. Fields without default values cannot be omitted. */
 /* @@? 24:6 Error Semantic error ESE0043: Annotation 'ClassAuthor' requires multiple fields to be specified. */

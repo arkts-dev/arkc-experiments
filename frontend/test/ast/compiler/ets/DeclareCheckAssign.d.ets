@@ -43,42 +43,42 @@ const x41 = 0b101
 const x51 = "abc"
 const notype
 
-/* @@? 16:29 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: byte_1 */
-/* @@? 16:58 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: byte_2 */
-/* @@? 17:30 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: byte_12 */
-/* @@? 17:56 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: byte_22 */
-/* @@? 18:30 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: byte_13 */
-/* @@? 18:62 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: byte_23 */
-/* @@? 19:30 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: byte_14 */
-/* @@? 20:27 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: int_1 */
-/* @@? 22:28 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: int_12 */
-/* @@? 24:28 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: int_16 */
-/* @@? 25:28 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: int_17 */
-/* @@? 26:31 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: int_18 */
-/* @@? 27:17 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x1 */
-/* @@? 28:17 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x2 */
-/* @@? 29:19 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: y1 */
-/* @@? 30:20 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: y2 */
-/* @@? 31:17 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x3 */
-/* @@? 32:17 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x4 */
-/* @@? 33:20 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x5 */
-/* @@? 34:20 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x6 */
-/* @@? 35:7 Error Semantic error ESE1111: Missing type annotation for the 'x7'. */
-/* @@? 35:12 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x7 */
-/* @@? 36:7 Error Semantic error ESE1111: Missing type annotation for the 'x8'. */
-/* @@? 36:12 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x8 */
-/* @@? 37:7 Error Semantic error ESE1111: Missing type annotation for the 'x11'. */
-/* @@? 37:13 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x11 */
-/* @@? 38:7 Error Semantic error ESE1111: Missing type annotation for the 'x21'. */
-/* @@? 38:13 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x21 */
-/* @@? 39:7 Error Semantic error ESE1111: Missing type annotation for the 'y11'. */
-/* @@? 39:13 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: y11 */
-/* @@? 40:7 Error Semantic error ESE1111: Missing type annotation for the 'y21'. */
-/* @@? 40:13 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: y21 */
-/* @@? 41:7 Error Semantic error ESE1111: Missing type annotation for the 'x31'. */
-/* @@? 41:13 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x31 */
-/* @@? 42:7 Error Semantic error ESE1111: Missing type annotation for the 'x41'. */
-/* @@? 42:13 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x41 */
-/* @@? 43:7 Error Semantic error ESE1111: Missing type annotation for the 'x51'. */
-/* @@? 43:13 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: x51 */
-/* @@? 44:7 Error Semantic error ESE1111: Missing type annotation for the 'notype'. */
+/* @@? 16:29 Error Syntax error ESY125125: Cannot initialize byte_1 in a declaration file. */
+/* @@? 16:58 Error Syntax error ESY125125: Cannot initialize byte_2 in a declaration file. */
+/* @@? 17:30 Error Syntax error ESY125125: Cannot initialize byte_12 in a declaration file. */
+/* @@? 17:56 Error Syntax error ESY125125: Cannot initialize byte_22 in a declaration file. */
+/* @@? 18:30 Error Syntax error ESY125125: Cannot initialize byte_13 in a declaration file. */
+/* @@? 18:62 Error Syntax error ESY125125: Cannot initialize byte_23 in a declaration file. */
+/* @@? 19:30 Error Syntax error ESY125125: Cannot initialize byte_14 in a declaration file. */
+/* @@? 20:27 Error Syntax error ESY125125: Cannot initialize int_1 in a declaration file. */
+/* @@? 22:28 Error Syntax error ESY125125: Cannot initialize int_12 in a declaration file. */
+/* @@? 24:28 Error Syntax error ESY125125: Cannot initialize int_16 in a declaration file. */
+/* @@? 25:28 Error Syntax error ESY125125: Cannot initialize int_17 in a declaration file. */
+/* @@? 26:31 Error Syntax error ESY125125: Cannot initialize int_18 in a declaration file. */
+/* @@? 27:17 Error Syntax error ESY125125: Cannot initialize x1 in a declaration file. */
+/* @@? 28:17 Error Syntax error ESY125125: Cannot initialize x2 in a declaration file. */
+/* @@? 29:19 Error Syntax error ESY125125: Cannot initialize y1 in a declaration file. */
+/* @@? 30:20 Error Syntax error ESY125125: Cannot initialize y2 in a declaration file. */
+/* @@? 31:17 Error Syntax error ESY125125: Cannot initialize x3 in a declaration file. */
+/* @@? 32:17 Error Syntax error ESY125125: Cannot initialize x4 in a declaration file. */
+/* @@? 33:20 Error Syntax error ESY125125: Cannot initialize x5 in a declaration file. */
+/* @@? 34:20 Error Syntax error ESY125125: Cannot initialize x6 in a declaration file. */
+/* @@? 35:7 Error Syntax error ESY1111: Missing type annotation for 'x7'. */
+/* @@? 35:12 Error Syntax error ESY125125: Cannot initialize x7 in a declaration file. */
+/* @@? 36:7 Error Syntax error ESY1111: Missing type annotation for 'x8'. */
+/* @@? 36:12 Error Syntax error ESY125125: Cannot initialize x8 in a declaration file. */
+/* @@? 37:7 Error Syntax error ESY1111: Missing type annotation for 'x11'. */
+/* @@? 37:13 Error Syntax error ESY125125: Cannot initialize x11 in a declaration file. */
+/* @@? 38:7 Error Syntax error ESY1111: Missing type annotation for 'x21'. */
+/* @@? 38:13 Error Syntax error ESY125125: Cannot initialize x21 in a declaration file. */
+/* @@? 39:7 Error Syntax error ESY1111: Missing type annotation for 'y11'. */
+/* @@? 39:13 Error Syntax error ESY125125: Cannot initialize y11 in a declaration file. */
+/* @@? 40:7 Error Syntax error ESY1111: Missing type annotation for 'y21'. */
+/* @@? 40:13 Error Syntax error ESY125125: Cannot initialize y21 in a declaration file. */
+/* @@? 41:7 Error Syntax error ESY1111: Missing type annotation for 'x31'. */
+/* @@? 41:13 Error Syntax error ESY125125: Cannot initialize x31 in a declaration file. */
+/* @@? 42:7 Error Syntax error ESY1111: Missing type annotation for 'x41'. */
+/* @@? 42:13 Error Syntax error ESY125125: Cannot initialize x41 in a declaration file. */
+/* @@? 43:7 Error Syntax error ESY1111: Missing type annotation for 'x51'. */
+/* @@? 43:13 Error Syntax error ESY125125: Cannot initialize x51 in a declaration file. */
+/* @@? 44:7 Error Syntax error ESY1111: Missing type annotation for 'notype'. */

@@ -1590,7 +1590,7 @@ ir::Expression *Parser::ParseVariableDeclaratorKey(VariableParsingFlags flags)
         Lexer()->NextToken();  // eat ':'
         TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
         typeAnnotation = ParseTypeAnnotation(&options);
-    } else if (InAmbientContext()) {
+    } else if (InAmbientContext() && init->IsIdentifier() && !init->IsBrokenExpression()) {
         LogError(diagnostic::MISSING_TYPE_ANNOTATION, {init->AsIdentifier()->Name()}, init->Start());
     }
 
@@ -1608,8 +1608,8 @@ ir::VariableDeclarator *Parser::ParseVariableDeclaratorInitializer(ir::Expressio
     ir::Expression *initializer = ParseExpression();
     lexer::SourcePosition endLoc = initializer->End();
 
-    if (InAmbientContext()) {
-        LogError(diagnostic::INITIALIZERS_IN_AMBIENT_CONTEXTS, {init->AsIdentifier()->Name()}, initializer->Start());
+    if (InAmbientContext() && !init->IsBrokenExpression()) {
+        LogError(diagnostic::AMBIENT_INITIALIZER, {init->AsIdentifier()->Name()}, initializer->Start());
     }
 
     auto *declarator = AllocNode<ir::VariableDeclarator>(GetFlag(flags), init, initializer);
@@ -1621,6 +1621,13 @@ ir::VariableDeclarator *Parser::ParseVariableDeclaratorInitializer(ir::Expressio
 ir::VariableDeclarator *Parser::ParseVariableDeclarator(ir::Expression *init, lexer::SourcePosition startLoc,
                                                         VariableParsingFlags flags)
 {
+    if (init->IsDestructuring() && InAmbientContext()) {
+        LogError(diagnostic::AMBIENT_BINDING_PATTERN, {}, startLoc);
+        if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SUBSTITUTION)) {
+            ParseExpression();
+        }
+        return nullptr;
+    }
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
         return ParseVariableDeclaratorInitializer(init, flags, startLoc);
     }

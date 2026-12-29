@@ -16,19 +16,19 @@ cases:
   - decl: |-
       declare const x1: int = 1
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: x1"
+      "Syntax error ESY125125: Cannot initialize x1 in a declaration file."
 
   - decl: |-
       declare let x2: int = 1
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: x2"
+      "Syntax error ESY125125: Cannot initialize x2 in a declaration file."
 
   - decl: |-
       declare const s1: string = "1"
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: s1"
+      "Syntax error ESY125125: Cannot initialize s1 in a declaration file."
 
   - decl: |-
       declare let s2: string = "1";
     expected: |-
-      "Semantic error ESE125125: Initializers are not allowed in ambient contexts: s2"
+      "Syntax error ESY125125: Cannot initialize s2 in a declaration file."

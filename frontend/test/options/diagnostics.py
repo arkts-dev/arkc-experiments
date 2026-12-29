@@ -66,6 +66,9 @@ def check_parser_recovery(root):
         ("function f(a: int[]) { a?.[] }", "ESY15348"),
         ("function f(a: int[]) { a?.b[].foo() }", "ESY15348"),
         ("type X<T> = T extends", "ESY234660"),
+        ("function f(x: int extends int ? int : string) {}", "ESY234660"),
+        ("type X<T> = (x: T extends string ? string : int) => int", "ESY234660"),
+        ("let x: int extends int ? int : string = 1", "ESY234660"),
         ("type X<T> = T extends string ? T :", "ESY234660"),
         ("type X<T> = T extends { key: string; value: int } ? T : never", "ESY234660"),
         ("try {} catch (e: Missing) {}", "ESY477937"),
@@ -88,10 +91,35 @@ def check_parser_recovery(root):
         full = compile_source(path, source)
         assert codes(full) == [error, "ESE0318"], (source, full)
 
+    for source, error in [
+        ("let [a, b]", "ESY183369"),
+        ("const [a, b] = [1, 2]", "ESY183369"),
+        ("let [a, b]: [int, int] = [1, 2]", "ESY183369"),
+        ("class C { x: int | undefined = undefined }", "ESY125125"),
+        ("abstract class C { abstract x: int = 1 }", "ESY125125"),
+        ("namespace N { let x: int = 1 }", "ESY125125"),
+        ("@interface A { x }", "ESY1111"),
+        ("let ;", "ESY0224"),
+    ]:
+        for options in [("--exit-before-phase=ScopesInitPhase",), ()]:
+            output = compile_source(root / "decl.d.ets", source + "\nlet marker", *options)
+            assert codes(output) == [error, "ESY1111"], (source, output)
+    compile_source(root / "valid.d.ets", """class C { x?: int }
+@interface A { x: int = 1 }
+enum E { X = 1 }
+""", succeeds=True)
+
     for access in ["a?.[4)", "a?.b[c"]:
         source = f'function f(a: int[]) {{ {access} }}\nlet marker: int = "wrong"'
         output = compile_source(root / "access.ets", source)
         assert "ESY0228" in codes(output) and "ESE0318" in codes(output), output
+
+    output = compile_source(root / "next.ets", """type A<T> = T extends int ? int :
+type B = Missing
+type C = Any<int>
+type D = never<int>
+""")
+    assert codes(output) == ["ESY234660", "ESE0371", "ESE0169", "ESE0169"], output
 
     output = compile_source(root / "base.ets", """class A<T> { constructor(v: T) {} }
 class B extends A<Missing> { constructor() { super(1) } }
@@ -245,8 +273,8 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     check_publication(root / "outputs")
     check_project_publication(root / "project")
     ambient = "api/@ohos.app.ability.AbilityConstant.d.ets"
-    check_mandatory(root, "ESE1111", ambient, "let x")
-    check_mandatory(root, "ESE125125", ambient, "let x: int = 3")
+    check_mandatory(root, "ESY1111", ambient, "let x")
+    check_mandatory(root, "ESY125125", ambient, "let x: int = 3")
     check_mandatory(root, "ESE71336", "test/xts/sample.ets", "export function f() { return 1 }")
     check_mandatory(root, "ESE1236581", "test/xts/acts/sample.ets",
                     "class Hidden {}\nexport function f(x: Hidden): void {}", 0)

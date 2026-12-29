@@ -668,9 +668,6 @@ checker::Type *Checker::CheckVariableDeclaration(ir::Identifier *ident, ir::Type
         if (init == nullptr) {
             return FixOptionalVariableType(bindingVar, flags);
         }
-        if (!ident->Parent()->IsClassProperty()) {
-            CheckAmbientInitializer(this, ident, init, flags);
-        }
     } else {
         ES2PANDA_ASSERT(IsAnyError());
     }

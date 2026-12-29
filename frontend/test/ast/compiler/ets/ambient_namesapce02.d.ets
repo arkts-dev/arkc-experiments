@@ -20,4 +20,4 @@ namespace MySpace{
 }
 
 
-/* @@? 18:17 Error Semantic error ESE125125: Initializers are not allowed in ambient contexts: a */
+/* @@? 18:17 Error Syntax error ESY125125: Cannot initialize a in a declaration file. */

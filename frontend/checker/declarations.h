@@ -76,7 +76,6 @@ MethodType *BuildMethodType(Checker *checker, ir::ScriptFunction *func);
 Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method);
 [[nodiscard]] Signature const *ResolveInferredReturnType(Checker *checker, Signature const *signature);
 void PublishDeclarationSignature(ir::ScriptFunction *function, Signature const *header);
-void CheckAmbientInitializer(Checker *checker, ir::Identifier *ident, ir::Expression *init, ir::ModifierFlags flags);
 
 // Derive an applied declaration mapping from its immutable base and arguments.
 // Utility projections retain the carrier argument domain and require no remapping.
