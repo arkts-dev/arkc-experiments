@@ -97,17 +97,6 @@ void ImportCache<TYPE>::GetFromCache(CacheReference<> *importInfo) noexcept
 }
 
 template <CacheType TYPE>
-SelectCacheDataType<TYPE> ImportCache<TYPE>::PromoteExistingEntryToLowdeclaration(const CacheReference<> &importInfo,
-                                                                                  SelectCacheDataType<TYPE, true> data)
-{
-    if constexpr (TYPE == CacheType::SOURCES) {
-        return Add<util::ModuleKind::CACHE_DECL, true>(importInfo, "", std::move(data)).Data();
-    } else {
-        return nullptr;
-    }
-}
-
-template <CacheType TYPE>
 void ImportCache<TYPE>::Clear() noexcept
 {
     std::scoped_lock lock(dataGuard_);

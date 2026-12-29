@@ -63,6 +63,7 @@ class ScriptFunction;
 namespace ark::es2panda::util {
 class Options;
 class DiagnosticEngine;
+class OutputFiles;
 class Plugin;
 }  // namespace ark::es2panda::util
 
@@ -164,6 +165,7 @@ struct Context final {
     compiler::Emitter *emitter = nullptr;
 
     util::DiagnosticEngine *diagnosticEngine = nullptr;
+    util::OutputFiles *outputs = nullptr;
     Stage state = Stage::INITIAL;
     const ProjectSources *project = nullptr;
     std::vector<std::string> sourceFileNames;

@@ -21,13 +21,14 @@
 namespace ark::es2panda::util {
 
 class Options;
+class OutputFiles;
 using ReporterFun = std::function<void(const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params)>;
 
 int GenerateBinaryFile(ark::pandasm::Program *prog, const std::string &output, const util::Options &options,
                        const ReporterFun &reporter);
 // CC-OFFNXT(G.NAM.03-CPP) project code style
 int GenerateBinaryFiles(std::unordered_map<std::string, std::unique_ptr<ark::pandasm::Program>> &progs,
-                        const util::Options &options, const ReporterFun &reporter);
+                        const util::Options &options, OutputFiles &files, const ReporterFun &reporter);
 }  // namespace ark::es2panda::util
 
 #endif  // ES2PANDA_UTIL_GENERATEBIN_H

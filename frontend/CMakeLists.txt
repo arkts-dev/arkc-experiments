@@ -518,6 +518,7 @@ set(ES2PANDA_LIB_SRC
   util/helpers.cpp
   util/importPathManager.cpp
   util/nameMangler.cpp
+  util/outputFiles.cpp
   util/path.cpp
   util/plugin.cpp
   util/perfMetrics.cpp

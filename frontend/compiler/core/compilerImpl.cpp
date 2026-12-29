@@ -29,6 +29,7 @@
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/eheap.h"
+#include "util/outputFiles.h"
 #include "util/perfMetrics.h"
 #include "varbinder/binder.h"
 
@@ -53,20 +54,7 @@ static bool CheckOptionsBeforePhase(const public_lib::Context &context, const st
     return options.GetExitBeforePhase() == name;
 }
 
-static void WriteStringToFile(public_lib::Context *context, const std::string &outputPath, std::string_view contents)
-{
-    std::ofstream outFile(outputPath);
-    if (!outFile.is_open()) {
-        context->diagnosticEngine->LogFatalError(diagnostic::OPEN_FAILED, util::DiagnosticMessageParams {outputPath},
-                                                 lexer::SourcePosition());
-        return;
-    }
-
-    outFile << contents;
-    outFile.close();
-}
-
-void HandleGenerateDecl(public_lib::Context *context, const parser::Program *program, const std::string &outputPath)
+static void HandleGenerateDecl(public_lib::Context *context, const parser::Program *program, const std::string &outputPath)
 {
     ir::Declgen dg {context};
     ir::SrcDumper dumper {&dg};
@@ -74,16 +62,16 @@ void HandleGenerateDecl(public_lib::Context *context, const parser::Program *pro
     dumper.DumpExports(*program);
     dumper.GetDeclgen()->Run();
 
-    auto res = dg.Header(*program) + dumper.Str();
-
-    std::string_view textToWrite;
-    if (context->options->IsStoreDeclarationCacheDirectlyInMemory()) {
-        textToWrite = context->Imports().Get<parser::CacheType::SOURCES>().PromoteExistingEntryToLowdeclaration(program->GetImportInfo(), std::move(res));
-    } else {
-        textToWrite = res;
+    auto text = dg.Header(*program) + dumper.Str();
+    if (!context->outputs->Write(outputPath, text) || !context->options->IsStoreDeclarationCacheDirectlyInMemory()) {
+        return;
     }
-
-    WriteStringToFile(context, outputPath, textToWrite);
+    // Both the program and the import key's original backing storage expire before publication.
+    auto name = std::string(program->GetImportInfo().Key());
+    context->outputs->OnPublish([cache = context->importCaches, key = std::move(name), text = std::move(text)]() mutable {
+        cache->Get<parser::CacheType::SOURCES>().StoreContents<util::ModuleKind::CACHE_DECL, true>(
+            key, "", std::move(text));
+    });
 }
 
 static bool CheckOptionsAfterPhase(const public_lib::Context &context, const std::string &name)
@@ -123,7 +111,7 @@ static void GenDeclsForStdlib(public_lib::Context *context)
 
         auto res = dg.Header(*extProgram) + dumper.Str();
 
-        WriteStringToFile(context, path, std::move(res));
+        std::ignore = context->outputs->Write(path, res);
     });
 }
 
@@ -275,7 +263,7 @@ static void WriteSourceDependencies(public_lib::Context *context)
         AppendDepfilePath(line, source);
     }
     line += '\n';
-    WriteStringToFile(context, path, line);
+    std::ignore = context->outputs->Write(path, line);
 }
 
 static bool ParseAndRunPhases(public_lib::Context *context)

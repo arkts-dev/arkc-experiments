@@ -143,15 +143,11 @@ private:
     {
         static_assert(KIND != ModuleKind::METADATA_DECL);  // metadata is not stored as a text
 
-        std::ifstream inputStream {file};
-        if (!inputStream) {
-            de->LogDiagnostic(diagnostic::OPEN_FAILED, util::DiagnosticMessageParams {file});
+        auto contents = ReadSourceFile(file, *de);
+        if (!contents) {
             return;
         }
-
-        std::stringstream ss {};
-        ss << inputStream.rdbuf();
-        auto text = std::move(ss).str();
+        auto &text = *contents;
         if (text.empty()) {
             de->LogDiagnostic(diagnostic::EMPTY_SOURCE_FILE, util::DiagnosticMessageParams {file});
         }
@@ -164,7 +160,7 @@ private:
         ES2PANDA_ASSERT(Data().Kind() == ModuleKind::UNKNOWN);
         ES2PANDA_ASSERT(importCaches_ != nullptr);
         Set(importCaches_->Get<SelectCacheType<KIND>()>().template StoreContents<KIND, SHOULD_CACHE>(
-            *this, textSource, std::move(contents)));
+            Key(), textSource, std::move(contents)));
     }
 
     friend parser::Program;
@@ -310,7 +306,6 @@ private:
     void LookupEtscacheFile(ImportInfo *importInfo);
 
     void LookupSourceFile(ImportInfo *importInfo);
-    void RegisterSourceFile(const ImportInfo &importInfo);
 
     void RegisterProgram(parser::Program *program);
 

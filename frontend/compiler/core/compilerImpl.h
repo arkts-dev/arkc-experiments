@@ -26,8 +26,6 @@ struct Program;
 namespace ark::es2panda::compiler {
 
 std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> EmitProgram(public_lib::Context *context);
-void HandleGenerateDecl(public_lib::Context *context, const parser::Program *program, const std::string &outputPath);
-
 class CompilationUnit final {
 public:
     explicit CompilationUnit(const SourceFile &i, const util::Options &o, uint32_t s, util::DiagnosticEngine &de)

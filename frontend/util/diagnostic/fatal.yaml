@@ -25,6 +25,10 @@ fatal:
   id: 8
   message: "--dump-ets-src-* option is valid only with ETS extension"
 
+- name: DUPLICATE_OUTPUT
+  id: 82958
+  message: "Multiple outputs target '{}'."
+
 - name: EMIT_FAILED
   id: 22
   message: "Failed to emit binary data: {}"
@@ -34,6 +38,7 @@ fatal:
   message: "Import path cannot be empty"
 
 # Reserved legacy debugger-evaluation diagnostic ID; do not reuse.
+
 - name: EVAL_MODE_NOT_SINGLE_INPUT
   id: 5
   message: "When compiling with --debugger-eval-mode single input file must be provided"
@@ -78,6 +83,10 @@ fatal:
   id: 12
   message: "Failed to open arktsconfig: {}"
 
+- name: OUTPUT_OVERWRITES_INPUT
+  id: 18840
+  message: "Output '{}' would overwrite an input file."
+
 - name: PLUGIN_LOAD_FAILED
   id: 4
   message: "Failed to load plugin {}"
@@ -89,6 +98,22 @@ fatal:
 - name: PROJ_COMP_WITH_OUTPUT
   id: 6
   message: "When compiling in project mode --output key is not needed"
+
+- name: PUBLISH_FAILED
+  id: 57539
+  message: "Cannot publish '{}': {}"
+
+- name: READ_FAILED
+  id: 44319
+  message: "Failed to read file: {}"
+
+- name: REMOVE_FAILED
+  id: 49325
+  message: "Cannot remove incomplete output '{}'."
+
+- name: RESTORE_FAILED
+  id: 142053
+  message: "Cannot restore '{}'. The previous file is in '{}'."
 
 - name: SIMULTANEOUSLY_MARK_FAILED
   id: 26
@@ -122,6 +147,10 @@ fatal:
 - name: UNSUPPORTED_PATH
   id: 19
   message: "Not supported path: {}"
+
+- name: WRITE_FAILED
+  id: 45950
+  message: "Failed to write file: {}"
 
 graveyard:
 - 17

@@ -11,6 +11,7 @@
 # limitations under the License.
 """Verify diagnostics which depend on driver options, source paths or output state."""
 from pathlib import Path
+import json
 import re
 import subprocess
 import sys
@@ -53,8 +54,114 @@ def check_mandatory(root, expected, sdk_path, source, line=-1):
         assert codes(output) == [expected], (variant, output)
 
 
+def check_publication(root):
+    root.mkdir()
+    source = root / "library.ets"
+    abc = root / "library.abc"
+    plain = root / "library.d.ets"
+    index = root / "library.etsd"
+    depfile = root / "library.d"
+    outputs = (abc, plain, index, depfile)
+
+    def contents():
+        return {p.name: p.read_bytes() for p in outputs if p.exists()}
+
+    def build(body, *options, fail=None, limit=None, deps=depfile):
+        source.write_text("module library\n" + body + "\n")
+        before = contents()
+        args = [compiler, "--extension=ets", f"--arktsconfig={config}", "--opt-level=1",
+                "--generate-decl:enabled", f"--generate-decl:path={plain}", f"--declaration-output={index}",
+                f"--source-depfile={deps}", f"--output={abc}", *options, source]
+        result = subprocess.run(args, cwd=root, capture_output=True, text=True, timeout=30, preexec_fn=limit)
+        text = result.stdout + result.stderr
+        assert not list(root.glob(".arkc-*")), list(root.iterdir())
+        if fail is None:
+            assert result.returncode == 0 and len(contents()) == len(outputs), text
+        else:
+            assert result.returncode == 1 and fail in codes(text), text
+            assert contents() == before, text
+        return text
+
+    source.write_text("module library\nexport function value(): int { return 1 }\n")
+    before = source.read_bytes()
+    directory = root / "directory.ets"
+    directory.mkdir()
+    for path, target, code in ((source, "", "F0025"), (source, root, "F0002"), (directory, abc, "F44319"),
+                               (source, source, "F18840")):
+        result = subprocess.run([compiler, "--extension=ets", f"--arktsconfig={config}", f"--output={target}", path],
+                                cwd=root, capture_output=True, text=True, timeout=30)
+        text = result.stdout + result.stderr
+        assert result.returncode == 1 and codes(text) == [code], text
+        assert source.read_bytes() == before and not contents() and not list(root.glob(".arkc-*"))
+
+    conflict = """interface Root { value(): int { return 0 } }
+interface Left extends Root { value(): int { return 1 } }
+interface Right extends Root { value(): int { return 2 } }
+class Parent implements Left {}
+class Both extends Parent implements Right {}"""
+    build(conflict, fail="ESE293852")
+    build("export function previous(): int { return 1 }")
+    first = contents()
+    build(conflict, fail="ESE293852")
+    build("export function next(value: Object): Array<int> { return value as Array<int> }",
+          "--warnings-as-errors", fail="W369037")
+    build("export function next(): int { return 2 }", deps=abc, fail="F82958")
+
+    dependency = root / "dep.ets"
+    dependency.write_text("module dep\nexport class Parent {}\n")
+    previous = dependency.read_bytes()
+    build('import { Parent } from "./dep"\nexport class Child extends Parent {}', deps=dependency, fail="F18840")
+    assert dependency.read_bytes() == previous
+
+    if sys.platform == "linux":
+        def limit_writes():
+            import resource
+            import signal
+            signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+            resource.setrlimit(resource.RLIMIT_FSIZE, (256, 256))
+
+        # At seven aliases the index exceeds the limit, at ten the plain declaration also does.
+        for count, failed in ((7, index), (10, plain)):
+            declarations = "".join(f"export type Alias{i} = int\n" for i in range(count))
+            text = build(declarations, fail="F45950", limit=limit_writes)
+            assert str(failed) in text and codes(text) == ["F45950"], text
+        build("export function value(): int { return 42 }", fail="F0022", limit=limit_writes)
+
+    build("export function next(): int { return 2 }")
+    assert b"next" in plain.read_bytes() and b"previous" not in plain.read_bytes()
+    assert abc.read_bytes() != first[abc.name] and index.read_bytes() != first[index.name]
+
+
+def check_project_publication(root):
+    root.mkdir()
+    first, second = root / "a.ets", root / "b.ets"
+    first.write_text("module first\nexport function value(): int { return 1 }\n")
+    second.write_text("module second\nexport function value(): int { return 2 }\n")
+    project = root / "arktsconfig.json"
+    project.write_text(json.dumps({"extends": str(config), "compilerOptions": {"baseUrl": "."},
+                                   "files": [first.name, second.name]}))
+    args = [compiler, "--extension=ets", f"--arktsconfig={project}", "--opt-level=0"]
+    subprocess.run(args, cwd=root, check=True, timeout=30)
+    previous = {p: p.read_bytes() for p in root.rglob("*.abc")}
+    assert len(previous) == 2, previous.keys()
+    first.write_text("module first\nexport function changed(): int { return 3 }\n")
+    second.write_text("module second\nfunction invalid(): int { return missing() }\n")
+    result = subprocess.run(args, cwd=root, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 1 and codes(result.stdout + result.stderr) == ["ESE0143"], result
+    assert {p: p.read_bytes() for p in root.rglob("*.abc")} == previous
+
+    first.write_text("module first\nfunction fail(): int { return absent() }\n")
+    second.write_text("module second\nfunction fail(): int { return 1.5 }\n")
+    result = subprocess.run(args, cwd=root, capture_output=True, text=True, timeout=30)
+    text = result.stdout + result.stderr
+    assert result.returncode == 1 and codes(text) == ["ESE0143", "ESE0091"], text
+    assert {p: p.read_bytes() for p in root.rglob("*.abc")} == previous
+
+
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
+    check_publication(root / "outputs")
+    check_project_publication(root / "project")
     ambient = "api/@ohos.app.ability.AbilityConstant.d.ets"
     check_mandatory(root, "ESE1111", ambient, "let x")
     check_mandatory(root, "ESE125125", ambient, "let x: int = 3")

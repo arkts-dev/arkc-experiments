@@ -25,16 +25,16 @@
 #include "util/eheap.h"
 #include "util/generateBin.h"
 #include "util/options.h"
+#include "util/outputFiles.h"
+#include "util/path.h"
 #include "util/perfMetrics.h"
 #include "util/plugin.h"
 #include "util/projectSources.h"
 
-#include <fstream>
 #include <iostream>
 #include <map>
 #include <memory>
 #include <optional>
-#include <sstream>
 #include <unordered_map>
 
 namespace ark::es2panda::aot {
@@ -58,22 +58,13 @@ public:
 using RecordOwners = std::unordered_map<std::string, std::string>;
 
 static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile &input, const util::Options &options,
-                             util::DiagnosticEngine &diagnosticEngine, RecordOwners *owners = nullptr,
-                             const ProjectSources *project = nullptr)
+                             util::DiagnosticEngine &diagnosticEngine, util::OutputFiles &files,
+                             RecordOwners *owners = nullptr, const ProjectSources *project = nullptr)
 {
-    auto programs = compiler.Compile(input, options, diagnosticEngine, 0, project);
-    if (programs.size() == 0) {
-        const auto &err = compiler.GetError();
-
-        if (err.Type() == util::DiagnosticType::INVALID) {
-            if (diagnosticEngine.CompilationFailed()) {
-                return 1;
-            }
-            // Intentional exit or --parse-only option usage.
-            return 0;
-        }
-        diagnosticEngine.Log(err);
-        return 1;
+    auto programs = compiler.Compile(input, options, diagnosticEngine, 0, project, &files);
+    if (programs.empty()) {
+        // Parse-only mode and intentional phase exits do not produce programs.
+        return diagnosticEngine.CompilationFailed() ? 1 : 0;
     }
 
     // Separate project outputs need the same uniqueness check as one compilation.
@@ -93,17 +84,15 @@ static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile 
         }
     }
 
-    auto res = util::GenerateBinaryFiles(
-        programs, options,
+    return util::GenerateBinaryFiles(
+        programs, options, files,
         [&diagnosticEngine](const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params) {
             diagnosticEngine.LogDiagnostic(kind, params);
         });
-
-    return res;
 }
 
 static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *options,
-                             util::DiagnosticEngine &diagnosticEngine)
+                             util::DiagnosticEngine &diagnosticEngine, util::OutputFiles &files)
 {
     const auto &config = options->ArkTSConfig();
     ProjectSources project;
@@ -129,28 +118,21 @@ static int CompileFromConfig(es2panda::Compiler &compiler, util::Options *option
     }
 
     RecordOwners owners;
-    unsigned int overallRes = 0;
+    bool failed = false;
     for (const auto &[dst, src] : outputs) {
-        std::ifstream inputStream(src);
-        if (inputStream.fail()) {
-            diagnosticEngine.LogDiagnostic(diagnostic::OPEN_FAILED, util::DiagnosticMessageParams {src});
+        auto text = util::ReadSourceFile(src, diagnosticEngine);
+        if (!text) {
             return 1;
         }
-        std::stringstream ss;
-        ss << inputStream.rdbuf();
-        const auto text = ss.str();
-        es2panda::SourceFile input(src, text, options->IsModule(), dst);
+        es2panda::SourceFile input(src, *text, options->IsModule(), dst);
         LOG_IF(options->IsListFiles(), INFO, ES2PANDA)
             << "> es2panda: compiling from '" << input.filePath << "' to '" << input.dest << "'";
         options->SetOutput(std::string(input.dest));
-        auto res = CompileFromSource(compiler, input, *options, diagnosticEngine, &owners, &project);
-        if (res != 0) {
-            diagnosticEngine.LogDiagnostic(diagnostic::COMPILE_FAILED,
-                                           util::DiagnosticMessageParams {input.filePath, input.dest});
-            overallRes |= static_cast<unsigned>(res);
-        }
+        auto res = CompileFromSource(compiler, input, *options, diagnosticEngine, files, &owners, &project);
+        failed |= res != 0 || diagnosticEngine.CompilationFailed();
+        diagnosticEngine.FinishInput();
     }
-    return static_cast<int>(overallRes);
+    return failed ? 1 : 0;
 }
 
 static std::optional<std::vector<util::Plugin>> InitializePlugins(std::vector<std::string> const &names,
@@ -211,9 +193,11 @@ static int Run(Span<const char *const> args)
         return 1;
     }
 
+    util::OutputFiles files(diagnosticEngine);
+    files.RegisterInput(options->ArkTSConfig().ConfigPath());
     int res;
     if (options->GetCompilationMode() == CompilationMode::PROJECT) {
-        res = CompileFromConfig(compiler, options.get(), diagnosticEngine);
+        res = CompileFromConfig(compiler, options.get(), diagnosticEngine, files);
     } else {
         std::string sourceFile;
         std::string_view parserInput;
@@ -224,12 +208,12 @@ static int Run(Span<const char *const> args)
         }
         checkDoubleOutput(options.get(), diagnosticEngine);
         es2panda::SourceFile input(sourceFile, parserInput, options->IsModule(), options->GetOutput());
-        res = CompileFromSource(compiler, input, *options.get(), diagnosticEngine);
+        res = CompileFromSource(compiler, input, *options, diagnosticEngine, files);
     }
     if (options->IsDumpPerfMetrics()) {
         util::DumpPerfMetrics();
     }
-    if (res == 0 && diagnosticEngine.CompilationFailed()) {
+    if (res == 0 && !files.Publish()) {
         res = 1;
     }
     diagnosticEngine.FlushDiagnostic();

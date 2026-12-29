@@ -21,6 +21,7 @@
 #include "util/options.h"
 
 #include <csignal>
+#include <iterator>
 #include <unordered_set>
 
 namespace ark::es2panda::util {
@@ -161,35 +162,27 @@ void DiagnosticEngine::FinishCompilation(const public_lib::Context &context)
     suppressed.erase(first, suppressed.end());
 }
 
-DiagnosticStorage DiagnosticEngine::GetAllDiagnostic()
+void DiagnosticEngine::FinishInput()
 {
-    size_t totalSize = 0;
+    EnsureLocations();
     for (size_t type = 0; type < DiagnosticType::COUNT; ++type) {
-        totalSize += diagnostics_[type].size();
+        auto &log = diagnostics_[type];
+        completed_.insert(completed_.end(), std::make_move_iterator(log.begin()), std::make_move_iterator(log.end()));
+        log.clear();
     }
-
-    DiagnosticStorage merged;
-    merged.reserve(totalSize);
-    for (size_t type = 0; type < DiagnosticType::COUNT; ++type) {
-        const auto &log = diagnostics_[type];
-        merged.insert(merged.end(), log.begin(), log.end());
-    }
-    return merged;
+    diagnostics_[SUPPRESSED_WARNINGS].clear();
 }
 
 void DiagnosticEngine::FlushDiagnostic()
 {
-    EnsureLocations();
-    auto log = GetAllDiagnostic();
-    std::sort(log.begin(), log.end(), [](const auto &lhs, const auto &rhs) { return *lhs < *rhs; });
-    auto last =
-        std::unique(log.begin(), log.end(), [&](const auto &rhs, const auto &lhs) -> bool { return *rhs == *lhs; });
-    for (auto it = log.begin(); it != last; it++) {
+    FinishInput();
+    std::sort(completed_.begin(), completed_.end(), [](const auto &lhs, const auto &rhs) { return *lhs < *rhs; });
+    auto last = std::unique(completed_.begin(), completed_.end(),
+                            [](const auto &lhs, const auto &rhs) { return *lhs == *rhs; });
+    for (auto it = completed_.begin(); it != last; ++it) {
         printer_->Print(**it, basePath_);
     }
-    for (auto &vec : diagnostics_) {
-        vec.clear();
-    }
+    completed_.clear();
 }
 #ifndef FUZZING_EXIT_ON_FAILED_ASSERT
 static void SigSegvHandler([[maybe_unused]] int sig)

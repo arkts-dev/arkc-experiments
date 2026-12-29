@@ -36,6 +36,7 @@
 #include "util/diagnosticEngine.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
+#include "util/outputFiles.h"
 #include "util/path.h"
 #include "varbinder/binder.h"
 
@@ -601,7 +602,6 @@ std::string ImportPathManager::FormAbcFilePath([[maybe_unused]] const ImportInfo
 
     if (opts != nullptr && opts->WasSetOutput()) {
         if (!opts->IsIncremental()) {
-            ES2PANDA_ASSERT(!ark::os::file::File::IsDirectory(opts->GetOutput()));
             return fs::absolute(opts->GetOutput()).string();
         }
 
@@ -658,6 +658,9 @@ template <ModuleKind KIND>
 parser::ProgramAdapter<KIND> *ImportPathManager::IntroduceProgram(const ImportInfo &importInfo)
 {
     ES2PANDA_ASSERT(importInfo.Data().Kind() == KIND);
+    if (ctx_.outputs != nullptr && KIND != ModuleKind::SIMULT_MAIN && !importInfo.ReferencesABC()) {
+        ctx_.outputs->RegisterInput(importInfo.TextSource());
+    }
     auto *newProg = parser::Program::New<KIND>(importInfo, Context());
     ES2PANDA_ASSERT(!importInfo.ModuleName().empty());
     RegisterProgram(newProg);
@@ -967,6 +970,12 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
     auto &abc = abcFiles_[path];
     if (abc == nullptr) {
         abc = std::make_unique<AbcFile>(*info->extModuleData_);
+        if (ctx_.outputs != nullptr) {
+            ctx_.outputs->RegisterInput(path);
+            if (!info->extModuleData_->Declarations().empty()) {
+                ctx_.outputs->RegisterInput(info->extModuleData_->Declarations());
+            }
+        }
     }
     const auto &declarations = info->extModuleData_->Declarations();
     if (declarations.empty() && abc->file == nullptr) {

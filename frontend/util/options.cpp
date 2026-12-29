@@ -20,6 +20,7 @@
 #include "util/diagnostic.h"
 #include "util/diagnosticEngine.h"
 #include "util/options.h"
+#include "util/path.h"
 #include "util/ustring.h"
 
 #ifdef PANDA_WITH_BYTECODE_OPTIMIZER
@@ -124,19 +125,18 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args)
 bool Options::ParseInputOutput()
 {
     if (compilationMode_ == CompilationMode::SINGLE_FILE || GetExtension() != ScriptExtension::ETS) {
-        std::ifstream inputStream(SourceFileName());
-        if (inputStream.fail()) {
-            diagnosticEngine_.LogDiagnostic(diagnostic::OPEN_FAILED,
-                                            util::DiagnosticMessageParams {util::StringView(SourceFileName())});
+        auto contents = ReadSourceFile(SourceFileName(), diagnosticEngine_);
+        if (!contents) {
             return false;
         }
-
-        std::stringstream ss;
-        ss << inputStream.rdbuf();
-        parserInputContents_ = ss.str();
+        parserInputContents_ = std::move(*contents);
     }
 
     if (WasSetOutput()) {
+        if (GetOutput().empty()) {
+            diagnosticEngine_.LogDiagnostic(diagnostic::MISSING_OUTPUT_FILE, DiagnosticMessageParams {});
+            return false;
+        }
         if (compilationMode_ == CompilationMode::PROJECT) {
             diagnosticEngine_.LogDiagnostic(diagnostic::PROJ_COMP_WITH_OUTPUT, DiagnosticMessageParams {});
             return false;

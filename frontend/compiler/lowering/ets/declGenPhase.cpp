@@ -17,13 +17,14 @@
 #include "ir/srcDump.h"
 #include "parser/program/program.h"
 #include "schemaMetadataGenerated.h"
+#include "util/outputFiles.h"
 
-#include <fstream>
 #include <map>
 
 namespace ark::es2panda::compiler {
 
-static bool WriteDeclarations(const std::string &path, const std::map<std::string, std::string> &declarations)
+static bool WriteDeclarations(util::OutputFiles &outputs, const std::string &path,
+                              const std::map<std::string, std::string> &declarations)
 {
     // Build in key order so a change in source enumeration cannot invalidate clients.
     flatbuffers::FlatBufferBuilder builder;
@@ -35,10 +36,7 @@ static bool WriteDeclarations(const std::string &path, const std::map<std::strin
     }
     builder.Finish(Metadata::CreateDeclarationIndex(builder, builder.CreateVector(modules)), "ETSD");
     auto bytes = builder.GetBufferSpan();
-    std::ofstream out(path, std::ios::binary);
-    out.write(reinterpret_cast<const char *>(bytes.data()), bytes.size());
-    out.close();
-    return out.good();
+    return outputs.Write(path, {reinterpret_cast<const char *>(bytes.data()), bytes.size()});
 }
 
 bool DeclGenPhase::Perform()
@@ -69,12 +67,7 @@ bool DeclGenPhase::Perform()
             }
         }
     });
-    if (!path.empty() && !WriteDeclarations(path, declarations)) {
-        context->diagnosticEngine->LogFatalError(diagnostic::OPEN_FAILED, util::DiagnosticMessageParams {path},
-                                                lexer::SourcePosition {});
-        return false;
-    }
-    return true;
+    return path.empty() || WriteDeclarations(*context->outputs, path, declarations);
 }
 
 }  // namespace ark::es2panda::compiler

@@ -336,6 +336,7 @@ libes2panda_sources = [
 
 
   "util/nameMangler.cpp",
+  "util/outputFiles.cpp",
   "util/path.cpp",
   "util/perfMetrics.cpp",
   "util/plugin.cpp",

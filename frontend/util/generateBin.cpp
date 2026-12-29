@@ -19,6 +19,7 @@
 #include "compiler/compiler_logger.h"
 #include "compiler/compiler_options.h"
 #include "util/options.h"
+#include "util/outputFiles.h"
 #include "util/perfMetrics.h"
 
 namespace ark::es2panda::util {
@@ -112,14 +113,13 @@ static int EmitBytecodeToBinaryFile(ark::pandasm::Program *prog, const std::stri
 }
 
 int GenerateBinaryFiles([[maybe_unused]] std::unordered_map<std::string, std::unique_ptr<ark::pandasm::Program>> &progs,
-                        [[maybe_unused]] const util::Options &options, [[maybe_unused]] const ReporterFun &reporter)
+                        [[maybe_unused]] const util::Options &options, [[maybe_unused]] OutputFiles &files,
+                        [[maybe_unused]] const ReporterFun &reporter)
 {
 #if not defined PANDA_TARGET_MOBILE
     for (auto &[abcFile, prog] : progs) {
-        auto progParentDir = ark::os::GetParentDir(abcFile);
-        fs::create_directories(progParentDir);
-
-        if (GenerateBinaryFile(prog.get(), abcFile, options, reporter)) {
+        auto temporary = files.Stage(abcFile);
+        if (temporary.empty() || GenerateBinaryFile(prog.get(), temporary, options, reporter)) {
             return 1;
         }
     }

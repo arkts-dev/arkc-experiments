@@ -126,18 +126,11 @@ public:
 
     void ClearDiagnostics()
     {
+        completed_.clear();
         for (auto &it : diagnostics_) {
             it.clear();
         }
     }
-
-    // NOTE(schernykh): should be removed
-    void Log(ThrowableDiagnostic const &error)
-    {
-        auto errCopy = error;
-        errCopy.EnsureLocation();
-        printer_->Print(errCopy, basePath_);
-    };
 
     template <typename... T>
     void LogSemanticError(T &&...args)
@@ -150,6 +143,8 @@ public:
         LogThrowableDiagnostic(DiagnosticType::FATAL, std::forward<T>(args)...);
     }
 
+    // Keep diagnostics for the final sorted report, but start the next input with a clean error state.
+    void FinishInput();
     void FlushDiagnostic();
     void SetWError(bool wError)
     {
@@ -196,11 +191,11 @@ private:
 
     static bool IsSuppressedWarning(DiagnosticBase const &diagnostic);
     static bool IsError(DiagnosticType type);
-    DiagnosticStorage GetAllDiagnostic();
 
 private:
     static constexpr size_t SUPPRESSED_WARNINGS = DiagnosticType::COUNT;
     std::array<DiagnosticStorage, std::tuple_size_v<DiagnosticCheckpoint>> diagnostics_;
+    DiagnosticStorage completed_;
     std::unique_ptr<DiagnosticPrinter> printer_;
     bool wError_ {false};
     // NOLINTNEXTLINE(readability-redundant-string-init)

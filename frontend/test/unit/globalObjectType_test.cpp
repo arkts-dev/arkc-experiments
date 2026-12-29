@@ -6293,18 +6293,17 @@ TEST_F(GlobalObjectTypeTest, ImportCachesAreIsolatedAndRetainBorrowedBuffers)
     };
     public_lib::Context first;
     public_lib::Context second;
-    ImportKey key("module");
     auto &sources = first.Imports().Get<parser::CacheType::SOURCES>();
-    auto original = sources.StoreContents<util::ModuleKind::MODULE, true>(key, "module.ets", "original");
+    auto original = sources.StoreContents<util::ModuleKind::MODULE, true>("module", "module.ets", "original");
     second.Imports().Get<parser::CacheType::SOURCES>().StoreContents<util::ModuleKind::MODULE, true>(
-        key, "module.ets", "independent");
+        "module", "module.ets", "independent");
     ImportKey lookup("module");
     sources.GetFromCache(&lookup);
     EXPECT_EQ(lookup.DataFor<parser::CacheType::SOURCES>(), "original");
     ImportKey otherLookup("module");
     second.Imports().Get<parser::CacheType::SOURCES>().GetFromCache(&otherLookup);
     EXPECT_EQ(otherLookup.DataFor<parser::CacheType::SOURCES>(), "independent");
-    auto promoted = sources.PromoteExistingEntryToLowdeclaration(key, "declaration");
+    auto promoted = sources.StoreContents<util::ModuleKind::CACHE_DECL, true>("module", "", "declaration").Data();
     EXPECT_EQ(promoted, "declaration");
     sources.Clear();
     ImportKey cleared("module");
@@ -6313,7 +6312,7 @@ TEST_F(GlobalObjectTypeTest, ImportCachesAreIsolatedAndRetainBorrowedBuffers)
     EXPECT_EQ(original.Data(), "original");
     EXPECT_EQ(promoted, "declaration");
     auto metadata = first.Imports().Get<parser::CacheType::METADATA>()
-        .StoreContents<util::ModuleKind::METADATA_DECL, true>(key, "module.abc", {1, 2, 3});
+        .StoreContents<util::ModuleKind::METADATA_DECL, true>("module", "module.abc", {1, 2, 3});
     first.Imports().Get<parser::CacheType::METADATA>().Clear();
     EXPECT_EQ(*metadata.Data(), (std::vector<uint8_t> {1, 2, 3}));
 }
@@ -6327,11 +6326,8 @@ TEST_F(GlobalObjectTypeTest, ImportBuffersOutliveSessionOwnerWhileContextRetains
         public_lib::Context session;
         consumer.importCaches = session.importCaches;
         lifetime = session.importCaches;
-        struct ImportKey : parser::CacheReference<> {
-            ImportKey() { SetKey("module"); }
-        } key;
         borrowed = session.importCaches->Get<parser::CacheType::SOURCES>()
-            .StoreContents<util::ModuleKind::MODULE, true>(key, "module.ets", "source").Data();
+            .StoreContents<util::ModuleKind::MODULE, true>("module", "module.ets", "source").Data();
     }
     EXPECT_FALSE(lifetime.expired());
     EXPECT_EQ(borrowed, "source");

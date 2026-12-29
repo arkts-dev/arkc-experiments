@@ -13,13 +13,37 @@
  * limitations under the License.
  */
 
+#include <array>
 #include <cstdio>
+#include <fstream>
 #include <string>
 #include "importPathManager.h"
 #include "libarkbase/os/filesystem.h"
 #include "path.h"
+#include "util/diagnosticEngine.h"
 
 namespace ark::es2panda::util {
+
+std::optional<std::string> ReadSourceFile(const std::string &path, DiagnosticEngine &diagnostics)
+{
+    std::ifstream input(path);
+    if (!input) {
+        diagnostics.LogDiagnostic(diagnostic::OPEN_FAILED, DiagnosticMessageParams {path});
+        return std::nullopt;
+    }
+    constexpr size_t CHUNK_SIZE = 8192;
+    std::array<char, CHUNK_SIZE> buffer;
+    std::string text;
+    do {
+        input.read(buffer.data(), buffer.size());
+        text.append(buffer.data(), input.gcount());
+    } while (input);
+    if (input.bad() || !input.eof()) {
+        diagnostics.LogDiagnostic(diagnostic::READ_FAILED, DiagnosticMessageParams {path});
+        return std::nullopt;
+    }
+    return text;
+}
 
 Path::Path(ArenaAllocator *allocator) : allocator_(allocator)
 {

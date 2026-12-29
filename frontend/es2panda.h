@@ -47,6 +47,7 @@ namespace util {
 class Plugin;
 class Options;
 class DiagnosticEngine;
+class OutputFiles;
 }  // namespace util
 namespace parser {
 class Parser;
@@ -106,14 +107,10 @@ public:
                                                                                const util::Options &options,
                                                                                util::DiagnosticEngine &diagnosticEngine,
                                                                                uint32_t parseStatus = 0,
-                                                                               const ProjectSources *project = nullptr);
+                                                                               const ProjectSources *project = nullptr,
+                                                                               util::OutputFiles *outputs = nullptr);
 
     static void DumpAsm(const pandasm::Program *prog);
-
-    const util::ThrowableDiagnostic &GetError() const noexcept
-    {
-        return error_;
-    }
 
     std::string GetPhasesList() const;
 
@@ -125,7 +122,6 @@ public:
 private:
     std::vector<util::Plugin> const plugins_ {};
     compiler::CompilerImpl *compiler_ {};
-    util::ThrowableDiagnostic error_ {};
 };
 
 }  // namespace ark::es2panda

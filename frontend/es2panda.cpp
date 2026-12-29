@@ -21,6 +21,7 @@
 #include "util/diagnostic.h"
 #include "util/eheap.h"
 #include "util/generateBin.h"
+#include "util/outputFiles.h"
 #include "util/plugin.h"
 #include "varbinder/binder.h"
 
@@ -83,9 +84,13 @@ Compiler::~Compiler()
 
 std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compiler::Compile(
     const SourceFile &input, const util::Options &options, util::DiagnosticEngine &diagnosticEngine,
-    uint32_t parseStatus, const ProjectSources *project)
+    uint32_t parseStatus, const ProjectSources *project, util::OutputFiles *outputs)
 {
+    // A standalone API call owns its side files. The driver shares one set
+    // across project inputs and publishes it only after ABC emission.
+    util::OutputFiles localOutputs(diagnosticEngine);
     public_lib::Context context;
+    context.outputs = outputs != nullptr ? outputs : &localOutputs;
     context.project = project;
 
     EHeap::Scope eHeapScope;
@@ -99,11 +104,14 @@ std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compiler::Com
             diagnosticEngine.LogDiagnostic(diagnostic::COMPILE_FAILED,
                                            util::DiagnosticMessageParams {input.filePath, options.GetOutput()});
         }
+        if (outputs == nullptr && !programs.empty() && !localOutputs.Publish()) {
+            return {};
+        }
         return programs;
     } catch (util::ThrowableDiagnostic &e) {
         diagnosticEngine.EnsureLocations();
         e.EnsureLocation();
-        error_ = e;
+        diagnosticEngine.InsertLog(std::make_shared<util::ThrowableDiagnostic>(e));
         return {};
     }
 }

@@ -18,6 +18,8 @@
 
 #include "util/ustring.h"
 
+#include <optional>
+
 namespace ark::es2panda::util {
 const char PATH_DELIMITER =
 #ifdef _WIN32
@@ -25,6 +27,10 @@ const char PATH_DELIMITER =
 #else
     '/';
 #endif
+
+class DiagnosticEngine;
+
+std::optional<std::string> ReadSourceFile(const std::string &path, DiagnosticEngine &diagnostics);
 
 class Path final {
 public:

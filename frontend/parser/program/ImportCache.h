@@ -220,27 +220,13 @@ public:
     }
 
     template <util::ModuleKind KIND, bool SHOULD_CACHE>
-    CacheReference<SelectCacheDataType<TYPE>> StoreContents(const CacheReference<> &importInfo,
-                                                                   std::string textSource,
-                                                                   SelectCacheDataType<TYPE, true> data)
+    CacheReference<SelectCacheDataType<TYPE>> StoreContents(std::string_view key, const std::string &textSource,
+                                                           SelectCacheDataType<TYPE, true> data)
     {
         static_assert(AssertCacheType<KIND>());
-        return Add<KIND, SHOULD_CACHE>(importInfo, textSource, std::move(data));
-    }
-
-    SelectCacheDataType<TYPE> PromoteExistingEntryToLowdeclaration(const CacheReference<> &importInfo,
-                                                                          SelectCacheDataType<TYPE, true> data);
-
-private:
-    void Get(CacheReference<> *importInfo) const noexcept;
-
-    template <util::ModuleKind KIND, bool SHOULD_CACHE>
-    CacheReference<SelectCacheDataType<TYPE>> Add(const CacheReference<> &importInfo, const std::string &textSource,
-                                                  SelectCacheDataType<TYPE, true> data)
-    {
         std::scoped_lock lock(dataGuard_);
         const auto &newElem = dataStorage_.emplace_back(
-            std::make_unique<NamedData>(std::string(importInfo.Key()), textSource, std::move(data)));
+            std::make_unique<NamedData>(std::string(key), textSource, std::move(data)));
         CacheReference<SelectCacheDataType<TYPE>> ref {};
         if constexpr (TYPE == CacheType::METADATA) {
             ref.key_ = std::get<0>(*newElem);
@@ -253,7 +239,7 @@ private:
         ref.kind_ = KIND;
 
         if constexpr (SHOULD_CACHE) {
-            if (auto it = cache_.find(std::string(importInfo.Key())); it != cache_.end()) {
+            if (auto it = cache_.find(std::string(key)); it != cache_.end()) {
                 if (!it->second.CanBePromoted() || ref.CanBePromoted()) {
                     return ref;
                 }
@@ -266,7 +252,9 @@ private:
         return ref;
     }
 
-    //  Synchronization object to control access to cached data:
+private:
+    void Get(CacheReference<> *importInfo) const noexcept;
+
     mutable std::shared_mutex dataGuard_ {};
     using NamedData = std::tuple<std::string, std::string, std::decay_t<SelectCacheDataType<TYPE, true>>>;
     std::vector<std::unique_ptr<NamedData>> dataStorage_ {};
