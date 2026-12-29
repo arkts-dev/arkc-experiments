@@ -18,7 +18,7 @@ desc: Issue 16056. Lambda capture cast to float segfault
 tags: [compile-only]
 ---*/
 
-type float32 = float
+export type float32 = float
 
 export type EasingCurve = (t: float32) => float32
 

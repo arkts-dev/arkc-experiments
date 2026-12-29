@@ -16,7 +16,7 @@
 /*---
 desc: Issue 31724 Es2panda crash, abstract class method without body missed if there's console log
 tags: [compile-only, negative]
-expected_out: ["Semantic error ESE0017: Only abstract or native methods can't have body."]
+expected_out: ["Semantic error ESE0017: A concrete function or method requires a body."]
 ---*/
 
 abstract class A{

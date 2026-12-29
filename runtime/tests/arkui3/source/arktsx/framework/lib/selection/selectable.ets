@@ -54,7 +54,6 @@ import {
 } from './selectionContext'
 import { SelectionMenu, SCROLL_TAP_WIDTH } from './menu'
 import { Color } from '../graphics/color'
-import { Platform } from 'arktsx.graphics'
 
 const SCROLL_VS_SELECT_THRESHOLD: float = Platform.isMobile() ? 24.0 : 15.0
 

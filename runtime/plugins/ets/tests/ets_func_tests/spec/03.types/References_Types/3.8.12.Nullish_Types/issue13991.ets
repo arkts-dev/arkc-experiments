@@ -19,7 +19,7 @@ name: issue13991.ets
 
 ---*/
 
-type float32 = float;
+export type float32 = float;
 
 export class TestClass {
     static rotate(degrees: float32, pivotX?: float32, pivotY?: float32): void {

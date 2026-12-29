@@ -18,7 +18,7 @@ desc: Issue 15114
 tags: [compile-only]
 ---*/
 
-type FunctionValue = () => Object
+export type FunctionValue = () => Object
 
 export function functionOverValue1<Value>(value: Value|(() => Value)): boolean {
     return value instanceof Function;

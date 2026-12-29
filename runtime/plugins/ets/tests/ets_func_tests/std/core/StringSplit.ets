@@ -62,7 +62,6 @@ let wsa4 = ['','','брикос','','н','н','с','','рбуз'];
 let wsa41 = [''];
 
 // RegEx related
-type StringOrRegExp = String | RegExp;
 let rxs0 = 'What is in	a name?';
 let rxa0 = ['What', 'is', 'in', 'a', 'name?'];
 let rxs1 = 'What1is22in333a4444name55555?';
