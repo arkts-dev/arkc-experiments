@@ -27,5 +27,7 @@ console.log(notExist)
 
 /* @@? master_file.ets:16:10 Error Semantic error ESE0356: Cannot find imported element 'moreImportantInfo' */
 /* @@? master_file.ets:16:38 Error Semantic error ESE0356: Cannot find imported element 'notExist' */
-/* @@? master_file.ets:18:1 Error Semantic error ESE0127: No matching call signature for log(notExist) */
 /* @@? master_file.ets:18:13 Error Semantic error ESE0143: Unresolved reference notExist */
+/* @@? distant_package.ets:20:12 Error Semantic error ESE71336: Exported variable 'importantInfo' requires type annotation. */
+/* @@? distant_package.ets:22:14 Error Semantic error ESE71336: Exported variable 'notInit' requires type annotation. */
+/* @@? 16:29 Error Semantic error ESE0356: Cannot find imported element 'notInit' */

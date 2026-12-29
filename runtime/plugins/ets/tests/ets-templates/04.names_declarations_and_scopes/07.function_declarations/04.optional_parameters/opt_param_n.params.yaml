@@ -34,7 +34,7 @@ cases:
     - decl: |-
           function foo(e: string = 'abc') {}
       call: foo(null)  // CTE, cannot set null for string type'
-      expected: "Semantic error ESE0127: No matching call signature for foo(null)"
+      expected: "Semantic error ESE0046: Type 'null' is not compatible with type 'String|undefined' at index 1"
 #4
 
     - decl: |-
@@ -52,7 +52,7 @@ cases:
         arktest.assertEQ( foo(,, 11), 14 )
         arktest.assertEQ( foo(11,, 11), 24 )
         arktest.assertEQ( foo(,,), 6 )
-      expected: "Semantic error ESE0124: Expected 2 arguments, got 1."
+      expected: "Semantic error ESE0124: Expected 2 to 3 arguments, got 1."
 #6
     - decl: |-
         type OptL = () => int

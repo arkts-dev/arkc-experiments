@@ -104,13 +104,6 @@ static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType 
 static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType);
 static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *type,
                                                const lexer::SourcePosition &pos);
-static void FindAssignments(Checker *checker, const ir::AstNode *node, const varbinder::LocalVariable *classVar,
-                            bool &initialized);
-static void CheckConstFields(Checker *checker, const ObjectType *classType);
-static void CheckConstFieldInitialized(Checker *checker, const ObjectType *classType,
-                                       varbinder::LocalVariable *classVar);
-static void CheckConstFieldInitialized(Checker *checker, Signature const *signature,
-                                       varbinder::LocalVariable *classVar);
 static void CheckCyclicConstructorCall(Checker *checker, Signature const *signature);
 static void CheckExpressionsInConstructor(Checker *checker, Span<ir::Expression const *const> arguments);
 static ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionInConstructor(Checker *checker,
@@ -1674,7 +1667,6 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
 
     CheckConstructors(classDef, classType);
     CheckValidInheritance(this, classType, classDef);
-    CheckConstFields(this, classType);
     CheckInvokeMethodsLegitimacy(classType);
     CheckTypeParameterVariance(classDef);
 }
@@ -1869,81 +1861,6 @@ static ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionIn
     }
 
     return expressions;
-}
-
-static void CheckConstFields(Checker *checker, const ObjectType *classType)
-{
-    for (const auto &prop : classType->Fields(checker)) {
-        if (!(prop->Declaration()->IsConstDecl() || prop->Declaration()->IsReadonlyDecl()) ||
-            !prop->HasFlag(varbinder::VariableFlags::EXPLICIT_INIT_REQUIRED)) {
-            continue;
-        }
-        CheckConstFieldInitialized(checker, classType, prop);
-    }
-}
-
-static void CheckConstFieldInitialized(Checker *checker, const ObjectType *classType,
-                                       varbinder::LocalVariable *classVar)
-{
-    const bool classVarStatic = classVar->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::STATIC);
-    for (const auto &prop : classType->Methods(checker)) {
-        if (!prop->TsType()->IsMethodType()) {
-            continue;
-        }
-
-        const auto &callSigs = prop->TsType()->AsMethodType()->CallSignatures();
-        for (const auto *signature : callSigs) {
-            if ((signature->Function()->IsConstructor() && !classVarStatic) ||
-                (signature->Function()->IsStaticBlock() && classVarStatic)) {
-                CheckConstFieldInitialized(checker, signature, classVar);
-            }
-        }
-    }
-}
-
-static void FindAssignment(Checker *checker, const ir::AstNode *node, const varbinder::LocalVariable *classVar,
-                           bool &initialized)
-{
-    if (node->IsAssignmentExpression() && node->AsAssignmentExpression()->Target() == classVar) {
-        if (initialized) {
-            // SUPPRESS_CSA_NEXTLINE(core.CallAndMessage)
-            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-            checker->LogError(diagnostic::MAYBE_DOUBLE_INIT, {classVar->Declaration()->Name()}, node->Start());
-        }
-
-        initialized = true;
-        return;
-    }
-
-    FindAssignments(checker, node, classVar, initialized);
-}
-
-static void FindAssignments(Checker *checker, const ir::AstNode *node, const varbinder::LocalVariable *classVar,
-                            bool &initialized)
-{
-    node->Iterate([checker, classVar, &initialized](ir::AstNode *childNode) {
-        FindAssignment(checker, childNode, classVar, initialized);
-    });
-}
-
-static void CheckConstFieldInitialized(Checker *checker, Signature const *signature, varbinder::LocalVariable *classVar)
-{
-    bool initialized = false;
-    const auto &stmts = signature->Function()->Body()->AsBlockStatement()->Statements();
-    auto firstCtorCallIt = std::find_if(stmts.begin(), stmts.end(), IsConstructorCall);
-    if (firstCtorCallIt != stmts.end()) {
-        auto *firstCtorCall = (*firstCtorCallIt)->AsExpressionStatement()->GetExpression()->AsCallExpression();
-        initialized = firstCtorCall->Callee()->IsThisExpression();
-    }
-
-    // NOTE: szd. control flow
-    FindAssignments(checker, signature->Function()->Body(), classVar, initialized);
-    if (!initialized) {
-        checker->LogError(diagnostic::MAYBE_MISSING_INIT, {classVar->Declaration()->Name()},
-                          signature->Function()->End());
-    }
-
-    classVar->RemoveFlag(varbinder::VariableFlags::EXPLICIT_INIT_REQUIRED);
 }
 
 namespace {
@@ -2247,7 +2164,7 @@ static void CheckCyclicConstructorCall(Checker *checker, Signature const *signat
         }
         auto *constructorCall = expr->AsCallExpression();
         if (constructorCall->TsType() == nullptr || constructorCall->TsType()->HasTypeFlag(TypeFlag::TYPE_ERROR)) {
-            checker->LogError(diagnostic::NO_SUCH_CTOR_SIG, {}, constructorCall->Start());
+            // Resolution already diagnosed the failed call. It contributes no edge to the cycle check.
             return;
         }
         ES2PANDA_ASSERT_POS(constructorCall->Signature(), checker->GetPositionForDiagnostic());

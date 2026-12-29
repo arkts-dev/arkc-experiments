@@ -246,6 +246,14 @@ warning:
   id: 1049305
   message: "Overriding field '{}' may be uninitialized."
 
+- name: POSSIBLY_UNINITIALIZED_FIELD
+  id: 280
+  message: "Property '{}' might not have been initialized."
+
+- name: POSSIBLY_UNINITIALIZED_FIELD_READ
+  id: 375
+  message: "Property '{}' may be read before initialization."
+
 - name: PROHIBIT_TOP_LEVEL_STATEMENTS
   id: 3
   message: "Prohibit top-level statements."

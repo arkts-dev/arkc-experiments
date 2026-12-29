@@ -21,10 +21,7 @@ function foo(x: number | undefined): number {
   let m: number = 3;
   let s: number | undefined = x ?? C1;
   s = undefined; 
-  return /* @@ label1 */Math.min(/* @@ label2 */s, m, C2);
+  return Math.min(/* @@ label2 */s, m, C2);
 }
 
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for min(undefined, Double, Double) */
 /* @@@ label2 Error Semantic error ESE0323: Type 'undefined' is not compatible with rest parameter type 'Double' at index 1 */
-
-

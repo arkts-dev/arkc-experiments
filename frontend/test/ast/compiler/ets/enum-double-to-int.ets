@@ -30,6 +30,5 @@ function main(): void {
 }
 
 /* @@? 27:17 Error Semantic error ESE0318: Type 'Color' cannot be assigned to type 'Int' */
-/* @@? 28:3 Error Semantic error ESE0127: No matching call signature for foo(Color) */
 /* @@? 28:7 Error Semantic error ESE0046: Type 'Color' is not compatible with type 'Int' at index 1 */
 /* @@? 29:17 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Int' */

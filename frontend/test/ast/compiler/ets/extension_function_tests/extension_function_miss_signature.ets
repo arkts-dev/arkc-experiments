@@ -41,5 +41,4 @@ function main() {
 
 
 /* @@? 30:5 Error Semantic error ESE0124: Expected 2 arguments, got 3. */
-/* @@? 30:5 Error Semantic error ESE0127: No matching call signature for foo(fruit, 1.01, 1.1) */
-/* @@? 34:5 Error Semantic error ESE0127: No matching call signature for foo(1.01, 1.1) */
+/* @@? 34:5 Error Semantic error ESE0124: Expected 1 argument, got 2. */

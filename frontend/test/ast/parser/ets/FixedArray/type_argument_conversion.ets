@@ -31,7 +31,4 @@ function main(): int {
 }
 
 
-/* @@? 29:34 Error Semantic error ESE0127: No matching construct signature for type_argument_conversion.A(...) */
-/* @@? 29:58 Error Semantic error ESE0127: No matching call signature for create(Int, ...) */
-/* @@? 29:70 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
-/* @@? 29:70 Error Semantic error ESE0127: No matching construct signature for type_argument_conversion.A() */
+/* @@? 29:70 Error Semantic error ESE0124: Expected 1 argument, got 0. */

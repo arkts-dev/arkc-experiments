@@ -27,4 +27,3 @@ function main(){
 }
 
 /* @@@ label Error Semantic error ESE0228: Type argument 'E' should be a subtype of 'A<E>' constraint */
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo(C) */

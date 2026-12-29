@@ -35,7 +35,7 @@ cases:
           constructor (n: number) {}
         }
       logic: let a = new C[3](new C())
-      expected_out: "Semantic error ESE0124: Expected 1 arguments, got 0."
+      expected_out: "Semantic error ESE0124: Expected 1 argument, got 0."
 
     - decl: |-
         // enum constants of byte type

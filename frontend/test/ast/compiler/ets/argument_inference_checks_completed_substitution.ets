@@ -21,10 +21,8 @@ function first<L, R>(left: L, right: R): L { return left; }
 
 function main(): void {
     /* @@ missing */first(1);
-    /* @@ call */apply((value): string => /* @@ result */value, 7);
+    apply((value): string => /* @@ result */value, 7);
 }
 
-/* @@@ call Error Semantic error ESE0127: No matching call signature for apply(((p1: Int) => String), Int) */
 /* @@@ result Error Semantic error ESE0091: Type 'Int' is not compatible with the enclosing method's return type 'String' */
 /* @@@ missing Error Semantic error ESE0124: Expected 2 arguments, got 1. */
-/* @@@ missing Error Semantic error ESE0127: No matching call signature for first(1) */

@@ -22,8 +22,7 @@ class D extends A<D>{}
 function main(){
     let y:D
     let a_obj = new A<C>()
-    /* @@ label */a_obj.foo<C>(/* @@ label1 */y) 
+    a_obj.foo<C>(/* @@ label1 */y)
 }
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo(D) */
 /* @@@ label1 Error Semantic error ESE0046: Type 'D' is not compatible with type 'C' at index 1 */

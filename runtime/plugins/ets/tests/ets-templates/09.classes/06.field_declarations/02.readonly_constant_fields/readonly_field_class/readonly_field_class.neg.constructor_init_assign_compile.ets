@@ -15,9 +15,8 @@
 {% yaml "readonly_field_class.data.yaml" as yaml_file %}
 {% for c in yaml_file.cases + yaml_file.cases2 %}
 /*---
-desc: Checking on field has an initializer and is assigned in the constructor.
-expected_out: >- 
-    Semantic error ESE0297: Cannot reassign readonly fieldA
+desc: A constructor can assign its own readonly field but cannot write another object's readonly property.
+expected_out: "Semantic error ESE4002: Cannot assign to a readonly field data"
 tags: [compile-only, negative]
 ---*/
 
@@ -26,13 +25,9 @@ class C {
 }
 
 class A {
-    readonly fieldA: C = {data: {{c.base_value}}}
-    constructor () {
-        this.fieldA = {data: {{c.check_value}}} 
+    readonly fieldA: C = new C()
+    constructor() {
+        this.fieldA = {data: {{c.check_value}}}
     }
-}
-
-function main(): void {
-    
 }
 {% endfor %}

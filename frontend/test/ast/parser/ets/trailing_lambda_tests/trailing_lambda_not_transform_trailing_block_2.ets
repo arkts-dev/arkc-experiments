@@ -23,5 +23,4 @@ function main() {
     }
 }
 
-/* @@? 21:5 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
-/* @@? 21:5 Error Semantic error ESE0127: No matching call signature for f() */
+/* @@? 21:5 Error Semantic error ESE0124: Expected 1 argument, got 0. */

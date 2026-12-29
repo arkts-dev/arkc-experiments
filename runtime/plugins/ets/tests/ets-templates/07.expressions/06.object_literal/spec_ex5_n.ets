@@ -19,7 +19,6 @@ desc: >-
     and its object literal contains same-name methods with override-compatible signatures
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0127: No matching call signature for method(Base)
     Semantic error ESE0046: Type 'Base' is not compatible with type 'Derived' at index 1
 ---*/
 

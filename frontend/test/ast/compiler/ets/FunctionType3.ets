@@ -20,9 +20,8 @@ function func2(): (a: int, b: int) => void {
 }
 
 function main(): void {
-    /* @@ label */func2()(1, /* @@ label1 */"foo");
+    func2()(1, /* @@ label1 */"foo");
 }
 
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for (Int, String) */
 /* @@@ label1 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 2 */

@@ -30,12 +30,11 @@ function methodEnum(value: GenericMethod | IntegerMethod): Any {
 }
 // An unbounded T remains an unknown write target.
 function unknown<T>(value: GenericInput<T>): Any {
-    return /* @@ unknownCall */value.f(/* @@ unknown */E.One);
+    return value.f(/* @@ unknown */E.One);
 }
 
 function validAfter(value: GenericMethod | IntegerMethod): Any { return value.f<int>(E.One); }
 
 /* @@@ classEnum Error Semantic error ESE0244: Member type must be the same for all union objects. */
 /* @@@ methodEnum Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ unknownCall Error Semantic error ESE0127: No matching call signature for f(E) */
 /* @@@ unknown Error Semantic error ESE0046: Type 'E' is not compatible with type 'T' at index 1 */

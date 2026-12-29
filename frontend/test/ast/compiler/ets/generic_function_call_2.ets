@@ -21,9 +21,8 @@ function fn<T>(x:T) {}
 function main() : void {
   let b = new B();
 
-  /* @@ label */fn<A>(/* @@ label1 */b);
+  fn<A>(/* @@ label1 */b);
 }
 
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for fn(B) */
 /* @@@ label1 Error Semantic error ESE0046: Type 'B' is not compatible with type 'A' at index 1 */

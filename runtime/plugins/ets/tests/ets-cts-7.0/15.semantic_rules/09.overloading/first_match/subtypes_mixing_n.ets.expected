@@ -11,4 +11,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-Semantic error ESE0127: No matching call signature for foo(B, B)
+Semantic error ESE0046: Type 'B' is not compatible with type 'D' at index 1

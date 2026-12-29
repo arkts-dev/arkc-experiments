@@ -16,4 +16,4 @@ cases:
   - modifier: protected
     error: "Semantic error ESE0139: Signature constructor(): undefined is not visible here."
   - modifier: private
-    error: "Semantic error ESE0127: No matching construct signature for dc_declared_implicitly_neg_1.A()"
+    error: "Semantic error ESE0204: Type 'A' has no accessible constructor."

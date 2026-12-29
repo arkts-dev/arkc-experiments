@@ -17,10 +17,9 @@ function sum(...numbers: [number, number, number]): number {
     return numbers[0] + numbers[1] + numbers[2]
 }
 
-/* @@ label1 */sum(10, 20, /* @@ label2 */"one")
+sum(10, 20, /* @@ label2 */"one")
 
 
 
 
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for sum(Double, Double, String) */
 /* @@@ label2 Error Semantic error ESE0323: Type 'String' is not compatible with rest parameter type 'Double' at index 3 */

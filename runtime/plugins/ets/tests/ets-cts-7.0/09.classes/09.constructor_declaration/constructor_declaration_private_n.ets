@@ -18,7 +18,7 @@ desc: >-
     Declaring a constructor inaccessible prevents class instantiation from using this constructor.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0127: No matching construct signature for constructor_declaration_private_n.A(42)
+    Semantic error ESE0204: Type 'A' has no accessible constructor.
 ---*/
 
 class A {

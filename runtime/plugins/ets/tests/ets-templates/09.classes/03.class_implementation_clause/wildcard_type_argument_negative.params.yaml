@@ -20,5 +20,4 @@ wildcards:
 
     - option: in Int
       expected_out: |-
-          Semantic error ESE0179: Interface expected here.
-          Syntax error ESY0295: Int is a predefined type, cannot be used as an identifier
+          Syntax error ESY0122: Identifier expected.

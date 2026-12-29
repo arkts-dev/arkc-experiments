@@ -505,8 +505,8 @@ checker::Type *NodeChecker::Check(ir::ClassDefinition *node)
     return node->TsType();
 }
 
-static void CheckOverridenFieldImpl(ir::ClassProperty *st, Checker *checker, ir::ClassDefinition *classDef,
-                                    varbinder::LocalVariable *propVar, util::StringView superTypeName)
+static void CheckOverriddenFieldImpl(ir::ClassProperty *st, Checker *checker, ir::ClassDefinition *classDef,
+                                     varbinder::LocalVariable *propVar, util::StringView superTypeName)
 {
     auto *propNode = propVar->Declaration()->Node();
     checker->Analyzer().CheckNode(propNode);
@@ -530,71 +530,7 @@ static void CheckOverridenFieldImpl(ir::ClassProperty *st, Checker *checker, ir:
     st->SetBasePropertyVar(propVar);
 }
 
-static bool CheckFieldInitializationInBody(ir::AstNode *body, ir::ClassProperty *st)
-{
-    bool isInitialized = false;
-
-    body->IterateRecursively([&](ir::AstNode *node) {
-        if (isInitialized) {
-            return;
-        }
-        if (!node->IsAssignmentExpression()) {
-            return;
-        }
-
-        auto *assign = node->AsAssignmentExpression();
-        auto *left = assign->Left();
-
-        if (left->IsMemberExpression()) {
-            auto *member = left->AsMemberExpression();
-            if (member->Object() && IsInstanceThis(member->Object()) && member->Property() &&
-                member->Property()->IsIdentifier() && member->Property()->AsIdentifier()->Name() == st->Id()->Name()) {
-                isInitialized = true;
-            }
-        } else if (left->IsIdentifier() && left->AsIdentifier()->Name() == st->Id()->Name()) {
-            isInitialized = true;
-        }
-    });
-
-    return isInitialized;
-}
-
-static bool CheckOverridenFieldInitialization(ir::ClassProperty *st, ir::ClassDefinition *classDef)
-{
-    auto modifiers = st->Modifiers();
-    const bool isDefinite = (modifiers & ir::ModifierFlags::DEFINITE) != 0;
-    if (isDefinite) {
-        return true;
-    }
-    if (st->Value() != nullptr) {
-        return true;
-    }
-
-    for (const auto it : classDef->Body()) {
-        if (!it->IsMethodDefinition()) {
-            continue;
-        }
-
-        auto *methodDef = it->AsMethodDefinition();
-        if (!methodDef->IsConstructor() || !methodDef->IsDefaultAccessModifier()) {
-            continue;
-        }
-
-        auto *body = methodDef->Function()->Body();
-        if (body == nullptr) {
-            continue;
-        }
-
-        bool isInitialized = CheckFieldInitializationInBody(body, st);
-        if (isInitialized) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-static void CheckOverridenField(ir::ClassProperty *st, Checker *checker, ir::ClassDefinition *classDef)
+static void CheckOverriddenField(ir::ClassProperty *st, Checker *checker, ir::ClassDefinition *classDef)
 {
     auto *superType = classDef->Super()->TsType()->AsObjectType();
     ES2PANDA_ASSERT(classDef->Super() != nullptr && superType != nullptr);
@@ -617,10 +553,7 @@ static void CheckOverridenField(ir::ClassProperty *st, Checker *checker, ir::Cla
     }
 
     ES2PANDA_ASSERT(propVar != nullptr);
-    CheckOverridenFieldImpl(st, checker, classDef, propVar, superType->AsObjectType()->Name());
-    if (!CheckOverridenFieldInitialization(st, classDef)) {
-        checker->LogDiagnostic(diagnostic::OVERRIDE_FIELD_MUST_HAVE_INITIALIZER, {st->Id()->Name()}, st->Start());
-    }
+    CheckOverriddenFieldImpl(st, checker, classDef, propVar, superType->AsObjectType()->Name());
 }
 
 static void CheckFieldOverride(ir::ClassProperty *st, Checker *checker)
@@ -647,7 +580,7 @@ static void CheckFieldOverride(ir::ClassProperty *st, Checker *checker)
     }
     if (classDef->Super() != nullptr && classDef->Super()->TsType() != nullptr &&
         classDef->Super()->TsType()->IsObjectType()) {
-        CheckOverridenField(st, checker, classDef);
+        CheckOverriddenField(st, checker, classDef);
     }
 }
 
@@ -1262,7 +1195,8 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
         }
         bool validSize = checker->ValidateArrayIndex(expr->GetArguments()[0], true);
         if (expr->GetArguments().size() > 2U) {
-            checker->LogError(diagnostic::PARAM_COUNT_MISMATCH, {2U, expr->GetArguments().size()}, expr->Start());
+            checker->LogError(diagnostic::PARAM_COUNT_MISMATCH, {"1 to 2 arguments", expr->GetArguments().size()},
+                              expr->Start());
             return checker->InvalidateType(expr);
         }
         if (!validSize || !CheckArrayClass(checker, type, expr)) {
@@ -2840,6 +2774,11 @@ static void ValidateWriteTarget(Checker *checker, varbinder::Variable *variable,
         Checker::IsVariableGetterSetter(variable)) {
         return;
     }
+    // CheckReadonlyFieldWrite has already checked the receiver and the enclosing constructor.
+    if (field != nullptr && field->IsClassProperty() && field->HasAnyModifier(ir::ModifierFlags::READONLY) &&
+        !field->HasAnyModifier(ir::ModifierFlags::STATIC | ir::ModifierFlags::CONST)) {
+        return;
+    }
     const bool isConstVariable = variable->Declaration()->IsConstDecl();
     const bool isReadonlyVariable =
         variable->Declaration()->IsReadonlyDecl() || variable->HasFlag(varbinder::VariableFlags::READONLY);
@@ -2848,15 +2787,8 @@ static void ValidateWriteTarget(Checker *checker, varbinder::Variable *variable,
         auto const *function = util::Helpers::GetContainingFunction(expr);
         auto const *constructor = util::Helpers::GetContainingConstructor(expr);
         bool const inStaticBlock = function != nullptr && function->IsStaticBlock();
-        // LEGACY initialization admission: EXPLICIT_INIT_REQUIRED and the
-        // interface-property exemption still allow constructor/static writes;
-        // INIT_IN_STATIC_BLOCK/INITIALIZED records source-check visitation, not
-        // a converged per-path assignment fact. This is not a proof of unique
-        // initialization. Keep its existing policy separate from declaration
-        // and receiver permission above until initialization is migrated to
-        // the common execution graph (including generated backing fields).
         const bool fieldAllowsExtraWriteInCtorOrStatic =
-            variable->HasFlag(varbinder::VariableFlags::EXPLICIT_INIT_REQUIRED) ||
+            (field != nullptr && field->IsClassProperty() && field->AsClassProperty()->Value() == nullptr) ||
             Checker::IsVariableGetterSetterClassProperty(variable);
         const bool isRepeatWriteInStaticInitBlock = variable->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK) &&
                                                     variable->HasFlag(varbinder::VariableFlags::INITIALIZED);
@@ -3393,6 +3325,10 @@ static std::optional<SignatureMatch> ResolveSignature(Checker *checker, ir::Call
     auto signatures = expr->IsConstructorCall()
                           ? calleeType->AsObjectType()->LookupConstructors(checker, expr)
                           : Span<Signature const *const>(calleeType->AsMethodType()->CallSignatures());
+    if (expr->IsConstructorCall() && signatures.Empty()) {
+        checker->LogError(diagnostic::NO_SUCH_CTOR_SIG, {calleeType}, expr->Start());
+        return std::nullopt;
+    }
     return checker->FirstMatchSignatures(signatures, expr->Arguments(), expr);
 }
 
@@ -3618,9 +3554,6 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
     auto match = ResolveSignature(checker, expr, calleeType, arrows);
 
     if (!match.has_value()) {
-        if (CalleeIsBuiltinArrayStaticCreate(expr)) {
-            EmitBuiltinArrayCreateMismatch(checker, expr, calleeType);
-        }
         return checker->GlobalTypeError();
     }
 
@@ -4438,7 +4371,11 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
         return checker->MatchOrderSignatures(Span<Signature const *const>(signatures), arguments, source, "indexing");
     }();
     if (!match.has_value()) {
-        checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, expr->Property()->Start());
+        // Ordinary calls report the rejected argument. An extracted value
+        // has no expression at which the matcher can report its conversion.
+        if (extracted != nullptr) {
+            checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, expr->Property()->Start());
+        }
         return nullptr;
     }
 
@@ -4530,9 +4467,12 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
     } else {
         ArenaVector<ir::Expression *> operands {checker->Allocator()->Adapter()};
         operands.push_back(index);
+        InferMatchContext diagnostics(checker, expr->Range(), true);
         if (CheckUnionArguments(checker, expr, expr, operands, Span<std::pair<Type *, MethodType *> const>(methods)) ==
             nullptr) {
-            checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, index->Start());
+            if (!diagnostics.HasErrors()) {
+                checker->LogError(diagnostic::MISSING_INDEX_ACCESSOR_WITH_SIG, {}, index->Start());
+            }
             return checker->GlobalTypeError();
         }
     }

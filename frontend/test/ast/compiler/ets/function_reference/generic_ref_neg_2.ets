@@ -20,5 +20,4 @@ function main() {
   let bad = apply(gen<string>);
 }
 
-/* @@? 20:13 Error Semantic error ESE0127: No matching call signature for apply(((p1: String) => String)) */
 /* @@? 20:19 Error Semantic error ESE0046: Type '((p1: String) => String)' is not compatible with type '((p1: Double) => Double)' at index 1 */

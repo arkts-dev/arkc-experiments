@@ -32,4 +32,4 @@ function main(): void {
 }
 
 
-/* @@? 25:5 Error Semantic error ESE0128: No matching call signature */
+/* @@? 25:5 Error Semantic error ESE0204: Type 'Alma' has no accessible constructor. */

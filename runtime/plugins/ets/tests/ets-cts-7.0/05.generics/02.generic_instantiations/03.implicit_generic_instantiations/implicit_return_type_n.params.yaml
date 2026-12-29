@@ -75,4 +75,4 @@ cases:
           const arr: FixedArray<number> = [1.2]
           bar(arr)
       expected_out: |-
-          Semantic error ESE0127: No matching call signature for foo(Any)
+          Semantic error ESE8745: Type parameter 'E' can not be inferred for the call to 'foo'. Specify the type argument explicitly.

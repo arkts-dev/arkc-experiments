@@ -23,5 +23,4 @@ function main() {
     A()
 }
 
-/* @@? 23:5 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
-/* @@? 23:5 Error Semantic error ESE0127: No matching call signature for $_invoke() */
+/* @@? 23:5 Error Semantic error ESE0124: Expected 1 argument, got 0. */

@@ -14,12 +14,12 @@
 ---
 cases:
 #0
-    - { totype: C, fromtype: B, fromval: new B(), expected: "Semantic error ESE0127: No matching construct signature for unrelated_call_n_0.Clazz(B)" }
+    - { totype: C, fromtype: B, fromval: new B(), expected: "Semantic error ESE0046: Type 'B' is not compatible with type 'C' at index 1" }
 #1
-    - { totype: J, fromtype: R, fromval: new R(), expected: "Semantic error ESE0127: No matching construct signature for unrelated_call_n_1.Clazz(R)" }
+    - { totype: J, fromtype: R, fromval: new R(), expected: "Semantic error ESE0046: Type 'R' is not compatible with type 'J' at index 1" }
 #2
-    - { totype: R, fromtype: C, fromval: new C(), expected: "Semantic error ESE0127: No matching construct signature for unrelated_call_n_2.Clazz(C)" }
+    - { totype: R, fromtype: C, fromval: new C(), expected: "Semantic error ESE0046: Type 'C' is not compatible with type 'R' at index 1" }
 #3
-    - { totype: "C[]", fromtype: "A[]", fromval: "new A[6]", expected: "Semantic error ESE0127: No matching construct signature for unrelated_call_n_3.Clazz(Array<A>)" }
+    - { totype: "C[]", fromtype: "A[]", fromval: "new A[6]", expected: "Semantic error ESE0046: Type 'Array<A>' is not compatible with type 'Array<C>' at index 1" }
 #4
-    - { totype: "R[][][]", fromtype: "C[][][]", fromval: "new C[1][2][3]", expected: "Semantic error ESE0127: No matching construct signature for unrelated_call_n_4.Clazz(Array<Array<Array<C>>>)" }
+    - { totype: "R[][][]", fromtype: "C[][][]", fromval: "new C[1][2][3]", expected: "Semantic error ESE0046: Type 'Array<Array<Array<C>>>' is not compatible with type 'Array<Array<Array<R>>>' at index 1" }

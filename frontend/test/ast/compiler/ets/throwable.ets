@@ -31,8 +31,8 @@ function badCause(value: Throwable): void {
 }
 
 function narrowCallbacks(value: Promise<int>): void {
-    /* @@ call */value.catch<int>(/* @@ reject */(e: Error) => 0);
-    /* @@ check */arktest.expectThrow(() => { throw new Exception(); }, /* @@ predicate */(e: Error) => true);
+    value.catch<int>(/* @@ reject */(e: Error) => 0);
+    arktest.expectThrow(() => { throw new Exception(); }, /* @@ predicate */(e: Error) => true);
 }
 
 class OnlyErrors<T extends Error> {}
@@ -42,8 +42,6 @@ function invalidBound(x: OnlyErrors/* @@ bound */<NullPointerError>): void {}
 /* @@@ caught Error Semantic error ESE0091: Type 'Throwable' is not compatible with the enclosing method's return type 'Error' */
 /* @@@ option Error Semantic error ESE0319: Type 'String' is not compatible with type 'Throwable|undefined' at property 'cause' */
 /* @@@ cause Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Throwable|undefined' */
-/* @@@ call Error Semantic error ESE0127: No matching call signature for catch(((p1: Error) => Int)) */
 /* @@@ reject Error Semantic error ESE0046: Type '((p1: Error) => Int)' is not compatible with type '(((p1: Throwable) => PromiseLike<Int>|Int))|undefined' at index 1 */
-/* @@@ check Error Semantic error ESE0127: No matching call signature for expectThrow((() => never), ((p1: Error) => Boolean)) */
 /* @@@ predicate Error Semantic error ESE0046: Type '((p1: Error) => Boolean)' is not compatible with type '(((p1: Throwable) => Boolean|String))|undefined' at index 2 */
 /* @@@ bound Error Semantic error ESE0228: Type argument 'NullPointerError' should be a subtype of 'Error' constraint */

@@ -25,5 +25,4 @@ function main(): void {
 }
 
 
-/* @@? 20:22 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
-/* @@? 20:22 Error Semantic error ESE0127: No matching call signature for valueOf() */
+/* @@? 20:22 Error Semantic error ESE0124: Expected 1 argument, got 0. */

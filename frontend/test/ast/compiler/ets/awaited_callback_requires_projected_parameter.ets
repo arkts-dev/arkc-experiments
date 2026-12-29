@@ -14,18 +14,16 @@
  */
 
 function rejectProjected<T>(value: Awaited<T>, consume: (item: T) => void): void {
-    /* @@ directCall */consume(/* @@ directArgument */value);
+    consume(/* @@ directArgument */value);
 }
 function rejectOptionalProjected<T>(value: Awaited<T> | undefined,
                                      consume: (item: T | undefined) => void): void {
-    /* @@ optionalCall */consume(/* @@ optionalArgument */value);
+    consume(/* @@ optionalArgument */value);
 }
 function acceptProjected<T>(value: Awaited<T> | undefined,
                              consume: (item: Awaited<T> | undefined) => void): void {
     consume(value);
 }
 
-/* @@@ directCall Error Semantic error ESE0127: No matching call signature for (Awaited<T>) */
 /* @@@ directArgument Error Semantic error ESE0046: Type 'Awaited<T>' is not compatible with type 'T' at index 1 */
-/* @@@ optionalCall Error Semantic error ESE0127: No matching call signature for (Awaited<T>|undefined) */
 /* @@@ optionalArgument Error Semantic error ESE0046: Type 'Awaited<T>|undefined' is not compatible with type 'T|undefined' at index 1 */

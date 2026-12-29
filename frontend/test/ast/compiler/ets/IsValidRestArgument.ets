@@ -23,9 +23,9 @@ class C {
 (new C()).foo({v.r2/* @@ label */}
 )
 
-/* @@? 23:1 Error Semantic error ESE0127: No matching call signature for foo(...) */
-/* @@? 23:15 Error Semantic error ESE0062: need to specify target type for class composite */
-/* @@@ 23:34 Error Syntax error ESY0228: Unexpected token, expected ':'. */
+/* @@? 23:1 Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'foo'. Specify the type argument explicitly. */
+/* @@? 23:34 Error Syntax error ESY0228: Unexpected token, expected ':'. */
 /* @@? 24:1 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 32:1 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 32:1 Error Syntax error ESY0016: Unexpected token. */
+/* @@? 23:16 Error Semantic error ESE0073: Key in class composite should be identifier only */

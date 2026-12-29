@@ -21,7 +21,7 @@ cases:
           return 1;
       }
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, X)"
+      "Semantic error ESE0046: Type 'X' is not compatible with type 'Y' at index 2"
   #1
   - use: |-
       let v: X|null = null
@@ -30,7 +30,7 @@ cases:
       }
     bound: ' extends X'
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, null)"
+      "Semantic error ESE0046: Type 'null' is not compatible with type 'X' at index 2"
   #2
   - use: |-
       if (a.meth <X|null> (new X(), null) !== null) {  // null is out of bound
@@ -38,7 +38,7 @@ cases:
       }
     bound: ' extends I'
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, null)"
+      "Semantic error ESE0228: Type argument 'X|null' should be a subtype of 'I' constraint"
 
   # type argument is interface
   #3
@@ -48,7 +48,7 @@ cases:
           return 1;
       }
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(Y, Y)"
+      "Semantic error ESE0046: Type 'Y' is not compatible with type 'X' at index 1"
   #4
   - use: |-
       let v = new Object()
@@ -57,7 +57,7 @@ cases:
       }
     bound: ' extends Object|null'
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, Object)"
+      "Semantic error ESE0046: Type 'Object' is not compatible with type 'I|null' at index 2"
 
   # type argument is array of classes, interfaces, enums
   #5
@@ -77,8 +77,6 @@ cases:
       }
     stdout:
       - "Semantic error ESE0275: I is an interface therefore cannot be instantiated."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
-      - "Semantic error ESE0127: No matching call signature for meth(X, Array<I>)"
       - "Semantic error ESE0046: Type 'Array<I>' is not compatible with type 'Array<Y>' at index 2"
   #7
   - use: |-
@@ -88,7 +86,7 @@ cases:
       }
     bound: ' extends Object'
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, Array<Color>)"
+      "Semantic error ESE0046: Type 'Array<Color>' is not compatible with type 'Array<Array<Color>>' at index 2"
 
   # type argument is alias
   #8
@@ -100,7 +98,7 @@ cases:
     decl: |-
       type B = Y
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, X)"
+      "Semantic error ESE0046: Type 'X' is not compatible with type 'Y' at index 2"
   #9
   - use: |-
       let v: I[] = [new X()]
@@ -110,7 +108,7 @@ cases:
     decl: |-
       type B = I[]
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(Array<I>, Array<I>)"
+      "Semantic error ESE0046: Type 'Array<I>' is not compatible with type 'X' at index 1"
   #10
   - use: |-
       let v = new X[0](new X())
@@ -120,7 +118,7 @@ cases:
     decl: |-
       type B = X[][]|null
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, Array<X>)"
+      "Semantic error ESE0046: Type 'Array<X>' is not compatible with type 'Array<Array<X>>|null' at index 2"
 
   # create array with interfaces
   #11
@@ -131,4 +129,3 @@ cases:
       }
     stdout:
       - "Semantic error ESE0275: I is an interface therefore cannot be instantiated."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"

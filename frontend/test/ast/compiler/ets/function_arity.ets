@@ -43,10 +43,8 @@ function check(none: None, one: One, pair: Pair, either: None | One): void {
 /* @@? 32:22 Error Semantic error ESE0318: Type '(() => Int)' cannot be assigned to type '((...p1: []) => Int)' */
 /* @@? 33:40 Error Semantic error ESE0318: Type '((...p1: [Int, Int]) => Int)' cannot be assigned to type '((p1: Int, p2: Int) => Int)' */
 /* @@? 34:33 Error Semantic error ESE0318: Type '((p1: Int|undefined) => Int)' cannot be assigned to type '((p1?: Int|undefined) => Int)' */
-/* @@? 35:5 Error Semantic error ESE0127: No matching call signature for apply((() => Int), Int) */
 /* @@? 35:11 Error Semantic error ESE0046: Type '(() => Int)' is not compatible with type '((p1: Int) => Int)' at index 1 */
 /* @@? 36:5 Error Semantic error ESE0289: This expression is not callable. */
-/* @@? 37:5 Error Semantic error ESE0127: No matching call signature for collect(A) */
 /* @@? 37:28 Error Semantic error ESE0323: Type 'A' is not compatible with rest parameter type 'B' at index 1 */
 
 function unresolved<T extends FixedArray<A>>(fn: (...xs: T) => int): void {
@@ -59,8 +57,8 @@ function unresolved<T extends FixedArray<A>>(fn: (...xs: T) => int): void {
 }
 
 /* @@? 53:5 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
-/* @@? 54:5 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
-/* @@? 55:5 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
-/* @@? 56:52 Error Semantic error ESE0318: Type '((...p1: T) => Int)' cannot be assigned to type '((...p1: FixedArray<A>) => Int)' */
-/* @@? 57:23 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
-/* @@? 58:21 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
+/* @@? 51:5 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
+/* @@? 52:5 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
+/* @@? 54:52 Error Semantic error ESE0318: Type '((...p1: T) => Int)' cannot be assigned to type '((...p1: FixedArray<A>) => Int)' */
+/* @@? 55:23 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */
+/* @@? 56:21 Error Semantic error ESE748216: Cannot determine the runtime array class for 'T'. */

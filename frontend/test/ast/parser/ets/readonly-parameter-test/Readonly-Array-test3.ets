@@ -17,8 +17,7 @@
 function foo (p: Array<int>) {
 }
 let x: readonly Array<int>
-/* @@ label */foo(/* @@ label1 */x)
+foo(/* @@ label1 */x)
 
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo(readonly Array<Int>) */
 /* @@@ label1 Error Semantic error ESE0046: Type 'readonly Array<Int>' is not compatible with type 'Array<Int>' at index 1 */

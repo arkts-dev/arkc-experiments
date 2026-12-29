@@ -22,4 +22,4 @@ class C {
 
 /* @@ label */(new C()).foo(new A<Long>)
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo(A<Long>) */
+/* @@@ label Error Semantic error ESE8745: Type parameter 'U' can not be inferred for the call to 'foo'. Specify the type argument explicitly. */

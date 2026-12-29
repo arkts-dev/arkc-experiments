@@ -20,9 +20,8 @@ class A<T=string> {
 }
 
 function main() : void {
-    let a1 = /* @@ label */new A<number>(/* @@ label1 */"hello")
+    let a1 = new A<number>(/* @@ label1 */"hello")
 }
 
 
-/* @@@ label Error Semantic error ESE0127: No matching construct signature for genericDefaultParam_4.A(String) */
 /* @@@ label1 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Double' at index 1 */

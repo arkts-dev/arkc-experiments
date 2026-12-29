@@ -19,7 +19,13 @@ limitations under the License.
 desc: Extend class.
 assert: The typeReference must name an accessible class type (link to access control), or a compile-time error occurs.
 tags: [compile-only, negative]
+{% if typeref == "NoSuchObject" %}
+expected_out: "Semantic error ESE0371: Cannot find type 'NoSuchObject'."
+{% elif typeref == "never" %}
 expected_out: "Semantic error ESE0176: The super type of 'A' class is not extensible."
+{% else %}
+expected_out: "Syntax error ESY0122: Identifier expected."
+{% endif %}
 ---*/
 
 class A extends {{typeref}} {}

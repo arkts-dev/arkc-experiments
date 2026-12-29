@@ -15,9 +15,8 @@
 
 function main(): int {
    let n: int = 2
-   /* @@ label1 */arktest.assertEQ(n, 5, /* @@ label2 */42);
+   arktest.assertEQ(n, 5, /* @@ label2 */42);
    return 0;
 }
 
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for assertEQ(Int, Int, Int) */
 /* @@@ label2 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String|undefined' at index 3 */

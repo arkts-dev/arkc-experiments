@@ -26,5 +26,4 @@ function main(): void {
 /* @@@ label2 Error Semantic error ESE0371: Cannot find type 'A'. */
 /* @@@ label3 Error Semantic error ESE0371: Cannot find type 'A'. */
 
-/* @@? 22:3 Error Semantic error ESE0127: No matching call signature for assertTrue(Boolean) */
 /* @@? 22:22 Error Semantic error ESE0143: Unresolved reference a */

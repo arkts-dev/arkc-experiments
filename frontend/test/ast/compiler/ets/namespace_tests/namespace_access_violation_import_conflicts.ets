@@ -25,5 +25,4 @@ Space1.foo(1234); //ok
 
 /* @@? namespace_access_violation_import_conflicts.ets:19:31 Error Semantic error ESE0087: Property 'constant' does not exist on type 'Space2' */
 /* @@? namespace_access_violation_import_conflicts.ets:20:23 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
-/* @@? namespace_access_violation_import_conflicts.ets:23:1 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
-/* @@? namespace_access_violation_import_conflicts.ets:23:1 Error Semantic error ESE0127: No matching call signature for foo() */
+/* @@? namespace_access_violation_import_conflicts.ets:23:1 Error Semantic error ESE0124: Expected 1 argument, got 0. */

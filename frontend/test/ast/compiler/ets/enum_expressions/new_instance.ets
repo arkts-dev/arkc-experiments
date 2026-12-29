@@ -16,4 +16,4 @@
 enum Color { Red, Green }
 let c = new Color(0, 0)
 
-/* @@? 17:9 Error Semantic error ESE0127: No matching construct signature for new_instance.Color(0, 0) */
+/* @@? 17:9 Error Semantic error ESE0204: Type 'Color' has no accessible constructor. */

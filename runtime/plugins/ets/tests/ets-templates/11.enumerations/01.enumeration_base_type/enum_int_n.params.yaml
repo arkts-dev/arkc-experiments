@@ -14,43 +14,31 @@
 cases:
   - desc: |-
       >-
-        Each enumeration has a enumeration base type.
-        A base type can be set explicitly (see Enumeration with Explicit Base
-        Type) or inferred from initializers as follows:
-        • If at least one member does not have an initializer,
-        the inferred type is int. Types of all initializers must be are
-        assignable to type int (see Assignability). Otherwise, a compile-time
-        error occurs.
-        • If types of all initializer expressions are assignable to type int
-        then the inferred type is int;
-        • If types of all initializer expressions are assignable to type string
-        then the inferred type is string;
-        • Otherwise, a compile-time error occurs.
-        params: wrong init type
+        Reject invalid initializers and integer literals outside an explicit int base.
     decl_variants:
       - |-
-        enum Enum { first = 1.2 }
+        enum Values { first = 1.2 }
       - |-
-        enum Enum { first = 1.2f }
+        enum Values { first = 1.2f }
       - |-
-        enum Enum { first = 0x7FFF_FFFF_1 }
+        enum Narrow: int { first = 0x7FFF_FFFF_1 }
       - |-
-        enum Enum { first = false }
+        enum Values { first = false }
       - |-
-        enum Enum { first = 5n }
+        enum Values { first = 5n }
       - |-
-        enum Enum { first = c'a' }
+        enum Values { first = c'a' }
       - |-
-        enum Enum { first = null }
+        enum Values { first = null }
       - |-
-        enum Enum { first = undefined }
+        enum Values { first = undefined }
     stdout:
       - |-
         "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
       - |-
         "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
       - |-
-        "Semantic error ESE2501: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
+        "Semantic error ESE0345: Value is out of range"
       - |-
         "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
       - |-
@@ -81,13 +69,13 @@ cases:
         params: mixing of types
     decl_variants:
       - |-
-        enum Enum { first = 1, second = 1.2 }
+        enum Values { first = 1, second = 1.2 }
       - |-
-        enum Enum { first = 1, second = false }
+        enum Values { first = 1, second = false }
       - |-
-        enum Enum { first = 1, second = "abc" }
+        enum Values { first = 1, second = "abc" }
       - |-
-        enum Enum { first = "abc", second = 1 }
+        enum Values { first = "abc", second = 1 }
     stdout:
       - |-
         "Semantic error ESE0342: Type of enumeration constants must be any integer or string type or explicitly defined and they must be of the same type."
@@ -118,13 +106,13 @@ cases:
       Modifying const variable of enum type
     decl_variants:
       - |-
-        enum Enum { first = 1, second = 3, third = 5 }
-        const e: Enum = Enum.first
+        enum Values { first = 1, second = 3, third = 5 }
+        const e: Values = Values.first
       - |-
-        enum Enum { first = 1, second = 3, third = 5 }
-        const e = Enum.first
+        enum Values { first = 1, second = 3, third = 5 }
+        const e = Values.first
     logic: |-
-      e = Enum.second
+      e = Values.second
     stdout:
       - |-
         "Semantic error ESE4001: Cannot assign to a constant variable e"

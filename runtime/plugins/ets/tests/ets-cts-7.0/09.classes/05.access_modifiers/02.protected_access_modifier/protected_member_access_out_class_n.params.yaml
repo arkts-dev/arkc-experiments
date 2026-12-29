@@ -69,7 +69,7 @@ tests:
     check: |-
       new A().getValue()
     error: |-
-      Semantic error ESE0127: No matching call signature for getValue()
+      Semantic error ESE0139: Signature getValue(): Int is not visible here.
 
   - doc: access protected method from unrelated class
     decl: |-
@@ -84,7 +84,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0127: No matching call signature for getValue()
+      Semantic error ESE0139: Signature getValue(): Int is not visible here.
 
   - doc: access protected static method
     decl: |-
@@ -96,7 +96,7 @@ tests:
     check: |-
       A.getValue()
     error: |-
-      Semantic error ESE0127: No matching call signature for getValue()
+      Semantic error ESE0139: Signature getValue(): Int is not visible here.
 
   - doc: access protected static method from unrelated class
     decl: |-
@@ -111,7 +111,7 @@ tests:
         }
       }
     error: |-
-      Semantic error ESE0127: No matching call signature for getValue()
+      Semantic error ESE0139: Signature getValue(): Int is not visible here.
 
   - doc: access protected getter
     decl: |-

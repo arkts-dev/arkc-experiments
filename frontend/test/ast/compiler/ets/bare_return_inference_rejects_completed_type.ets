@@ -18,5 +18,5 @@ function main(): void {
     /* @@ call */needArray(() => { /* @@ result */return; }, 1);
 }
 
-/* @@@ call Error Semantic error ESE0127: No matching call signature for needArray((() => undefined), Int) */
 /* @@@ result Error Semantic error ESE0032: Missing return value. */
+/* @@? 18:28 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => Array<Int>)' at index 1 */

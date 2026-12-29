@@ -15,23 +15,17 @@
 {% yaml "readonly_field_class.data.yaml" as yaml_file %}
 {% for c in yaml_file.cases + yaml_file.cases2 %}
 /*---
-desc: Checking for changing the value from constructor (with condition and argument).
-expected_out: >- 
-    Semantic error ESE0297: Cannot reassign readonly field
-tags: [compile-only, negative]
+desc: The declaring constructor can update a readonly field with an initializer.
 ---*/
 
 class A {
-    readonly field: {{c.type}} = {{c.base_value}}
-    constructor (v: {{c.type}} = {{c.base_value}}) {
-        if (v == {{c.check_value}}) {
-            this.field = v
-        }
+    readonly fieldA: {{c.type}} = {{c.base_value}}
+    constructor() {
+        this.fieldA = {{c.check_value}}
     }
 }
 
 function main(): void {
-    
+    arktest.assertEQ(new A().fieldA, {{c.check_value}})
 }
-
 {% endfor %}

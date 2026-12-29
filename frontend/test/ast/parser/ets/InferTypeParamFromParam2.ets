@@ -31,5 +31,4 @@ function main() {
     let a = func(new B<String>());
 }
 
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for staticFunction(B<String>) */
 /* @@@ label1 Error Semantic error ESE0228: Type argument 'String' should be a subtype of 'Double' constraint */

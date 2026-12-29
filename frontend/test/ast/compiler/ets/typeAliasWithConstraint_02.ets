@@ -20,4 +20,3 @@ function value<U extends Integral>(): ValueAlias<U> { throw new Error(); }
 /* @@ label */value<number>();
 
 /* @@? 20:15 Error Semantic error ESE0228: Type argument 'Double' should be a subtype of 'Integral' constraint */
-/* @@? 20:15 Error Semantic error ESE0127: No matching call signature for value() */

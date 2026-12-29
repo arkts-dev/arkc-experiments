@@ -473,11 +473,11 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     // first argument. Never insert dummy parameters or receiver type arguments
     // into shared signatures (or their source declarations) to combine the groups.
     util::DiagnosticStorage methodErrors;
+    auto const &methods = type->ClassMethodType()->CallSignatures();
     {
         auto entry = checker->Analyzer().State().ForkForTrial();
         ArgumentInferenceScope::Trial conversions(checker->Analyzer());
         InferMatchContext context {checker, expr->Range(), false};
-        auto const &methods = type->ClassMethodType()->CallSignatures();
         auto match = checker->FirstMatchSignatures(Span<Signature const *const>(methods), expr->Arguments(), expr);
         if (match.has_value() && !context.HasErrors()) {
             conversions.Commit();
@@ -496,8 +496,20 @@ std::optional<SignatureMatch> ResolveCallForExtensionFuncHelperType(checker::Ext
     if (auto *trailing = expr->TrailingLambda(); trailing != nullptr) {
         DiscardExpressionTrial(checker, trailing);
     }
+    InferMatchContext extension(checker, expr->Range(), true);
     auto match = ResolveCallExtensionFunction(type->ExtensionMethodType(), checker, expr);
-    if (!match.has_value()) {
+    if (match || methodErrors.empty()) {
+        return match;
+    }
+
+    // An applicable arity gives a better explanation than a count mismatch.
+    // Prefer the member in a tie, just as successful resolution does.
+    size_t const count = expr->Arguments().size() + (expr->TrailingLambda() == nullptr ? 0U : 1U);
+    bool const acceptsCount = std::any_of(methods.begin(), methods.end(), [count](auto *signature) {
+        return count >= signature->MinArgCount() && (count <= signature->ArgCount() || signature->HasRestParameter());
+    });
+    if (acceptsCount || !extension.HasErrors()) {
+        extension.Discard();
         for (auto &diagnostic : methodErrors) {
             checker->DiagnosticEngine().InsertLog(std::move(diagnostic));
         }

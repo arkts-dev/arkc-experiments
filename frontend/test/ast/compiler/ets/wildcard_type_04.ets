@@ -27,12 +27,11 @@ function foo(obj: object) {
         let o2: X<never> = /* @@ label2 */obj;                // CTE
 
         let p: C = obj.read();                                // OK
-        /* @@ label3 */obj.write(/* @@ label4 */new C());     // CTE
+        obj.write(/* @@ label4 */new C());     // CTE
     }
 }
 
 
 /* @@@ label1 Error Semantic error ESE0318: Type 'X<*>' cannot be assigned to type 'X<C>' */
 /* @@@ label2 Error Semantic error ESE0318: Type 'X<*>' cannot be assigned to type 'X<never>' */
-/* @@@ label3 Error Semantic error ESE0127: No matching call signature for write(C) */
 /* @@@ label4 Error Semantic error ESE0046: Type 'C' is not compatible with type '*' at index 1 */

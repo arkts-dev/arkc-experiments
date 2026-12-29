@@ -746,13 +746,13 @@ function main(): void {
         execute(app, lib, expected="22 10 22 20 32 42 43 7 9")
         image = app.read_bytes()
         failures = []
-        for statement, error in (("function f(): void { new Closed() }", "ESE0127"),
-                                 ("function f(): void { new WithArg() }", "ESE0127"),
+        for statement, error in (("function f(): void { new Closed() }", "ESE0204"),
+                                 ("function f(): void { new WithArg() }", "ESE0204"),
                                  ("class Child extends Closed {}", "ESE0192"),
                                  ("function f(): Closed { return {value: 1} }", "ESE0291"),
                                  ("function f(a: Base): void { a.label }", "ESE0087"),
                                  ("function f(a: Base): void { a.score() }", "ESE0087"),
-                                 ('function f(a: Base): void { a.read("x") }', "ESE0127")):
+                                 ('function f(a: Base): void { a.read("x") }', "ESE0046")):
             entry.write_text('module app\nimport {Closed, WithArg, Base} from "lib/factory"\n' + statement)
             failures.append(run(*args, entry, f"--output={app}", error=error))
         return image, failures
@@ -1561,7 +1561,7 @@ export function value<T extends Item>(item: T): int;
 
     # The handwritten contract permits receiving an Item, but does not publish a constructor.
     config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets"]}))
-    for statement, error in (("function f(): Item { return new Item() }", "ESE0127"),
+    for statement, error in (("function f(): Item { return new Item() }", "ESE0204"),
                              ("function f(): Item { return {value: 42} }", "ESE0291"),
                              ("class Child extends Item {}", "ESE0192")):
         entry.write_text('module app\nimport {Item} from "./contract"\n' + statement)

@@ -24,14 +24,12 @@ const strPrimitive = 'test';
 const strObject = new String('test');
 const set = new Set<number | string>([numPrimitive, numObject, strPrimitive, strObject]);
 const visited: Base10[] = [];
-/* @@ label1 */set.forEach((value) : void => {
+set.forEach((value) : void => {
     visited.push({ value: value.value.Of(), type: typeof value});
 });
 
-/* @@ label2 */[0, 1, 2].forEach(()=>{/* @@ label3 */({})});
+[0, 1, 2].forEach(()=>{/* @@ label3 */({})});
 
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for forEach(((p1: Double|String) => undefined)) */
 /* @@? 28:33 Error Semantic error ESE0087: Property 'value' does not exist on type 'Double' */
 /* @@? 28:33 Error Semantic error ESE0087: Property 'value' does not exist on type 'String' */
-/* @@@ label2 Error Semantic error ESE0127: No matching call signature for forEach(((p1: Int) => undefined)) */
 /* @@@ label3 Error Semantic error ESE0062: need to specify target type for class composite */

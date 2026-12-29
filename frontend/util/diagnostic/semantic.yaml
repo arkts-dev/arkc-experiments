@@ -904,14 +904,6 @@ semantic:
   id: 278
   message: "Local class '{}' shouldn't have native methods/constructors"
 
-- name: MAYBE_DOUBLE_INIT
-  id: 193
-  message: "Variable '{}' might already have been initialized"
-
-- name: MAYBE_MISSING_INIT
-  id: 194
-  message: "Variable '{}' might not have been initialized"
-
 - name: MEMBER_OF_OBJECT_LIT
   id: 151
   message: "Class composite must be constructed separately before referring their members."
@@ -1092,7 +1084,7 @@ semantic:
 
 - name: NO_SUCH_CTOR_SIG
   id: 204
-  message: "No matching call signature for constructor"
+  message: "Type '{}' has no accessible constructor."
 
 - name: NO_SUCH_PARAMLESS_CTOR
   id: 125
@@ -1151,6 +1143,10 @@ semantic:
   message: "Method {}{} in {} not overriding any method"
   code_fix_ids: [RemoveOverrideModifier]
 
+- name: OVERRIDE_FIELD_MISSING_INITIALIZER
+  id: 1049305
+  message: "An overridden field '{}' must be initialized explicitly, either by using an initializer or in a constructor."
+
 - name: OVERRIDE_NOT_EXTENDS
   id: 46316
   message: "The 'override' modifier is invalid here because class '{}' does not extends another class."
@@ -1165,7 +1161,7 @@ semantic:
 
 - name: PARAM_COUNT_MISMATCH
   id: 124
-  message: "Expected {} arguments, got {}."
+  message: "Expected {}, got {}."
 
 - name: POSSIBLY_NULLISH
   id: 10
@@ -1618,6 +1614,8 @@ graveyard:
 - 166
 - 167
 - 180
+- 193
+- 194
 - 212
 - 213
 - 214

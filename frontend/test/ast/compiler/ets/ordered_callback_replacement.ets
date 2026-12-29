@@ -20,9 +20,8 @@ function invoke(first: () => void, arg: Cell | undefined, last: () => int): int 
 }
 function apply(): int {
     let saved: Cell | undefined = new Cell();
-    return /* @@ call */invoke(() => {}, saved = undefined, /* @@ lambda */() => /* @@ replaced */saved.value);
+    return invoke(() => {}, saved = undefined, /* @@ lambda */() => /* @@ replaced */saved.value);
 }
 function main(): void { apply(); }
 
-/* @@@ call Error Semantic error ESE0127: No matching call signature for invoke((() => undefined), undefined, ...) */
 /* @@@ replaced Error Semantic error ESE0010: Value is possibly nullish. */

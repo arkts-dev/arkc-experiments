@@ -23,5 +23,4 @@
     x.get(0)
 }
 
-/* @@? 23:5 Error Semantic error ESE0127: No matching call signature for get(Int) */
 /* @@? 23:11 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 1 */

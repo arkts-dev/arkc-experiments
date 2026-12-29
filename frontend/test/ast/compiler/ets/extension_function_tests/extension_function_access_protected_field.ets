@@ -29,4 +29,3 @@ function main() {
 }
 
 /* @@? 23:30 Error Semantic error ESE0139: Signature price(): Int is not visible here. */
-/* @@? 23:30 Error Semantic error ESE0127: No matching call signature for price() */

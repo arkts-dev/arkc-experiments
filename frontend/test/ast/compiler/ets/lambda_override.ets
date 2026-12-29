@@ -21,4 +21,4 @@ class bbb extends aaa {
 }
 
 /* @@@ label Error Semantic error ESE0280: Property 'x' might not have been initialized. */
-/* @@@ label1 Warning Warning W1049305: Overriding field 'x' may be uninitialized. */
+/* @@@ label1 Error Semantic error ESE1049305: An overridden field 'x' must be initialized explicitly, either by using an initializer or in a constructor. */

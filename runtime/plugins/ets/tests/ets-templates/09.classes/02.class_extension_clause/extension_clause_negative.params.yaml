@@ -53,7 +53,7 @@ extension_negative:
     use: |-
       MyPartial
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0371: Cannot find type 'Partial'."
   - decl: |-
       class A {
         a?: int = 1
@@ -63,7 +63,7 @@ extension_negative:
     use: |-
       MyRequired
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0371: Cannot find type 'Required'."
   - decl: |-
       class A {
         a: int = 1
@@ -73,25 +73,25 @@ extension_negative:
     use: |-
       MyReadonly
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0371: Cannot find type 'Readonly'."
   - decl: |- 
       class A<T> {}
     use: |-
       A<T>
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0371: Cannot find type 'T'."
   - decl: |- 
       class A<T> {}
     use: |-
       A<?>
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Syntax error ESY0138: Invalid Type."
   - decl: |- 
       class A<T> {}
     use: |-
       A<_>
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0371: Cannot find type '_'."
   - use: |-
       D
     expected: |-
@@ -103,11 +103,11 @@ extension_negative:
     use: |-
       ND
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0371: Cannot find type 'ND'."
   - use: |-
       B
     expected: |-
-      "Semantic error ESE0176: The super type of 'C' class is not extensible."
+      "Semantic error ESE0371: Cannot find type 'B'."
   - decl: |-
       final class Final {}
     use: |-

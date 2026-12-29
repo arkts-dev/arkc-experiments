@@ -29,7 +29,7 @@ class Base {
 
 class Sub extends Base {
     bar() {
-        /* @@ label */this.foo(/* @@ label1 */"abc");
+        this.foo(/* @@ label1 */"abc");
         this.foo(1);
         this.foo(true);
     }
@@ -42,10 +42,6 @@ function main() {
     a.foo(true);
 }
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo(String) */
 /* @@@ label1 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Boolean' at index 1 */
-/* @@@ label2 Error Semantic error ESE0127: No matching call signature for foo(String) */
 /* @@? 40:26 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Boolean' at index 1 */
-/* @@@ label3 Error Semantic error ESE0127: No matching call signature for foo(Int) */
-/* @@@ label3 Error Semantic error ESE0139: Signature foo(x: Double): undefined is not visible here. */
 /* @@? 41:26 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'Boolean' at index 1 */

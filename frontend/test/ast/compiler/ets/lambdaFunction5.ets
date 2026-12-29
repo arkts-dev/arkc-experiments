@@ -36,9 +36,8 @@ class A {
 function main(): void {
     let a = new A();
     a.foo()(1, 1);
-    /* @@ label */a.foo(1)(1, /* @@ label1 */"foo");
+    a.foo(1)(1, /* @@ label1 */"foo");
 }
 
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for (Int, String) */
 /* @@@ label1 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Int' at index 2 */

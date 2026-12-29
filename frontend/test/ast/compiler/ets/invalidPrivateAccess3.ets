@@ -35,5 +35,4 @@ function main(): void {
     klass.foo();
 }
 
-/* @@? 35:5 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
-/* @@? 35:5 Error Semantic error ESE0127: No matching call signature for foo() */
+/* @@? 35:5 Error Semantic error ESE0124: Expected 1 argument, got 0. */

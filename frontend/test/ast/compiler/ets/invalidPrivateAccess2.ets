@@ -25,4 +25,4 @@ function main(): void {
     let klass: Klass = new Klass();
 }
 
-/* @@? 25:24 Error Semantic error ESE0127: No matching construct signature for invalidPrivateAccess2.Klass() */
+/* @@? 25:24 Error Semantic error ESE0204: Type 'Klass' has no accessible constructor. */

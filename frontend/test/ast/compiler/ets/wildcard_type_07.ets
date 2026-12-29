@@ -26,7 +26,7 @@ function bar(x: C<Any>) { x.fld = "a" }
 function foo(obj: object) {
     if (obj instanceof C) {
         let x = obj;                                // OK
-        /* @@ label1 */bar(/* @@ label2 */x);       // CTE
+        bar(/* @@ label2 */x);       // CTE
         let y: Object = /* @@ label3 */x.fld;       // CTE
         let z = x.fld;                              // OK
     }
@@ -38,6 +38,5 @@ function main() {
 }
 
 
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for bar(C<*>) */
 /* @@@ label2 Error Semantic error ESE0046: Type 'C<*>' is not compatible with type 'C<Any>' at index 1 */
 /* @@@ label3 Error Semantic error ESE0318: Type 'Any' cannot be assigned to type 'Object' */

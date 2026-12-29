@@ -21,7 +21,7 @@ cases:
           return 1
       }
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, null)"
+      "Semantic error ESE0046: Type 'null' is not compatible with type 'X' at index 2"
   #1
   - use: |-
       let v = new X()
@@ -30,7 +30,7 @@ cases:
       }
     bound: ' extends X'
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, X)"
+      "Semantic error ESE0046: Type 'X' is not compatible with type 'Y<X>' at index 1"
   #2
   - use: |-
       if (a.meth<Y<X>|null>(null, new Y<X>()) !== null) { // null is not in Object bound
@@ -48,7 +48,7 @@ cases:
           return 1
       }
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, X)"
+      "Semantic error ESE0046: Type 'X' is not compatible with type 'J' at index 1"
   #4
   - use: |-
       if (a.meth<I|null>(null, null) !== null) {  // null out of bound
@@ -65,7 +65,7 @@ cases:
       }
     bound: ' extends Object|null'
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(null, Y<Long>)"
+      "Semantic error ESE0046: Type 'Y<Long>' is not compatible with type 'J|null' at index 2"
 
   # type argument is array of classes, interfaces, enums
   #6
@@ -76,7 +76,6 @@ cases:
       }
     stdout:
       - "Semantic error ESE0275: I is an interface therefore cannot be instantiated."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
 
   #7
   - use: |-
@@ -92,7 +91,7 @@ cases:
       let v = new X[0](new X())
       arktest.assertEQ(a.meth<X[]>(v, new Y<X>[0](new Y<X>())), v)
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(Array<X>, Array<Y<X>>)"
+      "Semantic error ESE0046: Type 'Array<Y<X>>' is not compatible with type 'Array<X>' at index 2"
 
   # type argument is alias
   #9
@@ -104,7 +103,7 @@ cases:
     decl: |-
       type B = Y<J>
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, Y<J>)"
+      "Semantic error ESE0046: Type 'X' is not compatible with type 'Y<J>' at index 1"
   #10
   - use: |-
       let v: I = new X()
@@ -114,7 +113,7 @@ cases:
     decl: |-
       type B = J
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for meth(X, X)"
+      "Semantic error ESE0046: Type 'X' is not compatible with type 'J' at index 1"
   #11
   - use: |-
       let v = new X[0](new X())
@@ -133,8 +132,6 @@ cases:
     decl: |-
       type B = X[]|null
     stdout:
-      - "Semantic error ESE0127: No matching call signature for assertEQ(..., Array<X>)"
-      - "Semantic error ESE0127: No matching call signature for meth(Array<X>, Y<X>)"
       - "Semantic error ESE0046: Type 'Y<X>' is not compatible with type 'Array<X>|null' at index 2"
       - "Syntax error ESY63526: Expression to initialize array element is missed."
 
@@ -147,7 +144,6 @@ cases:
       }
     stdout:
       - "Semantic error ESE0275: I is an interface therefore cannot be instantiated."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
 
   #14
   - use: |-
@@ -157,6 +153,4 @@ cases:
       }
     stdout:
       - "Semantic error ESE0275: I is an interface therefore cannot be instantiated."
-      - "Semantic error ESE0127: No matching call signature for create(Int, ...)"
-      - "Semantic error ESE0127: No matching call signature for meth(Array<I>|null, Array<I>|null)"
       - "Semantic error ESE0046: Type 'Array<I>|null' is not compatible with type 'Array<I>' at index 1"

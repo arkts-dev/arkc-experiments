@@ -170,9 +170,18 @@ struct CallOperands final {
     Span<Type *const> values {};
     Type *first {nullptr};
     size_t omittedCount {0};
+    bool hasReceiver {false};
 
     size_t Prefix() const { return first != nullptr ? 1U : 0U; }
     size_t Size() const { return Prefix() + syntax.size() + values.Size() + omittedCount; }
+
+    // Neither an implicit factory nor the receiver of x.f() is a written argument.
+    size_t HiddenCount() const { return Prefix() + (hasReceiver ? 1U : 0U); }
+    size_t ArgumentNumber(size_t index) const
+    {
+        return index < HiddenCount() ? 0U : index + 1U - HiddenCount();
+    }
+
     ir::Expression *ExpressionAt(size_t index) const
     {
         if (index < Prefix()) {
@@ -1300,6 +1309,19 @@ static bool IsInvalidArgumentAsIdentifier(ir::Identifier const *identifier)
                                                     varbinder::VariableFlags::TYPE_ALIAS);
 }
 
+static std::string ExpectedArguments(Signature const *signature, size_t hidden)
+{
+    size_t const minimum = signature->MinArgCount() > hidden ? signature->MinArgCount() - hidden : 0U;
+    size_t const maximum = signature->ArgCount() > hidden ? signature->ArgCount() - hidden : 0U;
+    if (signature->HasRestParameter()) {
+        return "at least " + std::to_string(minimum) + (minimum == 1 ? " argument" : " arguments");
+    }
+    if (minimum != maximum) {
+        return std::to_string(minimum) + " to " + std::to_string(maximum) + " arguments";
+    }
+    return std::to_string(minimum) + (minimum == 1 ? " argument" : " arguments");
+}
+
 static bool CheckCallArity(Checker *checker, Signature const *signature, CallOperands arguments,
                            lexer::SourcePosition const &pos, bool report)
 {
@@ -1314,20 +1336,26 @@ static bool CheckCallArity(Checker *checker, Signature const *signature, CallOpe
     }
     if (argCount < signature->MinArgCount() || (argCount > signature->ArgCount() && !hasRestParameter)) {
         if (report) {
-            checker->LogError(diagnostic::PARAM_COUNT_MISMATCH, {signature->MinArgCount(), argCount}, pos);
+            auto const hidden = arguments.HiddenCount();
+            if (arguments.first != nullptr && signature->ArgCount() == 0) {
+                checker->LogError(diagnostic::NO_MATCHING_SIG_2, {"class factory"}, pos);
+            } else {
+                checker->LogError(diagnostic::PARAM_COUNT_MISMATCH,
+                                  {ExpectedArguments(signature, hidden), argCount - hidden}, pos);
+            }
         }
         return false;
     }
     return true;
 }
 
-static bool IsValidRestArgument(Checker *checker, ir::Expression *argument, Type *targetType, size_t index)
+static bool IsValidRestArgument(Checker *checker, ir::Expression *argument, Type *targetType, size_t number)
 {
     const auto argumentType = checker->Analyzer().CheckNode(argument);
 
     auto const invocationCtx = checker::InvocationContext(
         checker->Relation(), argument, argumentType, targetType, argument->Start(),
-        {{diagnostic::REST_PARAM_INCOMPAT_AT, {argumentType, targetType, index + 1}}});
+        {{diagnostic::REST_PARAM_INCOMPAT_AT, {argumentType, targetType, number}}});
 
     bool result = invocationCtx.IsInvocable();
     // Clear preferred type if invocation fails, similar to spread elements
@@ -1416,8 +1444,9 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature const *subst
         ES2PANDA_ASSERT(preferredType != nullptr);
         if (argument == nullptr) {
             auto *type = arguments.ValueAt(checker, index);
+            auto const number = arguments.ArgumentNumber(index);
             if (!InvocationContext(checker->Relation(), nullptr, type, preferredType, position,
-                                   {{diagnostic::REST_PARAM_INCOMPAT_AT, {type, preferredType, index + 1}}})
+                                   {{diagnostic::REST_PARAM_INCOMPAT_AT, {type, preferredType, number}}})
                      .IsInvocable()) {
                 return false;
             }
@@ -1428,7 +1457,7 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature const *subst
         }
 
         if (!argument->IsSpreadElement()) {
-            if (!IsValidRestArgument(checker, argument, preferredType, index)) {
+            if (!IsValidRestArgument(checker, argument, preferredType, arguments.ArgumentNumber(index))) {
                 return false;
             }
             continue;
@@ -1458,16 +1487,21 @@ bool IsSignatureAccessible(Signature const *sig, ObjectType const *containingCla
     return false;
 }
 
+static bool NeedsArgumentContext(ir::Expression const *argument)
+{
+    return argument->IsArrowFunctionExpression() || argument->IsObjectExpression() || argument->IsArrayExpression() ||
+           argument->IsConditionalExpression();
+}
+
 static void CheckRejectedArguments(Checker *checker, ArenaVector<ir::Expression *> const &arguments)
 {
-    // LEGACY rejected trials can discard independent diagnostics, such as a
-    // bad assignment in a constructor's callback. Run recovery outside the
-    // executable flow until trials can retain those diagnostics themselves.
+    // A rejection can leave later arguments unchecked. Keep independent errors,
+    // but do not infer a callback or object literal without a parameter type.
     auto &analyzer = checker->Analyzer();
     FlowScope flow(analyzer, analyzer.State().ForkForTrial());
     ArgumentInferenceScope::Trial conversions(analyzer);
     for (auto *argument : arguments) {
-        if (!argument->IsArrowFunctionExpression()) {
+        if (!NeedsArgumentContext(argument)) {
             analyzer.CheckNode(argument);
         }
     }
@@ -1526,7 +1560,13 @@ void Checker::LogSignatureMismatch(Span<Signature const *const> signatures,
 Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)
 {
     const ArenaVector<ir::Expression *> &arguments = expr->GetArguments();
-    auto match = MatchOrderSignatures(type->LookupConstructors(this, expr), arguments, expr, "construct");
+    auto constructors = type->LookupConstructors(this, expr);
+    if (constructors.Empty()) {
+        LogError(diagnostic::NO_SUCH_CTOR_SIG, {type}, expr->Start());
+        CheckRejectedArguments(this, arguments);
+        return nullptr;
+    }
+    auto match = MatchOrderSignatures(constructors, arguments, expr, "construct");
     return match ? match->applied : nullptr;
 }
 
@@ -2009,7 +2049,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
                                                      util::StringView name = util::StringView())
 {
     Signature const *notVisibleSignature = nullptr;
-    bool hasArityMatch = false;
+    bool diagnosed = false;
 
     const ir::TSTypeParameterInstantiation *typeArguments =
         expr->IsCallExpression() ? expr->AsCallExpression()->TypeParams() : nullptr;
@@ -2053,14 +2093,11 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
             continue;
         }
         const auto omitted = trailing != nullptr ? sig->ArgCount() - sourceArity - 1U : 0U;
-        CallOperands callOperands {operands, source.values, source.first, omitted};
+        CallOperands callOperands {operands, source.values, source.first, omitted, source.hasReceiver};
         if (!CheckCallArity(checker, sig, callOperands, pos, reportErrorsWhileChecking)) {
-            if (trailingCall != nullptr && reportErrorsWhileChecking) {
-                return std::nullopt;
-            }
+            diagnosed = reportErrorsWhileChecking;
             continue;
         }
-        hasArityMatch = true;
         ArgumentInferenceScope::Trial conversions(checker->Analyzer());
         InferMatchContext diagnostics(checker, expr->Range(), reportErrorsWhileChecking);
         std::optional<FlowState> entry;
@@ -2094,36 +2131,38 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
             if (match.has_value()) {
                 return SignatureMatch {sig, match->applied};
             }
-        } else if (trailingCall != nullptr && diagnostics.HasErrors()) {
-            return std::nullopt;
+        } else {
+            diagnosed = diagnostics.HasErrors();
         }
-    };
+    }
 
     if (check == CallCheck::PROBE) {
         return std::nullopt;
     }
-    if (notVisibleSignature != nullptr) {
-        checker->LogError(diagnostic::SIG_INVISIBLE, {notVisibleSignature->Function()->Id()->Name(), notVisibleSignature}, pos);
+    if (notVisibleSignature != nullptr && !diagnosed) {
+        checker->LogError(diagnostic::SIG_INVISIBLE,
+                          {notVisibleSignature->Function()->Id()->Name(), notVisibleSignature}, pos);
+        return std::nullopt;
     }
-    if (!failedLiteralDiagnostics.empty()) {
+    if (!diagnosed && !failedLiteralDiagnostics.empty()) {
         for (auto &diag : failedLiteralDiagnostics) {
             checker->DiagnosticEngine().InsertLog(std::move(diag));
         }
         return std::nullopt;
     }
     if (trailingCall != nullptr) {
-        if (notVisibleSignature == nullptr) {
+        if (!diagnosed) {
             checker->LogError(diagnostic::NO_SUCH_SIG_WITH_TRAILING_LAMBDA, {}, pos);
         }
         return std::nullopt;
     }
 
     if (!signatureKind.empty()) {
-        if (hasArityMatch) {
-            CheckRejectedArguments(checker, arguments);
+        CheckRejectedArguments(checker, arguments);
+        if (!diagnosed) {
+            LogOverloadMismatch(checker, signatures, arguments, pos, signatureKind,
+                                name.Empty() ? GetInvocationTargetName(expr) : name, source.first != nullptr);
         }
-        LogOverloadMismatch(checker, signatures, arguments, pos, signatureKind,
-                            name.Empty() ? GetInvocationTargetName(expr) : name, source.first != nullptr);
     }
 
     return std::nullopt;
@@ -2148,10 +2187,11 @@ std::optional<SignatureMatch> Checker::FirstMatchSignatures(Span<Signature const
                                                             const ArenaVector<ir::Expression *> &arguments,
                                                             ir::CallExpression *expr, CallCheck check)
 {
-    if (expr->TrailingLambda() == nullptr) {
-        return MatchSignatures(this, signatures, {arguments}, expr, "call", nullptr, check);
-    }
-    return MatchSignatures(this, signatures, {arguments}, expr, {}, expr, check);
+    CallOperands operands {arguments};
+    operands.hasReceiver = expr->Callee()->IsMemberExpression() && !arguments.empty() &&
+                           arguments.front() == expr->Callee()->AsMemberExpression()->Object();
+    auto *trailing = expr->TrailingLambda() == nullptr ? nullptr : expr;
+    return MatchSignatures(this, signatures, operands, expr, trailing == nullptr ? "call" : "", trailing, check);
 }
 
 std::optional<SignatureMatch> MatchClassCall(Checker *checker, MethodType *method, ir::CallExpression *call,
@@ -2548,8 +2588,7 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
         checker->ExpectedType(argument) != paramType) {
         DiscardExpressionTrial(checker, argument);
     }
-    if (argument->IsArrowFunctionExpression() || argument->IsObjectExpression() || argument->IsArrayExpression() ||
-        argument->IsConditionalExpression()) {
+    if (NeedsArgumentContext(argument)) {
         // Keep the entire applied callback type, including alternative signatures.
         checker->Expect(argument, paramType);
     }
@@ -2565,6 +2604,14 @@ static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *arg
     }
 
     return true;
+}
+
+static std::optional<util::DiagnosticWithParams> ArgumentMismatch(Type *source, Type *target, size_t number)
+{
+    if (number == 0) {
+        return {{diagnostic::INVALID_ASSIGNMNENT_2, {source, target}}};
+    }
+    return {{diagnostic::TYPE_MISMATCH_AT_IDX, {source, target, number}}};
 }
 
 static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature const *substitutedSig,
@@ -2587,9 +2634,10 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature con
             }
             argumentType = checker->Analyzer().CheckNode(argument);
         }
+        auto const number = arguments.ArgumentNumber(index);
         if (!InvocationContext(checker->Relation(), argument, argumentType, targetType,
                                argument == nullptr ? position : argument->Start(),
-                               {{diagnostic::TYPE_MISMATCH_AT_IDX, {argumentType, targetType, index + 1}}})
+                               ArgumentMismatch(argumentType, targetType, number))
                  .IsInvocable()) {
             return false;
         }

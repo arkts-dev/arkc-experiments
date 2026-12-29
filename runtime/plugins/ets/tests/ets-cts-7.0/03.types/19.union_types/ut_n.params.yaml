@@ -242,7 +242,7 @@ cases:
       use: |-
           arktest.assertNE(foo<UT>(new Object()), 'C')  // CTE: wrong argument type
       stdout: |-
-          "Semantic error ESE0127: No matching call signature for foo(Object)"
+          "Semantic error ESE0046: Type 'Object' is not compatible with type 'B|C' at index 1"
 
     - decl: |-
           function foo(p: boolean|int): string {
@@ -251,7 +251,7 @@ cases:
       use: |-
           arktest.assertNE(foo(42.5), 'B')  // CTE: wrong argument type
       stdout: |-
-          "Semantic error ESE0127: No matching call signature for foo(Double)"
+          "Semantic error ESE0046: Type 'Double' is not compatible with type 'Boolean|Int' at index 1"
 
     # Wrong comparing
     - decl: |-

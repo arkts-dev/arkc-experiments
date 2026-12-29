@@ -64,7 +64,7 @@ cases:
           return 1;
       }
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for foo(Array<X>, Array<X>)"
+      "Semantic error ESE0046: Type 'Array<X>' is not compatible with type 'Array<J>' at index 1"
 
   - use: |-
       let v: Color[] = [Color.Red]
@@ -73,13 +73,13 @@ cases:
       }
     bound: ' extends Object'
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for foo(Array<Color>, Array<Color>)"
+      "Semantic error ESE0046: Type 'Array<Color>' is not compatible with type 'Array<Size>' at index 1"
 
   - use: |-
       let v = new X[0](new X())
       arktest.assertEQ(foo <X[]> (v, new Y<X>[0](new Y<X>())), v)
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for foo(Array<X>, Array<Y<X>>)"
+      "Semantic error ESE0046: Type 'Array<Y<X>>' is not compatible with type 'Array<X>' at index 2"
 
   # type argument is alias
   - use: |-
@@ -111,7 +111,7 @@ cases:
     decl: |-
       type B = Y<X>[]|null
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for foo(Array<X>, Array<Y<X>>)"
+      "Semantic error ESE0046: Type 'Array<X>' is not compatible with type 'Array<Y<X>>|null' at index 1"
 
   - use: |-
       let v = new X[0](new X())
@@ -119,7 +119,7 @@ cases:
     decl: |-
       type B = X[]|null
     stdout: |-
-      "Semantic error ESE0127: No matching call signature for foo(Array<X>, Array<Y<X>>)"
+      "Semantic error ESE0046: Type 'Array<Y<X>>' is not compatible with type 'Array<X>|null' at index 2"
 
   # use interface to create array
   - use: |-

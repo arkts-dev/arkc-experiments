@@ -16,7 +16,7 @@
 /*---
 desc: Test the array index typedArray.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0251: Cannot find index access method with the required signature."
+expected_out: "Semantic error ESE0046: Type 'Uint8Array' is not compatible with type 'Int' at index 1"
 ---*/
 
 function main(): void {

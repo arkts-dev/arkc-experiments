@@ -45,6 +45,5 @@ export class MathSpectralNorm {
 /* @@? 19:31 Error Semantic error ESE0143: Unresolved reference i */
 /* @@? 21:14 Error Semantic error ESE0143: Unresolved reference v */
 /* @@? 21:21 Error Semantic error ESE0143: Unresolved reference v */
-/* @@? 24:12 Error Semantic error ESE0127: No matching call signature for sqrt(...) */
 /* @@? 24:17 Error Semantic error ESE0143: Unresolved reference vbv */
 /* @@? 24:23 Error Semantic error ESE0143: Unresolved reference vv */

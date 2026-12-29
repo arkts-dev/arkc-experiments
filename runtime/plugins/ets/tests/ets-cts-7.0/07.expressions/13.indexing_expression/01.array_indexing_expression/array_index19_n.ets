@@ -16,7 +16,7 @@
 /*---
 desc: Test the array index is an array of mixed types allowed. Can mixed type arrays be assigned to other types?
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0251: Cannot find index access method with the required signature."
+expected_out: "Semantic error ESE0046: Type 'Boolean' is not compatible with type 'Double|String' at index 2"
 ---*/
 
 function main(): void {

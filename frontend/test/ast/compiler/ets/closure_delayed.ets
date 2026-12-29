@@ -17,10 +17,9 @@ class Item { readNumber(): int { return 1; } }
 function retain(f: () => int): () => int { return f; }
 function read(value: Item | undefined): int {
     if (value == undefined) { return 0; }
-    const f = /* @@ call */retain((): int => /* @@ captured */value.readNumber());
+    const f = retain((): int => /* @@ captured */value.readNumber());
     value = undefined;
     return /* @@ invalid */f();
 }
 
 /* @@@ captured Error Semantic error ESE0010: Value is possibly nullish. */
-/* @@@ call Error Semantic error ESE0127: No matching call signature for retain((() => Int)) */

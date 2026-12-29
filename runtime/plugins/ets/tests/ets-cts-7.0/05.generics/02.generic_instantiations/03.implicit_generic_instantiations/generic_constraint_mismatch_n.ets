@@ -18,7 +18,7 @@ desc: >-
     If inferred type argument does not satisfy the type parameter constraint,
     then a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0127: No matching call signature for f(X)"
+expected_out: "Semantic error ESE0228: Type argument 'X' should be a subtype of 'A' constraint"
 ---*/
 
 class A {}

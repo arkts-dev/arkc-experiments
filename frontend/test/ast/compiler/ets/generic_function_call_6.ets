@@ -23,4 +23,3 @@ function main() {
 }
 
 /* @@? 22:19 Error Semantic error ESE0228: Type argument 'B' should be a subtype of 'A' constraint */
-/* @@? 22:19 Error Semantic error ESE0127: No matching call signature for fn() */

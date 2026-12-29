@@ -84,26 +84,17 @@ function foo6<T>() {
 }
 
 
-/* @@? 18:5 Error Semantic error ESE0127: No matching call signature for create(Int, ...) */
 /* @@? 18:14 Error Semantic error ESE0292: This expression is not constructible. */
-/* @@? 22:5 Error Semantic error ESE0127: No matching call signature for create(Int, ...) */
 /* @@? 22:14 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 23:5 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 24:1 Error Syntax error ESY63526: Expression to initialize array element is missed. */
-/* @@? 31:5 Error Semantic error ESE0127: No matching call signature for create(Int, ...) */
 /* @@? 31:14 Error Semantic error ESE0292: This expression is not constructible. */
-/* @@? 35:5 Error Semantic error ESE0127: No matching call signature for create(Int, ...) */
 /* @@? 35:14 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 40:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
-/* @@? 41:5 Error Semantic error ESE0127: No matching call signature for create(Int, ...) */
 /* @@? 41:14 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 42:9 Error Semantic error ESE0371: Cannot find type 'U'. */
 /* @@? 42:18 Error Semantic error ESE0371: Cannot find type 'U'. */
-/* @@? 76:9 Error Semantic error ESE0127: No matching call signature for create(Int, undefined) */
 /* @@? 76:30 Error Semantic error ESE0046: Type 'undefined' is not compatible with type '[T|undefined]' at index 2 */
-/* @@? 77:9 Error Semantic error ESE0127: No matching call signature for create(Int, Int) */
 /* @@? 77:24 Error Semantic error ESE0046: Type 'Int' is not compatible with type '[T|Int]' at index 2 */
-/* @@? 82:5 Error Semantic error ESE0127: No matching call signature for create(Int, undefined) */
 /* @@? 82:26 Error Semantic error ESE0046: Type 'undefined' is not compatible with type '[T|undefined]' at index 2 */
-/* @@? 83:5 Error Semantic error ESE0127: No matching call signature for create(Int, Object) */
 /* @@? 83:23 Error Semantic error ESE0046: Type 'Object' is not compatible with type '[T|Object]' at index 2 */

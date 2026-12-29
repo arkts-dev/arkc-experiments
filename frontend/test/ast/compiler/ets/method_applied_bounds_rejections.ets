@@ -32,10 +32,7 @@ class CannotWeaken<T> {
     wrong<U extends T>(value: T): U { return /* @@ weaken */value; }
 }
 
-/* @@@ text Error Semantic error ESE0127: No matching call signature for take(Int) */
 /* @@@ text Error Semantic error ESE0228: Type argument 'Int' should be a subtype of 'String' constraint */
-/* @@@ integer Error Semantic error ESE0127: No matching call signature for take(String) */
 /* @@@ integer Error Semantic error ESE0228: Type argument 'String' should be a subtype of 'Int' constraint */
-/* @@@ recursive Error Semantic error ESE0127: No matching call signature for recursive(IntTag) */
 /* @@@ recursive Error Semantic error ESE0228: Type argument 'IntTag' should be a subtype of 'Tagged<String,IntTag>' constraint */
 /* @@@ weaken Error Semantic error ESE0091: Type 'T' is not compatible with the enclosing method's return type 'U' */

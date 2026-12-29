@@ -16,9 +16,9 @@ cases:
     - use: |-
         foo<number>(null, 1)
       stdout: |-
-        "Semantic error ESE0127: No matching call signature for foo(null, Int)"
+        "Semantic error ESE0046: Type 'null' is not compatible with type 'Double' at index 1"
     - use: |-
         let a = 42
         foo<number>(a, new Object())
       stdout: |-
-        "Semantic error ESE0127: No matching call signature for foo(Int, Object)"
+        "Semantic error ESE0046: Type 'Object' is not compatible with type 'Double' at index 2"

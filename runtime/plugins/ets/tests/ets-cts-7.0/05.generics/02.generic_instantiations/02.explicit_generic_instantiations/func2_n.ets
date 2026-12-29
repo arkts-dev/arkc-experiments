@@ -18,7 +18,7 @@ desc: >-
     An explicit generic instantiation is a language construct, which provides a list of type arguments
     that specify real types or type parameters to substitute corresponding type parameters of a generic.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0127: No matching call signature for foo(Int)"
+expected_out: "Semantic error ESE0273: Expected 0 type arguments, got 1 ."
 ---*/
 
 function foo(n: number) {}

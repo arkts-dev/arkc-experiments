@@ -19,8 +19,7 @@ desc: >-
     Member or constructor with private modifier can be accessed only within their declaring class.
 tags: [negative, compile-only]
 expected_out:
-  - "Semantic error ESE0124: Expected 1 arguments, got 2."
-  - "Semantic error ESE0127: No matching construct signature for private_constructor_access_out_class_n.A(2, 3)"
+  - "Semantic error ESE0124: Expected 1 argument, got 2."
 ---*/
 
 class A {

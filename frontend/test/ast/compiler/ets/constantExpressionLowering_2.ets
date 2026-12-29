@@ -17,6 +17,4 @@ enum CCCCCCCCC {}
 
 CCCCCCCCC[foo()].foo();
 
-/* @@? 18:1 Error Semantic error ESE0127: No matching indexing signature for $_get(...) */
-/* @@? 18:11 Error Semantic error ESE0251: Cannot find index access method with the required signature. */
 /* @@? 18:11 Error Semantic error ESE0143: Unresolved reference foo */

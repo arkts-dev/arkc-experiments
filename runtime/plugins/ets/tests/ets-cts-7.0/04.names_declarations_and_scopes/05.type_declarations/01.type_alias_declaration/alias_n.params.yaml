@@ -96,7 +96,7 @@ cases:
       use: |-
           let v: Fields = new Axis[6];
           let ok = v.length == 6;
-      expected_out: "Semantic error ESE0127: No matching construct signature for alias_n_16.Axis()"
+      expected_out: "Semantic error ESE0204: Type 'Axis' has no accessible constructor."
 
     - defs: |-
         type TStringAlias? = String | undefined

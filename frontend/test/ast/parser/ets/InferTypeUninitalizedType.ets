@@ -30,5 +30,4 @@ function main() {
     foo(a);
 }
 
-/* @@? 30:5 Error Semantic error ESE0127: No matching call signature for foo(A<Double>) */
 /* @@? 30:5 Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'foo'. Specify the type argument explicitly. */

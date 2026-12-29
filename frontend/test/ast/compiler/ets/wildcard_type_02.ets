@@ -24,11 +24,10 @@ function foo(obj: object) {
         let o1: X<C> = /* @@ label1 */obj;				// CTE
         let o2: X<never> = obj;					// OK
 
-        /* @@ label2 */obj.write(/* @@ label3 */new C());		// CTE
+        obj.write(/* @@ label3 */new C());		// CTE
     }
 }
 
 
 /* @@@ label1 Error Semantic error ESE0318: Type 'X<never>' cannot be assigned to type 'X<C>' */
-/* @@@ label2 Error Semantic error ESE0127: No matching call signature for write(C) */
 /* @@@ label3 Error Semantic error ESE0046: Type 'C' is not compatible with type 'never' at index 1 */

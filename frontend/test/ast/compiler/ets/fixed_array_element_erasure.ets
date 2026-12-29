@@ -56,9 +56,9 @@ function testArrow(x: () => void): boolean { return x instanceof /* @@ arrowTest
 /* @@@ arrowTest Error Semantic error ESE18871: Cannot check for an instance of erased type '(() => undefined)'. */
 
 function optionalCallback(xs: FixedArray<int | undefined>): void {
-    /* @@ callback */forEach(/* @@ input */xs, (n: int | undefined) => {});
+    forEach(/* @@ input */xs, (n: int | undefined) => {});
 }
-/* @@@ callback Error Semantic error ESE0127: No matching call signature for forEach(FixedArray<(Int|undefined)>, ...) */
+
 /* @@@ input Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'ValueArray<Char>' at index 1 */
 
 function invalidFill(): void {
@@ -68,8 +68,8 @@ function invalidFill(): void {
 class Entry {}
 function consume(x: FixedArray<Entry>): void {}
 function consume(x: Object): void {}
-function rejectedArgument(): void { /* @@ badCall */consume(/* @@ unfilledArgument */new FixedArray<Entry>(1)); }
-/* @@@ badCall Error Semantic error ESE0127: No matching call signature for consume(...) */
+function rejectedArgument(): void { consume(/* @@ unfilledArgument */new FixedArray<Entry>(1)); }
+
 /* @@@ unfilledArgument Error Semantic error ESE461884: Unfilled FixedArray requires element type 'Entry|undefined', got 'Entry'. */
 
 function pack<T extends Object>(...values: FixedArray<T>): FixedArray<T> { return values; }

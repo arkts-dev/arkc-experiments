@@ -22,18 +22,13 @@ function makeTuple<T extends [float, float]>(x: T): T { return x; }
 function makeLambda<T extends (x: string) => int>(f: T): T { return f; }
 
 const n = /* @@ numeric */keep(16777217);
-const obj = /* @@ object */makeObject(/* @@ composite */{ text: "ok" });
+const obj = makeObject(/* @@ composite */{ text: "ok" });
 const array = /* @@ array */makeArray([1, 2]);
 const tuple = /* @@ tuple */makeTuple([1, 2]);
 const lambda = /* @@ lambda */makeLambda(x => x.length);
 
-/* @@@ numeric Error Semantic error ESE0127: No matching call signature for keep(Int) */
 /* @@@ numeric Error Semantic error ESE0228: Type argument 'Int' should be a subtype of 'Float' constraint */
-/* @@@ object Error Semantic error ESE0127: No matching call signature for makeObject(...) */
 /* @@@ composite Error Semantic error ESE0062: need to specify target type for class composite */
-/* @@@ array Error Semantic error ESE0127: No matching call signature for makeArray(Array<Int>) */
 /* @@@ array Error Semantic error ESE0228: Type argument 'Array<Int>' should be a subtype of 'Array<Float>' constraint */
-/* @@@ tuple Error Semantic error ESE0127: No matching call signature for makeTuple(Array<Int>) */
 /* @@@ tuple Error Semantic error ESE0228: Type argument 'Array<Int>' should be a subtype of '[Float, Float]' constraint */
-/* @@@ lambda Error Semantic error ESE0127: No matching call signature for makeLambda(...) */
 /* @@@ lambda Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'makeLambda'. Specify the type argument explicitly. */

@@ -18,7 +18,7 @@
 desc: >-
     Index expression for string indexing must be of one of integer types, namely byte, short, or int.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0251: Cannot find index access method with the required signature."
+expected_out: "Semantic error ESE0046: Type '{{c.actual}}' is not compatible with type 'Int' at index 1"
 ---*/
 
 let str: string = "abcdefg";

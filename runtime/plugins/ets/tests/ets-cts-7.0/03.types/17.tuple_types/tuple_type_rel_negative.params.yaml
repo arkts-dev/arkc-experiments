@@ -142,7 +142,6 @@ cases:
     # Covariant parameter passing should fail
     - desc: Tuple covariant parameter passing should fail
       expected_out: |-
-          Semantic error ESE0127: No matching call signature for takeTupleObject([String])
           Semantic error ESE0046: Type '[String]' is not compatible with type '[Object]' at index 1
       decl: |-
           function takeTupleObject(t: [Object]): string {

@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: A subclass cannot call a superclass constructor that is private.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0128: No matching call signature"
+expected_out: "Semantic error ESE0204: Type 'A' has no accessible constructor."
 ---*/
 
 class A {

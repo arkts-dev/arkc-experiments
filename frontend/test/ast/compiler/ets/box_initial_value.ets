@@ -17,5 +17,4 @@ import { Box } from "arkruntime";
 
 function empty(): Box<string> { return /* @@ empty */new Box<string>(); }
 
-/* @@@ empty Error Semantic error ESE0124: Expected 1 arguments, got 0. */
-/* @@@ empty Error Semantic error ESE0127: No matching construct signature for arkruntime.Box() */
+/* @@@ empty Error Semantic error ESE0124: Expected 1 argument, got 0. */

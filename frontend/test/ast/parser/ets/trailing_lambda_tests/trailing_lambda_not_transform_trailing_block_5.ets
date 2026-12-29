@@ -23,6 +23,5 @@ function main(): void {
     new A() { console.print(2); }; // It is forbidden to extend a class by an anonymous class
 }
 
-/* @@? 23:5 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
-/* @@? 23:5 Error Semantic error ESE0127: No matching construct signature for trailing_lambda_not_transform_trailing_block_5.A() */
+/* @@? 23:5 Error Semantic error ESE0124: Expected 1 argument, got 0. */
 /* @@? 23:13 Error Syntax error ESY0227: Unexpected token '{'. */

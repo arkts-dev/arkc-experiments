@@ -18,7 +18,6 @@ class InferenceCell<T> {
     constructor(value: T) { this.value = value; }
 }
 function same<T>(first: InferenceCell<T>, second: InferenceCell<T>): T { return first.value; }
-function read(first: InferenceCell<string>, second: InferenceCell<int>): Any { return /* @@ call */same(first, /* @@ second */second); }
+function read(first: InferenceCell<string>, second: InferenceCell<int>): Any { return same(first, /* @@ second */second); }
 
-/* @@@ call Error Semantic error ESE0127: No matching call signature for same(InferenceCell<String>, InferenceCell<Int>) */
 /* @@@ second Error Semantic error ESE0046: Type 'InferenceCell<Int>' is not compatible with type 'InferenceCell<String>' at index 2 */

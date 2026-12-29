@@ -34,11 +34,7 @@ new A().field++;
 ++new A().field;
 
 
-/* @@? 31:1 Error Semantic error ESE0127: No matching call signature for field(A, Int) */
 /* @@? 31:1 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1 */
-/* @@? 32:1 Error Semantic error ESE0127: No matching call signature for field(A, Int) */
 /* @@? 32:1 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1 */
-/* @@? 33:1 Error Semantic error ESE0127: No matching call signature for field(A, Int) */
 /* @@? 33:1 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1 */
-/* @@? 34:1 Error Semantic error ESE0127: No matching call signature for field(A, Int) */
 /* @@? 34:3 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1 */

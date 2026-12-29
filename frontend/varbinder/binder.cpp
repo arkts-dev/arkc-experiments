@@ -602,8 +602,16 @@ void Binder::BuildClassDefinitionImpl(ir::ClassDefinition *classDef)
     auto classCtx = LexicalScope<ClassScope>::Enter(this, classDef->Scope()->AsClassScope());
 
     if (classDef->IsEnumTransformed()) {
-        // The implicit base belongs to std.core, even inside a namespace that declares its own Enum.
-        ResolveReferenceForScope(classDef->Super(), Program()->GlobalScope());
+        // A conflicting user declaration must never become the generated superclass.
+        auto *base = classDef->Super()->AsTypeReference()->Part()->GetIdent();
+        auto *scope = Program()->GlobalScope();
+        auto *builtin = scope->Prelude()->FindLocal(base->Name(), ResolveBindingOptions::ALL);
+        if (builtin != nullptr) {
+            base->SetVariable(builtin);
+        } else {
+            // std.core itself declares Enum.
+            ResolveReferenceForScope(base, scope);
+        }
     } else if (classDef->Super() != nullptr) {
         ResolveReference(classDef->Super());
     }
@@ -634,11 +642,6 @@ void Binder::BuildClassDefinitionImpl(ir::ClassDefinition *classDef)
                 fieldVar->AddFlag(VariableFlags::INIT_IN_STATIC_BLOCK);
             } else if (!fieldVar->Declaration()->Node()->HasAnyModifier(ir::ModifierFlags::DEFINITE)) {
                 fieldVar->AddFlag(VariableFlags::INITIALIZED);
-            }
-
-            if ((fieldVar->Declaration()->IsConstDecl() || fieldVar->Declaration()->IsReadonlyDecl()) &&
-                prop->Value() == nullptr) {
-                fieldVar->AddFlag(VariableFlags::EXPLICIT_INIT_REQUIRED);
             }
         } else {
             ES2PANDA_ASSERT(GetContext()->diagnosticEngine->IsAnyError());

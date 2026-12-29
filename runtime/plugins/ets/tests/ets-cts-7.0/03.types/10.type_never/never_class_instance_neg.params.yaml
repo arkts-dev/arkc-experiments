@@ -44,7 +44,6 @@ types:
       stdout:
         - "Semantic error ESE132307: Class 'never' cannot be used as object"
         - "Semantic error ESE0122: Class name can't be the argument of function or method."
-        - "Semantic error ESE0127: No matching call signature for create(Int, never)"
 
     #6
     - use: |-
@@ -61,7 +60,7 @@ types:
           let x: Array<never> = new Array<never>()
           x.push(null)
       stdout: |-
-          "Semantic error ESE0127: No matching call signature for push(null)"
+          "Semantic error ESE0323: Type 'null' is not compatible with rest parameter type 'never' at index 1"
     #9
     - use: |-
           let x: [number, never] = [1, null]

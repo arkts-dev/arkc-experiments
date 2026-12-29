@@ -139,7 +139,6 @@ enum class VariableFlags : uint64_t {
     TYPE_PARAMETER = 1U << 14U,
     STATIC = 1U << 15U,
     CLASS = 1U << 16U,
-    EXPLICIT_INIT_REQUIRED = 1U << 17U,
     PUBLIC = 1U << 18U,
     PROTECTED = 1U << 19U,
     PRIVATE = 1U << 20U,

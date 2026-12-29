@@ -16,5 +16,4 @@
 let foo: (P: string, Q: string) => void
 
 foo((value: Object): void => { }, (err: Error): void => { })
-
-/* @@? 18:1 Error Semantic error ESE0127: No matching call signature for (((p1: Object) => undefined), ...) */
+/* @@? 18:5 Error Semantic error ESE0046: Type '((p1: Object) => undefined)' is not compatible with type 'String' at index 1 */

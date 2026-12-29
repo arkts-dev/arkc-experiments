@@ -20,7 +20,7 @@ desc: >-
     (link to parameterized types), and none of the type arguments may be wildcard type arguments,
     or a compile-time error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0179: Interface expected here."
+expected_out: "Syntax error ESY0122: Identifier expected."
 ---*/
 
 interface A<T> { }

@@ -24,5 +24,4 @@ function main(){
     new A()
 }
 
-/* @@? 24:5 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
-/* @@? 24:5 Error Semantic error ESE0127: No matching construct signature for overload_for_named_constructor.A() */
+/* @@? 24:5 Error Semantic error ESE0124: Expected 1 to 2 arguments, got 0. */

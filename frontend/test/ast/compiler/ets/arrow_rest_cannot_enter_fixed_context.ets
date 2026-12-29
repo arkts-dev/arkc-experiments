@@ -22,8 +22,6 @@ function reject(value: (...items: [int, int]) => int): void {
     let copy: FixedPair = value;
 }
 
-/* @@? 20:5 Error Semantic error ESE0127: No matching call signature for consume(((...p1: [Int, Int]) => Int)) */
 /* @@? 20:13 Error Semantic error ESE0046: Type '((...p1: [Int, Int]) => Int)' is not compatible with type '((p1: Int, p2: Int) => Int)' at index 1 */
-/* @@? 21:5 Error Semantic error ESE0127: No matching construct signature for arrow_rest_cannot_enter_fixed_context.Holder(((...p1: [Int, Int]) => Int)) */
 /* @@? 21:16 Error Semantic error ESE0046: Type '((...p1: [Int, Int]) => Int)' is not compatible with type '((p1: Int, p2: Int) => Int)' at index 1 */
 /* @@? 22:27 Error Semantic error ESE0318: Type '((...p1: [Int, Int]) => Int)' cannot be assigned to type '((p1: Int, p2: Int) => Int)' */

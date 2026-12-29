@@ -28,9 +28,8 @@ class Message { text: string = ""; }
 function first<T>(value: T, example: T): T { return value; }
 
 function readMessage(): Message {
-    return /* @@ no_context_call */first(/* @@ no_context_literal */{text: "ok"}, new Message());
+    return first(/* @@ no_context_literal */{text: "ok"}, new Message());
 }
 
 /* @@@ cleared Error Semantic error ESE0091: Type 'undefined' is not compatible with the enclosing method's return type 'String' */
-/* @@@ no_context_call Error Semantic error ESE0127: No matching call signature for first(..., Message) */
 /* @@@ no_context_literal Error Semantic error ESE0062: need to specify target type for class composite */

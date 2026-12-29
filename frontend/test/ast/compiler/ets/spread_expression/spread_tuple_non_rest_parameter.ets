@@ -32,4 +32,4 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for foo2(...a_tuple) */
+/* @@@ label Error Semantic error ESE44192: The function or method being called needs a rest parameter to accept arguments passed via the spread operator. */

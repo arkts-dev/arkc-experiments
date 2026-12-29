@@ -27,7 +27,5 @@ class Test {
 }
 
 
-/* @@? 20:9 Error Semantic error ESE0127: No matching call signature for baz(Test, Int) */
 /* @@? 20:24 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 2 */
-/* @@? 23:9 Error Semantic error ESE0127: No matching call signature for baz(Test, Int) */
 /* @@? 23:21 Error Semantic error ESE0046: Type 'Int' is not compatible with type 'String' at index 2 */

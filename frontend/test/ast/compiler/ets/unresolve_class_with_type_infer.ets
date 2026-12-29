@@ -21,4 +21,3 @@ foo({})
 
 /* @@? 16:36 Error Semantic error ESE0371: Cannot find type 'A'. */
 /* @@? 20:1 Error Semantic error ESE0127: No matching call signature for foo(...) */
-/* @@? 20:5 Error Semantic error ESE0062: need to specify target type for class composite */

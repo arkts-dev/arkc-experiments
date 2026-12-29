@@ -25,7 +25,5 @@ nestedNonNull<Object | null | undefined, Object | undefined>(undefined);
 
 function main(): void {}
 
-/* @@? 23:1 Error Semantic error ESE0127: No matching call signature for nestedNonNull(null) */
 /* @@? 23:57 Error Semantic error ESE0046: Type 'null' is not compatible with type 'Object' at index 1 */
-/* @@? 24:1 Error Semantic error ESE0127: No matching call signature for nestedNonNull(undefined) */
 /* @@? 24:62 Error Semantic error ESE0046: Type 'undefined' is not compatible with type 'Object' at index 1 */

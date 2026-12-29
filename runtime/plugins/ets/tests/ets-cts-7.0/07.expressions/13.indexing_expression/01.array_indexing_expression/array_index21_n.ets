@@ -16,7 +16,7 @@
 /*---
 desc: Test the array index Errors in complex type conversions.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0251: Cannot find index access method with the required signature."
+expected_out: "Semantic error ESE0046: Type 'NonNumeric' is not compatible with type 'Int' at index 1"
 ---*/
 
 class NonNumeric {}

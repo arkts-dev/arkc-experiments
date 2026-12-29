@@ -74,6 +74,67 @@ class B extends A {
 }""")
     assert codes(output) == ["ESE52491"], output
 
+    check_mandatory(root, "ESE1049305", "test/xts/acts/override.ets",
+                    "class A { x: int = 0 }\nclass B extends A {\nx: int\n}", 2)
+    output = compile_source(root / "shadow.ets", """class A { x: int = 0 }
+class B extends A {
+    x: int
+    constructor() { let x = 1; x = 2 }
+}""")
+    assert codes(output) == ["ESE1049305"], output
+
+    output = compile_source(root / "constructors.ets", """class A {
+    x: string
+    constructor() {}
+    constructor(y: int) {}
+}""")
+    assert codes(output) == ["ESE0280"], output
+
+    helpers = """class A {
+    x: string
+    static y: string
+    constructor() { this.init() }
+    private init(): void { this.x = "ok" }
+    static { A.initY() }
+    static initY(): void { A.y = "ok" }
+}"""
+    normal = compile_source(root / "helpers.ets", helpers, succeeds=True)
+    strict = compile_source(root / "strict/helpers.ets", helpers, "--warnings-as-errors")
+    assert normal == strict and codes(normal) == ["W0280", "W0280"], (normal, strict)
+
+    output = compile_source(root / "partial.ets", """class A {
+    x: string
+    constructor(b: boolean) { if (b) { this.x = "ok" } }
+}""", succeeds=True)
+    assert codes(output) == ["W0280"], output
+
+    output = compile_source(root / "after_call.ets", """class A {
+    x: string
+    constructor() {
+        this.init()
+        let s: string = this.x
+        this.x = s
+    }
+    private init(): void { this.x = "ok" }
+}""", succeeds=True)
+    assert codes(output) == ["W0375"], output
+
+    output = compile_source(root / "direct_reads.ets", """class Item {}
+class A {
+    x!: Item
+    static y: string
+    constructor() { let a = this.x }
+    static { let b = A.y; A.y = "ok" }
+}
+function f(): string { let v: string; return v }""")
+    assert [code for code in codes(output) if code.startswith("ESE")] == ["ESE0375"] * 3, output
+
+    output = compile_source(root / "wrong_receiver.ets", """class A {
+    readonly x: int = 0
+    constructor(a: A) { a.x = 2 }
+}""")
+    assert codes(output) == ["ESE4002"], output
+
     source = """function f(x: Object, c: boolean): int {
     let y = x!
     if (c) { return 1 }
@@ -109,3 +170,46 @@ class B extends A {
     let b: int = "bad"
 }""")
     assert codes(output) == ["ESE0371", "ESE0318", "ESE0318"], output
+
+    output = compile_source(root / "callback.ets", """function consume(f: () => int): void {}
+function g(): void {
+    consume(() => missing())
+    let a: int = "bad"
+}""")
+    assert codes(output) == ["ESE0143", "ESE0318"], output
+
+    output = compile_source(root / "arguments.ets", """function f(a: int, b: int): void {}
+function g(): void {
+    f("bad", missing())
+    f(true, 1)
+    f(0, 1, missing())
+}""")
+    assert codes(output) == ["ESE0046", "ESE0143", "ESE0046", "ESE0124", "ESE0143"], output
+
+    output = compile_source(root / "arity.ets", """function optional(a: int, b?: int): void {}
+function rest(a: int, b: int, ...c: int[]): void {}
+function g(): void {
+    optional(1, 2, 3)
+    rest()
+}""")
+    assert codes(output) == ["ESE0124", "ESE0124"], output
+    assert "Expected 1 to 2 arguments, got 3" in output and "Expected at least 2 arguments, got 0" in output, output
+
+    output = compile_source(root / "extensions.ets", """class A {
+    pick(value: int): void {}
+}
+function pick(this: A, value: string): void {}
+function other(this: A, value: string): void {}
+function g(a: A): void {
+    a.pick(true)
+    a.other(true)
+    other(a, true)
+    a.other()
+}""")
+    assert codes(output) == ["ESE0046", "ESE0046", "ESE0046", "ESE0124"], output
+    assert output.count("at index 1") == 2 and output.count("at index 2") == 1, output
+    assert "Expected 1 argument, got 0" in output, output
+
+    output = compile_source(root / "enum_collision.ets", "enum Enum { A = 1 }")
+    assert codes(output) == ["ESE0349"], output
+    compile_source(root / "local_enum.ets", "namespace N { export enum Enum { A = 1 } }", succeeds=True)

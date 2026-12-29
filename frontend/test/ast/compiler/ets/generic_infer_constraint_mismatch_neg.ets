@@ -25,5 +25,4 @@ function main() {
     /* @@ label */(new C()).f(new X());
 }
 
-/* @@@ label Error Semantic error ESE0127: No matching call signature for f(X) */
 /* @@@ label Error Semantic error ESE0228: Type argument 'X' should be a subtype of 'A' constraint */

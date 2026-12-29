@@ -20,8 +20,7 @@ files:
     - ./namespace_storage.ets
 expected_out: |-
     Semantic error ESE0087: Property 'nsConst' does not exist on type 'Space2'
-    Semantic error ESE0124: Expected 1 arguments, got 0.
-    Semantic error ESE0127: No matching call signature for foo()
+    Semantic error ESE0124: Expected 1 argument, got 0.
 ---*/
 
 import {Space2 as mySpace} from "./namespace_storage"

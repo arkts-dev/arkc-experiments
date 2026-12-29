@@ -16,7 +16,7 @@
 /*---
 desc: Rest function spread with optional and rest tuple
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0127: No matching call signature for goo()"
+expected_out: "Semantic error ESE0124: Expected at least 1 argument, got 0."
 ---*/
 
 function goo(opt?: [number, string], ...tail: [number, string]) {

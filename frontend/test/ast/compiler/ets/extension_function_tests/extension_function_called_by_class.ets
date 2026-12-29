@@ -27,5 +27,4 @@ function main() {
     console.println(A.price(1));
 }
 
-/* @@? 27:5 Error Semantic error ESE0127: No matching call signature for println(...) */
 /* @@? 27:23 Error Semantic error ESE0087: Property 'price' does not exist on type 'A' */

@@ -23,5 +23,4 @@ function main(): void {
     handlerMap.set(2, 1)
 }
 
-/* @@? 23:5 Error Semantic error ESE0127: No matching call signature for set(Int, Int) */
 /* @@? 23:23 Error Semantic error ESE0046: Type 'Int' is not compatible with type '((p1: Double) => String)' at index 2 */

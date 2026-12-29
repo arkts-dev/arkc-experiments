@@ -28,15 +28,12 @@ function nullable(): void {
 }
 
 /* @@? 18:5 Error Semantic error ESE0124: Expected 2 arguments, got 1. */
-/* @@? 18:5 Error Semantic error ESE0127: No matching call signature for (1) */
 /* @@? 23:5 Error Semantic error ESE0124: Expected 2 arguments, got 1. */
-/* @@? 23:5 Error Semantic error ESE0127: No matching call signature for (1) */
 /* @@? 27:32 Error Semantic error ESE0124: Expected 2 arguments, got 1. */
-/* @@? 27:32 Error Semantic error ESE0127: No matching call signature for (1) */
 
 function optional(): void {
     let f: (x?: number, y?: string) => void = () => {};
     f = (x: number) => {};
 }
 
-/* @@? 39:9 Error Semantic error ESE0318: Type '((p1: Double, p2?: String|undefined) => undefined)' cannot be assigned to type '((p1?: Double|undefined, p2?: String|undefined) => undefined)' */
+/* @@? 36:9 Error Semantic error ESE0318: Type '((p1: Double, p2?: String|undefined) => undefined)' cannot be assigned to type '((p1?: Double|undefined, p2?: String|undefined) => undefined)' */

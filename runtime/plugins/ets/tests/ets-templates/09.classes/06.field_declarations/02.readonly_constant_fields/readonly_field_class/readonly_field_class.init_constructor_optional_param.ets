@@ -14,17 +14,19 @@
 */
 
 /*---
-desc: Checking on field has an initializer and is assigned in the constructor with optional parameter.
-expected_out: >- 
-    Semantic error ESE0297: Cannot reassign readonly field
-tags: [compile-only, negative]
+desc: Constructor parameter defaults can initialize a readonly field.
 ---*/
 
 class A {
     readonly field: int = 3
-    constructor (v: int = 5) {
+    constructor(v: int = 5) {
         if (v == 5) {
-            this.field = v  // CTE: Changing the value of a readonly field after initialization is not allowed
+            this.field = v
         }
     }
+}
+
+function main(): void {
+    arktest.assertEQ(new A().field, 5)
+    arktest.assertEQ(new A(4).field, 3)
 }

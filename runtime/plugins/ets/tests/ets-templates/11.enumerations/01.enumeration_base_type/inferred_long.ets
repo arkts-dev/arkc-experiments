@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,24 +12,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-{% yaml "readonly_field_class.data.yaml" as yaml_file %}
-{% for c in yaml_file.cases + yaml_file.cases2 %}
+
 /*---
-desc: Checking for changing the value from constructor.
-expected_out: >- 
-    Semantic error ESE0297: Cannot reassign readonly fieldA
-tags: [compile-only, negative]
+desc: An integer literal outside int range selects long for the whole enumeration.
 ---*/
 
-class A {
-    readonly fieldA: {{c.type}} = {{c.base_value}}
-    constructor () {
-        this.fieldA = {{c.check_value}};
-    }
-}
+enum Wide { First = 0x7FFF_FFFF_1 }
+enum Mixed { A = 10, B = 0x7FFF_FFFF_1 }
+enum ExplicitValue { First = 5 as long }
 
 function main(): void {
-    
+    let high: long = Wide.First.valueOf()
+    arktest.assertEQ(high, 0x7FFF_FFFF_1)
+    arktest.assertEQ(Mixed.A.valueOf(), 10 as long)
+    arktest.assertEQ(Mixed.B.valueOf(), high)
+    arktest.assertEQ(ExplicitValue.First.valueOf(), 5 as long)
 }
-
-{% endfor %}

@@ -34,7 +34,6 @@ async function genericReturn<T>(value: NonNullable<T>): Promise<Object> {
 }
 
 /* @@? 18:25 Error Semantic error ESE0091: Type 'NonNullable<T>' is not compatible with the enclosing method's return type 'Object' */
-/* @@? 22:25 Error Semantic error ESE0127: No matching call signature for consumeRelationObject(NonNullable<T>) */
 /* @@? 22:47 Error Semantic error ESE0046: Type 'NonNullable<T>' is not compatible with type 'Object' at index 1 */
 /* @@? 27:30 Error Semantic error ESE0318: Type 'NonNullable<T>' cannot be assigned to type 'Object' */
 /* @@? 33:12 Error Semantic error ESE0091: Type 'NonNullable<T>' is not compatible with the enclosing method's return type 'Promise<Object>' */

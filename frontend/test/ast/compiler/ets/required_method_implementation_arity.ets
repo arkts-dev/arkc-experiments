@@ -24,5 +24,4 @@ function checkClassCall(value: RequiredReadImplementation): void {
     // to the class declaration's required-parameter signature.
     /* @@ missing */value.read();
 }
-/* @@@ missing Error Semantic error ESE0124: Expected 1 arguments, got 0. */
-/* @@@ missing Error Semantic error ESE0127: No matching call signature for read() */
+/* @@@ missing Error Semantic error ESE0124: Expected 1 argument, got 0. */

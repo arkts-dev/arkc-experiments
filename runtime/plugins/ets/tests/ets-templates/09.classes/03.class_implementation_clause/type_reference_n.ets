@@ -19,7 +19,6 @@ assert: interface B is not defined
 tags: [compile-only,negative]
 expected_out: |-
     Semantic error ESE0371: Cannot find type 'B'.
-    Semantic error ESE0179: Interface expected here.
 ---*/
 
 class A implements C, B {}

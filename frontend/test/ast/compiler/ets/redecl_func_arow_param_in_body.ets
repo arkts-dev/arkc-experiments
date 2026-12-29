@@ -29,5 +29,4 @@ function foo(bar: () => int) {
 /* @@? 18:16 Error Syntax error ESY0227: Unexpected token '('. */
 /* @@? 18:17 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 18:18 Error Syntax error ESY0228: Unexpected token, expected ')'. */
-/* @@? 22:4 Error Semantic error ESE0127: No matching call signature for foo((() => undefined)) */
 /* @@? 22:8 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => Int)' at index 1 */

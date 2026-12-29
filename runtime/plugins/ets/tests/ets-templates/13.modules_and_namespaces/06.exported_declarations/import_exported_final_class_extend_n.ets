@@ -19,9 +19,9 @@ desc: >-
 tags: [compile-only, negative]
 files:
 - ./default_exported_declarations/default_export_final_class.ets
-expected_out: "Semantic error ESE0176: The super type of 'B' class is not extensible."
+expected_out: "Semantic error ESE0178: Cannot inherit with 'final' modifier."
 ---*/
 //extend exported final class
 
-import * from "./default_exported_declarations/default_export_final_class"
+import A from "./default_exported_declarations/default_export_final_class"
 class B extends A {}

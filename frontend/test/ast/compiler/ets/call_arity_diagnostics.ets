@@ -37,9 +37,6 @@ function extensionArity(flag: boolean): void {
     /* @@ extension */new Receiver().visit(flag ? (x) => x : (x) => x, true);
 }
 
-/* @@@ call Error Semantic error ESE0124: Expected 1 arguments, got 2. */
-/* @@@ call Error Semantic error ESE0127: No matching call signature for choose(..., true) */
+/* @@@ call Error Semantic error ESE0124: Expected 1 argument, got 2. */
 /* @@@ construct Error Semantic error ESE0124: Expected 2 arguments, got 1. */
-/* @@@ construct Error Semantic error ESE0127: No matching construct signature for call_arity_diagnostics.Item(10) */
-/* @@@ extension Error Semantic error ESE0124: Expected 2 arguments, got 3. */
-/* @@@ extension Error Semantic error ESE0127: No matching call signature for visit(Receiver, ..., true) */
+/* @@@ extension Error Semantic error ESE0124: Expected 1 argument, got 2. */

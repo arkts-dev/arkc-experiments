@@ -19,8 +19,7 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0124: Expected 1 arguments, got 0.
-    Semantic error ESE0127: No matching call signature for foo()
+    Semantic error ESE0124: Expected 1 argument, got 0.
 ---*/
 
 function foo(param: number): number {

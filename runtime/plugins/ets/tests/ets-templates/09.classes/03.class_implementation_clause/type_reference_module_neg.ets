@@ -20,7 +20,6 @@ files:
     - ./modules/interfaces.ets
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0179: Interface expected here.
     Semantic error ESE0070: 'II' type does not exist.
 ---*/
 

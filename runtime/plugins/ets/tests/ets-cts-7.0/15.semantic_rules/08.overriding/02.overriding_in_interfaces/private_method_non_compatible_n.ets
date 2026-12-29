@@ -17,7 +17,7 @@
 desc: >-
     A compile-time error occurs if subinterface tries to access private method 
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0127: No matching call signature for foo()"
+expected_out: "Semantic error ESE0124: Expected 1 argument, got 0."
 ---*/
 
 interface Base {

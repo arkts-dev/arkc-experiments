@@ -22,5 +22,5 @@ function fail(flag: boolean, value: int): short {
     return /* @@ call */read({value: /* @@ property */flag ? 1 : value}, narrow);
 }
 
-/* @@@ call Error Semantic error ESE0127: No matching call signature for read(Entry<Short>, Short) */
 /* @@@ property Error Semantic error ESE0319: Type 'Int' is not compatible with type 'Short' at property 'value' */
+/* @@? 22:55 Error Semantic error ESE0319: Type 'Short|Int' is not compatible with type 'Short' at property 'value' */

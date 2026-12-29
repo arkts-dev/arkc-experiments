@@ -20,14 +20,11 @@ function firstInt(value: string): string { return value; }
 function onlyInt(value: int): string { return value.toString(); }
 
 function check(values: readonly Array<int>): void {
-    /* @@ textFirst */firstText(/* @@ textArg */values[0] = 1);
-    /* @@ intFirst */firstInt(/* @@ intArg */values[0] = 1);
-    /* @@ intOnly */onlyInt(/* @@ onlyArg */values[0] = 1);
+    firstText(/* @@ textArg */values[0] = 1);
+    firstInt(/* @@ intArg */values[0] = 1);
+    onlyInt(/* @@ onlyArg */values[0] = 1);
 }
 
-/* @@@ textFirst Error Semantic error ESE0127: No matching call signature for firstText(...) */
 /* @@@ textArg Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
-/* @@@ intFirst Error Semantic error ESE0127: No matching call signature for firstInt(...) */
 /* @@@ intArg Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */
-/* @@@ intOnly Error Semantic error ESE0127: No matching call signature for onlyInt(...) */
 /* @@@ onlyArg Error Semantic error ESE0058: Cannot modify an array or tuple content that has the readonly parameter */

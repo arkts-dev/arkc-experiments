@@ -25,5 +25,4 @@ class B extends A {
     } 
 }
 
-/* @@? 18:16 Error Semantic error ESE0127: No matching call signature for v() */
 /* @@? 18:16 Error Semantic error ESE0139: Signature v(): Int is not visible here. */

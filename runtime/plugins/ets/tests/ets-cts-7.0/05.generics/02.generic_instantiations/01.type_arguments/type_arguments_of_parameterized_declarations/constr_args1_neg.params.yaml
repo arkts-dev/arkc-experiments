@@ -123,7 +123,7 @@ cases:
     bound: ' extends X[]|null'
     decl: type B = X[]
     stdout: |-
-      "Semantic error ESE0127: No matching construct signature for constr_args1_neg_17.A(Array<Y>)"
+      "Semantic error ESE0046: Type 'Array<Y>' is not compatible with type 'Array<X>|null' at index 1"
 
   # not a reference type
   #18

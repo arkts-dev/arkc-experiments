@@ -29,5 +29,4 @@ function foo(a: number, b: number, c?: number) {
     return "cccc"
 }
 
-/* @@? 17:5 Error Semantic error ESE0124: Expected 2 arguments, got 0. */
-/* @@? 17:5 Error Semantic error ESE0127: No matching call signature for foo() */
+/* @@? 17:5 Error Semantic error ESE0124: Expected 2 to 3 arguments, got 0. */

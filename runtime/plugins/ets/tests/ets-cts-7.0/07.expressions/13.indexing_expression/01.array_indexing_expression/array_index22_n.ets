@@ -16,7 +16,7 @@
 /*---
 desc: The data types of the generic array are inconsistent, and compilation error occurs.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0251: Cannot find index access method with the required signature."
+expected_out: "Semantic error ESE0046: Type 'String' is not compatible with type 'Double' at index 2"
 ---*/
 
 function main(): void {

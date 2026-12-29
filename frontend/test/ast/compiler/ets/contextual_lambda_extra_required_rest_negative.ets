@@ -19,8 +19,7 @@ function invokeRest(callback: (first: int, ...remaining: int[]) => int): int {
 
 function main(): void {
     // The declared callback can receive no remaining arguments; a second required parameter is incompatible.
-    /* @@ call */invokeRest(/* @@ argument */(first, second) => first + second);
+    invokeRest(/* @@ argument */(first, second) => first + second);
 }
 
-/* @@@ call Error Semantic error ESE0127: No matching call signature for invokeRest(...) */
 /* @@@ argument Error Semantic error ESE639433: Lambda parameters must match the number and rest form of '((p1: Int, ...p2: Array<Int>) => Int)'. */

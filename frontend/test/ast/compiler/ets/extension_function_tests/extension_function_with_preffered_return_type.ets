@@ -29,5 +29,4 @@ function main() {
     fooB(a)
 }
 
-/* @@? 29:5 Error Semantic error ESE0127: No matching call signature for fooB(A) */
 /* @@? 29:10 Error Semantic error ESE0046: Type 'A' is not compatible with type 'B' at index 1 */

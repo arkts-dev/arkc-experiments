@@ -20,7 +20,6 @@ desc: Utility types Required, Partial, Awaited, Record, ReturnType and NonNullab
 tags: [compile-only, negative]
 expected_out:
     - '{{response}}'
-    - "Semantic error ESE0169: Type '*ERROR_TYPE*' is not generic."
 ---*/
 
 class A {

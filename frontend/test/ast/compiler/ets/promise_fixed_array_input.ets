@@ -16,18 +16,14 @@
 async function check(slots: FixedArray<int | undefined>) {
     const values = await Promise.all(slots);
     const n: int = /* @@ read */values[0];
-    /* @@ all */Promise.all<int>(/* @@ allArg */slots);
-    /* @@ settled */Promise.allSettled<int>(/* @@ settledArg */slots);
-    /* @@ any */Promise.any<int>(/* @@ anyArg */slots);
-    /* @@ race */Promise.race<int>(/* @@ raceArg */slots);
+    Promise.all<int>(/* @@ allArg */slots);
+    Promise.allSettled<int>(/* @@ settledArg */slots);
+    Promise.any<int>(/* @@ anyArg */slots);
+    Promise.race<int>(/* @@ raceArg */slots);
 }
 
 /* @@@ read Error Semantic error ESE0318: Type 'Int|undefined' cannot be assigned to type 'Int' */
-/* @@@ all Error Semantic error ESE0127: No matching call signature for all(FixedArray<(Int|undefined)>) */
 /* @@@ allArg Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'Iterable<PromiseLike<Int>|Int>' at index 1 */
-/* @@@ settled Error Semantic error ESE0127: No matching call signature for allSettled(FixedArray<(Int|undefined)>) */
 /* @@@ settledArg Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'Iterable<PromiseLike<Int>|Int>' at index 1 */
-/* @@@ any Error Semantic error ESE0127: No matching call signature for any(FixedArray<(Int|undefined)>) */
 /* @@@ anyArg Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'Iterable<PromiseLike<Int>|Int>' at index 1 */
-/* @@@ race Error Semantic error ESE0127: No matching call signature for race(FixedArray<(Int|undefined)>) */
 /* @@@ raceArg Error Semantic error ESE0046: Type 'FixedArray<(Int|undefined)>' is not compatible with type 'Iterable<PromiseLike<Int>|Int>' at index 1 */

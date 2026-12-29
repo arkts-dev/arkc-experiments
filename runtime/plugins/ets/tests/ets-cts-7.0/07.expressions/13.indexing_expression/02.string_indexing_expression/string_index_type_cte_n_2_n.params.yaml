@@ -13,11 +13,11 @@
 
 ---
 cases:
-    - { type: long,    value: '1'          }
-    - { type: bigint,  value: '2n'         }
-    - { type: float,   value: '2.3f'       }
-    - { type: double,  value: '4.2'        }
-    - { type: number,  value: '5.7'        }
-    - { type: number,  value: 'Number.NaN' }
-    - { type: boolean, value: 'true'       }
-    - { type: string,  value: '"a"'        }
+    - { type: long,    actual: Long,    value: '1'          }
+    - { type: bigint,  actual: BigInt,  value: '2n'         }
+    - { type: float,   actual: Float,   value: '2.3f'       }
+    - { type: double,  actual: Double,  value: '4.2'        }
+    - { type: number,  actual: Double,  value: '5.7'        }
+    - { type: number,  actual: Double,  value: 'Number.NaN' }
+    - { type: boolean, actual: Boolean, value: 'true'       }
+    - { type: string,  actual: String,  value: '"a"'        }

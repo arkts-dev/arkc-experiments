@@ -24,6 +24,6 @@ class C {
 /* @@ label2 */C.foo(new A<Long>)
 /* @@ label3 */C.foo(new A<Long>, new B<Error>, new B<Error>)
 
-/* @@@ label1 Error Semantic error ESE0127: No matching call signature for foo() */
-/* @@@ label2 Error Semantic error ESE0127: No matching call signature for foo(A<Long>) */
+/* @@@ label1 Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'foo'. Specify the type argument explicitly. */
+/* @@@ label2 Error Semantic error ESE8745: Type parameter 'U' can not be inferred for the call to 'foo'. Specify the type argument explicitly. */
 /* @@@ label3 Error Semantic error ESE0127: No matching call signature for foo(A<Long>, B<Error>, B<Error>) */
