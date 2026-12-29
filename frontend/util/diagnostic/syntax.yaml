@@ -115,10 +115,6 @@ syntax:
   id: 213
   message: "'await' is a reserved identifier in module code."
 
-- name: BIGINT_DIVISION_BY_ZERO
-  id: 206401
-  message: "BigInt: division by zero"
-
 - name: BINDING_ARGS_INVALID
   id: 182
   message: "Binding 'arguments' in strict mode is invalid."
@@ -210,10 +206,6 @@ syntax:
 - name: DELETING_PRIVATE_FIELDS
   id: 70
   message: "Private fields can not be deleted."
-
-- name: DIVISION_BY_ZERO
-  id: 273
-  message: "Division by zero is not allowed in integer arithmetic."
 
 - name: DUPLICATED_IDENTIFIER
   id: 215
@@ -1406,6 +1398,7 @@ graveyard:
 - 236
 - 237
 - 272
+- 273
 - 274
 - 275
 - 282
@@ -1427,5 +1420,6 @@ graveyard:
 - 324
 - 325
 - 18871
+- 206401
 - 1024113
 # See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

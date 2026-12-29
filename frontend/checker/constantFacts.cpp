@@ -552,12 +552,6 @@ void Checker::ValidateConstants(parser::Program *program, bool checked)
     auto read = [this, checked, &dependency](const ir::Expression *expr) {
         return checked ? ConstantValue(expr) : dependency.Read(expr);
     };
-    for (auto *size : checks.dimensions) {
-        auto value = read(size);
-        if (value && std::holds_alternative<lexer::Number>(*value) && std::get<lexer::Number>(*value).GetDouble() < 0) {
-            LogError(diagnostic::ARRAY_SIZE_IS_NEGATIVE, {}, size->Start());
-        }
-    }
     if (program->HasModuleDeclaration() && !program->IsDeclarationModule()) {
         CheckModuleInitialization(this, program, read);
     }

@@ -14,12 +14,10 @@
  */
 
 /*---
-desc: The index is a negative number. A compilation error occurs
-tags: [negative, compile-only]
-expected_out: "Semantic error ESE0247: Index value cannot be less than zero."
+desc: A negative index on a FixedArray throws at runtime.
 ---*/
 
 function main(): void {
-  let x: FixedArray<number> = [1, 2, 3];
-  let y = x[-1];
+    let x: FixedArray<number> = [1, 2, 3]
+    arktest.expectThrow(() => { let y = x[-1] }, e => e instanceof ArrayIndexOutOfBoundsError)
 }

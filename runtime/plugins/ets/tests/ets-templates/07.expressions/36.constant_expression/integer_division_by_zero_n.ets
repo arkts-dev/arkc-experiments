@@ -17,7 +17,7 @@
 desc: >-
     Integer division by zero in a constant expression.
 tags: [negative, compile-only]
-expected_out: "Syntax error ESY0273: Division by zero is not allowed in integer arithmetic."
+expected_out: "Semantic error ESE0012: Invalid value for annotation field, expected a constant literal."
 ---*/
 
 @interface DivZeroAnn {

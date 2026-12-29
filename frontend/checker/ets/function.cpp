@@ -1545,18 +1545,6 @@ static void LogOverloadMismatch(Checker *checker, Span<Signature const *const> s
     checker->LogError(diagnostic::NO_MATCHING_SIG, {signatureKind, name.c_str()}, pos);
 }
 
-void Checker::LogSignatureMismatch(Span<Signature const *const> signatures,
-                                   const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
-                                   std::string_view signatureKind)
-{
-    // LEGACY Array.create can reject a dimension before overload matching.
-    // Check the remaining operands for independent errors in that case.
-    if (!signatures.Empty()) {
-        CheckRejectedArguments(this, arguments);
-    }
-    LogOverloadMismatch(this, signatures, arguments, pos, signatureKind);
-}
-
 Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)
 {
     const ArenaVector<ir::Expression *> &arguments = expr->GetArguments();

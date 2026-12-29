@@ -213,3 +213,22 @@ function g(a: A): void {
     output = compile_source(root / "enum_collision.ets", "enum Enum { A = 1 }")
     assert codes(output) == ["ESE0349"], output
     compile_source(root / "local_enum.ets", "namespace N { export enum Enum { A = 1 } }", succeeds=True)
+
+    output = compile_source(root / "dimensions.ets", """function test(): void {
+    let bad = new int["size"](0)
+    let other = Array.create<int>("size", missing())
+}""")
+    assert codes(output) == ["ESE0046", "ESE0046", "ESE0143"], output
+
+    output = compile_source(root / "tuple.ets", """enum Index { First = 0 }
+function test(pair: [int, string], i: int): void {
+    let a: int = pair[-1]
+    let b: int = pair[2]
+    let c: int = pair[0.5]
+    let d: int = pair[Index.First]
+    let e: int = pair[i]
+    let f: int = pair[1 / 0]
+    let g: int = pair[missing]
+    let h: string = pair[0 + 1]
+}""")
+    assert codes(output) == ["ESE0198", "ESE0198", "ESE0200", "ESE0199", "ESE0199", "ESE0199", "ESE0143"], output

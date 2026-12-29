@@ -14,14 +14,9 @@
  */
 
 /*---
-desc: >-
-  Bigint division by literal 0n causes a compile-time error.
-  If the divisor value of the bigint division operator is 0n,
-  then a compile-time error occurs when detected at compile time.
-tags: [compile-only, negative]
-expected_out: 'Syntax error ESY206401: BigInt: division by zero'
+desc: BigInt division by a literal zero throws at runtime.
 ---*/
 
 function main(): void {
-    let x = 48n / 0n
+    arktest.expectThrow(() => { let x = 48n / 0n }, e => e.message.includes("BigInt: division by zero"))
 }

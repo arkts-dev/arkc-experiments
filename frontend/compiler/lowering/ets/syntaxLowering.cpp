@@ -252,7 +252,6 @@ bool SyntaxLowering::PerformForProgram(parser::Program *program)
             checks.ObserveDependency(node);
         }
         if (node->IsNewArrayInstanceExpression()) {
-            checks.dimensions.push_back(node->AsNewArrayInstanceExpression()->Dimension());
             return LowerArrayCreation(ctx, node->AsNewArrayInstanceExpression());
         }
         if (node->IsArrowFunctionExpression()) {

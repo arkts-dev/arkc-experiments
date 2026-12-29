@@ -178,11 +178,8 @@ static Evaluation Numeric(const ir::BinaryExpression *expr, const Number &lhs, c
         case Token::PUNCTUATOR_DIVIDE:
         case Token::PUNCTUATOR_MOD:
         case Token::PUNCTUATOR_EXPONENTIATION: {
-            auto result = Arithmetic(op, lhs, rhs);
-            if (!result) {
-                return {std::nullopt, &diagnostic::DIVISION_BY_ZERO};
-            }
-            return {*result};
+            // An integer operation that traps has no constant result.
+            return {Arithmetic(op, lhs, rhs)};
         }
         default:
             return {};

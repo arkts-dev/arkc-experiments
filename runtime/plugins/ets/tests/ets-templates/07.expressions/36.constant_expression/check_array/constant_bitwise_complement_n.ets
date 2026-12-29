@@ -14,12 +14,9 @@
  */
 
 /*---
-desc: >-
-    A compile-time error occurs if the dimension expression is
-    a constant expression that is evaluated to a negative integer value
-    at compile time.
-tags: [compile-only, negative]
-expected_out: "Semantic error ESE708183: Array size cannot be negative."
+desc: A negative dimension computed by a constant expression throws at allocation.
 ---*/
 
-let data = new int[~15](0)  // -16
+function main(): void {
+    arktest.expectThrow(() => { new int[~15](0) }, e => e instanceof NegativeArraySizeError)
+}

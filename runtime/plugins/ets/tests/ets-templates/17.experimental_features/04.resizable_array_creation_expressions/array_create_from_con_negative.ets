@@ -16,15 +16,23 @@
 {% for c in cases %}
 
 /*---
+{% if c.expected_out is defined %}
 desc: Create Array with wrong parameters
 tags: [compile-only, negative]
 expected_out: "{{c.expected_out}}"
+{% else %}
+desc: Negative Array size throws at allocation.
+{% endif %}
 ---*/
 
 {{c.decl}}
 
 function main(): void {
+{% if c.expected_out is defined %}
 {{c.logic|indent}}
+{% else %}
+    arktest.expectThrow(() => { {{c.logic}} }, e => e instanceof NegativeArraySizeError)
+{% endif %}
 }
 
 {% endfor %}

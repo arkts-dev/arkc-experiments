@@ -474,12 +474,6 @@ static std::tuple<Type *, Type *> CheckEagerOperator(Checker *checker, Operator 
         checker->LogError(diagnostic::EXPONENTIATION_BIGINT_NEGATIVE_EXPONENT, {}, right->Start());
         return {checker->GlobalTypeError(), checker->GlobalTypeError()};
     }
-    if (leftType->IsBigIntType() && rightType->IsBigIntType() && op == lexer::TokenType::PUNCTUATOR_DIVIDE) {
-        if (auto value = checker->ConstantValue(right); value && !constant::Truthy(*value)) {
-            checker->LogError(diagnostic::BIGINT_DIVISION_BY_ZERO, {}, right->Start());
-            return {checker->GlobalTypeError(), checker->GlobalTypeError()};
-        }
-    }
     return CheckArithmeticOperations(checker, {left, right, op, pos, leftType, rightType,
                                                checker->MaybeUnboxInRelation(leftType),
                                                checker->MaybeUnboxInRelation(rightType)});

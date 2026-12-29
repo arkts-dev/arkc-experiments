@@ -52,7 +52,6 @@ struct Evaluation {
 struct Checks {
     void ObserveDependency(ir::AstNode *node);
     std::vector<ir::Expression *> expressions;
-    std::vector<ir::Expression *> dimensions;
 };
 
 std::optional<Value> FromLiteral(const ir::Expression *expr);

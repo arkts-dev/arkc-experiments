@@ -14,12 +14,10 @@
  */
 
 /*---
-desc: Test the array index negative index access.
-tags: [compile-only, negative]
-expected_out: "Semantic error ESE0247: Index value cannot be less than zero."
+desc: A negative index on an Array throws at runtime.
 ---*/
 
 function main(): void {
-  let numbers: Array<number> = new Array<number>();
-  let first: number | undefined = numbers[-1];
+    let numbers: Array<number> = new Array<number>()
+    arktest.expectThrow(() => { let n = numbers[-1] }, e => e instanceof RangeError)
 }

@@ -1193,7 +1193,7 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
         for (auto arg : expr->GetArguments()) {
             checker->Analyzer().CheckNode(arg);
         }
-        bool validSize = checker->ValidateArrayIndex(expr->GetArguments()[0], true);
+        bool validSize = checker->ValidateArrayIndex(expr->GetArguments()[0]);
         if (expr->GetArguments().size() > 2U) {
             checker->LogError(diagnostic::PARAM_COUNT_MISMATCH, {"1 to 2 arguments", expr->GetArguments().size()},
                               expr->Start());
@@ -1235,8 +1235,12 @@ checker::Type *NodeChecker::Check(ir::NewMultiDimArrayInstanceExpression *expr)
     auto *elementType = checker::TypeResolver(checker).Resolve(expr->TypeReference());
     CheckDefaultArrayElement(checker, expr, elementType);
     std::size_t dimensionIndex = 1U;
+    bool valid = true;
     for (auto *dim : expr->Dimensions()) {
-        checker->ValidateResizableArrayDimension(dim, dimensionIndex++);
+        valid &= checker->ValidateResizableArrayDimension(dim, dimensionIndex++);
+    }
+    if (!valid) {
+        return checker->InvalidateType(expr);
     }
     expr->SetTsType(checker->CreateMultiDimResizableArrayType(elementType, expr->Dimensions().size()));
     return expr->TsType();
@@ -3374,38 +3378,6 @@ static Type *ResolveThisTypeForThisReturnCall(Checker *checker, ir::CallExpressi
                                      : MethodReceiverType(expr->Callee());
 }
 
-static bool CalleeIsBuiltinArrayStaticCreate(ir::CallExpression *expr)
-{
-    auto *callee = expr->Callee();
-    if (!callee->IsMemberExpression()) {
-        return false;
-    }
-    auto *mem = callee->AsMemberExpression();
-    auto *prop = mem->Property();
-    if (!prop->IsIdentifier()) {
-        return false;
-    }
-    static constexpr std::string_view ARRAY_CREATE = "create";
-    if (prop->AsIdentifier()->Name() != ARRAY_CREATE) {
-        return false;
-    }
-    auto *obj = mem->Object();
-    if (obj->TsType() == nullptr || !obj->TsType()->IsObjectType()) {
-        return false;
-    }
-    return obj->TsType()->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_ARRAY);
-}
-
-static void EmitBuiltinArrayCreateMismatch(Checker *checker, ir::CallExpression *expr, Type *calleeType)
-{
-    static constexpr std::string_view SIG_KIND_CALL = "call";
-    if (!calleeType->IsMethodType()) {
-        return;
-    }
-    checker->LogSignatureMismatch(Span<Signature const *const>(calleeType->AsMethodType()->CallSignatures()), expr->Arguments(),
-                                  expr->Start(), SIG_KIND_CALL);
-}
-
 static Type *WildcardReadType(Type *type)
 {
     // A wildcard's upper bound is available on reads, never on writes.
@@ -3542,13 +3514,6 @@ static Type *GetReturnType(Checker *checker, ir::CallExpression *expr, Type *cal
         !calleeType->IsExtensionFuncHelperType()) {
         checker->LogError(diagnostic::NO_CALL_SIGNATURE, {calleeType}, expr->Start());
         return checker->GlobalTypeError();
-    }
-
-    if (CalleeIsBuiltinArrayStaticCreate(expr) && expr->Arguments().size() == 2U) {
-        if (!checker->ValidateResizableArrayDimension(expr->Arguments()[0])) {
-            EmitBuiltinArrayCreateMismatch(checker, expr, calleeType);
-            return checker->GlobalTypeError();
-        }
     }
 
     auto match = ResolveSignature(checker, expr, calleeType, arrows);
@@ -4197,45 +4162,6 @@ static checker::Type *ResolveMemberType(Checker *checker, ir::MemberExpression *
     return AdjustMemberType(checker, expr, resType, uncheckedType);
 }
 
-static bool CheckArrayIndexValue(Checker *checker, ir::MemberExpression *expr)
-{
-    auto constant = checker->ConstantNumber(expr->Property());
-    if (!constant) {
-        return true;
-    }
-    std::size_t index;
-
-    auto const &number = *constant;
-
-    if (number.IsInteger()) {
-        auto const value = number.GetValueAndCastTo<int64_t>();
-        if (value < 0) {
-            checker->LogError(diagnostic::NEGATIVE_INDEX, {}, expr->Property()->Start());
-            return false;
-        }
-        index = static_cast<std::size_t>(value);
-    } else {
-        ES2PANDA_ASSERT(number.IsReal());
-        auto value = number.GetDouble();
-        if (!std::isfinite(value) || value < 0.0 || std::trunc(value) != value) {
-            checker->LogError(diagnostic::INDEX_NEGATIVE_OR_FRACTIONAL, {}, expr->Property()->Start());
-            return false;
-        }
-        if (value >= std::ldexp(1.0, std::numeric_limits<std::size_t>::digits)) {
-            checker->LogError(diagnostic::INDEX_OOB, {}, expr->Property()->Start());
-            return false;
-        }
-        index = static_cast<std::size_t>(value);
-    }
-
-    if (expr->Object()->IsArrayExpression() && expr->Object()->AsArrayExpression()->Elements().size() <= index) {
-        checker->LogError(diagnostic::INDEX_OOB, {}, expr->Property()->Start());
-        return false;
-    }
-
-    return true;
-}
-
 static Type *FindIndexMethod(Checker *checker, ObjectType *object, ir::Expression const *use, std::string_view methodName)
 {
     // Include static methods so an invalid static index declaration gets its diagnostic.
@@ -4349,10 +4275,6 @@ static checker::Type *CheckIndexAccessMethod(Checker *checker, ir::MemberExpress
     }
     if (method->IsTypeError()) {
         return method;
-    }
-
-    if (expr->ObjType()->IsResizableArrayType()) {
-        CheckArrayIndexValue(checker, expr);
     }
 
     auto const &signatures = method->AsMethodType()->CallSignatures();
@@ -4476,7 +4398,7 @@ static Type *CheckUnionIndex(Checker *checker, ir::MemberExpression *expr, Union
             return checker->GlobalTypeError();
         }
     }
-    if (arrayIndex && (!checker->ValidateArrayIndex(index) || !CheckArrayIndexValue(checker, expr))) {
+    if (arrayIndex && !checker->ValidateArrayIndex(index)) {
         return checker->GlobalTypeError();
     }
     for (auto const &[receiver, binding] : expr->GetComponentTypeMemberAccessors()) {
@@ -4515,21 +4437,16 @@ static checker::Type *CheckComputedMember(Checker *checker, ir::MemberExpression
     if (baseType->IsArrayType()) {
         auto *index = expr->Property();
         checker->Analyzer().CheckNode(index);
-        if (checker->ValidateArrayIndex(index)) {
-            CheckArrayIndexValue(checker, expr);
-        }
-        return baseType->AsArrayType()->ElementType();
+        return checker->ValidateArrayIndex(index) ? baseType->AsArrayType()->ElementType() : checker->GlobalTypeError();
     }
     if (baseType->IsTupleType()) {
         // Select the slot from the checked index, including a computed constant.
         checker->Analyzer().CheckNode(expr->Property());
         if (!checker->ValidateTupleIndex(baseType->AsTupleType(), expr)) {
-            return baseType;
+            return checker->GlobalTypeError();
         }
         auto *element = GetTypeOfTupleElement(checker, expr, baseType);
-        if (element == nullptr) {
-            return baseType;
-        }
+        ES2PANDA_ASSERT(element != nullptr);
         // Tuple fields use the boxed element representation for stores.
         return IsMemberAssignment(expr) ? checker->MaybeBoxType(element) : element;
     }

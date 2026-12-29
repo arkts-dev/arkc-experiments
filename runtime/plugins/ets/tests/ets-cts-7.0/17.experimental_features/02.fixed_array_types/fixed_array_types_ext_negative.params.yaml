@@ -28,18 +28,17 @@ cases:
       let resizeArr: number[] = [4, 5, 6];
       resizeArr = fixedArr;
 
-  # Index value cannot be less than zero.
-  - desc: |-
-      Access element at negative index.
+  - desc: Reading an element at a negative index throws.
+    throws: true
     logic: |-
       let x: FixedArray<int> = [3, 4, 5];
-      x[-1];
+      arktest.expectThrow(() => { let n = x[-1] }, e => e instanceof ArrayIndexOutOfBoundsError)
 
-  - desc: |-
-      Assign element at negative index.
+  - desc: Assigning an element at a negative index throws.
+    throws: true
     logic: |-
       let x: FixedArray<int> = [3, 4, 5];
-      x[-100] = 7;
+      arktest.expectThrow(() => { x[-100] = 7 }, e => e instanceof ArrayIndexOutOfBoundsError)
 
   # Array element is accessed by its index. 
   # Index is an integer number starting from 0 to array length minus 1.

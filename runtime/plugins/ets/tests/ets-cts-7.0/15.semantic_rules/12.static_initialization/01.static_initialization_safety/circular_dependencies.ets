@@ -15,12 +15,19 @@
 
 {% for c in cases %}
 /*---
-desc: Object is used before being initialized
+{% if c.direct is defined %}
+desc: A static block reads its own uninitialized field before the first assignment.
+tags: [negative, compile-only]
+expected_out: "Semantic error ESE0375: Property 'b' is used before being assigned."
+{% else %}
+desc: An initialization cycle between classes throws at runtime.
 tags: [no-warmup]
+{% endif %}
 ---*/
 
 {{c.decl}}
 
+{% if c.direct is not defined %}
 let res: boolean = false
 
 function main() {
@@ -32,4 +39,5 @@ function main() {
   }
   arktest.assertTrue(res)
 }
+{% endif %}
 {% endfor %}

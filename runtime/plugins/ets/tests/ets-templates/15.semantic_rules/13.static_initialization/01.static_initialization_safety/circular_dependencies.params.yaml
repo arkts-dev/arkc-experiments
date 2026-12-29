@@ -13,7 +13,8 @@
 
 ---
 cases:
- - decl: |-
+ - direct: true
+   decl: |-
      class A {
        static a: Object
        static b: Object
@@ -23,7 +24,8 @@ cases:
        }
      }
 
- - decl: |-
+ - direct: true
+   decl: |-
      abstract class A {
        static a: Object
        static b: Object

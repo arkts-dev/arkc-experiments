@@ -17,7 +17,9 @@
 
 /*---
 desc: {{c.desc}}
+{% if c.throws is not defined %}
 tags: [compile-only, negative]
+{% endif %}
 ---*/
 
 {{c.decl}}

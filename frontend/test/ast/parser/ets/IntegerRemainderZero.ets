@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
-let a = /* @@ label */1 % 0;
+function index(t: [int, string]): int {
+    return t[/* @@ label */1 % 0]
+}
 
-/* @@@ label Error Syntax error ESY0273: Division by zero is not allowed in integer arithmetic. */
+/* @@@ label Error Semantic error ESE0199: Only constant expression allowed for element access on tuples. */

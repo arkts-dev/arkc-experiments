@@ -16,9 +16,15 @@
 {% for c in cases %}
 
 /*---
+{% if c.exp_out is defined %}
 desc: Invalid constructor for creating an instance of FixedArray
 tags: [compile-only, negative]
 expected_out: "{{c.exp_out | replace('\"', '\\\"')}}"
+{% elif c.check is defined %}
+desc: An explicit initial value fills every element of the FixedArray.
+{% else %}
+desc: Negative FixedArray size throws at allocation.
+{% endif %}
 ---*/
 
 abstract class MyAbstractClass {}
@@ -28,7 +34,14 @@ interface IInterface {}
 class IImpl implements IInterface {}
 
 function main() {
+{% if c.exp_out is defined %}
     let a = new {{c.decl}}
+{% elif c.check is defined %}
+    let a = new {{c.decl}}
+    {{c.check}}
+{% else %}
+    arktest.expectThrow(() => { new {{c.decl}} }, e => e instanceof NegativeArraySizeError)
+{% endif %}
 }
 
 {% endfor %}

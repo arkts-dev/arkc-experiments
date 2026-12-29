@@ -289,7 +289,7 @@ public:
     ObjectType *GetSuperType(ObjectType *type);
     ArenaVector<ObjectType *> const &GetInterfaces(ObjectType *type);
     std::optional<std::size_t> GetTupleElementAccessValue(const ir::Expression *expr) const;
-    bool ValidateArrayIndex(ir::Expression *expr, bool relaxed = false);
+    bool ValidateArrayIndex(ir::Expression *expr);
     bool ValidateResizableArrayDimension(ir::Expression *expr, size_t dimensionIndex = 1U);
     bool ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *expr, bool reportError = true);
     Type *CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classType, std::string_view msg);
@@ -346,9 +346,6 @@ public:
     [[nodiscard]] std::optional<Substitution> BuildExplicitSubstitution(
         Signature const *signature, Span<ir::TypeNode *const> params, const lexer::SourcePosition &pos);
     void AssignTypeParameterConstraints(ir::TSTypeParameterDeclaration const *typeParams);
-    void LogSignatureMismatch(Span<Signature const *const> signatures,
-                              const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
-                              std::string_view signatureKind);
     std::optional<SignatureMatch> FirstMatchSignatures(Span<Signature const *const> signatures,
                                                        const ArenaVector<ir::Expression *> &arguments,
                                                        ir::CallExpression *expr, CallCheck check = CallCheck::SELECT);

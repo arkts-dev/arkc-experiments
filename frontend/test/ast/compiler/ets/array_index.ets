@@ -16,5 +16,4 @@
 const a: Char[] = new Char[n = 10] ((0).toChar());
 
 
-/* @@? 16:19 Error Semantic error ESE0127: No matching call signature for create(Int, Char) */
 /* @@? 16:28 Error Semantic error ESE0143: Unresolved reference n */

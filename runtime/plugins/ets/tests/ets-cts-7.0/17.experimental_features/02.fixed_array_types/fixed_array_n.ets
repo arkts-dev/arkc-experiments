@@ -15,9 +15,12 @@
 
 {% for c in cases %}
 /*---
-desc: >-
-    An array literal is an expression that can be used to create an array, and provide some initial values.
+{% if c.throws is defined %}
+desc: Writing a FixedArray element at a negative index throws.
+{% else %}
+desc: A long index is invalid for a FixedArray.
 tags: [negative, compile-only]
+{% endif %}
 ---*/
 
 {{c.decl}}

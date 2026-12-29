@@ -202,10 +202,6 @@ semantic:
   id: 24
   message: "Setting the length of an array is not permitted"
 
-- name: ARRAY_SIZE_IS_NEGATIVE
-  id: 708183
-  message: "Array size cannot be negative."
-
 - name: ARROW_TYPE_MISMATCH
   id: 91
   message: "Type '{}' is not compatible with the enclosing method's return type '{}'"
@@ -675,10 +671,6 @@ semantic:
   id: 52491
   message: "{}{} in {} cannot override {}{} in {} because overriding type is not compatible with the base type."
 
-- name: INDEX_NEGATIVE_OR_FRACTIONAL
-  id: 248
-  message: "Index value cannot be less than zero or fractional."
-
 - name: INDEX_NONINTEGRAL_FLOAT
   id: 197
   message: "Index fractional part should be zero."
@@ -686,10 +678,6 @@ semantic:
 - name: INDEX_ON_INVALID_TYPE
   id: 252
   message: "Indexed access is not supported for such expression type."
-
-- name: INDEX_OOB
-  id: 249
-  message: "Index value cannot be greater than or equal to the array size."
 
 - name: INFERENCE_TYPE_INCOMPAT
   id: 120
@@ -999,10 +987,6 @@ semantic:
 - name: NATIVE_WITH_BODY
   id: 84
   message: "Native constructor declaration cannot have a body."
-
-- name: NEGATIVE_INDEX
-  id: 247
-  message: "Index value cannot be less than zero."
 
 - name: NONEXISTENT_TYPE
   id: 70
@@ -1632,6 +1616,9 @@ graveyard:
 - 241
 - 242
 - 243
+- 247
+- 248
+- 249
 - 253
 - 254
 - 263
@@ -1672,6 +1659,7 @@ graveyard:
 - 124644
 
 - 602430
+- 708183
 - 770590
 - 1097099
 

@@ -1863,29 +1863,7 @@ static ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionIn
     return expressions;
 }
 
-namespace {
-
-static bool CheckConstantDimension(Checker *checker, ir::Expression *expr)
-{
-    auto number = checker->ConstantNumber(expr);
-    if (!number) {
-        return true;
-    }
-    if (!number->IsInteger()) {
-        checker->LogError(diagnostic::INVALID_INDEX_TYPE, {checker::TypePrinter::ToString(expr->TsType())},
-                          expr->Start());
-        return false;
-    }
-    if (number->GetLong() < 0) {
-        checker->LogError(diagnostic::NEGATIVE_INDEX, {}, expr->Start());
-        return false;
-    }
-    return true;
-}
-
-}  // namespace
-
-bool Checker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
+bool Checker::ValidateArrayIndex(ir::Expression *const expr)
 {
     auto *expressionType = expr->TsType();
     ES2PANDA_ASSERT(expressionType != nullptr);
@@ -1894,15 +1872,13 @@ bool Checker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
     }
 
     if (!expressionType->IsObjectType() ||
-        (!expressionType->AsObjectType()->HasObjectFlag(relaxed ? ObjectFlags::BUILTIN_ARRAY_NUMERIC
-                                                                : ObjectFlags::BUILTIN_ARRAY_INDEX) &&
-         // CC-OFFNXT(G.FMT.02-CPP) project code style
-         !expressionType->AsObjectType()->HasObjectFlag(ObjectFlags::NUMERIC_ENUM_OBJECT))) {
+        !expressionType->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_ARRAY_INDEX |
+                                                       ObjectFlags::NUMERIC_ENUM_OBJECT)) {
         LogError(diagnostic::INVALID_INDEX_TYPE, {checker::TypePrinter::ToString(expressionType)}, expr->Start());
         return false;
     }
 
-    return !relaxed || CheckConstantDimension(this, expr);
+    return true;
 }
 
 bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr, size_t const dimensionIndex)
@@ -1911,17 +1887,11 @@ bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr, size_t
     if (expressionType->IsTypeError()) {
         return false;
     }
-    if (expr->IsAssignmentExpression()) {
-        return false;
-    }
     Type *const intType = GlobalIntBuiltinType();
     const auto assignCtx = AssignmentContext(
         Relation(), expr, expressionType, intType, expr->Start(),
         util::DiagnosticWithParams {diagnostic::TYPE_MISMATCH_AT_IDX, {expressionType, intType, dimensionIndex}});
-    if (!assignCtx.IsAssignable()) {
-        return false;
-    }
-    return CheckConstantDimension(this, expr);
+    return assignCtx.IsAssignable();
 }
 
 std::optional<std::size_t> Checker::GetTupleElementAccessValue(const ir::Expression *expr) const
@@ -1936,6 +1906,9 @@ std::optional<std::size_t> Checker::GetTupleElementAccessValue(const ir::Express
 bool Checker::ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *expr, bool reportError)
 {
     auto *property = expr->Property();
+    if (property->TsType() != nullptr && property->TsType()->IsTypeError()) {
+        return false;
+    }
     auto number = ConstantNumber(property);
     if (number && number->IsInteger() && number->GetLong() >= 0 &&
         static_cast<std::size_t>(number->GetLong()) < tuple->GetTupleSize()) {

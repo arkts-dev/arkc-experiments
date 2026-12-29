@@ -13,10 +13,8 @@
 
 cases:
     - logic: let a = new number[-1](0.0)
-      expected_out: "Semantic error ESE0247: Index value cannot be less than zero."
 
     - logic: "let a = new string[-1]((inx: int) => 'a')"
-      expected_out: "Semantic error ESE708183: Array size cannot be negative."
 
     - logic: let a = new int[Long.MIN_VALUE](0)
       expected_out: "Semantic error ESE0046: Type 'Long' is not compatible with type 'Int' at index 1"

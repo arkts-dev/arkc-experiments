@@ -15,8 +15,6 @@ limitations under the License.
 
 /*---
 desc: check division by zero for bigint operand
-tags: [compile-only, negative]
-expected_out: "Syntax error ESY206401: BigInt: division by zero"
 ---*/
 
 function foo(): void {
@@ -25,8 +23,6 @@ function foo(): void {
     const result: bigint = a / b
 }
 
-let checkException = (e: Error): boolean => { return e.message.contains('BigInt: division by zero', 0) }
-
 function main() {
-    arktest.expectThrow(() => foo(), checkException)
+    arktest.expectThrow(() => foo(), e => e.message.includes("BigInt: division by zero"))
 }
