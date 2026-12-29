@@ -334,16 +334,9 @@ static std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compil
     context->emitter = &emitter;
 
     std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> res = {};
-    try {
-        if (ParseAndRunPhases(context)) {
-            MarkAsLowered(context);
-            res = EmitProgram(context);
-        }
-    } catch (util::ThrowableDiagnostic &e) {
-        context->diagnosticEngine->FinishCompilation(*context);
-        e.EnsureLocation();
-        ClearContext(context);
-        throw e;
+    if (ParseAndRunPhases(context)) {
+        MarkAsLowered(context);
+        res = EmitProgram(context);
     }
 
     context->diagnosticEngine->FinishCompilation(*context);

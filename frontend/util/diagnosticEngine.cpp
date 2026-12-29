@@ -27,7 +27,7 @@
 
 namespace ark::es2panda::util {
 
-void CLIDiagnosticPrinter::Print(const DiagnosticBase &diagnostic, std::ostream &out, const std::string &basePath) const
+void CLIDiagnosticPrinter::Print(const Diagnostic &diagnostic, std::ostream &out, const std::string &basePath) const
 {
     // Message collected and printed once to avoid spliting printed message in case multithreading execution
     std::ostringstream stream;
@@ -49,18 +49,18 @@ void CLIDiagnosticPrinter::Print(const DiagnosticBase &diagnostic, std::ostream 
     out << stream.str();
 }
 
-void CLIDiagnosticPrinter::Print(const DiagnosticBase &diagnostic, const std::string &basePath) const
+void CLIDiagnosticPrinter::Print(const Diagnostic &diagnostic, const std::string &basePath) const
 {
     // NOTE(pronai) test harness is not prepared for cerr
     Print(diagnostic, std::cout, basePath);
 }
 
-void CustomDiagnosticPrinter::Print(const DiagnosticBase &diagnostic, const std::string &basePath) const
+void CustomDiagnosticPrinter::Print(const Diagnostic &diagnostic, const std::string &basePath) const
 {
     Print(diagnostic, std::cout, basePath);
 }
 
-void CustomDiagnosticPrinter::Print(const DiagnosticBase &diagnostic, std::ostream &out,
+void CustomDiagnosticPrinter::Print(const Diagnostic &diagnostic, std::ostream &out,
                                     [[maybe_unused]] const std::string &basePath) const
 {
     std::ostringstream stream;
@@ -76,7 +76,24 @@ void CustomDiagnosticPrinter::Print(const DiagnosticBase &diagnostic, std::ostre
     out << stream.str();
 }
 
-bool DiagnosticEngine::IsSuppressedWarning(DiagnosticBase const &diagnostic)
+Diagnostic *DiagnosticEngine::LogDiagnostic(const diagnostic::DiagnosticKind &kind,
+                                            const DiagnosticMessageParams &params, const lexer::SourcePosition &pos)
+{
+    return InsertLog(std::make_shared<Diagnostic>(kind, params, pos));
+}
+
+Diagnostic *DiagnosticEngine::InsertLog(std::shared_ptr<Diagnostic> diagnostic)
+{
+    if (IsSuppressedWarning(*diagnostic)) {
+        diagnostics_[SUPPRESSED_WARNINGS].push_back(std::move(diagnostic));
+        return nullptr;
+    }
+    auto *visible = diagnostic.get();
+    diagnostics_[visible->Type()].push_back(std::move(diagnostic));
+    return visible;
+}
+
+bool DiagnosticEngine::IsSuppressedWarning(Diagnostic const &diagnostic)
 {
     if (diagnostic.Type() != DiagnosticType::WARNING || !diagnostic.HasPosition() ||
         diagnostic.GetId() == diagnostic::UNUSED_WARNING_SUPPRESSION.Id()) {
@@ -216,7 +233,7 @@ bool DiagnosticEngine::IsAnyError() const noexcept
     return false;
 }
 
-const DiagnosticBase &DiagnosticEngine::GetAnyError() const
+const Diagnostic &DiagnosticEngine::GetAnyError() const
 {
     ES2PANDA_ASSERT(IsAnyError());
     for (size_t i = DiagnosticType::BEGIN; i < DiagnosticType::COUNT; ++i) {

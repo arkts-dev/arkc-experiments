@@ -63,14 +63,6 @@ std::string Format(const DiagnosticMessageElement &elem)
     }
     ES2PANDA_UNREACHABLE();
 }
-std::string Format(const DiagnosticMessageParams &list)
-{
-    std::stringstream ss;
-    for (const auto &it : list) {
-        ss << Format(it);
-    }
-    return ss.str();
-}
 
 static std::string Format(std::string_view formatString, const DiagnosticMessageParams &params)
 {
@@ -93,19 +85,19 @@ static std::string Format(std::string_view formatString, const DiagnosticMessage
     return result;
 }
 
-static auto DiagnosticKey(const DiagnosticBase &diagnostic)
+static auto DiagnosticKey(const Diagnostic &diagnostic)
 {
     return std::tuple<const std::string &, size_t, size_t, DiagnosticType, uint32_t, const std::string &> {
         diagnostic.File(), diagnostic.Line(), diagnostic.Offset(), diagnostic.Type(), diagnostic.GetId(),
         diagnostic.Message()};
 }
 
-bool DiagnosticBase::operator<(const DiagnosticBase &rhs) const
+bool Diagnostic::operator<(const Diagnostic &rhs) const
 {
     return DiagnosticKey(*this) < DiagnosticKey(rhs);
 }
 
-bool DiagnosticBase::operator==(const DiagnosticBase &rhs) const
+bool Diagnostic::operator==(const Diagnostic &rhs) const
 {
     return DiagnosticKey(*this) == DiagnosticKey(rhs);
 }
@@ -164,7 +156,7 @@ static const char *DiagnosticTypePrefixSymbol(DiagnosticType type)
     }
 }
 
-std::string DiagnosticBase::ToStringUniqueNumber() const
+std::string Diagnostic::ToStringUniqueNumber() const
 {
     const size_t minWidthNumber = 4;
     std::stringstream ss;
@@ -172,23 +164,16 @@ std::string DiagnosticBase::ToStringUniqueNumber() const
     return std::string {DiagnosticTypePrefixSymbol(Type())} + ss.str();
 }
 
-DiagnosticBase::DiagnosticBase(const lexer::SourcePosition &pos)
+Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params,
+                       const lexer::SourcePosition &pos)
+    : posData_(pos), kind_(&kind), message_(Format(kind.Message(), params))
 {
-    posData_ = pos;
     if (pos.Program() != nullptr) {
         file_ = pos.Program()->SourceFilePath().Utf8();
     }
 }
 
-DiagnosticBase::DiagnosticBase(const lexer::SourceLocation &loc)
-{
-    posData_ = loc;
-    if (loc.Program() != nullptr) {
-        file_ = loc.Program()->SourceFilePath().Utf8();
-    }
-}
-
-void DiagnosticBase::EnsureLocation()
+void Diagnostic::EnsureLocation()
 {
     if (HasPosition()) {
         if (Position()->Program() != nullptr) {
@@ -199,38 +184,6 @@ void DiagnosticBase::EnsureLocation()
             posData_ = lexer::SourceLocation();
         }
     }
-}
-
-ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, const DiagnosticMessageParams &params,
-                                         const lexer::SourceLocation &loc)
-    : DiagnosticBase(loc), type_(type), message_(Format(params))
-{
-}
-
-ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, const DiagnosticMessageParams &params,
-                                         const lexer::SourcePosition &pos)
-    : DiagnosticBase(pos), type_(type), message_(Format(params))
-{
-}
-
-ThrowableDiagnostic::ThrowableDiagnostic(DiagnosticType type, const DiagnosticMessageParams &params,
-                                         std::string_view file, size_t line, size_t offset)
-    : DiagnosticBase(file, line, offset), type_(type), message_(Format(params))
-{
-}
-
-ThrowableDiagnostic::ThrowableDiagnostic(const DiagnosticType type, const diagnostic::DiagnosticKind &diagnosticKind,
-                                         const util::DiagnosticMessageParams &diagnosticParams,
-                                         const lexer::SourcePosition &pos)
-    : DiagnosticBase(pos), type_(type), id_(diagnosticKind.Id()), message_(Format(diagnosticKind.Message(), diagnosticParams))
-{
-    ES2PANDA_ASSERT(type == diagnosticKind.Type());
-}
-
-Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params,
-                       const lexer::SourcePosition &pos)
-    : DiagnosticBase(pos), kind_(&kind), message_(Format(kind.Message(), params))
-{
 }
 
 }  // namespace ark::es2panda::util

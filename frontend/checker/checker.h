@@ -147,8 +147,6 @@ public:
     void LogError(const diagnostic::DiagnosticKind &diagnostic, const util::DiagnosticMessageParams &diagnosticParams,
                   const lexer::SourcePosition &pos);
     void LogError(const diagnostic::DiagnosticKind &diagnostic, const lexer::SourcePosition &pos);
-    void LogTypeError(std::string_view message, const lexer::SourcePosition &pos);
-    void LogTypeError(const util::DiagnosticMessageParams &list, const lexer::SourcePosition &pos);
     void LogDiagnostic(const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &list,
                        const lexer::SourcePosition &pos);
     void LogDiagnostic(const diagnostic::DiagnosticKind &kind, const lexer::SourcePosition &pos)
@@ -644,7 +642,7 @@ public:
     NO_MOVE_SEMANTIC(InferMatchContext);
 
 private:
-    bool IsInRange(const util::DiagnosticBase &diagnostic) const noexcept;
+    bool IsInRange(const util::Diagnostic &diagnostic) const noexcept;
 
     util::DiagnosticEngine &diagnosticEngine_;
     util::DiagnosticCheckpoint diagnosticCheckpoint_;

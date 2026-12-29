@@ -200,8 +200,8 @@ static bool CheckEntryOverloads(checker::Checker *checker, BodyTransforms const 
             checker::RuntimeSignature a(current, transforms.Prefix(current));
             checker::RuntimeSignature b(other, transforms.Prefix(other));
             if (checker::RuntimeSignatureParametersIdentical(a, b)) {
-                checker->LogError(diagnostic::FUNCTION_REDECL_BY_ASM_SIG, {method->Id()->Name().Utf8()},
-                                  current->Function()->Start());
+                checker->LogDiagnostic(diagnostic::PLUGIN_ENTRY_COLLISION, {method->Id()->Name()},
+                                       current->Function()->Start());
                 return false;
             }
         }
@@ -256,7 +256,9 @@ bool RegisterTransforms(public_lib::Context *context, std::shared_ptr<BodyTransf
         if (file != nullptr && HasMethodEntry(*file, signature)) {
             return true;
         }
-        context->GetChecker()->LogTypeError("Imported method has no matching physical entry", function->Start());
+        auto name = function->Id() != nullptr ? function->Id()->Name() : util::StringView("<anonymous>");
+        context->GetChecker()->LogError(diagnostic::IMPORTED_ENTRY_MISSING, {owner->ModuleName(), name},
+                                        function->Start());
         return false;
     };
     bool valid = ProgramsToBeEmittedSelector::Apply(context, [&](parser::Program *program) {

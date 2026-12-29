@@ -195,9 +195,8 @@ static void LowerIndexSignature(public_lib::Context *ctx, ir::AstNode *owner, Ar
         return;
     }
     auto *index = (*it)->AsIndexSignature();
-    if (std::any_of(it + 1, body.end(), isIndex)) {
-        ctx->diagnosticEngine->LogSemanticError("Only one index signature is allowed in a class or interface.",
-                                                owner->Start());
+    if (auto duplicate = std::find_if(it + 1, body.end(), isIndex); duplicate != body.end()) {
+        ctx->diagnosticEngine->LogDiagnostic(diagnostic::MORE_INDEXER, {}, (*duplicate)->Start());
         auto detach = [](ir::AstNode *member) {
             if (!member->IsIndexSignature()) {
                 return false;

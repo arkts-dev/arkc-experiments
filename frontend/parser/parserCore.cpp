@@ -236,12 +236,6 @@ Parser::ClassBody Parser::ParseClassBody(ir::ClassDefinitionModifiers modifiers,
             if (CheckClassElement(property, ctor, properties)) {
                 continue;
             }
-            if (property->IsIndexSignature() &&
-                std::any_of(properties.begin(), properties.end(), [](auto *node) { return node->IsIndexSignature(); })) {
-                LogError(diagnostic::MORE_INDEXER, {}, property->Start());
-                continue;
-            }
-
             properties.push_back(property);
         }
     }

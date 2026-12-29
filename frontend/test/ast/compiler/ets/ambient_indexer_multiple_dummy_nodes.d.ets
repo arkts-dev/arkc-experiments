@@ -24,4 +24,4 @@ namespace JSX {
 }
 
 
-/* @@? 20:30 Error Semantic error ESE0000: Only one index signature is allowed in a class or interface. */
+/* @@? 22:3 Error Syntax error ESY0326: Only one index signature is allowed in a class or interface. */

@@ -26,7 +26,7 @@ module Diagnostic
   end
 
   def normalization_error
-    warn "You probably need to run 'normalize_yaml', see ets_frontend/ets2panda/util/diagnostic/README.md"
+    warn 'Run frontend/scripts/normalize_yaml on the affected diagnostic file.'
     Kernel.exit 1
   end
 
@@ -38,7 +38,7 @@ module Diagnostic
   def verify_diagnostics_yamls(data)
     valid_kinds = Set[
       'warning', 'syntax', 'semantic', 'fatal',
-      'arkts_config_error'
+      'arkts_config_error', 'plugin_error'
     ]
     allowed_fields = Set['name', 'id', 'message', 'code_fix_ids', 'suppression_name']
 
@@ -81,7 +81,7 @@ module Diagnostic
     end
     graveyard = graveyard.to_set
     data.each_pair do |diagnostic_type, diagnostics|
-      # Check if the YAML is in normal form according to ets_frontend/ets2panda/util/diagnostic/normalize_yaml
+      # Match the order produced by frontend/scripts/normalize_yaml.
       diagnostics.map(&:name).each_cons(2) do |lhs, rhs|
         if lhs >= rhs
           warn "Message with name '#{lhs}' should come after '#{rhs}' for diagnostic type '#{diagnostic_type}'"

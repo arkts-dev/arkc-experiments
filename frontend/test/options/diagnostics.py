@@ -38,6 +38,18 @@ def codes(output):
     return re.findall(r"\b(?:ESY|ESE|EAC|WP|EP|F|W)[0-9]{4,}\b", output)
 
 
+def check_invalid_arguments():
+    for args, reason in [
+        (["--unknown-option"], "unknown-option"),
+        (["--thread=no"], "thread"),
+        (["--", "a.ets"], "--simultaneous"),
+    ]:
+        result = subprocess.run([compiler, *args], capture_output=True, text=True, timeout=30)
+        output = result.stdout + result.stderr
+        assert result.returncode == 1 and codes(output) == ["F142054"], output
+        assert reason in output and "Usage: es2panda" not in output, output
+
+
 def check_mandatory(root, expected, sdk_path, source, line=-1):
     # Matching SDK paths and numeric suppression used to turn these into warnings.
     ordinary = "sample.d.ets" if sdk_path.endswith(".d.ets") else "sample.ets"
@@ -456,6 +468,7 @@ def check_project_publication(root):
     assert {p: p.read_bytes() for p in root.rglob("*.abc")} == previous
 
 
+check_invalid_arguments()
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     check_parser_recovery(root / "parser")

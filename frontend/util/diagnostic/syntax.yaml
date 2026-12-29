@@ -830,7 +830,7 @@ syntax:
 
 - name: MORE_INDEXER
   id: 326
-  message: "Only one index signature can exist in a class"
+  message: "Only one index signature is allowed in a class or interface."
 
 - name: MULTIDIM_ARRAY_NOT_SUPPORTED
   id: 97506

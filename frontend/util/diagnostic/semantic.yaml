@@ -642,6 +642,10 @@ semantic:
   id: 11
   message: "Illegal unary operator."
 
+- name: IMPORTED_ENTRY_MISSING
+  id: 293856
+  message: "The binary for '{}' has no matching entry for '{}'."
+
 - name: IMPORTED_NOT_EXPORTED
   id: 355
   message: "Imported element not exported '{}'"
@@ -1495,6 +1499,10 @@ semantic:
 - name: UNION_NONCONSTRUCTIBLE
   id: 300
   message: "The union type is not constructible."
+
+- name: UNKNOWN_CALLABLE_KIND
+  id: 293857
+  message: "Binary metadata refers to unknown callable kind '{}'."
 
 - name: UNRESOLVABLE_ARRAY
   id: 301

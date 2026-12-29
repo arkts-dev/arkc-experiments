@@ -80,7 +80,7 @@ public:
         es2pandaPath_ = dir;
     }
 
-    const ark::es2panda::util::DiagnosticBase &GetAnyError() const
+    const ark::es2panda::util::Diagnostic &GetAnyError() const
     {
         return diagnosticEngine_.GetAnyError();
     }

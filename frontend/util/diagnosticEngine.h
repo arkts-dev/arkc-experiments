@@ -41,7 +41,7 @@ extern util::DiagnosticEngine *g_diagnosticEngine;
 
 namespace ark::es2panda::util {
 
-using DiagnosticStorage = std::vector<std::shared_ptr<DiagnosticBase>>;
+using DiagnosticStorage = std::vector<std::shared_ptr<Diagnostic>>;
 
 // The final slot tracks suppressed diagnostics through the same checkpoints as visible diagnostics.
 using DiagnosticCheckpoint = std::array<size_t, DiagnosticType::COUNT + 1U>;
@@ -53,8 +53,8 @@ public:
     NO_MOVE_SEMANTIC(DiagnosticPrinter);
     virtual ~DiagnosticPrinter() = default;
 
-    virtual void Print(const DiagnosticBase &diagnostic, const std::string &basePath) const = 0;
-    virtual void Print(const DiagnosticBase &diagnostic, std::ostream &out, const std::string &basePath) const = 0;
+    virtual void Print(const Diagnostic &diagnostic, const std::string &basePath) const = 0;
+    virtual void Print(const Diagnostic &diagnostic, std::ostream &out, const std::string &basePath) const = 0;
 };
 
 class CLIDiagnosticPrinter final : public DiagnosticPrinter {
@@ -64,8 +64,8 @@ public:
     NO_MOVE_SEMANTIC(CLIDiagnosticPrinter);
     ~CLIDiagnosticPrinter() override = default;
 
-    void Print(const DiagnosticBase &diagnostic, const std::string &basePath) const override;
-    void Print(const DiagnosticBase &diagnostic, std::ostream &out, const std::string &basePath) const override;
+    void Print(const Diagnostic &diagnostic, const std::string &basePath) const override;
+    void Print(const Diagnostic &diagnostic, std::ostream &out, const std::string &basePath) const override;
 };
 
 class CustomDiagnosticPrinter final : public DiagnosticPrinter {
@@ -75,8 +75,8 @@ public:
     NO_MOVE_SEMANTIC(CustomDiagnosticPrinter);
     ~CustomDiagnosticPrinter() override = default;
 
-    void Print(const DiagnosticBase &diagnostic, const std::string &basePath) const override;
-    void Print(const DiagnosticBase &diagnostic, std::ostream &out, const std::string &basePath) const override;
+    void Print(const Diagnostic &diagnostic, const std::string &basePath) const override;
+    void Print(const Diagnostic &diagnostic, std::ostream &out, const std::string &basePath) const override;
 
 private:
     mutable int counter_ {1};
@@ -95,8 +95,7 @@ public:
         g_diagnosticEngine = nullptr;
     }
 
-    // NOTE(schernykh): should be removed
-    const DiagnosticBase &GetAnyError() const;
+    const Diagnostic &GetAnyError() const;
 
     DiagnosticCheckpoint Save() const;
 
@@ -108,17 +107,10 @@ public:
     [[nodiscard]] bool IsAnyError() const noexcept;
     [[nodiscard]] bool CompilationFailed() const noexcept;
 
-    void InsertLog(std::shared_ptr<DiagnosticBase> &&logInfo)
-    {
-        const size_t slot = IsSuppressedWarning(*logInfo) ? SUPPRESSED_WARNINGS : static_cast<size_t>(logInfo->Type());
-        diagnostics_[slot].emplace_back(std::move(logInfo));
-    }
-
-    template <typename... T>
-    Diagnostic *LogDiagnostic(T &&...args)
-    {
-        return CreateDiagnostic<Diagnostic>(std::forward<T>(args)...);
-    }
+    // Suppressed warnings participate in rollback but have no visible diagnostic.
+    Diagnostic *InsertLog(std::shared_ptr<Diagnostic> diagnostic);
+    Diagnostic *LogDiagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params,
+                              const lexer::SourcePosition &pos = lexer::SourcePosition {});
 
     // Make sure locations are accessible before all Programs mentioned in Positions
     // get invalidated.
@@ -130,17 +122,6 @@ public:
         for (auto &it : diagnostics_) {
             it.clear();
         }
-    }
-
-    template <typename... T>
-    void LogSemanticError(T &&...args)
-    {
-        LogThrowableDiagnostic(DiagnosticType::SEMANTIC, std::forward<T>(args)...);
-    }
-    template <typename... T>
-    void LogFatalError(T &&...args)
-    {
-        LogThrowableDiagnostic(DiagnosticType::FATAL, std::forward<T>(args)...);
     }
 
     // Keep diagnostics for the final sorted report, but start the next input with a clean error state.
@@ -170,26 +151,7 @@ public:
     static void InitializeSignalHandlers();
 
 private:
-    template <typename DIAGNOSTIC, typename... T>
-    DIAGNOSTIC *CreateDiagnostic(T &&...args)
-    {
-        auto diag = std::make_shared<DIAGNOSTIC>(std::forward<T>(args)...);
-        if (IsSuppressedWarning(*diag)) {
-            diagnostics_[SUPPRESSED_WARNINGS].push_back(std::move(diag));
-            return nullptr;
-        }
-        auto *result = diag.get();
-        diagnostics_[result->Type()].push_back(std::move(diag));
-        return result;
-    }
-
-    template <typename... T>
-    ThrowableDiagnostic *LogThrowableDiagnostic(T &&...args)
-    {
-        return CreateDiagnostic<ThrowableDiagnostic>(std::forward<T>(args)...);
-    }
-
-    static bool IsSuppressedWarning(DiagnosticBase const &diagnostic);
+    static bool IsSuppressedWarning(Diagnostic const &diagnostic);
     static bool IsError(DiagnosticType type);
 
 private:

@@ -59,6 +59,10 @@ fatal:
 
 # Retired id 11 stays reserved; unsupported extensions use UNKNOWN_EXT.
 
+- name: INVALID_COMPILER_ARGUMENTS
+  id: 142054
+  message: "{}"
+
 - name: MISSING_OUTPUT_FILE
   id: 25
   message: "Output file path must be specified."

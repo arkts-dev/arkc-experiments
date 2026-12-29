@@ -230,7 +230,7 @@ static void ReadCallableKind(public_lib::Context *ctx, ir::AstNode const *node, 
             return;
         }
     }
-    ctx->GetChecker()->LogTypeError("Unknown callable kind in binary metadata: " + name->str(), node->Start());
+    ctx->GetChecker()->LogError(diagnostic::UNKNOWN_CALLABLE_KIND, {name->str()}, node->Start());
 }
 
 ir::MethodDefinition *MetadataDeserializationPhase::CreateMethod(ir::ClassDefinition *classDef,

@@ -97,23 +97,15 @@ std::unordered_map<std::string, std::unique_ptr<pandasm::Program>> Compiler::Com
     auto allocator = EHeap::CreateAllocator();
     context.allocator = &allocator;
 
-    try {
-        auto programs = compiler_->Compile(
-            compiler::CompilationUnit {input, options, parseStatus, diagnosticEngine}, &context);
-        if (context.state == public_lib::Stage::FAILED && !diagnosticEngine.IsAnyError()) {
-            diagnosticEngine.LogDiagnostic(diagnostic::COMPILE_FAILED,
-                                           util::DiagnosticMessageParams {input.filePath, options.GetOutput()});
-        }
-        if (outputs == nullptr && !programs.empty() && !localOutputs.Publish()) {
-            return {};
-        }
-        return programs;
-    } catch (util::ThrowableDiagnostic &e) {
-        diagnosticEngine.EnsureLocations();
-        e.EnsureLocation();
-        diagnosticEngine.InsertLog(std::make_shared<util::ThrowableDiagnostic>(e));
+    auto programs = compiler_->Compile(compiler::CompilationUnit {input, options, parseStatus, diagnosticEngine},
+                                       &context);
+    if (context.state == public_lib::Stage::FAILED && !diagnosticEngine.IsAnyError()) {
+        diagnosticEngine.LogDiagnostic(diagnostic::COMPILE_FAILED, {input.filePath, options.GetOutput()});
+    }
+    if (outputs == nullptr && !programs.empty() && !localOutputs.Publish()) {
         return {};
     }
+    return programs;
 }
 
 std::string Compiler::GetPhasesList() const

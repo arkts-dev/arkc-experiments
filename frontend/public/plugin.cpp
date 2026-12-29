@@ -224,7 +224,7 @@ void Fail(Context *ctx, std::string_view message)
     if (ctx != nullptr && ctx->state != public_lib::Stage::FAILED) {
         ctx->state = public_lib::Stage::FAILED;
         if (!ctx->diagnosticEngine->IsAnyError()) {
-            ctx->GetChecker()->LogTypeError(message, lexer::SourcePosition {});
+            ctx->diagnosticEngine->LogDiagnostic(diagnostic::PLUGIN_FAILURE, {message});
         }
     }
 }
@@ -658,12 +658,14 @@ Type Transforms::LookupType(Module module, std::string_view name) const
 
 void Transforms::Error(Function function, std::string_view message) const
 {
-    plan_.context->GetChecker()->LogTypeError(message, Functions::Get(function)->Start());
+    plan_.context->diagnosticEngine->LogDiagnostic(diagnostic::PLUGIN_REJECTED_SOURCE, {message},
+                                                   Functions::Get(function)->Start());
 }
 
 void Transforms::Error(Call call, std::string_view message) const
 {
-    plan_.context->GetChecker()->LogTypeError(message, Calls::Get(call)->Start());
+    plan_.context->diagnosticEngine->LogDiagnostic(diagnostic::PLUGIN_REJECTED_SOURCE, {message},
+                                                   Calls::Get(call)->Start());
 }
 
 bool Transforms::SetImplicitParameters(CallableKind const &kind, std::initializer_list<Type> parameters)

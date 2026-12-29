@@ -20,7 +20,6 @@
 #include "ir/base/scriptFunction.h"
 #include "parser/program/program.h"
 #include "public/public.h"
-#include "util/diagnostic.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 
@@ -143,10 +142,6 @@ void CompileQueue::EncodeBatch(Emitter *emitter)
     Consume();
     lock.lock();
     jobsFinished_.wait(lock, [this]() { return activeWorkers_ == 0 && jobsCount_ == 0; });
-    if (error_ != nullptr) {
-        jobs_.clear();
-        std::rethrow_exception(std::exchange(error_, nullptr));
-    }
 
     // Merge in declaration order regardless of which worker finished first.
     for (auto &job : jobs_) {
@@ -182,16 +177,7 @@ void CompileQueue::Consume()
         auto &job = jobs_[jobsCount_];
 
         lock.unlock();
-
-        try {
-            job.Run();
-        } catch (const util::ThrowableDiagnostic &) {
-            lock.lock();
-            if (error_ == nullptr) {
-                error_ = std::current_exception();
-            }
-            continue;
-        }
+        job.Run();
         lock.lock();
     }
 

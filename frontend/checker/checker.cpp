@@ -57,11 +57,6 @@ void Checker::LogError(const diagnostic::DiagnosticKind &diagnostic, const lexer
     LogError(diagnostic, {}, pos);
 }
 
-void Checker::LogTypeError(std::string_view message, const lexer::SourcePosition &pos)
-{
-    diagnosticEngine_.LogSemanticError(message, pos);
-}
-
 void Checker::LogDiagnostic(const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &list,
                             const lexer::SourcePosition &pos)
 {
@@ -150,7 +145,7 @@ bool InferMatchContext::HasErrors() const noexcept
     return false;
 }
 
-bool InferMatchContext::IsInRange(const util::DiagnosticBase &errorLog) const noexcept
+bool InferMatchContext::IsInRange(const util::Diagnostic &errorLog) const noexcept
 {
     if (!errorLog.HasPosition()) {
         return false;

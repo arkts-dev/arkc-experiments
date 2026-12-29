@@ -23,7 +23,6 @@
 
 #include <condition_variable>
 #include <deque>
-#include <exception>
 #include <mutex>
 #include <vector>
 
@@ -50,7 +49,6 @@ private:
     static void Worker(CompileQueue *queue);
 
     std::vector<os::thread::NativeHandleType> threads_;
-    std::exception_ptr error_;
     std::mutex m_;
     std::condition_variable jobsAvailable_;
     std::condition_variable jobsFinished_;

@@ -16,7 +16,6 @@
 #ifndef ES2PANDA_UTIL_DIAGNOSTIC_H
 #define ES2PANDA_UTIL_DIAGNOSTIC_H
 
-#include <exception>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -60,26 +59,47 @@ enum DiagnosticType {
 
 const char *DiagnosticTypeToString(DiagnosticType type);
 
-class DiagnosticBase {
+class AsSrc final {
 public:
-    explicit DiagnosticBase(std::string_view file = "", size_t line = 0, size_t offset = 0)
-        : posData_ {lexer::SourceLocation(line, offset, nullptr)}, file_ {file}
+    explicit AsSrc(const checker::Type *type) : type_(type) {}
+
+    const checker::Type *GetType() const
     {
+        return type_;
     }
 
-    explicit DiagnosticBase(const lexer::SourcePosition &pos);
-    explicit DiagnosticBase(const lexer::SourceLocation &loc);
+private:
+    checker::Type const *type_;
+};
 
-    DEFAULT_COPY_SEMANTIC(DiagnosticBase);
-    DEFAULT_MOVE_SEMANTIC(DiagnosticBase);
-    virtual ~DiagnosticBase() = default;
+using DiagnosticMessageElement =
+    std::variant<std::string, std::string_view, const char *const, StringView, size_t, lexer::TokenType, AsSrc,
+                 const checker::Type *const, checker::Signature const *const>;
+using DiagnosticMessageParams = std::vector<DiagnosticMessageElement>;
 
-    virtual DiagnosticType Type() const = 0;
-    virtual uint32_t GetId() const = 0;
-    virtual const std::string &Message() const = 0;
+struct DiagnosticWithParams final {
+    const diagnostic::DiagnosticKind &kind;     // NOLINT(readability-identifier-naming)
+    const DiagnosticMessageParams params = {};  // NOLINT(readability-identifier-naming)
+};
 
-    bool operator<(const DiagnosticBase &rhs) const;
-    bool operator==(const DiagnosticBase &rhs) const;
+class Diagnostic final {
+public:
+    explicit Diagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params,
+                        const lexer::SourcePosition &pos = lexer::SourcePosition {});
+    NO_COPY_SEMANTIC(Diagnostic);
+    DEFAULT_MOVE_SEMANTIC(Diagnostic);
+    ~Diagnostic() = default;
+
+    DiagnosticType Type() const;
+    uint32_t GetId() const;
+
+    const std::string &Message() const
+    {
+        return message_;
+    }
+
+    bool operator<(const Diagnostic &rhs) const;
+    bool operator==(const Diagnostic &rhs) const;
 
     bool HasPosition() const
     {
@@ -135,102 +155,10 @@ public:
 private:
     std::variant<lexer::SourceLocation, lexer::SourcePosition> posData_;
     std::string file_;
-};
-
-class AsSrc final {
-public:
-    explicit AsSrc(const checker::Type *type) : type_(type) {}
-
-    const checker::Type *GetType() const
-    {
-        return type_;
-    }
-
-private:
-    checker::Type const *type_;
-};
-
-using DiagnosticMessageElement =
-    std::variant<std::string, std::string_view, const char *const, StringView, size_t, lexer::TokenType, AsSrc,
-                 const checker::Type *const, checker::Signature const *const>;
-using DiagnosticMessageParams = std::vector<DiagnosticMessageElement>;
-
-struct DiagnosticWithParams final {
-    const diagnostic::DiagnosticKind &kind;     // NOLINT(readability-identifier-naming)
-    const DiagnosticMessageParams params = {};  // NOLINT(readability-identifier-naming)
-};
-
-// NOLINTNEXTLINE(fuchsia-multiple-inheritance)
-class ThrowableDiagnostic final : public DiagnosticBase, public std::exception {
-public:
-    ThrowableDiagnostic() = default;
-    ThrowableDiagnostic(DiagnosticType type, std::string_view message, std::string_view file = "", size_t line = 0,
-                        size_t offset = 0)
-        : DiagnosticBase(file, line, offset), type_(type), message_(message)
-    {
-    }
-    ThrowableDiagnostic(DiagnosticType type, std::string_view message, const lexer::SourcePosition &pos)
-        : DiagnosticBase(pos), type_(type), message_(message)
-    {
-    }
-    ThrowableDiagnostic(DiagnosticType type, std::string_view message, const lexer::SourceLocation &loc)
-        : DiagnosticBase(loc), type_(type), message_(message)
-    {
-    }
-    ThrowableDiagnostic(DiagnosticType type, const DiagnosticMessageParams &params, const lexer::SourcePosition &pos);
-    ThrowableDiagnostic(DiagnosticType type, const DiagnosticMessageParams &params, const lexer::SourceLocation &loc);
-    ThrowableDiagnostic(DiagnosticType type, const DiagnosticMessageParams &params, std::string_view file = "",
-                        size_t line = 0, size_t offset = 0);
-    ThrowableDiagnostic(DiagnosticType type, const diagnostic::DiagnosticKind &diagnosticKind,
-                        const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos);
-
-    ThrowableDiagnostic(const ThrowableDiagnostic &) noexcept = default;
-    DEFAULT_COPY_OPERATOR(ThrowableDiagnostic);
-    DEFAULT_MOVE_SEMANTIC(ThrowableDiagnostic);
-    ~ThrowableDiagnostic() override = default;
-
-    DiagnosticType Type() const override
-    {
-        return type_;
-    }
-
-    const std::string &Message() const override
-    {
-        return message_;
-    }
-
-    uint32_t GetId() const override
-    {
-        return id_;
-    }
-
-private:
-    DiagnosticType type_ {DiagnosticType::INVALID};
-    uint32_t id_ {};
-    std::string message_ {};
-};
-
-class Diagnostic final : public DiagnosticBase {
-public:
-    explicit Diagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params,
-                        const lexer::SourcePosition &pos = lexer::SourcePosition {});
-    NO_COPY_SEMANTIC(Diagnostic);
-    DEFAULT_MOVE_SEMANTIC(Diagnostic);
-    ~Diagnostic() override = default;
-
-    DiagnosticType Type() const override;
-    uint32_t GetId() const override;
-
-    const std::string &Message() const override
-    {
-        return message_;
-    }
-
-private:
     const diagnostic::DiagnosticKind *kind_;
     std::string message_;
 };
 
 }  // namespace ark::es2panda::util
 
-#endif  // ES2PANDA_UTIL_DIAGNOSTICE_H
+#endif  // ES2PANDA_UTIL_DIAGNOSTIC_H

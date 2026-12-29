@@ -42,7 +42,6 @@ static std::string Usage(const ark::PandArgParser &argparser)
 {
     std::stringstream ss;
 
-    ss << argparser.GetErrorString() << std::endl;
     ss << "Usage: es2panda [OPTIONS] [input file]" << std::endl;
     ss << "       es2panda [OPTIONS] --simultaneous -- file..." << std::endl;
     ss << std::endl;
@@ -84,13 +83,13 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args, T &options
     options.AddOptions(&parser);
 
     if (!parser.Parse(args)) {
-        diagnosticEngine.LogFatalError(parser.GetErrorString());
+        diagnosticEngine.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS, {parser.GetErrorString()});
         std::cerr << parser.GetHelpString();
         return false;
     }
 
     if (auto optionsErr = options.Validate(); optionsErr) {
-        diagnosticEngine.LogFatalError(optionsErr.value().GetMessage());
+        diagnosticEngine.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS, {optionsErr.value().GetMessage()});
         return false;
     }
 
@@ -104,19 +103,24 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args)
     parser.PushBackTail(&inputFile_);
     parser.EnableTail();
     parser.EnableRemainder();
-    if (!parser.Parse(args) || IsHelp()) {
+    if (!parser.Parse(args)) {
+        diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS, {parser.GetErrorString()});
+        return false;
+    }
+    if (IsHelp()) {
         std::cerr << Usage(parser);
         return false;
     }
 
     simultaneousSources_ = parser.GetRemainder();
     if (!simultaneousSources_.empty() && (!IsSimultaneous() || inputFile_.WasSet() || IsGenStdlib())) {
-        diagnosticEngine_.LogFatalError("An explicit file list requires --simultaneous without a positional input");
+        diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS,
+                                        {"An explicit file list requires --simultaneous without a positional input"});
         return false;
     }
 
     if (auto optionsErr = Validate(); optionsErr) {
-        diagnosticEngine_.LogFatalError(optionsErr.value().GetMessage());
+        diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_COMPILER_ARGUMENTS, {optionsErr.value().GetMessage()});
         return false;
     }
 
