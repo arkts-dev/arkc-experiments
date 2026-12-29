@@ -36,19 +36,11 @@ warning:
   id: 98268
   message: "Key in class composite should be identifier, the use of strings as keys will be deprecated soon"
 
-- name: DEPRECATED_PUBLIC_API
-  id: 32597
-  message: "Call to public API '{}' is deprecated."
-
 - name: DUPLICATE_EXPORT_ALIASES
   id: 73
   suppression_name: duplicate-export
   message: "Duplicate export of '{}'."
   code_fix_ids: [FixRemoveDuplicateExportImport]
-
-- name: DUPLICATE_SIGS
-  id: 12
-  message: "Detect duplicate signatures, use '{}{}' to replace"
 
 - name: EMPTY_EXPORT_SPECIFIER_LIST
   id: 3614
@@ -79,18 +71,10 @@ warning:
   id: 23
   message: "Reading the value of the property inside its getter may lead to an endless loop."
 
-- name: IMPLICIT_BOXING_TO
-  id: 7
-  message: "Implicit Boxing to {}{}."
-
 - name: IMPLICIT_MODULE_NAME
   id: 1024112
   suppression_name: implicit-module-name
   message: "Module name '{}' is derived from '{}'. Declare a stable name with 'module'."
-
-- name: IMPLICIT_UNBOXING_TO
-  id: 8
-  message: "Implicit Unboxing to {}{}."
 
 - name: INTERFACE_METHOD_COLLISION
   id: 90187
@@ -210,10 +194,6 @@ warning:
   suppression_name: redundant-non-null-assertion
   message: "Operand of the {} expression is always non-nullish."
 
-- name: NO_OHMURL
-  id: 11
-  message: "'ohmUrl' for module '{}' wasn't specified"
-
 - name: NULLISH_COALESCING_ALWAYS_LEFT
   id: 971874
   suppression_name: nullish-coalescing-always-left
@@ -304,6 +284,10 @@ warning:
   message: "No warning '{}' to suppress on the next line."
 
 graveyard:
+- 7
+- 8
+- 11
+- 12
 - 18
 - 22
 - 27
@@ -319,6 +303,7 @@ graveyard:
 - 2501
 - 11567
 - 32596
+- 32597
 - 49710
 - 52491
 - 59220
@@ -334,4 +319,4 @@ graveyard:
 - 696291
 - 1001506
 - 1236581
-# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.
+# See frontend/util/diagnostic/README.md before contributing.

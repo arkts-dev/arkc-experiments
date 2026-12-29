@@ -45,10 +45,6 @@ semantic:
   id: 1600001
   message: "Access modifier of field '{}' in class '{}' and in the base class '{}' must be the same."
 
-- name: ACCESS_MODIFIER_NARROWING
-  id: 771273
-  message: "`{}` narrows the access modifier of the implemented field."
-
 - name: ALREADY_EXPORTED
   id: 685267
   message: "Entity named '{}' is already exported"
@@ -73,21 +69,9 @@ semantic:
   id: 37
   message: "Field '{}' is not defined in the ambient annotation '{}'"
 
-- name: AMBIENT_CONST_INVALID_LIT
-  id: 175
-  message: "A 'const' initializer in an ambient context must be a string or numeric literal: {}"
-
-- name: AMBIGUOUS_AMBIENT
-  id: 399
-  message: "Method declaration `{}` must all ambient or non-ambient"
-
 - name: AMBIGUOUS_ARRAY_LITERAL_TYPE
   id: 146473
   message: "Cannot infer a specific type of the Array Expression, ambiguous between type `{}` and type `{}`."
-
-- name: AMBIGUOUS_CALL
-  id: 142
-  message: "Call to `{}` is ambiguous as `2` versions of `{}` are available: `{}{}` and `{}{}`"
 
 - name: AMBIGUOUS_CALL_2
   id: 129
@@ -96,10 +80,6 @@ semantic:
 - name: AMBIGUOUS_EXPORT
   id: 362
   message: "Different declarations are exported as '{}'."
-
-- name: AMBIGUOUS_FUNC_REF
-  id: 126
-  message: "Reference to {} is ambiguous"
 
 - name: AMBIGUOUS_METHOD_IMPLEMENTATION
   id: 293852
@@ -148,10 +128,6 @@ semantic:
 - name: ANNOTATION_TARGET_MISMATCH
   id: 495032
   message: "Annotation '{}' cannot be used on {}. It is only allowed on: {}."
-
-- name: ANNOTATION_UNUSED_GENERIC_ALIAS
-  id: 71
-  message: "Type alias generic parameter '{}' is not used in type annotation"
 
 - name: ANNOT_DUPLICATE
   id: 41
@@ -226,14 +202,6 @@ semantic:
   id: 108
   message: "Bad operand type, the types of the operands must be numeric type, enum or String."
 
-- name: BINOP_NOT_REFERENCE
-  id: 111
-  message: "Both operands have to be reference types"
-
-- name: BINOP_NOT_SAME
-  id: 115
-  message: "Bad operand type, the types of the operands must be same type."
-
 - name: BINOP_ON_UNION
   id: 106
   message: "Bad operand type: multiple types left in the normalized union type ({}). Unions are not allowed in binary expressions
@@ -292,10 +260,6 @@ semantic:
   message: "Class member {} with type {} in {} cannot override {} with type {} field from class {} because the overridden
     method has weaker access privileges."
 
-- name: CAST_FAIL_UNREACHABLE
-  id: 336
-  message: "this cast should never fail"
-
 - name: CIRCULAR_DEPENDENCY
   id: 308
   message: "Circular dependency detected for identifier: {}"
@@ -315,10 +279,6 @@ semantic:
 - name: CLASS_COMPOSITE_UNKNOWN_TYPE
   id: 62
   message: "need to specify target type for class composite"
-
-- name: CLASS_OR_IFACE_OR_ENUM_AS_OBJ
-  id: 294
-  message: "Class or interface or enum '{}' cannot be used as object"
 
 - name: COALESCE_NOT_REF
   id: 117
@@ -370,25 +330,13 @@ semantic:
   id: 311
   message: "Circular type alias reference"
 
-- name: CYCLIC_ALIAS_2
-  id: 313
-  message: "Type alias {} circularly references itself"
-
 - name: CYCLIC_CALLEE
   id: 381
   message: "Circular call function"
 
-- name: CYCLIC_CLASS_SUPER_TYPE
-  id: 380
-  message: "Class's super type is itself"
-
 - name: CYCLIC_INHERITANCE
   id: 310
   message: "Cyclic inheritance involving {}."
-
-- name: CYCLIC_VAR_REF
-  id: 314
-  message: "'{}' is referenced directly or indirectly in its own initializer or type annotation."
 
 - name: DEFAULT_EXPORT_DIRECT_IMPORTED
   id: 353
@@ -401,21 +349,6 @@ semantic:
 - name: DESTRUCTURING_SOURCE_TYPE
   id: 324680
   message: "Destructuring requires an array or tuple, got '{}'."
-
-- name: DIFFERENT_SUBSEQ_DECL
-  id: 316
-  message: "Subsequent variable declaration must have the same type. Variable '{}' must be of type '{}', but here has type
-    '{}'."
-
-- name: DIFFERENT_SUBSEQ_PROP_DECL
-  id: 317
-  message: "Subsequent variable declaration must have the same type. Variable '{}' must be of type '{}', but here has type
-    '{}'."
-
-- name: DISJOINT_CONVERSION
-  id: 322
-  message: "Conversion of type '{}' to type '{}' may be a mistake because neither type sufficiently overlaps with the other.
-    If this was intentional, convert the expression to 'unknown' first."
 
 - name: DUPLICATE_ACCESSOR
   id: 219
@@ -432,10 +365,6 @@ semantic:
 - name: DUPLICATE_TYPE_PARAM
   id: 182
   message: "Duplicate type parameter '{}'."
-
-- name: DYMANIC_INIT_WITH_OBJEXPR
-  id: 382
-  message: "Dymanic Type {} cannot be initialized with an object expression"
 
 - name: ENUM_AS_OBJ
   id: 154289
@@ -481,10 +410,6 @@ semantic:
 - name: EXPLICIT_TYPE_ARGUMENTS_REQUIRED
   id: 655063
   message: Generic function {} requires explicit type arguments when used as a value.
-
-- name: EXPONENTIATION_BASE_LESS_ZERO
-  id: 22843
-  message: "Exponent must be an integer if base is less than 0."
 
 - name: EXPONENTIATION_BIGINT_NEGATIVE_EXPONENT
   id: 655064
@@ -626,17 +551,9 @@ semantic:
   id: 330
   message: "Identifier '{}' is used in wrong context."
 
-- name: IFACE_INVALID_EXTENDS
-  id: 320
-  message: "Interface '{}' incorrectly extends interface '{}'"
-
 - name: IFACE_INVALID_OVERRIDE
   id: 79074
   message: "Property '{}' must be optional in '{}', which is originally declared in '{}'."
-
-- name: IFACE_MULTIPLE_EXTENSION
-  id: 315
-  message: "Interface '{}' cannot simultaneously extend types '{}' and '{}'."
 
 - name: ILLEGAL_UNARY_OP
   id: 11
@@ -676,17 +593,9 @@ semantic:
   id: 52491
   message: "Field '{}' in '{}' has type '{}'. The inherited field in '{}' has type '{}'."
 
-- name: INDEX_NONINTEGRAL_FLOAT
-  id: 197
-  message: "Index fractional part should be zero."
-
 - name: INDEX_ON_INVALID_TYPE
   id: 252
   message: "Indexed access is not supported for such expression type."
-
-- name: INFERENCE_TYPE_INCOMPAT
-  id: 120
-  message: "{} is not compatible with type {}"
 
 - name: INFERRED_RETURN_REQUIRES_ANNOTATION
   id: 547006
@@ -710,18 +619,6 @@ semantic:
   message: "Class {} cannot implement interface {} because the declaration type for {} {} is not compatible with the declaration
     type required by the interface."
 
-- name: INIT_DOESNT_COMPLETE
-  id: 101
-  message: "Initializer must be able to complete normally."
-
-- name: INNER_CLASS_MUTABLE_STATIC_PROP
-  id: 196
-  message: "Inner class cannot have non-readonly static properties"
-
-- name: INNER_CLASS_WITH_STATIC_METH
-  id: 195
-  message: "Inner class cannot have static methods"
-
 - name: INSTANCEOF_NONOBJECT
   id: 296
   message: "Using the 'instance of' operator with non-object type '{}'"
@@ -738,8 +635,6 @@ semantic:
   id: 275
   message: "{} is an interface therefore cannot be instantiated."
 
-# Diagnostic ID 24143 is retired.
-
 - name: INTERFACE_PROPERTY_COLLISION
   id: 73710
   message: "Property '{}' is declared in {} and {} interfaces."
@@ -751,10 +646,6 @@ semantic:
 - name: INTERFACE_PROP_NOT_PUBLIC
   id: 217
   message: "Interface property implementation cannot be generated as non-public"
-
-- name: INTERFACE_REDECLARED
-  id: 372
-  message: "Interface redeclaration is not allowed"
 
 - name: INVALID_ASSIGNMNENT
   id: 318
@@ -796,14 +687,6 @@ semantic:
   id: 236
   message: "Type '{}' cannot be used as an index type. Only primitive or unboxable integral types can be used as index."
 
-- name: INVALID_INSTANCEOF_LHS_TYPE
-  id: 173103
-  message: "Expression with type '{}' is invalid on the left hand side of an 'instanceof' expression"
-
-- name: INVALID_INSTANCEOF_RHS_TYPE
-  id: 38251
-  message: "Type '{}' cannot be used on the right hand side of an 'instanceof' expression"
-
 - name: INVALID_INTRINSIC
   id: 61055
   message: "Invalid internal intrinsic expression"
@@ -824,10 +707,6 @@ semantic:
   id: 98
   message: "Cannot assign a value to a readonly variable {}"
 
-- name: INVALID_RETURN_FUNC_EXPR
-  id: 149
-  message: "Invalid return function expression"
-
 - name: INVALID_SPREAD_IN_TUPLE
   id: 55
   message: "'{}' cannot be spread in tuple."
@@ -844,17 +723,9 @@ semantic:
   id: 134683
   message: "'{}' only refers to a type, but is being used as a value here. "
 
-- name: INVALID_TYPE_PARAM
-  id: 168
-  message: "Type '{}' is not valid for generic type arguments"
-
 - name: INVALID_TYPE_REF
   id: 299
   message: "Invalid type reference."
-
-- name: INVISIBLE_ITERATOR
-  id: 272
-  message: "Iterator method is not visible here."
 
 - name: ITERATOR_DOESNT_RETURN_ITERABLE
   id: 261
@@ -926,10 +797,6 @@ semantic:
   id: 293854
   message: "Cannot find name '{}' to export."
 
-- name: MISSING_EXTENSION_ACCESSOR
-  id: 246
-  message: "Can't find the extension accessor."
-
 - name: MISSING_INDEX_ACCESSOR_WITH_SIG
   id: 251
   message: "Cannot find index access method with the required signature."
@@ -967,10 +834,6 @@ semantic:
 - name: MULTIPLE_MODULE_INITIALIZERS
   id: 1351145
   message: "Only one file in module '{}' may execute top-level code."
-
-- name: MULTIPLE_SPREADS
-  id: 123
-  message: "Spread argument for the rest parameter can be only one."
 
 - name: NAMESPACE_AS_OBJ
   id: 43831
@@ -1027,10 +890,6 @@ semantic:
 - name: NOT_AS_OBJECT
   id: 395839
   message: "{} cannot be used as an object."
-
-- name: NOT_A_SUPERINTERFACE_OF_ARRAY
-  id: 1195013
-  message: "The type of array literal {} cannot be inferred as {}, as interface {} is not a superinterface of Array."
 
 - name: NOT_EXPORTED
   id: 206
@@ -1179,10 +1038,6 @@ semantic:
   id: 146
   message: "Property '{}' of enclosing class '{}' is not allowed to be captured from the local class '{}'"
 
-- name: PROPERTY_CAPTURE_IN_STATIC
-  id: 147
-  message: "Not allowed to capture variable '{}' in static method"
-
 - name: PROPERTY_MAYBE_MISSING_INIT
   id: 280
   message: "Property '{}' might not have been initialized."
@@ -1197,14 +1052,6 @@ semantic:
   id: 145
   message: "Property '{}' must be accessed through 'this'"
   code_fix_ids: [ForgottenThisPropertyAccess]
-
-- name: PROP_ASSIGN_TO_NUMERIC_INDEX
-  id: 324
-  message: "Property '{}' of type '{}' is not assignable to numeric index type '{}'."
-
-- name: PROP_ASSIGN_TO_STRING_INDEX
-  id: 327
-  message: "Property '{}' of type '{}' is not assignable to string index type '{}'."
 
 - name: PROP_INCOMPAT
   id: 319
@@ -1230,10 +1077,6 @@ semantic:
   id: 58
   message: "Cannot modify an array or tuple content that has the readonly parameter"
 
-- name: READONLY_FIELD_MULTIPLE_INIT
-  id: 210
-  message: "Readonly field already initialized at declaration."
-
 - name: READONLY_PROPERTY_REASSIGN
   id: 338
   message: "The 'Readonly' property cannot be reassigned."
@@ -1245,10 +1088,6 @@ semantic:
 - name: RECURSIVE_CTOR
   id: 309
   message: "Recursive constructor invocation"
-
-- name: RECURSIVE_EXTENSION
-  id: 312
-  message: "Type {} recursively references itself as a base type."
 
 - name: RECURSIVE_RETURN_TYPE
   id: 292623
@@ -1269,10 +1108,6 @@ semantic:
 - name: REST_PARAM_INCOMPAT_AT
   id: 323
   message: "Type '{}' is not compatible with rest parameter type '{}' at index {}"
-
-- name: RETURN_DIFFERENT_PRIM
-  id: 150
-  message: "Function cannot have different primitive return types, require '{}', found '{}'"
 
 - name: RETURN_ISNT_ITERATOR
   id: 96
@@ -1440,10 +1275,6 @@ semantic:
   message: "Cannot find type '{}'."
   code_fix_ids: [FixSpellingForType]
 
-- name: TYPE_PARAMETER_AS_ARRAY_ELEMENT_TYPE
-  id: 7
-  message: "Cannot use array creation expression with type parameter."
-
 - name: TYPE_PARAM_CIRCULAR_CONSTRAINT
   id: 184
   message: "Type parameter '{}' has circular constraint dependency."
@@ -1538,10 +1369,6 @@ semantic:
   id: 225
   message: "This utility type is not yet implemented."
 
-- name: UTIL_TYPE_OF_NONREFERENCE
-  id: 224
-  message: "Only reference types can be converted to utility types."
-
 - name: VALUE_ARRAY_PRIMITIVE_REQUIRED
   id: 1547180
   message: "ValueArray requires a primitive type argument: numeric, boolean or char type."
@@ -1575,6 +1402,7 @@ semantic:
   message: "Wrong operand type for unary expression"
 
 graveyard:
+- 7
 - 8
 - 9
 - 13
@@ -1591,6 +1419,7 @@ graveyard:
 - 53
 - 54
 - 60
+- 71
 - 75
 - 78
 - 85
@@ -1600,31 +1429,50 @@ graveyard:
 - 90
 - 92
 - 95
+- 101
 - 102
 - 110
+- 111
 - 112
 - 113
 - 114
+- 115
 - 116
 - 119
+- 120
+- 123
+- 126
 - 133
 - 134
 - 135
 - 138
+- 142
+- 147
+- 149
+- 150
 - 154
 - 157
 - 162
+- 163
 - 164
 - 165
 - 166
 - 167
+- 168
+- 172
+- 175
 - 180
 - 193
 - 194
+- 195
+- 196
+- 197
+- 210
 - 212
 - 213
 - 214
 - 222
+- 224
 - 226
 - 229
 - 232
@@ -1637,6 +1485,7 @@ graveyard:
 - 241
 - 242
 - 243
+- 246
 - 247
 - 248
 - 249
@@ -1644,17 +1493,36 @@ graveyard:
 - 254
 - 256
 - 257
+- 262
 - 263
 - 265
 - 268
 - 271
+- 272
 - 276
 - 277
 - 279
+- 284
+- 285
+- 286
+- 287
+- 294
 - 298
 - 302
+- 312
+- 313
+- 314
+- 315
+- 316
+- 317
+- 320
+- 322
+- 324
 - 325
+- 327
 - 328
+- 334
+- 336
 - 339
 - 340
 - 341
@@ -1664,8 +1532,11 @@ graveyard:
 - 354
 - 363
 - 368
+- 372
 - 373
 - 379
+- 380
+- 382
 - 383
 - 384
 - 385
@@ -1676,23 +1547,35 @@ graveyard:
 - 390
 - 391
 - 397
+- 399
+- 402
 - 456
 - 464
 - 1111
 - 4101
+- 4201
+- 17070
+- 22843
+- 24143
 - 33781
+- 38251
 - 53205
 - 67633
 - 121810
 - 123454
 - 124644
-
 - 125125
 - 136365
 - 153545
+- 173103
+- 201875
+- 593372
+- 593373
 - 602430
 - 708183
 - 770590
+- 771273
 - 1097099
-
-# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.
+- 1195013
+- 1365480
+# See frontend/util/diagnostic/README.md before contributing.

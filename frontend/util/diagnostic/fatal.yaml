@@ -37,17 +37,9 @@ fatal:
   id: 15
   message: "Import path cannot be empty"
 
-# Reserved legacy debugger-evaluation diagnostic ID; do not reuse.
-
-- name: EVAL_MODE_NOT_SINGLE_INPUT
-  id: 5
-  message: "When compiling with --debugger-eval-mode single input file must be provided"
-
 - name: FILE_RUNTIME_NAME_CLASH
   id: 18
   message: "Files '{}' and '{}' have the same runtime name '{}'"
-
-# Diagnostic ID 24 is retired.
 
 - name: IMPORT_CANT_FIND_PREFIX
   id: 16
@@ -56,8 +48,6 @@ fatal:
 - name: INVALID_ARKTSCONFIG
   id: 13
   message: "Invalid ArkTsConfig: {}"
-
-# Retired id 11 stays reserved; unsupported extensions use UNKNOWN_EXT.
 
 - name: INVALID_COMPILER_ARGUMENTS
   id: 142054
@@ -70,10 +60,6 @@ fatal:
 - name: MODULE_INVALID_EXT
   id: 7
   message: "--module is not supported for this extension."
-
-- name: NO_CACHE_DIRECTORY
-  id: 27
-  message: "No cache directory in arktsconfig {}."
 
 - name: NO_INPUT
   id: 3
@@ -119,17 +105,9 @@ fatal:
   id: 142053
   message: "Cannot restore '{}'. The previous file is in '{}'."
 
-- name: SIMULTANEOUSLY_MARK_FAILED
-  id: 26
-  message: "Simultaneous compilation does not work because of an input file path error."
-
 - name: SOURCE_OUTSIDE_PATH
   id: 20
   message: "Source file {} outside ets-path"
-
-- name: TBD1
-  id: 1
-  message: .
 
 - name: UNKNOWN_EXT
   id: 10
@@ -157,5 +135,11 @@ fatal:
   message: "Failed to write file: {}"
 
 graveyard:
+- 1
+- 5
+- 11
 - 17
-# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.
+- 24
+- 26
+- 27
+# See frontend/util/diagnostic/README.md before contributing.
