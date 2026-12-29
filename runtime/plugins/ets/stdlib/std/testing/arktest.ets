@@ -17,13 +17,13 @@ module std.testing
 
 import { Type } from "arkruntime";
 
-type VoidFunc = () => void;
-type AsyncVoidFunc = () => Promise<void>;
-
 /**
  * Provide a namespace for ArkTS testing-related functionality.
  */
 export namespace arktest {
+    export type VoidFunc = () => void;
+    export type AsyncVoidFunc = () => Promise<void>;
+
     /**
     * Produce AssertionError if condition is false. Print an additinal message in this case
     * @param {boolean} condition The provided condition.

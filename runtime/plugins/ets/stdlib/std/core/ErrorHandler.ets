@@ -14,8 +14,6 @@
  */
 module std.core
 
-type UncaughtErrorListener = StdProcess.UncaughtErrorListener;
-
 /**
  * Error handler class for uncaught exceptions. It calls registered listeners when an unhandled exception occurs.
  */
@@ -25,9 +23,9 @@ export class ProcessErrorHandler {
     /**
      * Constructs a ProcessErrorHandler instance with the provided uncaught error listener.
      * 
-     * @param { UncaughtErrorListener } cb - The callback function for handling uncaught errors.
+     * @param { StdProcess.UncaughtErrorListener } cb - The callback function for handling uncaught errors.
      */
-    public constructor(cb: UncaughtErrorListener) {
+    public constructor(cb: StdProcess.UncaughtErrorListener) {
         this.callback = cb;
     }
 
@@ -56,14 +54,14 @@ export class ProcessErrorHandler {
 
     /**
      * Resets the internal error handling callback function.
-     * @param { UncaughtErrorListener } cb - The new error handling callback function.
+     * @param { StdProcess.UncaughtErrorListener } cb - The new error handling callback function.
      */
-    public reset(cb: UncaughtErrorListener): void {
+    public reset(cb: StdProcess.UncaughtErrorListener): void {
         this.mutex.lockGuard(() => {
             this.callback = cb;
         });
     }
 
     private mutex: Mutex = new Mutex();
-    private callback: UncaughtErrorListener = (error: Object) => {};
+    private callback: StdProcess.UncaughtErrorListener = (error: Object) => {};
 };

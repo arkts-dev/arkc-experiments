@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-class Arg /* @@ label */{}
+class Arg {}
 
-export function foo<T = Arg>(): void {}
+export function foo<T = /* @@ label */Arg>(): void {}
 
 
-/* @@@ label Error Semantic error ESE1236581: Type 'Arg' used in export declaration(s) is not exported. */
+/* @@@ label Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'Arg' declared at export_function_typeparam_default_nonexported.ets:16:7. */

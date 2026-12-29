@@ -20,7 +20,7 @@ module std.core
  *     and the value being a matching string or undefined.
  * @typedef { Map<String, String | undefined> } RegExpGroupsContainer
  */
-type RegExpGroupsContainer = Map<String, String | undefined>
+export type RegExpGroupsContainer = Map<String, String | undefined>
 
 /**
  * Regular expression result descriptor

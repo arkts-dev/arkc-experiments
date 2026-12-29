@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-class Arg /* @@ label */{}
+class Arg {}
 
-export class Container<T = Arg> {}
+export class Container<T = /* @@ label */Arg> {}
 
 
-/* @@@ label Error Semantic error ESE1236581: Type 'Arg' used in export declaration(s) is not exported. */
+/* @@@ label Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'Arg' declared at export_class_typeparam_default_nonexported.ets:16:7. */

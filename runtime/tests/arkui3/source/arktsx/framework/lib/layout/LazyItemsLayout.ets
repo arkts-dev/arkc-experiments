@@ -30,7 +30,7 @@ import { GridDirection } from "./gridDirection"
 import { GridLayoutImpl } from "./gridLayout"
 
 /** @internal */
-interface SpanProvider {
+export interface SpanProvider {
     mainSpan(node: ComponentNode, x?: number, y?: number, width?: number, height?: number): Span
     childMainSpan(child: ComponentNode, x?: number, y?: number, width?: number, height?: number): Span
 }

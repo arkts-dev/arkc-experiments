@@ -15,7 +15,7 @@
 
 let testString: string = "";
 
-type Callback<T, V = void> = (data: T) => V;
+export type Callback<T, V = void> = (data: T) => V;
 
 export class KeyEvent { }
 

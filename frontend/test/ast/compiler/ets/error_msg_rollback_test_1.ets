@@ -38,4 +38,3 @@ NS.bar()
 /* @@? 23:24 Error Semantic error ESE0206: 'age' is not exported in 'NS' */
 /* @@? 24:34 Error Semantic error ESE0206: 'age' is not exported in 'NS' */
 /* @@? 35:9 Error Semantic error ESE0206: 'age' is not exported in 'NS' */
-/* @@? 22:5 Error Semantic error ESE71336: Exported function 'bar' requires type annotation. */

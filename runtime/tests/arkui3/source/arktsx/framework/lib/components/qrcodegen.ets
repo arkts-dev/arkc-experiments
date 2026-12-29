@@ -847,7 +847,7 @@ export class QrSegment {
         numChars: int,
 
         // The data bits of this segment. Accessed through getData().
-        bitData: Array<bit>) {
+        bitData: Array<byte>) {
         this.bitData = bitData
         this.numChars = numChars
         this.mode = mode
@@ -861,7 +861,7 @@ export class QrSegment {
     /*-- Methods --*/
 
     // Returns a new copy of the data bits of this segment.
-    public getData(): Array<bit> {
+    public getData(): Array<byte> {
         return this.bitData.slice();  // Make defensive copy
     }
 

@@ -339,3 +339,16 @@ function test(pair: [int, string], i: int): void {
     let h: string = pair[0 + 1]
 }""")
     assert codes(output) == ["ESE0198", "ESE0198", "ESE0200", "ESE0199", "ESE0199", "ESE0199", "ESE0143"], output
+
+    output = compile_source(root / "annotation_access.ets", """import { annotation } from "arkruntime"
+@annotation.Async
+class C {}""", "--exit-after-phase=CheckerPhase")
+    assert codes(output) == ["ESE154780"] and "[annotation_access.ets:3:13]" in output, output
+
+    for name, declaration, column in (
+        ("hidden_reference", "export type Alias = H", 21),
+        ("default_name", "export default new H()", 16),
+    ):
+        output = compile_source(root / f"{name}.ets", "class H {}\n" + declaration, "--exit-after-phase=CheckerPhase")
+        assert codes(output) == ["ESE1236581"] and f"[{name}.ets:3:{column}]" in output, output
+        assert f"type 'H' declared at {name}.ets:2:7." in output, output

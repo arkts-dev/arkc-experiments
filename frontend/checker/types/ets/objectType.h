@@ -189,7 +189,7 @@ public:
 
     bool IsPropertyOfAscendant(Checker *checker, const varbinder::Variable *var) const;
 
-    bool IsSignatureInherited(Signature const *signature);
+    bool IsSignatureInherited(Signature const *signature) const;
 
     bool IsDescendantOf(const ObjectType *ascendant) const;
 

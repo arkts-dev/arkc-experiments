@@ -43,7 +43,7 @@ export interface CharSequence {
  * Unicode string
  * @typedef { String | RegExp } StringOrRegExp
  */
-type StringOrRegExp = String | RegExp
+export type StringOrRegExp = String | RegExp
 
 /**
  * Unicode string

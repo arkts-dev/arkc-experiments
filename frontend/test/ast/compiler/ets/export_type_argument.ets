@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
-class C /* @@ label */{}
+class C {}
 
 export class B<T> { x: T }
 
-export function bar(): B<C> { return new B<C>() };
+export function bar(): B</* @@ label */C> { return new B<C>() };
 
 
-/* @@@ label Error Semantic error ESE1236581: Type 'C' used in export declaration(s) is not exported. */
+/* @@@ label Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'C' declared at export_type_argument.ets:16:7. */

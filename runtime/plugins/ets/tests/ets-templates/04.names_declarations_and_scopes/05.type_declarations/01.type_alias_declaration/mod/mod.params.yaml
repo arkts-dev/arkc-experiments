@@ -25,7 +25,7 @@ cases:
 
     - decl: |-
         type MOD_ALIAS3 = Boolean
-        export type X = MOD_ALIAS3
+        export { MOD_ALIAS3 as X }
 
     - decl: |-
         type MOD_ALIAS4 = EClass

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-namespace api {
+export namespace api {
     export class A{}
 }
 

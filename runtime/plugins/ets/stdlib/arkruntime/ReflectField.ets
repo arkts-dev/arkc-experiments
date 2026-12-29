@@ -25,7 +25,7 @@ export namespace reflect {
 /**
  * Represents field of class or interface
  */
-class Field {
+export abstract class Field {
     protected name: string | undefined
     protected ownerType: Type
     protected attributes: int
@@ -35,6 +35,7 @@ class Field {
     /**
      * Protected native constructor for the Field class.
      */
+    @annotation.BytecodeAPI
     protected native constructor()
 
     /**

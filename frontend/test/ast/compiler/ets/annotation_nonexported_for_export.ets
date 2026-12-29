@@ -13,15 +13,15 @@
  * limitations under the License.
  */
 
-type Version = number[];
+type Version = int;
 
 @interface my_anno {
     fromVersion: Version;
 }
 
-@my_anno([1, 1])
+@my_anno(1)
 export function bar() {}
 
 
 /* @@? 22:1 Error Semantic error ESE71336: Exported function 'bar' requires type annotation. */
-/* @@? 22:2 Error Semantic error ESE1236581: Type 'my_anno' used in export declaration(s) is not exported. */
+/* @@? 22:2 Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'my_anno' declared at annotation_nonexported_for_export.ets:18:12. */

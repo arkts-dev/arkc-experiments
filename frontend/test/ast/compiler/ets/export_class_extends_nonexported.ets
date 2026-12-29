@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-class A /* @@ label */{}
+class A {}
 
-export class B extends A {}
+export class B extends /* @@ label */A {}
 
 
-/* @@@ label Error Semantic error ESE1236581: Type 'A' used in export declaration(s) is not exported. */
+/* @@@ label Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'A' declared at export_class_extends_nonexported.ets:16:7. */

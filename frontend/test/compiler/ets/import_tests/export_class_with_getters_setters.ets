@@ -15,7 +15,7 @@
 
 export class TestClass {}
 
-interface ManagedScope {
+export interface ManagedScope {
   node: TestClass
 }
 

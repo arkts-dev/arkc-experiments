@@ -1593,3 +1593,131 @@ export function value<T extends Item>(item: T): int;
         run(*incremental)
         execute(out / "app.abc", out / "library.abc", expected="42")
         source.write_text(broken)
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "library.ets", root / "app.ets"
+    lib, app = root / "library.abc", root / "app.abc"
+    plain, index = root / "library.d.ets", root / "library.etsd"
+    config = root / "arktsconfig.json"
+    args = [compiler, "--extension=ets", "--thread=0", "--opt-level=0"]
+    producer = [*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
+                "--generate-decl:enabled", f"--generate-decl:path={plain}", f"--declaration-output={index}"]
+
+    def consumers():
+        for files, dependency in (([source.name], {}), ([plain.name], {}), ([], {"path": str(lib)}),
+                                  ([], {"path": str(lib), "declarations": str(index)})):
+            options = {"dependencies": {"library": dependency}} if dependency else {}
+            config.write_text(json.dumps({"extends": str(base_config), "compilerOptions": options,
+                                          "files": [entry.name, *files]}))
+            yield [*args, f"--arktsconfig={config}", entry, f"--output={app}"]
+
+    source.write_text("""module library
+class Internal { value: int = 42 }
+export { Internal as Public }
+export type Value = Internal
+export function make(): Value { return new Internal() }
+""")
+    entry.write_text("""module app
+import { Public, make } from "library"
+function main(): void { let x: Public = make(); console.log(x.value) }
+""")
+    run(*producer)
+    for consumer in consumers():
+        run(*consumer)
+        execute(app, lib, expected="42")
+
+    # An unreferenced exported declaration must also be valid when imported as source.
+    config.write_text(json.dumps({"extends": str(base_config), "compilerOptions": {},
+                                  "files": [entry.name, source.name]}))
+    entry.write_text('module app\nimport { run } from "library"\nfunction main(): void { run() }\n')
+    consumer = [*args, f"--arktsconfig={config}", entry, f"--output={app}"]
+    for hidden in (
+        "class H {}\nexport type Alias = H",
+        "class H {}\nexport type Alias = H\nexport function make(): Alias { return new H() }",
+        "class H {}\nexport type Alias = [int, ((arg: H) => int) | undefined]",
+        "class H {}\nexport type Alias = Object | H",
+        "class H {}\nexport class C { constructor(arg: H) {} }",
+        "class H {}\nexport default new H()",
+        "class H {}\nexport default new Map<H, H>()",
+        "@interface H {}\nexport class C { constructor(@H x: int) {} }",
+        "@interface H {}\nexport function f(@H x: int): void {}",
+        '@Retention("SOURCE") @interface H {}\nexport class C<@H T> {}',
+        '@Retention("SOURCE") @interface H {}\nexport function f(x: @H string): void {}',
+        "class H {}\nexport class C { protected f(): H { return new H() } }",
+        "class H {}\nexport class C<T = H> {}",
+        "class H {}\nexport class C { f(x: int): void {} f(x: H): void {} }",
+        "class H {}\nfunction make(): H { return new H() }\nexport { make as create }",
+        "interface H {}\nexport class C implements H {}",
+        "interface H {}\nexport interface C extends H {}",
+        "namespace H { export class Item {} }\nexport type Alias = H.Item",
+        "export namespace N { class H {} export function f(): H { return new H() } }",
+        "export class C {}\ntype H = C\nexport function f(x: H):void {}",
+    ):
+        source.write_text("module library\nexport function run(): void {}\n" + hidden + "\n")
+        for cmd in (producer, consumer):
+            output = run(*cmd, error="ESE1236581")
+            assert output.count(" error ") == 1 and "type 'H'" in output and "library.ets:" in output, output
+
+    for declaration in ("class C { value = 42 }", "class C { f() { return 42 } }",
+                        "function C() { return 42 }", "let C = 42"):
+        source.write_text(f"module library\nexport function run(): void {{}}\n{declaration}\nexport {{ C as Public }}")
+        for cmd in (producer, consumer):
+            output = run(*cmd, error="ESE71336")
+            assert output.count(" error ") == 1, output
+
+    source.write_text("""module library
+class Local {}
+namespace Private { export function make() { return new Local() } }
+export class Public {
+    private constructor(arg: Local) {}
+    private detail(): Local { return new Local() }
+    static run(): void { let local: Local = new Local() }
+}
+export type Recursive = Array<Recursive>
+""")
+    run(*producer)
+
+    source.write_text("""module library
+import { annotation } from "arkruntime"
+@annotation.AccessRestriction(["library"])
+@Retention("SOURCE")
+export @interface LibraryOnly {}
+export abstract class Base<T> {
+    @LibraryOnly
+    protected constructor() {}
+    @LibraryOnly
+    public f(x: T): T { return x }
+}
+export class Allowed extends Base<int> {}
+""")
+    run(*producer)
+    for consumer in consumers():
+        imports = 'module app\nimport { Base, Allowed } from "library"\n'
+        for usage, member in (
+            ("class Child extends Base<int> {}", "constructor"),
+            ("class Child extends Base<int> { constructor() { super() } }", "constructor"),
+            ("function use(x: Base<int>): int { return x.f(1) }", "f"),
+            ("function use(x: Allowed): int { return x.f(1) }", "f"),
+        ):
+            entry.write_text(imports + usage + "\n")
+            output = run(*consumer, "--exit-after-phase=CheckerPhase", error="ESE154780")
+            assert output.count(" error ") == 1 and f"'{member}' is restricted by 'LibraryOnly'" in output, output
+        entry.write_text(imports + """function main(): void {
+    let value: Base<int> = new Allowed()
+    console.log(value instanceof Allowed)
+}
+""")
+        run(*consumer)
+        execute(app, lib, expected="true")
+
+    for usage, annotation in (
+        ("class Child extends reflect.Method {}", "BytecodeAPI"),
+        ("class Child extends reflect.Field { constructor() { super() } }", "BytecodeAPI"),
+        ("class Child extends BaseWeakRef<Object> { constructor() { super(new Object()) } }", "InternalAPI"),
+    ):
+        entry.write_text('module app\nimport { reflect } from "arkruntime"\n' + usage + "\n")
+        output = run(*args, f"--arktsconfig={base_config}", entry, f"--output={app}",
+                     "--exit-after-phase=CheckerPhase", error="ESE154780")
+        assert output.count(" error ") == 1 and f"'constructor' is restricted by '{annotation}'" in output, output

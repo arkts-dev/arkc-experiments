@@ -15,9 +15,11 @@
 
 module std.core
 
-// The VM uses this non-exported base for weak references and finalization nodes.
-// Keep the deref method here: existing bytecode calls its original declaring class.
-class BaseWeakRef<T> {
+import { annotation } from "arkruntime"
+
+// The VM shares this base between weak references and finalization nodes.
+// Existing bytecode calls deref on its original declaring class.
+export abstract class BaseWeakRef<T> {
     // Reference to target object
     private referent: T | undefined;
 
@@ -26,7 +28,8 @@ class BaseWeakRef<T> {
      *
      * @param { T } target - The target object for the weak reference.
      */
-    public constructor(target: T) {
+    @annotation.InternalAPI
+    protected constructor(target: T) {
         this.referent = target;
     }
 

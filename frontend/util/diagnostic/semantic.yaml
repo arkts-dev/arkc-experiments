@@ -1508,7 +1508,7 @@ semantic:
 
 - name: USED_TYPE_IS_NOT_EXPORTED
   id: 1236581
-  message: "Type '{}' used in export declaration(s) is not exported."
+  message: "Exported declaration refers to non-exported type '{}' declared at {}:{}:{}."
 
 - name: USE_BEFORE_INIT
   id: 375

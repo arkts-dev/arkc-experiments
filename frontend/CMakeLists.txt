@@ -309,7 +309,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/unboxLowering.cpp
   compiler/metadata/serialization.cpp
   compiler/metadata/deserialization.cpp
-  compiler/lowering/ets/internalAPICheck.cpp
   ir/astDump.cpp
   ir/srcDump.cpp
   ir/astNode.cpp
@@ -473,6 +472,7 @@ set(ES2PANDA_LIB_SRC
   checker/checkerTypes.cpp
   checker/ets/reachability.cpp
   checker/ets/warningAnalyzer.cpp
+  checker/ets/accessRestriction.cpp
   checker/ets/arithmetic.cpp
   checker/ets/definiteAssignment.cpp
   checker/ets/function.cpp

@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-class C /* @@ label */{}
+class C {}
 
-export function foo<T extends C>(x: T): T  {
+export function foo<T extends /* @@ label */C>(x: T): T  {
   return x;
 }
 
-/* @@@ label Error Semantic error ESE1236581: Type 'C' used in export declaration(s) is not exported. */
+/* @@@ label Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'C' declared at export_type_constraint.ets:16:7. */

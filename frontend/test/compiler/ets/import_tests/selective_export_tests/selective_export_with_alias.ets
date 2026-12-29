@@ -15,7 +15,7 @@
 
 function foo(): void {}
 
-let msg = "hello";
+let msg: string = "hello";
 
 export {
   msg as foo

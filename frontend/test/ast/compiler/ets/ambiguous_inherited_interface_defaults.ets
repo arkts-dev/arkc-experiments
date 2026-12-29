@@ -26,7 +26,7 @@ export namespace test3 {
         m(): string { return "I3" }
     }
 
-    class A implements I2 { }
+    export class A implements I2 { }
 
     export class /* @@ conflict */B extends A implements I3 { }
 }

@@ -16,7 +16,7 @@
 /*---
 desc: Rest parameters with mixed types.
 ---*/
-type NumberOrString = number | string
+export type NumberOrString = number | string
 
 export function logValues(...values: NumberOrString[]): NumberOrString[] {
     return values

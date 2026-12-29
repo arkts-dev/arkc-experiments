@@ -387,78 +387,6 @@ static bool IsExpressionInClassPropertyInitializer(const ir::Expression *expr)
     return false;
 }
 
-static void LogNonExportedTypeError(Checker *checker, checker::Type const *type, ir::AstNode const *decl)
-{
-    if (!util::Helpers::IsExported(decl) && !util::Helpers::IsStdLib(decl->Program())) {
-        checker->LogError(diagnostic::USED_TYPE_IS_NOT_EXPORTED, {checker::TypePrinter::ToString(type)}, decl->Start());
-    }
-}
-
-static void CheckExport(Checker *checker, checker::Type const *type)
-{
-    if (type == nullptr || type->IsTypeError()) {
-        return;
-    }
-
-    auto const checkExported = [checker](Type const *testType) {
-        if (testType->IsObjectType()) {
-            if (testType->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_TYPE)) {
-                return;
-            }
-            LogNonExportedTypeError(checker, testType, testType->AsObjectType()->GetDeclNode());
-            return;
-        }
-        if (testType->IsTypeAliasType()) {
-            LogNonExportedTypeError(checker, testType, testType->AsTypeAliasType()->GetDeclNode());
-        }
-    };
-
-    // class AtomicInt {} need to write "export" qualifier (source
-    // ./runtime_core/static_core/plugins/ets/stdlib/std/containers/ConcurrencyHelpers.ets) class AtomicInt {} need
-    // to write "export" qualifier (source
-    // ./runtime_core/static_core/plugins/ets/stdlib/std/concurrency/ConcurrencyHelpers.ets) class AtomicInt {} has
-    // the same code in both sources after that need to remove util::Helpers::IsStdLib() condition
-
-    type->IterateRecursively(checkExported);
-}
-
-//  Helper: checks that type parameter default types and constraints were declared exported
-static void CheckExportForTypeParams(Checker *checker, ir::TSTypeParameterDeclaration *typeParams)
-{
-    if (typeParams == nullptr) {
-        return;
-    }
-
-    for (auto *typeParam : typeParams->Params()) {
-        auto *constraintType = typeParam->Constraint();
-        if (constraintType != nullptr) {
-            CheckExport(checker, checker::TypeResolver(checker).Resolve(constraintType));
-        }
-        auto *defaultType = typeParam->DefaultType();
-        if (defaultType != nullptr) {
-            CheckExport(checker, checker::TypeResolver(checker).Resolve(defaultType));
-        }
-    }
-}
-
-//  Helper: checks that type alias was declared exported
-static void CheckExportForTypeAlias(checker::Checker *checker, const ir::AstNode *node)
-{
-    if (!node->IsTypeReferencePart()) {
-        return;
-    }
-    auto *typeRef = node->AsTypeReferencePart();
-    auto *baseName = typeRef->Name();
-    if (baseName == nullptr || baseName->Variable() == nullptr) {
-        return;
-    }
-    auto *declNode = baseName->Variable()->Declaration()->Node();
-    if (declNode->IsTSTypeAliasDeclaration() && !util::Helpers::IsExported(declNode)) {
-        checker->LogError(diagnostic::USED_TYPE_IS_NOT_EXPORTED, {baseName->AsIdentifier()->Name().Utf8()},
-                          baseName->Start());
-    }
-}
-
 static Type *CheckCatchParameter(Checker *checker, ir::CatchClause *st)
 {
     if (st->TsType() != nullptr) {
@@ -495,13 +423,6 @@ checker::Type *NodeChecker::Check(ir::ClassDefinition *node)
         checker->CheckClassDefinition(node);
     }
 
-    if ((ir::IsExported(node) || ir::IsDefaultExported(node)) && node->TsType() != nullptr) {
-        const auto *classType = node->TsType();
-        if (classType->IsObjectType() && classType->AsObjectType()->SuperType() != nullptr) {
-            CheckExport(checker, classType->AsObjectType()->SuperType());
-        }
-        CheckExportForTypeParams(checker, node->TypeParams());
-    }
     return node->TsType();
 }
 
@@ -629,10 +550,6 @@ checker::Type *NodeChecker::Check(ir::ClassProperty *st)
     }
     CheckFieldOverride(st, checker);
 
-    if (!st->HasAnyModifier(ir::ModifierFlags::PRIVATE) && util::Helpers::IsExported(st)) {
-        CheckExport(checker, propertyType);
-    }
-
     return propertyType;
 }
 
@@ -697,15 +614,7 @@ static checker::Type *CheckMethodDefinitionHelper(Checker *checker, ir::MethodDe
     for (auto *overload : method->Overloads()) {
         checker->Analyzer().CheckNode(overload);
     }
-    auto *const methodType = method->TsType();
-
-    if (!method->HasAnyModifier(ir::ModifierFlags::PRIVATE) && method->Function() != nullptr && util::Helpers::IsExported(method) &&
-        method->Id()->Name().Utf8().find("lambda_invoke-") == std::string_view::npos) {
-        CheckExport(checker, methodType);
-        CheckExportForTypeParams(checker, method->Function()->TypeParams());
-    }
-
-    return methodType;
+    return method->TsType();
 }
 
 // LEGACY W2323 estimates overload coverage using assignment conversions.
@@ -787,6 +696,8 @@ checker::Type *NodeChecker::Check(ir::MethodDefinition *node)
         return node->TsType();
     };
 
+    // A cached method may be reached here before its first signature query.
+    checker->Binder()->BindMethod(node);
     checker->CheckAnnotations(scriptFunc);
     checker->CheckFunctionSignatureAnnotations(scriptFunc->Params(), scriptFunc->TypeParams(),
                                                scriptFunc->ReturnTypeAnnotation());
@@ -4237,7 +4148,7 @@ static Signature const *FindUpdateAccessor(Checker *checker, ir::MemberExpressio
     }
     auto *signature = *match;
     if (!signature->TypeParams().empty() || checker->IsClassStaticMethod(expr->ObjType(), signature) ||
-        !IsSignatureAccessible(signature, util::Helpers::GetContainingObjectType(expr), relation) ||
+        !IsSignatureAccessible(signature, util::Helpers::GetContainingObjectType(expr)) ||
         !relation->IsIdenticalTo(signature->Params()[0]->TsType(), key)) {
         return nullptr;
     }
@@ -5266,18 +5177,6 @@ checker::Type *NodeChecker::Check(ir::AnnotationDeclaration *st)
         }
     }
 
-    // Check if types used in properties are exported (for exported annotation declarations)
-    if (ir::IsExported(st) || ir::IsDefaultExported(st)) {
-        const auto checkTypeNode = [checker](const ir::AstNode *node) { CheckExportForTypeAlias(checker, node); };
-        for (auto *it : st->Properties()) {
-            auto *property = it->AsClassProperty();
-            if (property->TypeAnnotation() == nullptr) {
-                continue;
-            }
-            property->TypeAnnotation()->IterateRecursively(checkTypeNode);
-        }
-    }
-
     auto baseName = st->GetBaseName();
     if (!baseName->IsErrorPlaceHolder() && baseName->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
         auto *annoDecl = baseName->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
@@ -5324,13 +5223,6 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
 
     auto *annoDecl = baseName->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
     checker->Analyzer().CheckNode(annoDecl);
-
-    auto *parentNode = st->Parent();
-    if (parentNode != nullptr && (ir::IsExported(parentNode) || ir::IsDefaultExported(parentNode))) {
-        if (!util::Helpers::IsExported(annoDecl)) {
-            checker->LogError(diagnostic::USED_TYPE_IS_NOT_EXPORTED, {baseName->Name()}, st->Start());
-        }
-    }
 
     ArenaUnorderedMap<util::StringView, ir::ClassProperty *> fieldMap {checker->Allocator()->Adapter()};
     for (auto *it : annoDecl->Properties()) {
@@ -6459,9 +6351,6 @@ checker::Type *NodeChecker::Check(ir::TSTypeAliasDeclaration *st)
         if (st->TypeAnnotation()->TsType() == nullptr) {
             checker->Analyzer().CheckNode(st->TypeAnnotation());
         }
-        if ((ir::IsExported(st) || ir::IsDefaultExported(st)) && st->TypeAnnotation()->TsType() != nullptr) {
-            CheckExport(checker, st->TypeAnnotation()->TsType());
-        }
         return nullptr;
     }
 
@@ -6478,9 +6367,6 @@ checker::Type *NodeChecker::Check(ir::TSTypeAliasDeclaration *st)
 
     if (st->TypeAnnotation()->TsType() == nullptr) {
         checker->Analyzer().CheckNode(st->TypeAnnotation());
-    }
-    if ((ir::IsExported(st) || ir::IsDefaultExported(st)) && st->TypeAnnotation()->TsType() != nullptr) {
-        CheckExport(checker, st->TypeAnnotation()->TsType());
     }
 
     return nullptr;

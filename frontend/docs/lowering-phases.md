@@ -15,9 +15,9 @@ In a simultaneous build the synthetic root coordinates those inputs.
 | --- | --- |
 | Source modules and handwritten declarations | Parse syntax, process requested imports and prepare declarations. Imported source can still produce syntax and declaration diagnostics. |
 | Prepared programs, including loaded binary declarations | Construct scopes where required, lower enums and resolve names. A binary declaration can supply a signature without an initializer or body. |
-| Compilation inputs | Prepare default arguments, run declaration lint, set jump targets, copy annotation types, analyze source bodies and run semantic lint. |
+| Compilation inputs | Prepare default arguments, run declaration lint, set jump targets, copy annotation types, analyze source bodies, check access restrictions and run semantic lint. |
 | Dependencies during checking | Check exported signatures and required constant expressions. Resolve declarations needed by the input. A reference inside an unused source body can remain unbound. |
-| Programs selected for emission | Generate requested declaration output, check internal API access, prepare call targets and typed bodies, generate bridges and assign physical representations. |
+| Programs selected for emission | Generate requested declaration output, prepare call targets and typed bodies, generate bridges and assign physical representations. |
 
 The [selectors](../compiler/lowering/phase.h) skip completed dependencies.
 A general traversal includes a metadata program only after its declarations
@@ -129,8 +129,9 @@ Metadata serialization and `DeclGenPhase` capture checked declarations
 before executable lowering. The declaration phase runs for standard library
 generation or requested declaration output. Binary declaration text
 uses the source-facing fields. Annotation emission reads supplied
-arguments and defaults from the checked declarations. `InternalAPICheck` and
-`CallTargetPhase` precede the `plugins-after-check` hook.
+arguments and defaults from the checked declarations. The checker validates
+access restrictions, including implicit super calls, before declarations are
+written. `CallTargetPhase` precedes the `plugins-after-check` hook.
 
 ## Executable bodies
 

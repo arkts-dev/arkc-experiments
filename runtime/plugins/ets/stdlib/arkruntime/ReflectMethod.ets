@@ -24,7 +24,7 @@ export namespace reflect {
 /**
  * Represents a method of a class or interface.
  */
-class Method {
+export abstract class Method {
     protected name: string | undefined
     protected ownerType: Type
     protected methodPtr: long
@@ -34,6 +34,7 @@ class Method {
     /**
      * Protected native constructor of the Method class.
      */
+    @annotation.BytecodeAPI
     protected native constructor()
 
     /**

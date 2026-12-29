@@ -21,9 +21,9 @@ interface Overloaded {
 class Reader implements Overloaded {}
 function read(value: Overloaded): int { return value.read(new Token()); }
 
-interface Base { value(): int; }
-interface LeftEntry extends Base { value(): int { return 3; } }
-interface RightEntry extends Base { value(): int { return 4; } }
+export interface Base { value(): int; }
+export interface LeftEntry extends Base { value(): int { return 3; } }
+export interface RightEntry extends Base { value(): int { return 4; } }
 // Declaring this interface does not promise that a field-only literal can
 // implement it. An unused exported declaration must not create an invalid class.
 export interface NeedsOverride extends LeftEntry, RightEntry {}

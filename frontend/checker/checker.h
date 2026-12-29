@@ -95,7 +95,7 @@ using ArgRange = std::pair<uint32_t, uint32_t>;
 using MaybeDiagnosticInfo =
     std::optional<std::pair<const diagnostic::DiagnosticKind, const util::DiagnosticMessageParams>>;
 
-bool IsSignatureAccessible(Signature const *sig, ObjectType const *containingClass, TypeRelation *relation);
+bool IsSignatureAccessible(Signature const *sig, ObjectType const *containingClass);
 
 class Checker final {
 public:
@@ -522,7 +522,7 @@ private:
     EnumType *CreateEnumTypeFromEnumDeclaration(ir::TSEnumDeclaration const *const enumDecl);
 
     void CheckProgram(parser::Program *program, bool runAnalysis = false);
-
+    void CheckAccessRestrictions(parser::Program *program);
 };
 
 class TypeStackElement final {

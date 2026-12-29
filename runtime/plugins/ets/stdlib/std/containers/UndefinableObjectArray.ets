@@ -25,7 +25,7 @@ export namespace containers {
      * Represents a type that can be either Object or undefined
      * @typedef { Object | undefined } UndefinableObject
      */
-    type UndefinableObject = Object | undefined
+    export type UndefinableObject = Object | undefined
 
     /**
      * A dynamic array class that can contain Object or undefined values

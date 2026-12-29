@@ -606,7 +606,10 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
             annotationType = checker::TypeResolver(this).Resolve(multiArray->TypeReference());
             annotationType = CreateMultiDimResizableArrayType(annotationType, multiArray->Dimensions().size());
         } else if (init->IsObjectExpression()) {
-            LogError(diagnostic::CANNOT_INFER_OBJ_LIT, {ident->Name()}, ident->Start());
+            auto name = ident->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY
+                            ? util::StringView("the default export")
+                            : ident->Name();
+            LogError(diagnostic::CANNOT_INFER_OBJ_LIT, {name}, ident->Start());
             return false;
         } else if (init->IsArrowFunctionExpression()) {
             // NOTE: when there is lambda expression which is not fully annotated, there should be no CTE
@@ -956,14 +959,14 @@ static PropertySearchFlags BuildIteratorMethodSearchFlags(ObjectType *sourceType
     return searchFlags;
 }
 
-static Signature const *FindZeroArgSignature(Checker *checker, MethodType *functionType, ObjectType const *owner)
+static Signature const *FindZeroArgSignature(MethodType *functionType, ObjectType const *owner)
 {
     if (functionType == nullptr) {
         return nullptr;
     }
 
     for (auto *const signature : functionType->CallSignatures()) {
-        if (signature->Params().empty() && IsSignatureAccessible(signature, owner, checker->Relation())) {
+        if (signature->Params().empty() && IsSignatureAccessible(signature, owner)) {
             return signature;
         }
     }
@@ -1042,7 +1045,7 @@ static Signature const *GetIteratorMethodSignature(Checker *checker, Type *metho
         return nullptr;
     }
 
-    auto *const signature = FindZeroArgSignature(checker, methodFunctionType, owner);
+    auto *const signature = FindZeroArgSignature(methodFunctionType, owner);
     if (signature == nullptr && reportDiagnostics) {
         checker->LogError(diagnostic::MISSING_ITERATOR_METHOD_WITH_SIG, {}, position);
     }
@@ -1074,7 +1077,7 @@ static IteratorProtocol ResolveIteratorNext(Checker *checker, Type *returnType, 
         return {checker->GlobalTypeError()};
     }
 
-    auto const *const nextSignature = FindZeroArgSignature(checker, nextMethodType->AsMethodType(), owner);
+    auto const *const nextSignature = FindZeroArgSignature(nextMethodType->AsMethodType(), owner);
     if (nextSignature != nullptr && nextSignature->ReturnType()->IsObjectType()) {
         auto *const resultType = nextSignature->ReturnType()->AsObjectType();
         if (IsSameBuiltinObject(resultType, checker->GlobalBuiltinIteratorResultType())) {

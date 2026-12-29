@@ -735,10 +735,10 @@ static Variable *FindModuleBinding(parser::Program *program, util::StringView na
     return nullptr;
 }
 
-static Variable *FindDefaultExport(parser::Program *program)
+Variable *Binder::FindDefaultExport(parser::Program *program)
 {
     auto name = program->Exports().defaultName;
-    return name.Empty() ? nullptr : FindModuleBinding(program, name);
+    return FindModuleBinding(program, name.Empty() ? compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY : name);
 }
 
 // Only the import pass shares this lookup across modules. Local imports can
@@ -923,7 +923,13 @@ void Binder::BindNamedImport(ir::ImportSpecifier *importSpecifier, const ir::Res
         ThrowError(importSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
         return;
     }
-    TopScope()->InsertOrAssignForeignBinding(localName, var);
+    // Ambient annotations are compared with the local definition via its
+    // name binding. Other declarations must keep the implementation local.
+    if (var->Declaration()->IsAnnotationDecl()) {
+        TopScope()->InsertOrAssignForeignBinding(localName, var);
+    } else {
+        TopScope()->InsertForeignBinding(localName, var);
+    }
 }
 
 void Binder::BindDefaultImport(parser::Program *importedProgram, ir::ImportDefaultSpecifier *importDefaultSpecifier,
@@ -942,13 +948,6 @@ void Binder::BindDefaultImport(parser::Program *importedProgram, ir::ImportDefau
         }
         local->SetVariable(var);
         TopScope()->InsertOrAssignForeignBinding(localName, var);
-        return;
-    }
-
-    if (auto var = FindModuleBinding(importedProgram, compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY);
-        var != nullptr) {
-        local->SetVariable(var);
-        TopScope()->InsertForeignBinding(localName, var);
         return;
     }
 

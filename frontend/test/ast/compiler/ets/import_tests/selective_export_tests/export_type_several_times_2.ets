@@ -15,7 +15,7 @@
 
 function foo(): void {}
 class A {}
-let a = new A()
+let a: A = new A()
 
 export {
   foo as f1,

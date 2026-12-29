@@ -360,9 +360,9 @@ export namespace Intl {
     }
 
     type HourCycle = string
-    type DateStyle = string
-    type TimeStyle = string
-    type TimeZoneName = string
+    export type DateStyle = string
+    export type TimeStyle = string
+    export type TimeZoneName = string
     type DayPeriod = string
     type FormatMatcher = string
 
@@ -2926,7 +2926,7 @@ export class DateTimeFormat {
 
     // Intl.Segmenter
 
-    type SegmenterGranularity = string;
+    export type SegmenterGranularity = string;
 
     // used in Intl native methods
     class Cluster {
@@ -2969,7 +2969,7 @@ export class DateTimeFormat {
     /**
     * Implementation of SegmentData with private fields and pub getters/setters
     */
-    class SegmentDataImpl implements SegmentData {
+    export class SegmentDataImpl implements SegmentData {
         // Private backing fields
         private _index: int = 0;
         private _input: string = '';
@@ -3016,7 +3016,7 @@ export class DateTimeFormat {
         granularity?: SegmenterGranularity;
     }
 
-    interface PickLocaleMatchSegmenterOptions {
+    export interface PickLocaleMatchSegmenterOptions {
         // @SuppressWarnings("optional-interface-property")
         localeMatcher?: string
     }

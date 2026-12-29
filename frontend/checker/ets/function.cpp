@@ -1471,20 +1471,12 @@ static bool ValidateSignatureRestParams(Checker *checker, Signature const *subst
     return true;
 }
 
-bool IsSignatureAccessible(Signature const *sig, ObjectType const *containingClass, TypeRelation *relation)
+bool IsSignatureAccessible(Signature const *sig, ObjectType const *containingClass)
 {
-    // NOTE(vivienvoros): this check can be removed if signature is implicitly declared as public according to the
-    // spec.
-    if (!sig->HasSignatureFlag(SignatureFlags::PUBLIC | SignatureFlags::PROTECTED | SignatureFlags::PRIVATE)) {
-        return true;
+    if (containingClass == nullptr) {
+        return !sig->HasSignatureFlag(SignatureFlags::PRIVATE | SignatureFlags::PROTECTED);
     }
-
-    if (sig->HasSignatureFlag(SignatureFlags::PUBLIC) || sig->Owner() == containingClass ||
-        (sig->HasSignatureFlag(SignatureFlags::PROTECTED) && relation->IsSubtypeOf(containingClass, sig->Owner()))) {
-        return true;
-    }
-
-    return false;
+    return containingClass->IsSignatureInherited(sig);
 }
 
 static bool NeedsArgumentContext(ir::Expression const *argument)
@@ -2073,7 +2065,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
         auto *sig = signatures[i];
         bool const reportErrorsWhileChecking = check == CallCheck::SELECT && i + 1 == limit;
 
-        if (notVisibleSignature != nullptr && !IsSignatureAccessible(sig, owner, checker->Relation())) {
+        if (notVisibleSignature != nullptr && !IsSignatureAccessible(sig, owner)) {
             continue;
         }
         if (trailingCall != nullptr && (sig->HasRestParameter() || sourceArity >= sig->ArgCount() ||
@@ -2093,7 +2085,7 @@ static std::optional<SignatureMatch> MatchSignatures(Checker *checker, Span<Sign
             entry.emplace(checker->Analyzer().State().ForkForTrial());
         }
         auto match = ValidateOrderSignature(checker, sig, typeArguments, callOperands, expr->Range(), diagnostics);
-        if (match.has_value() && !IsSignatureAccessible(sig, owner, checker->Relation())) {
+        if (match.has_value() && !IsSignatureAccessible(sig, owner)) {
             notVisibleSignature = match->applied;
             match.reset();
         }
@@ -2333,7 +2325,7 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
         if (!AcceptsCheckedArguments(checker, applied, arguments, call)) {
             continue;
         }
-        if (!IsSignatureAccessible(source, owner, checker->Relation())) {
+        if (!IsSignatureAccessible(source, owner)) {
             invisible = source;
             continue;
         }
@@ -2421,7 +2413,7 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
     for (size_t group = 0; group < methods.Size(); ++group) {
         auto const &signatures = methods[group].second->CallSignatures();
         if (!signatures.empty() && std::none_of(signatures.begin(), signatures.end(), [&](auto *signature) {
-                return IsSignatureAccessible(signature, owner, relation);
+                return IsSignatureAccessible(signature, owner);
             })) {
             // An inaccessible group cannot admit this call. Use the ordinary
             // diagnostic path once, preserving its argument context; an
@@ -2430,7 +2422,7 @@ Signature const *CheckUnionArguments(Checker *checker, ir::MemberExpression *mem
             return nullptr;
         }
         for (auto *source : signatures) {
-            if (!IsSignatureAccessible(source, owner, relation)) {
+            if (!IsSignatureAccessible(source, owner)) {
                 continue;
             }
             InferMatchContext diagnostics(checker, call.source->Range(), false);

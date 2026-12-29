@@ -18,7 +18,7 @@ import { ComponentNode } from "../../components/component";
 import { LayersDataStorage } from "./layerData";
 import { WindowContext } from "../window";
 
-type KeyboardEventRootHandler = (event: KeyboardEvent) => void
+export type KeyboardEventRootHandler = (event: KeyboardEvent) => void
 
 export class KeyboardEventHandler {
     private keyboardEventRootHandlers: KeyboardEventRootHandler[] = []

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-interface I
+export interface I
 {
     name :string | undefined
     numeric : boolean | undefined
@@ -37,7 +37,7 @@ export class C2 implements I2
     numeric : boolean | undefined = false
 }
 
-interface I3
+export interface I3
 {
     name :string
     numeric : boolean

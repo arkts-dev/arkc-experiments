@@ -21,26 +21,41 @@
 #include "checker/ets/warningAnalyzer.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/typeAliasType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/type.h"
 #include "es2panda.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/structDeclaration.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expression.h"
+#include "ir/statements/annotationDeclaration.h"
+#include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
+#include "ir/statements/classDeclaration.h"
+#include "ir/ts/tsClassImplements.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
+#include "ir/ts/tsInterfaceHeritage.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typed.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "util/helpers.h"
+#include "util/options.h"
 #include "varbinder/binder.h"
 
 #include <array>
+#include <unordered_set>
 #include <utility>
 
 namespace ark::es2panda::checker {
@@ -153,41 +168,236 @@ bool Checker::StartChecker(varbinder::Binder *varbinder, const util::Options &op
     return !IsAnyError();
 }
 
-// A client can request a signature without ever checking its body. Validate
-// written export contracts once per declaring program, before such requests.
-static void CheckExportedMethod(Checker *checker, ir::MethodDefinition *method)
-{
-    auto *function = method->Function();
-    if (function->ReturnTypeAnnotation() == nullptr && !method->IsConstructor() && !function->IsSetter() &&
-        !method->HasAnyModifier(ir::ModifierFlags::PRIVATE) && util::Helpers::IsExported(method)) {
-        checker->LogError(diagnostic::EXPORTED_TYPE_ANNOTATION_REQUIRED, {"function", method->Id()->Name()},
-                          method->Start());
-    }
-}
+namespace {
 
-static void CheckExportAnnotations(Checker *checker, ArenaVector<ir::AstNode *> const &members)
-{
-    for (auto *member : members) {
-        if (member->IsMethodDefinition()) {
-            auto *method = member->AsMethodDefinition();
-            CheckExportedMethod(checker, method);
-            for (auto *overload : method->Overloads()) {
-                CheckExportedMethod(checker, overload);
+// An exported alias gives its own declaration a public name. It does not
+// export the declarations mentioned on the right hand side.
+class ExportCheck final {
+public:
+    ExportCheck(Checker *checker, parser::Program *program) : checker_(checker), program_(program) {}
+
+    void Run()
+    {
+        for (auto [name, variable] : checker_->Binder()->GetNamedExports(program_)) {
+            AddExport(variable);
+        }
+        auto *defaultExport = varbinder::Binder::FindDefaultExport(program_);
+        AddExport(defaultExport);
+        for (auto *declaration : exported_) {
+            CheckDeclaration(declaration);
+        }
+        if (defaultExport != nullptr && defaultExport->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY &&
+            defaultExport->Declaration()->Node()->IsClassProperty()) {
+            CheckDefaultExpression(defaultExport);
+        }
+    }
+
+private:
+    static const ir::AstNode *Declaration(const ir::AstNode *node)
+    {
+        if (node->IsStructDeclaration()) {
+            return node->AsStructDeclaration()->Definition();
+        }
+        return node->IsClassDeclaration() ? node->AsClassDeclaration()->Definition() : node;
+    }
+
+    void AddExport(const varbinder::Variable *variable)
+    {
+        if (variable == nullptr) {
+            return;
+        }
+        auto *node = Declaration(variable->Declaration()->Node());
+        // A re-export is checked in its defining module.
+        if (ir::IsInSubtree(node, program_->Ast())) {
+            exported_.insert(node);
+        }
+    }
+
+    bool IsPublic(const ir::AstNode *node) const
+    {
+        while (exported_.count(node) == 0) {
+            auto *owner = ir::ExportOwner(node)->Parent();
+            if (owner == nullptr || !owner->IsClassDefinition() || !owner->AsClassDefinition()->IsNamespaceTransformed() ||
+                !ir::IsExported(node)) {
+                return false;
             }
-        } else if (member->IsClassProperty()) {
-            auto *field = member->AsClassProperty();
-            if (field->TypeAnnotation() == nullptr && !field->HasAnyModifier(ir::ModifierFlags::PRIVATE) &&
-                field->Id()->Name() != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY &&
-                util::Helpers::IsExported(field)) {
-                auto *kind = field->Parent()->IsClassDefinition() && field->Parent()->AsClassDefinition()->IsGlobal()
-                                 ? "variable"
-                                 : "class property";
-                checker->LogError(diagnostic::EXPORTED_TYPE_ANNOTATION_REQUIRED, {kind, field->Id()->Name()},
-                                  field->Start());
+            node = owner;
+        }
+        return true;
+    }
+
+    template <class DeclarationNode>
+    void CheckAnnotations(const DeclarationNode *node)
+    {
+        for (auto *annotation : node->Annotations()) {
+            CheckType(annotation);
+        }
+    }
+
+    void CheckVisibility(const ir::AstNode *decl, const lexer::SourcePosition &use)
+    {
+        if (decl == nullptr || decl->Program() == nullptr || !ir::IsInSubtree(decl, program_->Ast())) {
+            return;
+        }
+        decl = Declaration(decl);
+        const ir::Identifier *name = nullptr;
+        if (decl->IsClassDefinition()) {
+            name = decl->AsClassDefinition()->Ident();
+        } else if (decl->IsTSInterfaceDeclaration()) {
+            name = decl->AsTSInterfaceDeclaration()->Id();
+        } else if (decl->IsTSTypeAliasDeclaration()) {
+            name = decl->AsTSTypeAliasDeclaration()->Id();
+        } else if (decl->IsAnnotationDeclaration()) {
+            name = decl->AsAnnotationDeclaration()->GetBaseName();
+        }
+        if (name == nullptr || IsPublic(decl)) {
+            return;
+        }
+        auto location = name->Start().ToLocation();
+        auto file = util::BaseName(name->Program()->SourceFilePath().Utf8());
+        checker_->LogError(diagnostic::USED_TYPE_IS_NOT_EXPORTED, {name->Name(), file, location.line, location.col}, use);
+    }
+
+    void CheckReference(const ir::Identifier *id)
+    {
+        if (id->Variable() != nullptr) {
+            CheckVisibility(id->Variable()->Declaration()->Node(), id->Start());
+        }
+    }
+
+    // Only an anonymous default expression has no slot for a written annotation.
+    void CheckDefaultExpression(varbinder::Variable *variable)
+    {
+        auto *type = checker_->GetTypeOfVariable(variable);
+        if (type == nullptr || type->IsTypeError()) {
+            return;
+        }
+        auto pos = variable->Declaration()->Node()->AsClassProperty()->Id()->Start();
+        type->IterateRecursively([this, &pos](const Type *part) {
+            if (part->IsObjectType()) {
+                CheckVisibility(part->AsObjectType()->GetDeclNode(), pos);
+            } else if (part->IsTypeAliasType()) {
+                CheckVisibility(part->AsTypeAliasType()->GetDeclNode(), pos);
+            }
+        });
+    }
+
+    void CheckType(const ir::AstNode *node)
+    {
+        if (node == nullptr) {
+            return;
+        }
+        if (node->IsAnnotationUsage()) {
+            auto *name = node->AsAnnotationUsage()->GetBaseName();
+            if (name->Variable() != nullptr) {
+                CheckReference(name);
+                return;
+            }
+            // In an imported signature only the namespace may be bound.
+        }
+        if (node->IsTypeReference()) {
+            CheckReference(node->AsTypeReference()->BaseName());
+        }
+        node->Iterate([this](auto *child) { CheckType(child); });
+    }
+
+    void CheckMethod(const ir::MethodDefinition *method)
+    {
+        if (method->HasAnyModifier(ir::ModifierFlags::PRIVATE) || method->Function()->IsStaticBlock()) {
+            return;
+        }
+        auto *function = method->Function();
+        if (function->ReturnTypeAnnotation() == nullptr && !method->IsConstructor() && !function->IsSetter()) {
+            checker_->LogError(diagnostic::EXPORTED_TYPE_ANNOTATION_REQUIRED, {"function", method->Id()->Name()},
+                               method->Start());
+        }
+        CheckAnnotations(function);
+        CheckType(function->TypeParams());
+        for (auto *parameter : function->Params()) {
+            if (parameter->IsParameterExpression()) {
+                CheckAnnotations(parameter->AsParameterExpression());
+                CheckType(parameter->AsParameterExpression()->TypeAnnotation());
+            }
+        }
+        CheckType(function->ReturnTypeAnnotation());
+    }
+
+    void CheckClass(const ir::ClassDefinition *definition)
+    {
+        CheckAnnotations(definition);
+        if (definition->IsEnumTransformed()) {
+            return;
+        }
+        CheckType(definition->TypeParams());
+        CheckType(definition->Super());
+        CheckType(definition->SuperTypeParams());
+        for (auto *base : definition->Implements()) {
+            CheckType(base);
+        }
+        for (auto *member : definition->Body()) {
+            if (!definition->IsNamespaceTransformed() || ir::IsExported(member)) {
+                CheckDeclaration(Declaration(member));
             }
         }
     }
-}
+
+    void CheckField(const ir::ClassProperty *field)
+    {
+        if (field->HasAnyModifier(ir::ModifierFlags::PRIVATE)) {
+            return;
+        }
+        if (field->TypeAnnotation() == nullptr &&
+            field->Id()->Name() != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
+            auto *kind = field->Parent()->IsClassDefinition() && field->Parent()->AsClassDefinition()->IsGlobal()
+                             ? "variable"
+                             : "class property";
+            checker_->LogError(diagnostic::EXPORTED_TYPE_ANNOTATION_REQUIRED, {kind, field->Id()->Name()},
+                               field->Start());
+        }
+        CheckAnnotations(field);
+        CheckType(field->TypeAnnotation());
+    }
+
+    void CheckDeclaration(const ir::AstNode *node)
+    {
+        if (node->IsMethodDefinition()) {
+            auto *method = node->AsMethodDefinition();
+            CheckMethod(method);
+            for (auto *overload : method->Overloads()) {
+                CheckMethod(overload);
+            }
+        } else if (node->IsClassProperty()) {
+            CheckField(node->AsClassProperty());
+        } else if (node->IsClassDefinition()) {
+            CheckClass(node->AsClassDefinition());
+        } else if (node->IsTSInterfaceDeclaration()) {
+            auto *iface = node->AsTSInterfaceDeclaration();
+            CheckAnnotations(iface);
+            CheckType(iface->TypeParams());
+            for (auto *base : iface->Extends()) {
+                CheckType(base);
+            }
+            for (auto *member : iface->Body()->Body()) {
+                CheckDeclaration(member);
+            }
+        } else if (node->IsTSTypeAliasDeclaration()) {
+            auto *alias = node->AsTSTypeAliasDeclaration();
+            CheckAnnotations(alias);
+            CheckType(alias->TypeParams());
+            CheckType(alias->TypeAnnotation());
+        } else if (node->IsAnnotationDeclaration()) {
+            for (auto *field : node->AsAnnotationDeclaration()->Properties()) {
+                CheckType(field->AsClassProperty()->TypeAnnotation());
+            }
+        }
+    }
+
+    Checker *checker_;
+    parser::Program *program_;
+    std::unordered_set<const ir::AstNode *> exported_;
+};
+
+}  // namespace
 
 void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
 {
@@ -207,14 +417,6 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
 
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
 
-    const auto &records = program->Records();
-    for (auto *definition : records.ClassDefinitions()) {
-        CheckExportAnnotations(this, definition->Body());
-    }
-    for (auto *interface : records.InterfaceDeclarations()) {
-        CheckExportAnnotations(this, interface->Body()->Body());
-    }
-
     DiagnosticChecks diagnostics(this);
     if (runAnalysis) {
         ControlFlowGraphs graphs(this);
@@ -223,6 +425,7 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         diagnostics.Drain();
         ValidateConstants(program, true);
         if (!IsAnyError()) {
+            CheckAccessRestrictions(program);
             CheckReachability(this, &graphs, Program()->Ast());
             CheckDefiniteAssignment(this, &graphs, Program()->Ast());
         }
@@ -230,6 +433,11 @@ void Checker::CheckProgram(parser::Program *program, bool runAnalysis)
         ValidateConstants(program, false);
     }
 
+    // Source imports still need signature checks when their bodies are skipped.
+    // The selected ABC already contains producer-checked declarations.
+    if (!Binder()->CanDeferMembers(program->GlobalScope())) {
+        ExportCheck(this, program).Run();
+    }
     ES2PANDA_ASSERT(Program() == program);
 
     SetProgram(savedProgram);

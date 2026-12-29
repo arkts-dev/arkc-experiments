@@ -25,7 +25,7 @@ export namespace containers {
      * Represents a type that can be either String or undefined
      * @typedef { String | undefined } UndefinableString
      */
-    type UndefinableString = String | undefined
+    export type UndefinableString = String | undefined
 
     /**
      * A dynamic array class that can contain String or undefined elements

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-interface B{
+export interface B{
     a:number
 }
 

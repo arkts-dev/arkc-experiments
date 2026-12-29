@@ -192,30 +192,25 @@ bool ObjectType::IsPropertyOfAscendant(Checker *checker, const varbinder::Variab
     return this->SuperType()->IsPropertyOfAscendant(checker, var);
 }
 
-bool ObjectType::IsSignatureInherited(Signature const *signature)
+bool ObjectType::IsSignatureInherited(Signature const *signature) const
 {
-    if (signature->HasSignatureFlag(SignatureFlags::PRIVATE)) {
-        return signature->Owner() == this;
+    if (!signature->HasSignatureFlag(SignatureFlags::PRIVATE | SignatureFlags::PROTECTED)) {
+        return true;
     }
-
-    if (signature->HasSignatureFlag(SignatureFlags::PROTECTED)) {
-        return signature->Owner() == this || this->IsDescendantOf(signature->Owner());
-    }
-
-    return true;
+    // Access belongs to the declaring class, independent of its type arguments.
+    auto *owner = signature->Owner();
+    return GetDeclNode() == owner->GetDeclNode() ||
+           (signature->HasSignatureFlag(SignatureFlags::PROTECTED) && IsDescendantOf(owner));
 }
 
 bool ObjectType::IsDescendantOf(const ObjectType *ascendant) const
 {
-    if (this->SuperType() == nullptr) {
-        return false;
+    for (auto *base = SuperType(); base != nullptr; base = base->SuperType()) {
+        if (base->GetDeclNode() == ascendant->GetDeclNode()) {
+            return true;
+        }
     }
-
-    if (this->SuperType() == ascendant) {
-        return true;
-    }
-
-    return this->SuperType()->IsDescendantOf(ascendant);
+    return false;
 }
 
 varbinder::LocalVariable *ObjectType::Lookup::Methods(ObjectType const *owner) const

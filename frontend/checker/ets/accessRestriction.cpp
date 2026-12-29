@@ -14,10 +14,10 @@
  */
 
 #include "checker/checker.h"
+#include "checker/typeResolver.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
 #include "generated/signatures.h"
-#include "internalAPICheck.h"
 #include "ir/astNode.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -25,6 +25,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/typeReference.h"
+#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -36,9 +37,12 @@
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ts/tsQualifiedName.h"
+#include "parser/program/program.h"
+#include "util/helpers.h"
+#include "varbinder/binder.h"
 
-namespace ark::es2panda::compiler {
+namespace ark::es2panda::checker {
+namespace {
 
 constexpr std::string_view ACCESS_RESTRICTION_ANNOTATION = "arkruntime.annotation.AccessRestriction";
 constexpr std::string_view ACCESS_RESTRICTION_MODULES = "modules";
@@ -82,48 +86,19 @@ static const ArenaVector<ir::AnnotationUsage *> *GetAnnotations(ir::AstNode cons
     return nullptr;
 }
 
-static const ir::AnnotationDeclaration *ResolveAnnotationDeclaration(checker::Checker *checker, ir::AnnotationUsage const *anno)
+static const ir::AnnotationDeclaration *ResolveAnnotationDeclaration(Checker *checker, ir::AnnotationUsage *annotation)
 {
-    auto *baseName = anno->GetBaseName();
-    if (baseName == nullptr) {
+    auto *name = annotation->GetBaseName();
+    // A dependency may have bound only the first component of a qualified
+    // annotation name. Resolve it in the same way as other type references.
+    if (name->Variable() == nullptr && annotation->Expr()->IsTypeReference()) {
+        TypeResolver(checker).Resolve(annotation->Expr()->AsTypeReference());
+    }
+    auto *variable = name->Variable();
+    if (variable == nullptr || variable->Declaration() == nullptr || !variable->Declaration()->IsAnnotationDecl()) {
         return nullptr;
     }
-
-    auto *baseVar = baseName->Variable();
-    if (baseVar == nullptr) {
-        auto *qualifiedName = baseName->Parent() != nullptr && baseName->Parent()->IsTSQualifiedName()
-                                  ? baseName->Parent()->AsTSQualifiedName()
-                                  : nullptr;
-        if (qualifiedName == nullptr) {
-            return nullptr;
-        }
-
-        auto *left = qualifiedName->Left();
-        while (left != nullptr && left->IsTSQualifiedName()) {
-            left = left->AsTSQualifiedName()->Left();
-        }
-        if (left == nullptr || !left->IsIdentifier()) {
-            return nullptr;
-        }
-
-        auto *leftVar = left->AsIdentifier()->Variable();
-        if (leftVar == nullptr || leftVar->TsType() == nullptr || !leftVar->TsType()->IsObjectType()) {
-            return nullptr;
-        }
-
-        baseVar =
-            leftVar->TsType()->AsObjectType()->GetProperty(checker, baseName->Name(), checker::PropertySearchFlags::SEARCH_DECL);
-        if (baseVar == nullptr) {
-            return nullptr;
-        }
-    }
-
-    auto *declNode = baseVar->Declaration() != nullptr ? baseVar->Declaration()->Node() : nullptr;
-    if (declNode == nullptr || !declNode->IsAnnotationDeclaration()) {
-        return nullptr;
-    }
-
-    return declNode->AsAnnotationDeclaration();
+    return variable->Declaration()->Node()->AsAnnotationDeclaration();
 }
 
 static bool IsAccessRestrictionAnnotation(ir::AnnotationDeclaration const *annoDecl)
@@ -144,7 +119,7 @@ static void CollectModulesFromValue(ir::Expression const *value, std::vector<std
     }
 }
 
-static std::optional<RestrictionInfo> ParseRestrictionInfo(checker::Checker *checker, ir::AnnotationDeclaration const *declNode)
+static std::optional<RestrictionInfo> ParseRestrictionInfo(Checker *checker, ir::AnnotationDeclaration const *declNode)
 {
     auto const *annotations = GetAnnotations(declNode);
     if (annotations == nullptr) {
@@ -178,59 +153,10 @@ static std::optional<RestrictionInfo> ParseRestrictionInfo(checker::Checker *che
     return std::nullopt;
 }
 
-static RestrictionInfo const *GetRestrictionInfo(checker::Checker *checker, ir::AnnotationDeclaration const *annoDecl, RestrictionCache &cache)
-{
-    auto const [it, inserted] = cache.emplace(annoDecl, std::nullopt);
-    if (inserted) {
-        it->second = ParseRestrictionInfo(checker, annoDecl);
-    }
-    return it->second.has_value() ? &it->second.value() : nullptr;
-}
-
-static RestrictionInfo const *GetRestrictionInfo(checker::Checker *checker, ir::AstNode const *declNode, RestrictionCache &cache)
-{
-    auto const *annotations = GetAnnotations(declNode);
-    if (annotations == nullptr) {
-        return nullptr;
-    }
-
-    for (auto *anno : *annotations) {
-        auto *annoDecl = ResolveAnnotationDeclaration(checker, anno);
-        if (annoDecl == nullptr) {
-            continue;
-        }
-
-        auto *info = GetRestrictionInfo(checker, annoDecl, cache);
-        if (info != nullptr) {
-            return info;
-        }
-    }
-
-    return nullptr;
-}
-
 static bool IsAccessibleFromModule(RestrictionInfo const &info, std::string_view moduleName)
 {
     return std::any_of(info.modules.begin(), info.modules.end(),
                        [moduleName](std::string const &prefix) { return NamespaceIsPrefixedWith(moduleName, prefix); });
-}
-
-static RestrictionInfo const *GetAppliedRestriction(checker::Checker *checker, ir::AstNode const *declNode, ir::AstNode const *useSite,
-                                                    std::string_view moduleName, RestrictionCache &cache)
-{
-    auto *info = GetRestrictionInfo(checker, declNode, cache);
-    if (info == nullptr) {
-        return nullptr;
-    }
-
-    auto *declProgram = declNode->Program();
-    auto *useProgram = useSite != nullptr ? useSite->Program() : nullptr;
-    if (declProgram != nullptr && useProgram != nullptr && declProgram == useProgram &&
-        declNode->Start().Program() == useSite->Start().Program()) {
-        return nullptr;
-    }
-
-    return IsAccessibleFromModule(*info, moduleName) ? nullptr : info;
 }
 
 static lexer::SourcePosition GetReportPosition(ir::AstNode const *useSite)
@@ -282,13 +208,6 @@ static std::string GetRestrictedEntityName(ir::AstNode const *declNode)
     return std::string {};
 }
 
-static void LogRestrictedUse(checker::Checker *checker, ir::AstNode const *useSite, ir::AstNode const *declNode,
-                             RestrictionInfo const &info)
-{
-    checker->LogError(diagnostic::ARKRUNTIME_INTERNAL_API_ACCESS,
-                      {GetRestrictedEntityName(declNode), info.annotationName}, GetReportPosition(useSite));
-}
-
 static bool IsDeclarationNameReference(ir::AstNode const *node)
 {
     auto *parent = node->Parent();
@@ -324,102 +243,109 @@ static bool IsDeclarationNameReference(ir::AstNode const *node)
     return false;
 }
 
-static void CheckTypeReference(checker::Checker *checker, std::string_view moduleName, ir::AstNode const *node,
-                               checker::Type const *type, RestrictionCache &cache)
-{
-    if (type == nullptr || IsDeclarationNameReference(node)) {
-        return;
-    }
+class AccessRestrictions final {
+public:
+    AccessRestrictions(Checker *checker, std::string_view module) : checker_(checker), module_(module) {}
 
-    if (node->Parent()->IsAnnotationUsage()) {
-        auto *declNode = ResolveAnnotationDeclaration(checker, node->Parent()->AsAnnotationUsage());
-        auto *info = declNode != nullptr ? GetAppliedRestriction(checker, declNode, node, moduleName, cache) : nullptr;
-        if (info != nullptr) {
-            LogRestrictedUse(checker, node, declNode, *info);
-        }
-        return;
-    }
-
-    if (type->IsObjectType()) {
-        auto *declNode = type->AsObjectType()->GetDeclNode();
-        auto *info = declNode != nullptr ? GetAppliedRestriction(checker, declNode, node, moduleName, cache) : nullptr;
-        if (info != nullptr) {
-            LogRestrictedUse(checker, node, declNode, *info);
-        }
-    }
-}
-
-static void CheckResolvedVariable(checker::Checker *checker, std::string_view moduleName, ir::AstNode const *useSite,
-                                  varbinder::Variable const *var, RestrictionCache &cache)
-{
-    if (var == nullptr || var->Declaration() == nullptr || IsDeclarationNameReference(useSite)) {
-        return;
-    }
-
-    auto *parent = useSite->Parent();
-    if (parent != nullptr && parent->IsMemberExpression() && parent->AsMemberExpression()->Property() == useSite) {
-        return;
-    }
-    if (parent != nullptr && parent->IsAnnotationUsage() && parent->AsAnnotationUsage()->GetBaseName() == useSite) {
-        return;
-    }
-
-    auto *declNode = var->Declaration()->Node();
-    auto *info = declNode != nullptr ? GetAppliedRestriction(checker, declNode, useSite, moduleName, cache) : nullptr;
-    if (info != nullptr) {
-        LogRestrictedUse(checker, useSite, declNode, *info);
-    }
-}
-
-static void CheckResolvedSignature(checker::Checker *checker, std::string_view moduleName, ir::AstNode const *useSite,
-                                   checker::Signature const *signature, RestrictionCache &cache)
-{
-    if (signature == nullptr || !signature->HasFunction()) {
-        return;
-    }
-
-    auto *funcDecl = signature->Function();
-    auto *info = GetAppliedRestriction(checker, funcDecl, useSite, moduleName, cache);
-    if (info != nullptr) {
-        LogRestrictedUse(checker, useSite, funcDecl, *info);
-    }
-}
-
-static void EnforceChecks(public_lib::Context *ctx, parser::Program *program)
-{
-    auto *checker = ctx->GetChecker();
-    auto moduleName = std::string {program->ModuleName()};
-    if (moduleName.empty()) {
-        moduleName = program->RelativeFilePath(ctx);
-    }
-
-    RestrictionCache cache;
-    program->Ast()->IterateRecursively([checker, moduleName, &cache](ir::AstNode *node) {
+    void Check(ir::AstNode *node)
+    {
         if (node->IsIdentifier()) {
-            auto *ident = node->AsIdentifier();
-            if (ident->Variable() != nullptr) {
-                CheckResolvedVariable(checker, moduleName, node, ident->Variable(), cache);
-                CheckTypeReference(checker, moduleName, node, ident->Variable()->TsType(), cache);
+            auto *id = node->AsIdentifier();
+            if (!IsDeclarationNameReference(id) && !id->IsAnnotationUsage() &&
+                !(id->Parent()->IsMemberExpression() && id->Parent()->AsMemberExpression()->Property() == id)) {
+                CheckVariable(id, id->Variable());
+            }
+        } else if (node->IsAnnotationUsage()) {
+            auto *annotation = node->AsAnnotationUsage();
+            CheckUse(annotation->GetBaseName(), ResolveAnnotationDeclaration(checker_, annotation));
+        } else if (node->IsMemberExpression()) {
+            CheckVariable(node, node->AsMemberExpression()->PropVar());
+        } else if (node->IsCallExpression()) {
+            CheckSignature(node, node->AsCallExpression()->Signature());
+        } else if (node->IsNewClassInstanceExpression()) {
+            CheckSignature(node, node->AsNewClassInstanceExpression()->Signature());
+        } else if (node->IsScriptFunction() && node->AsScriptFunction()->IsConstructor()) {
+            auto *function = node->AsScriptFunction();
+            auto *signature = checker_->ImplicitSuperConstructor(function);
+            if (signature != nullptr) {
+                auto *use = function->IsSynthetic() ? util::Helpers::GetContainingTypeDeclaration(function) : node;
+                CheckSignature(use, signature);
             }
         } else if (node->IsTypeReference()) {
-            CheckTypeReference(checker, moduleName, node, node->AsTypeReference()->TsType(), cache);
-        } else if (node->IsMemberExpression()) {
-            auto *memberExpr = node->AsMemberExpression();
-            if (memberExpr->PropVar() != nullptr) {
-                CheckResolvedVariable(checker, moduleName, node, memberExpr->PropVar(), cache);
+            // A type alias can name a restricted class without referring to it directly.
+            auto *reference = node->AsTypeReference();
+            auto *type = reference->TsType();
+            if (!reference->Parent()->IsAnnotationUsage() && type != nullptr && type->IsObjectType()) {
+                auto *name = reference->Part()->GetIdent();
+                auto *decl = type->AsObjectType()->GetDeclNode();
+                auto *binding = name->Variable();
+                if (binding == nullptr || binding->Declaration()->Node() != decl) {
+                    CheckUse(name, decl);
+                }
             }
-        } else if (node->IsCallExpression()) {
-            CheckResolvedSignature(checker, moduleName, node, node->AsCallExpression()->Signature(), cache);
-        } else if (node->IsNewClassInstanceExpression()) {
-            CheckResolvedSignature(checker, moduleName, node, node->AsNewClassInstanceExpression()->Signature(), cache);
         }
-    });
-}
+    }
 
-bool InternalAPICheck::PerformForProgram(parser::Program *program)
+private:
+    void CheckVariable(ir::AstNode const *use, varbinder::Variable const *variable)
+    {
+        if (variable != nullptr && variable->Declaration() != nullptr) {
+            CheckUse(use, variable->Declaration()->Node());
+        }
+    }
+
+    void CheckSignature(ir::AstNode const *use, Signature const *signature)
+    {
+        if (signature != nullptr && signature->HasFunction()) {
+            CheckUse(use, signature->Function());
+        }
+    }
+
+    void CheckUse(ir::AstNode const *use, ir::AstNode const *declaration)
+    {
+        if (declaration == nullptr || use == nullptr) {
+            return;
+        }
+        auto *annotations = GetAnnotations(declaration);
+        if (annotations == nullptr || annotations->empty() ||
+            (declaration->Program() == use->Program() && declaration->Start().Program() == use->Start().Program())) {
+            return;
+        }
+        for (auto *annotation : *annotations) {
+            auto *definition = ResolveAnnotationDeclaration(checker_, annotation);
+            if (definition == nullptr) {
+                continue;
+            }
+            auto [entry, added] = restrictions_.try_emplace(definition);
+            if (added) {
+                entry->second = ParseRestrictionInfo(checker_, definition);
+            }
+            auto const &restriction = entry->second;
+            if (restriction && !IsAccessibleFromModule(*restriction, module_)) {
+                checker_->LogError(diagnostic::ARKRUNTIME_INTERNAL_API_ACCESS,
+                                   {GetRestrictedEntityName(declaration), restriction->annotationName},
+                                   GetReportPosition(use));
+                return;
+            }
+        }
+    }
+
+    Checker *checker_;
+    std::string_view module_;
+    RestrictionCache restrictions_;
+};
+
+}  // namespace
+
+void Checker::CheckAccessRestrictions(parser::Program *program)
 {
-    EnforceChecks(Context(), program);
-    return true;
+    auto module = std::string {program->ModuleName()};
+    if (module.empty()) {
+        module = program->RelativeFilePath(Binder()->GetContext());
+    }
+
+    AccessRestrictions restrictions(this, module);
+    program->Ast()->IterateRecursively([&restrictions](ir::AstNode *node) { restrictions.Check(node); });
 }
 
-}  // namespace ark::es2panda::compiler
+}  // namespace ark::es2panda::checker

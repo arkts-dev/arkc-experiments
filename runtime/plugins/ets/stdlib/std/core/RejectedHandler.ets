@@ -15,8 +15,6 @@
 
 module std.core
 
-type EventListener = StdProcess.EventListener;
-
 /**
  * @class Stores EventListener that handles rejected promises and jobs
  */
@@ -25,7 +23,7 @@ export class RejectedHandler {
      * Constructs a new RejectedHandler with an empty listener set.
      */
     constructor() {
-        this.handlers = new containers.ConcurrentSet<EventListener>();
+        this.handlers = new containers.ConcurrentSet<StdProcess.EventListener>();
     }
 
     /**
@@ -33,8 +31,8 @@ export class RejectedHandler {
      *
      * @param cb the listener
      */
-    constructor(cb: EventListener) {
-        this.handlers = new containers.ConcurrentSet<EventListener>();
+    constructor(cb: StdProcess.EventListener) {
+        this.handlers = new containers.ConcurrentSet<StdProcess.EventListener>();
         this.handlers.add(cb);
     }
 
@@ -43,7 +41,7 @@ export class RejectedHandler {
      *
      * @param cb new callback
      */
-    public register(cb: EventListener): void {
+    public register(cb: StdProcess.EventListener): void {
         this.handlers.add(cb);
     }
 
@@ -52,7 +50,7 @@ export class RejectedHandler {
      *
      * @param cb The callback to be removed from the handler set.
      */
-    public unregister(cb: EventListener): void {
+    public unregister(cb: StdProcess.EventListener): void {
         this.handlers.delete(cb);
     }
 
@@ -86,5 +84,5 @@ export class RejectedHandler {
         return this.handlers.size;
     }
 
-    private handlers: containers.ConcurrentSet<EventListener>;
+    private handlers: containers.ConcurrentSet<StdProcess.EventListener>;
 }

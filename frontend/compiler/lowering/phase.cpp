@@ -26,7 +26,6 @@
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
-#include "compiler/lowering/ets/internalAPICheck.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/methodBridgesLowering.h"
 #include "compiler/lowering/ets/opAssignment.h"
@@ -115,7 +114,6 @@ std::vector<Phase *> GetPhaseList()
         new SemanticLint,
         new MetadataSerializationPhase,
         new DeclGenPhase,
-        new InternalAPICheck,
         new CallTargetPhase,
         new PluginPhase {public_lib::Stage::CHECKED},
         new BuildTypedBodies,

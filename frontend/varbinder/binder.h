@@ -285,6 +285,7 @@ public:
     parser::Program *GetExternalProgram(const ir::ResolvedImportDeclaration *import);
 
     std::map<util::StringView, Variable *> GetNamedExports(parser::Program *program);
+    static Variable *FindDefaultExport(parser::Program *program);
     void ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
                                 const ir::ResolvedImportDeclaration *import);
 

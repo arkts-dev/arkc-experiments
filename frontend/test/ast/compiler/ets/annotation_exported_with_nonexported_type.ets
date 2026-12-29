@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-type Version = number[];
+type Version = int;
 
 export @interface my_anno {
     fromVersion: Version;
 }
 
-/* @@? 19:18 Error Semantic error ESE1236581: Type 'Version' used in export declaration(s) is not exported. */
+/* @@? 19:18 Error Semantic error ESE1236581: Exported declaration refers to non-exported type 'Version' declared at annotation_exported_with_nonexported_type.ets:16:6. */

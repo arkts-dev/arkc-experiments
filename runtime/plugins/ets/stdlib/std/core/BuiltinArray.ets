@@ -13238,7 +13238,7 @@ function stringified_perform_merge<T>(arr: FixedArray<T>, arrStr: FixedArray<buf
     }
 }
 
-export function sort_default<T>(arr: FixedArray<T>, arrStr: FixedArray<buffStr>, startIndex: int, endIndex: int): void {
+export function sort_default<T>(arr: FixedArray<T>, arrStr: FixedArray<String | undefined>, startIndex: int, endIndex: int): void {
     if (endIndex <= startIndex) {
         return;
     }

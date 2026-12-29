@@ -20,7 +20,7 @@ let msg: String = "hello";
 let aliasedMsg: String = "goodbye";
 
 class TestClass {
-    test_member = "test_member";
+    test_member: string = "test_member";
 
     test_method(): void {}
 }

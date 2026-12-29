@@ -47,12 +47,12 @@
               "loc": {
                 "start": {
                   "line": 23,
-                  "column": 19,
+                  "column": 27,
                   "program": "selective_export.ets"
                 },
                 "end": {
                   "line": 23,
-                  "column": 32,
+                  "column": 40,
                   "program": "selective_export.ets"
                 }
               }
@@ -63,6 +63,52 @@
             "declare": false,
             "optional": false,
             "computed": false,
+            "typeAnnotation": {
+              "type": "TypeReference",
+              "part": {
+                "type": "TypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "string",
+                  "loc": {
+                    "start": {
+                      "line": 23,
+                      "column": 18,
+                      "program": "selective_export.ets"
+                    },
+                    "end": {
+                      "line": 23,
+                      "column": 24,
+                      "program": "selective_export.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 18,
+                    "program": "selective_export.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 24,
+                    "program": "selective_export.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 23,
+                  "column": 18,
+                  "program": "selective_export.ets"
+                },
+                "end": {
+                  "line": 23,
+                  "column": 24,
+                  "program": "selective_export.ets"
+                }
+              }
+            },
             "definite": false,
             "loc": {
               "start": {
@@ -72,7 +118,7 @@
               },
               "end": {
                 "line": 23,
-                "column": 32,
+                "column": 40,
                 "program": "selective_export.ets"
               }
             }

@@ -28,7 +28,7 @@ export namespace app {
 
         @ads.InterfaceAnnotation
         @ads.InterfaceOrClassOrStruct // Annotation allowed both for interface, class and struct
-        interface MyInterface {
+        export interface MyInterface {
             @ads.InterfaceMethod
             @ads.MethodOrFunction
             someDefault(): void {}

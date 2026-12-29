@@ -19,4 +19,4 @@ tags: [not-a-test]
 
 export {type as a}
 
-let type = 0
+let type: int = 0
