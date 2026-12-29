@@ -26,4 +26,4 @@ function main(): void {
   arktest.assertEQ(a.field, 5)
 }
 
-/* @@@ label Error Syntax error ESY0115: Duplicated modifier is not allowed. */
+/* @@@ label Error Syntax error ESY0115: Duplicate modifier 'override'. */

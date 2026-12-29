@@ -16,5 +16,5 @@
 let o: /* @@ label */{ x: number/* @@ label2 */, y: number } = { x: 2, y: 3 }
 
 
-/* @@@ label Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@@ label Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token ','. */

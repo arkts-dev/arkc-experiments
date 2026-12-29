@@ -19,7 +19,7 @@ desc: >-
     If the method call has the form super.identifier, then the method must not be declared abstract;
     a compile-time error occurs otherwise.
 tags: [compile-only, negative]
-expected_out: ["Semantic error ESE0026: Cannot call abstract method!"]
+expected_out: ["Semantic error ESE0026: Cannot call abstract method 'met' through 'super'."]
 ---*/
 
 {{c.decl}}

@@ -18,7 +18,7 @@
     If lhsExpression is a record access expression (see Record Indexing Expression):
     For case 2 of Record Indexing Expression compound operators won't work
   tags: [compile-only, negative]
-  expected_out: ["Semantic error ESE0106: Bad operand type: multiple types left in the normalized union type (Double|undefined). Unions are not allowed in binary expressions except equality."]
+  expected_out: ["Semantic error ESE0105: Operator '*=' cannot be applied to types 'Double|undefined' and 'Int'."]
 ---*/
 
 let result: string = ""

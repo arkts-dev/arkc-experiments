@@ -18,17 +18,17 @@ cases:
 #1
   - { src_type: 'A<Y>', dst_type: 'A<X>', expected: "Semantic error ESE0318: Type 'A<Y>' cannot be assigned to type 'A<X>'" }
 #2
-  - { src_type: 'A<X>', dst_type: 'A<out Y>', expected: "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided." }
+  - { src_type: 'A<X>', dst_type: 'A<out Y>', expected: "Semantic error ESE0170: Generic type 'A<T>' requires type arguments." }
 #3
-  - { src_type: 'A<Y>', dst_type: 'A<in X>', expected: "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided." }
+  - { src_type: 'A<Y>', dst_type: 'A<in X>', expected: "Semantic error ESE0170: Generic type 'A<T>' requires type arguments." }
 #4
   - { src_type: 'Aout<X>', dst_type: 'Aout<Y>', expected: "Semantic error ESE0318: Type 'Aout<X>' cannot be assigned to type 'Aout<Y>'" }
 #5
-  - { src_type: 'Aout<X>', dst_type: 'Aout<out Y>', expected: "Semantic error ESE0170: Type 'Aout<T>' is generic but type argument were not provided." }
+  - { src_type: 'Aout<X>', dst_type: 'Aout<out Y>', expected: "Semantic error ESE0170: Generic type 'Aout<T>' requires type arguments." }
 #6
   - { src_type: 'Ain<Y>', dst_type: 'Ain<X>', expected: "Semantic error ESE0318: Type 'Ain<Y>' cannot be assigned to type 'Ain<X>'" }
 #7
-  - { src_type: 'Ain<Y>', dst_type: 'Ain<in X>', expected: "Semantic error ESE0170: Type 'Ain<T>' is generic but type argument were not provided." }
+  - { src_type: 'Ain<Y>', dst_type: 'Ain<in X>', expected: "Semantic error ESE0170: Generic type 'Ain<T>' requires type arguments." }
 #8
   - { src_type: 'A<X>', dst_type: 'B<X>', expected: "Semantic error ESE0318: Type 'A<X>' cannot be assigned to type 'B<X>'" }
 #9
@@ -38,34 +38,34 @@ cases:
 #11
   - { src_type: 'A<Y>', dst_type: 'B<Y>', expected: "Semantic error ESE0318: Type 'A<Y>' cannot be assigned to type 'B<Y>'" }
 #12
-  - { src_type: 'A<X>', dst_type: 'B<out X>', expected: "Semantic error ESE0170: Type 'B<T>' is generic but type argument were not provided." }
+  - { src_type: 'A<X>', dst_type: 'B<out X>', expected: "Semantic error ESE0170: Generic type 'B<T>' requires type arguments." }
 #13
-  - { src_type: 'A<Y>', dst_type: 'B<out X>', expected: "Semantic error ESE0170: Type 'B<T>' is generic but type argument were not provided." }
+  - { src_type: 'A<Y>', dst_type: 'B<out X>', expected: "Semantic error ESE0170: Generic type 'B<T>' requires type arguments." }
 #14
-  - { src_type: 'A<X>', dst_type: 'B<out Y>', expected: "Semantic error ESE0170: Type 'B<T>' is generic but type argument were not provided." }
+  - { src_type: 'A<X>', dst_type: 'B<out Y>', expected: "Semantic error ESE0170: Generic type 'B<T>' requires type arguments." }
 #15
-  - { src_type: 'A<Y>', dst_type: 'B<out Y>', expected: "Semantic error ESE0170: Type 'B<T>' is generic but type argument were not provided." }
+  - { src_type: 'A<Y>', dst_type: 'B<out Y>', expected: "Semantic error ESE0170: Generic type 'B<T>' requires type arguments." }
 #16
-  - { src_type: 'A<X>', dst_type: 'B<in X>', expected: "Semantic error ESE0170: Type 'B<T>' is generic but type argument were not provided." }
+  - { src_type: 'A<X>', dst_type: 'B<in X>', expected: "Semantic error ESE0170: Generic type 'B<T>' requires type arguments." }
 #17
-  - { src_type: 'A<Y>', dst_type: 'B<in X>', expected: "Semantic error ESE0170: Type 'B<T>' is generic but type argument were not provided." }
+  - { src_type: 'A<Y>', dst_type: 'B<in X>', expected: "Semantic error ESE0170: Generic type 'B<T>' requires type arguments." }
 #18
-  - { src_type: 'A<X>', dst_type: 'B<in Y>', expected: "Semantic error ESE0170: Type 'B<T>' is generic but type argument were not provided." }
+  - { src_type: 'A<X>', dst_type: 'B<in Y>', expected: "Semantic error ESE0170: Generic type 'B<T>' requires type arguments." }
 #19
-  - { src_type: 'A<Y>', dst_type: 'B<in Y>', expected: "Semantic error ESE0170: Type 'B<T>' is generic but type argument were not provided." }
+  - { src_type: 'A<Y>', dst_type: 'B<in Y>', expected: "Semantic error ESE0170: Generic type 'B<T>' requires type arguments." }
 #20
   - { src_type: 'B<Y>', dst_type: 'A<X>', expected: "Semantic error ESE0318: Type 'B<Y>' cannot be assigned to type 'A<X>'" }
 #21
-  - { src_type: 'B<Y>', dst_type: 'A<in X>', expected: "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided." }
+  - { src_type: 'B<Y>', dst_type: 'A<in X>', expected: "Semantic error ESE0170: Generic type 'A<T>' requires type arguments." }
 #22
   - { src_type: 'B<X>', dst_type: 'A<Y>', expected: "Semantic error ESE0318: Type 'B<X>' cannot be assigned to type 'A<Y>'" }
 #23
-  - { src_type: 'B<X>', dst_type: 'A<out Y>', expected: "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided." }
+  - { src_type: 'B<X>', dst_type: 'A<out Y>', expected: "Semantic error ESE0170: Generic type 'A<T>' requires type arguments." }
 #24
   - { src_type: 'Bout<X>', dst_type: 'Aout<Y>', expected: "Semantic error ESE0318: Type 'Bout<X>' cannot be assigned to type 'Aout<Y>'" }
 #25
-  - { src_type: 'Bout<X>', dst_type: 'Aout<out Y>', expected: "Semantic error ESE0170: Type 'Aout<T>' is generic but type argument were not provided." }
+  - { src_type: 'Bout<X>', dst_type: 'Aout<out Y>', expected: "Semantic error ESE0170: Generic type 'Aout<T>' requires type arguments." }
 #26
   - { src_type: 'Bin<Y>', dst_type: 'Ain<X>', expected: "Semantic error ESE0318: Type 'Bin<Y>' cannot be assigned to type 'Ain<X>'" }
 #27
-  - { src_type: 'Bin<Y>', dst_type: 'Ain<in X>', expected: "Semantic error ESE0170: Type 'Ain<T>' is generic but type argument were not provided." }
+  - { src_type: 'Bin<Y>', dst_type: 'Ain<in X>', expected: "Semantic error ESE0170: Generic type 'Ain<T>' requires type arguments." }

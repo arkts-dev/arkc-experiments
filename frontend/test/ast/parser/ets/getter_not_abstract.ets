@@ -23,5 +23,5 @@ interface A {
 
 /* @@? 17:5 Error Semantic error ESE0130: Function color is already declared. */
 /* @@? 18:9 Error Semantic error ESE0351: Variable 'color' has already been declared. */
-/* @@? 18:14 Error Syntax error ESY0031: Getter and setter methods must be abstracts in the interface body. */
+/* @@? 18:14 Error Syntax error ESY0031: Interface accessors must be abstract. */
 /* @@? 17:5 Warning Warning W2323: The order of entities in an overload set implies that the overloaded entity with the signature '() => String' will never be selected for a call, as the preceding entity with the signature '() => String' prevails. */

@@ -17,7 +17,7 @@ limitations under the License.
 desc: ->
     The following identifiers are also treated as soft keywords reserved for the future use,
     or currently used in TypeScript
-expected_out: "Syntax error ESY0297: 'var' keyword is not supported. Use 'let' instead."
+expected_out: "Syntax error ESY0297: Use 'let' instead of 'var'."
 tags: [negative, compile-only]
 ---*/
 

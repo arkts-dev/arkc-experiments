@@ -44,7 +44,7 @@ switch:[11](q): [12]{: [13]case: [14]1:: [15]{: [16]q: [17] +=: [18]2;:
 /* @@? 16:71 Error Syntax error ESY0227: Unexpected token ':'. */
 
 /* @@? 17:5 Error Syntax error ESY0227: Unexpected token 'try'. */
-/* @@? 17:5 Error Syntax error ESY0039: A try statement should contain either finally clause or at least one catch clause. */
+/* @@? 17:5 Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */
 /* @@? 17:8 Error Syntax error ESY0230: Expected '{', got ':'. */
 /* @@? 17:8 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 17:14 Error Syntax error ESY0227: Unexpected token '{'. */

@@ -221,7 +221,7 @@ cases:
         constructor<T>(i: T): void {}
         constructor(i: C): void {}
       }
-    expected_out: "Syntax error ESY0330: Constructor should not have type parameters."
+    expected_out: "Syntax error ESY0330: A constructor cannot declare type parameters."
 
   - decl: |-
       // different type arguments
@@ -229,7 +229,7 @@ cases:
         constructor<T>(i: T): void {}
         constructor<V>(i: V): void {}
       }
-    expected_out: "Syntax error ESY0330: Constructor should not have type parameters."
+    expected_out: "Syntax error ESY0330: A constructor cannot declare type parameters."
 
   - decl: |-
       // different lists of type arguments
@@ -237,7 +237,7 @@ cases:
         constructor<T>(): void {}
         constructor<V,U>(): void {}
       }
-    expected_out: "Syntax error ESY0330: Constructor should not have type parameters."
+    expected_out: "Syntax error ESY0330: A constructor cannot declare type parameters."
 
   - decl: |-
       class X {}

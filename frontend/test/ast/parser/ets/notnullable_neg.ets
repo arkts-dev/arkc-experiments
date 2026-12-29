@@ -18,7 +18,7 @@ function main() {
 }
 
 
-/* @@? 17:15 Error Syntax error ESY178094: Type cast syntax '<type>' is not supported, please use 'as' keyword instead */
+/* @@? 17:15 Error Syntax error ESY178094: Use 'value as T' instead of '<T>value'. */
 /* @@? 17:20 Error Syntax error ESY0228: Unexpected token, expected ')'. */
 /* @@? 17:22 Error Syntax error ESY0227: Unexpected token 'T'. */
 /* @@? 17:22 Error Semantic error ESE0143: Unresolved reference T */
@@ -32,7 +32,7 @@ function main() {
 /* @@? 17:51 Error Syntax error ESY0227: Unexpected token '<<'. */
 /* @@? 17:55 Error Syntax error ESY0227: Unexpected token '<<'. */
 /* @@? 17:59 Error Syntax error ESY0227: Unexpected token '<<'. */
-/* @@? 17:63 Error Syntax error ESY178094: Type cast syntax '<type>' is not supported, please use 'as' keyword instead */
+/* @@? 17:63 Error Syntax error ESY178094: Use 'value as T' instead of '<T>value'. */
 /* @@? 17:67 Error Syntax error ESY0227: Unexpected token '=>'. */
 /* @@? 17:69 Error Syntax error ESY0227: Unexpected token 'p'. */
 /* @@? 17:69 Error Semantic error ESE0143: Unresolved reference p */

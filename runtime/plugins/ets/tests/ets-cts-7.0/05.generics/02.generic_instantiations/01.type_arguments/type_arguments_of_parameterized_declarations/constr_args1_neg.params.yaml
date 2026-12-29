@@ -32,57 +32,57 @@ cases:
       let v: A = new <X> A(new X())  // wrong bound
     bound: ' extends Y'
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #4
   - use: |-
       let v: A = new <X|null> A(null)  // wrong bound
     bound: ' extends Object'
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
 
   # interfaces
   #5
   - use: |-
       let v: A = new <I> A(new Y())  // Y is not I
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #6
   - use: |-
       let v: A = new <J|null> A(null)  // wrong bound
     bound: ' extends I|null'
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
 
   # arrays
   #7
   - use: |-
       let v: A = new <X[]> A(new Object[0](new Object()))  // wrong array type
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #8
   - use: |-
       let v: A = new <X[]> A(new X[0])  // wrong bound
     bound: ' extends Y[]'
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #9
   - use: |-
       let v: A = new <X[]|null> A(new X[1][0])  // X[][] is not X[]
     bound: ' extends X[]|null'
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #10
   - use: |-
       let v: A = new <X[]|null> A(null)  // wrong bound
     bound: ' extends Object[][]|null'
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #11
   - use: |-
       let v: A<X[]|null> = new A<X[]|null> (new X[0](new X()))
     bound: ' extends Object[]|null'
     stdout: |-
-      "Semantic error ESE0228: Type argument 'Array<X>|null' should be a subtype of 'Array<Object>|null' constraint"
+      "Semantic error ESE0228: Type argument 'Array<X>|null' does not satisfy constraint 'Array<Object>|null'."
 
 # aliases
   #12
@@ -96,27 +96,27 @@ cases:
       let v: A = new <B> A(new Color[0](new Color()))  // X is not Color
     decl: type B = X[]
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #14
   - use: |-
       let v: A = new <B> A(new X[1][0])  // syntax error in alias
     decl: type B = null|X[][]
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #15
   - use: |-
       let v: A = new <B> A(new X[0](new X()))  // wrong bound
     bound: ' extends Y[]'
     decl: type B = X[]
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #16
   - use: |-
       let v: A = new <B|null> A(new X[0](new X()))  // out of bound
     bound: ' extends X[]'
     decl: type B = X[]
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #17
   - use: |-
       let v: A<B|null> = new A<B|null> (new Y[0](new Y()))
@@ -130,9 +130,9 @@ cases:
   - use: |-
       let v: A = new <Color> A(Color.Red)
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
   #19
   - use: |-
       let v: A = new <int> A(1)
     stdout: |-
-      "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."

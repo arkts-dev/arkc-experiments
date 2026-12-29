@@ -23,5 +23,5 @@ function doSomething(fn: DescribableFunction) {
     fn(6)
 }
 
-/* @@@ label Error Syntax error ESY103145: Call signatures in object types are not supported. Use '$_invoke' method instead. */
+/* @@@ label Error Syntax error ESY103145: Call signatures are not supported in object types. */
 /* @@? 23:5 Error Semantic error ESE0002: Type 'DescribableFunction' has no call signatures. */

@@ -33,9 +33,9 @@ interface B {
 /* @@? 21:27 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 21:27 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 21:30 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 21:31 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 21:31 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 21:31 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 22:30 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 22:30 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 23:11 Error Syntax error ESY0230: Expected '{', got ';'. */
 /* @@? 23:11 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 24:5 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */

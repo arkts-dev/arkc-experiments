@@ -22,4 +22,4 @@ function main() {
     /* @@ label */fn<B>()
 }
 
-/* @@? 22:19 Error Semantic error ESE0228: Type argument 'B' should be a subtype of 'A' constraint */
+/* @@? 22:19 Error Semantic error ESE0228: Type argument 'B' does not satisfy constraint 'A'. */

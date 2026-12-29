@@ -55,6 +55,6 @@ function main() : int
 }
 
 /* @@? 27:4 Error Semantic error ESE0131: Function method with this assembly signature already declared. */
-/* @@? 41:14 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
-/* @@? 42:14 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
-/* @@? 43:14 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
+/* @@? 41:14 Error Syntax error ESY0306: A variable declaration cannot use '?'. */
+/* @@? 42:14 Error Syntax error ESY0306: A variable declaration cannot use '?'. */
+/* @@? 43:14 Error Syntax error ESY0306: A variable declaration cannot use '?'. */

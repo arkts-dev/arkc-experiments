@@ -55,7 +55,6 @@
 #include "ir/base/spreadElement.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/typeReference.h"
@@ -578,8 +577,7 @@ bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression
         Expect(init, annotationType);
     } else if (init->IsObjectExpression()) {
         Expect(init, PreferredObjectTypeFromAnnotation(annotationType));
-    } else if (init->IsConditionalExpression() || init->IsArrowFunctionExpression() ||
-               init->IsNewMultiDimArrayInstanceExpression()) {
+    } else if (init->IsConditionalExpression() || init->IsArrowFunctionExpression()) {
         // Use the resolved annotation so callbacks see applied alias arguments.
         Expect(init, annotationType);
     } else if (init->IsNumberLiteral() && !init->AsNumberLiteral()->Number().IsReal()) {
@@ -592,7 +590,8 @@ bool Checker::SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression
             Expect(binary->Right(), annotationType);
         }
     } else if ((init->IsBinaryExpression() || init->IsUnaryExpression() || init->IsTSAsExpression() ||
-                init->IsIdentifier()) && CheckIfNumeric(annotationType)) {
+                init->IsIdentifier()) &&
+               CheckIfNumeric(annotationType)) {
         // A computed integer can take assignment context after evaluating its operands.
         Expect(init, annotationType);
     }
@@ -606,11 +605,7 @@ bool Checker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir:
         LogError(diagnostic::INVALID_TYPE_AS_VALUE, {init->AsTypeReference()->BaseName()->Name()}, init->Start());
     }
     if (typeAnnotation == nullptr) {
-        if (init->IsNewMultiDimArrayInstanceExpression()) {
-            auto multiArray = init->AsNewMultiDimArrayInstanceExpression();
-            annotationType = checker::TypeResolver(this).Resolve(multiArray->TypeReference());
-            annotationType = CreateMultiDimResizableArrayType(annotationType, multiArray->Dimensions().size());
-        } else if (init->IsObjectExpression()) {
+        if (init->IsObjectExpression()) {
             auto name = ident->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY
                             ? util::StringView("the default export")
                             : ident->Name();
@@ -1525,8 +1520,8 @@ static void CheckParameterVariance(Checker *checker, ObjectType const *owner, Ty
         return;
     }
     if (variance == Variance::INVARIANT) {
-        checker->LogError(diagnostic::VARIANT_PARAM_INVARIAN_USE,
-                          {declaration->Name()->Name(), declaredVariance == Variance::OUT ? " 'out'" : " 'in'"},
+        checker->LogError(diagnostic::VARIANT_PARAM_IN_INVARIANT_POSITION,
+                          {declaration->Name()->Name(), declaredVariance == Variance::OUT ? "out" : "in"},
                           source->Start());
     } else if (variance == Variance::OUT) {
         checker->LogError(diagnostic::VARIANCE_TPARAM_IN_OUT, {declaration->Name()->Name()}, source->Start());

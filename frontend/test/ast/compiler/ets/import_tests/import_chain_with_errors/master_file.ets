@@ -21,6 +21,6 @@ let b = new B(10);
 
 /* @@? import_1.ets:24:5 Error Syntax error ESY0224: Identifier expected, got '1'. */
 
-/* @@? import_2.ets:20:5 Error Syntax error ESY0297: 'var' keyword is not supported. Use 'let' instead. */
+/* @@? import_2.ets:20:5 Error Syntax error ESY0297: Use 'let' instead of 'var'. */
 
 /* @@? master_file.ets:18:9 Error Semantic error ESE0124: Expected 0 arguments, got 1. */

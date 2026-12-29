@@ -395,7 +395,6 @@ set(ES2PANDA_LIB_SRC
   ir/ets/intrinsicNode.cpp
   ir/ets/newArrayInstanceExpression.cpp
   ir/ets/newClassInstanceExpression.cpp
-  ir/ets/newMultiDimArrayInstanceExpression.cpp
   ir/ets/parameterExpression.cpp
   ir/ets/primitiveType.cpp
   ir/ets/nonNullishTypeNode.cpp

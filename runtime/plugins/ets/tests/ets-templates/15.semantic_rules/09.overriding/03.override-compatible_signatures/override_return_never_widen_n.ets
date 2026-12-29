@@ -19,7 +19,7 @@ desc: >-
     a non-'never' return type ('never' is the bottom type and cannot be widened back).
 tags: [negative, compile-only]
 expected_out: |-
-    Semantic error ESE0141: Class member foo with type String in B cannot override foo with type never field from class A because the overriding return type is not compatible with the other return type.
+    Semantic error ESE0141: 'B.foo' returns 'String', incompatible with the base method 'A.foo' returning 'never'.
 ---*/
 
 class A {

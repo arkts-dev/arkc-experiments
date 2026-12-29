@@ -19,4 +19,4 @@ type A = C<int>
 
 let a = new A
 
-/* @@? 18:11 Error Semantic error ESE0228: Type argument 'Int' should be a subtype of 'String' constraint */
+/* @@? 18:11 Error Semantic error ESE0228: Type argument 'Int' does not satisfy constraint 'String'. */

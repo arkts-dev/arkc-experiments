@@ -61,8 +61,7 @@
 
 namespace ark::es2panda::checker {
 
-static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *function,
-                                          lexer::SourcePosition const &position, std::string const &methodName);
+static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *function);
 
 Type *GetReturnOperandType(Checker *checker, ir::ScriptFunction const *function, Type *returnType)
 {
@@ -199,7 +198,9 @@ void CheckExtensionMethod(Checker *checker, ir::ScriptFunction *extension, ir::A
     auto const &params = extension->Signature()->Params();
     auto *receiver = params.empty() ? nullptr : params.front()->TsType();
     if (!IsValidReceiverParameter(receiver)) {
-        checker->LogError(diagnostic::EXTENSION_FUNC_ON_INEXETENSIBLE, {}, node->Start());
+        if (!ContainsTypeError(receiver)) {
+            checker->LogError(diagnostic::INVALID_EXTENSION_RECEIVER, {}, node->Start());
+        }
         return;
     }
     if (extension->IsArrow()) {
@@ -349,23 +350,17 @@ void CheckPredefinedMethodReturnType(Checker *checker, ir::ScriptFunction *scrip
         return;
     }
 
-    auto const &position = scriptFunc->Start();
-
-    bool isUndefined = scriptFunc->Signature()->ReturnType()->IsUndefinedType();
-
-    auto const &name = scriptFunc->Id()->Name();
-    auto const methodName = std::string {"The special predefined method '"} + std::string {name.Utf8()};
-
-    if (name.Is(compiler::Signatures::GET_INDEX_METHOD)) {
-        if (isUndefined) {
-            checker->LogError(diagnostic::UNEXPECTED_VOID, {util::StringView(methodName)}, position);
-        }
-    } else if (name.Is(compiler::Signatures::SET_INDEX_METHOD)) {
-        if (!isUndefined) {
-            checker->LogError(diagnostic::UNEXPECTED_NONVOID, {util::StringView(methodName)}, position);
-        }
+    const auto name = scriptFunc->Id()->Name();
+    auto *result = scriptFunc->Signature()->ReturnType();
+    if (result->IsTypeError()) {
+        return;
+    }
+    if (name.Is(compiler::Signatures::GET_INDEX_METHOD) && result->IsUndefinedType()) {
+        checker->LogError(diagnostic::UNEXPECTED_VOID, {name}, scriptFunc->Start());
+    } else if (name.Is(compiler::Signatures::SET_INDEX_METHOD) && !result->IsUndefinedType()) {
+        checker->LogError(diagnostic::UNEXPECTED_NONVOID, {name}, scriptFunc->Start());
     } else if (name.Is(compiler::Signatures::ITERATOR_METHOD)) {
-        CheckIteratorMethodReturnType(checker, scriptFunc, position, methodName);
+        CheckIteratorMethodReturnType(checker, scriptFunc);
     }
 }
 
@@ -386,29 +381,20 @@ static bool HasIteratorInterface(ObjectType const *const objectType)
     return hasIteratorInterfaceImpl(objectType, hasIteratorInterfaceImpl);
 }
 
-static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc,
-                                          const lexer::SourcePosition &position,
-                                          [[maybe_unused]] const std::string &methodName)
+static void CheckIteratorMethodReturnType(Checker *checker, ir::ScriptFunction *scriptFunc)
 {
-    const auto *returnType = scriptFunc->Signature()->ReturnType();
-
-    if (returnType->IsTypeParameter()) {
-        returnType = checker->GetMemberLookupType(const_cast<Type *>(returnType));
+    auto *type = scriptFunc->Signature()->ReturnType();
+    if (type->IsTypeParameter()) {
+        type = checker->GetMemberLookupType(type);
     }
-
-    ES2PANDA_ASSERT(returnType != nullptr);
-    if (returnType->IsObjectType() && HasIteratorInterface(returnType->AsObjectType())) {
-        return;
-    }
-
-    while (returnType->IsObjectType() && returnType->AsObjectType()->SuperType() != nullptr) {
-        returnType = returnType->AsObjectType()->SuperType();
-        if (returnType->IsObjectType() && HasIteratorInterface(returnType->AsObjectType())) {
+    for (auto *base = type; base != nullptr && base->IsObjectType(); base = base->AsObjectType()->SuperType()) {
+        if (HasIteratorInterface(base->AsObjectType())) {
             return;
         }
     }
-
-    checker->LogError(diagnostic::RETURN_ISNT_ITERATOR, {scriptFunc->Id()->Name()}, position);
+    if (!ContainsTypeError(type)) {
+        checker->LogError(diagnostic::RETURN_ISNT_ITERATOR, {scriptFunc->Id()->Name()}, scriptFunc->Start());
+    }
 }
 
 std::optional<SignatureMatch> ResolveCallExtensionFunction(checker::MethodType *functionType, checker::Checker *checker,

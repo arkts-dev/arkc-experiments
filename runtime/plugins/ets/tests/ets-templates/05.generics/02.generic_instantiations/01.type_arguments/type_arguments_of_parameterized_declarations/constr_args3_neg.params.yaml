@@ -33,7 +33,7 @@ cases:
       let v: A<X,X|null> = new A<X,X|null>(new X(), new X())  // out of bound
     bound: ' extends X'
     stdout: |-
-      "Semantic error ESE0228: Type argument 'X|null' should be a subtype of 'X' constraint"
+      "Semantic error ESE0228: Type argument 'X|null' does not satisfy constraint 'X'."
 
   # interfaces
   - use: |-
@@ -50,7 +50,7 @@ cases:
       let v: A<Y,Object|null> = new A<Y,Object|null>(new Y(), null)  // out of bound
     bound: ' extends I|null'
     stdout: |-
-      "Semantic error ESE0228: Type argument 'Object|null' should be a subtype of 'I|null' constraint"
+      "Semantic error ESE0228: Type argument 'Object|null' does not satisfy constraint 'I|null'."
 
   # arrays
   - use: |-
@@ -81,7 +81,7 @@ cases:
     bound: ' extends Y[]'
     decl: type B = X[]
     stdout: |-
-      "Semantic error ESE0228: Type argument 'Array<X>' should be a subtype of 'Array<Y>' constraint"
+      "Semantic error ESE0228: Type argument 'Array<X>' does not satisfy constraint 'Array<Y>'."
 
   - use: |-
       let v: A<C|null,B|null> = new A<C|null,B|null>(new Color[0](new Color()), new X[0](new X()))  // X[] is not Y[]
@@ -90,4 +90,4 @@ cases:
       type B = Y[]
       type C = Color[]
     stdout: |-
-      "Semantic error ESE0228: Type argument 'Array<Y>|null' should be a subtype of 'Array<X>|null' constraint"
+      "Semantic error ESE0228: Type argument 'Array<Y>|null' does not satisfy constraint 'Array<X>|null'."

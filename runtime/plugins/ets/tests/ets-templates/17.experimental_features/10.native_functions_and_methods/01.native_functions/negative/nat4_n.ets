@@ -16,7 +16,7 @@
 /*---
 desc: A compile-time error occurs if a native function doesn't have return type.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0018: Native and Declare methods should have explicit return type."
+expected_out: "Semantic error ESE0018: Native and ambient methods require an explicit return type."
 ---*/
 
 native function foo(); // native without parameters

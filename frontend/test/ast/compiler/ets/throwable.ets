@@ -44,4 +44,4 @@ function invalidBound(x: OnlyErrors/* @@ bound */<NullPointerError>): void {}
 /* @@@ cause Error Semantic error ESE0318: Type 'String' cannot be assigned to type 'Throwable|undefined' */
 /* @@@ reject Error Semantic error ESE0046: Type '((p1: Error) => Int)' is not compatible with type '(((p1: Throwable) => PromiseLike<Int>|Int))|undefined' at index 1 */
 /* @@@ predicate Error Semantic error ESE0046: Type '((p1: Error) => Boolean)' is not compatible with type '(((p1: Throwable) => Boolean|String))|undefined' at index 2 */
-/* @@@ bound Error Semantic error ESE0228: Type argument 'NullPointerError' should be a subtype of 'Error' constraint */
+/* @@@ bound Error Semantic error ESE0228: Type argument 'NullPointerError' does not satisfy constraint 'Error'. */

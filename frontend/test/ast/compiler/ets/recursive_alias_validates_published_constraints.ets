@@ -17,4 +17,4 @@ class Cell<T extends string> {}
 type Recursive = string | Array<Recursive> | Cell/* @@ bound */<Recursive>;
 function main(): void {}
 
-/* @@@ bound Error Semantic error ESE0228: Type argument 'Recursive' should be a subtype of 'String' constraint */
+/* @@@ bound Error Semantic error ESE0228: Type argument 'Recursive' does not satisfy constraint 'String'. */

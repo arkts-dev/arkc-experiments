@@ -26,7 +26,7 @@ cases:
       expected_out: "Semantic error ESE0046: Type 'Double' is not compatible with type 'Int' at index 1"
 
     - logic: "let a = new string[1][1](('str')"
-      expected_out: "Syntax error ESY97506: Multidimensional array creation with or without initializers is not supported now."
+      expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
     - decl: |-
         class C {

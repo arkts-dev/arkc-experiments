@@ -23,4 +23,4 @@ var not_ok = false
 
 
 /* @@? 17:17 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'String' */
-/* @@? 20:5 Error Syntax error ESY0297: 'var' keyword is not supported. Use 'let' instead. */
+/* @@? 20:5 Error Syntax error ESY0297: Use 'let' instead of 'var'. */

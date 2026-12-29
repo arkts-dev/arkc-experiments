@@ -18,7 +18,7 @@ desc: >-
     Type argument must satisfy the constraint. CBase does not extend CDerived so it cannot be passed to
     NarrowContainer<out T extends CDerived> regardless of variance modifier.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0228: Type argument 'CBase' should be a subtype of 'CDerived' constraint"
+expected_out: "Semantic error ESE0228: Type argument 'CBase' does not satisfy constraint 'CDerived'."
 ---*/
 
 class CBase {}

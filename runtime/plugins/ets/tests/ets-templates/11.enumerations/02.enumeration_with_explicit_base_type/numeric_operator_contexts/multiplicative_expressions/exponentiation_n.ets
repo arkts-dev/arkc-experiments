@@ -17,7 +17,7 @@
 /*---
 desc: Exponentation expression for enumeration with explicit type
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE295768: The operands of exponentiation must both be numeric type or bigint type."
+expected_out: "Semantic error ESE295768: Exponentiation requires two numeric operands or two bigint operands."
 ---*/
 enum TypedEnum: {{c.enum_values}}
 

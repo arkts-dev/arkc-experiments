@@ -24,7 +24,7 @@ cases:
       const anySetWrapper = createSetWrapper<object>(new Set<object>());
       const numberSetWrapper: SetWrapper<number> = anySetWrapper;
     stdout: |-
-      "Semantic error ESE0331: Type Parameter 'T' is declared as 'in' but occurs in 'invariant' position."
+      "Semantic error ESE0331: Type parameter 'T' is declared 'in' but occurs in an invariant position."
 
   - desc: Verify the covariance of the 'out' keyword in the map.
     dec1: |-
@@ -38,4 +38,4 @@ cases:
       const numberMapWrapper = createMapWrapper<string, number>(new Map<string, number>);
       const anyMapWrapper: MapWrapper<string, object> = numberMapWrapper;
     stdout: |-
-      "Semantic error ESE0331: Type Parameter 'K' is declared as 'out' but occurs in 'invariant' position."
+      "Semantic error ESE0331: Type parameter 'K' is declared 'out' but occurs in an invariant position."

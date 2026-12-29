@@ -16,40 +16,40 @@ constraints:
   - type: Int
     use: Double
     expected_out: |-
-        Semantic error ESE0228: Type argument 'Double' should be a subtype of 'Int' constraint
+        Semantic error ESE0228: Type argument 'Double' does not satisfy constraint 'Int'.
 
   - type: number
     use: byte
     expected_out: |-
-        Semantic error ESE0228: Type argument 'Byte' should be a subtype of 'Double' constraint
+        Semantic error ESE0228: Type argument 'Byte' does not satisfy constraint 'Double'.
 
   - type: short
     use: long
     expected_out: |-
-        Semantic error ESE0228: Type argument 'Long' should be a subtype of 'Short' constraint
+        Semantic error ESE0228: Type argument 'Long' does not satisfy constraint 'Short'.
 
   - type: int
     use: long
     expected_out: |-
-        Semantic error ESE0228: Type argument 'Long' should be a subtype of 'Int' constraint
+        Semantic error ESE0228: Type argument 'Long' does not satisfy constraint 'Int'.
 
   - type: byte
     use: char
     expected_out: |-
-        Semantic error ESE0228: Type argument 'Char' should be a subtype of 'Byte' constraint
+        Semantic error ESE0228: Type argument 'Char' does not satisfy constraint 'Byte'.
 
   - type: char
     use: byte
     expected_out: |-
-        Semantic error ESE0228: Type argument 'Byte' should be a subtype of 'Char' constraint
+        Semantic error ESE0228: Type argument 'Byte' does not satisfy constraint 'Char'.
 
   - type: string
     use: char
     expected_out: |-
-        Semantic error ESE0228: Type argument 'Char' should be a subtype of 'String' constraint
+        Semantic error ESE0228: Type argument 'Char' does not satisfy constraint 'String'.
 
   - type: char
     use: string
     expected_out: |-
-        Semantic error ESE0228: Type argument 'String' should be a subtype of 'Char' constraint
+        Semantic error ESE0228: Type argument 'String' does not satisfy constraint 'Char'.
 

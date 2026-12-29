@@ -68,7 +68,7 @@ let test2: ComplexType<string>;
 let test3: ComplexType<string>;
 
 /* @@@ label1 Error Semantic error ESE0350: Variable 'ObjectType' is already defined with different type. */
-/* @@? 21:34 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 21:34 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 21:45 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 21:56 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 35:48 Error Syntax error ESY0228: Unexpected token, expected ']'. */
@@ -85,7 +85,7 @@ let test3: ComplexType<string>;
 /* @@? 38:48 Error Syntax error ESY0038: Label must be followed by a loop statement. */
 /* @@? 38:48 Error Semantic error ESE0144: Type name 'string' used in the wrong context */
 /* @@? 38:54 Error Syntax error ESY0227: Unexpected token ']'. */
-/* @@? 41:19 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 41:19 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 41:22 Error Syntax error ESY97169: Index signatures are not supported. */
 /* @@? 41:24 Error Syntax error ESY0227: Unexpected token 'in'. */
 /* @@? 41:21 Error Syntax error ESY0121: Field type annotation expected. */
@@ -96,7 +96,7 @@ let test3: ComplexType<string>;
 /* @@? 44:49 Error Syntax error ESY0228: Unexpected token, expected ']'. */
 /* @@@ label3 Error Semantic error ESE0350: Class 'UnionType' is already defined with different type. */
 /* @@? 54:28 Error Semantic error ESE0371: Cannot find type 'InvalidMap'. */
-/* @@? 57:45 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 57:45 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 58:12 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 59:23 Error Syntax error ESY0228: Unexpected token, expected ']'. */
 /* @@? 59:23 Error Syntax error ESY0227: Unexpected token ']'. */
@@ -108,7 +108,7 @@ let test3: ComplexType<string>;
 /* @@? 61:28 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 61:29 Error Syntax error ESY0227: Unexpected token ']'. */
 /* @@? 61:30 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 62:13 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 62:13 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 62:16 Error Syntax error ESY97169: Index signatures are not supported. */
 /* @@? 62:18 Error Syntax error ESY0227: Unexpected token 'in'. */
 /* @@? 62:22 Error Syntax error ESY0227: Unexpected token ']'. */

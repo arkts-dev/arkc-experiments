@@ -22,4 +22,4 @@ class Child extends Parent {
     read(): int { return /* @@ abstract_getter */super[0]; }
 }
 
-/* @@@ abstract_getter Error Semantic error ESE0026: Cannot call abstract method! */
+/* @@@ abstract_getter Error Semantic error ESE0026: Cannot call abstract method '$_get' through 'super'. */

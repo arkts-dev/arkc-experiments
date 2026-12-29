@@ -17,4 +17,4 @@ class Cell<T extends string> {}
 type Unused<T> = Cell/* @@ missing */<T>;
 function main(): void {}
 
-/* @@@ missing Error Semantic error ESE0228: Type argument 'T' should be a subtype of 'String' constraint */
+/* @@@ missing Error Semantic error ESE0228: Type argument 'T' does not satisfy constraint 'String'. */

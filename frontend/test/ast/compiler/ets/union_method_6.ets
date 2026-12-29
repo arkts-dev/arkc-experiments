@@ -33,7 +33,7 @@ function test1(v: A|C) {
 /* @@? 21:29 Error Syntax error ESY0227: Unexpected token '.'. */
 /* @@? 21:33 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 21:34 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 21:34 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 21:34 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 21:34 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 21:34 Error Syntax error ESY0227: Unexpected token 'C:'. */
 /* @@? 21:39 Error Syntax error ESY0227: Unexpected token '+'. */

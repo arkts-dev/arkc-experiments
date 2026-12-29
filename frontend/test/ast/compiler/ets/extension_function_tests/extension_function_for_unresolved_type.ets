@@ -18,5 +18,4 @@ function name(this: /* @@label */Fruit): int {
 }
 
 
-/* @@? 16:1 Error Semantic error ESE0082: Extension function can only defined for class, interface or array. */
 /* @@@ label Error Semantic error ESE0371: Cannot find type 'Fruit'. */

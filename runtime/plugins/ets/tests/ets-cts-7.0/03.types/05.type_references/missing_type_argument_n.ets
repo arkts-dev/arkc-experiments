@@ -16,7 +16,7 @@
 /*---
  desc: Missing type argument when no default exists
  tags: [negative, compile-only]
- expected_out: "Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided."
+ expected_out: "Semantic error ESE0170: Generic type 'A<T>' requires type arguments."
 ---*/
 
 class A<T> {}

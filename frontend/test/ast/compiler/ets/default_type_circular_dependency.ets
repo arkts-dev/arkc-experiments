@@ -23,6 +23,6 @@ class Racer {
 /* @@? 17:23 Error Syntax error ESY0228: Unexpected token, expected '>'. */
 /* @@? 17:24 Error Syntax error ESY0228: Unexpected token, expected '('. */
 /* @@? 17:25 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 17:25 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:25 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 17:25 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 17:25 Error Syntax error ESY0227: Unexpected token '>'. */

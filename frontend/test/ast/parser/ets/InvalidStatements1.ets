@@ -62,10 +62,10 @@ throw
 /* @@? 30:9 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@? 32:5 Error Syntax error ESY0135: Nested functions are not allowed. */
 /* @@? 36:5 Error Syntax error ESY0230: Expected '{', got 'let'. */
-/* @@? 40:1 Error Syntax error ESY0039: A try statement should contain either finally clause or at least one catch clause. */
+/* @@? 40:1 Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */
 /* @@? 40:5 Error Syntax error ESY0230: Expected '{', got 'identification literal'. */
 /* @@? 40:8 Error Syntax error ESY0038: Label must be followed by a loop statement. */
-/* @@? 42:1 Error Syntax error ESY0039: A try statement should contain either finally clause or at least one catch clause. */
+/* @@? 42:1 Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */
 /* @@? 43:5 Error Syntax error ESY0230: Expected '{', got 'let'. */
 /* @@? 45:9 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 47:1 Error Syntax error ESY0040: Illegal start of CLASS expression. */

@@ -16,4 +16,4 @@
 let x = "literal str" as const
 
 
-/* @@? 16:26 Error Syntax error ESY0311: 'as const' assertion is not supported. */
+/* @@? 16:26 Error Syntax error ESY0311: ArkTS does not support 'as const'. */

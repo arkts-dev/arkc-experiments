@@ -17,4 +17,4 @@ class A<T2,T1 extends A<T2,T1>>{}
 class P2{}
 class P1 extends A/* @@ label */<P1,P2>{}
 
-/* @@@ label Error Semantic error ESE0228: Type argument 'P2' should be a subtype of 'A<P1,P2>' constraint */
+/* @@@ label Error Semantic error ESE0228: Type argument 'P2' does not satisfy constraint 'A<P1,P2>'. */

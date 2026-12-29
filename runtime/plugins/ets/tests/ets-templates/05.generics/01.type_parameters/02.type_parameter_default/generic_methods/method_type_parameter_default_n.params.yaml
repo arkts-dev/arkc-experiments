@@ -57,4 +57,4 @@ cases:
   - case:
       in T1
     stdout: |-
-      "Syntax error ESY0098: Variance modifier is not allowed here."
+      "Syntax error ESY0098: A variance modifier is not allowed here."

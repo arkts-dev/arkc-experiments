@@ -295,7 +295,7 @@ public:
     ArenaVector<ObjectType *> const &GetInterfaces(ObjectType *type);
     std::optional<std::size_t> GetTupleElementAccessValue(const ir::Expression *expr) const;
     bool ValidateArrayIndex(ir::Expression *expr);
-    bool ValidateResizableArrayDimension(ir::Expression *expr, size_t dimensionIndex = 1U);
+    bool ValidateResizableArrayDimension(ir::Expression *expr);
     bool ValidateTupleIndex(const TupleType *tuple, ir::MemberExpression *expr, bool reportError = true);
     Type *CheckThisOrSuperAccess(ir::Expression *node, ObjectType *classType, std::string_view msg);
     TypeParameter *SetUpParameterType(ir::TSTypeParameter *param);
@@ -309,11 +309,9 @@ public:
     bool CheckSuperMemberBeforeCtorCall(const ir::MemberExpression *expr);
     bool ReportInterfaceAccessorTypeMismatchIfNeeded(MethodType *propType, util::StringView propName,
                                                      const lexer::SourcePosition &errorPos);
-    void CheckReadonlyClassPropertyInImplementedInterface(ObjectType *classType, varbinder::LocalVariable *field);
     [[nodiscard]] Type *GetMemberLookupType(Type *receiver);
 
     // Type creation
-    ResizableArrayType *CreateMultiDimResizableArrayType(Type *element, size_t dimSize);
     ResizableArrayType *CreateResizableArrayType(Type *element);
     ArrayType *CreateArrayType(Type *elementType, bool isValueArray = false, bool readonly = false);
 

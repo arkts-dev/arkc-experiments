@@ -69,12 +69,12 @@ cases:
   - decl: |-
       declare function foo(int param = 1)
     expected: |-
-      "Semantic error ESE0018: Native and Declare methods should have explicit return type."
+      "Semantic error ESE0018: Native and ambient methods require an explicit return type."
   # A compile-time error occurs if an explicit return type is not specified for an ambient function declaration
   - decl: |-
       declare function foo()
     expected: |-
-      "Semantic error ESE0018: Native and Declare methods should have explicit return type."
+      "Semantic error ESE0018: Native and ambient methods require an explicit return type."
   # The modifier ‘async’ cannot be used in an ambient context
   - decl: |-
       declare async function foo(): void {}

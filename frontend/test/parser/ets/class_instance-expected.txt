@@ -319,23 +319,7 @@
               }
             },
             "value": {
-              "type": "NewClassInstanceExpression",
-              "typeReference": {
-                "type": "PrimitiveType",
-                "loc": {
-                  "start": {
-                    "line": 20,
-                    "column": 13,
-                    "program": "class_instance.ets"
-                  },
-                  "end": {
-                    "line": 20,
-                    "column": 16,
-                    "program": "class_instance.ets"
-                  }
-                }
-              },
-              "arguments": [],
+              "type": "ErrorIdentifier",
               "loc": {
                 "start": {
                   "line": 20,
@@ -344,7 +328,7 @@
                 },
                 "end": {
                   "line": 20,
-                  "column": 23,
+                  "column": 22,
                   "program": "class_instance.ets"
                 }
               }
@@ -364,7 +348,7 @@
               },
               "end": {
                 "line": 20,
-                "column": 23,
+                "column": 22,
                 "program": "class_instance.ets"
               }
             }
@@ -388,23 +372,7 @@
               }
             },
             "value": {
-              "type": "NewClassInstanceExpression",
-              "typeReference": {
-                "type": "PrimitiveType",
-                "loc": {
-                  "start": {
-                    "line": 21,
-                    "column": 13,
-                    "program": "class_instance.ets"
-                  },
-                  "end": {
-                    "line": 21,
-                    "column": 16,
-                    "program": "class_instance.ets"
-                  }
-                }
-              },
-              "arguments": [],
+              "type": "ErrorIdentifier",
               "loc": {
                 "start": {
                   "line": 21,
@@ -413,7 +381,7 @@
                 },
                 "end": {
                   "line": 21,
-                  "column": 30,
+                  "column": 29,
                   "program": "class_instance.ets"
                 }
               }
@@ -433,7 +401,7 @@
               },
               "end": {
                 "line": 21,
-                "column": 30,
+                "column": 29,
                 "program": "class_instance.ets"
               }
             }
@@ -474,10 +442,10 @@
     },
     "end": {
       "line": 24,
-      "column": 95,
+      "column": 106,
       "program": "class_instance.ets"
     }
   }
 }
-[class_instance.ets:20:22] Syntax error ESY63526: Expression to initialize array element is missed.
-[class_instance.ets:21:29] Syntax error ESY63526: Expression to initialize array element is missed.
+[class_instance.ets:20:19] Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression.
+[class_instance.ets:21:19] Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression.

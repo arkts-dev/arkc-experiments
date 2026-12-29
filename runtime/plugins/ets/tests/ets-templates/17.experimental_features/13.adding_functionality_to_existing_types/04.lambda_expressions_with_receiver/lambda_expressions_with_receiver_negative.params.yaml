@@ -15,13 +15,13 @@
 cases:
   - decl: |
       let f = (this: null): void => {}
-    out: "Semantic error ESE0082: Extension function can only defined for class, interface or array."
+    out: "Semantic error ESE0082: An extension receiver must be a class, interface, array or type parameter."
   - decl: |
       let f = (this: undefined): void => {}
-    out: "Semantic error ESE0082: Extension function can only defined for class, interface or array."
+    out: "Semantic error ESE0082: An extension receiver must be a class, interface, array or type parameter."
   - decl: |
       let f = (this: Any): void => {}
-    out: "Semantic error ESE0082: Extension function can only defined for class, interface or array."
+    out: "Semantic error ESE0082: An extension receiver must be a class, interface, array or type parameter."
   - decl: |
       class A {}
       let f = (this: A): void => {}

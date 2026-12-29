@@ -28,6 +28,6 @@ class C {
 class D {}
 /* @@ label2 */(new C()).f(new D());
 
-/* @@@ label Error Semantic error ESE0228: Type argument 'Char' should be a subtype of 'Comparable<String>' constraint */
+/* @@@ label Error Semantic error ESE0228: Type argument 'Char' does not satisfy constraint 'Comparable<String>'. */
 
-/* @@@ label2 Error Semantic error ESE0228: Type argument 'D' should be a subtype of 'A' constraint */
+/* @@@ label2 Error Semantic error ESE0228: Type argument 'D' does not satisfy constraint 'A'. */

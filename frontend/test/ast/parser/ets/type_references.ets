@@ -21,4 +21,4 @@ let y: G<{a:String}, B> // Error
 
 /* @@? 18:8 Error Semantic error ESE0371: Cannot find type 'G'. */
 /* @@? 19:8 Error Semantic error ESE0371: Cannot find type 'G'. */
-/* @@? 19:10 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 19:10 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */

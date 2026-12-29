@@ -17,16 +17,16 @@ cases:
     use: |-
         let v: A<out String> = new A<String>("AAA")
     stdout: |-
-      "Semantic error ESE0331: Type Parameter 'T' is declared as 'in' but occurs in 'invariant' position."
+      "Semantic error ESE0331: Type parameter 'T' is declared 'in' but occurs in an invariant position."
 
   - variance: "in "
     use: |-
         let v: A<out> = new A<Object|null>(null)
     stdout: |-
-      "Semantic error ESE0331: Type Parameter 'T' is declared as 'in' but occurs in 'invariant' position."
+      "Semantic error ESE0331: Type parameter 'T' is declared 'in' but occurs in an invariant position."
 
   - variance: "out "
     use: |-
         let v: A<in String> = new A<String>("AAA")
     stdout: |-
-      "Semantic error ESE0331: Type Parameter 'T' is declared as 'out' but occurs in 'invariant' position."
+      "Semantic error ESE0331: Type parameter 'T' is declared 'out' but occurs in an invariant position."

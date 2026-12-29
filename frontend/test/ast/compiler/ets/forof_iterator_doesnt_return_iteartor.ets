@@ -50,5 +50,5 @@ function main(): void {
 
 
 
-/* @@? 18:15 Error Semantic error ESE0096: The return type of '$_iterator' must be a type that implements Iterator interface. */
+/* @@? 18:15 Error Semantic error ESE0096: Method '$_iterator' must return a type that implements Iterator. */
 /* @@? 46:19 Error Semantic error ESE0261: Iterator method must return an object which implements Iterator<T> */

@@ -73,7 +73,6 @@
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
@@ -747,7 +746,7 @@ static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
          (!node->Function()->HasBody() &&
           !node->HasAnyModifier(ir::ModifierFlags::NATIVE | ir::ModifierFlags::DECLARE))) &&
         !abstractOwner) {
-        checker->LogError(diagnostic::ABSTRACT_IN_CONCRETE, {}, node->Start());
+        checker->LogError(diagnostic::ABSTRACT_IN_CONCRETE, {node->Function()->Id()->Name()}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
 
@@ -886,33 +885,6 @@ checker::Type *NodeChecker::Check(ir::FunctionType *node)
     return node->SetTsType(checker->CreateArrowType(signature));
 }
 
-static Signature const *ValidateParameterlessConstructor(Checker *checker, Signature const *signature,
-                                                   const lexer::SourcePosition &pos, bool throwError)
-{
-    if (signature->MinArgCount() != 0) {
-        if (throwError) {
-            checker->LogError(diagnostic::NO_SUCH_PARAMLESS_CTOR_2, {signature->MinArgCount()}, pos);
-        }
-        return nullptr;
-    }
-    return signature;
-}
-
-static Signature const *CollectParameterlessConstructor(Checker *checker, Span<Signature const *const> signatures,
-                                                        const lexer::SourcePosition &pos)
-{
-    // We are able to provide more specific error messages.
-    bool throwError = signatures.Size() == 1;
-    for (auto *sig : signatures) {
-        if (auto *concreteSig = ValidateParameterlessConstructor(checker, sig, pos, throwError);
-            concreteSig != nullptr) {
-            return concreteSig;
-        }
-    }
-    checker->LogError(diagnostic::NO_SUCH_PARAMLESS_CTOR, {}, pos);
-    return nullptr;
-}
-
 static bool CheckArrayClass(Checker *checker, Type *type, ir::Expression const *expr)
 {
     if (!type->IsArrayType() || RuntimeTypeQuery(checker->Types()).HasKnownArrayClass(type->AsArrayType())) {
@@ -968,32 +940,6 @@ static bool CheckUninitializedArrayElement(Checker *checker, ArrayType *array, i
         return false;
     }
     return true;
-}
-
-// A multidimensional resizable allocation constructs the innermost elements.
-static void CheckDefaultArrayElement(Checker *checker, ir::NewMultiDimArrayInstanceExpression *expr, Type *elementType)
-{
-    if (elementType->IsObjectType()) {
-        auto *calleeObj = elementType->AsObjectType();
-        const auto flags = checker::ObjectFlags::ABSTRACT | checker::ObjectFlags::INTERFACE;
-        if (!calleeObj->HasObjectFlag(flags)) {
-            // A workaround check for new Interface[...] in test cases
-            expr->SetSignature(CollectParameterlessConstructor(
-                checker, calleeObj->LookupConstructors(checker, expr), expr->Start()));
-            if (expr->Signature() != nullptr) {
-                checker->ValidateSignatureAccessibility(calleeObj, expr->Signature(), expr);
-            }
-        } else {
-            checker->LogError(diagnostic::ABSTRACT_CLASS_AS_ARRAY_ELEMENT_TYPE, {}, expr->Start());
-            return;
-        }
-    } else {
-        if (!checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), elementType)) {
-            checker->LogError(diagnostic::NON_SUPERTYPE_OF_UNDEFINED_AS_ARRAY_ELEMENT_TYPE, {},
-                              expr->Start());
-            return;
-        }
-    }
 }
 
 static checker::Type *CheckInstantiatedNewType(Checker *checker, ir::NewClassInstanceExpression *expr)
@@ -1113,27 +1059,6 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
     FORWARD_TYPE_ERROR(checker, calleeType, expr);
 
     return CheckConstructorInvocation(checker, expr, calleeType->AsObjectType());
-}
-
-checker::Type *NodeChecker::Check(ir::NewMultiDimArrayInstanceExpression *expr)
-{
-    if (expr->TsType() != nullptr) {
-        return expr->TsType();
-    }
-    Checker *checker = GetChecker();
-
-    auto *elementType = checker::TypeResolver(checker).Resolve(expr->TypeReference());
-    CheckDefaultArrayElement(checker, expr, elementType);
-    std::size_t dimensionIndex = 1U;
-    bool valid = true;
-    for (auto *dim : expr->Dimensions()) {
-        valid &= checker->ValidateResizableArrayDimension(dim, dimensionIndex++);
-    }
-    if (!valid) {
-        return checker->InvalidateType(expr);
-    }
-    expr->SetTsType(checker->CreateMultiDimResizableArrayType(elementType, expr->Dimensions().size()));
-    return expr->TsType();
 }
 
 checker::Type *NodeChecker::Check(ir::ParameterExpression *expr)
@@ -2952,7 +2877,7 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
         expr->operationType_ = *operationType;
     }
     if (rightType->IsTypeError()) {
-        return expr->SetTsType(leftType);
+        return expr->SetTsType(rightType);
     }
 
     if (leftType->IsUnionType()) {
@@ -3070,9 +2995,8 @@ static AssignmentOperatorResult CheckAssignmentExprOperatorType(Checker *checker
         case lexer::TokenType::PUNCTUATOR_BITWISE_OR_EQUAL:
         case lexer::TokenType::PUNCTUATOR_PLUS_EQUAL: {
             auto *operationType = checker->CheckCompoundOperation(expr, leftType);
-            if (operationType != nullptr && !operationType->IsTypeError() &&
-                checker->MaybeUnboxInRelation(leftType) != nullptr &&
-                !CheckPrimitiveStoreType(checker, leftType, expr->Left()->Start())) {
+            if (operationType->IsTypeError() || (checker->MaybeUnboxInRelation(leftType) != nullptr &&
+                                                 !CheckPrimitiveStoreType(checker, leftType, expr->Left()->Start()))) {
                 return {checker->GlobalTypeError(), expr, operationType};
             }
             return {leftType, expr, operationType};
@@ -3447,7 +3371,7 @@ static bool CheckSuperCall(Checker *checker, ir::Expression const *receiver, Sig
 {
     if (receiver != nullptr && receiver->IsSuperExpression() && signature != nullptr &&
         signature->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
-        checker->LogError(diagnostic::ABSTRACT_CALL, {}, position);
+        checker->LogError(diagnostic::ABSTRACT_CALL, {signature->Function()->Id()->Name()}, position);
         return false;
     }
     return true;

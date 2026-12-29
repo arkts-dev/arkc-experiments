@@ -17,7 +17,7 @@ limitations under the License.
 desc: |-
     Default type value should not affect those type without default value set
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0170: Type 'C<T,U>' is generic but type argument were not provided."
+expected_out: "Semantic error ESE0170: Generic type 'C<T,U>' requires type arguments."
 ---*/
 
 class C<T, U = string> {}

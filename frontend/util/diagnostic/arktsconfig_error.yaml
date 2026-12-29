@@ -15,23 +15,23 @@ arkts_config_error:
 
 - name: CYCLIC_IMPORT
   id: 2
-  message: Encountered cyclic import in 'extends' field
+  message: "Cycle in the 'extends' chain."
 
 - name: DEPENDENCIES_ABSOLUTE
   id: 18
-  message: "Don't use absolute path '{}' as key in 'dependencies'"
+  message: "Dependency key '{}' must be relative."
 
 - name: DUPLICATED_DEPENDENCIES
   id: 9
-  message: Duplicated dynamic path '{}' for key '{}'
-
-- name: EMPTY_ARRAY_SUBSTITOTIONS
-  id: 5
-  message: Substitutions for pattern '{}' shouldn't be an empty array
+  message: "Dependency key '{}' is already registered."
 
 - name: EMPTY_LIST
   id: 11
-  message: The {} list in config file is empty
+  message: "Configuration list '{}' cannot be empty."
+
+- name: EMPTY_PATH_SUBSTITUTIONS
+  id: 5
+  message: "Path pattern '{}' requires at least one substitution."
 
 - name: FAILED_TO_OPEN_FILE
   id: 12
@@ -39,15 +39,15 @@ arkts_config_error:
 
 - name: INVALID_JSON
   id: 13
-  message: ArkTsConfig is not valid json
+  message: "Invalid JSON."
 
 - name: INVALID_JSON_TYPE
   id: 10
-  message: The '{}' must have {} type
+  message: "Invalid type for '{}'. Expected {}."
 
 - name: INVALID_LANGUAGE
   id: 6
-  message: Invalid '{}' value for dynamic path with key '{}'. Should be one of {}
+  message: "Dependency '{}' requires 'language' to be 'ets' when specified."
 
 - name: INVALID_PATH
   id: 17
@@ -55,7 +55,7 @@ arkts_config_error:
 
 - name: INVALID_VALUE
   id: 4
-  message: Invalid value for '{}' with key '{}'
+  message: "Invalid value for '{}' at key '{}'."
 
 - name: NOT_A_DIR
   id: 19

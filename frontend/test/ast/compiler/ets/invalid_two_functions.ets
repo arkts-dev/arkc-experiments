@@ -21,6 +21,6 @@ const b = a.map(function (e) {
 });
 
 
-/* @@? 16:2 Error Syntax error ESY0320: Function expressions are not supported, use arrow functions instead */
-/* @@? 19:17 Error Syntax error ESY0320: Function expressions are not supported, use arrow functions instead */
-/* @@? 19:28 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 16:2 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
+/* @@? 19:17 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
+/* @@? 19:28 Error Syntax error ESY0194: This parameter requires an explicit type. */

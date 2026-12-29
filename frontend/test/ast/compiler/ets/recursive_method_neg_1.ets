@@ -26,4 +26,4 @@ function main(){
     /* @@ label */a_obj.foo<E>(x)
 }
 
-/* @@@ label Error Semantic error ESE0228: Type argument 'E' should be a subtype of 'A<E>' constraint */
+/* @@@ label Error Semantic error ESE0228: Type argument 'E' does not satisfy constraint 'A<E>'. */

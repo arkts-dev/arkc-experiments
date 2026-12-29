@@ -18,7 +18,7 @@ desc: >-
     An explicit generic instantiation is a language construct, which provides a list of type arguments
     that specify real types or type parameters to substitute corresponding type parameters of a generic.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0228: Type argument 'Object' should be a subtype of 'A' constraint"
+expected_out: "Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'A'."
 ---*/
 
 class A {}

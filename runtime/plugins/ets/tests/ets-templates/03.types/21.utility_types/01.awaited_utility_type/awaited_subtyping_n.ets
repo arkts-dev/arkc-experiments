@@ -18,7 +18,7 @@ desc: >-
     If T in Awaited<T> is a type parameter, then subtyping for Awaited<T> is based on the subtyping for T.
     In other words, Awaited<T> is a subtype of Awaited<U> if T is a subtype of U.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0228: Type argument 'Base' should be a subtype of 'Derived' constraint"
+expected_out: "Semantic error ESE0228: Type argument 'Base' does not satisfy constraint 'Derived'."
 ---*/
 
 class Base {}

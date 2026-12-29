@@ -52,7 +52,7 @@ incorrect_cases:
   - declaration: 'function foo(undefined int) { return 1}'
     usage: 'arktest.assertTrue(foo() == undefined)'
     exp_out: |-
-      "Syntax error ESY0194: Parameter declaration should have an explicit type annotation."
+      "Syntax error ESY0194: This parameter requires an explicit type."
   - declaration: 'class A { undefined:int = 1 }'
     usage: 'arktest.assertTrue(new A().undefined == 1)'
     exp_out: |-

@@ -24,6 +24,6 @@ function /* @@ label1 */(): /* @@ label2 */{
 /* @@@ label Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@@ label1 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@@ label1 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@@ label2 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@@ label2 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@@ label3 Error Syntax error ESY0227: Unexpected token 'return'. */
 /* @@@ label4 Error Syntax error ESY0227: Unexpected token '77'. */

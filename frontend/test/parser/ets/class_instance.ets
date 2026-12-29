@@ -20,5 +20,5 @@ let x = new int[10](0);
 let y = new int[a][b];
 let z = new int[a][b][a + b];
 
-/* @@? 20:22 Error Syntax error ESY63526: Expression to initialize array element is missed. */
-/* @@? 18:15 Error Syntax error ESY63526: Expression to initialize array element is missed. */
+/* @@? 20:19 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */
+/* @@? 21:19 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */

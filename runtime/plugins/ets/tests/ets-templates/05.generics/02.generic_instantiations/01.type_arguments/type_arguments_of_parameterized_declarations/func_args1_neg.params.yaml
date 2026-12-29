@@ -37,7 +37,7 @@ cases:
       }
     bound: ' extends Object'
     stdout: |-
-      "Semantic error ESE0228: Type argument 'Y<X>|null' should be a subtype of 'Object' constraint"
+      "Semantic error ESE0228: Type argument 'Y<X>|null' does not satisfy constraint 'Object'."
 
   # type argument is interface
   - use: |-
@@ -56,7 +56,7 @@ cases:
       }
     bound: ' extends Object[]'
     stdout: |-
-      "Semantic error ESE0228: Type argument 'Array<X>' should be a subtype of 'Array<Object>' constraint"
+      "Semantic error ESE0228: Type argument 'Array<X>' does not satisfy constraint 'Array<Object>'."
 
   - use: |-
       let v: X[] = new X[0](new X())
@@ -90,7 +90,7 @@ cases:
     decl: |-
       type B = Y
     stdout: |-
-      "Semantic error ESE0170: Type 'Y<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'Y<T>' requires type arguments."
 
   - use: |-
       let v: B = null
@@ -101,7 +101,7 @@ cases:
       type B = X|null
     bound: ' extends I'
     stdout: |-
-      "Semantic error ESE0228: Type argument 'X|null' should be a subtype of 'I' constraint"
+      "Semantic error ESE0228: Type argument 'X|null' does not satisfy constraint 'I'."
 
   - use: |-
       let v = new X[0](new X())

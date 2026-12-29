@@ -61,7 +61,7 @@ cases:
   - type: "function badParams(x: number, x: string): void {}"
     exp_out: "Semantic error ESE0351: Variable 'x' has already been declared."
   - type: "function missingType(x): void {}"
-    exp_out: "Syntax error ESY0194: Parameter declaration should have an explicit type annotation."
+    exp_out: "Syntax error ESY0194: This parameter requires an explicit type."
   
 # 16 Errors in rest parameters
   - type: "function badRest(...x: number, y: string): void {}"
@@ -75,11 +75,11 @@ cases:
   - type: "declare const x;"
     exp_out: "Syntax error ESY1111: Missing type annotation for 'x'."
   - type: "declare function f();"
-    exp_out: "Semantic error ESE0018: Native and Declare methods should have explicit return type."
+    exp_out: "Semantic error ESE0018: Native and ambient methods require an explicit return type."
   
 # 20 Incompatible overrides
   - type: "class Base { method(): number { return 1; } } class Derived extends Base { method(): string { return 'hello'; } }"
-    exp_out: "Semantic error ESE0141: Class member method with type String in Derived cannot override method with type Double field from class Base because the overriding return type is not compatible with the other return type."
+    exp_out: "Semantic error ESE0141: 'Derived.method' returns 'String', incompatible with the base method 'Base.method' returning 'Double'."
   
 # 21-22 Using undeclared types
   - type: "let x: UndefinedType = 1;"
@@ -89,17 +89,17 @@ cases:
   
 # 23-24 Errors in classes
   - type: "class AbstractClass { abstract method(): void; }"
-    exp_out: "Semantic error ESE0019: Non abstract class has abstract method."
+    exp_out: "Semantic error ESE0019: Abstract method 'method' requires an abstract class or interface."
   - type: "class FinalClass final {}"
     exp_out: "Syntax error ESY0227: Unexpected token '{'."
   
 # 25 Incorrect interface implementations
   - type: "interface I { prop: number; } class C implements I { prop: string; }"
-    exp_out: "Semantic error ESE985118: Class member prop with type String in C cannot implement prop with type Double property from interface I because the implementing return type is not compatible with the interface return type."
+    exp_out: "Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'prop'"
   
 # 26 Violation of contracts of types
   - type: "type StringContainer = { value: string }; let container: StringContainer = { value: 123 };"
-    exp_out: "Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly!"
+    exp_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
   
 # 27 Circular dependencies
   - type: "type A = B; type B = A;"

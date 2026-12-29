@@ -20,8 +20,7 @@ assert: >-
     superinterfaces or from its superinterfaces alone. Such a situation does not in itself cause a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE985118: Class member x with type Int in B cannot implement x with type Boolean property
-    from interface D because the implementing return type is not compatible with the interface return type.
+    Semantic error ESE0319: Type 'Int' is not compatible with type 'Boolean' at property 'x'
 ---*/
 
 class A {

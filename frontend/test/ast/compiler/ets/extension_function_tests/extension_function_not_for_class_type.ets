@@ -20,4 +20,4 @@ enum Fruit { size = 4 };
 }
 
 
-/* @@@ label Error Semantic error ESE0082: Extension function can only defined for class, interface or array. */
+/* @@@ label Error Semantic error ESE0082: An extension receiver must be a class, interface, array or type parameter. */

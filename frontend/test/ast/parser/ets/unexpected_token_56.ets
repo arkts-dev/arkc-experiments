@@ -31,4 +31,4 @@ for (let i? /* @@ label11 */: Number = 1;;)  { break; }
 /* @@? 17:53 Error Semantic error ESE0143: Unresolved reference p */
 
 /* @@? 17:95 Error Semantic error ESE0143: Unresolved reference a */
-/* @@? 19:29 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
+/* @@? 19:29 Error Syntax error ESY0306: A variable declaration cannot use '?'. */

@@ -86,6 +86,7 @@ class Diagnostic final {
 public:
     explicit Diagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params,
                         const lexer::SourcePosition &pos = lexer::SourcePosition {});
+    Diagnostic(std::string_view file, const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params);
     NO_COPY_SEMANTIC(Diagnostic);
     DEFAULT_MOVE_SEMANTIC(Diagnostic);
     ~Diagnostic() = default;

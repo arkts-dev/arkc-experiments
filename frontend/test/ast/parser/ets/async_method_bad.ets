@@ -18,5 +18,5 @@ class Test {
 }
 
 
-/* @@@ label Error Syntax error ESY0116: Native method cannot be async. */
-/* @@? 17:46 Error Semantic error ESE0170: Type 'Promise<T>' is generic but type argument were not provided. */
+/* @@@ label Error Syntax error ESY0116: A native method cannot be async. */
+/* @@? 17:46 Error Semantic error ESE0170: Generic type 'Promise<T>' requires type arguments. */

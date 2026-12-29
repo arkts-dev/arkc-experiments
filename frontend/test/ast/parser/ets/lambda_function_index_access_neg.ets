@@ -23,10 +23,10 @@ let a = (... ( ()   => {
 /* @@? 18:5 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
 /* @@? 18:7 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 18:9 Error Syntax error ESY0227: Unexpected token 'async'. */
-/* @@? 18:15 Error Syntax error ESY0202: 'async' flags must be used for functions only at top-level. */
+/* @@? 18:15 Error Syntax error ESY0202: At the top level, 'async' applies only to functions. */
 /* @@? 18:16 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 18:16 Error Syntax error ESY0228: Unexpected token, expected '('. */
 /* @@? 18:18 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 18:18 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 18:18 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 18:18 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 18:18 Error Syntax error ESY0227: Unexpected token '=>'. */

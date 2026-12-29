@@ -39,11 +39,11 @@ class A<in T1,out T2,T3>{
 }
 
 
-/* @@@ label1 Error Semantic error ESE0331: Type Parameter 'T1' is declared as 'in' but occurs in 'invariant' position. */
-/* @@@ label2 Error Semantic error ESE0331: Type Parameter 'T2' is declared as 'out' but occurs in 'invariant' position. */
-/* @@@ label3 Error Semantic error ESE0331: Type Parameter 'T1' is declared as 'in' but occurs in 'invariant' position. */
-/* @@@ label4 Error Semantic error ESE0331: Type Parameter 'T2' is declared as 'out' but occurs in 'invariant' position. */
-/* @@@ label5 Error Semantic error ESE0331: Type Parameter 'T1' is declared as 'in' but occurs in 'invariant' position. */
-/* @@@ label6 Error Semantic error ESE0331: Type Parameter 'T2' is declared as 'out' but occurs in 'invariant' position. */
-/* @@@ label7 Error Semantic error ESE0331: Type Parameter 'T1' is declared as 'in' but occurs in 'invariant' position. */
-/* @@@ label8 Error Semantic error ESE0331: Type Parameter 'T2' is declared as 'out' but occurs in 'invariant' position. */
+/* @@@ label1 Error Semantic error ESE0331: Type parameter 'T1' is declared 'in' but occurs in an invariant position. */
+/* @@@ label2 Error Semantic error ESE0331: Type parameter 'T2' is declared 'out' but occurs in an invariant position. */
+/* @@@ label3 Error Semantic error ESE0331: Type parameter 'T1' is declared 'in' but occurs in an invariant position. */
+/* @@@ label4 Error Semantic error ESE0331: Type parameter 'T2' is declared 'out' but occurs in an invariant position. */
+/* @@@ label5 Error Semantic error ESE0331: Type parameter 'T1' is declared 'in' but occurs in an invariant position. */
+/* @@@ label6 Error Semantic error ESE0331: Type parameter 'T2' is declared 'out' but occurs in an invariant position. */
+/* @@@ label7 Error Semantic error ESE0331: Type parameter 'T1' is declared 'in' but occurs in an invariant position. */
+/* @@@ label8 Error Semantic error ESE0331: Type parameter 'T2' is declared 'out' but occurs in an invariant position. */

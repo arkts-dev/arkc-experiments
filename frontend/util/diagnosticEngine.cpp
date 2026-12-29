@@ -29,6 +29,14 @@
 
 namespace ark::es2panda::util {
 
+static void PrintLocation(std::ostream &stream, const Diagnostic &diagnostic, std::string_view file)
+{
+    stream << file;
+    if (diagnostic.Line() != 0) {
+        stream << ":" << diagnostic.Line() << ":" << diagnostic.Offset();
+    }
+}
+
 static void PrintBuildDiagnostic(const Diagnostic &diagnostic, size_t number)
 {
     std::ostringstream stream;
@@ -38,7 +46,9 @@ static void PrintBuildDiagnostic(const Diagnostic &diagnostic, size_t number)
            << diagnostic.ToStringUniqueNumber() << '\n';
     stream << (warning ? "Warning Message: " : "Error Message: ") << diagnostic.Message();
     if (!diagnostic.File().empty()) {
-        stream << " At File: " << diagnostic.File() << ":" << diagnostic.Line() << ":" << diagnostic.Offset() << '\n';
+        stream << " At File: ";
+        PrintLocation(stream, diagnostic, diagnostic.File());
+        stream << '\n';
     }
     stream << '\n';
     std::cout << stream.str();
@@ -48,7 +58,9 @@ static void PrintDiagnostic(const Diagnostic &diagnostic, std::string_view file)
 {
     std::ostringstream stream;
     if (!file.empty()) {
-        stream << "[" << file << ":" << diagnostic.Line() << ":" << diagnostic.Offset() << "] ";
+        stream << "[";
+        PrintLocation(stream, diagnostic, file);
+        stream << "] ";
     }
     stream << DiagnosticTypeToString(diagnostic.Type()) << " " << diagnostic.ToStringUniqueNumber() << ": "
            << diagnostic.Message() << '\n';
@@ -84,7 +96,7 @@ static void PrintDiagnostics(const DiagnosticStorage &diagnostics, const std::st
     for (auto const &entry : diagnostics) {
         std::string_view file = entry->File();
         auto name = BaseName(file);
-        PrintDiagnostic(*entry, owners.at(name).empty() ? file : name);
+        PrintDiagnostic(*entry, entry->Line() == 0 || owners.at(name).empty() ? file : name);
     }
 }
 

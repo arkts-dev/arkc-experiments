@@ -96,7 +96,7 @@ cases:
       use: |-
           let v: Fields = new Axis[6];
           let ok = v.length == 6;
-      expected_out: "Semantic error ESE0124: Expected 3 arguments, got 0."
+      expected_out: "Syntax error ESY63526: Expected an array initializer in parentheses after the size."
 
     - defs: |-
         type TStringAlias? = String | undefined
@@ -137,7 +137,7 @@ cases:
         type Alias<T extends FinitaLaComedia> = T
       use: |-
         let x: Alias<number> = '1'  //CTE: TypeError: Type '"1"' cannot be assigned to type 'Double'
-      expected_out: "Semantic error ESE0228: Type argument 'Double' should be a subtype of 'FinitaLaComedia' constraint"
+      expected_out: "Semantic error ESE0228: Type argument 'Double' does not satisfy constraint 'FinitaLaComedia'."
 
     - defs: |-
         class FinitaLaComedia {}
@@ -159,7 +159,7 @@ cases:
       use: |-
         let xx: Alias<Number> = 1
         let ok = xx == 1;
-      expected_out: "Semantic error ESE0228: Type argument 'Double' should be a subtype of 'String' constraint"
+      expected_out: "Semantic error ESE0228: Type argument 'Double' does not satisfy constraint 'String'."
 
     - defs: |-
         final class FinitaLaComedia {}
@@ -168,7 +168,7 @@ cases:
       use: |-
         let xx: Alias<Number> = 1
         let ok = xx == 1;
-      expected_out: "Semantic error ESE0228: Type argument 'Double' should be a subtype of 'FinitaLaComedia' constraint"
+      expected_out: "Semantic error ESE0228: Type argument 'Double' does not satisfy constraint 'FinitaLaComedia'."
 
     - defs: |-
         final class FinitaLaComedia {}
@@ -177,27 +177,27 @@ cases:
       use: |-
         let xx: Alias<String> = "Divine"
         let ok = xx instanceof String && xx instanceof Alias<String>;
-      expected_out: "Semantic error ESE0228: Type argument 'String' should be a subtype of 'FinitaLaComedia' constraint"
+      expected_out: "Semantic error ESE0228: Type argument 'String' does not satisfy constraint 'FinitaLaComedia'."
 
     - defs: |-
         type TSStyleAlias<T> = { value: T } // SyntaxError: Using object literals to declare types in place is not supported
       use: |-
         let xx: TSStyleAlias<String>;
-      expected_out: "Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly!"
+      expected_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
 
     - defs: |-
         class MC {}
         type TSStyleAlias = MC | { } // SyntaxError: Using object literals to declare types in place is not supported
       use: |-
         let xx: TSStyleAlias
-      expected_out: "Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly!"
+      expected_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
 
     - defs: |-
         class MC {}
         type TSStyleAlias = MC | undefined | { } // SyntaxError: Using object literals to declare types in place is not supported
       use: |-
         let xx: TSStyleAlias
-      expected_out: "Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly!"
+      expected_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
 
     - defs: |-
         type IsString<T> = T extends string ? true : false;
@@ -213,7 +213,7 @@ cases:
         type Person = Named & Aged // SyntaxError: Intersection types are not supported
       use: |-
         let xx: Person;
-      expected_out: "Syntax error ESY145527: Intersection types are not supported, use inheritance instead!"
+      expected_out: "Syntax error ESY145527: Intersection types are not supported."
 
     - defs: |-
         type CustomReturnType<T> = T extends (...args: Any[]) => infer P ? P : Any
@@ -260,21 +260,21 @@ cases:
 
     - defs: |-
         class TLX<T extends {}> {}
-      expected_out: "Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly!"
+      expected_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
 
     - defs: |-
         type LongArray = Long[];
       use: |-
         let v: LongArray[] = new Long[1][1];
         let ok = v.length == 1;
-      expected_out: "Semantic error ESE0318: Type 'Long' cannot be assigned to type 'Array<Array<Long>>'"
+      expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
     - defs: |-
         type Matrix3D = Byte[][][];
       use: |-
         let v: Matrix3D = new Byte[1][1][1];
         let ok = v.length == 1;
-      expected_out: "Semantic error ESE0318: Type 'Byte' cannot be assigned to type 'Array<Array<Array<Byte>>>'"
+      expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
     - defs: |-
         type NumArray1 = Number[]
@@ -282,7 +282,7 @@ cases:
       use: |-
         let v: NumArray2[] = new Number[1][1][1]
         let ok = v.length == 1
-      expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Array<Double>>>'"
+      expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
     #46-48 type alias shadowing
     - defs: |- 

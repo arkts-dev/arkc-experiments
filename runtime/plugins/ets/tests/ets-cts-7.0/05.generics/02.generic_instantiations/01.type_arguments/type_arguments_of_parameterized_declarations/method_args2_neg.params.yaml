@@ -38,7 +38,7 @@ cases:
       }
     bound: ' extends I'
     stdout: |-
-      "Semantic error ESE0228: Type argument 'X|null' should be a subtype of 'I' constraint"
+      "Semantic error ESE0228: Type argument 'X|null' does not satisfy constraint 'I'."
 
   # type argument is interface
   #3
@@ -68,7 +68,7 @@ cases:
       }
     bound: ' extends Object[]'
     stdout: |-
-      "Semantic error ESE0228: Type argument 'X' should be a subtype of 'Array<Object>' constraint"
+      "Semantic error ESE0228: Type argument 'X' does not satisfy constraint 'Array<Object>'."
   #6
   - use: |-
       let v: I[] = new I[0](new I())

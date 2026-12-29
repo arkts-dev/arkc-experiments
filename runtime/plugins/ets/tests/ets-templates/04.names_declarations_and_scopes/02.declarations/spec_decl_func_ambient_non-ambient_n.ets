@@ -17,7 +17,7 @@
 desc: Declarations must be distinguishable in a declaration space.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0018: Native and Declare methods should have explicit return type.
+    Semantic error ESE0018: Native and ambient methods require an explicit return type.
     Semantic error ESE0130: Function foo is already declared.
 ---*/
 

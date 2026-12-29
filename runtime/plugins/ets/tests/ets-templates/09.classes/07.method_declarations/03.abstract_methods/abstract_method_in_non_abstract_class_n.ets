@@ -18,7 +18,7 @@ desc: >-
     Abstract method defined in non-abstract class.
     A compile-time error must be thrown when a class contains an abstract method but is not marked abstract.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0019: Non abstract class has abstract method."
+expected_out: "Semantic error ESE0019: Abstract method 'foo' requires an abstract class or interface."
 ---*/
 
 class B {

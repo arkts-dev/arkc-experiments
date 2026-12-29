@@ -19,7 +19,7 @@ tags:
     - negative
     - compile-only
 expected_out: |-
-    Semantic error ESE0170: Type 'Myclass<T>' is generic but type argument were not provided.
+    Semantic error ESE0170: Generic type 'Myclass<T>' requires type arguments.
 ---*/
 
 class Myclass<T> {

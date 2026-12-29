@@ -24,10 +24,10 @@ class Environment {
 }
 
 
-/* @@? 17:23 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@? 18:25 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 17:23 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 18:25 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 19:25 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 21:16 Error Semantic error ESE0018: Native and Declare methods should have explicit return type. */
+/* @@? 21:16 Error Semantic error ESE0018: Native and ambient methods require an explicit return type. */
 /* @@? 21:20 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 21:28 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 21:37 Error Syntax error ESY0228: Unexpected token, expected '=>'. */
@@ -38,5 +38,5 @@ class Environment {
 /* @@? 21:44 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 21:45 Error Syntax error ESY0295: void is a predefined type, cannot be used as an identifier */
 /* @@? 22:20 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 23:25 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 23:25 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 23:36 Error Syntax error ESY0227: Unexpected token ','. */

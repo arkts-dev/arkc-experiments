@@ -1563,6 +1563,30 @@ static bool IsOverridableIn(Signature const *signature)
     return signature->HasSignatureFlag(SignatureFlags::PROTECTED);
 }
 
+static bool HasThisReturnType(Signature const *signature)
+{
+    auto *annotation = signature->Function()->ReturnTypeAnnotation();
+    return annotation != nullptr && annotation->IsTSThisType();
+}
+
+static util::DiagnosticMessageElement ReturnTypeForDiagnostic(Signature const *signature)
+{
+    if (HasThisReturnType(signature)) {
+        return "this";
+    }
+    return signature->ReturnType();
+}
+
+static bool IsWritableInterfaceProperty(ir::ScriptFunction const *function)
+{
+    if (!function->IsInterfaceProperty()) {
+        return false;
+    }
+    auto const *field = function->OriginalNode();
+    ES2PANDA_ASSERT(field != nullptr && field->IsClassProperty());
+    return !field->HasAnyModifier(ir::ModifierFlags::READONLY);
+}
+
 static bool CheckOverrideCompatibility(Checker *checker, Signature const *signature, Signature const *base,
                                        Signature const *adjusted)
 {
@@ -1581,12 +1605,16 @@ static bool CheckOverrideCompatibility(Checker *checker, Signature const *signat
     if (checker->IsReturnTypeSubstitutable(signature, adjusted)) {
         return true;
     }
-    if (!ContainsTypeError(signature->ReturnType()) && !ContainsTypeError(base->ReturnType())) {
+    // For two writable properties the setter checks the same types for equality.
+    if (IsWritableInterfaceProperty(function) && IsWritableInterfaceProperty(base->Function())) {
+        return false;
+    }
+    if (!ContainsTypeError(signature->ReturnType()) && !ContainsTypeError(adjusted->ReturnType())) {
         const auto &kind = base->Owner()->IsInterface() ? diagnostic::CANNOT_IMPLEMENT_INCOMPATIBLE_RETURN
                                                         : diagnostic::CANNOT_OVERRIDE_INCOMPATIBLE_RETURN;
         checker->LogError(kind,
-                          {name, signature->ReturnType(), signature->Owner(), base->Function()->Id()->Name(),
-                           base->ReturnType(), base->Owner()},
+                          {signature->Owner(), name, ReturnTypeForDiagnostic(signature), base->Owner(),
+                           base->Function()->Id()->Name(), ReturnTypeForDiagnostic(adjusted)},
                           function->Start());
     }
     return false;
@@ -1688,10 +1716,12 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
         if (!SignatureParametersIdentical(checker->Relation(), itSubst, signature)) {
             if (signature->Function()->IsInterfaceProperty() && signature->Function()->IsSetter() &&
                 itSubst->Function()->IsSetter() && signature->Params().size() == 1U && itSubst->Params().size() == 1U) {
-                checker->LogError(diagnostic::PROP_INCOMPAT,
-                                  {itSubst->Params()[0]->TsType(), signature->Params()[0]->TsType(),
-                                   signature->Function()->Id()->Name()},
-                                  signature->Function()->Id()->Start());
+                auto *inherited = itSubst->Params().front()->TsType();
+                auto *declared = signature->Params().front()->TsType();
+                if (!ContainsTypeError(inherited) && !ContainsTypeError(declared)) {
+                    auto *id = signature->Function()->Id();
+                    checker->LogError(diagnostic::PROP_INCOMPAT, {inherited, declared, id->Name()}, id->Start());
+                }
             }
             continue;
         }
@@ -1898,15 +1928,8 @@ bool Checker::IsReturnTypeSubstitutable(Signature const *const s1, Signature con
         return Relation()->IsIdenticalTo(r2, r1);
     }
 
-    auto const hasThisReturnType = [](Signature const *s) {
-        auto *retAnn = s->Function()->ReturnTypeAnnotation();
-        return retAnn != nullptr && retAnn->IsTSThisType();
-    };
-    // - If S2 is a 'this' type(polymorphic) and S1 must be also 'this'
-    // If the overridden method (s2) has a 'this' return type, then the overriding method (s1) must also have it.
-    bool s1HasThisType = hasThisReturnType(s1);
-    bool s2HasThisType = hasThisReturnType(s2);
-    if (!s1HasThisType && s2HasThisType) {
+    // A concrete class return cannot replace a polymorphic 'this' return.
+    if (HasThisReturnType(s2) && !HasThisReturnType(s1)) {
         return false;
     }
 

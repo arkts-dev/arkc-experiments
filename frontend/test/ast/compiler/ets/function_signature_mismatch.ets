@@ -33,4 +33,4 @@ function main() {
 }
 
 
-/* @@? 16:33 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 16:33 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */

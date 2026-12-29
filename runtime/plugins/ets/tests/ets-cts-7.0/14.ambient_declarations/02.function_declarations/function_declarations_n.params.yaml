@@ -17,7 +17,7 @@ declarations:
   - decl: |-
       function fun(x: int)
     stdout: |-
-      "Semantic error ESE0018: Native and Declare methods should have explicit return type."
+      "Semantic error ESE0018: Native and ambient methods require an explicit return type."
 
   # function without default values in signature params
   #1
@@ -38,4 +38,4 @@ declarations:
   - decl: |-
       async function fun(x: int): int
     stdout: |-
-      "Syntax error ESY0106: The modifier async cannot be used in an ambient context."
+      "Syntax error ESY0106: An ambient declaration cannot be 'async'."

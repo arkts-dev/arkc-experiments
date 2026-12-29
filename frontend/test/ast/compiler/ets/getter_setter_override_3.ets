@@ -25,5 +25,5 @@ class B extends A implements C{
     AAA = 2
 }
 
-/* @@? 25:5 Error Semantic error ESE985118: Class member AAA with type Int in B cannot implement AAA with type Double property from interface C because the implementing return type is not compatible with the interface return type. */
+/* @@? 25:5 Error Semantic error ESE0319: Type 'Int' is not compatible with type 'Double' at property 'AAA' */
 /* @@? 25:5 Error Semantic error ESE52491: Field 'AAA' in 'B' has type 'Int'. The inherited field in 'A' has type 'Double'. */

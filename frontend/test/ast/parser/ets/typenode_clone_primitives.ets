@@ -47,7 +47,7 @@ let str: StrAlias<string>;
 let bool: BoolAlias<true>;
 
 
-/* @@? 37:73 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 37:73 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 38:16 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 39:16 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 40:17 Error Syntax error ESY0227: Unexpected token ','. */

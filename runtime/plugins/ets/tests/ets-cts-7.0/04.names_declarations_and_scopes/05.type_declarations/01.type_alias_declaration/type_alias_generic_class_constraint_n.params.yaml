@@ -18,14 +18,14 @@ cases:
           class C<T extends string> {}
 
           type A = C<int>
-      expected_out: "Semantic error ESE0228: Type argument 'Int' should be a subtype of 'String' constraint"
+      expected_out: "Semantic error ESE0228: Type argument 'Int' does not satisfy constraint 'String'."
 
     - desc: boolean type argument violates a primitive constraint
       decl: |-
           class C<T extends string> {}
 
           type A = C<boolean>
-      expected_out: "Semantic error ESE0228: Type argument 'Boolean' should be a subtype of 'String' constraint"
+      expected_out: "Semantic error ESE0228: Type argument 'Boolean' does not satisfy constraint 'String'."
 
     - desc: class type argument violates a class constraint
       decl: |-
@@ -34,7 +34,7 @@ cases:
           class C<T extends Base> {}
 
           type A = C<Other>
-      expected_out: "Semantic error ESE0228: Type argument 'Other' should be a subtype of 'Base' constraint"
+      expected_out: "Semantic error ESE0228: Type argument 'Other' does not satisfy constraint 'Base'."
 
     - desc: class type argument violates an interface constraint
       decl: |-
@@ -43,4 +43,4 @@ cases:
           class C<T extends I> {}
 
           type A = C<Other>
-      expected_out: "Semantic error ESE0228: Type argument 'Other' should be a subtype of 'I' constraint"
+      expected_out: "Semantic error ESE0228: Type argument 'Other' does not satisfy constraint 'I'."

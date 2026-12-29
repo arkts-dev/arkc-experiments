@@ -995,16 +995,16 @@ with tempfile.TemporaryDirectory(dir=work, prefix="project+[1]") as directory:
     base = root / "base.json"
     base.write_text(json.dumps({"extends": "./arktsconfig.json"}))
     config.write_text(json.dumps({"extends": "base.json"}))
-    run(*args, error="cyclic import")
+    run(*args, error="EAC0002: Cycle in the 'extends' chain.")
     for key, value in (("files", [None]), ("include", [42]), ("exclude", [""]), ("compilerOptions", False)):
         config.write_text(json.dumps({key: value}))
-        run(*args, error=f"'{key}' must have")
+        run(*args, error=f"EAC0010: Invalid type for '{key}'.")
 
     for key, value in (("useEmptyPackage", 1), ("rootDir", False), ("dependencies", [])):
         config.write_text(json.dumps({"compilerOptions": {key: value}}))
-        run(*args, error=f"'{key}' must have")
+        run(*args, error=f"EAC0010: Invalid type for '{key}'.")
     config.write_text(json.dumps({"compilerOptions": {"dependencies": {"lib": {}}}}))
-    run(*args, error="Invalid value for 'path' with key 'lib'")
+    run(*args, error="EAC0004: Invalid value for 'path' at key 'lib'.")
 
     # Patterns are relative to the config that declares them. Only ** crosses directories.
     for path, name in (("src/a", "direct"), ("src/deep/b", "nested"), ("lib/test/c", "excluded"),

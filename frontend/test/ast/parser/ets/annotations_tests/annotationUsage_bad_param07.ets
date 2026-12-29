@@ -22,4 +22,4 @@
 function foo(@MyAnno ...a){}
 
 /* @@? 22:15 Error Semantic error ESE0044: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */
-/* @@? 22:26 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 22:26 Error Syntax error ESY0194: This parameter requires an explicit type. */

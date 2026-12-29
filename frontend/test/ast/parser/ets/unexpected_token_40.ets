@@ -15,5 +15,5 @@
 
 let arr = new Array<Number/* @@ label */;
 
-/* @@? 16:15 Error Semantic error ESE0170: Type 'Array<T>' is generic but type argument were not provided. */
+/* @@? 16:15 Error Semantic error ESE0170: Generic type 'Array<T>' requires type arguments. */
 /* @@? 16:21 Error Semantic error ESE0144: Type name 'Number' used in the wrong context */

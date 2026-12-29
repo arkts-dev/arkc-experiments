@@ -18,5 +18,5 @@ type Loop<T, U extends Loop<T, U>> = {
 };
 
 /* @@? 16:24 Error Semantic error ESE0311: Circular type alias reference */
-/* @@? 16:38 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 16:38 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 17:5 Error Syntax error ESY97170: Computed member names are not supported. */

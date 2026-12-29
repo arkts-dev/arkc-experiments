@@ -57,7 +57,7 @@ cases:
   - parametrize:
       in T1, out U
     stdout: |-
-      "Syntax error ESY0098: Variance modifier is not allowed here."
+      "Syntax error ESY0098: A variance modifier is not allowed here."
   #9
   - parametrize: #30580
       T

@@ -15,19 +15,15 @@ semantic:
 
 - name: ABSTRACT_CALL
   id: 26
-  message: "Cannot call abstract method!"
-
-- name: ABSTRACT_CLASS_AS_ARRAY_ELEMENT_TYPE
-  id: 50
-  message: "Cannot use array creation expression with abstract classes and interfaces."
+  message: "Cannot call abstract method '{}' through 'super'."
 
 - name: ABSTRACT_INSTANTIATION
   id: 52
-  message: "{} is abstract therefore cannot be instantiated."
+  message: "Cannot instantiate abstract class '{}'."
 
 - name: ABSTRACT_IN_CONCRETE
   id: 19
-  message: "Non abstract class has abstract method."
+  message: "Abstract method '{}' requires an abstract class or interface."
 
 - name: ABSTRACT_IS_FINAL
   id: 186
@@ -202,15 +198,6 @@ semantic:
   id: 108
   message: "Bad operand type, the types of the operands must be numeric type, enum or String."
 
-- name: BINOP_ON_UNION
-  id: 106
-  message: "Bad operand type: multiple types left in the normalized union type ({}). Unions are not allowed in binary expressions
-    except equality."
-
-- name: BINOP_UNION
-  id: 109
-  message: "Bad operand type, unions are not allowed in binary expressions except equality."
-
 - name: BRIDGE_MEMBER_CONFLICT
   id: 293851
   message: "Bridge for member '{}' conflicts with a member of '{}'."
@@ -229,8 +216,7 @@ semantic:
 
 - name: CANNOT_IMPLEMENT_INCOMPATIBLE_RETURN
   id: 985118
-  message: "Class member {} with type {} in {} cannot implement {} with type {} property from interface {} because the implementing
-    return type is not compatible with the interface return type."
+  message: "'{}.{}' returns '{}', incompatible with the interface method '{}.{}' returning '{}'."
 
 - name: CANNOT_INFER_OBJ_LIT
   id: 174
@@ -238,8 +224,7 @@ semantic:
 
 - name: CANNOT_OVERRIDE_INCOMPATIBLE_RETURN
   id: 141
-  message: "Class member {} with type {} in {} cannot override {} with type {} field from class {} because the overriding
-    return type is not compatible with the other return type."
+  message: "'{}.{}' returns '{}', incompatible with the base method '{}.{}' returning '{}'."
 
 - name: CANNOT_OVERRIDE_INCOMPATIBLE_TYPEPARAM
   id: 150729
@@ -410,7 +395,7 @@ semantic:
 
 - name: EXPONENTIATION_TYPE_LIMITATION
   id: 295768
-  message: "The operands of exponentiation must both be numeric type or bigint type."
+  message: "Exponentiation requires two numeric operands or two bigint operands."
 
 - name: EXPORTED_TYPE_ANNOTATION_REQUIRED
   id: 71336
@@ -448,10 +433,6 @@ semantic:
 - name: EXTENSION_FUNC_NAME_CONFLICT_WITH_METH
   id: 81
   message: "The extension function '{}' has the same name with public method in class {}"
-
-- name: EXTENSION_FUNC_ON_INEXETENSIBLE
-  id: 82
-  message: "Extension function can only defined for class, interface or array."
 
 - name: EXTENSION_NAME_CONFLICT_WITH_FIELD
   id: 79
@@ -525,7 +506,7 @@ semantic:
 
 - name: GENERIC_WITHOUT_TYPE_PARAMS
   id: 170
-  message: "Type '{}' is generic but type argument were not provided."
+  message: "Generic type '{}' requires type arguments."
 
 - name: GETTER_MISSING_IMPL
   id: 188
@@ -543,10 +524,6 @@ semantic:
 - name: ID_WRONG_CTX
   id: 330
   message: "Identifier '{}' is used in wrong context."
-
-- name: IFACE_INVALID_OVERRIDE
-  id: 79074
-  message: "Property '{}' must be optional in '{}', which is originally declared in '{}'."
 
 - name: ILLEGAL_UNARY_OP
   id: 11
@@ -614,7 +591,7 @@ semantic:
 
 - name: INSTANCEOF_NONOBJECT
   id: 296
-  message: "Using the 'instance of' operator with non-object type '{}'"
+  message: "The left operand of 'instanceof' must be a reference. Its type is '{}'."
 
 - name: INTERFACE_AS_OBJ
   id: 165326
@@ -675,6 +652,10 @@ semantic:
 - name: INVALID_EXPR_IN_RETURN
   id: 148
   message: "Invalid return statement expression"
+
+- name: INVALID_EXTENSION_RECEIVER
+  id: 82
+  message: "An extension receiver must be a class, interface, array or type parameter."
 
 - name: INVALID_INDEX_TYPE
   id: 236
@@ -751,7 +732,7 @@ semantic:
 
 - name: LOCAL_CLASS_NATIVE_METHOD
   id: 278
-  message: "Local class '{}' shouldn't have native methods/constructors"
+  message: "Local class '{}' cannot declare native methods or constructors."
 
 - name: MEMBER_OF_OBJECT_LIT
   id: 151
@@ -775,7 +756,7 @@ semantic:
 
 - name: MISSING_ARRAY_SIZE
   id: 421701
-  message: "Missing array size when create fixed-size array {}."
+  message: "Missing size for array '{}'."
 
 - name: MISSING_EXPORT_BINDING
   id: 293854
@@ -805,7 +786,7 @@ semantic:
 
 - name: MISSING_RETURN_TYPE
   id: 18
-  message: "Native and Declare methods should have explicit return type."
+  message: "Native and ambient methods require an explicit return type."
 
 - name: MODULE_INDEX_MISSING
   id: 359
@@ -846,10 +827,6 @@ semantic:
 - name: NON_GENERIC_ALIAS_WITH_PARAMS
   id: 156
   message: "Type alias declaration is not generic, but type parameters were provided"
-
-- name: NON_SUPERTYPE_OF_UNDEFINED_AS_ARRAY_ELEMENT_TYPE
-  id: 51
-  message: "Cannot use array creation expression with non-constructable element type which is non-assignable from undefined."
 
 - name: NON_VOID_RETURN_IN_CONSTRUCTOR
   id: 33
@@ -912,14 +889,6 @@ semantic:
 - name: NO_SUCH_CTOR_SIG
   id: 204
   message: "Type '{}' has no accessible constructor."
-
-- name: NO_SUCH_PARAMLESS_CTOR
-  id: 125
-  message: "No matching parameterless constructor"
-
-- name: NO_SUCH_PARAMLESS_CTOR_2
-  id: 270
-  message: "No Matching Parameterless Constructor, parameter count {}"
 
 - name: NO_SUCH_SIG_WITH_TRAILING_LAMBDA
   id: 140
@@ -1087,7 +1056,7 @@ semantic:
 
 - name: RETURN_ISNT_ITERATOR
   id: 96
-  message: "The return type of '{}' must be a type that implements Iterator interface."
+  message: "Method '{}' must return a type that implements Iterator."
 
 - name: RETURN_THIS_OUTSIDE_METHOD
   id: 31
@@ -1160,7 +1129,7 @@ semantic:
 
 - name: STATIC_PROP_INVALID_CTX
   id: 173
-  message: "Static property '{}' must be accessed through it's class '{}'"
+  message: "Access static member '{}' through class '{}'."
 
 - name: STATIC_REF_TO_NONSTATIC
   id: 288
@@ -1228,7 +1197,7 @@ semantic:
 
 - name: TYPEARG_TYPEPARAM_SUBTYPING
   id: 228
-  message: "Type argument '{}' should be a subtype of '{}' constraint"
+  message: "Type argument '{}' does not satisfy constraint '{}'."
 
 - name: TYPES_CANNOT_BE_MODIFIED_AT_RUNTIME
   id: 55815
@@ -1277,7 +1246,7 @@ semantic:
 
 - name: UNEXPECTED_NONVOID
   id: 94
-  message: "'{}' should have void return type."
+  message: "Method '{}' must return void."
 
 - name: UNEXPECTED_STRUCT
   id: 364
@@ -1285,7 +1254,7 @@ semantic:
 
 - name: UNEXPECTED_VOID
   id: 93
-  message: "'{}' shouldn't have void return type."
+  message: "Method '{}' must return a value."
 
 - name: UNHANDLED_THROW_IN_INITIALIZER
   id: 293855
@@ -1355,15 +1324,15 @@ semantic:
 
 - name: VARIANCE_TPARAM_IN_OUT
   id: 332
-  message: "Type Parameter '{}' is declared as 'in' but occurs in 'out' position."
+  message: "Type parameter '{}' is declared 'in' but occurs in an 'out' position."
 
 - name: VARIANCE_TPARAM_OUT_IN
   id: 333
-  message: "Type Parameter '{}' is declared as 'out' but occurs in 'in' position."
+  message: "Type parameter '{}' is declared 'out' but occurs in an 'in' position."
 
-- name: VARIANT_PARAM_INVARIAN_USE
+- name: VARIANT_PARAM_IN_INVARIANT_POSITION
   id: 331
-  message: "Type Parameter '{}' is declared as{} but occurs in 'invariant' position."
+  message: "Type parameter '{}' is declared '{}' but occurs in an invariant position."
 
 - name: WRONG_LEFT_OF_INSTANCEOF
   id: 1035737
@@ -1392,6 +1361,8 @@ graveyard:
 - 29
 - 30
 - 35
+- 50
+- 51
 - 53
 - 54
 - 60
@@ -1407,6 +1378,8 @@ graveyard:
 - 95
 - 101
 - 102
+- 106
+- 109
 - 110
 - 111
 - 112
@@ -1418,6 +1391,7 @@ graveyard:
 - 119
 - 120
 - 123
+- 125
 - 126
 - 133
 - 134
@@ -1476,6 +1450,7 @@ graveyard:
 - 266
 - 267
 - 268
+- 270
 - 271
 - 272
 - 276
@@ -1542,6 +1517,7 @@ graveyard:
 - 53205
 - 61055
 - 67633
+- 79074
 - 121810
 - 123454
 - 124644

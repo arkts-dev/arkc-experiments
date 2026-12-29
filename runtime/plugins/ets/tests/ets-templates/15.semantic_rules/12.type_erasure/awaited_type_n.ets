@@ -18,7 +18,7 @@ desc: >-
     If T is a type parameter with in variance, then the
     Effective type (Awaited<T>) is never.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+expected_out: "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
 ---*/
 
 class InBox<in T extends Object> {

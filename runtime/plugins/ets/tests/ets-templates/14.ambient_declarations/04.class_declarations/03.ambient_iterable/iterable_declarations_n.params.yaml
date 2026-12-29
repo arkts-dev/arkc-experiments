@@ -21,7 +21,7 @@ declarations:
         data: string[]
       }
     stdout: |-
-      "Semantic error ESE0096: The return type of '$_iterator' must be a type that implements Iterator interface."
+      "Semantic error ESE0096: Method '$_iterator' must return a type that implements Iterator."
   - decl: |-
       class MyIterator implements Iterator<string> {
         index: int
@@ -43,4 +43,4 @@ declarations:
         data: string[]
       }
     stdout: |-
-      "Semantic error ESE0096: The return type of '$_iterator' must be a type that implements Iterator interface."
+      "Semantic error ESE0096: Method '$_iterator' must return a type that implements Iterator."

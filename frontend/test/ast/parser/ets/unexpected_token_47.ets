@@ -16,6 +16,5 @@
 let isPrime: int[] = new int[[]][[]
 
 
-/* @@? 16:22 Error Semantic error ESE0318: Type 'Int' cannot be assigned to type 'Array<Int>' */
-/* @@? 21:95 Error Syntax error ESY0230: Expected ']', got 'end of stream'. */
-/* @@? 21:95 Error Syntax error ESY63526: Expression to initialize array element is missed. */
+/* @@? 16:33 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */
+/* @@? 20:79 Error Syntax error ESY0230: Expected ']', got 'end of stream'. */

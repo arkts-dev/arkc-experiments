@@ -13,7 +13,7 @@
 
 ---
 function_decls:
-    - expected_out: '"Semantic error ESE0018: Native and Declare methods should have explicit return type."'
+    - expected_out: '"Semantic error ESE0018: Native and ambient methods require an explicit return type."'
       decl: |-
         native function foo(); // CTE, native function without return type
       call: |-

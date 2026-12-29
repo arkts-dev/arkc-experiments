@@ -24,7 +24,7 @@
 /* @@? 18:13 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 18:26 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 18:28 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 18:33 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 18:33 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 18:33 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 18:51 Error Syntax error ESY0230: Expected '{', got '}'. */
 /* @@? 18:51 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */

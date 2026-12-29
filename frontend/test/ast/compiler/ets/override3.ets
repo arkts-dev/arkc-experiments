@@ -18,4 +18,4 @@ interface I {
 }
 
 
-/* @@? 17:3 Error Semantic error ESE0141: Class member toString with type Int in I cannot override toString with type String field from class Object because the overriding return type is not compatible with the other return type. */
+/* @@? 17:3 Error Semantic error ESE0141: 'I.toString' returns 'Int', incompatible with the base method 'Object.toString' returning 'String'. */

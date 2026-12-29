@@ -18,5 +18,5 @@ type DescribableFunction = /* @@ label1 */{
 }
 
 
-/* @@@ label1 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@@ label2 Error Syntax error ESY103145: Call signatures in object types are not supported. Use '$_invoke' method instead. */
+/* @@@ label1 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@@ label2 Error Syntax error ESY103145: Call signatures are not supported in object types. */

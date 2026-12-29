@@ -17,5 +17,5 @@ interface I { foo(): Object { return 1 } }
 class C implements I { override foo(): Any { return 2 } }
 
 
-/* @@? 17:36 Error Semantic error ESE985118: Class member foo with type Any in C cannot implement foo with type Object property from interface I because the implementing return type is not compatible with the interface return type. */
+/* @@? 17:36 Error Semantic error ESE985118: 'C.foo' returns 'Any', incompatible with the interface method 'I.foo' returning 'Object'. */
 

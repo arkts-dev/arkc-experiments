@@ -23,4 +23,4 @@ function foo() {
 
 /* @@? 17:17 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
 /* @@? 18:1 Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@? 21:5 Error Semantic error ESE295768: The operands of exponentiation must both be numeric type or bigint type. */
+/* @@? 21:5 Error Semantic error ESE295768: Exponentiation requires two numeric operands or two bigint operands. */

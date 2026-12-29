@@ -15,22 +15,22 @@
 cases:
   - case: { param: "in T",  expression: "f(): T"            }
     stdout: |-
-      "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+      "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
   - case: { param: "in T",  expression: "f(p: T): T"        }
     stdout: |-
-      "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+      "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
   - case: { param: "in T",  expression: "field: T"          }
     stdout: |-
-      "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+      "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
   - case: { param: "in T",  expression: "readonly field: T" }
     stdout: |-
-      "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+      "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
   - case: { param: "out T", expression: "f(p: T)"           }
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."
   - case: { param: "out T", expression: "f(p: T): T"        }
     stdout: |-
-      " Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      " Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."
   - case: { param: "out T", expression: "field: T"          }
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."

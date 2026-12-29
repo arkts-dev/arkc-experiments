@@ -37,7 +37,7 @@ cases:
           let c: char = c'a'
       main: |-
           v = c > u
-      expected_out: "Semantic error ESE0109: Bad operand type, unions are not allowed in binary expressions except equality."
+      expected_out: "Semantic error ESE0105: Operator '>' cannot be applied to types 'Char' and 'Char|Int|String'."
 
     - decl: |-
           enum Color { Red, Green, Blue }

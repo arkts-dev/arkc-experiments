@@ -15,7 +15,7 @@
 cases:
   - doc: Use supertype class of allowed one
     error: |-
-      "Semantic error ESE0228: Type argument 'Object' should be a subtype of 'A' constraint"
+      "Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'A'."
     decl: |-
       class A {
         f: int = 9
@@ -59,7 +59,7 @@ cases:
 
   - doc: Incorrect number of generic parameters used (none)
     error: |-
-      "Semantic error ESE0170: Type 'I<T,G>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'I<T,G>' requires type arguments."
     decl: |-
       interface I<T, G> {}
       function main() {

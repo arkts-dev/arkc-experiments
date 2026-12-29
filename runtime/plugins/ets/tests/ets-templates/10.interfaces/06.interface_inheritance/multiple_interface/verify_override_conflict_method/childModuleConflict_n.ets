@@ -20,8 +20,7 @@ tags:
 - not-a-test
 - negative
 expected_out: >-
-    Semantic error ESE0141: greet(): Double in Child cannot override greet():
-    String in Parent because overriding return type is not compatible with the other return type.
+    Semantic error ESE985118: 'Child.greet' returns 'Double', incompatible with the interface method 'Parent.greet' returning 'String'.
 ---*/
 
 import { Parent } from "./parentModule.ets";

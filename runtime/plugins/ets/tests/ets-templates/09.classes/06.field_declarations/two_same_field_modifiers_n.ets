@@ -35,7 +35,7 @@ limitations under the License.
 /*---
 desc: {{c.desc}}
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0115: Duplicated modifier is not allowed."
+expected_out: "Syntax error ESY0115: Duplicate modifier '{{cv.field_modifiers.split()[0] if 'field_modifiers' in cv else 'override'}}'."
 ---*/
 
 {{decl}}

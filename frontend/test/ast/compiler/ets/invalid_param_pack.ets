@@ -38,6 +38,6 @@ class Derived2 extends Base2{
 }
 
 
-/* @@? 17:24 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
-/* @@? 29:20 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:24 Error Syntax error ESY0194: This parameter requires an explicit type. */
+/* @@? 29:20 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 36:3 Error Semantic error ESE0145: Property 'my_func' must be accessed through 'this' */

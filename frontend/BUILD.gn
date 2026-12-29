@@ -207,7 +207,6 @@ libes2panda_sources = [
   "ir/ets/module.cpp",
   "ir/ets/newArrayInstanceExpression.cpp",
   "ir/ets/newClassInstanceExpression.cpp",
-  "ir/ets/newMultiDimArrayInstanceExpression.cpp",
   "ir/ets/nonNullishTypeNode.cpp",
   "ir/ets/nullishTypes.cpp",
   "ir/ets/parameterExpression.cpp",

@@ -152,6 +152,10 @@ void Identifier::Iterate(const NodeTraverser &cb) const
 
 void Identifier::Dump(ir::AstDumper *dumper) const
 {
+    if (IsErrorPlaceHolder()) {
+        dumper->Add({{"type", "ErrorIdentifier"}, {"typeAnnotation", AstDumper::Optional(TypeAnnotation())}});
+        return;
+    }
     dumper->Add({{"type", IsPrivateIdent() ? "PrivateIdentifier" : "Identifier"},
                  {"name", Name()},
                  {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
@@ -160,6 +164,10 @@ void Identifier::Dump(ir::AstDumper *dumper) const
 
 void Identifier::Dump(ir::SrcDumper *dumper) const
 {
+    if (IsErrorPlaceHolder()) {
+        dumper->Add("/* missing identifier */");
+        return;
+    }
     if (IsReceiver()) {
         dumper->Add("this");
         return;

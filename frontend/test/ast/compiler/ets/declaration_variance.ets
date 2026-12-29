@@ -33,8 +33,8 @@ interface Sink<in T> {
 }
 class Invariant<T> { items = new Array<T>(); }
 
-/* @@@ inferred Error Semantic error ESE0331: Type Parameter 'T' is declared as 'out' but occurs in 'invariant' position. */
-/* @@@ explicit Error Semantic error ESE0331: Type Parameter 'T' is declared as 'out' but occurs in 'invariant' position. */
-/* @@@ contents Error Semantic error ESE0331: Type Parameter 'T' is declared as 'out' but occurs in 'invariant' position. */
-/* @@@ bound Error Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position. */
-/* @@@ nested Error Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position. */
+/* @@@ inferred Error Semantic error ESE0331: Type parameter 'T' is declared 'out' but occurs in an invariant position. */
+/* @@@ explicit Error Semantic error ESE0331: Type parameter 'T' is declared 'out' but occurs in an invariant position. */
+/* @@@ contents Error Semantic error ESE0331: Type parameter 'T' is declared 'out' but occurs in an invariant position. */
+/* @@@ bound Error Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position. */
+/* @@@ nested Error Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position. */

@@ -19,4 +19,4 @@ function main() {
 	let v: char[][] = new char[Color.Green][Color.Blue]
 }
 
-/* @@? 20:1 Error Syntax error ESY63526: Expression to initialize array element is missed. */
+/* @@? 19:41 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */

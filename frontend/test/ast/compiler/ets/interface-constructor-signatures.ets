@@ -23,7 +23,7 @@ function fn(i: I) {
     return new i("hello")
 }
 
-/* @@? 19:5 Error Syntax error ESY81515: Constructor signatures are not supported in interfaces, use methods instead! */
+/* @@? 19:5 Error Syntax error ESY81515: Interfaces cannot declare constructor signatures. */
 /* @@? 19:5 Error Syntax error ESY0224: Identifier expected, got 'new'. */
 /* @@? 19:10 Error Semantic error ESE0371: Cannot find type 's'. */
 /* @@? 19:11 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */

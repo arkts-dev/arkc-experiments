@@ -17,4 +17,4 @@ function foo(): void {
   let b: FixedArray<number|undefined> = [ 1, 2, 3,  , 4, ]
 }
 
-/* @@? 17:41 Error Syntax error ESY167720: Omitted elements are not supported in arrays. */
+/* @@? 17:41 Error Syntax error ESY167720: An array literal cannot contain omitted elements. */

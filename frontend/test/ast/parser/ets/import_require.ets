@@ -16,4 +16,4 @@
 import m /* @@ label1 */= require("mod")
 
 
-/* @@@ label1 Error Syntax error ESY0312: Importing by 'require' and 'import' assignment is not supported, use 'import * as ... from ...' form instead! */
+/* @@@ label1 Error Syntax error ESY0312: ArkTS does not support import assignments. Use an 'import ... from' declaration. */

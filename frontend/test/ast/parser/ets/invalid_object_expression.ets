@@ -21,7 +21,7 @@ let obj: Map<string, number> = {
 /* @@? 18:5 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 18:6 Error Syntax error ESY0228: Unexpected token, expected '('. */
 /* @@? 18:10 Error Syntax error ESY0230: Expected '{', got '.'. */
-/* @@? 18:10 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 18:10 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 18:10 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 18:10 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 18:10 Error Syntax error ESY0016: Unexpected token. */

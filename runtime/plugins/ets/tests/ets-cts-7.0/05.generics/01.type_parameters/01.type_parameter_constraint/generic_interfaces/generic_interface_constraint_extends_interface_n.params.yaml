@@ -15,21 +15,21 @@
 cases:
   - type: D<C>
     expected_out: |-
-      Semantic error ESE0228: Type argument 'C' should be a subtype of 'A' constraint
+      Semantic error ESE0228: Type argument 'C' does not satisfy constraint 'A'.
   - type: D<Object>
     expected_out: |- 
-      Semantic error ESE0228: Type argument 'Object' should be a subtype of 'A' constraint
+      Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'A'.
   - type: E<Object>
     expected_out: |- 
-      Semantic error ESE0228: Type argument 'Object' should be a subtype of 'A|C' constraint
+      Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'A|C'.
   - type: F<B, A>
     expected_out: |- 
-      Semantic error ESE0228: Type argument 'A' should be a subtype of 'B' constraint
+      Semantic error ESE0228: Type argument 'A' does not satisfy constraint 'B'.
   - type: F<C, A>
     expected_out: |- 
-      Semantic error ESE0228: Type argument 'A' should be a subtype of 'C' constraint
+      Semantic error ESE0228: Type argument 'A' does not satisfy constraint 'C'.
   - type: F<A, C>
     expected_out: |- 
-      Semantic error ESE0228: Type argument 'C' should be a subtype of 'A' constraint
+      Semantic error ESE0228: Type argument 'C' does not satisfy constraint 'A'.
 
 

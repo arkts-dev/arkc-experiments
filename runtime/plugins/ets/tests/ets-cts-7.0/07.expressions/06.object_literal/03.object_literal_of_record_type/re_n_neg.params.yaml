@@ -79,8 +79,8 @@ cases:
     - use: |-
           let a: Record<Error, string> = {} // CTE, wrong key type, Error is not allowed
       expected: |-
-          Semantic error ESE0228: Type argument 'Error' should be a subtype of
-          'Numeric|String|BaseEnum<Int>|BaseEnum<Long>|BaseEnum<String>|BaseEnum<Float>|BaseEnum<Double>|BaseEnum<Byte>|BaseEnum<Short>' constraint
+          Semantic error ESE0228: Type argument 'Error' does not satisfy constraint
+          'Numeric|String|BaseEnum<Int>|BaseEnum<Long>|BaseEnum<String>|BaseEnum<Float>|BaseEnum<Double>|BaseEnum<Byte>|BaseEnum<Short>'.
 
     - use: |-
           let a: Record<number, number> = {

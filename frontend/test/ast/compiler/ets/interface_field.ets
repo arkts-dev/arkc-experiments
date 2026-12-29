@@ -22,9 +22,9 @@ interface Todo {
         return {...todo, ...fieldToUpdate };
     }
 
-/* @@? 17:17 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:17 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 17:19 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 17:19 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:19 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 17:19 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 18:22 Error Syntax error ESY0038: Label must be followed by a loop statement. */
 /* @@? 18:22 Error Semantic error ESE0144: Type name 'string' used in the wrong context */

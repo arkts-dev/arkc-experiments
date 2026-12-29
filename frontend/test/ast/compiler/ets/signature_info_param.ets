@@ -19,7 +19,7 @@ function testInfo() : void {
 }
 
 /* @@? 17:34 Error Semantic error ESE0143: Unresolved reference intFunc */
-/* @@? 18:28 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 18:28 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 18:34 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 18:42 Error Syntax error ESY0230: Expected '=>', got ')'. */
 /* @@? 18:42 Error Syntax error ESY0227: Unexpected token ')'. */

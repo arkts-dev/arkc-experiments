@@ -17,7 +17,7 @@
 desc: Type parameters cannot appear on a constructor declaration.
 tags: [compile-only, negative]
 expected_out: |-
-    Syntax error ESY0330: Constructor should not have type parameters.
+    Syntax error ESY0330: A constructor cannot declare type parameters.
 ---*/
 
 class A<T extends Object> {

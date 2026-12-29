@@ -22,5 +22,5 @@ class A implements Inter {
     /* @@ label */n : number
 }
 
-/* @@@ label Error Semantic error ESE79074: Property 'n' must be optional in 'A', which is originally declared in 'Inter'. */
+/* @@@ label Error Semantic error ESE0319: Type 'Double' is not compatible with type 'Double|undefined' at property 'n' */
 /* @@? 18:5 Warning Warning W1030304: Optional properties can hide missing implementations. Declare accessors explicitly. */

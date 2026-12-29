@@ -15,14 +15,14 @@
 cases:
   - doc: Setter should have no implementation body
     error: |-
-      "Syntax error ESY0031: Getter and setter methods must be abstracts in the interface body."
+      "Syntax error ESY0031: Interface accessors must be abstract."
     decl: |-
       interface I {
         set text(s: string) { }
       }
   - doc: Getter should have no implementation body
     error: |-
-      "Syntax error ESY0031: Getter and setter methods must be abstracts in the interface body."
+      "Syntax error ESY0031: Interface accessors must be abstract."
     decl: |-
       interface I {
         get text(): string { }

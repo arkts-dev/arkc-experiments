@@ -17,5 +17,5 @@ class A<T extends A/* @@ label */<A<T>>>{}
 class C extends A/* @@ label1 */<A/* @@ label2 */<C>>{}
 /* A<C> does not satisfy the constraint due to invariance of T */
 
-/* @@@ label Error Semantic error ESE0228: Type argument 'A<T>' should be a subtype of 'A<A<A<T>>>' constraint */
-/* @@@ label1 Error Semantic error ESE0228: Type argument 'A<C>' should be a subtype of 'A<A<A<C>>>' constraint */
+/* @@@ label Error Semantic error ESE0228: Type argument 'A<T>' does not satisfy constraint 'A<A<A<T>>>'. */
+/* @@@ label1 Error Semantic error ESE0228: Type argument 'A<C>' does not satisfy constraint 'A<A<A<C>>>'. */

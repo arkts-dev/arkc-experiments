@@ -33,7 +33,7 @@ void BrokenTypeNode::Dump(ir::AstDumper *dumper) const
 
 void BrokenTypeNode::Dump(ir::SrcDumper *dumper) const
 {
-    dumper->Add(ERROR_TYPE);
+    dumper->Add("/* missing type */");
 }
 
 BrokenTypeNode *BrokenTypeNode::Clone(ArenaAllocator *const allocator, AstNode *const parent)

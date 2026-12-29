@@ -21,10 +21,6 @@ fatal:
   id: 21
   message: "Failed to compile from {} to {}"
 
-- name: DUMP_INVALID_EXT
-  id: 8
-  message: "--dump-ets-src-* option is valid only with ETS extension"
-
 - name: DUPLICATE_OUTPUT
   id: 82958
   message: "Multiple outputs target '{}'."
@@ -45,10 +41,6 @@ fatal:
   id: 16
   message: "Can't find prefix for '{}' in {}"
 
-- name: INVALID_ARKTSCONFIG
-  id: 13
-  message: "Invalid ArkTsConfig: {}"
-
 - name: INVALID_COMPILER_ARGUMENTS
   id: 142054
   message: "{}"
@@ -67,7 +59,7 @@ fatal:
 
 - name: MODULE_INVALID_EXT
   id: 7
-  message: "--module is not supported for this extension."
+  message: "ArkTS does not support '--module'."
 
 - name: NO_INPUT
   id: 3
@@ -97,13 +89,9 @@ fatal:
   id: 37346
   message: "Internal compiler error: precondition failed for {}."
 
-- name: PROJECT_EXT_NOT
-  id: 9
-  message: "Error: only '--extension=ets' is supported for project compilation mode."
-
 - name: PROJ_COMP_WITH_OUTPUT
   id: 6
-  message: "When compiling in project mode --output key is not needed"
+  message: "Project compilation does not accept '--output'."
 
 - name: PUBLISH_FAILED
   id: 57539
@@ -127,8 +115,7 @@ fatal:
 
 - name: UNKNOWN_EXT
   id: 10
-  message: "Unknown extension of sourcefile, set the '--extension' option or change the file extension (available options:
-    ets)"
+  message: "Expected an '.ets' source file, got '{}'. Use '--extension=ets' to specify the language."
 
 - name: UNRESOLVED_MODULE
   id: 14
@@ -153,7 +140,10 @@ fatal:
 graveyard:
 - 1
 - 5
+- 8
+- 9
 - 11
+- 13
 - 17
 - 24
 - 26

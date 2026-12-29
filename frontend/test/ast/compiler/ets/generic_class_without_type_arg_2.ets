@@ -21,4 +21,4 @@ function main(): void {
 }
 
 
-/* @@@ label Error Semantic error ESE0170: Type 'A<T>' is generic but type argument were not provided. */
+/* @@@ label Error Semantic error ESE0170: Generic type 'A<T>' requires type arguments. */

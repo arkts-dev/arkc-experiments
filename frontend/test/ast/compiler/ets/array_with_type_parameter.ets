@@ -86,8 +86,7 @@ function foo6<T>() {
 
 /* @@? 18:14 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 22:14 Error Semantic error ESE0292: This expression is not constructible. */
-/* @@? 23:5 Error Semantic error ESE0292: This expression is not constructible. */
-/* @@? 24:1 Error Syntax error ESY63526: Expression to initialize array element is missed. */
+/* @@? 23:13 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */
 /* @@? 31:14 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 35:14 Error Semantic error ESE0292: This expression is not constructible. */
 /* @@? 40:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */

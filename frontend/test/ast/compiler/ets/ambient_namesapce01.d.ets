@@ -19,4 +19,4 @@ namespace MySpace{
 }
 
 /* @@? 17:25 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
-/* @@? 18:14 Error Semantic error ESE0018: Native and Declare methods should have explicit return type. */
+/* @@? 18:14 Error Semantic error ESE0018: Native and ambient methods require an explicit return type. */

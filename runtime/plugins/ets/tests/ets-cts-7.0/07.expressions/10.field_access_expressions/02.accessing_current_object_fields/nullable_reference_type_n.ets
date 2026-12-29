@@ -18,7 +18,7 @@ desc: Access to field by nullable reference type
 assert: An expression must be a non-nullable reference type T to be used for Field Access. Otherwise, a compile-time error occurs.
 tags: [negative, compile-only]
 expected_out: |-
-    Syntax error ESY0306: Optional variable is deprecated and no longer supported.
+    Syntax error ESY0306: A variable declaration cannot use '?'.
 ---*/
 
 class A {

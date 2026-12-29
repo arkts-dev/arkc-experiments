@@ -16,23 +16,23 @@ cases:
   #0
   - case: { param: "",        expression: "constructor<in T>(p: T) {}"                     }
     stdout: |-
-      "Syntax error ESY0330: Constructor should not have type parameters."
+      "Syntax error ESY0330: A constructor cannot declare type parameters."
   #1
   - case: { param: "",        expression: "constructor(out T) {p: T}"                      }
     stdout: |-
-      "Syntax error ESY0194: Parameter declaration should have an explicit type annotation."
+      "Syntax error ESY0194: This parameter requires an explicit type."
   #2
   - case: { param: "",        expression: "f<in T>(p: T): int { return 10 }"               }
     stdout: |-
-      "Syntax error ESY0098: Variance modifier is not allowed here."
+      "Syntax error ESY0098: A variance modifier is not allowed here."
   #3
   - case: { param: "",        expression: "f<out T>(p: int): T { return p as T }"          }
     stdout: |-
-      "Syntax error ESY0098: Variance modifier is not allowed here."
+      "Syntax error ESY0098: A variance modifier is not allowed here."
   #4
   - case: { param: "",        expression: "f<in T1, out T2>(p: T1): T2 { return p as T2 }" }
     stdout: |-
-      "Syntax error ESY0098: Variance modifier is not allowed here."
+      "Syntax error ESY0098: A variance modifier is not allowed here."
   #5
   - case: { param: "<T>",     expression: "f(p: in T): T { return p }"                     }
     stdout: |-

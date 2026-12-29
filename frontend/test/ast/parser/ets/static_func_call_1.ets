@@ -19,4 +19,4 @@ class A {
 }
 
 
-/* @@@ label Error Semantic error ESE0173: Static property 'bar' must be accessed through it's class 'A' */
+/* @@@ label Error Semantic error ESE0173: Access static member 'bar' through class 'A'. */

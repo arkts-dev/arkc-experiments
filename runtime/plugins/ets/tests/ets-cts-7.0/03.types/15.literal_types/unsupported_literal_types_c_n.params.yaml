@@ -30,11 +30,11 @@ values:
 
   - type: "{ }"
     value: "{ }"
-    response: "Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly!"
+    response: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
 
   - type: "{ i: \"1\"}"
     value: "{ i: \"1\"}"
-    response: "Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly!"
+    response: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
 
   - type: "Types.Str"
     value: "Types.Str"

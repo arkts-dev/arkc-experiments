@@ -22,8 +22,6 @@ cases:
           }
       doc: cannot narrow down the parameter from writable to readonly form
       expected_out:
-          - 'Semantic error ESE0215: Class C cannot implement interface I because the declaration type for field f is
-            not compatible with the declaration type required by the interface.'
           - "Semantic error ESE0337: Cannot implement interface I: property 'f' must have a setter, but the
             implementation is readonly"
 
@@ -58,8 +56,7 @@ cases:
           }
       doc: incorrect field type
       expected_out:
-          - 'Semantic error ESE985118: Class member f with type Boolean in C cannot implement f with type Int property
-            from interface I because the implementing return type is not compatible with the interface return type.'
+          - "Semantic error ESE0319: Type 'Boolean' is not compatible with type 'Int' at property 'f'"
 
     - decl: |-
           interface I {

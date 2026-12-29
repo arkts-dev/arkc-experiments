@@ -27,5 +27,5 @@ function main() {
 }
 
 
-/* @@@ label Error Semantic error ESE0106: Bad operand type: multiple types left in the normalized union type (String|null). Unions are not allowed in binary expressions except equality. */
-/* @@@ label1 Error Semantic error ESE0106: Bad operand type: multiple types left in the normalized union type (String|null). Unions are not allowed in binary expressions except equality. */
+/* @@@ label Error Semantic error ESE0105: Operator '+' cannot be applied to types 'String|null' and 'Int|null'. */
+/* @@@ label1 Error Semantic error ESE0105: Operator '+' cannot be applied to types 'String|null' and 'String|null'. */

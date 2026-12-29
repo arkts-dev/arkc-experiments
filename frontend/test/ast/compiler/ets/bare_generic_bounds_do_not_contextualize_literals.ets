@@ -27,8 +27,8 @@ const array = /* @@ array */makeArray([1, 2]);
 const tuple = /* @@ tuple */makeTuple([1, 2]);
 const lambda = /* @@ lambda */makeLambda(x => x.length);
 
-/* @@@ numeric Error Semantic error ESE0228: Type argument 'Int' should be a subtype of 'Float' constraint */
+/* @@@ numeric Error Semantic error ESE0228: Type argument 'Int' does not satisfy constraint 'Float'. */
 /* @@@ composite Error Semantic error ESE0062: need to specify target type for class composite */
-/* @@@ array Error Semantic error ESE0228: Type argument 'Array<Int>' should be a subtype of 'Array<Float>' constraint */
-/* @@@ tuple Error Semantic error ESE0228: Type argument 'Array<Int>' should be a subtype of '[Float, Float]' constraint */
+/* @@@ array Error Semantic error ESE0228: Type argument 'Array<Int>' does not satisfy constraint 'Array<Float>'. */
+/* @@@ tuple Error Semantic error ESE0228: Type argument 'Array<Int>' does not satisfy constraint '[Float, Float]'. */
 /* @@@ lambda Error Semantic error ESE8745: Type parameter 'T' can not be inferred for the call to 'makeLambda'. Specify the type argument explicitly. */

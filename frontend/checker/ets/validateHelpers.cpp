@@ -182,8 +182,8 @@ static bool ValidateBinaryExpressionIdentifier(Checker *checker, ir::Identifier 
         // Declaration metadata becomes an arrow at the identifier value boundary.
         // Validate that resulting value there, rather than treating MethodType as
         // a runtime reference representation here.
-        if (!type->IsMethodType() && !checker->IsReferenceType(type)) {
-            std::ignore = checker->TypeError(ident, diagnostic::INSTANCEOF_NONOBJECT, {ident->Name()}, ident->Start());
+        if (!type->IsMethodType() && !checker->IsReferenceType(type) && !ContainsTypeError(type)) {
+            std::ignore = checker->TypeError(ident, diagnostic::INSTANCEOF_NONOBJECT, {type}, ident->Start());
         }
         isFinished = true;
     }

@@ -16,7 +16,7 @@ generic_types:
   #0
   - case: {decl: "class OneGeneric<T> {}", bad_param: "OneGeneric"}
     stdout: |-
-      "Semantic error ESE0170: Type 'OneGeneric<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'OneGeneric<T>' requires type arguments."
   #1
   - case: {decl: "class OneGeneric<T> {}", bad_param: "OneGeneric<Object, String>"}
     stdout: |-
@@ -24,7 +24,7 @@ generic_types:
   #2
   - case: {decl: "class TwoGenerics<T,U> {}", bad_param: "TwoGenerics"}
     stdout: |-
-      "Semantic error ESE0170: Type 'TwoGenerics<T,U>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'TwoGenerics<T,U>' requires type arguments."
   #3
   - case: {decl: "class TwoGenerics<T,U> {}", bad_param: "TwoGenerics<Object>"}
     stdout: |-
@@ -54,7 +54,7 @@ generic_types:
   #10
   - case: {decl: "interface OneGeneric<T> {}", bad_param: "OneGeneric"}
     stdout: |-
-      "Semantic error ESE0170: Type 'OneGeneric<T>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'OneGeneric<T>' requires type arguments."
   #11
   - case: {decl: "interface OneGeneric<T> {}", bad_param: "OneGeneric<Object, String>"}
     stdout: |-
@@ -62,7 +62,7 @@ generic_types:
   #12
   - case: {decl: "interface TwoGenerics<T,U> {}", bad_param: "TwoGenerics"}
     stdout: |-
-      "Semantic error ESE0170: Type 'TwoGenerics<T,U>' is generic but type argument were not provided."
+      "Semantic error ESE0170: Generic type 'TwoGenerics<T,U>' requires type arguments."
   #13
   - case: {decl: "interface TwoGenerics<T,U> {}", bad_param: "TwoGenerics<Object>"}
     stdout: |-

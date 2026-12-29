@@ -30,7 +30,7 @@ let {{kwd}} = 1;
 const {{kwd | upper}} = 2
 let {{kwd | capitalize}} = 3
 {% else %}
-//"var X" is guarded by syntax checker (ESY0297: 'var' keyword is not supported. Use 'let' instead.)
+//"var X" is guarded by syntax checker (ESY0297: Use 'let' instead of 'var'.)
 {%- endif %}
 
 {%- if kwd not in ['struct'] %}

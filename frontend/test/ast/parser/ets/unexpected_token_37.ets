@@ -21,7 +21,7 @@
 }
 
 
-/* @@@ label Error Syntax error ESY0039: A try statement should contain either finally clause or at least one catch clause. */
+/* @@@ label Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */
 /* @@@ label1 Error Syntax error ESY0230: Expected '{', got 'identification literal'. */
 /* @@@ label2 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@@ label2 Error Syntax error ESY0227: Unexpected token ':'. */

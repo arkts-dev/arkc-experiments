@@ -18,7 +18,7 @@ limitations under the License.
 /*---
 desc: Implementing class has same name but different type field inherited from superclass.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE985118: Class member code_ with type String in MyCL cannot implement code_ with type Int property from interface I because the implementing return type is not compatible with the interface return type."
+expected_out: "Semantic error ESE0319: Type 'String' is not compatible with type 'Int' at property 'code_'"
 test_suffix: "{{modifier}}"
 ---*/
 

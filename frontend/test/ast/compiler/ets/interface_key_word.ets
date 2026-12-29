@@ -24,7 +24,7 @@ interface I {
 }
 
 
-/* @@? 20:5 Error Syntax error ESY81515: Constructor signatures are not supported in interfaces, use methods instead! */
+/* @@? 20:5 Error Syntax error ESY81515: Interfaces cannot declare constructor signatures. */
 /* @@? 20:5 Error Syntax error ESY0224: Identifier expected, got 'new'. */
 /* @@? 20:9 Error Syntax error ESY0119: Interface fields must have type annotation. */
 /* @@? 20:11 Error Syntax error ESY0138: Invalid Type. */

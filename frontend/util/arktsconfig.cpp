@@ -33,10 +33,9 @@ bool ArkTsConfig::Check(bool cond, const diagnostic::DiagnosticKind &diag,
                         const util::DiagnosticMessageParams &params) const
 {
     if (!cond) {
-        diagnosticEngine_.LogDiagnostic(diag, params);
-        return false;
+        diagnosticEngine_.InsertLog(std::make_shared<util::Diagnostic>(diagnosticPath_, diag, params));
     }
-    return true;
+    return cond;
 }
 
 static bool IsAbsolute(const std::string &path)
@@ -114,7 +113,7 @@ bool ArkTsConfig::ParsePaths(const JsonObject::JsonObjPointer *options)
             return false;
         }
 
-        if (!Check(!values->empty(), diagnostic::EMPTY_ARRAY_SUBSTITOTIONS, {key})) {
+        if (!Check(!values->empty(), diagnostic::EMPTY_PATH_SUBSTITUTIONS, {key})) {
             return false;
         }
 
@@ -151,8 +150,8 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
     }
 
     auto langValue = data->get()->GetValue<JsonObject::StringT>(LANGUAGE);
-    const auto &diagParams = util::DiagnosticMessageParams {LANGUAGE, key, "[ets]"};
-    if (!Check(langValue == nullptr || *langValue == "ets", diagnostic::INVALID_LANGUAGE, diagParams)) {
+    if (!Check(!data->get()->HasKey(LANGUAGE) || (langValue != nullptr && *langValue == "ets"),
+               diagnostic::INVALID_LANGUAGE, {key})) {
         return false;
     }
 
@@ -188,7 +187,7 @@ bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::Json
 
     auto res = dependenciesMap.try_emplace(key, normalizedPath, std::move(ohmUrlValue), std::move(mainFileValue),
                                            ParseStringArray(data, ALIAS), std::move(declarations));
-    return Check(res.second, diagnostic::DUPLICATED_DEPENDENCIES, {normalizedPath, key});
+    return Check(res.second, diagnostic::DUPLICATED_DEPENDENCIES, {key});
 }
 
 bool ArkTsConfig::ParseDependencies(const JsonObject::JsonObjPointer *options,
@@ -342,8 +341,14 @@ bool ArkTsConfig::Parse()
     isParsed_ = true;
     // Each config has at most one base. Resolve that chain before applying
     // options so a cycle cannot recurse or leave a partially inherited config.
-    std::vector<std::pair<std::string, std::unique_ptr<JsonObject>>> configs;
+    struct Input {
+        std::string file;
+        std::string directory;
+        std::unique_ptr<JsonObject> config;
+    };
+    std::vector<Input> configs;
     std::unordered_set<std::string> visited;
+    diagnosticPath_ = configPath_;
     auto path = ark::os::GetAbsolutePath(configPath_);
     if (!Check(!path.empty(), diagnostic::FAILED_TO_OPEN_FILE, {configPath_})) {
         return false;
@@ -356,7 +361,8 @@ bool ArkTsConfig::Parse()
         if (!text) {
             return false;
         }
-        const auto &[dir, config] = configs.emplace_back(ParentPath(path), std::make_unique<JsonObject>(*text));
+        configs.push_back({diagnosticPath_, ParentPath(path), std::make_unique<JsonObject>(*text)});
+        const auto &config = configs.back().config;
         if (!Check(config->IsValid(), diagnostic::INVALID_JSON, {})) {
             return false;
         }
@@ -368,17 +374,19 @@ bool ArkTsConfig::Parse()
         if (!Check(base != nullptr && !base->empty(), diagnostic::INVALID_JSON_TYPE, {EXTENDS, "non-empty string"})) {
             return false;
         }
-        path = ark::os::GetAbsolutePath(ResolveConfigLocation(*base, dir));
+        path = ark::os::GetAbsolutePath(ResolveConfigLocation(*base, configs.back().directory));
         if (!Check(!path.empty(), diagnostic::UNRESOLVABLE_CONFIG_PATH, {*base})) {
             return false;
         }
+        diagnosticPath_ = path;
 #else
         break;
 #endif
     }
 
     for (auto it = configs.rbegin(); it != configs.rend(); ++it) {
-        const auto &[dir, config] = *it;
+        const auto &[file, dir, config] = *it;
+        diagnosticPath_ = file;
         if ((config->HasKey(COMPILER_OPTIONS) && !ParseCompilerOptions(dir, config.get())) ||
             !ParseFileList(*config, dir, FILES, files_)) {
             return false;
@@ -389,6 +397,7 @@ bool ArkTsConfig::Parse()
         }
 #endif
     }
+    diagnosticPath_.clear();
     return true;
 }
 

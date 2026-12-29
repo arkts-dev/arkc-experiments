@@ -53,7 +53,7 @@ cases:
       }
     params: override-incompatible return type
     expected_out: |-
-      "Semantic error ESE0141: Class member foo with type Array<Derived> in Derived cannot override foo with type Array<Base> field from class Base because the overriding return type is not compatible with the other return type."
+      "Semantic error ESE0141: 'Derived.foo' returns 'Array<Derived>', incompatible with the base method 'Base.foo' returning 'Array<Base>'."
 #3
   - base: |-
       foo(): Array<Derived> {
@@ -67,4 +67,4 @@ cases:
       }
     params: override-incompatible return type
     expected_out: |-
-      "Semantic error ESE0141: Class member foo with type Array<Base> in Derived cannot override foo with type Array<Derived> field from class Base because the overriding return type is not compatible with the other return type."
+      "Semantic error ESE0141: 'Derived.foo' returns 'Array<Base>', incompatible with the base method 'Base.foo' returning 'Array<Derived>'."

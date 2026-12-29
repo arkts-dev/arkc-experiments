@@ -18,4 +18,4 @@ function main() {
 }
 
 
-/* @@@ label Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@@ label Error Syntax error ESY0194: This parameter requires an explicit type. */

@@ -160,8 +160,7 @@ private:
     bool CallPandArgParser(const std::vector<std::string> &args);
     bool ParseInputOutput();
     bool DetermineExtension();
-    bool ProcessEtsSpecificOptions();
-    std::optional<std::unique_ptr<ArkTsConfig>> ParseArktsConfig();
+    bool ParseArktsConfig();
     void InitCompilerOptions();
     void InitAstVerifierOptions();
     void InitializeWarnings();

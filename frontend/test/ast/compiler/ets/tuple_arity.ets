@@ -47,7 +47,7 @@ function shorten(xs: readonly [string, boolean]): readonly [string] {
 /* @@? 26:20 Error Semantic error ESE0318: Type '[Int, Int]' cannot be assigned to type '[Int]' */
 /* @@? 27:26 Error Semantic error ESE0318: Type '[Int, Int]' cannot be assigned to type 'Tuple1<Int>' */
 /* @@? 28:17 Error Semantic error ESE0318: Type '[Int, Int]' cannot be assigned to type '[]' */
-/* @@? 29:5 Error Semantic error ESE0228: Type argument '[Int, Int]' should be a subtype of '[Int]' constraint */
+/* @@? 29:5 Error Semantic error ESE0228: Type argument '[Int, Int]' does not satisfy constraint '[Int]'. */
 /* @@? 30:5 Error Semantic error ESE0127: No matching call signature for direct([Int, Int]) */
 /* @@? 31:5 Error Semantic error ESE0127: No matching call signature for ([Int, Int]) */
 /* @@? 32:5 Error Semantic error ESE0127: No matching construct signature for tuple_arity.Item([Int, Int]) */

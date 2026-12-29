@@ -33,9 +33,9 @@ let anyResult = fooNonNullAnyGen<Object | undefined>(new Object());
 
 function main(): void {}
 
-/* @@? 24:1 Error Semantic error ESE0228: Type argument 'undefined' should be a subtype of 'Object' constraint */
-/* @@? 25:1 Error Semantic error ESE0228: Type argument 'null' should be a subtype of 'Object' constraint */
-/* @@? 28:1 Error Semantic error ESE0228: Type argument 'Object|undefined' should be a subtype of 'Object' constraint */
-/* @@? 29:9 Error Semantic error ESE0228: Type argument 'Object|undefined' should be a subtype of 'Object' constraint */
-/* @@? 31:1 Error Semantic error ESE0228: Type argument 'Object|undefined' should be a subtype of 'NonNullable<Any>' constraint */
-/* @@? 32:17 Error Semantic error ESE0228: Type argument 'Object|undefined' should be a subtype of 'NonNullable<Any>' constraint */
+/* @@? 24:1 Error Semantic error ESE0228: Type argument 'undefined' does not satisfy constraint 'Object'. */
+/* @@? 25:1 Error Semantic error ESE0228: Type argument 'null' does not satisfy constraint 'Object'. */
+/* @@? 28:1 Error Semantic error ESE0228: Type argument 'Object|undefined' does not satisfy constraint 'Object'. */
+/* @@? 29:9 Error Semantic error ESE0228: Type argument 'Object|undefined' does not satisfy constraint 'Object'. */
+/* @@? 31:1 Error Semantic error ESE0228: Type argument 'Object|undefined' does not satisfy constraint 'NonNullable<Any>'. */
+/* @@? 32:17 Error Semantic error ESE0228: Type argument 'Object|undefined' does not satisfy constraint 'NonNullable<Any>'. */

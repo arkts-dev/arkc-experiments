@@ -21,8 +21,7 @@ desc: >-
     Otherwise, a compile-time error occurs.
 tags: [compile-only, negative]
 expected_out: >-
-  Semantic error ESE985118: Class member f with type B1 in CC1 cannot implement f with type B2 property from interface II2
-  because the implementing return type is not compatible with the interface return type.
+  Semantic error ESE0319: Type 'B1' is not compatible with type 'B2' at property 'f'
 ---*/
 
 // Two unrelated interfaces

@@ -15,5 +15,4 @@
 // Int[1,2,3,4,5]
 let a: number = new Int[1
 
-/* @@? 19:95 Error Syntax error ESY0230: Expected ']', got 'end of stream'. */
-/* @@? 19:95 Error Syntax error ESY63526: Expression to initialize array element is missed. */
+/* @@? 18:79 Error Syntax error ESY0230: Expected ']', got 'end of stream'. */

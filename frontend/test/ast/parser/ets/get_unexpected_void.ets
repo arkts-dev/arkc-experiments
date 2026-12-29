@@ -18,5 +18,5 @@ class SomeClass {
 }
 
 
-/* @@? 17:5 Error Syntax error ESY0221: The special predefined method '$_get' should have exactly one required parameter. */
-/* @@? 17:11 Error Semantic error ESE0093: 'The special predefined method '$_get' shouldn't have void return type. */
+/* @@? 17:5 Error Syntax error ESY0221: Method '$_get' must have exactly one required parameter. */
+/* @@? 17:11 Error Semantic error ESE0093: Method '$_get' must return a value. */

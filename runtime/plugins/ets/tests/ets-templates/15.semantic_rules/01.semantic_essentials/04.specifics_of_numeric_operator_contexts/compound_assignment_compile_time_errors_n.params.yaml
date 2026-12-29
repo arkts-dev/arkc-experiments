@@ -64,13 +64,11 @@ cases:
           - 'let a: int | undefined = undefined'
       operation: 'a += 5'
       expected_out:
-          'Semantic error ESE0106: Bad operand type: multiple types left in the normalized union type (Int|undefined).
-          Unions are not allowed in binary expressions except equality.'
+          "Semantic error ESE0105: Operator '+=' cannot be applied to types 'Int|undefined' and 'Int'."
 
     - description: 'Cannot use compound assignment with potentially null variable'
       declarations:
           - 'let a: int | null = null'
       operation: 'a += 5'
       expected_out:
-          'Semantic error ESE0106: Bad operand type: multiple types left in the normalized union type (Int|null). Unions
-          are not allowed in binary expressions except equality.'
+          "Semantic error ESE0105: Operator '+=' cannot be applied to types 'Int|null' and 'Int'."

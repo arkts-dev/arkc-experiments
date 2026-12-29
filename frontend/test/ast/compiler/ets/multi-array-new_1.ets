@@ -19,5 +19,4 @@ function main(): void {
   a = new Number[A.length + 2.][4][A.length + 3.00001];
 }
 
-/* @@? 19:7 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'FixedArray<FixedArray<FixedArray<Double>>>' */
-/* @@? 19:55 Error Syntax error ESY63526: Expression to initialize array element is missed. */
+/* @@? 19:32 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */

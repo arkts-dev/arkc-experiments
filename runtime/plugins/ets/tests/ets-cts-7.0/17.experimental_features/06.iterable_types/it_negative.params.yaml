@@ -41,7 +41,7 @@ cases:
               res += x
           }
           arktest.assertEQ(res, 'abc')
-      expected_out: "Syntax error ESY0220: The special predefined method '$_iterator' cannot be asynchronous."
+      expected_out: "Syntax error ESY0220: Method '$_iterator' cannot be async."
        
     # example from the spec, static
     - decl: |-

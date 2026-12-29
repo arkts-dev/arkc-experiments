@@ -17,7 +17,7 @@ limitations under the License.
 desc: >-
     A compile-time error occurs if a field modifier is used more than once in a field declaration.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0115: Duplicated modifier is not allowed."
+expected_out: "Syntax error ESY0115: Duplicate modifier 'static'."
 ---*/
 
 class A {

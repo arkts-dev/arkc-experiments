@@ -92,7 +92,7 @@ cases:
           class A {
               final abstract meth(s: string, n: number): string;  // CTE
           }
-      expected_out: "Semantic error ESE0190: A is not abstract and does not override abstract method meth(s: String, n: Double): String in A"
+      expected_out: "Semantic error ESE0047: Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier."
 
     # final cannot be abstract
     - decl: |-
@@ -102,7 +102,7 @@ cases:
           class B extends A {
               final abstract meth(s: string, n: number): string;  // CTE
           }
-      expected_out: "Semantic error ESE0190: B is not abstract and does not override abstract method meth(s: String, n: Double): String in B"
+      expected_out: "Semantic error ESE0190: B is not abstract and does not override abstract method meth(s: String, n: Double): String in A"
 
     # final cannot be static
     - decl: |-

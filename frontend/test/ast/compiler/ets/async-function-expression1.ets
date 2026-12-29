@@ -48,8 +48,8 @@ function relationalStoreCustomDirTest() {
 }
 
 /* @@? 17:5 Error Semantic error ESE0143: Unresolved reference it */
-/* @@? 17:14 Error Syntax error ESY0320: Function expressions are not supported, use arrow functions instead */
+/* @@? 17:14 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
 /* @@? 19:5 Error Semantic error ESE0143: Unresolved reference it */
-/* @@? 19:14 Error Syntax error ESY0320: Function expressions are not supported, use arrow functions instead */
+/* @@? 19:14 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
 /* @@? 31:5 Error Semantic error ESE0143: Unresolved reference it */
-/* @@? 31:14 Error Syntax error ESY0320: Function expressions are not supported, use arrow functions instead */
+/* @@? 31:14 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */

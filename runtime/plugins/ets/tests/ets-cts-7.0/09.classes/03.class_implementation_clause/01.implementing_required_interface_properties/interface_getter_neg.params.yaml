@@ -33,8 +33,7 @@ cases:
           }
       doc: incorrect field type
       expected_out:
-          - 'Semantic error ESE985118: Class member f with type Boolean in C cannot implement f with type Int property
-            from interface I because the implementing return type is not compatible with the interface return type.'
+          - "Semantic error ESE0319: Type 'Boolean' is not compatible with type 'Int' at property 'f'"
 
     - decl: |-
           interface I {

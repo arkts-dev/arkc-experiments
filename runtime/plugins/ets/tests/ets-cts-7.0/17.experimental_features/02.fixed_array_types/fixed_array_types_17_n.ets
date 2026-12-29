@@ -18,7 +18,7 @@ desc: FixedArray requires generic type parameter
 tags:
 - negative
 - compile-only
-expected_out: "Semantic error ESE0170: Type 'Array<T>' is generic but type argument were not provided."
+expected_out: "Semantic error ESE0170: Generic type 'Array<T>' requires type arguments."
 ---*/
 
 function main(): void {

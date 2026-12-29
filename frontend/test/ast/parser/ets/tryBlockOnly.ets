@@ -20,4 +20,4 @@ function main() : int {
 }
 
 
-/* @@@ label Error Syntax error ESY0039: A try statement should contain either finally clause or at least one catch clause. */
+/* @@@ label Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */

@@ -21,7 +21,6 @@
 #include "ir/ets/destructuring.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -811,6 +810,42 @@ void Parser::ParseArgumentsNewExpression(ArenaVector<ir::Expression *> &argument
     }
 }
 
+// The opening '[' follows the element type and has already been consumed.
+ir::Expression *Parser::ParseNewArrayExpression(lexer::SourcePosition start, ir::TypeNode *element)
+{
+    using TT = lexer::TokenType;
+    const auto &token = Lexer()->GetToken();
+    auto *size = ParseExpression();
+    const auto sizeEnd = token.End();
+    const bool closed = token.Type() == TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET;
+    ExpectToken(TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
+
+    const bool multiple = token.Type() == TT::PUNCTUATOR_LEFT_SQUARE_BRACKET;
+    if (multiple) {
+        LogError(diagnostic::MULTIDIM_ARRAY_NOT_SUPPORTED);
+        while (Lexer()->TryEatTokenType(TT::PUNCTUATOR_LEFT_SQUARE_BRACKET)) {
+            ParseExpression();
+            ExpectToken(TT::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
+        }
+    }
+
+    if (!Lexer()->TryEatTokenType(TT::PUNCTUATOR_LEFT_PARENTHESIS)) {
+        if (closed && !multiple) {
+            LogError(diagnostic::CANNOT_INITIALIZE_ARRAY, {}, sizeEnd);
+        }
+        return AllocBrokenExpression({start, token.Start()});
+    }
+    auto *initializer = ParseExpression();
+    const auto end = token.End();
+    ExpectToken(TT::PUNCTUATOR_RIGHT_PARENTHESIS);
+    if (!closed || multiple) {
+        return AllocBrokenExpression({start, end});
+    }
+    auto *array = AllocNode<ir::NewArrayInstanceExpression>(element, size, initializer);
+    array->SetRange({start, end});
+    return array;
+}
+
 ir::Expression *Parser::ParseNewExpression()
 {
     lexer::SourcePosition start = Lexer()->GetToken().Start();
@@ -823,36 +858,8 @@ ir::Expression *Parser::ParseNewExpression()
     auto typeReference = ParseTypeAnnotation(&options);
     ES2PANDA_ASSERT(typeReference != nullptr);
 
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
-        ArenaVector<ir::Expression *> dimensions(Allocator()->Adapter());
-
-        do {
-            Lexer()->NextToken();
-            dimensions.push_back(ParseExpression());
-            ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET);
-        } while (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET);
-
-        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-            Lexer()->NextToken();
-            ir::Expression *initializer = ParseExpression();
-
-            auto endLoc = Lexer()->GetToken().End();
-            ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-
-            if (dimensions.size() == 1) {
-                auto *arrInstance =
-                    AllocNode<ir::NewArrayInstanceExpression>(typeReference, dimensions[0], initializer);
-                arrInstance->SetRange({start, endLoc});
-                return arrInstance;
-            }
-            LogError(diagnostic::MULTIDIM_ARRAY_NOT_SUPPORTED);
-            auto *multiArray = AllocNode<ir::NewMultiDimArrayInstanceExpression>(typeReference, std::move(dimensions));
-            ES2PANDA_ASSERT(multiArray != nullptr);
-            multiArray->SetRange({start, endLoc});
-            return multiArray;
-        }
-
-        LogError(diagnostic::CANNOT_INITIALIZE_ARRAY);
+    if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET)) {
+        return ParseNewArrayExpression(start, typeReference);
     }
 
     ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
@@ -867,6 +874,9 @@ ir::Expression *Parser::ParseNewExpression()
 
 ir::Expression *Parser::ParseAsyncExpression()
 {
+    if (InAmbientContext()) {
+        LogError(diagnostic::ASYNC_IN_AMBIENT_CONTEXT);
+    }
     Lexer()->NextToken();  // eat 'async'
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_FUNCTION) {
         LogError(diagnostic::FUNC_EXPR);

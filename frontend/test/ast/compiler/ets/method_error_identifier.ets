@@ -25,6 +25,6 @@ class BindFuncExpr {
 /* @@? 16:6 Error Syntax error ESY0227: Unexpected token 'function'. */
 /* @@? 16:15 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 19:5 Error Syntax error ESY0227: Unexpected token 'let'. */
-/* @@? 19:21 Error Syntax error ESY0320: Function expressions are not supported, use arrow functions instead */
+/* @@? 19:21 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
 /* @@? 20:5 Error Semantic error ESE0351: Variable 'callback1' has already been declared. */
-/* @@? 20:30 Error Syntax error ESY0320: Function expressions are not supported, use arrow functions instead */
+/* @@? 20:30 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */

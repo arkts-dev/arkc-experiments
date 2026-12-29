@@ -44,7 +44,6 @@ namespace ark::es2panda::checker {
 
 // Operands are checked at the entry point; keep source and unboxed types together.
 struct BinaryOperatorContext final {
-    ir::Expression *left;
     ir::Expression *right;
     lexer::TokenType operationType;
     lexer::SourcePosition pos;
@@ -56,27 +55,11 @@ struct BinaryOperatorContext final {
 
 enum class NumericOperatorKind { MULTIPLICATIVE, EXPONENTIATION, ADDITIVE, SHIFT, BITWISE };
 
-static void LogOperatorCannotBeApplied(Checker *checker, lexer::TokenType op, Type *typeL, Type *typeR,
-                                       lexer::SourcePosition pos)
+static Type *InvalidOperands(Checker *checker, BinaryOperatorContext const &op)
 {
-    checker->LogError(diagnostic::BINOP_INVALID_TYPE, {TokenToString(op), typeL, typeR}, pos);
-}
-
-static inline void RepairTypeErrorsInOperands(Type **left, Type **right)
-{
-    if (IsTypeError(*left)) {
-        *left = *right;
-    }
-    if (IsTypeError(*right)) {
-        *right = *left;
-    }
-}
-
-static inline void RepairTypeErrorWithDefault(Type **type, Type *dflt)
-{
-    if (IsTypeError(*type)) {
-        *type = dflt;
-    }
+    checker->LogError(diagnostic::BINOP_INVALID_TYPE, {TokenToString(op.operationType), op.leftType, op.rightType},
+                      op.pos);
+    return checker->GlobalTypeError();
 }
 
 static bool IsNegativeBigIntLiteralExpression(const ir::Expression *expr)
@@ -142,25 +125,10 @@ static Type *GetShiftOperandType(Checker *checker, Type *type)
     return const_cast<Type *>(bound);
 }
 
-static bool CheckBinaryPlusMultDivOperandsForUnionType(Checker *checker, const Type *leftType, const Type *rightType,
-                                                       const ir::Expression *left, const ir::Expression *right)
-{
-    if (leftType->IsUnionType()) {
-        checker->LogError(diagnostic::BINOP_ON_UNION, {leftType}, left->Start());
-        return false;
-    }
-    if (rightType->IsUnionType()) {
-        checker->LogError(diagnostic::BINOP_ON_UNION, {rightType}, right->Start());
-        return false;
-    }
-    return true;
-}
-
 static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext &op, NumericOperatorKind kind)
 {
     if (op.leftType->IsUnionType() || op.rightType->IsUnionType()) {
-        checker->LogError(diagnostic::BINOP_UNION, {}, op.pos);
-        return checker->GlobalTypeError();
+        return InvalidOperands(checker, op);
     }
     if (kind == NumericOperatorKind::BITWISE &&
         CheckOpArgsTypeEq(checker, op.unboxedL, op.unboxedR, checker->GlobalBooleanType())) {
@@ -186,45 +154,28 @@ static Type *CheckIntegralOperator(Checker *checker, const BinaryOperatorContext
     return checker->GetBitwiseOperandType(promotedType);
 }
 
-static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, NumericOperatorKind kind)
+static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext const &op, NumericOperatorKind kind)
 {
+    if (IsTypeError(op.leftType) || IsTypeError(op.rightType)) {
+        return checker->GlobalTypeError();
+    }
     if (op.leftType->IsBigIntType() && op.rightType->IsBigIntType() &&
         op.operationType != lexer::TokenType::PUNCTUATOR_UNSIGNED_RIGHT_SHIFT) {
         return checker->GlobalBigIntType();
     }
-    if (kind == NumericOperatorKind::SHIFT) {
-        RepairTypeErrorWithDefault(&op.leftType, checker->GlobalIntBuiltinType());
-        RepairTypeErrorWithDefault(&op.rightType, checker->GlobalIntBuiltinType());
-        RepairTypeErrorWithDefault(&op.unboxedL, checker->GlobalIntType());
-        RepairTypeErrorWithDefault(&op.unboxedR, checker->GlobalIntType());
-    } else {
-        RepairTypeErrorsInOperands(&op.leftType, &op.rightType);
-        RepairTypeErrorsInOperands(&op.unboxedL, &op.unboxedR);
-        ERROR_TYPE_CHECK(checker, op.leftType, return checker->GlobalTypeError());
-    }
     if (kind == NumericOperatorKind::SHIFT || kind == NumericOperatorKind::BITWISE) {
         return CheckIntegralOperator(checker, op, kind);
     }
-    if (kind == NumericOperatorKind::ADDITIVE) {
-        if (op.leftType->IsStringType() || op.rightType->IsStringType()) {
-            if (op.operationType == lexer::TokenType::PUNCTUATOR_MINUS ||
-                op.operationType == lexer::TokenType::PUNCTUATOR_MINUS_EQUAL) {
-                checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
-                return checker->GlobalTypeError();
-            }
-            return checker->GlobalBuiltinStringType();
-        }
-        if (!CheckBinaryPlusMultDivOperandsForUnionType(checker, op.leftType, op.rightType, op.left, op.right)) {
+    if (kind == NumericOperatorKind::ADDITIVE && (op.leftType->IsStringType() || op.rightType->IsStringType())) {
+        if (op.operationType == lexer::TokenType::PUNCTUATOR_MINUS ||
+            op.operationType == lexer::TokenType::PUNCTUATOR_MINUS_EQUAL) {
+            checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
             return checker->GlobalTypeError();
         }
+        return checker->GlobalBuiltinStringType();
     }
-    if (kind == NumericOperatorKind::EXPONENTIATION && IsNegativeBigIntLiteralExpression(op.right)) {
-        checker->LogError(diagnostic::EXPONENTIATION_BIGINT_NEGATIVE_EXPONENT, {}, op.right->Start());
-        return checker->GlobalTypeError();
-    }
-    if (kind == NumericOperatorKind::MULTIPLICATIVE &&
-        !CheckBinaryPlusMultDivOperandsForUnionType(checker, op.leftType, op.rightType, op.left, op.right)) {
-        return checker->GlobalTypeError();
+    if (kind != NumericOperatorKind::EXPONENTIATION && (op.leftType->IsUnionType() || op.rightType->IsUnionType())) {
+        return InvalidOperands(checker, op);
     }
     if (kind == NumericOperatorKind::EXPONENTIATION) {
         if (checker->CheckIfNumeric(op.leftType) && checker->CheckIfNumeric(op.rightType)) {
@@ -249,9 +200,7 @@ static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, Nu
             checker->LogError(diagnostic::OP_NONNUMERIC, {}, op.pos);
             break;
         case NumericOperatorKind::EXPONENTIATION:
-            if (op.operationType == lexer::TokenType::PUNCTUATOR_EXPONENTIATION) {
-                checker->LogError(diagnostic::EXPONENTIATION_TYPE_LIMITATION, {}, op.pos);
-            }
+            checker->LogError(diagnostic::EXPONENTIATION_TYPE_LIMITATION, {}, op.pos);
             break;
         default:
             ES2PANDA_UNREACHABLE();
@@ -262,12 +211,11 @@ static Type *CheckNumericOperator(Checker *checker, BinaryOperatorContext op, Nu
 static Type *GetLogicalResult(Checker *checker, Type *leftValue, Type *rightValue, bool returnsTruthyLeft,
                               std::optional<bool> takeRight)
 {
-    auto *leftType = leftValue;
-    auto *rightType = rightValue;
-    RepairTypeErrorsInOperands(&leftType, &rightType);
-    ERROR_TYPE_CHECK(checker, leftType, return checker->GlobalTypeError());
+    if (IsTypeError(leftValue) || IsTypeError(rightValue)) {
+        return checker->GlobalTypeError();
+    }
     if (takeRight.has_value()) {
-        return *takeRight ? rightType : leftType;
+        return *takeRight ? rightValue : leftValue;
     }
     // Logical selection preserves values. In particular a Double literal must
     // not acquire the other operand's Int/Long type (or change its truth value).
@@ -328,8 +276,7 @@ static Type *ComparisonType(Checker *checker, BinaryOperatorContext const &op)
         return checker->GlobalBigIntType();
     }
     if (left->IsUnionType() || right->IsUnionType()) {
-        checker->LogError(diagnostic::BINOP_UNION, {}, op.pos);
-        return checker->GlobalTypeError();
+        return InvalidOperands(checker, op);
     }
     auto *stringType = checker->GlobalBuiltinStringType();
     auto *relation = checker->Relation();
@@ -337,8 +284,7 @@ static Type *ComparisonType(Checker *checker, BinaryOperatorContext const &op)
         relation->IsSubtypeOf(right, stringType)) {
         return stringType;
     }
-    LogOperatorCannotBeApplied(checker, op.operationType, left, right, op.pos);
-    return checker->GlobalTypeError();
+    return InvalidOperands(checker, op);
 }
 
 static std::tuple<Type *, Type *> CheckBinaryOperatorInstanceOf(Checker *checker, const ir::Expression *right,
@@ -424,8 +370,7 @@ static std::optional<NumericOperatorKind> NumericOperatorKindForToken(lexer::Tok
     }
 }
 
-// CC-OFFNXT(G.FUN.01, huge_method) solid logic
-static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, BinaryOperatorContext op)
+static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, BinaryOperatorContext const &op)
 {
     if (op.operationType == lexer::TokenType::KEYW_INSTANCEOF) {
         return CheckBinaryOperatorInstanceOf(checker, op.right, op.leftType, op.rightType);
@@ -433,9 +378,6 @@ static std::tuple<Type *, Type *> CheckArithmeticOperations(Checker *checker, Bi
 
     if (auto kind = NumericOperatorKindForToken(op.operationType); kind.has_value()) {
         auto *type = CheckNumericOperator(checker, op, *kind);
-        if (type == nullptr) {
-            return {op.leftType, op.rightType};
-        }
         if (type->IsPrimitiveType()) {
             type = checker->MaybeBoxType(type);
         }
@@ -459,7 +401,6 @@ static bool CanContextualizeIntegerLiteral(Checker *checker, Type const *target,
 template <typename Operator>
 static std::tuple<Type *, Type *> CheckEagerOperator(Checker *checker, Operator *expr, Type *leftType)
 {
-    auto *left = expr->Left();
     auto *right = expr->Right();
     auto op = expr->OperatorType();
     auto pos = expr->Start();
@@ -470,9 +411,9 @@ static std::tuple<Type *, Type *> CheckEagerOperator(Checker *checker, Operator 
         checker->LogError(diagnostic::EXPONENTIATION_BIGINT_NEGATIVE_EXPONENT, {}, right->Start());
         return {checker->GlobalTypeError(), checker->GlobalTypeError()};
     }
-    return CheckArithmeticOperations(checker, {left, right, op, pos, leftType, rightType,
-                                               checker->MaybeUnboxInRelation(leftType),
-                                               checker->MaybeUnboxInRelation(rightType)});
+    return CheckArithmeticOperations(checker,
+                                     {right, op, pos, leftType, rightType, checker->MaybeUnboxInRelation(leftType),
+                                      checker->MaybeUnboxInRelation(rightType)});
 }
 
 Type *Checker::CheckCompoundOperation(ir::AssignmentExpression *expr, Type *leftType)

@@ -16,7 +16,7 @@
 /*---
 desc: Ensuring that method override in subclasses keeps union return types unchanged.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0141: Class member methodOne with type String in Derived cannot override methodOne with type Double field from class Base because the overriding return type is not compatible with the other return type."
+expected_out: "Semantic error ESE0141: 'Derived.methodOne' returns 'String', incompatible with the base method 'Base.methodOne' returning 'Double'."
 ---*/
 
 class Base {

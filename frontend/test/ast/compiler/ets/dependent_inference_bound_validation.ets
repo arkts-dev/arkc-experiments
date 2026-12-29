@@ -21,5 +21,5 @@ function main(): void {
     /* @@ chained */chainedInference(7, "last", 9);
 }
 
-/* @@@ bounded Error Semantic error ESE0228: Type argument 'String|Int' should be a subtype of 'Double' constraint */
-/* @@@ chained Error Semantic error ESE0228: Type argument 'Int|String' should be a subtype of 'Double' constraint */
+/* @@@ bounded Error Semantic error ESE0228: Type argument 'String|Int' does not satisfy constraint 'Double'. */
+/* @@@ chained Error Semantic error ESE0228: Type argument 'Int|String' does not satisfy constraint 'Double'. */

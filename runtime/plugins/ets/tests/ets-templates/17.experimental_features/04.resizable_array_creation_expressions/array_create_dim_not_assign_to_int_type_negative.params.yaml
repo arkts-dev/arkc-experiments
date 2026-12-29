@@ -90,50 +90,50 @@ cases:
   - decl: |-
       let size: long = 1
     use: |-
-      let v: number[][] = new number[size][1] // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Double>>'"
+      let v: number[][] = new number[size][1] // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: long = 1
     use: |-
-      let v: number[][] = new number[1][size] // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Double>>'"
+      let v: number[][] = new number[1][size] // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: long = 1
     use: |-
-      let v: number[][] = new number[1][size](1.0) // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0046: Type 'Long' is not compatible with type 'Int' at index 2"
+      let v: number[][] = new number[1][size](1.0) // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: long = 1
     use: |-
-      let v: number[][] = new number[1][size]((index1, index2): number => { return 1.0 }) // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0046: Type 'Long' is not compatible with type 'Int' at index 2"
+      let v: number[][] = new number[1][size]((index1, index2): number => { return 1.0 }) // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: long = 1
     use: |-
-      let v: number[][][] = new number[size][1][1] // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Array<Double>>>'"
+      let v: number[][][] = new number[size][1][1] // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: long = 1
     use: |-
-      let v: number[][][] = new number[1][size][1] // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Array<Double>>>'"
+      let v: number[][][] = new number[1][size][1] // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: long = 1
     use: |-
-      let v: number[][][] = new number[1][1][size] // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Array<Double>>>'"
+      let v: number[][][] = new number[1][1][size] // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: long = 1
     use: |-
-      let v: number[][][] = new number[1][1][size](1.0) // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0046: Type 'Long' is not compatible with type 'Int' at index 3"
+      let v: number[][][] = new number[1][1][size](1.0) // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: Number = new Number(1.0)
@@ -150,14 +150,14 @@ cases:
   - decl: |-
       let size: number = 1.0
     use: |-
-      let v: number[][] = new number[1][size] // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Double>>'"
+      let v: number[][] = new number[1][size] // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: number = 1.0
     use: |-
-      let v: number[][][] = new number[1][1][size] // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Array<Double>>>'"
+      let v: number[][][] = new number[1][1][size] // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: Float = new Float(1.0f)
@@ -174,14 +174,14 @@ cases:
   - decl: |-
       let size: float = 1.0f
     use: |-
-      let v: number[][] = new number[1][size] // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Double>>'"
+      let v: number[][] = new number[1][size] // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       let size: float = 1.0f
     use: |-
-      let v: number[][][] = new number[1][1][size] // CTE: dimension is not assignable to int type
-    expected_out: "Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Array<Double>>>'"
+      let v: number[][][] = new number[1][1][size] // CTE: multiple dimensions
+    expected_out: "Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression."
 
   - decl: |-
       // enum constants of string type

@@ -26,5 +26,5 @@ type MyMap<K extends string> = {
 type RecordMap = { n: number };
 
 // Expected compilation errors for unsupported TypeScript features in ETS:
-/* @@? 22:32 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@? 26:18 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 22:32 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
+/* @@? 26:18 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */

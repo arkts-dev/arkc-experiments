@@ -19,8 +19,7 @@ desc: >-
     two interfaces with the same-named constants with different types.
 tags: [compile-only, negative]
 expected_error: >-
-    Semantic error ESE0141: f(): Double in classA cannot override f(): String in InterfaceB because
-    overriding return type is not compatible with the other return type.
+    Semantic error ESE0319: Type 'Double' is not compatible with type 'String' at property 'f'
 ---*/
 
 interface InterfaceA {

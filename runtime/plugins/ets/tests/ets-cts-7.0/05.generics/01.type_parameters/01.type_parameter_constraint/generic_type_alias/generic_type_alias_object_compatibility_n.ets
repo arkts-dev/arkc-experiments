@@ -22,7 +22,7 @@ desc: >-
     Lack of constraint effectively means extends Object|null|undefined.
     If the constraint S is a non-nullish type (see Nullish Types), then T is also non-nullish.
 expected_out: 
-    - "Semantic error ESE0170: Type 'CType<T>' is generic but type argument were not provided."
+    - "Semantic error ESE0170: Generic type 'CType<T>' requires type arguments."
     - "Semantic error ESE0156: Type alias declaration is not generic, but type parameters were provided"
 tags: [compile-only, negative]
 ---*/

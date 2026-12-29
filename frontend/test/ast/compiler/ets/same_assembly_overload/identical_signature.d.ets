@@ -16,5 +16,5 @@
 function foo(A:number|undefined|null)
 function foo(A:number|undefined|null)
 
-/* @@? 16:10 Error Semantic error ESE0018: Native and Declare methods should have explicit return type. */
+/* @@? 16:10 Error Semantic error ESE0018: Native and ambient methods require an explicit return type. */
 /* @@? 17:1 Error Semantic error ESE0130: Function foo is already declared. */

@@ -14,14 +14,14 @@
 --- # Wrong type constraints for generic parameters
 cases:
   - type: D<C>
-    expected_out: "Semantic error ESE0228: Type argument 'CType' should be a subtype of 'AType' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'CType' does not satisfy constraint 'AType'."
   - type: D<Object>
-    expected_out: "Semantic error ESE0228: Type argument 'Object' should be a subtype of 'AType' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'AType'."
   - type: E<Object>
-    expected_out: "Semantic error ESE0228: Type argument 'Object' should be a subtype of 'AType|CType' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'AType|CType'."
   - type: F<B, A>
-    expected_out: "Semantic error ESE0228: Type argument 'AType' should be a subtype of 'BType' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'AType' does not satisfy constraint 'BType'."
   - type: F<C, A>
-    expected_out: "Semantic error ESE0228: Type argument 'AType' should be a subtype of 'CType' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'AType' does not satisfy constraint 'CType'."
   - type: F<A, C>
-    expected_out: "Semantic error ESE0228: Type argument 'CType' should be a subtype of 'AType' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'CType' does not satisfy constraint 'AType'."

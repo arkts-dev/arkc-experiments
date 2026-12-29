@@ -16,7 +16,7 @@
 /*---
 desc: methods returning this, override return type is this or object, negative.
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE0141: Class member foo with type D|Object in D cannot override foo with type C field from class C because the overriding return type is not compatible with the other return type."
+expected_out: "Semantic error ESE0141: 'D.foo' returns 'D|Object', incompatible with the base method 'C.foo' returning 'this'."
 ---*/
 
 class C {

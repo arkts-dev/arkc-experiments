@@ -18,7 +18,7 @@ modifiers:
   - mod: "override"
     expected_out: "Semantic error ESE0136: Method run(): undefined in A not overriding any method"
   - mod: "native"
-    expected_out: "Syntax error ESY0115: Duplicated modifier is not allowed."
+    expected_out: "Syntax error ESY0115: Duplicate modifier 'native'."
   - mod: "open"
     expected_out: "Syntax error ESY0121: Field type annotation expected."
   - mod: "synchronized"

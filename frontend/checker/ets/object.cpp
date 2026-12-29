@@ -1079,7 +1079,11 @@ static ComputedAbstracts::mapped_type ComputeAbstractsForClass(Checker *checker,
                                                                ObjectType *classType)
 {
     std::vector<MethodType *> merged;
-    CreateFunctionTypesFromAbstracts(checker, CollectAbstractSignaturesFromObject(checker, classType), &merged);
+    // An abstract declaration in a concrete class is itself invalid. It cannot
+    // also impose an implementation requirement on its own class or subclasses.
+    if (classType->HasObjectFlag(ObjectFlags::ABSTRACT)) {
+        CreateFunctionTypesFromAbstracts(checker, CollectAbstractSignaturesFromObject(checker, classType), &merged);
+    }
 
     std::unordered_set<ObjectType *> abstractInheritanceTarget;
     if (classType->SuperType() != nullptr) {
@@ -1301,50 +1305,38 @@ static bool HasImplementation(Checker *checker, std::vector<ObjectType *> const 
     return false;
 }
 
-static void ValidateFieldContract(Checker *checker, ObjectType *owner, varbinder::LocalVariable *field,
-                                  MethodType *contract)
+static void ValidateFieldContract(Checker *checker, varbinder::LocalVariable *field, MethodType *contract)
 {
     auto *node = field->Declaration()->Node();
-    auto *type = checker->GetTypeOfVariable(field);
-    if (type->IsTypeError()) {
-        return;
-    }
-    for (auto *signature : contract->CallSignatures()) {
-        if (!signature->HasSignatureFlag(SignatureFlags::GETTER) || signature->IsExtensionAccessor()) {
-            continue;
-        }
-        auto *expected = ResolveInferredReturnType(checker, signature)->ReturnType();
-        // A field implements the property with its declared storage type.
-        // Return covariance applies only to explicit methods and getters.
-        if (checker->Relation()->IsIdenticalTo(type, expected)) {
-            continue;
-        }
-        if (signature->Function()->HasAnyModifier(ir::ModifierFlags::OPTIONAL) &&
-            !checker->Relation()->IsSubtypeOf(checker->GlobalUndefinedType(), type)) {
-            checker->LogError(diagnostic::IFACE_INVALID_OVERRIDE,
-                              {field->Name(), owner->Name(), signature->Owner()->Name()}, node->Start());
-            if (checker->Relation()->IsIdenticalTo(type, checker->RemoveUndefinedType(expected))) {
-                return;
+    if (node->HasAnyModifier(ir::ModifierFlags::READONLY)) {
+        for (auto *signature : contract->CallSignatures()) {
+            if (signature->HasSignatureFlag(SignatureFlags::SETTER) && !signature->IsExtensionAccessor() &&
+                signature->Owner()->IsInterface()) {
+                checker->LogError(diagnostic::INTERFACE_PROPERTY_REQUIRES_SETTER,
+                                  {signature->Owner()->Name(), field->Name()}, node->Start());
+                break;
             }
         }
-        // A narrower return would be valid on an explicit getter. Report
-        // the mismatch against the property in that case.
-        if (checker->Relation()->IsSubtypeOf(type, expected)) {
-            checker->LogError(diagnostic::PROP_INCOMPAT, {type, expected, field->Name()}, node->Start());
-        } else {
-            checker->LogError(diagnostic::CANNOT_IMPLEMENT_INCOMPATIBLE_RETURN,
-                              {field->Name(), type, owner, contract->Name(), expected, signature->Owner()},
-                              node->Start());
-        }
+    }
+
+    auto *type = checker->GetTypeOfVariable(field);
+    if (ContainsTypeError(type)) {
         return;
     }
+    // A field has one storage type. It must match every accessor it implements.
     for (auto *signature : contract->CallSignatures()) {
-        if (!signature->HasSignatureFlag(SignatureFlags::SETTER) || signature->IsExtensionAccessor() ||
-            signature->Params().size() != 1U) {
+        if (signature->IsExtensionAccessor()) {
             continue;
         }
-        auto *expected = signature->Params().front()->TsType();
-        if (!checker->Relation()->IsIdenticalTo(type, expected)) {
+        Type *expected;
+        if (signature->HasSignatureFlag(SignatureFlags::GETTER)) {
+            expected = ResolveInferredReturnType(checker, signature)->ReturnType();
+        } else if (signature->HasSignatureFlag(SignatureFlags::SETTER) && signature->Params().size() == 1U) {
+            expected = signature->Params().front()->TsType();
+        } else {
+            continue;
+        }
+        if (!ContainsTypeError(expected) && !checker->Relation()->IsIdenticalTo(type, expected)) {
             checker->LogError(diagnostic::PROP_INCOMPAT, {type, expected, field->Name()}, node->Start());
             return;
         }
@@ -1372,7 +1364,7 @@ static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType 
         if (checker->ReportInterfaceAccessorTypeMismatchIfNeeded(contract, field->Name(), property->Start())) {
             return true;
         }
-        ValidateFieldContract(checker, owner, field, contract);
+        ValidateFieldContract(checker, field, contract);
         if (storage == owner) {
             auto &accessors = property->InterfaceAccessors();
             accessors.getter |= required.getter;
@@ -1380,7 +1372,6 @@ static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType 
         } else {
             // Inherited storage can serve unrelated interfaces in different
             // subclasses. Its declaration must not acquire either contract.
-            checker->CheckReadonlyClassPropertyInImplementedInterface(owner, field);
             checker->RequireFieldAccessors({owner, storage, field, required.getter, required.setter});
         }
         return true;
@@ -1640,7 +1631,6 @@ void Checker::CheckClassDefinition(ir::ClassDefinition *classDef)
         if (!variable->HasFlag(varbinder::VariableFlags::PUBLIC)) {
             LogError(diagnostic::INTERFACE_PROP_NOT_PUBLIC, {}, field->Start());
         }
-        CheckReadonlyClassPropertyInImplementedInterface(classType, variable);
         RequireFieldAccessors({classType, nullptr, variable, accessors.getter, accessors.setter});
     }
     CheckClassElement(classDef);
@@ -1871,7 +1861,7 @@ bool Checker::ValidateArrayIndex(ir::Expression *const expr)
     return true;
 }
 
-bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr, size_t const dimensionIndex)
+bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr)
 {
     Type *expressionType = Analyzer().CheckNode(expr);
     if (expressionType->IsTypeError()) {
@@ -1880,7 +1870,7 @@ bool Checker::ValidateResizableArrayDimension(ir::Expression *const expr, size_t
     Type *const intType = GlobalIntBuiltinType();
     const auto assignCtx = AssignmentContext(
         Relation(), expr, expressionType, intType, expr->Start(),
-        util::DiagnosticWithParams {diagnostic::TYPE_MISMATCH_AT_IDX, {expressionType, intType, dimensionIndex}});
+        util::DiagnosticWithParams {diagnostic::TYPE_MISMATCH_AT_IDX, {expressionType, intType, 1UL}});
     return assignCtx.IsAssignable();
 }
 
@@ -2212,6 +2202,13 @@ static void CheckProperties(Checker *checker, ObjectType *classType, ir::ClassDe
         return;
     }
 
+    // MatchInterfaceField checks the storage type and the required accessors together.
+    if (interfaceFound != nullptr && it->Declaration()->Node()->IsClassProperty() && found->TsType()->IsMethodType() &&
+        HasOrdinaryAccessor(found->TsType()->AsMethodType(), AccessorKind::SETTER) &&
+        it->Declaration()->Node()->AsClassProperty()->InterfaceAccessors().setter) {
+        return;
+    }
+
     if (!checker->IsSameDeclarationType(it, found)) {
         if (CheckCompatibleDifferentDeclaration(checker, it, found)) {
             return;
@@ -2234,37 +2231,6 @@ static void CheckProperties(Checker *checker, ObjectType *classType, ir::ClassDe
                           ? diagnostic::INHERITED_CLASS_MODIFIERS_MISMATCH
                           : diagnostic::INHERITED_CLASS_TYPE_MISMATCH,
                       {classType->Name(), classType->SuperType()->Name(), targetType, it->Name()}, pos);
-}
-
-void Checker::CheckReadonlyClassPropertyInImplementedInterface(ObjectType *classType, varbinder::LocalVariable *field)
-{
-    const auto searchFlag = PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE |
-                            PropertySearchFlags::SEARCH_IN_INTERFACES |
-                            PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION;
-    const auto &interfaceList = GetInterfaces(classType);
-    if (field == nullptr || field->Declaration() == nullptr || field->Declaration()->Node() == nullptr ||
-        !field->Declaration()->Node()->IsClassProperty() ||
-        !field->Declaration()->Node()->AsClassProperty()->HasAnyModifier(ir::ModifierFlags::READONLY)) {
-        return;
-    }
-
-    for (auto *interface : interfaceList) {
-        ES2PANDA_ASSERT(interface != nullptr);
-        auto *propertyFound = interface->GetProperty(this, field->Name(), searchFlag);
-        if (propertyFound == nullptr) {
-            continue;
-        }
-
-        ES2PANDA_ASSERT(propertyFound->TsType() != nullptr);
-        if (!propertyFound->TsType()->IsMethodType()) {
-            continue;
-        }
-
-        if (HasOrdinaryAccessor(propertyFound->TsType()->AsMethodType(), AccessorKind::SETTER)) {
-            LogError(diagnostic::INTERFACE_PROPERTY_REQUIRES_SETTER, {interface->Name(), field->Name()},
-                     field->Declaration()->Node()->Start());
-        }
-    }
 }
 
 static void CheckGetterSetterProperties(Checker *checker, ObjectType *classType)

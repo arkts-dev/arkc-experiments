@@ -19,39 +19,39 @@ cases:
         let i: I<X> = new A<Object>(new X())
         i.methIn(new X())
     stdout: |-
-      "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+      "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
   #1
   - variance: "in "
     use: |-
         let i: I<Y> = new A<X>(new X())
         let z: X = i.methOut()
     stdout: |-
-      "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+      "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
   #2
   - variance: "in "
     use: |-
         let i: I<Y> = new A<X>(new X())
         let z: X = i.methInOut(new X())
     stdout: |-
-      "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+      "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
   #3
   - variance: "out "
     use: |-
         let i: I<Object> = new A<X>(new X())
         let z: X = i.methOut()
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."
   #4
   - variance: "out "
     use: |-
         let i: I<X> = new A<Y>(new Y())
         i.methIn(new Y())
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."
   #5
   - variance: "out "
     use: |-
         let i: I<X> = new A<X>(new X())
         let z: X = i.methInOut(new X())
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."

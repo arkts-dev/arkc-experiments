@@ -721,6 +721,7 @@ private:
     void ParseArgumentsNewExpression(ArenaVector<ir::Expression *> &arguments, ir::TypeNode *typeReference);
     ir::Identifier *CreateInvokeIdentifier();
     ir::Expression *ParseNewExpression();
+    ir::Expression *ParseNewArrayExpression(lexer::SourcePosition start, ir::TypeNode *element);
     ir::Expression *ParseAsyncExpression();
     ir::Expression *ParseAwaitExpression();
     ir::Expression *ParseArrayOrDestructuringExpression(const ExpressionParseFlags flags);

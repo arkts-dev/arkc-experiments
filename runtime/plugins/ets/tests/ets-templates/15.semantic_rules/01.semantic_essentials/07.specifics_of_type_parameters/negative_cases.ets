@@ -16,7 +16,7 @@
 /*---
 desc: Explicit type argument new Neg<number>(1) must be used to fix the code.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0170: Type 'Neg<T>' is generic but type argument were not provided."
+expected_out: "Semantic error ESE0170: Generic type 'Neg<T>' requires type arguments."
 ---*/
 
 class Neg<T extends number> {

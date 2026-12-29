@@ -18,5 +18,5 @@
     #field: int = 0;
  }
 
- /* @@? 18:5 Error Syntax error ESY0298: Use 'private' keyword to declare an identifier as private. */
+ /* @@? 18:5 Error Syntax error ESY0298: Use the 'private' modifier instead of a '#' prefix. */
 /* @@? 18:5 Error Syntax error ESY0227: Unexpected token '{'. */

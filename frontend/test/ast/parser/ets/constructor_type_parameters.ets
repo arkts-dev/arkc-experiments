@@ -18,4 +18,4 @@ class C {
 }
 
  
-/* @@? 17:17 Error Syntax error ESY0330: Constructor should not have type parameters. */
+/* @@? 17:17 Error Syntax error ESY0330: A constructor cannot declare type parameters. */

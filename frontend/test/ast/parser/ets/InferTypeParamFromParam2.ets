@@ -31,4 +31,4 @@ function main() {
     let a = func(new B<String>());
 }
 
-/* @@@ label1 Error Semantic error ESE0228: Type argument 'String' should be a subtype of 'Double' constraint */
+/* @@@ label1 Error Semantic error ESE0228: Type argument 'String' does not satisfy constraint 'Double'. */

@@ -17,7 +17,7 @@
 desc: A compile-time error occurs if typeReference is a type parameter.
 tags: [compile-only, negative]
 expected_out: |-
-    Semantic error ESE0170: Type 'Testee<A,B,C,D,Self>' is generic but type argument were not provided.
+    Semantic error ESE0170: Generic type 'Testee<A,B,C,D,Self>' requires type arguments.
 ---*/
 
 class Testee<A, B, C, D, Self> {

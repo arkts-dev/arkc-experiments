@@ -22,4 +22,4 @@ function main(): void {
     let a: A/* @@ label */<B>;
 }
 
-/* @@@ label Error Semantic error ESE0228: Type argument 'B' should be a subtype of 'Comparable<B>' constraint */
+/* @@@ label Error Semantic error ESE0228: Type argument 'B' does not satisfy constraint 'Comparable<B>'. */

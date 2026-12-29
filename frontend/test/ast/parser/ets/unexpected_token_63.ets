@@ -27,7 +27,7 @@ class A {
 }
 
 /* @@? 17:7 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 17:23 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:23 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 17:23 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 17:23 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 17:29 Error Syntax error ESY0227: Unexpected token ':'. */
@@ -35,16 +35,16 @@ class A {
 /* @@? 17:37 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 17:39 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 18:3 Error Syntax error ESY0227: Unexpected token 'while'. */
-/* @@? 18:8 Error Syntax error ESY103145: Call signatures in object types are not supported. Use '$_invoke' method instead. */
+/* @@? 18:8 Error Syntax error ESY103145: Call signatures are not supported in object types. */
 /* @@? 18:9 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 18:9 Error Syntax error ESY0227: Unexpected token 'true'. */
 /* @@? 18:9 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 18:9 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 18:9 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 18:13 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 18:15 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 19:4 Error Syntax error ESY0227: Unexpected token 'if'. */
-/* @@? 19:6 Error Syntax error ESY103145: Call signatures in object types are not supported. Use '$_invoke' method instead. */
-/* @@? 19:7 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 19:6 Error Syntax error ESY103145: Call signatures are not supported in object types. */
+/* @@? 19:7 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 19:7 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 19:7 Error Syntax error ESY0227: Unexpected token 'false'. */
 /* @@? 19:7 Error Syntax error ESY0112: Unexpected token, expected an identifier. */

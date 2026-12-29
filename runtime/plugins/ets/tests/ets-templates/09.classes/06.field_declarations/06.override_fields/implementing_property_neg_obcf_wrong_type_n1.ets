@@ -18,8 +18,7 @@ desc: >-
     Compile-time error, conflict in overriding
 tags: [compile-only, negative]
 expected_out: >-
-  Semantic error ESE985118: Class member num with type Int in D cannot implement num with type Double property from interface I
-  because the implementing return type is not compatible with the interface return type.
+  Semantic error ESE0319: Type 'Int' is not compatible with type 'Double' at property 'num'
 ---*/
 
 class C {

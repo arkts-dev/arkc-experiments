@@ -144,25 +144,25 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
 
   - desc: |-
       >-
@@ -382,25 +382,25 @@ cases:
         }
     expected_out:
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
       - |-
-        "Semantic error ESE0173: Static property 'x' must be accessed through it's class 'A'"
+        "Semantic error ESE0173: Access static member 'x' through class 'A'."
 
   - desc: |-
       >-

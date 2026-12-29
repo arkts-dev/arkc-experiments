@@ -17,4 +17,4 @@ function foo(x: number, y: bigint) {
     x ** y
 }
 
-/* @@? 17:5 Error Semantic error ESE295768: The operands of exponentiation must both be numeric type or bigint type. */
+/* @@? 17:5 Error Semantic error ESE295768: Exponentiation requires two numeric operands or two bigint operands. */

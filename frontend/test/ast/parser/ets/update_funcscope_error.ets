@@ -42,7 +42,7 @@ export const updateIfChanged = (t: Map<string, Object>) => {
 /* @@? 28:11 Error Syntax error ESY0016: Unexpected token. */
 /* @@? 28:12 Error Syntax error ESY0228: Unexpected token, expected '('. */
 /* @@? 28:15 Error Syntax error ESY0230: Expected '{', got ']'. */
-/* @@? 28:15 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 28:15 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 28:15 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 28:15 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 28:15 Error Syntax error ESY0016: Unexpected token. */

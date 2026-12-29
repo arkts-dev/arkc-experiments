@@ -17,8 +17,7 @@
 desc: Use generic interfaces and class implementations to verify the correctness of the type system.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE985118: Class member value with type Int in StringBBox cannot implement value with type String property from interface BBox<T>
-    because the implementing return type is not compatible with the interface return type.
+    Semantic error ESE0319: Type 'Int' is not compatible with type 'String' at property 'value'
 ---*/
 
 interface BBox<T> {

@@ -18,4 +18,4 @@ for (let i /* @@ label */in a) {
 }
 
 
-/* @@@ label Error Syntax error ESY6987: 'for ... in' loop is not supported, please use regular 'for' or 'for ... of ...' loop to iterate through arrays and iterable objects. */
+/* @@@ label Error Syntax error ESY6987: ArkTS does not support 'for...in' loops. */

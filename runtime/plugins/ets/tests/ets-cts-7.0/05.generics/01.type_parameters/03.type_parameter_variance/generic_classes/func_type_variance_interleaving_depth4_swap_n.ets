@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Variance interleaving depth-4 with swapped T1/T2 violates variance at every nesting level.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0332: Type Parameter 'T1' is declared as 'in' but occurs in 'out' position."
+expected_out: "Semantic error ESE0332: Type parameter 'T1' is declared 'in' but occurs in an 'out' position."
 ---*/
 
 class XBadDepth4<in T1, out T2> {

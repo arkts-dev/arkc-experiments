@@ -54,7 +54,7 @@ cases:
       class C implements I {
         f: boolean = false
       }
-    expected_out: "Semantic error ESE985118: Class member f with type Boolean in C cannot implement f with type Int property from interface I because the implementing return type is not compatible with the interface return type."
+    expected_out: "Semantic error ESE0319: Type 'Boolean' is not compatible with type 'Int' at property 'f'"
     doc: incorrect field type
 
   - decl: |-
@@ -95,7 +95,7 @@ cases:
       class C implements I {
         n: string = ""
       }
-    expected_out: "Semantic error ESE985118: Class member n with type String in C cannot implement n with type Double property from interface I because the implementing return type is not compatible with the interface return type."
+    expected_out: "Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'n'"
     doc: reviewer case - getter-only interface property implemented by incompatible field type
 
   - decl: |-
@@ -106,7 +106,7 @@ cases:
       class D implements J {
         n: string = ""
       }
-    expected_out: "Semantic error ESE985118: Class member n with type String in D cannot implement n with type Double property from interface J because the implementing return type is not compatible with the interface return type."
+    expected_out: "Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'n'"
     doc: reviewer case - getter/setter with same type implemented by incompatible field type
 
   - decl: |-

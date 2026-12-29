@@ -30,11 +30,11 @@ class A {
 }
 
 /* @@? 23:23 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 24:9 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 24:9 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 24:9 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 24:9 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@? 24:9 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 24:20 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 24:20 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 24:21 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 24:23 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 24:23 Error Syntax error ESY0227: Unexpected token '.'. */

@@ -34,4 +34,4 @@ for (i in 50) {
 /* @@? 20:21 Error Semantic error ESE0143: Unresolved reference a */
 /* @@? 20:22 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 20:24 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 25:8 Error Syntax error ESY6987: 'for ... in' loop is not supported, please use regular 'for' or 'for ... of ...' loop to iterate through arrays and iterable objects. */
+/* @@? 25:8 Error Syntax error ESY6987: ArkTS does not support 'for...in' loops. */

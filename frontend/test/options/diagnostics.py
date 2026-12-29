@@ -42,12 +42,38 @@ def check_invalid_arguments():
     for args, reason in [
         (["--unknown-option"], "unknown-option"),
         (["--thread=no"], "thread"),
+        (["--extension=js"], "extension"),
         (["--", "a.ets"], "--simultaneous"),
     ]:
         result = subprocess.run([compiler, *args], capture_output=True, text=True, timeout=30)
         output = result.stdout + result.stderr
         assert result.returncode == 1 and codes(output) == ["F142054"], output
         assert reason in output and "Usage: es2panda" not in output, output
+
+
+def check_config_errors(root):
+    root.mkdir()
+    project = root / "project.json"
+    base = root / "base.json"
+    project.write_text(json.dumps({"extends": str(base)}))
+
+    def reject(expected, *options):
+        result = subprocess.run([compiler, f"--arktsconfig={project}", *options],
+                                cwd=root, capture_output=True, text=True, timeout=30)
+        output = result.stdout + result.stderr
+        assert result.returncode == 1 and codes(output) == [expected], output
+        assert str(base) in output and str(project) not in output and ":0:0" not in output, output
+        return output
+
+    for source, expected in [
+        ("{", "EAC0013"),
+        (json.dumps({"include": "not an array"}), "EAC0010"),
+        (json.dumps({"compilerOptions": {"paths": {"pkg": []}}}), "EAC0005"),
+        (json.dumps({"compilerOptions": {"dependencies": {"pkg": {"language": 1}}}}), "EAC0006"),
+    ]:
+        base.write_text(source)
+        assert f"[{base}]" in reject(expected)
+        assert f"At File: {base}" in reject(expected, "--ets-warnings:diagnostic-format=build-system")
 
 
 def check_mandatory(root, expected, sdk_path, source, line=-1):
@@ -324,6 +350,150 @@ class C { overload: int = overload(0) }
         output = compile_source(root / "invalid.ets", bad + '\nlet later: int = "wrong"')
         assert "Unexpected token '@@'." in output and codes(output)[-1] == "ESE0318", (bad, output)
         assert "placeholder" not in output and "insert" not in output, (bad, output)
+
+
+def check_invalid_declarations(root):
+    for name in ("$_set(i: int, v: int)", "$_iterator()"):
+        explicit = compile_source(root / "explicit.ets", f"class C {{ {name}: Missing {{ throw new Error() }} }}")
+        inferred = compile_source(root / "inferred.ets", f"class C {{ {name} {{ return missing() }} }}")
+        assert codes(explicit) == ["ESE0371"], explicit
+        assert codes(inferred) == ["ESE0143"], inferred
+
+    output = compile_source(root / "receiver.ets", "function f(this: Missing): void {}")
+    assert codes(output) == ["ESE0371"], output
+    output = compile_source(root / "rules.ets", """
+enum Fruit { APPLE }
+function f(this: Fruit): void {}
+class C {
+    $_set(i: int, v: int): int { return 1 }
+    $_iterator(): int { return 1 }
+}
+""")
+    assert codes(output) == ["ESE0082", "ESE0094", "ESE0096"], output
+    output = compile_source(root / "abstract.ets", "class C { abstract read(): int }")
+    assert codes(output) == ["ESE0019"] and "'read'" in output, output
+    output = compile_source(root / "contract.ets", """
+abstract class A { abstract read(): int }
+class C extends A {}
+""")
+    assert codes(output) == ["ESE0190"], output
+
+
+def check_modifiers(root):
+    for line, col in (("async function f(): Promise<void>\nfunction g(): void", 1),
+                      ("export async function f(): Promise<void>", 8),
+                      ("class A { async f(): Promise<void>; g(): void }", 11)):
+        output = compile_source(root / "ambient.d.ets", line)
+        assert codes(output) == ["ESY0106"] and f"[ambient.d.ets:2:{col}]" in output, output
+    for modifiers in ("async native static", "native async final"):
+        output = compile_source(root / "modifiers.ets", f"class C {{ {modifiers} f(): Promise<void> }}")
+        assert codes(output) == ["ESY0116"], output
+
+
+def check_operators(root):
+    for result, body, expected in (("", "a.missing + 1", ["ESE0087"]),
+                                   (": int", "a.missing + 1", ["ESE0087", "W2323"]),
+                                   ("", "1", ["W2323"])):
+        output = compile_source(root / "overloads.ets", f"""
+class A {{}}
+class B extends A {{}}
+class C {{
+    f(a: A){result} {{ return {body} }}
+    f(b: B) {{ return 2 }}
+}}
+""", succeeds=body == "1")
+        assert codes(output) == expected, output
+
+    for flags in (["--exit-after-phase=CheckerPhase"], []):
+        def reject(statement, *expected):
+            source = f"function f(u: int|string): void {{ {statement} }}"
+            output = compile_source(root / "op.ets", source, *flags)
+            assert codes(output) == list(expected), (statement, output)
+            return output
+
+        for statement in ('let a: int = 2; a **= false', 'let a: boolean = true; a **= 2',
+                          'let a: string = "s"; a **= 2', 'let a: double = 4; a **= "s"'):
+            reject(statement, "ESE295768")
+        for statement in ('let a: boolean = missing * "s"', 'let a: int = missing + "s"',
+                          'let a: string = 2 << missing', 'let a: string = false || missing',
+                          'let a = missing + 2; a.foo()', 'let a: int = 2; (a *= missing).foo()',
+                          'let a: int = 2; (a = missing).foo()'):
+            reject(statement, "ESE0143")
+        reject("let a: string = missing << other", "ESE0143", "ESE0143")
+        reject("let a: string = missing << 2; let b: string = 3", "ESE0143", "ESE0318")
+        output = reject("let a = u << 1", "ESE0105")
+        assert "'<<'" in output and "Int|String" in output, output
+
+    compile_source(root / "valid.ets", "function f(): void { let a: double = 3; a **= 2 }", succeeds=True)
+
+
+def check_field_types(root):
+    for declaration, expected in (("int = 1", ["ESE0337"]), ('string = "s"', ["ESE0319", "ESE0337"])):
+        output = compile_source(root / "readonly.ets", f"""
+interface I {{ x: int }}
+class C implements I {{ readonly x: {declaration} }}
+""")
+        assert codes(output) == expected, output
+    output = compile_source(root / "inherited.ets", """
+interface I { x: int }
+class Base { readonly x: int = 1 }
+class C extends Base implements I {}
+""")
+    assert codes(output) == ["ESE0337"], output
+    for base, derived, code in (("int", "Missing", "ESE0371"), ("Missing", "int", "ESE0371"),
+                                ("int", "string", "ESE0319")):
+        output = compile_source(root / "property.ets", f"""
+interface I {{ x: {base} }}
+interface J extends I {{ x: {derived} }}
+""")
+        assert codes(output) == [code], output
+    output = compile_source(root / "getter.ets", """
+interface I { readonly x: int }
+interface J extends I { readonly x: string }
+""")
+    assert codes(output) == ["ESE985118"], output
+
+    for field_type, value in (("int", "1"), ("string", '"s"')):
+        output = compile_source(root / "wrong.ets", f"""
+interface I<T> {{ readonly x?: T }}
+class C implements I<string> {{ readonly x: {field_type} = {value} }}
+""")
+        assert codes(output) == ["W1030304", "ESE0319"] and "String|undefined" in output, output
+    compile_source(root / "right.ets", """
+interface I<T> { readonly x?: T }
+class C implements I<string> { readonly x: string | undefined = "s" }
+""", succeeds=True)
+    output = compile_source(root / "missing.ets", """
+interface I { readonly x: Missing }
+class C implements I { readonly x: string = "s" }
+""")
+    assert codes(output) == ["ESE0371"], output
+
+
+def check_recovery_dumps(root):
+    options = ["--dump-ast", "--dump-ets-src-before-phases=CheckerPhase"]
+    for source, code, kind, comment in (("let x: int = new int[2]", "ESY63526", "ErrorIdentifier", "missing identifier"),
+                                        ("let x: = 3", "ESY0138", "ErrorType", "missing type")):
+        output = compile_source(root / "invalid.ets", f"function f(): void {{ {source} }}", *options)
+        assert codes(output) == [code], output
+        assert f'"{kind}"' in output and f"/* {comment} */" in output, output
+
+    # A user string with the same spelling as a recovery marker must survive both dumps.
+    source = root / "valid.ets"
+    source.write_text('module sample\nfunction f(): void { let s: string = "*ERROR_LITERAL* *ERROR_TYPE*" }\n')
+    result = subprocess.run([compiler, "--extension=ets", f"--arktsconfig={config}", *options,
+                             f"--output={source.with_suffix('.abc')}", source], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.count("*ERROR_LITERAL* *ERROR_TYPE*") == 2, result.stdout
+
+
+def check_array_creation(root):
+    compile_source(root / "valid.ets", "let xs: Array<int> = new int[2](0)", succeeds=True)
+    for expr, code in (("new int[2]", "ESY63526"), ("new int[2][3]", "ESY97506"),
+                       ("new int[2][3](0)", "ESY97506")):
+        output = compile_source(root / "array.ets", f"let xs: Array<int> = {expr}\nlet y: int = missing")
+        assert codes(output) == [code, "ESE0143"], output
+        assert "missing" in output, output
 
 
 def check_suggest_final(root):
@@ -640,6 +810,13 @@ def check_project_publication(root):
 check_invalid_arguments()
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
+    check_config_errors(root / "config")
+    check_array_creation(root / "arrays")
+    check_modifiers(root / "modifiers")
+    check_operators(root / "operators")
+    check_field_types(root / "fields")
+    check_recovery_dumps(root / "dumps")
+    check_invalid_declarations(root / "declarations")
     check_index_and_fragment_syntax(root / "index")
     check_suggest_final(root / "final")
     check_parser_recovery(root / "parser")

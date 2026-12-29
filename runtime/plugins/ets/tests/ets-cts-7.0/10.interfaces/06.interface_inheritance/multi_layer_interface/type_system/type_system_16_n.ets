@@ -17,8 +17,7 @@
 desc: Verify the correctness of the type system through complex generic interfaces and class implementations.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE985118: Class member first with type Int in StringNumberPair cannot implement first with type String property from interface Pair<T,U>
-    because the implementing return type is not compatible with the interface return type.
+    Semantic error ESE0319: Type 'Int' is not compatible with type 'String' at property 'first'
 ---*/
 
 interface Pair<T, U> {

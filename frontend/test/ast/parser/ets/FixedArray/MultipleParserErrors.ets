@@ -172,7 +172,7 @@ function main(): void {
 /* @@? 37:33 Error Syntax error ESY0227: Unexpected token 'rethrows'. */
 /* @@? 37:33 Error Semantic error ESE0143: Unresolved reference rethrows */
 /* @@? 39:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 39:14 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 39:14 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 39:14 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 39:14 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 39:24 Error Syntax error ESY0227: Unexpected token 'int'. */
@@ -195,7 +195,7 @@ function main(): void {
 /* @@? 45:6 Error Semantic error ESE0025: Invalid left-hand side of assignment expression */
 /* @@? 45:11 Error Syntax error ESY0072: Invalid left-hand side in assignment expression. */
 /* @@? 47:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
-/* @@? 49:13 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 49:13 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 51:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 51:35 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
 /* @@? 51:37 Error Syntax error ESY0227: Unexpected token '...'. */
@@ -211,7 +211,7 @@ function main(): void {
 /* @@? 52:23 Error Semantic error ESE0143: Unresolved reference p */
 /* @@? 55:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 59:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
-/* @@? 63:26 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 63:26 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 67:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
 /* @@? 68:3 Error Syntax error ESY0233: Unexpected token. A constructor, method, accessor, or property was expected. */
 /* @@? 73:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
@@ -225,7 +225,7 @@ function main(): void {
 /* @@? 103:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 104:21 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 115:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 115:26 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 115:26 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 115:26 Error Syntax error ESY0227: Unexpected token 'case'. */
 /* @@? 115:26 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 115:26 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
@@ -239,7 +239,7 @@ function main(): void {
 /* @@? 115:38 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 116:5 Error Syntax error ESY0163: return keyword should be used in function body. */
 /* @@? 119:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 119:26 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 119:26 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 119:26 Error Syntax error ESY0227: Unexpected token 'case'. */
 /* @@? 119:26 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 119:26 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
@@ -259,13 +259,13 @@ function main(): void {
 /* @@? 132:14 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 137:16 Error Syntax error ESY0101: Catch clause variable cannot have an initializer. */
 /* @@? 141:24 Error Semantic error ESE0046: Type 'undefined' is not compatible with type 'Boolean' at index 1 */
-/* @@? 145:18 Error Semantic error ESE0052: A is abstract therefore cannot be instantiated. */
+/* @@? 145:18 Error Semantic error ESE0052: Cannot instantiate abstract class 'A'. */
 /* @@? 146:28 Error Semantic error ESE0087: Property 'getInner' does not exist on type 'A' */
-/* @@? 148:25 Error Semantic error ESE0052: A is abstract therefore cannot be instantiated. */
-/* @@? 149:24 Error Semantic error ESE0052: A is abstract therefore cannot be instantiated. */
+/* @@? 148:25 Error Semantic error ESE0052: Cannot instantiate abstract class 'A'. */
+/* @@? 149:24 Error Semantic error ESE0052: Cannot instantiate abstract class 'A'. */
 /* @@? 151:20 Error Semantic error ESE0371: Cannot find type 'D0'. */
 /* @@? 151:29 Error Semantic error ESE0371: Cannot find type 'D0'. */
-/* @@? 157:16 Error Semantic error ESE0052: A is abstract therefore cannot be instantiated. */
+/* @@? 157:16 Error Semantic error ESE0052: Cannot instantiate abstract class 'A'. */
 /* @@? 158:26 Error Semantic error ESE0087: Property 'getInner' does not exist on type 'A' */
 /* @@? 161:9 Error Syntax error ESY0316: Hard keyword 'let' cannot be used as identifier */
 /* @@? 162:9 Error Syntax error ESY0316: Hard keyword 'const' cannot be used as identifier */

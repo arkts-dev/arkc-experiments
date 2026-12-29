@@ -45,14 +45,14 @@ export default class HashMap<K, V> implements ReadonlyHashMap<K, V> {
 /* @@? 22:21 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 22:21 Error Syntax error ESY0227: Unexpected token '.'. */
 /* @@? 22:30 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 22:30 Error Syntax error ESY103145: Call signatures in object types are not supported. Use '$_invoke' method instead. */
+/* @@? 22:30 Error Syntax error ESY103145: Call signatures are not supported in object types. */
 /* @@? 22:30 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 22:30 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 22:30 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 22:49 Error Syntax error ESY0227: Unexpected token '=>'. */
 /* @@? 22:52 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 23:23 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 23:29 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
-/* @@? 23:34 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 23:29 Error Syntax error ESY0194: This parameter requires an explicit type. */
+/* @@? 23:34 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 23:40 Error Syntax error ESY0099: The function parameter 'this' must explicitly specify the typeAnnotation. */
 /* @@? 24:10 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 25:5 Error Syntax error ESY0227: Unexpected token '}'. */

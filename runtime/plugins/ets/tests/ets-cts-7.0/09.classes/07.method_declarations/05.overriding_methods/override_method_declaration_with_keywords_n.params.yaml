@@ -25,7 +25,7 @@ cases:
         return 5;
       }
     error: |-
-      Syntax error ESY0115: Duplicated modifier is not allowed.
+      Syntax error ESY0115: Duplicate modifier 'override'.
 
   - modifier: "static"
     function: |-

@@ -879,9 +879,6 @@ private:
         if (expression->IsCallExpression()) {
             return Call(expression->AsCallExpression(), next, context);
         }
-        if (expression->IsNewMultiDimArrayInstanceExpression()) {
-            return Sequence(expression, Complete(expression, next, context, true), context, true);
-        }
         if (expression->IsNewClassInstanceExpression()) {
             auto arguments = Sequence(expression, Complete(expression, next, context, true), context, true);
             return Conversion(expression, arguments, context, ConstructorPacksRestBeforeArguments);

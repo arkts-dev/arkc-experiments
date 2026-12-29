@@ -56,12 +56,12 @@ int = 10
 /* @@? 26:3 Error Syntax error ESY0227: Unexpected token '=>'. */
 /* @@? 26:13 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 26:13 Error Semantic error ESE0371: Cannot find type ''. */
+/* @@? 26:1 Error Semantic error ESE0395: Invalid lambda parameter. Expected: 'identifier(: type)?', 'identifier?(: type)?' or '...identifier(: type)?'. */
 /* @@? 26:14 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 26:14 Error Syntax error ESY0230: Expected '=>', got '+'. */
 /* @@? 26:15 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 26:16 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 26:18 Error Syntax error ESY0227: Unexpected token 'A6'. */
-/* @@? 26:18 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */
 /* @@? 26:18 Error Semantic error ESE0132: The type of parameter 'A6' cannot be inferred */
 /* @@? 26:25 Error Semantic error ESE0143: Unresolved reference reƒurn */
 /* @@? 26:32 Error Syntax error ESY0227: Unexpected token '_ew'. */

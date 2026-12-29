@@ -54,7 +54,7 @@ class_members:
       "Syntax error ESY0227: Unexpected token '{'."
   - m: "()"
     exp_out: |-
-      "Syntax error ESY103145: Call signatures in object types are not supported. Use '$_invoke' method instead."
+      "Syntax error ESY103145: Call signatures are not supported in object types."
   - m: "[]"
     exp_out: |-
       "Syntax error ESY97170: Computed member names are not supported."

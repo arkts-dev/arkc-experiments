@@ -21,4 +21,4 @@ const _innerFunc = (arg: { x: number } | undefined): number => {
 };
 
 
-/* @@? 16:26 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 16:26 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */

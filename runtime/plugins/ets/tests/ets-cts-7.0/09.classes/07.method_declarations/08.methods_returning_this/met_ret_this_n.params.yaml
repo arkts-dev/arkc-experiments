@@ -115,7 +115,7 @@ cases:
       use: |-
           let x = new A().foo()
       error: |-
-        Semantic error ESE0141: Class member foo with type A in A cannot override foo with type Super field from class Super because the overriding return type is not compatible with the other return type.
+        Semantic error ESE0141: 'A.foo' returns 'A', incompatible with the base method 'Super.foo' returning 'this'.
 
     # case 6
     - decl: |-
@@ -139,7 +139,7 @@ cases:
       use: |-
           let x = new A().foo()
       error: |-
-        Semantic error ESE0141: Class member foo with type Super in A cannot override foo with type Super field from class Super because the overriding return type is not compatible with the other return type.
+        Semantic error ESE0141: 'A.foo' returns 'Super', incompatible with the base method 'Super.foo' returning 'this'.
 
     # case 7
     - decl: |-

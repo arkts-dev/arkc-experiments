@@ -22,7 +22,7 @@ cases:
     - decl: FixedArray<string>(-20, 'a')
 
     - decl: FixedArray<object>()
-      exp_out: "Semantic error ESE421701: Missing array size when create fixed-size array FixedArray<Object>."
+      exp_out: "Semantic error ESE421701: Missing size for array 'FixedArray<Object>'."
 
     - decl: FixedArray<int|string>(5,0)
       check: arktest.assertEQ(a[4], 0)

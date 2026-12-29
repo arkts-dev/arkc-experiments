@@ -1,5 +1,5 @@
 {
     "returncode": 1,
-    "stdout": "Fatal error F0013: Invalid ArkTsConfig: incorrect-include/arktsconfig.json\nArkTS config error EAC0010: The 'include' must have array type\n",
+    "stdout": "[incorrect-include/arktsconfig.json] ArkTS config error EAC0010: Invalid type for 'include'. Expected array.\n",
     "stderr": ""
 }

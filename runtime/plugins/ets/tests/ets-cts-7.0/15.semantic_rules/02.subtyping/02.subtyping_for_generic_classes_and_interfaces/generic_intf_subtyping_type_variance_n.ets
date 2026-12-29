@@ -19,8 +19,8 @@ limitations under the License.
 desc: Subtyping relation between generic classes and interfaces with type variance
 tags: [negative, compile-only]
 expected_out:
-      - "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
-      - "Semantic error ESE0333: Type Parameter 'S' is declared as 'out' but occurs in 'in' position."
+      - "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
+      - "Semantic error ESE0333: Type parameter 'S' is declared 'out' but occurs in an 'in' position."
 ---*/
 
 class D {

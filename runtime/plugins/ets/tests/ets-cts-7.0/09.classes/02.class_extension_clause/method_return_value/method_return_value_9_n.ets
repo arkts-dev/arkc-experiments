@@ -19,8 +19,7 @@ desc: >-
     An error is reported when the subclass recompiles the parent class method.
 tags: [negative, compile-only]
 expected_out: >-
-    Semantic error ESE0141: Class member getValue with type Array<Double> in Child cannot override getValue with type Double field from class Parent
-    because the overriding return type is not compatible with the other return type.
+    Semantic error ESE0141: 'Child.getValue' returns 'Array<Double>', incompatible with the base method 'Parent.getValue' returning 'Double'.
 ---*/
 
 class Parent {

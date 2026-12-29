@@ -78,36 +78,36 @@ interface I1 {
     x: number =
 }
 
-/* @@? 16:9 Error Semantic error ESE0190: A is not abstract and does not override abstract method f5(): Promise<undefined> in A */
-/* @@? 17:12 Error Syntax error ESY0115: Duplicated modifier is not allowed. */
+/* @@? 17:12 Error Syntax error ESY0115: Duplicate modifier 'static'. */
 /* @@? 17:20 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 18:12 Error Syntax error ESY0115: Duplicated modifier is not allowed. */
+/* @@? 18:12 Error Syntax error ESY0115: Duplicate modifier 'native'. */
 /* @@? 18:30 Error Semantic error ESE0083: Native and abstract methods cannot have a body. */
+/* @@? 19:21 Error Semantic error ESE0173: Access static member 'f' through class 'A'. */
 /* @@? 22:12 Error Syntax error ESY0120: Access modifier must precede field and method modifiers. */
 /* @@? 22:36 Error Semantic error ESE0047: Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier. */
 /* @@? 22:46 Error Semantic error ESE0083: Native and abstract methods cannot have a body. */
-/* @@? 26:18 Error Syntax error ESY0116: Native method cannot be async. */
+/* @@? 26:18 Error Syntax error ESY0116: A native method cannot be async. */
+/* @@? 26:20 Error Semantic error ESE0018: Native and ambient methods require an explicit return type. */
 /* @@? 27:20 Error Syntax error ESY0118: Abstract method cannot be async. */
-/* @@? 27:20 Error Semantic error ESE0019: Non abstract class has abstract method. */
+/* @@? 27:20 Error Semantic error ESE0019: Abstract method 'f5' requires an abstract class or interface. */
 /* @@? 35:5 Error Syntax error ESY0034: Only one static block is allowed in one namespace or class. */
-/* @@? 38:10 Error Syntax error ESY0115: Duplicated modifier is not allowed. */
-/* @@? 41:11 Error Syntax error ESY0221: The special predefined method '$_get' should have exactly one required parameter. */
-/* @@? 41:11 Error Syntax error ESY0220: The special predefined method '$_get' cannot be asynchronous. */
+/* @@? 38:10 Error Syntax error ESY0115: Duplicate modifier 'abstract'. */
+/* @@? 41:11 Error Syntax error ESY0221: Method '$_get' must have exactly one required parameter. */
+/* @@? 41:11 Error Syntax error ESY0220: Method '$_get' cannot be async. */
 /* @@? 41:20 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
-/* @@? 45:11 Error Syntax error ESY0220: The special predefined method '$_set' cannot be asynchronous. */
-/* @@? 45:11 Error Syntax error ESY0222: The special predefined method '$_set' should have exactly two required parameter. */
+/* @@? 45:11 Error Syntax error ESY0220: Method '$_set' cannot be async. */
+/* @@? 45:11 Error Syntax error ESY0222: Method '$_set' must have exactly two required parameters. */
 /* @@? 45:16 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 47:11 Error Syntax error ESY0220: The special predefined method '$_iterator' cannot be asynchronous. */
-/* @@? 47:11 Error Syntax error ESY0223: The special predefined method '$_iterator' should not have parameters. */
-/* @@? 47:21 Error Semantic error ESE0096: The return type of '$_iterator' must be a type that implements Iterator interface. */
+/* @@? 47:11 Error Syntax error ESY0220: Method '$_iterator' cannot be async. */
+/* @@? 47:11 Error Syntax error ESY0223: Method '$_iterator' cannot have parameters. */
 /* @@? 47:31 Error Semantic error ESE0001: Return type of async function must be 'Promise'. */
 /* @@? 52:1 Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
 /* @@? 58:1 Error Syntax error ESY0104: The 'declare' keyword is not supported, and ambient declarations are only allowed in '.d.ets' files. */
-/* @@? 58:16 Error Syntax error ESY0203: 'native' flags must be used for functions only at top-level. */
-/* @@? 58:22 Error Semantic error ESE0018: Native and Declare methods should have explicit return type. */
+/* @@? 58:16 Error Syntax error ESY0203: At the top level, 'native' applies only to functions. */
+/* @@? 58:22 Error Semantic error ESE0018: Native and ambient methods require an explicit return type. */
 /* @@? 58:24 Error Syntax error ESY0228: Unexpected token, expected '('. */
 /* @@? 58:25 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 58:25 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 58:25 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 58:25 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 58:25 Error Syntax error ESY0227: Unexpected token '}'. */
 /* @@? 61:5 Error Syntax error ESY0040: Illegal start of CLASS expression. */

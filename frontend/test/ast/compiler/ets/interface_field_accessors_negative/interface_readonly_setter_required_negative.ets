@@ -21,5 +21,4 @@ class ReadonlyImpl implements IWritable {
     readonly value: int = 1
 }
 
-/* @@? 16:1 Error Semantic error ESE0215: Class ReadonlyImpl cannot implement interface IWritable because the declaration type for field value is not compatible with the declaration type required by the interface. */
 /* @@? 21:14 Error Semantic error ESE0337: Cannot implement interface IWritable: property 'value' must have a setter, but the implementation is readonly */

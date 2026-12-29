@@ -173,6 +173,12 @@ Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticM
     }
 }
 
+Diagnostic::Diagnostic(std::string_view file, const diagnostic::DiagnosticKind &kind,
+                       const DiagnosticMessageParams &params)
+    : posData_(lexer::SourceLocation {}), file_(file), kind_(&kind), message_(Format(kind.Message(), params))
+{
+}
+
 void Diagnostic::EnsureLocation()
 {
     if (HasPosition()) {

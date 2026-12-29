@@ -129,7 +129,7 @@ bool Options::CallPandArgParser(const std::vector<std::string> &args)
 
 bool Options::ParseInputOutput()
 {
-    if (compilationMode_ == CompilationMode::SINGLE_FILE || GetExtension() != ScriptExtension::ETS) {
+    if (compilationMode_ == CompilationMode::SINGLE_FILE) {
         auto contents = ReadSourceFile(SourceFileName(), diagnosticEngine_);
         if (!contents) {
             return false;
@@ -185,13 +185,8 @@ bool Options::Parse(Span<const char *const> args)
     if (!ParseInputOutput()) {
         return false;
     }
-    if (extension_ != ScriptExtension::JS && IsModule()) {
+    if (IsModule()) {
         diagnosticEngine_.LogDiagnostic(diagnostic::MODULE_INVALID_EXT, DiagnosticMessageParams {});
-        return false;
-    }
-
-    if ((WasSetDumpEtsSrcBeforePhases() || WasSetDumpEtsSrcAfterPhases()) && extension_ != ScriptExtension::ETS) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::DUMP_INVALID_EXT, DiagnosticMessageParams {});
         return false;
     }
 
@@ -201,7 +196,7 @@ bool Options::Parse(Span<const char *const> args)
 
     InitCompilerOptions();
 
-    return ProcessEtsSpecificOptions();
+    return ParseArktsConfig();
 }
 
 auto VecToSet(const std::vector<std::string> &v)
@@ -300,29 +295,21 @@ bool Options::IsWarningEnabled(uint32_t id) const
 
 bool Options::DetermineExtension()
 {
+    // An explicit --extension has already passed option validation.
+    extension_ = ScriptExtension::ETS;
     if (compilationMode_ == CompilationMode::PROJECT) {
-        if (WasSetExtension() && gen::Options::GetExtension() != "ets") {
-            diagnosticEngine_.LogDiagnostic(diagnostic::PROJECT_EXT_NOT, DiagnosticMessageParams {});
-            return false;
-        }
-        extension_ = ScriptExtension::ETS;
         return true;
     }
-    std::string sourceFileExtension = SourceFileName().substr(SourceFileName().find_last_of('.') + 1);
-    if (!SourceFileName().empty() && WasSetExtension() && gen::Options::GetExtension() != sourceFileExtension) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::EXTENSION_MISMATCH,
-                                        DiagnosticMessageParams {std::string_view(sourceFileExtension),
-                                                                 std::string_view(gen::Options::GetExtension())});
-    }
-    // Note: the file suffix `.ets` is a valid suffix for compiler, which is equivalent to `.ets`
-    sourceFileExtension = sourceFileExtension == "ets" ? "ets" : sourceFileExtension;
-    auto tempExtension = WasSetExtension() ? gen::Options::GetExtension() : sourceFileExtension;
-    if (gen::extension::FromString(tempExtension) != ScriptExtension::ETS) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::UNKNOWN_EXT, DiagnosticMessageParams {});
+    const auto suffix = SourceFileName().substr(SourceFileName().find_last_of('.') + 1);
+    if (WasSetExtension()) {
+        if (!SourceFileName().empty() && suffix != gen::Options::GetExtension()) {
+            diagnosticEngine_.LogDiagnostic(diagnostic::EXTENSION_MISMATCH, {suffix, gen::Options::GetExtension()});
+        }
+    } else if (suffix != "ets") {
+        diagnosticEngine_.LogDiagnostic(diagnostic::UNKNOWN_EXT, {SourceFileName()});
         return false;
     }
 
-    extension_ = gen::extension::FromString(tempExtension);
     std::ifstream inputStream(GetArktsconfig());
     if (inputStream.fail()) {
         diagnosticEngine_.LogDiagnostic(diagnostic::OPEN_FAILED_ARKTSCONF,
@@ -332,33 +319,18 @@ bool Options::DetermineExtension()
     return true;
 }
 
-bool Options::ProcessEtsSpecificOptions()
-{
-    if (GetExtension() != ScriptExtension::ETS) {
-        return true;
-    }
-
-    if (auto config = ParseArktsConfig(); config != std::nullopt) {
-        arktsConfig_ = std::move(*config);
-        return true;
-    }
-
-    return false;
-}
-
-std::optional<std::unique_ptr<ArkTsConfig>> Options::ParseArktsConfig()
+bool Options::ParseArktsConfig()
 {
     auto config = std::make_unique<ArkTsConfig>(GetArktsconfig(), diagnosticEngine_);
     if (!config->Parse()) {
-        diagnosticEngine_.LogDiagnostic(diagnostic::INVALID_ARKTSCONFIG,
-                                        util::DiagnosticMessageParams {util::StringView(GetArktsconfig())});
-        return std::nullopt;
+        return false;
     }
     if (WasSetStdlib()) {
         config->FixupWithStdlibOption(GetStdlib());
     }
     config->FixupWithoutStdlibOption();
-    return config;
+    arktsConfig_ = std::move(config);
+    return true;
 }
 
 }  // namespace ark::es2panda::util

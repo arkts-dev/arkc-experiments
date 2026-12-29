@@ -36,7 +36,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: Class member foo with type HARBOUR in Derived cannot override foo with type SHIPYARD field from class Base because the overriding return type is not compatible with the other return type.
+        Semantic error ESE0141: 'Derived.foo' returns 'HARBOUR', incompatible with the base method 'Base.foo' returning 'SHIPYARD'.
 
     - base: |-
           foo(): SHIPYARD {
@@ -48,4 +48,4 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: Class member foo with type HARBOUR in Derived cannot override foo with type SHIPYARD field from class Base because the overriding return type is not compatible with the other return type.
+        Semantic error ESE0141: 'Derived.foo' returns 'HARBOUR', incompatible with the base method 'Base.foo' returning 'SHIPYARD'.

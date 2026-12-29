@@ -32,7 +32,7 @@ class CannotWeaken<T> {
     wrong<U extends T>(value: T): U { return /* @@ weaken */value; }
 }
 
-/* @@@ text Error Semantic error ESE0228: Type argument 'Int' should be a subtype of 'String' constraint */
-/* @@@ integer Error Semantic error ESE0228: Type argument 'String' should be a subtype of 'Int' constraint */
-/* @@@ recursive Error Semantic error ESE0228: Type argument 'IntTag' should be a subtype of 'Tagged<String,IntTag>' constraint */
+/* @@@ text Error Semantic error ESE0228: Type argument 'Int' does not satisfy constraint 'String'. */
+/* @@@ integer Error Semantic error ESE0228: Type argument 'String' does not satisfy constraint 'Int'. */
+/* @@@ recursive Error Semantic error ESE0228: Type argument 'IntTag' does not satisfy constraint 'Tagged<String,IntTag>'. */
 /* @@@ weaken Error Semantic error ESE0091: Type 'T' is not compatible with the enclosing method's return type 'U' */

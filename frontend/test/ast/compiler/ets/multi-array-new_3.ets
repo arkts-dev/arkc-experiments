@@ -24,5 +24,4 @@ function main(): void {
    arktest.assertEQ(a[0][3].length, 3)
 }
 
-/* @@? 20:8 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Array<Array<Array<Double>>>' */
-/* @@? 20:58 Error Syntax error ESY63526: Expression to initialize array element is missed. */
+/* @@? 20:33 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */

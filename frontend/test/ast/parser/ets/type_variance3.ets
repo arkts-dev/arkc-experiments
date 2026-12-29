@@ -18,4 +18,4 @@ class C {
 }
 
 
-/* @@@ label Error Syntax error ESY0098: Variance modifier is not allowed here. */
+/* @@@ label Error Syntax error ESY0098: A variance modifier is not allowed here. */

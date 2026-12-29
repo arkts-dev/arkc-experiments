@@ -16,4 +16,4 @@
 async function foo(): Promise<void>
 
 
-/* @@ label *//* @@? 19:116 Error Syntax error ESY0106: The modifier async cannot be used in an ambient context. */
+/* @@? 16:1 Error Syntax error ESY0106: An ambient declaration cannot be 'async'. */

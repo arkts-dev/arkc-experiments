@@ -16,7 +16,7 @@ limitations under the License.
 /*---
 desc: Variance position violation. Out-parameter U appears in in-position when used as type argument of contravariant Inner<in T>.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0333: Type Parameter 'U' is declared as 'out' but occurs in 'in' position."
+expected_out: "Semantic error ESE0333: Type parameter 'U' is declared 'out' but occurs in an 'in' position."
 ---*/
 
 class ContraInner<in T> {

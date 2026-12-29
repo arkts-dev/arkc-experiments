@@ -15,4 +15,4 @@
 
 let a = new boolean[2]
 
-/* @@? 18:95 Error Syntax error ESY63526: Expression to initialize array element is missed. */
+/* @@? 16:23 Error Syntax error ESY63526: Expected an array initializer in parentheses after the size. */

@@ -15,7 +15,7 @@
 
 let f:(c:string, ...abe])=>void = (c:be ...abe])=>{}
 
-/* @@? 16:24 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 16:24 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 16:24 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
 /* @@? 16:48 Error Semantic error ESE0395: Invalid lambda parameter. Expected: 'identifier(: type)?', 'identifier?(: type)?' or '...identifier(: type)?'. */
 /* @@? 16:38 Error Semantic error ESE0371: Cannot find type 'be'. */

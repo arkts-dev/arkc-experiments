@@ -99,19 +99,19 @@ operations:
     pairs:
       - {
         type1: ["byte", "1"], type2: ["boolean", "true"],
-        expected_out: "'Semantic error ESE295768: The operands of exponentiation must both be numeric type or bigint type.'"
+        expected_out: "'Semantic error ESE295768: Exponentiation requires two numeric operands or two bigint operands.'"
       }
       - {
         type2: ["byte", "1"], type1: ["boolean", "true"],
-        expected_out: "'Semantic error ESE295768: The operands of exponentiation must both be numeric type or bigint type.'"
+        expected_out: "'Semantic error ESE295768: Exponentiation requires two numeric operands or two bigint operands.'"
       }
       - {
         type1: ["bigint", "1n"], type2: ["int", "1"],
-        expected_out: "'Semantic error ESE295768: The operands of exponentiation must both be numeric type or bigint type.'"
+        expected_out: "'Semantic error ESE295768: Exponentiation requires two numeric operands or two bigint operands.'"
       }
       - {
         type2: ["bigint", "1n"], type1: ["int", "1"],
-        expected_out: "'Semantic error ESE295768: The operands of exponentiation must both be numeric type or bigint type.'"
+        expected_out: "'Semantic error ESE295768: Exponentiation requires two numeric operands or two bigint operands.'"
       }
 
   - op: { sign: "+", name: "add" }

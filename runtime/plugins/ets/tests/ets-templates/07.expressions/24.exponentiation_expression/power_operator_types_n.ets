@@ -18,7 +18,7 @@ limitations under the License.
 /*---
 desc: Power operator with invalid type combination - {{c.description}}
 tags: [negative, compile-only]
-expected_out: "Semantic error ESE295768: The operands of exponentiation must both be numeric type or bigint type."
+expected_out: "Semantic error ESE295768: Exponentiation requires two numeric operands or two bigint operands."
 ---*/
 
 function main(): void {

@@ -22,8 +22,6 @@ cases:
           }
       doc: use readonly parameter form for writable field is prohibited
       expected_out:
-          - 'Semantic error ESE0215: Class C cannot implement interface I because the declaration type for field f is
-            not compatible with the declaration type required by the interface.'
           - "Semantic error ESE0337: Cannot implement interface I: property 'f' must have a setter, but the
             implementation is readonly"
 

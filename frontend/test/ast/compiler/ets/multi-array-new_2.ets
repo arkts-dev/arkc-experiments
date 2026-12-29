@@ -23,5 +23,4 @@ function main(): void {
    a = new Number[baz()][4][A.length + 3.0000];
 }
 
-/* @@? 23:8 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'FixedArray<FixedArray<FixedArray<Double>>>' */
-/* @@? 23:47 Error Syntax error ESY63526: Expression to initialize array element is missed. */
+/* @@? 23:25 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */

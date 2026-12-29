@@ -27,5 +27,4 @@ function bar() : void {
     let b: byte[][] = new byte[4][4];
 }
 
-/* @@? 27:23 Error Semantic error ESE0318: Type 'Byte' cannot be assigned to type 'Array<Array<Byte>>' */
-/* @@? 27:37 Error Syntax error ESY63526: Expression to initialize array element is missed. */
+/* @@? 27:34 Error Syntax error ESY97506: Cannot allocate multiple array dimensions in one expression. */

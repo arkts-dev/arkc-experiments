@@ -21,7 +21,7 @@ const a2 = (f<number>)['g'];
 const a3 = f<number><number>;
 const a4 = (f<number>)<number>;
 
-/* @@? 16:8 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 16:8 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 16:10 Error Syntax error ESY0227: Unexpected token '<'. */
 /* @@? 16:12 Error Syntax error ESY0121: Field type annotation expected. */
 /* @@? 16:12 Error Syntax error ESY0227: Unexpected token '>'. */

@@ -22,7 +22,7 @@ generic_in_out:
       const a: A<number> = { value: 42 };
       const b: A<object> = a;
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."
   #1
   - desc: Verify the covariance of the 'out' keyword, and act on the function.
     dec1: |-
@@ -36,7 +36,7 @@ generic_in_out:
       const numberA = createA(42);
       const objectA: A<object> = numberA;
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."
   #2
   - desc: To verify the covariance of an array.
     dec1: |-
@@ -50,7 +50,7 @@ generic_in_out:
       const numberWrapper = createArrayWrapper<int>([1, 2, 3]);
       const anyWrapper: ArrayWrapper<object> = numberWrapper;
     stdout: |-
-      "Semantic error ESE0331: Type Parameter 'T' is declared as 'out' but occurs in 'invariant' position."      
+      "Semantic error ESE0331: Type parameter 'T' is declared 'out' but occurs in an invariant position."
   #3
   - desc: Verify the application of the covariance of the 'out' keyword to the function return value.
     dec1: |-
@@ -64,7 +64,7 @@ generic_in_out:
       const numberFunctionWrapper = createFunctionWrapper(() => 42);
       const anyFunctionWrapper: FunctionWrapper<object> = numberFunctionWrapper;
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."
   #4
   - desc: Verify the combined use of the keywords in and out.
     dec1: |-
@@ -78,7 +78,7 @@ generic_in_out:
       const numberFunctionWrapper = createFunctionWrapper<number, number>((value: number) => value * 2);
       const anyFunctionWrapper: FunctionWrapper<number, object> = numberFunctionWrapper;
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'U' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'U' is declared 'out' but occurs in an 'in' position."
   #5
   - desc: Verify the application of the covariance of the out keyword in readonlyArray.
     dec1: |-
@@ -92,7 +92,7 @@ generic_in_out:
       const numberWrapper = createReadonlyArrayWrapper<int>([1, 2, 3]);
       const anyWrapper: ReadonlyArrayWrapper<object> = numberWrapper;
     stdout: |-
-      "Semantic error ESE0331: Type Parameter 'T' is declared as 'out' but occurs in 'invariant' position."
+      "Semantic error ESE0331: Type parameter 'T' is declared 'out' but occurs in an invariant position."
   #6
   - desc: Verify the application of the contravariance of the in keyword in callback functions.
     dec1: |-
@@ -110,7 +110,7 @@ generic_in_out:
       const numberCallbackWrapper: CallbackWrapper<number> = anyCallbackWrapper;
       numberCallbackWrapper.callback(42.0);
     stdout: |-
-      "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+      "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
   #7
   - desc: Shows the inverse behavior of generics on input parameters.
     dec1: |-
@@ -133,7 +133,7 @@ generic_in_out:
       const animalConsumer: Consumer<Dog> = new AnimalConsumer();
       const result = animalConsumer.consume(new Dog());
     stdout: |-
-      "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+      "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
   #8
   - desc: Verify the combination of covariance and inversion.
     dec1: |-
@@ -159,7 +159,7 @@ generic_in_out:
       const numberConsumer: Consumer<number> = anyConsumer;
       numberConsumer.consume(anyA.value);
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."
   #9
   - desc: Verify the application of contravariance of the in keyword 'in' function parameters.
     dec1: |-
@@ -177,7 +177,7 @@ generic_in_out:
       const numberFunctionWrapper: FunctionWrapper<number> = anyFunctionWrapper;
       numberFunctionWrapper.func(42);
     stdout: |-
-      "Semantic error ESE0332: Type Parameter 'T' is declared as 'in' but occurs in 'out' position."
+      "Semantic error ESE0332: Type parameter 'T' is declared 'in' but occurs in an 'out' position."
   #10
   - desc: Verify the covariance of the 'out' keyword.
     dec1: |-
@@ -188,4 +188,4 @@ generic_in_out:
       const a: A<string> = { value: 'hello' };
       const b: A<object> = a;
     stdout: |-
-      "Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position."
+      "Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position."

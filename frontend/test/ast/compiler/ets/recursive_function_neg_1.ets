@@ -20,4 +20,4 @@ function main(){
     /* @@ label */foo<D>()
 }
 
-/* @@? 20:19 Error Semantic error ESE0228: Type argument 'D' should be a subtype of 'A<D>' constraint */
+/* @@? 20:19 Error Semantic error ESE0228: Type argument 'D' does not satisfy constraint 'A<D>'. */

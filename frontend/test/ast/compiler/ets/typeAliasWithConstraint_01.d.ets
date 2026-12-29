@@ -18,4 +18,4 @@ type ValueAlias<V extends string> = Map<string, V>;
 function value<U>(): ValueAlias</* @@ label */U>;
 
 
-/* @@@ label Error Semantic error ESE0228: Type argument 'U' should be a subtype of 'String' constraint */
+/* @@@ label Error Semantic error ESE0228: Type argument 'U' does not satisfy constraint 'String'. */

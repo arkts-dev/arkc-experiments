@@ -15,11 +15,11 @@
 cases:
     - use: |-
           let a: (number|undefined)[] = [ 1, 2, 3,  , 4, ]  // missing elements not allowed in sts
-      out: "Syntax error ESY167720: Omitted elements are not supported in arrays."
+      out: "Syntax error ESY167720: An array literal cannot contain omitted elements."
 
     - use: |-
           let a: undefined[] = [,]  // missing elements not allowed in sts
-      out: "Syntax error ESY167720: Omitted elements are not supported in arrays."
+      out: "Syntax error ESY167720: An array literal cannot contain omitted elements."
 
     - decl: |-
           function foo(a: int[]|Object[]) {
@@ -42,9 +42,9 @@ cases:
     - use: |-
         let src = [1, 2, 3]
         let a = [, ...src]
-      out: "Syntax error ESY167720: Omitted elements are not supported in arrays."
+      out: "Syntax error ESY167720: An array literal cannot contain omitted elements."
 
     - use: |-
         let src = [1, 2, 3]
         let a = [...src,, ]
-      out: "Syntax error ESY167720: Omitted elements are not supported in arrays."
+      out: "Syntax error ESY167720: An array literal cannot contain omitted elements."

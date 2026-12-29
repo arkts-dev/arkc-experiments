@@ -20,7 +20,7 @@ cases:
       function main() {
           new C<Object>()
       }
-    expected_error: "Semantic error ESE0228: Type argument 'Object' should be a subtype of 'A' constraint"
+    expected_error: "Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'A'."
   - desc: "null is not compatible with non-nullish constraint"
     code: |-
       class A {}
@@ -28,7 +28,7 @@ cases:
       function main() {
           new C<null>()
       }
-    expected_error: "Semantic error ESE0228: Type argument 'null' should be a subtype of 'A' constraint"
+    expected_error: "Semantic error ESE0228: Type argument 'null' does not satisfy constraint 'A'."
   - desc: "undefined is not compatible with non-nullish constraint"
     code: |-
       class A {}
@@ -36,7 +36,7 @@ cases:
       function main() {
           new C<undefined>()
       }
-    expected_error: "Semantic error ESE0228: Type argument 'undefined' should be a subtype of 'A' constraint"
+    expected_error: "Semantic error ESE0228: Type argument 'undefined' does not satisfy constraint 'A'."
   - desc: "Type parameter without constraint - assignment to Object is not allowed"
     code: |-
       class C<T> {

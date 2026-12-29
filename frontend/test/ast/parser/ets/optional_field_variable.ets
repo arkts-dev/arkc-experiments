@@ -26,7 +26,7 @@ function foo(param? : Object)
    for (let i? : Number = 1;;)  { break; }
 }
 
-/* @@? 23:14 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
-/* @@? 24:14 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
-/* @@? 25:14 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
-/* @@? 26:16 Error Syntax error ESY0306: Optional variable is deprecated and no longer supported. */
+/* @@? 23:14 Error Syntax error ESY0306: A variable declaration cannot use '?'. */
+/* @@? 24:14 Error Syntax error ESY0306: A variable declaration cannot use '?'. */
+/* @@? 25:14 Error Syntax error ESY0306: A variable declaration cannot use '?'. */
+/* @@? 26:16 Error Syntax error ESY0306: A variable declaration cannot use '?'. */

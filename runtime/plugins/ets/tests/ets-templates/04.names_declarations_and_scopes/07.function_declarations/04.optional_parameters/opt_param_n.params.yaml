@@ -109,4 +109,4 @@ cases:
         // If type annotation is omitted and type can't be inferred, then a compile-time error occurs
         function foo (p = {f: 1}) {}
       call: ''
-      expected: "Syntax error ESY0194: Parameter declaration should have an explicit type annotation."
+      expected: "Syntax error ESY0194: This parameter requires an explicit type."

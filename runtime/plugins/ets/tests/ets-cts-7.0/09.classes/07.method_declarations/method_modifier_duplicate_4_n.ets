@@ -16,7 +16,7 @@
  /*---
  desc: Method declaration with duplicated modifier
  tags: [compile-only, negative]
- expected_out: "Syntax error ESY0115: Duplicated modifier is not allowed."
+ expected_out: "Syntax error ESY0115: Duplicate modifier 'native'."
  ---*/
 
 final class A {

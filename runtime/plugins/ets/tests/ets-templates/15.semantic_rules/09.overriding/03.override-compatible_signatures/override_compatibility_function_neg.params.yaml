@@ -113,7 +113,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: Class member foo with type ((p1: Derived) => Base) in Derived cannot override foo with type ((p1: Base) => Base) field from class Base because the overriding return type is not compatible with the other return type."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Base)', incompatible with the base method 'Base.foo' returning '((p1: Base) => Base)'."
 #8
     - base: |-
           foo(): (i: Base) => Base {
@@ -127,7 +127,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: Class member foo with type ((p1: Derived) => Derived) in Derived cannot override foo with type ((p1: Base) => Base) field from class Base because the overriding return type is not compatible with the other return type."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Derived)', incompatible with the base method 'Base.foo' returning '((p1: Base) => Base)'."
 #9
     - base: |-
           foo(): (i: Base) => Derived {
@@ -141,7 +141,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: Class member foo with type ((p1: Base) => Base) in Derived cannot override foo with type ((p1: Base) => Derived) field from class Base because the overriding return type is not compatible with the other return type."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Base) => Base)', incompatible with the base method 'Base.foo' returning '((p1: Base) => Derived)'."
 #10
     - base: |-
           foo(): (i: Base) => Derived {
@@ -155,7 +155,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: Class member foo with type ((p1: Derived) => Base) in Derived cannot override foo with type ((p1: Base) => Derived) field from class Base because the overriding return type is not compatible with the other return type."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Base)', incompatible with the base method 'Base.foo' returning '((p1: Base) => Derived)'."
 #11
     - base: |-
           foo(): (i: Base) => Derived {
@@ -169,7 +169,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: Class member foo with type ((p1: Derived) => Derived) in Derived cannot override foo with type ((p1: Base) => Derived) field from class Base because the overriding return type is not compatible with the other return type."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Derived)', incompatible with the base method 'Base.foo' returning '((p1: Base) => Derived)'."
 #12
     - base: |-
           foo(): (i: Derived) => Derived {
@@ -183,7 +183,7 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: Class member foo with type ((p1: Base) => Base) in Derived cannot override foo with type ((p1: Derived) => Derived) field from class Base because the overriding return type is not compatible with the other return type."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Base) => Base)', incompatible with the base method 'Base.foo' returning '((p1: Derived) => Derived)'."
 #13
     - base: |-
           foo(): (i: Derived) => Derived {
@@ -197,4 +197,4 @@ cases:
           }
       params: override-incompatible return type
       expected_out: |-
-        "Semantic error ESE0141: Class member foo with type ((p1: Derived) => Base) in Derived cannot override foo with type ((p1: Derived) => Derived) field from class Base because the overriding return type is not compatible with the other return type."
+        "Semantic error ESE0141: 'Derived.foo' returns '((p1: Derived) => Base)', incompatible with the base method 'Base.foo' returning '((p1: Derived) => Derived)'."

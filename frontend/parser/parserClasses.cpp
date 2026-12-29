@@ -27,9 +27,6 @@
 #include "ir/brokenTypeNode.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
-#include "ir/ets/newArrayInstanceExpression.h"
-#include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/newMultiDimArrayInstanceExpression.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
@@ -126,7 +123,7 @@ ir::ModifierFlags Parser::ParseClassModifiers()
         }
 
         if ((flags & currentFlag) != 0) {
-            LogError(diagnostic::DUPLICATED_MODIFIER);
+            LogError(diagnostic::DUPLICATED_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())});
         }
 
         Lexer()->NextToken();
@@ -257,7 +254,7 @@ void Parser::ParseClassFieldModifiers(ir::ModifierFlags &memberModifiers)
         }
 
         if ((memberModifiers & currentFlag) != 0) {
-            LogError(diagnostic::DUPLICATED_MODIFIER);
+            LogError(diagnostic::DUPLICATED_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())});
         }
 
         Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
@@ -359,27 +356,19 @@ ir::ModifierFlags Parser::ParseClassMethodModifierFlag()
 void Parser::ParseClassMethodModifiers(ir::ModifierFlags &memberModifiers)
 {
     while (IsClassMethodModifier(Lexer()->GetToken().KeywordType())) {
-        char32_t nextCp = Lexer()->Lookahead();
-        if (!(nextCp != lexer::LEX_CHAR_LEFT_PAREN)) {
+        if (Lexer()->Lookahead() == lexer::LEX_CHAR_LEFT_PAREN) {
             return;
         }
 
-        ir::ModifierFlags currentFlag = ir::ModifierFlags::NONE;
-
-        currentFlag = ParseClassMethodModifierFlag();
+        auto currentFlag = ParseClassMethodModifierFlag();
         if ((memberModifiers & currentFlag) != 0) {
-            LogError(diagnostic::DUPLICATED_MODIFIER);
+            LogError(diagnostic::DUPLICATED_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())});
+        } else if (currentFlag == ir::ModifierFlags::ASYNC && InAmbientContext()) {
+            LogError(diagnostic::ASYNC_IN_AMBIENT_CONTEXT);
         }
 
         Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
         memberModifiers |= currentFlag;
-        if ((memberModifiers & ir::ModifierFlags::ASYNC) != 0) {
-            if ((memberModifiers & ir::ModifierFlags::NATIVE) != 0) {
-                LogError(diagnostic::NATIVE_METHOD_ASYNC);
-            } else if ((memberModifiers & ir::ModifierFlags::ABSTRACT) != 0) {
-                LogError(diagnostic::ABSTRACT_METHOD_ASYNC);
-            }
-        }
     }
 }
 
@@ -602,6 +591,14 @@ void Parser::UpdateMemberModifiers(ir::ModifierFlags &memberModifiers, bool &see
 
         // if there is no new modifier among the memberModifiers, we processed everything we could, we can stop
     } while (previousMemberModifiers != memberModifiers);
+
+    if ((memberModifiers & ir::ModifierFlags::ASYNC) != 0) {
+        if ((memberModifiers & ir::ModifierFlags::NATIVE) != 0) {
+            LogError(diagnostic::NATIVE_METHOD_ASYNC);
+        } else if ((memberModifiers & ir::ModifierFlags::ABSTRACT) != 0) {
+            LogError(diagnostic::ABSTRACT_METHOD_ASYNC);
+        }
+    }
 }
 
 std::tuple<bool, bool, bool> Parser::HandleClassElementModifiers(ir::ModifierFlags &memberModifiers)
@@ -1331,6 +1328,9 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> Parser::ParseMemberModifiers
         bool isAsync = tokenType == lexer::TokenType::KEYW_ASYNC;
 
         if (isAsync) {
+            if (InAmbientContext()) {
+                LogError(diagnostic::ASYNC_IN_AMBIENT_CONTEXT);
+            }
             memberModifiers |= ir::ModifierFlags::ASYNC;
         } else {
             memberModifiers |= ir::ModifierFlags::NATIVE;

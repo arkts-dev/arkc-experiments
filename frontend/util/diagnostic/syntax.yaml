@@ -92,15 +92,15 @@ syntax:
 
 - name: ASTERIKS_NOT_ALLOWED_IN_SELECTIVE_BINDING
   id: 102
-  message: "The '*' token is not allowed as a selective binding (between braces)."
+  message: "A named import or export cannot include '*'."
 
 - name: ASYNC_FLAG_ONLY_FOR_TOP_FUN
   id: 202
-  message: "'async' flags must be used for functions only at top-level."
+  message: "At the top level, 'async' applies only to functions."
 
 - name: ASYNC_IN_AMBIENT_CONTEXT
   id: 106
-  message: "The modifier async cannot be used in an ambient context."
+  message: "An ambient declaration cannot be 'async'."
 
 - name: ASYNC_METHOD_LINE_TERM
   id: 197
@@ -108,11 +108,11 @@ syntax:
 
 - name: AS_CONST_USAGE
   id: 311
-  message: "'as const' assertion is not supported."
+  message: "ArkTS does not support 'as const'."
 
 - name: AWAIT_IN_ARROW_FUN_PARAM
   id: 46
-  message: "await is not allowed in arrow function parameters."
+  message: "'await' is not allowed in arrow function parameters."
   code_fix_ids: [FixRemoveIllegalAwait]
 
 - name: AWAIT_RESERVED_IDENTIFIER_IN_MODULE
@@ -133,11 +133,11 @@ syntax:
 
 - name: CALL_SIG_IN_OBJECT
   id: 103145
-  message: "{} signatures in object types are not supported. Use '$_invoke' method instead."
+  message: "{} signatures are not supported in object types."
 
 - name: CANNOT_INITIALIZE_ARRAY
   id: 63526
-  message: "Expression to initialize array element is missed."
+  message: "Expected an array initializer in parentheses after the size."
 
 - name: CATCH_CLAUSE_VAR_HAS_INIT
   id: 101
@@ -169,7 +169,7 @@ syntax:
 
 - name: CONSTRUCTOR_TYPE_PARAMETERS
   id: 330
-  message: "Constructor should not have type parameters."
+  message: "A constructor cannot declare type parameters."
 
 - name: CONST_WITHOUT_INIT
   id: 100
@@ -197,7 +197,7 @@ syntax:
 
 - name: DUPLICATED_MODIFIER
   id: 115
-  message: "Duplicated modifier is not allowed."
+  message: "Duplicate modifier '{}'."
 
 - name: DUPLICATE_PROTO_FIELDS
   id: 119997
@@ -209,32 +209,31 @@ syntax:
 
 - name: ENUM_INVALID_INIT
   id: 36
-  message: "Invalid enum initialization value"
+  message: "Expected an enum member initializer."
 
 - name: ERROR_ARKTS_NO_COMMA_OUTSIDE_LOOPS
   id: 133681
-  message: "Comma operator is supported only in 'for' loops."
+  message: "The comma operator is only allowed in 'for' loops."
 
 - name: ERROR_ARKTS_NO_DEBUGGER_STATEMENT
   id: 299
-  message: "Debugger statement is not supported!"
+  message: "ArkTS does not support 'debugger' statements."
 
 - name: ERROR_ARKTS_NO_EXPORT_ASSIGNMENT
   id: 307
-  message: "'export = ...' syntax is not supported, use regular import/export instead!"
+  message: "ArkTS does not support 'export ='."
 
 - name: ERROR_ARKTS_NO_FOR_IN_LOOP
   id: 6987
-  message: "'for ... in' loop is not supported, please use regular 'for' or 'for ... of ...' loop to iterate through arrays
-    and iterable objects."
+  message: "ArkTS does not support 'for...in' loops."
 
 - name: ERROR_ARKTS_NO_IMPORT_ASSERTIONS
   id: 313
-  message: "Import assertion is not supported, please use the ordinary import syntax instead!"
+  message: "ArkTS does not support import assertions."
 
 - name: ERROR_ARKTS_NO_INTERFACE_CONSTRUCTOR_SIGNATURES
   id: 81515
-  message: "Constructor signatures are not supported in interfaces, use methods instead!"
+  message: "Interfaces cannot declare constructor signatures."
 
 - name: ERROR_ARKTS_NO_IN_OPERATOR
   id: 105822
@@ -243,33 +242,31 @@ syntax:
 
 - name: ERROR_ARKTS_NO_IS_OPERATOR
   id: 169587
-  message: "'is' operator is not supported. Use 'instanceof' instead to check whether a variable is instance of a given type
-    and use 'as' operator to cast to the appropriate type!"
+  message: "ArkTS does not support type predicates of the form 'x is T'."
 
 - name: ERROR_ARKTS_NO_OBJ_LITERAL_TO_DECL_TYPE
   id: 177354
-  message: "Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly!"
+  message: "Inline object types are not supported. Declare a class or interface."
 
 - name: ERROR_ARKTS_NO_PRIVATE_IDENTIFIERS
   id: 298
-  message: "Use 'private' keyword to declare an identifier as private."
+  message: "Use the 'private' modifier instead of a '#' prefix."
 
 - name: ERROR_ARKTS_NO_REQUIRE
   id: 312
-  message: "Importing by 'require' and 'import' assignment is not supported, use 'import * as ... from ...' form instead!"
+  message: "ArkTS does not support import assignments. Use an 'import ... from' declaration."
 
 - name: ERROR_ARKTS_NO_SIDE_EFFECT_IMPORT
   id: 73297
-  message: "Importing for side-effect only is prohibited! Please provide objects to be imported explicitly or use * to import
-    all objects declared in the module!"
+  message: "Side-effect imports are not supported."
 
 - name: ERROR_ARKTS_NO_UMD
   id: 114179
-  message: "Universal module definitions are not supported, please use ordinary import/export syntax instead."
+  message: "ArkTS does not support 'export as namespace'."
 
 - name: ERROR_ARKTS_NO_VAR
   id: 297
-  message: "'var' keyword is not supported. Use 'let' instead."
+  message: "Use 'let' instead of 'var'."
 
 - name: ESCAPE_SEQUENCES_IN_AS
   id: 108
@@ -305,7 +302,7 @@ syntax:
 
 - name: EXPLICIT_PARAM_TYPE
   id: 194
-  message: "Parameter declaration should have an explicit type annotation."
+  message: "This parameter requires an explicit type."
   code_fix_ids: [AddNameToNamelessParameter]
 
 - name: EXPORT_DEFAULT_NO_REEXPORT
@@ -330,7 +327,7 @@ syntax:
 
 - name: FIELD_IN_PARAM
   id: 319
-  message: "Declaring fields in parameter list is not supported"
+  message: "A parameter declaration cannot declare a field."
 
 - name: FIELD_TYPE_ANNOTATION_MISSING
   id: 121
@@ -350,7 +347,7 @@ syntax:
 
 - name: FUNC_EXPR
   id: 320
-  message: "Function expressions are not supported, use arrow functions instead"
+  message: "Function expressions are not supported. Use an arrow function."
 
 - name: FUNC_PARAM_THIS_FIRST
   id: 158
@@ -378,7 +375,7 @@ syntax:
 
 - name: GETTER_SETTER_NOT_ABSTRACT
   id: 31
-  message: "Getter and setter methods must be abstracts in the interface body."
+  message: "Interface accessors must be abstract."
 
 - name: HARD_KEYWORD_IDENT
   id: 316
@@ -447,7 +444,7 @@ syntax:
 
 - name: INDEXED_ACCESS_TYPE
   id: 49888
-  message: "Indexed access types are not supported, use type name instead!"
+  message: "Indexed access types are not supported."
 
 - name: INDEX_MISSING_IDENTIFIER
   id: 21
@@ -491,7 +488,7 @@ syntax:
 
 - name: INTERSECTION_TYPES
   id: 145527
-  message: "Intersection types are not supported, use inheritance instead!"
+  message: "Intersection types are not supported."
 
 - name: INVALID_ANNOTATION_NAME
   id: 329
@@ -636,7 +633,7 @@ syntax:
 
 - name: MISSING_CATCH_OR_FINALLY_AFTER_TRY
   id: 39
-  message: "A try statement should contain either finally clause or at least one catch clause."
+  message: "A 'try' block requires a 'catch' or 'finally' clause."
 
 - name: MISSING_ELEMENT_INDEX
   id: 15348
@@ -680,7 +677,7 @@ syntax:
 
 - name: MULTIDIM_ARRAY_NOT_SUPPORTED
   id: 97506
-  message: "Multidimensional array creation with or without initializers is not supported now."
+  message: "Cannot allocate multiple array dimensions in one expression."
 
 - name: MULTIPLE_DEFAULT
   id: 171
@@ -704,11 +701,11 @@ syntax:
 
 - name: NATIVE_FLAG_ONLY_FOR_TOP_FUN
   id: 203
-  message: "'native' flags must be used for functions only at top-level."
+  message: "At the top level, 'native' applies only to functions."
 
 - name: NATIVE_METHOD_ASYNC
   id: 116
-  message: "Native method cannot be async."
+  message: "A native method cannot be async."
 
 - name: NESTED_ARRAY_PATTERN
   id: 385758
@@ -752,7 +749,7 @@ syntax:
 
 - name: OMITTED_ELEMENTS_NOT_SUPPORTED_IN_ARRAYS
   id: 167720
-  message: "Omitted elements are not supported in arrays."
+  message: "An array literal cannot contain omitted elements."
 
 - name: ONLY_AMBIENT_MODULES_QUOTED_NAMES
   id: 181
@@ -764,7 +761,7 @@ syntax:
 
 - name: ONLY_STRING_LITERAL_IN_INIT_MODULE
   id: 321
-  message: "initModule() only accept string literal as argument."
+  message: "'initModule' requires exactly one string literal argument."
 
 - name: OPTIONAL_METHOD
   id: 129375
@@ -776,7 +773,7 @@ syntax:
 
 - name: OPTIONAL_VARIABLE
   id: 306
-  message: "Optional variable is deprecated and no longer supported."
+  message: "A variable declaration cannot use '?'."
 
 - name: OPTIONAL_VAR_IN_FOR_OF
   id: 96
@@ -880,19 +877,19 @@ syntax:
 
 - name: SPECIAL_PREDEFINED_METHOD_CANNOT_BE_ASYNC
   id: 220
-  message: "The special predefined method '{}' cannot be asynchronous."
+  message: "Method '{}' cannot be async."
 
 - name: SPECIAL_PREDEFINED_METHOD_SHOULD_HAVE_ONE_PARAM
   id: 221
-  message: "The special predefined method '{}' should have exactly one required parameter."
+  message: "Method '{}' must have exactly one required parameter."
 
 - name: SPECIAL_PREDEFINED_METHOD_SHOULD_HAVE_TWO_PARAMS
   id: 222
-  message: "The special predefined method '{}' should have exactly two required parameter."
+  message: "Method '{}' must have exactly two required parameters."
 
 - name: SPECIAL_PREDEFINED_METHOD_SHOULD_NOT_HAVE_PARAMS
   id: 223
-  message: "The special predefined method '{}' should not have parameters."
+  message: "Method '{}' cannot have parameters."
 
 - name: SPREAD_MUST_BE_LAST_IN_TUPLE
   id: 136
@@ -924,7 +921,7 @@ syntax:
 
 - name: TS_TYPE_ASSERTION
   id: 178094
-  message: "Type cast syntax '<type>' is not supported, please use 'as' keyword instead"
+  message: "Use 'value as T' instead of '<T>value'."
 
 - name: TYPEOF_IN_ANNOTATION
   id: 309
@@ -1028,7 +1025,7 @@ syntax:
 
 - name: UNSUPPORTED_IN_OPERATOR_TYPE
   id: 58212
-  message: "The in operator is not supported in binary expression."
+  message: "ArkTS does not support the binary 'in' operator."
 
 - name: UNTERMINATED_MULTI_LINE_COMMENT
   id: 245
@@ -1048,7 +1045,7 @@ syntax:
 
 - name: VARIANCE_NOD_ALLOWED
   id: 98
-  message: "Variance modifier is not allowed here."
+  message: "A variance modifier is not allowed here."
 
 - name: VAR_DEC_EXPECTED
   id: 126
@@ -1056,7 +1053,7 @@ syntax:
 
 - name: WITH_DEPRECATED
   id: 161
-  message: "'With' is deprecated and not supported any more."
+  message: "ArkTS does not support 'with' statements."
 
 - name: YIELD_IN_ARROW_FUN_PARAM
   id: 66

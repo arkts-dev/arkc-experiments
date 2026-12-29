@@ -15,4 +15,4 @@
 
 interface ReadSink<in T> { put(...items: ReadonlyArray<T>): void; }
 interface BadReadSink<out T> { put(/* @@ rest */...items: ReadonlyArray<T>): void; }
-/* @@@ rest Error Semantic error ESE0333: Type Parameter 'T' is declared as 'out' but occurs in 'in' position. */
+/* @@@ rest Error Semantic error ESE0333: Type parameter 'T' is declared 'out' but occurs in an 'in' position. */

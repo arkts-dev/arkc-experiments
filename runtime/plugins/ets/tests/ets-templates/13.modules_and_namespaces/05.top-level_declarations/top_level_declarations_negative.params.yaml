@@ -61,7 +61,7 @@ cases:
   - type: "function badParams(x: number, x: string): void {}"
     exp_out: "Semantic error ESE0351: Variable 'x' has already been declared."
   - type: "function missingType(x): void {}"
-    exp_out: "Syntax error ESY0194: Parameter declaration should have an explicit type annotation."
+    exp_out: "Syntax error ESY0194: This parameter requires an explicit type."
   
 # 16 Errors in rest parameters
   - type: "function badRest(...x: number, y: string): void {}"
@@ -75,7 +75,7 @@ cases:
   - type: "declare const x;"
     exp_out: "Syntax error ESY1111: Missing type annotation for 'x'."
   - type: "declare function f();"
-    exp_out: "Semantic error ESE0018: Native and Declare methods should have explicit return type."
+    exp_out: "Semantic error ESE0018: Native and ambient methods require an explicit return type."
   
 # 20 Incompatible overrides
   - type: "class Base { method(): number { return 1; } } class Derived extends Base { method(): string { return 'hello'; } }"
@@ -89,7 +89,7 @@ cases:
   
 # 23-24 Errors in classes
   - type: "class AbstractClass { abstract method(): void; }"
-    exp_out: "Semantic error ESE0019: Non abstract class has abstract method."
+    exp_out: "Semantic error ESE0019: Abstract method 'method' requires an abstract class or interface."
   - type: "class FinalClass final {}"
     exp_out: "Syntax error ESY0227: Unexpected token '{'."
   
@@ -99,7 +99,7 @@ cases:
   
 # 26 Violation of contracts of types
   - type: "type StringContainer = { value: string }; let container: StringContainer = { value: 123 };"
-    exp_out: "Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly!"
+    exp_out: "Syntax error ESY177354: Inline object types are not supported. Declare a class or interface."
   
 # 27 Circular dependencies
   - type: "type A = B; type B = A;"

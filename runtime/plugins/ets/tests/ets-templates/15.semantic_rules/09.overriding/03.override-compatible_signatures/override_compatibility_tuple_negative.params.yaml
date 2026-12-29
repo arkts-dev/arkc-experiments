@@ -113,7 +113,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: Class member foo with type [Base, Base] in Derived cannot override foo with type [Base, Derived] field from class Base because the overriding return type is not compatible with the other return type.
+        Semantic error ESE0141: 'Derived.foo' returns '[Base, Base]', incompatible with the base method 'Base.foo' returning '[Base, Derived]'.
 
     - base: |-
           foo(): TPL_BD {
@@ -127,7 +127,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: Class member foo with type [Base, Base] in Derived cannot override foo with type [Base, Derived] field from class Base because the overriding return type is not compatible with the other return type.
+        Semantic error ESE0141: 'Derived.foo' returns '[Base, Base]', incompatible with the base method 'Base.foo' returning '[Base, Derived]'.
 
     - base: |-
           foo(): TPL_OB {
@@ -141,7 +141,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: Class member foo with type [Base, Derived] in Derived cannot override foo with type [Object, Base] field from class Base because the overriding return type is not compatible with the other return type.
+        Semantic error ESE0141: 'Derived.foo' returns '[Base, Derived]', incompatible with the base method 'Base.foo' returning '[Object, Base]'.
 
     - base: |-
           foo(): TPL_OB {
@@ -155,7 +155,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: Class member foo with type [Base, Derived] in Derived cannot override foo with type [Object, Base] field from class Base because the overriding return type is not compatible with the other return type.
+        Semantic error ESE0141: 'Derived.foo' returns '[Base, Derived]', incompatible with the base method 'Base.foo' returning '[Object, Base]'.
 
     - base: |-
           foo(): TPL_BB {
@@ -169,7 +169,7 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: Class member foo with type [Object, Derived] in Derived cannot override foo with type [Base, Base] field from class Base because the overriding return type is not compatible with the other return type.
+        Semantic error ESE0141: 'Derived.foo' returns '[Object, Derived]', incompatible with the base method 'Base.foo' returning '[Base, Base]'.
 
     - base: |-
           foo(): TPL_BB {
@@ -183,4 +183,4 @@ cases:
           }
       params: override-incompatible return type
       exp_out: |-
-        Semantic error ESE0141: Class member foo with type [Object, Derived] in Derived cannot override foo with type [Base, Base] field from class Base because the overriding return type is not compatible with the other return type.
+        Semantic error ESE0141: 'Derived.foo' returns '[Object, Derived]', incompatible with the base method 'Base.foo' returning '[Base, Base]'.

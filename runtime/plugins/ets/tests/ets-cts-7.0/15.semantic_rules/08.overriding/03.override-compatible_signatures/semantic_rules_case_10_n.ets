@@ -16,7 +16,7 @@
 /*---
 desc: Verifying compatibility in mixed inheritance (class and interface).
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0141: Class member methodOne with type Array<Double> in Derived cannot override methodOne with type Array<String> field from class Base because the overriding return type is not compatible with the other return type."
+expected_out: "Semantic error ESE0141: 'Derived.methodOne' returns 'Array<Double>', incompatible with the base method 'Base.methodOne' returning 'Array<String>'."
 ---*/
 
 class Base {

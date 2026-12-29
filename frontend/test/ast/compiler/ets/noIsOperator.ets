@@ -18,4 +18,4 @@ function isString(test: string): test /* @@ label */is string {
 }
 
 
-/* @@@ label Error Syntax error ESY169587: 'is' operator is not supported. Use 'instanceof' instead to check whether a variable is instance of a given type and use 'as' operator to cast to the appropriate type! */
+/* @@@ label Error Syntax error ESY169587: ArkTS does not support type predicates of the form 'x is T'. */

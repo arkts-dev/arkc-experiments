@@ -41,10 +41,10 @@ let broken2: AnotherBroken<xny>;
 
 
 /* @@? 21:27 Error Semantic error ESE0371: Cannot find type 'UndefinedMap'. */
-/* @@? 21:43 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 21:43 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 26:30 Error Semantic error ESE0371: Cannot find type 'NonExistent'. */
 /* @@? 27:27 Error Semantic error ESE0371: Cannot find type 'InvalidInterface'. */
-/* @@? 30:46 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 30:46 Error Syntax error ESY177354: Inline object types are not supported. Declare a class or interface. */
 /* @@? 31:14 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 32:26 Error Syntax error ESY0228: Unexpected token, expected ']'. */
 /* @@? 32:26 Error Syntax error ESY0227: Unexpected token ']'. */

@@ -305,25 +305,6 @@ Type *CreateDifferenceType(Checker *checker, Type *minuend, Type *subtrahend)
     return result;
 }
 
-ResizableArrayType *Checker::CreateMultiDimResizableArrayType(Type *element, size_t dimSize)
-{
-    ObjectType *type = GlobalBuiltinResizableArrayType();
-    ES2PANDA_ASSERT(type != nullptr);
-    ResizableArrayType *const arrayType = type->AsResizableArrayType();
-    ES2PANDA_ASSERT(arrayType->TypeArguments().size() == 1U);
-
-    Type *baseArrayType = element;
-    ES2PANDA_ASSERT(!element->IsPrimitiveType());
-
-    for (size_t dim = 0; dim < dimSize; ++dim) {
-        auto tmpSubstitution = Substitution {};
-        EmplaceSubstituted(&tmpSubstitution, arrayType->TypeArguments()[0]->AsTypeParameter()->GetOriginal(),
-                           baseArrayType);
-        baseArrayType = arrayType->Substitute(Relation(), &tmpSubstitution);
-    }
-    return baseArrayType->AsResizableArrayType();
-}
-
 ResizableArrayType *Checker::CreateResizableArrayType(Type *element)
 {
     ObjectType *type = GlobalBuiltinResizableArrayType();

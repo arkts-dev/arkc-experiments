@@ -90,7 +90,7 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 39:5 Error Semantic error ESE0351: Variable 'x' has already been declared. */
 /* @@? 39:16 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 47:15 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 47:17 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 47:17 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 47:17 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 48:5 Error Syntax error ESY0230: Expected '=>', got '}'. */
 /* @@? 48:5 Error Syntax error ESY0227: Unexpected token '}'. */

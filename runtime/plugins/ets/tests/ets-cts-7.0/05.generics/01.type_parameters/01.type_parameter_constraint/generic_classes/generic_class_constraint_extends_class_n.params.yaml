@@ -14,14 +14,14 @@
 ---
 cases:
   - call: new D<C>
-    expected_out: "Semantic error ESE0228: Type argument 'C' should be a subtype of 'A' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'C' does not satisfy constraint 'A'."
   - call: new D<Object>
-    expected_out: "Semantic error ESE0228: Type argument 'Object' should be a subtype of 'A' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'A'."
   - call: new E<Object>
-    expected_out: "Semantic error ESE0228: Type argument 'Object' should be a subtype of 'A|C' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'A|C'."
   - call: new G<B, A>
-    expected_out: "Semantic error ESE0228: Type argument 'A' should be a subtype of 'B' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'A' does not satisfy constraint 'B'."
   - call: new G<C, A>
-    expected_out: "Semantic error ESE0228: Type argument 'A' should be a subtype of 'C' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'A' does not satisfy constraint 'C'."
   - call: new G<A, C>
-    expected_out: "Semantic error ESE0228: Type argument 'C' should be a subtype of 'A' constraint"
+    expected_out: "Semantic error ESE0228: Type argument 'C' does not satisfy constraint 'A'."

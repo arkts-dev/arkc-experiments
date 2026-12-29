@@ -19,4 +19,4 @@ function main(): void {
     let invalid: TextCell</* @@ actual */int>;
 }
 
-/* @@@ actual Error Semantic error ESE0228: Type argument 'Int' should be a subtype of 'String' constraint */
+/* @@@ actual Error Semantic error ESE0228: Type argument 'Int' does not satisfy constraint 'String'. */

@@ -116,4 +116,4 @@ cases:
           }
       params: override-incompatible constraints (covariance)
       expected_out: |-
-        "Semantic error ESE0141: Class member foo with type X in Derived cannot override foo with type U field from class Base because the overriding return type is not compatible with the other return type."
+        "Semantic error ESE0141: 'Derived.foo' returns 'X', incompatible with the base method 'Base.foo' returning 'Y'."

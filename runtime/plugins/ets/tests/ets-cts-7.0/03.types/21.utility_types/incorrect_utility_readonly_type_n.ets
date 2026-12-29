@@ -18,7 +18,7 @@ desc: Utility type Readonly check
 tags: [compile-only, negative]
 expected_out:
     - "Syntax error ESY0138: Invalid Type."
-    - "Syntax error ESY178094: Type cast syntax '<type>' is not supported, please use 'as' keyword instead"
+    - "Syntax error ESY178094: Use 'value as T' instead of '<T>value'."
 ---*/
 
 class A {

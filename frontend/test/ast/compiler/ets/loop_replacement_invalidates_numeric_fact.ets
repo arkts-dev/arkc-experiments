@@ -19,4 +19,4 @@ function repeat(offset?: int): void {
         offset = undefined;
     }
 }
-/* @@@ comparison Error Semantic error ESE0109: Bad operand type, unions are not allowed in binary expressions except equality. */
+/* @@@ comparison Error Semantic error ESE0105: Operator '<' cannot be applied to types 'Int|undefined' and 'Int'. */

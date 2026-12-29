@@ -18,4 +18,4 @@ class A{
 }
 
 
-/* @@@ label Error Syntax error ESY103145: Call signatures in object types are not supported. Use '$_invoke' method instead. */
+/* @@@ label Error Syntax error ESY103145: Call signatures are not supported in object types. */

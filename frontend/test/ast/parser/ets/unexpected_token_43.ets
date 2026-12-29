@@ -21,4 +21,3 @@ let v2 = `--- ${y + abc /* @@ label */${y} = ${ n*2 }!`/* @@ label1 */} ---`;`
 /* @@@ label Error Syntax error ESY0230: Expected '}', got 'identification literal'. */
 /* @@? 16:49 Error Semantic error ESE0143: Unresolved reference n */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@@ label1 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */

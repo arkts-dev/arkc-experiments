@@ -210,6 +210,7 @@ private:
                          std::map<std::string, ExternalModuleData, CompareByLength> &dependenciesMap);
     bool isParsed_ = false;
     std::string configPath_;
+    std::string diagnosticPath_;
 
     std::string package_ {};
     std::string baseUrl_ {};

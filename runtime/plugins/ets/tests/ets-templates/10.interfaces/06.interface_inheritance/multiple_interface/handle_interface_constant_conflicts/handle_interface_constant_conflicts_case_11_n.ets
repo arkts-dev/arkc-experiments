@@ -17,8 +17,7 @@
 desc: Verify that a class implementing two interfaces with the same constant name and different values.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE985118: Class member CONSTANT with type String in TestClass cannot implement CONSTANT with type Double property from interface InterfaceB
-    because the implementing return type is not compatible with the interface return type.
+    Semantic error ESE0319: Type 'String' is not compatible with type 'Double' at property 'CONSTANT'
 ---*/
 
 interface InterfaceA {

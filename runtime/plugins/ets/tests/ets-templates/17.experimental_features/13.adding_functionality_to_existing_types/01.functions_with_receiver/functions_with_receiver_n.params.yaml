@@ -40,7 +40,7 @@ cases:
   - decl: |
       class A<T> {}
       function f(this: A<T>) {}
-    expected_out: "Semantic error ESE0082: Extension function can only defined for class, interface or array."
+    expected_out: "Semantic error ESE0371: Cannot find type 'T'."
 
   - decl: |
       class A {
@@ -60,7 +60,7 @@ cases:
       class A {}
       class B {}
       function f(this: A | B): void {}
-    expected_out: "Semantic error ESE0082: Extension function can only defined for class, interface or array."
+    expected_out: "Semantic error ESE0082: An extension receiver must be a class, interface, array or type parameter."
 
   - decl: |
       class A {}

@@ -16,10 +16,10 @@
 async native function foo(): Promise;
 
 
-/* @@? 16:7 Error Syntax error ESY0202: 'async' flags must be used for functions only at top-level. */
+/* @@? 16:7 Error Syntax error ESY0202: At the top level, 'async' applies only to functions. */
 /* @@? 16:14 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 16:14 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 16:26 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 16:26 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 16:26 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 16:27 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 16:28 Error Syntax error ESY0228: Unexpected token, expected ')'. */

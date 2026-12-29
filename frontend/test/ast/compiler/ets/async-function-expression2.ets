@@ -48,20 +48,20 @@ function relationalStoreCustomDirTest() {
 }
 
 /* @@? 17:5 Error Semantic error ESE0143: Unresolved reference it */
-/* @@? 17:14 Error Syntax error ESY0320: Function expressions are not supported, use arrow functions instead */
+/* @@? 17:14 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
 /* @@? 17:23 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 17:31 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:31 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 17:31 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 17:31 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 19:5 Error Semantic error ESE0143: Unresolved reference it */
-/* @@? 19:14 Error Syntax error ESY0320: Function expressions are not supported, use arrow functions instead */
+/* @@? 19:14 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
 /* @@? 19:23 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 19:31 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 19:31 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 19:31 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 19:31 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 31:5 Error Semantic error ESE0143: Unresolved reference it */
-/* @@? 31:14 Error Syntax error ESY0320: Function expressions are not supported, use arrow functions instead */
+/* @@? 31:14 Error Syntax error ESY0320: Function expressions are not supported. Use an arrow function. */
 /* @@? 31:23 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 31:31 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 31:31 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 31:31 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 31:31 Error Syntax error ESY0112: Unexpected token, expected an identifier. */

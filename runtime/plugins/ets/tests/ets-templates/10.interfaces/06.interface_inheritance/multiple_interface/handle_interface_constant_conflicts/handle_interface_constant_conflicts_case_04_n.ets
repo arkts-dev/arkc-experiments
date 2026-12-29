@@ -19,9 +19,7 @@ desc: >-
     (number[] and string[]) causes a compile-time error.
 tags: [compile-only, negative]
 expected_out: >-
-    Semantic error ESE985118: Class member CONSTANT with type Array<Double>|Array<String> in TestClass cannot implement CONSTANT
-    with type Array<Double> property from interface InterfaceA because the implementing return type is not compatible
-    with the interface return type.
+    Semantic error ESE0319: Type 'Array<Double>|Array<String>' is not compatible with type 'Array<Double>' at property 'CONSTANT'
 ---*/
 
 interface InterfaceA {

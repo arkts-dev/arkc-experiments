@@ -358,10 +358,6 @@ ir::ScriptFunction *Parser::ParseFunction(ParserStatus newStatus)
     functionContext.AddFlag(throwMarker);
 
     bool isDeclare = InAmbientContext();
-    if (functionContext.IsAsync() && isDeclare) {
-        LogError(diagnostic::ASYNC_IN_AMBIENT_CONTEXT);
-    }
-
     if (isDeclare && signature.ReturnType() != nullptr) {
         // Note: if the return type annotation is null, the error handler will set later.
         endLoc = signature.ReturnType()->Range().end;

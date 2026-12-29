@@ -25,4 +25,4 @@ function main() {
     /* @@ label */(new C()).f(new X());
 }
 
-/* @@@ label Error Semantic error ESE0228: Type argument 'X' should be a subtype of 'A' constraint */
+/* @@@ label Error Semantic error ESE0228: Type argument 'X' does not satisfy constraint 'A'. */

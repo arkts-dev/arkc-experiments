@@ -15,20 +15,20 @@
 cases:
   - call: foo<C>()
     expected_out: 
-      - "Semantic error ESE0228: Type argument 'C' should be a subtype of 'A' constraint"
+      - "Semantic error ESE0228: Type argument 'C' does not satisfy constraint 'A'."
   - call: foo<Object>()
     expected_out: 
-      - "Semantic error ESE0228: Type argument 'Object' should be a subtype of 'A' constraint"
+      - "Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'A'."
   - call: bar<Object>()
     expected_out: 
-      - "Semantic error ESE0228: Type argument 'Object' should be a subtype of 'A|C' constraint"
+      - "Semantic error ESE0228: Type argument 'Object' does not satisfy constraint 'A|C'."
   - call: zoo<B, A>()
     expected_out: 
-      - "Semantic error ESE0228: Type argument 'A' should be a subtype of 'B' constraint"
+      - "Semantic error ESE0228: Type argument 'A' does not satisfy constraint 'B'."
   - call: zoo<C, A>()
     expected_out: 
-      - "Semantic error ESE0228: Type argument 'A' should be a subtype of 'C' constraint"
+      - "Semantic error ESE0228: Type argument 'A' does not satisfy constraint 'C'."
   - call: zoo<A, C>()
     expected_out: 
-      - "Semantic error ESE0228: Type argument 'C' should be a subtype of 'A' constraint"
+      - "Semantic error ESE0228: Type argument 'C' does not satisfy constraint 'A'."
 

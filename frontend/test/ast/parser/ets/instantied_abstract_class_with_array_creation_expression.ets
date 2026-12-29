@@ -20,4 +20,4 @@ function main(): void {
 }
 
 
-/* @@? 19:29 Error Semantic error ESE0052: cls is abstract therefore cannot be instantiated. */
+/* @@? 19:29 Error Semantic error ESE0052: Cannot instantiate abstract class 'cls'. */

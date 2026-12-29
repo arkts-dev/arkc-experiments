@@ -18,5 +18,5 @@ class C {
 }
 
 
-/* @@@ label Error Syntax error ESY0098: Variance modifier is not allowed here. */
-/* @@? 17:35 Error Syntax error ESY0330: Constructor should not have type parameters. */
+/* @@@ label Error Syntax error ESY0098: A variance modifier is not allowed here. */
+/* @@? 17:35 Error Syntax error ESY0330: A constructor cannot declare type parameters. */
