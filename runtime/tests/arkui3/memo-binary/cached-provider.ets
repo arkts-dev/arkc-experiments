@@ -22,7 +22,7 @@ export class CachedValue {
     constructor(value: int) { this.value = value; }
 }
 
-type Factory = (index: int) => CachedValue;
+export type Factory = (index: int) => CachedValue;
 const previous: FixedArray<Factory | undefined> = [undefined, undefined, undefined];
 let singleRuns = 0;
 let pairRuns = 0;

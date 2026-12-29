@@ -20,10 +20,10 @@ import { memo } from 'arkui.incremental.runtime.annotations';
 @memo
 function inner() { return 7; }
 
-interface Hidden {
+export interface Base {
     @memo
-    callback() { return inner(); }
+    callback(): int { return inner(); }
 }
 
-export interface Visible extends Hidden {}
+export interface Visible extends Base {}
 export class Service implements Visible {}

@@ -14,12 +14,13 @@
  */
 
 /*---
-desc: Division by zero in class initializer block
-tags: [compile-only, negative]
+desc: Integer division by zero in a field initializer throws when an instance is created.
 ---*/
 
 class AA {
-    p = 1/0;
+    p = 1 / 0;
 }
 
-
+function main(): void {
+    arktest.expectThrow(() => { new AA() }, e => e instanceof ArithmeticError)
+}
