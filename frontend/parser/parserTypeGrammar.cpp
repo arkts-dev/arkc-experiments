@@ -247,6 +247,32 @@ ir::TSModuleBlock *Parser::ParseTsModuleBlock()
     return blockNode;
 }
 
+bool Parser::ParseHeritageSeparator(lexer::SourcePosition const &elementStart)
+{
+    if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COMMA)) {
+        return true;
+    }
+
+    auto const &token = Lexer()->GetToken();
+    if (token.Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE || token.Type() == lexer::TokenType::EOS) {
+        return false;
+    }
+    // Only another type name is evidence for a missing comma. Leave the
+    // opening brace to the body parser, even after a malformed element.
+    bool const consumed = token.Start().index != elementStart.index;
+    if (consumed && token.Type() == lexer::TokenType::LITERAL_IDENT && !token.NewLine()) {
+        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {","});
+        return true;
+    }
+    if (Lexer()->Lookahead() == lexer::LEX_CHAR_LEFT_BRACE) {
+        if (consumed) {
+            LogUnexpectedToken(token);
+        }
+        Lexer()->NextToken();
+    }
+    return false;
+}
+
 ArenaVector<ir::TSInterfaceHeritage *> Parser::ParseInterfaceExtendsClause()
 {
     Lexer()->NextToken();  // eat extends keyword
@@ -254,23 +280,16 @@ ArenaVector<ir::TSInterfaceHeritage *> Parser::ParseInterfaceExtendsClause()
     ArenaVector<ir::TSInterfaceHeritage *> extends(Allocator()->Adapter());
 
     while (true) {
+        auto const start = Lexer()->GetToken().Start();
         auto *typeReference = ParseInterfaceExtendsElement();
         ES2PANDA_ASSERT(typeReference != nullptr);
         auto *heritage = AllocNode<ir::TSInterfaceHeritage>(typeReference);
         ES2PANDA_ASSERT(heritage != nullptr);
         heritage->SetRange(typeReference->Range());
         extends.push_back(heritage);
-
-        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE ||
-            Lexer()->GetToken().Type() == lexer::TokenType::EOS) {
+        if (!ParseHeritageSeparator(start)) {
             break;
         }
-
-        if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COMMA) {
-            LogExpectedToken(lexer::TokenType::PUNCTUATOR_COMMA);
-        }
-
-        Lexer()->NextToken();
     }
 
     return extends;
@@ -304,25 +323,45 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterfaceBody()
             continue;
         }
 
-        members.push_back(member);
-
-        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
+        auto const &token = Lexer()->GetToken();
+        auto const separator = [&token] {
+            return token.Type() == lexer::TokenType::PUNCTUATOR_COMMA ||
+                   token.Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON;
+        };
+        bool const broken = member->IsExpression() && member->AsExpression()->IsBrokenExpression();
+        if (!broken) {
+            members.push_back(member);
+        }
+        if (token.Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE || token.Type() == lexer::TokenType::EOS) {
             break;
         }
-
-        if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COMMA &&
-            Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-            if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+        if (member->IsMethodDefinition()) {
+            if (token.Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
+                member->SetEnd(token.End());
+            } else if (!token.NewLine()) {
+                LogUnexpectedToken(token);
+                if (token.Type() == lexer::TokenType::LITERAL_IDENT) {
+                    continue;
+                }
+            }
+        } else if (!broken && !separator() && !token.NewLine()) {
+            if (token.Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
                 LogError(diagnostic::INTERFACE_MEMBER_INIT_NOT_ALLOWED);
-                Lexer()->NextToken();
+            } else {
+                LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {","});
+                if (token.Type() == lexer::TokenType::LITERAL_IDENT) {
+                    continue;
+                }
             }
-            if (!Lexer()->GetToken().NewLine()) {
-                LogExpectedToken(lexer::TokenType::PUNCTUATOR_COMMA);
-            }
-            continue;
         }
-
-        Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+        // Keep the real separator and the next declaration intact.
+        while (!separator() && !token.NewLine() && token.Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE &&
+               token.Type() != lexer::TokenType::EOS) {
+            Lexer()->NextToken();
+        }
+        if (separator()) {
+            Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+        }
     }
 
     return members;
@@ -337,6 +376,10 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterface()
     }
 
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
+        if (Lexer()->GetToken().Type() == lexer::TokenType::EOS) {
+            LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {"{"});
+            return ArenaVector<ir::AstNode *>(Allocator()->Adapter());
+        }
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
     }
 
@@ -350,8 +393,6 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterface()
     auto members = ParseTypeLiteralOrInterfaceBody();
 
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        // redundant check since we have the same check
-        // in ParseTypeLiteralOrInterfaceBody() above
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
     }
 
@@ -446,26 +487,16 @@ ArenaVector<ir::TSClassImplements *> Parser::ParseClassImplementClause()
 {
     ArenaVector<ir::TSClassImplements *> implements(Allocator()->Adapter());
 
-    while (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
+    while (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE &&
+           Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
         lexer::SourcePosition implStart = Lexer()->GetToken().Start();
         auto [expr, implTypeParams] = ParseClassImplementsElement();
         auto *impl = AllocNode<ir::TSClassImplements>(expr, implTypeParams);
         ES2PANDA_ASSERT(impl != nullptr);
         impl->SetRange({implStart, Lexer()->GetToken().End()});
         implements.push_back(impl);
-
-        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
-            Lexer()->NextToken();
-            continue;
-        }
-
-        if (InAmbientContext()) {
+        if (!ParseHeritageSeparator(implStart)) {
             break;
-        }
-
-        if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-            LogExpectedToken(lexer::TokenType::PUNCTUATOR_COMMA);
-            break;  // Force to leave the 'implements' context.
         }
     }
 

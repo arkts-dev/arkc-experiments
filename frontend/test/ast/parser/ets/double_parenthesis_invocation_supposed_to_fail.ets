@@ -21,9 +21,3 @@ interface Test {
 
 /* @@? 18:5 Error Semantic error ESE0130: Function proc is already declared. */
 /* @@? 18:11 Error Syntax error ESY0227: Unexpected token '('. */
-/* @@? 18:11 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 18:11 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 18:12 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 18:12 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 18:12 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 19:1 Error Syntax error ESY0122: Identifier expected. */

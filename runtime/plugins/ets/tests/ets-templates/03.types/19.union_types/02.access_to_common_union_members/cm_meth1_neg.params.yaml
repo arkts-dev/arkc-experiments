@@ -59,9 +59,9 @@ cases:
           }
           let u1: A|B = new A
       use: |-
-          arktest.assertEQ(u1.meth(), 1)  // CTE: different signatures
+          arktest.assertEQ(u1.meth(), 1)  // CTE: the call must be valid on each alternative
       stdout: |-
-          "Semantic error ESE0244: Member type must be the same for all union objects."
+          "Semantic error ESE0124: Expected 1 argument, got 0."
     
     - decl: |-
           // classes, methods of different types

@@ -62,7 +62,7 @@ void ExportSpecifier::Dump(ir::SrcDumper *dumper) const
     }
 
     exported_->Dump(dumper);
-    if (local_ != nullptr) {
+    if (local_ != nullptr && local_->Name() != exported_->Name()) {
         dumper->Add(" as ");
         local_->Dump(dumper);
     }

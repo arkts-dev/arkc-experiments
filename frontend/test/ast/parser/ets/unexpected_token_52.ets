@@ -19,16 +19,11 @@ let a = {
 }
 
 
-/* @@? 16:5 Error Semantic error ESE0174: Cannot infer type for a because class composite needs an explicit target type */
 /* @@? 17:9 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 17:10 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 17:10 Error Syntax error ESY0062: Object pattern can't contain methods. */
-/* @@? 17:12 Error Syntax error ESY0230: Expected '{', got '('. */
-/* @@? 17:12 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 17:13 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 17:14 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 17:16 Error Syntax error ESY0227: Unexpected token ','. */
-/* @@? 18:5 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 18:8 Error Syntax error ESY0227: Unexpected token 'a'. */
 /* @@? 18:9 Error Syntax error ESY0227: Unexpected token ','. */
 /* @@? 19:1 Error Syntax error ESY0227: Unexpected token '}'. */
+/* @@? 16:9 Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@? 17:11 Error Syntax error ESY0016: Unexpected token. */
+/* @@? 17:11 Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */
+/* @@? 18:5 Error Syntax error ESY0224: Identifier expected, got '...'. */

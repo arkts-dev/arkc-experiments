@@ -15,7 +15,7 @@
 cases:
   - doc: method and variable with the same name
     error: |-
-      "Semantic error ESE567795: Method 'bar' in I cannot overload property bar in I."
+      "Semantic error ESE0351: Variable 'bar' has already been declared."
     decl: |-
       interface I {
         bar(): int
@@ -31,7 +31,7 @@ cases:
       }
   - doc: 2 variables with the same name
     error: |-
-      "Semantic error ESE0130: Function bar is already declared."
+      "Semantic error ESE0351: Variable 'bar' has already been declared."
     decl: |-
       interface I {
         bar: int

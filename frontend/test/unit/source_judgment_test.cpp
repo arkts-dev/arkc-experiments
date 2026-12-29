@@ -308,8 +308,8 @@ TEST_F(GlobalObjectTypeTest, CheckingFieldsPreservesSyntaxUntilAccessorLowering)
         class Inherited extends Storage<int> implements Contract {
             constructor() { super(2); }
         }
-        class Base { id: int = 0 }
-        class Derived extends Base { id: int = 3 }
+        class Base { protected id: int = 0 }
+        class Derived extends Base { protected override id: int = 3 }
     )", before));
     ASSERT_FALSE(bound.empty());
     EXPECT_EQ(bound, snapshot(Program()->Ast()));

@@ -15,9 +15,8 @@
 
 "foo/* @@ label */
 
-/* @@ label1 */
 "
 
 
 /* @@? 16:1 Error Syntax error ESY0265: Newline is not allowed in strings */
-/* @@@ label1 Error Syntax error ESY0265: Newline is not allowed in strings */
+/* @@? 18:1 Error Syntax error ESY0265: Newline is not allowed in strings */

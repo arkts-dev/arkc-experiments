@@ -27,7 +27,7 @@ class_members:
       "Semantic error ESE0369: Identifier 'I' has already been declared."
   - m: "enum E{V1, V2}"
     exp_out: |-
-      "Semantic error ESE0351: Variable 'E' has already been declared."
+      "Semantic error ESE0369: Identifier 'E' has already been declared."
   - m: "constructor() {}"
     exp_out: |-
       "Semantic error ESE0130: Function constructor is already declared."

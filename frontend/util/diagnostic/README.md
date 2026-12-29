@@ -102,6 +102,14 @@ type. Continue checking independent operations. Cover both the failure and
 a nearby valid case. CLI tests can check the exact sequence of IDs as well
 as the exit status and the absence of partial outputs.
 
+A position and an ID do not identify a unique failure. A literal may lack
+several required fields, and two base interfaces can impose different
+requirements at the same declaration. Keep each independent error. When
+one source property generates two accessors, report a local name conflict
+once on the second written declaration. Check the full diagnostic list in
+`frontend/test/options/diagnostics.py` so a second report with another ID
+or position cannot slip through.
+
 ## Optional lint warnings
 
 `--ets-warnings` enables suggestions for final classes and methods and

@@ -443,6 +443,7 @@ private:
     ParserStatus ValidateArrowParameter(ir::Expression *expr, bool *seenOptional);
 
     std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseSuperClass();
+    bool ParseHeritageSeparator(lexer::SourcePosition const &elementStart);
     ArenaVector<ir::TSClassImplements *> ParseClassImplementClause();
 
     // NOLINTNEXTLINE(google-default-arguments)

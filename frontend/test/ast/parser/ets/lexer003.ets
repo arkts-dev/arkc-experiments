@@ -19,7 +19,7 @@
 /* @@? 18:4 Error Semantic error ESE0143: Unresolved reference message */
 
 /* @@? 18:15 Error Syntax error ESY0265: Newline is not allowed in strings */
-/* @@? 25:65 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
-/* @@? 25:65 Error Syntax error ESY0259: Unexpected token, expected '${' or '`' */
-/* @@? 25:65 Error Syntax error ESY0228: Unexpected token, expected '`'. */
-/* @@? 25:65 Error Syntax error ESY0253: Unterminated string. */
+/* @@? 26:1 Error Syntax error ESY0228: Unexpected token, expected '`'. */
+/* @@? 26:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 26:1 Error Syntax error ESY0253: Unterminated string. */
+/* @@? 26:1 Error Syntax error ESY0259: Unexpected token, expected '${' or '`' */

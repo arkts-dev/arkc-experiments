@@ -27,4 +27,4 @@ modifiers:
     expected: "Syntax error ESY0121: Field type annotation expected."
 #4
   - mod: "final"
-    expected: "Semantic error ESE0077: Invalid method modifier(s): a static method can't have abstract, final or override modifier."
+    expected: "Semantic error ESE0048: Invalid method modifier(s): a final method can't have abstract or static modifier."

@@ -502,7 +502,11 @@ static MethodType *BuildOverloadGroup(Checker *checker, ir::MethodDefinition *me
         if (signature == nullptr) {
             return nullptr;
         }
-        CheckOverload(checker, group, signature, overload->Start());
+        // The binder checks each interface property once, before its
+        // generated getter and setter enter the method group.
+        if (!other->IsInterfaceProperty()) {
+            CheckOverload(checker, group, signature, overload->Start());
+        }
         if (overload->TsType() == nullptr) {
             overload->SetTsType(BuildMethodType(checker, other));
         }

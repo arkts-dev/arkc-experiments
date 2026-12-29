@@ -57,7 +57,6 @@ function g(x: int): int {
 /* @@? 30:17 Error Syntax error ESY0214: Label already declared. */
 /* @@? 40:1 Error Syntax error ESY0163: return keyword should be used in function body. */
 /* @@? 43:12 Error Syntax error ESY0230: Expected '(', got 'identification literal'. */
-/* @@? 44:9 Error Syntax error ESY0230: Expected ')', got 'case'. */
 /* @@? 44:9 Error Syntax error ESY0230: Expected '{', got 'case'. */
 /* @@? 46:15 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 46:17 Error Syntax error ESY0227: Unexpected token 'return'. */

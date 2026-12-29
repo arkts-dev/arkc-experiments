@@ -21,9 +21,7 @@ tags: [compile-only, negative]
 ---*/
 
 function main(): void {
-  for ({{m.param}}) {
-    break;
-  }
+  {{m.use | indent(2)}}
 }
 
 {% endfor %}

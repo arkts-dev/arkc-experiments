@@ -20,7 +20,6 @@ switch:[11](q): [12]{: [13]case: [14]1:: [15]{: [16]q: [17] +=: [18]2;:
 /* @@? 16:7 Error Syntax error ESY0230: Expected '(', got ':'. */
 
 /* @@? 16:15 Error Syntax error ESY0231: Unexpected token ':', expected 'case' or 'default'. */
-/* @@? 16:15 Error Syntax error ESY0230: Expected ')', got ':'. */
 /* @@? 16:15 Error Syntax error ESY0230: Expected '{', got ':'. */
 /* @@? 16:21 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 16:22 Error Syntax error ESY0227: Unexpected token ':'. */
@@ -63,4 +62,4 @@ switch:[11](q): [12]{: [13]case: [14]1:: [15]{: [16]q: [17] +=: [18]2;:
 /* @@? 17:73 Error Syntax error ESY0227: Unexpected token 'throw'. */
 /* @@? 17:78 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 16:13 Error Semantic error ESE0143: Unresolved reference q */
-/* @@? 67:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 66:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

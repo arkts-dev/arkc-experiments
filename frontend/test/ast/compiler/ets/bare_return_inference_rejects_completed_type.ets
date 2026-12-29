@@ -19,4 +19,3 @@ function main(): void {
 }
 
 /* @@@ result Error Semantic error ESE0032: Missing return value. */
-/* @@? 18:28 Error Semantic error ESE0046: Type '(() => undefined)' is not compatible with type '(() => Array<Int>)' at index 1 */

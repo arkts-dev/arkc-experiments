@@ -161,6 +161,12 @@ static bool IsAccessibleFromModule(RestrictionInfo const &info, std::string_view
 
 static lexer::SourcePosition GetReportPosition(ir::AstNode const *useSite)
 {
+    if (useSite->IsCallExpression()) {
+        useSite = useSite->AsCallExpression()->Callee();
+    }
+    if (useSite->IsMemberExpression()) {
+        return useSite->AsMemberExpression()->Property()->Start();
+    }
     if (useSite->IsNewClassInstanceExpression()) {
         auto *typeRef = useSite->AsNewClassInstanceExpression()->GetTypeRef();
         if (typeRef != nullptr) {

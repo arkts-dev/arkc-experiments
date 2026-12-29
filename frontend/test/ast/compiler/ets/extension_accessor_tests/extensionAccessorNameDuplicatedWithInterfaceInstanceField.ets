@@ -29,7 +29,5 @@ set name(this: B, n: string) {
     this.name_ = n;
 }
 
-/* @@? 24:26 Error Semantic error ESE0080: The extension accessor 'name' has the same name with method in class A */
 /* @@? 24:26 Error Semantic error ESE0079: The extension accessor or extension function 'name' has the same name with field of class B */
-/* @@? 28:30 Error Semantic error ESE0080: The extension accessor 'name' has the same name with method in class A */
 /* @@? 28:30 Error Semantic error ESE0079: The extension accessor or extension function 'name' has the same name with field of class B */

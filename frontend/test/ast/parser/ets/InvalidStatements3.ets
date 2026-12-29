@@ -59,5 +59,4 @@ for (let i = 1 in [0, 1, 2]) {}
 /* @@? 38:13 Error Syntax error ESY0227: Unexpected token '@'. */
 /* @@? 38:14 Error Semantic error ESE0371: Cannot find type 'annotate'. */
 /* @@? 42:16 Error Syntax error ESY105822: 'in' operator is not supported. Use 'instanceof' operator to check whether an object is the instance of a class that contains the necessary class member. */
-/* @@? 42:28 Error Syntax error ESY0230: Expected ';', got ')'. */
 /* @@? 42:28 Error Syntax error ESY0167: Invalid left-hand side in 'For[In/Of]Statement'. */

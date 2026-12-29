@@ -465,6 +465,13 @@ ir::Statement *Parser::ParseDoWhileStatement()
         LogError(diagnostic::MISSING_LOOP_BODY, {"do while"});
     }
 
+    if (lexer_->GetToken().Type() == lexer::TokenType::EOS ||
+        lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
+        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {"while"});
+        auto *loop = AllocNode<ir::DoWhileStatement>(body, AllocBrokenExpression(lexer_->GetToken().Loc()));
+        loop->SetRange({startLoc, body->End()});
+        return loop;
+    }
     if (lexer_->GetToken().Type() != lexer::TokenType::KEYW_WHILE) {
         if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
             // do {} (true)
@@ -656,27 +663,13 @@ std::tuple<ForStatementKind, ir::Expression *, ir::Expression *> Parser::ParseFo
         lexer_->NextToken();
         rightNode = ParseExpression(exprFlags);
     } else {
-        {
-            ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-        }
-
         if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
             LogError(diagnostic::INVALID_LEFT_FOR_IN_OF);
-            return {forKind, rightNode, updateNode};
+            return {forKind, nullptr, nullptr};
         }
-
-        if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-            lexer_->NextToken();
-        } else {
-            rightNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA | ExpressionParseFlags::IN_FOR);
-            if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-                LogExpectedToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-            }
-            lexer_->NextToken();
-        }
-
-        if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-            updateNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA | ExpressionParseFlags::IN_FOR);
+        ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
+        if (lexer_->GetToken().Type() != lexer::TokenType::EOS) {
+            std::tie(rightNode, updateNode) = ParseForUpdate();
         }
     }
 
@@ -760,34 +753,35 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
     }
 
     ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
-
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
-        lexer_->NextToken();
-    } else {
-        rightNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA | ExpressionParseFlags::IN_FOR);
-        ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
+    if (lexer_->GetToken().Type() != lexer::TokenType::EOS) {
+        std::tie(rightNode, updateNode) = ParseForUpdate();
     }
-
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
-        updateNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA | ExpressionParseFlags::IN_FOR);
-    }
-
     return {ForStatementKind::UPDATE, initNode, rightNode, updateNode};
 }
 
 std::tuple<ir::Expression *, ir::Expression *> Parser::ParseForUpdate()
 {
+    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS ||
+        lexer_->GetToken().Type() == lexer::TokenType::EOS) {
+        LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {";"});
+        return {nullptr, nullptr};
+    }
     ir::Expression *updateNode = nullptr;
     ir::Expression *rightNode = nullptr;
 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
         lexer_->NextToken();
     } else {
-        rightNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA | ExpressionParseFlags::IN_FOR);
+        rightNode = ParseExpression(ExpressionParseFlags::IN_FOR);
+        if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
+            LogUnexpectedToken(lexer_->GetToken());
+            ParseSequenceExpression(rightNode);
+        }
         ExpectToken(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
     }
 
-    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
+    if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS &&
+        lexer_->GetToken().Type() != lexer::TokenType::EOS) {
         updateNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA | ExpressionParseFlags::IN_FOR);
     }
 
@@ -808,6 +802,9 @@ std::tuple<ir::Expression *, ir::Statement *> Parser::ParseForLoopInitializer(bo
             return {nullptr, ParseVariableDeclaration(varFlags | VariableParsingFlags::CONST)};
         case lexer::TokenType::PUNCTUATOR_SEMI_COLON:
             lexer_->NextToken();
+            return {nullptr, nullptr};
+        case lexer::TokenType::EOS:
+        case lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS:
             return {nullptr, nullptr};
         default:
             leftParenthesized = lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS;
@@ -881,13 +878,17 @@ ir::Statement *Parser::ParseForStatement()
         LogError(diagnostic::FOR_AWAIT_UNSUPPORTED);
         lexer_->NextToken();
     }
+    auto const beforeHeader = DiagnosticEngine().Save();
     bool leftParenthesized = false;
     std::tie(leftNode, initNode) = ParseForLoopInitializer(leftParenthesized);
 
     IterationContext iterCtx(&context_);
 
-    // VariableDeclaration->DeclarationSize > 1 or seen semi_colon
-    if (!GetCanBeForInOf(leftNode, initNode)) {
+    bool const canBeForInOf = GetCanBeForInOf(leftNode, initNode);
+    if (lexer_->GetToken().Type() == lexer::TokenType::EOS && DiagnosticEngine().Save() != beforeHeader) {
+        return AllocBrokenStatement(lexer_->GetToken().Loc());
+    }
+    if (!canBeForInOf) {
         std::tie(rightNode, updateNode) = ParseForUpdate();
     } else if (leftNode != nullptr) {
         // initNode was parsed as LHS
@@ -904,6 +905,12 @@ ir::Statement *Parser::ParseForStatement()
 
     if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK) {
         lexer_->NextToken();
+    }
+    if (lexer_->GetToken().Type() == lexer::TokenType::EOS) {
+        if (DiagnosticEngine().Save() == beforeHeader) {
+            ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
+        }
+        return AllocBrokenStatement(lexer_->GetToken().Loc());
     }
     ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
 
@@ -1080,9 +1087,19 @@ ir::Statement *Parser::ParseSwitchStatement()
 {
     lexer::SourcePosition startLoc = lexer_->GetToken().Start();
     ExpectToken(lexer::TokenType::KEYW_SWITCH);
+    bool const parenthesized = lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS;
     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
     ir::Expression *discriminant = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
-    ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
+    if (parenthesized) {
+        if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
+            ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, false);
+            lexer_->NextToken();
+        } else {
+            ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
+        }
+    } else {
+        lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
+    }
 
     SwitchContext switchContext(&context_);
     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);

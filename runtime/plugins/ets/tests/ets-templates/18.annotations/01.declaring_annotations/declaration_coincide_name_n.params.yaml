@@ -36,7 +36,7 @@ cases:
       enum
     name: |-
       EnumName
-    expected: "Semantic error ESE0351: Variable 'EnumName' has already been declared."
+    expected: "Semantic error ESE0369: Identifier 'EnumName' has already been declared."
 #4
   - type: |-
       predefined type

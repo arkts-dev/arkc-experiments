@@ -21,11 +21,4 @@ function main(): void {
 
 /* @@? 17:40 Error Syntax error ESY0230: Expected ';', got 'identification literal'. */
 /* @@? 17:40 Error Semantic error ESE0107: Bad operand type, the types of the operands must be numeric type. */
-/* @@? 17:67 Error Syntax error ESY0228: Unexpected token, expected ';'. */
-/* @@? 17:69 Error Semantic error ESE0062: need to specify target type for class composite */
-/* @@? 19:5 Error Syntax error ESY0228: Unexpected token, expected ':'. */
-/* @@? 20:16 Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@? 32:1 Error Syntax error ESY0230: Expected ')', got 'end of stream'. */
-/* @@? 32:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
-/* @@? 32:1 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
-/* @@? 32:1 Error Syntax error ESY0016: Unexpected token. */
+/* @@? 17:67 Error Syntax error ESY0230: Expected ';', got ')'. */

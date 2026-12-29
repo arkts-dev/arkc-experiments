@@ -26,5 +26,4 @@ switch(a) {
 /* @@? 18:5 Error Syntax error ESY0230: Expected ':', got 'identification literal'. */
 /* @@? 18:6 Error Syntax error ESY0265: Newline is not allowed in strings */
 /* @@? 18:6 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 18:8 Error Syntax error ESY0227: Unexpected token 'try'. */
-/* @@? 18:8 Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */
+/* @@? 19:9 Error Syntax error ESY0039: A 'try' block requires a 'catch' or 'finally' clause. */

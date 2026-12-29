@@ -120,6 +120,11 @@ interface is a subtype of the interface that owns the declaration. An abstract c
 method can implement an interface method. A concrete class still needs a concrete
 implementation.
 
+Two unrelated interfaces can each supply a body for the same signature.
+The implementing class retains both. A call through each interface reaches
+that interface's implementation. The compiler can warn about a collision
+without requiring a new override or changing overload resolution.
+
 ## 8. Union calls with different argument conversions
 
 **Decision.** Decided.
@@ -1973,9 +1978,10 @@ A class can still implement an interface property with a field. Private
 fields remain local to the declaring class. Protected field overrides
 still require identical types after substitution.
 
-**Open.** Static fields have independent storage per declaring class.
-Should a subclass be forbidden to reuse a public static field name too?
-The compiler currently allows it.
+Static fields are not inherited. If `A` declares a static field `x`, then
+`B extends A` can declare its own static `x` with independent storage.
+Without that declaration, `B.x` is an error and callers must use `A.x`.
+Forbidding this reuse would require a separate rule.
 
 ## 94. Can a namespace rename a local export?
 

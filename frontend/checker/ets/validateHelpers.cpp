@@ -207,7 +207,8 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type
 {
     varbinder::Variable *const resolved = ident->Variable();
     if (resolved->Declaration()->IsAnnotationDecl() && !ident->IsAnnotationUsage()) {
-        LogError(diagnostic::ANNOT_WITHOUT_AT, {}, ident->Start());
+        std::ignore = TypeError(ident, diagnostic::ANNOT_WITHOUT_AT, ident->Start());
+        return;
     }
 
     auto *const resolvedType = GetMemberLookupType(type);

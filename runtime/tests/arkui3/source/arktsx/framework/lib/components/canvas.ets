@@ -28,7 +28,6 @@ export type CustomDraw = (canvas: Canvas, rect: RoundedRectangle) => void
 
 class CanvasDrawer extends ComponentDrawer {
     customDraw: CustomDraw | undefined = undefined
-    scope: ControlledScope | undefined = undefined
 
     // ComputedStyle has nor shadow, nor gradient, nor stroke yet (Style to be exact)
     drawComponent(canvas: Canvas, node: ComponentNode): void {

@@ -37,4 +37,4 @@ function castValueKoBoolean(value ?: boolect) {
 /* @@? 21:46 Error Syntax error ESY0227: Unexpected token '{'. */
 
 /* @@? 23:18 Error Syntax error ESY0265: Newline is not allowed in strings */
-/* @@? 40:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 41:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

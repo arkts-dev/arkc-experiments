@@ -529,6 +529,13 @@ static std::optional<lexer::Number> ImplicitValue(const checker::Checker *checke
 
 ir::AstNode *EnumLoweringPhase::LowerEnum(ir::TSEnumDeclaration *decl)
 {
+    // Replacing a rejected declaration would erase the earlier binding.
+    if (DE()->IsAnyError()) {
+        auto *binding = decl->Key()->Variable();
+        if (binding == nullptr || binding->Declaration()->Node() != decl) {
+            return decl;
+        }
+    }
     auto *checker = context_->GetChecker();
     bool runtimeInitializer = false;
     bool invalid = false;

@@ -41,12 +41,6 @@ function mdin() {    let a = new A();
 /* @@? 17:11 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 19:1 Error Syntax error ESY0040: Illegal start of INTERFACE expression. */
 /* @@? 20:5 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 20:14 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 20:14 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 20:16 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 20:16 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 20:16 Error Syntax error ESY0224: Identifier expected, got 'boolean'. */
-/* @@? 21:1 Error Syntax error ESY0122: Identifier expected. */
 /* @@? 22:1 Error Semantic error ESE0143: Unresolved reference inter */
 /* @@? 24:1 Error Syntax error ESY0040: Illegal start of CLASS expression. */
 /* @@? 26:19 Error Syntax error ESY0227: Unexpected token '�ls'. */
@@ -56,7 +50,7 @@ function mdin() {    let a = new A();
 /* @@? 28:5 Error Syntax error ESY0316: Hard keyword 'constructor' cannot be used as identifier */
 /* @@? 29:18 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
 /* @@? 31:2 Error Syntax error ESY0227: Unexpected token '*'. */
-/* @@? 66:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 60:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
 /* @@? 28:5 Error Syntax error ESY125879: No white space or line separator is allowed between '@' and the annotation name. */
 /* @@? 28:5 Error Syntax error ESY0329: Invalid annotation name. */
 /* @@? 28:16 Error Syntax error ESY0028: Annotations are not allowed on this type of declaration. */

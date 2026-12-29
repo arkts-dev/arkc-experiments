@@ -23,4 +23,3 @@ function fail(flag: boolean, value: int): short {
 }
 
 /* @@@ property Error Semantic error ESE0319: Type 'Int' is not compatible with type 'Short' at property 'value' */
-/* @@? 22:55 Error Semantic error ESE0319: Type 'Short|Int' is not compatible with type 'Short' at property 'value' */

@@ -17,4 +17,3 @@ const result = JSON.stringify(Colorset);
 console.log("Hello",result);
 
 /* @@? 16:31 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 16:31 Error Semantic error ESE154289: Enum 'Colorset' cannot be used as object */

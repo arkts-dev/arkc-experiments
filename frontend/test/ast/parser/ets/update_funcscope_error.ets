@@ -37,19 +37,6 @@ export const updateIfChanged = (t: Map<string, Object>) => {
 /* @@? 19:14 Error Semantic error ESE71336: Exported variable 'updateIfChanged' requires type annotation. */
 
 /* @@? 21:19 Error Semantic error ESE0143: Unresolved reference u */
-/* @@? 24:7 Error Semantic error ESE0046: Type '((p1: Map<String,Object>, p2: Char, p3: Int) => undefined)' is not compatible with type '((p1: Char, p2: Char, p3: Int) => Char)' at index 2 */
 /* @@? 25:23 Error Semantic error ESE0143: Unresolved reference u */
 /* @@? 28:11 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 28:12 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 28:15 Error Syntax error ESY0230: Expected '{', got ']'. */
-/* @@? 28:15 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 28:15 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 28:15 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
-/* @@? 28:15 Error Syntax error ESY0016: Unexpected token. */
-/* @@? 28:16 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 28:18 Error Syntax error ESY0227: Unexpected token 'v'. */
-/* @@? 29:10 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
 /* @@? 30:16 Error Semantic error ESE0143: Unresolved reference update */
-/* @@? 32:5 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 33:12 Error Semantic error ESE0143: Unresolved reference reduceResult */
-/* @@? 35:1 Error Syntax error ESY0227: Unexpected token '}'. */

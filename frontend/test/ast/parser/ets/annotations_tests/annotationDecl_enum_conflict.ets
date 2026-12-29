@@ -17,4 +17,4 @@ interface MyAnno {}
 enum /* @@ label */MyAnno {one, two, three}
 
 
-/* @@@ label Error Semantic error ESE0351: Variable 'MyAnno' has already been declared. */
+/* @@@ label Error Semantic error ESE0369: Identifier 'MyAnno' has already been declared. */

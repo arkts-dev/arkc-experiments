@@ -518,7 +518,10 @@ void Lexer::ScanString()
 
     // NOLINTNEXTLINE(readability-braces-around-statements,bugprone-suspicious-semicolon)
     if constexpr (END != LEX_CHAR_BACK_TICK) {
-        Iterator().Forward(1);
+        // Leave an unterminated string's newline to the line tracker.
+        if (Iterator().Peek() == END) {
+            Iterator().Forward(1);
+        }
     }
 }
 

@@ -1653,6 +1653,10 @@ ir::VariableDeclarator *Parser::ParseVariableDeclarator(ir::Expression *init, le
 
 ir::Expression *Parser::ParseCatchParam()
 {
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
+        ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS, false);
+        return nullptr;
+    }
     ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
     ir::AnnotatedExpression *param = nullptr;
 

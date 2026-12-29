@@ -61,7 +61,6 @@ cases:
     - doc: Same name used for different types - type and enum
       expected_out: |-
           Semantic error ESE0369: Identifier 'i' has already been declared.
-          Semantic error ESE0365: Variable 'i' is accessed before it's initialization.
       decl: |-
           namespace ns {
             export type i = Array<string>

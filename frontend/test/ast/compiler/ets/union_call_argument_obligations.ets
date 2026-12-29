@@ -32,7 +32,6 @@ function bound(value: BoundA | BoundB): Any { return /* @@ bound */value.f<int>(
 /* @@@ inferred Error Semantic error ESE0244: Member type must be the same for all union objects. */
 /* @@@ optional Error Semantic error ESE0244: Member type must be the same for all union objects. */
 /* @@@ rest Error Semantic error ESE0244: Member type must be the same for all union objects. */
-/* @@@ bound Error Semantic error ESE0244: Member type must be the same for all union objects. */
 /* @@@ bound Error Semantic error ESE0228: Type argument 'Int' does not satisfy constraint 'String'. */
 
 class ObjectFirst {

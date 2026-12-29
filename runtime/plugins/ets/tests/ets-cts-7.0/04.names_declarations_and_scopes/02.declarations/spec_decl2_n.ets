@@ -16,7 +16,7 @@
 /*---
 desc: Declarations must be distinguishable in a declaration space.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0144: Enum name 'PI' used in the wrong context"
+expected_out: "Semantic error ESE0351: Variable 'PI' has already been declared."
 ---*/
 
 // The constant and enum have the same name:

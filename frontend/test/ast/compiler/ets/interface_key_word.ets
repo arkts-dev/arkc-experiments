@@ -29,31 +29,15 @@ interface I {
 /* @@? 20:9 Error Syntax error ESY0119: Interface fields must have type annotation. */
 /* @@? 20:11 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 20:11 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 20:11 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 20:16 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 21:5 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 21:5 Error Syntax error ESY0224: Identifier expected, got 'enum'. */
 /* @@? 21:10 Error Syntax error ESY0119: Interface fields must have type annotation. */
 /* @@? 21:12 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 21:12 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 21:12 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 21:14 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 21:14 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 21:14 Error Syntax error ESY0224: Identifier expected, got 'int'. */
-/* @@? 21:17 Error Syntax error ESY0122: Identifier expected. */
 /* @@? 22:5 Error Syntax error ESY0224: Identifier expected, got 'await'. */
 /* @@? 22:11 Error Syntax error ESY0119: Interface fields must have type annotation. */
 /* @@? 22:13 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 22:13 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 22:13 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 22:15 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 22:15 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 22:15 Error Syntax error ESY0224: Identifier expected, got 'boolean'. */
-/* @@? 22:22 Error Syntax error ESY0122: Identifier expected. */
 /* @@? 23:5 Error Syntax error ESY0224: Identifier expected, got 'async'. */
 /* @@? 23:11 Error Syntax error ESY0119: Interface fields must have type annotation. */
 /* @@? 23:13 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 23:13 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 23:13 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 23:21 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 24:1 Error Syntax error ESY0138: Invalid Type. */

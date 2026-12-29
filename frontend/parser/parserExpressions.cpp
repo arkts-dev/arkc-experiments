@@ -247,7 +247,17 @@ ir::Expression *Parser::ParsePropertyDefinition(ExpressionParseFlags flags)
         ParseGeneratorPropertyModifier(flags, &methodStatus);
     }
 
-    bool isComputed = Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET;
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
+        // A computed key is unsupported. Consume it as one unit so its contents
+        // cannot be mistaken for the parameters of an object literal method.
+        LogError(diagnostic::UNEXPECTED_TOKEN);
+        auto range = Lexer()->GetToken().Loc();
+        ParseArrayExpression(ExpressionParseFlags::NO_OPTS);
+        if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
+            ParseExpression(flags);
+        }
+        return AllocBrokenExpression(range);
+    }
 
     ir::Expression *key = ParsePropertyKey(flags);
     if (key->IsIdentifier() && Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COLON) {
@@ -280,7 +290,7 @@ ir::Expression *Parser::ParsePropertyDefinition(ExpressionParseFlags flags)
         }
 
         returnProperty =
-            AllocNode<ir::Property>(propertyKind, key, value, methodStatus != ParserStatus::NO_OPTS, isComputed);
+            AllocNode<ir::Property>(propertyKind, key, value, methodStatus != ParserStatus::NO_OPTS, false);
         returnProperty->SetRange({start, end});
     } else {
         returnProperty = AllocBrokenExpression(key->Start());

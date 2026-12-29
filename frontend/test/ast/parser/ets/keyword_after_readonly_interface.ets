@@ -19,7 +19,3 @@ interface A {
 
 
 /* @@? 17:2 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 17:11 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 17:11 Error Syntax error ESY0224: Identifier expected, got 'static'. */
-/* @@? 17:20 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 17:22 Error Syntax error ESY0138: Invalid Type. */

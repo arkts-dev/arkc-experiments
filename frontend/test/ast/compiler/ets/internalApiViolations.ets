@@ -30,10 +30,10 @@ let e = new /* @@ label2 */ConstructorRestrictedApi()
 
 /* @@@ label1 Error Semantic error ESE154780: Access to 'restrictedNs' is restricted by 'TestRestriction' */
 /* @@? 19:13 Error Semantic error ESE154780: Access to 'Async' is restricted by 'BytecodeAPI' */
-/* @@? 24:1 Error Semantic error ESE154780: Access to 'restrictedFunction' is restricted by 'TestRestriction' */
+/* @@? 24:14 Error Semantic error ESE154780: Access to 'restrictedFunction' is restricted by 'TestRestriction' */
 /* @@? 24:1 Error Semantic error ESE154780: Access to 'restrictedNs' is restricted by 'TestRestriction' */
 /* @@? 25:9 Error Semantic error ESE154780: Access to 'restrictedNs' is restricted by 'TestRestriction' */
-/* @@? 25:9 Error Semantic error ESE154780: Access to 'restrictedValue' is restricted by 'TestRestriction' */
-/* @@? 27:9 Error Semantic error ESE154780: Access to 'value' is restricted by 'TestRestriction' */
-/* @@? 28:1 Error Semantic error ESE154780: Access to 'ping' is restricted by 'TestRestriction' */
+/* @@? 25:22 Error Semantic error ESE154780: Access to 'restrictedValue' is restricted by 'TestRestriction' */
+/* @@? 27:11 Error Semantic error ESE154780: Access to 'value' is restricted by 'TestRestriction' */
+/* @@? 28:3 Error Semantic error ESE154780: Access to 'ping' is restricted by 'TestRestriction' */
 /* @@@ label2 Error Semantic error ESE154780: Access to 'constructor' is restricted by 'myapi' */

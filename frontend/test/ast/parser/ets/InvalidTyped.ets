@@ -31,20 +31,16 @@ interface I {
 
 
 
-/* @@? 16:21 Error Syntax error ESY0228: Unexpected token, expected ','. */
 /* @@? 16:21 Error Syntax error ESY0122: Identifier expected. */
-/* @@? 16:23 Error Syntax error ESY0122: Identifier expected. */
 /* @@? 18:1 Error Semantic error ESE0369: Identifier 'C' has already been declared. */
 /* @@? 18:23 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 18:25 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 18:23 Error Semantic error ESE0371: Cannot find type 'B'. */
 /* @@? 20:1 Error Semantic error ESE0369: Identifier 'C' has already been declared. */
 /* @@? 20:21 Error Syntax error ESY0122: Identifier expected. */
 /* @@? 22:20 Error Syntax error ESY0185: Implements clause can not be empty. */
 /* @@? 24:7 Error Semantic error ESE0369: Identifier 'A' has already been declared. */
-/* @@? 24:21 Error Syntax error ESY0230: Expected '{', got ','. */
-/* @@? 24:21 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 24:23 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 24:21 Error Syntax error ESY0227: Unexpected token ';'. */
 /* @@? 26:13 Error Syntax error ESY0177: Interface declaration cannot have 'implements' clause. */
 /* @@? 28:1 Error Semantic error ESE0369: Identifier 'I' has already been declared. */
 /* @@? 29:5 Error Syntax error ESY0189: 'override' modifier cannot appear in interfaces. */
-/* @@? 51:1 Error Syntax error ESY0228: Unexpected token, expected '}'. */
+/* @@? 47:1 Error Syntax error ESY0228: Unexpected token, expected '}'. */

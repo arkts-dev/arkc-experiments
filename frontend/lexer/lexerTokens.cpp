@@ -32,26 +32,26 @@ void Lexer::ScanHashMark()
 
 bool Lexer::ScanCharLiteral()
 {
-    //  Note: for character literal on call iterator is pointed to the opening single quote (') character!
-    //  Otherwise it's another token.
-    bool status = true;
-
     if (Iterator().Peek() != LEX_CHAR_SINGLE_QUOTE) {
         return false;
     }
 
     GetToken().type_ = TokenType::LITERAL_CHAR;
+    GetToken().c16_ = 0;
 
     Iterator().Forward(1);
     char32_t cp = Iterator().PeekCp();
 
     switch (cp) {
         case LEX_CHAR_SINGLE_QUOTE:
-        case util::StringView::Iterator::INVALID_CP: {
+        case LEX_CHAR_CR:
+        case LEX_CHAR_LF:
+        case util::StringView::Iterator::INVALID_CP:
             LogError(diagnostic::INVALID_CHAR);
-            status = false;
-            break;
-        }
+            if (cp == LEX_CHAR_SINGLE_QUOTE) {
+                Iterator().Forward(1);
+            }
+            return true;
         case LEX_CHAR_BACKSLASH: {
             GetToken().flags_ |= TokenFlags::HAS_ESCAPE;
 
@@ -69,13 +69,13 @@ bool Lexer::ScanCharLiteral()
         GetToken().c16_ = cp;
     }
 
-    if (Iterator().Peek() != LEX_CHAR_SINGLE_QUOTE) {
+    // Once the opening quote has been consumed this cannot be an identifier.
+    if (Iterator().Peek() == LEX_CHAR_SINGLE_QUOTE) {
+        Iterator().Forward(1);
+    } else {
         LogError(diagnostic::UNSUPPORTED_CHAR_LIT);
-        return false;
     }
-
-    Iterator().Forward(1);
-    return status;
+    return true;
 }
 
 void Lexer::CheckNumberLiteralEnd()

@@ -41,11 +41,8 @@ function main() {
 /* @@? 28:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
 /* @@? 29:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
 /* @@? 30:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 30:10 Error Semantic error ESE132307: Class 'Int' cannot be used as object */
 /* @@? 31:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 31:10 Error Semantic error ESE132307: Class 'String' cannot be used as object */
 /* @@? 32:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 32:10 Error Semantic error ESE132307: Class 'Boolean' cannot be used as object */
 /* @@? 33:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
 /* @@? 34:8 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
 /* @@? 35:35 Error Semantic error ESE0122: Class name can't be the argument of function or method. */

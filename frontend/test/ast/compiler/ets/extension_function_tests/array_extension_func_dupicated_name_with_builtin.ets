@@ -19,4 +19,3 @@ function toString(this: double[]) /* @@ label */{
 
 
 /* @@@ label Error Semantic error ESE0081: The extension function 'toString' has the same name with public method in class Array */
-/* @@@ label Error Semantic error ESE0081: The extension function 'toString' has the same name with public method in class Object */

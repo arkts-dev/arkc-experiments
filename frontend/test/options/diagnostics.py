@@ -725,6 +725,57 @@ type Parent = A
 final class B extends Parent { override f(): void {} }""", [])
 
 
+def check_distinct_diagnostics(root):
+    # Check the whole diagnostic list. Matching a single expected line misses cascades.
+    for name, source, expected in [
+        ("empty_loop", "function f() { for () { break } }", ["ESY0228"]),
+        ("missing_semicolon", "function f() { for (let i=0; i<5) { break }\nlet x: string = 1 }",
+         ["ESY0230", "ESE0318"]),
+        ("condition", "function f() { for (let i=0; i>0, i<1; i++) {} }", ["ESY0227"]),
+        ("switch_end", "function f(x: int) { switch (x] { case 1: break } }", ["ESY0230"]),
+        ("missing_binding", "function f() { try {} catch {} }", ["ESY0230"]),
+        ("unfinished_do", "function f() { do {} }", ["ESY0228"]),
+        ("class_body", "class C", ["ESY0230"]),
+        ("implements_body", "interface I {}\nclass C implements I", ["ESY0230"]),
+        ("implements_bracket", "interface I {}\nclass C implements I [}", ["ESY0230"]),
+        ("implements_semicolon", "interface I {}\nclass C implements I; {}", ["ESY0227"]),
+        ("extends_comma", "interface A {}\ninterface B {}\ninterface C extends A B {}", ["ESY0228"]),
+        ("interface_body", "interface I", ["ESY0228"]),
+        ("interface_methods", "interface I { f(): void; g(): void }\nfunction use(i: I) { i.g() }", []),
+        ("method_separator", "interface I { f(): void g(): void }", ["ESY0227"]),
+        ("method_tail", "interface I { f(): int throws { return 1 }; g(): void }", ["ESY0227"]),
+        ("computed", "let x: Map<string, int> = { [this.a.b]: 1 }", ["ESY0016"]),
+        ("character", "const a = c'\nconst b = 1", ["ESY0077"]),
+        ("string", 'const a = "bad\nconst b: string = 1', ["ESY0265", "ESE0318"]),
+        ("enum_name", 'class C { name: string = "a" }\nenum C { FIRST, SECOND }\n'
+                      'function read(x: C): string { return x.name }', ["ESE0369"]),
+        ("method", "class A { static final run() {} }", ["ESE0048"]),
+        ("property_pair", "interface I { x: int; x: int }", ["ESE0351"]),
+        ("method_property", "interface I { f(): int; f: int }", ["ESE0351"]),
+        ("property_method", "interface I { f: int; f(): int }", ["ESE0351"]),
+        ("duplicate_method", "interface I { f(): int; f(): int }", ["ESE0130"]),
+        ("duplicate_global", 'let a=1; let a="x"', ["ESE0351"]),
+        ("duplicate_typed", 'let a: int = 0; let a: int = "wrong"', ["ESE0351", "ESE0318"]),
+        ("duplicate_type", "type A = String; let A: int = missing", ["ESE0351", "ESE0143"]),
+        ("class_collision", "class A {}\nlet A = 123; A=3", ["ESE0351", "ESE395839"]),
+        ("null_call", "function f() { null() }", ["ESE0002"]),
+        ("nullable_call", "function f(g: (() => int) | undefined) { g() }", ["ESE0289"]),
+        ("guarded_call", "function f(g: (() => int) | undefined) { if (g != undefined) g() }", []),
+        ("value", "class C {}\nfunction f(x: C) {}\nf(C)", ["ESE0122"]),
+        ("union_call", "class A { f(x: int) {} }\nclass B { f(x: int) {} }\n"
+                       "function call(x: A | B) { x.f() }", ["ESE0124"]),
+        ("defaults", "interface A { f() {} }\ninterface B { f() {} }\ninterface C { f() {} }\n"
+                     "interface D extends A, B, C {}", ["W90187"]),
+        ("valid_loop", "function f() { let i=0; let j=0; for (i=1,j=0; i<10; i++,j++) {} }", []),
+    ]:
+        output = compile_source(root / f"{name}.ets", source, succeeds=all(code.startswith("W") for code in expected))
+        assert codes(output) == expected, (name, output)
+        if name == "string":
+            assert "[string.ets:3:" in output, output
+        if name == "defaults":
+            assert "A, B and C" in output, output
+
+
 def check_parser_recovery(root):
     # The next declaration must still be checked, even if the invalid syntax is nested.
     cases = [
@@ -1028,6 +1079,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     check_index_and_fragment_syntax(root / "index")
     check_suggest_final(root / "final")
     check_parser_recovery(root / "parser")
+    check_distinct_diagnostics(root / "distinct")
     check_diagnostic_paths(root / "paths")
     check_publication(root / "outputs")
     check_project_publication(root / "project")

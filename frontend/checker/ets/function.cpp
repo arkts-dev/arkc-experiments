@@ -439,14 +439,7 @@ static bool HasKnownObjectLiteralTarget(Type const *type, ArenaVector<Type *> co
                        [&](auto *arm) { return arm->IsObjectType() || !ContainsLocalParameter(arm, parameters); });
 }
 
-namespace {
-struct CallTypeArguments final {
-    Substitution types;
-    bool conversionsValid;
-};
-}  // namespace
-
-static std::optional<CallTypeArguments> BuildImplicitSubstitutionForArguments(
+static std::optional<Substitution> BuildImplicitSubstitutionForArguments(
     Checker *checker, Signature const *signature, CallOperands arguments, lexer::SourceRange const &range,
     std::optional<Span<Type *const>> checked)
 {
@@ -459,7 +452,7 @@ static std::optional<CallTypeArguments> BuildImplicitSubstitutionForArguments(
             !CompleteCallTypeArguments(checker, sigRenamed, &substitution, range.start)) {
             return std::nullopt;
         }
-        return CallTypeArguments {ComposeTemporarySubstitution(checker, &paramRenamer, &substitution), true};
+        return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
     }
     ArgumentInferenceScope inference {checker->Analyzer(), sigParams};
 
@@ -474,30 +467,27 @@ static std::optional<CallTypeArguments> BuildImplicitSubstitutionForArguments(
             ReportUninferredLambdaParameters(checker, argument);
         }
     }
-    bool const complete = !invalid && CompleteCallTypeArguments(checker, sigRenamed, &substitution, range.start);
-    bool const conversionsValid = complete && inference.Check(substitution);
+    // A failed deferred conversion has already diagnosed the offending
+    // operand. Checking the whole argument again can report its enclosing union.
+    bool const valid = !invalid && CompleteCallTypeArguments(checker, sigRenamed, &substitution, range.start) &&
+                       inference.Check(substitution);
     DiscardProvisionalArgumentTypes(checker, arguments.syntax, sigParams);
-    if (!complete) {
+    if (!valid) {
         return std::nullopt;
     }
-    return CallTypeArguments {ComposeTemporarySubstitution(checker, &paramRenamer, &substitution), conversionsValid};
+    return ComposeTemporarySubstitution(checker, &paramRenamer, &substitution);
 }
 
-static std::optional<CallTypeArguments> BuildSignatureSubstitution(Checker *checker, Signature const *signature,
-                                                             ir::TSTypeParameterInstantiation const *typeArguments,
-                                                             CallOperands arguments,
-                                                             const lexer::SourceRange &range,
-                                                             std::optional<Span<Type *const>> checked = std::nullopt)
+static std::optional<Substitution> BuildSignatureSubstitution(Checker *checker, Signature const *signature,
+                                                            ir::TSTypeParameterInstantiation const *typeArguments,
+                                                            CallOperands arguments, const lexer::SourceRange &range,
+                                                            std::optional<Span<Type *const>> checked = std::nullopt)
 {
     if (typeArguments != nullptr) {
-        auto explicitArguments = checker->BuildExplicitSubstitution(signature, typeArguments->Params(), range.start);
-        if (!explicitArguments.has_value()) {
-            return std::nullopt;
-        }
-        return CallTypeArguments {std::move(*explicitArguments), true};
+        return checker->BuildExplicitSubstitution(signature, typeArguments->Params(), range.start);
     }
     if (signature->TypeParams().empty()) {
-        return CallTypeArguments {{}, true};
+        return Substitution {};
     }
 
     return BuildImplicitSubstitutionForArguments(checker, signature, arguments, range, checked);
@@ -2311,8 +2301,7 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
         if (!substitution.has_value()) {
             continue;
         }
-        ES2PANDA_ASSERT(substitution->conversionsValid);
-        auto *applied = source->ApplyTypeArguments(checker->Relation(), &substitution->types);
+        auto *applied = source->ApplyTypeArguments(checker->Relation(), &*substitution);
         if (!AcceptsCheckedArguments(checker, applied, arguments, call)) {
             continue;
         }
@@ -2320,7 +2309,7 @@ static std::optional<UnionCallApplication> SelectCheckedUnionOverload(Checker *c
             invisible = source;
             continue;
         }
-        return UnionCallApplication {group, source, applied, std::move(substitution->types)};
+        return UnionCallApplication {group, source, applied, std::move(*substitution)};
     }
     if (invisible != nullptr) {
         checker->LogError(diagnostic::SIG_INVISIBLE, {invisible->Function()->Id()->Name(), invisible},
@@ -2529,18 +2518,13 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
     if (!substitution.has_value()) {
         return std::nullopt;
     }
-    auto *signature = baseSignature->ApplyTypeArguments(checker->Relation(), &substitution->types);
+    auto *signature = baseSignature->ApplyTypeArguments(checker->Relation(), &*substitution);
 
     size_t const argCount = arguments.Size();
     auto const hasRestParameter = signature->RestVar() != nullptr;
 
     auto count = std::min(signature->ArgCount(), argCount);
-    // Check all required formal parameter(s) first
-
-    // A failed deferred conversion still leaves a completed argument context
-    // for the ordinary argument check and its diagnostics.
-    if (!ValidateOrderSignatureRequiredParams(checker, signature, arguments, range.start) ||
-        !substitution->conversionsValid || diagnostics.HasErrors()) {
+    if (!ValidateOrderSignatureRequiredParams(checker, signature, arguments, range.start) || diagnostics.HasErrors()) {
         return std::nullopt;
     }
 
@@ -2550,7 +2534,7 @@ static std::optional<SignatureApplication> ValidateOrderSignature(Checker *check
         return std::nullopt;
     }
 
-    return SignatureApplication {signature, std::move(substitution->types)};
+    return SignatureApplication {signature, std::move(*substitution)};
 }
 
 static bool SetPreferredTypeBeforeValidate(Checker *checker, ir::Expression *argument, Type *paramType, bool isRestParam)
@@ -2600,7 +2584,9 @@ static bool ValidateOrderSignatureRequiredParams(Checker *checker, Signature con
                 return false;
             }
             if (argument->IsIdentifier() && IsInvalidArgumentAsIdentifier(argument->AsIdentifier())) {
-                checker->LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
+                if (argument->TsType() == nullptr || !argument->TsType()->IsTypeError()) {
+                    std::ignore = checker->TypeError(argument, diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
+                }
                 return false;
             }
             argumentType = checker->Analyzer().CheckNode(argument);

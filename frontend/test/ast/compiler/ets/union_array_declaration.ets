@@ -21,4 +21,4 @@ function main(): int {
   return 0;
 }
 
-/* @@@ label Error Semantic error ESE0301: Can't resolve array type */
+/* @@@ label Error Semantic error ESE146473: Cannot infer a specific type of the Array Expression, ambiguous between type `Array<String>` and type `Array<Int>`. */

@@ -48,6 +48,3 @@ interface I{
 /* @@? 34:5 Error Syntax error ESY0040: Illegal start of Type Alias expression. */
 /* @@? 39:9 Error Semantic error ESE0371: Cannot find type 'a'. */
 /* @@? 39:11 Error Syntax error ESY0180: Interface member initialization is prohibited. */
-/* @@? 39:13 Error Syntax error ESY0224: Identifier expected, got 'identification literal'. */
-/* @@? 39:13 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 39:14 Error Syntax error ESY0122: Identifier expected. */

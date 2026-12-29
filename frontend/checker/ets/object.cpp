@@ -87,6 +87,7 @@
 
 #include <functional>
 #include <iterator>
+#include <map>
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
@@ -1147,52 +1148,35 @@ static void GetInterfacesOfClass(Checker *checker, ObjectType *type, ArenaVector
     }
 }
 
-static void CheckIfOverrideIsValidInInterface(Checker *checker, ObjectType *classType, Signature const *sig,
-                                              Signature const *sigFunc)
+struct InterfaceMembers {
+    std::vector<Signature const *> signatures;
+    std::map<util::StringView, std::vector<ObjectType const *>> collisions;
+};
+
+static bool InterfaceSignaturesCollide(Checker *checker, ObjectType *classType, Signature const *sig,
+                                       Signature const *sigFunc)
 {
-    bool throwError = false;
-    if (MethodCanOverride(checker, sigFunc, sig) &&
-        sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) ==
-            sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        // optional property has no ABSTRACT flag, and abstract method may not has GETTER_OR_SETTER flag
-        if (sig->HasSignatureFlag(SignatureFlags::ABSTRACT | SignatureFlags::GETTER_OR_SETTER) ||
-            sigFunc->HasSignatureFlag(SignatureFlags::ABSTRACT | SignatureFlags::GETTER_OR_SETTER)) {
-            return;
-        }
-        if (CheckIfInterfaceCanBeFoundOnDifferentPaths(classType, sigFunc->Owner(), checker) &&
-            (checker->Relation()->IsRuntimeSubtypeOf(sig->Owner(), sigFunc->Owner()) ||
-             checker->Relation()->IsRuntimeSubtypeOf(sigFunc->Owner(), sig->Owner()))) {
-            return;
-        }
-        throwError = true;
-    } else if (sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) ==
-               sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
-        if (checker::SignatureParametersIdentical(checker->Relation(), sig, sigFunc) ||
-            checker::RuntimeSignatureIsIdenticalTo(sigFunc, sig)) {
-            throwError = true;
-        }
+    if (sigFunc->Function()->HasAnyModifier(ir::ModifierFlags::STATIC) !=
+        sig->Function()->HasAnyModifier(ir::ModifierFlags::STATIC)) {
+        return false;
     }
-    if (throwError) {
-        if (sigFunc->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER) &&
-            sig->HasSignatureFlag(SignatureFlags::GETTER_OR_SETTER)) {
-            checker->LogError(diagnostic::INTERFACE_PROPERTY_COLLISION,
-                              {sig->Function()->Id()->Name(), sig->Owner()->Name(), sigFunc->Owner()->Name()},
-                              classType->GetDeclNode()->Start());
-        } else {
-            checker->DiagnosticEngine().LogDiagnostic(diagnostic::INTERFACE_METHOD_COLLISION,
-                                                      util::DiagnosticMessageParams {sig->Function()->Id()->Name(),
-                                                                                     sig->Owner()->Name(),
-                                                                                     sigFunc->Owner()->Name()},
-                                                      classType->GetDeclNode()->Start());
-        }
+    if (!MethodCanOverride(checker, sigFunc, sig)) {
+        return checker::SignatureParametersIdentical(checker->Relation(), sig, sigFunc) ||
+               checker::RuntimeSignatureIsIdenticalTo(sigFunc, sig);
     }
+    if (sig->HasSignatureFlag(SignatureFlags::ABSTRACT | SignatureFlags::GETTER_OR_SETTER) ||
+        sigFunc->HasSignatureFlag(SignatureFlags::ABSTRACT | SignatureFlags::GETTER_OR_SETTER)) {
+        return false;
+    }
+    return !CheckIfInterfaceCanBeFoundOnDifferentPaths(classType, sigFunc->Owner(), checker) ||
+           !(checker->Relation()->IsRuntimeSubtypeOf(sig->Owner(), sigFunc->Owner()) ||
+             checker->Relation()->IsRuntimeSubtypeOf(sigFunc->Owner(), sig->Owner()));
 }
 
 static void CheckFunctionRedeclarationInInterface(Checker *checker, ObjectType *classType,
-                                                  ArenaVector<Signature const *> &similarSignatures,
-                                                  Signature const *sigFunc)
+                                                  InterfaceMembers &members, Signature const *sigFunc)
 {
-    for (auto *const sig : similarSignatures) {
+    for (auto *const sig : members.signatures) {
         if (sig == sigFunc) {
             return;
         }
@@ -1203,6 +1187,9 @@ static void CheckFunctionRedeclarationInInterface(Checker *checker, ObjectType *
             if (isSigFuncProp != isSigProp) {
                 auto prop = isSigFuncProp ? sigFunc : sig;
                 auto method = isSigFuncProp ? sig : sigFunc;
+                if (prop->Function()->IsInterfaceProperty() && prop->Owner() == method->Owner()) {
+                    continue;  // Already diagnosed as a local redeclaration by the binder.
+                }
                 checker->LogError(diagnostic::METHOD_OVERLOAD_PROPERTY,
                                   {method->Function()->Id()->Name(), method->Owner()->Name(),
                                    prop->Function()->Id()->Name(), prop->Owner()->Name()},
@@ -1215,16 +1202,30 @@ static void CheckFunctionRedeclarationInInterface(Checker *checker, ObjectType *
             if (checker->Relation()->IsIdenticalTo(sig->Owner(), sigFunc->Owner())) {
                 continue;
             }
-            CheckIfOverrideIsValidInInterface(checker, classType, sig, sigFunc);
+            if (!InterfaceSignaturesCollide(checker, classType, sig, sigFunc)) {
+                continue;
+            }
+            auto const name = sig->Function()->Id()->Name();
+            if (isSigProp) {
+                checker->LogError(diagnostic::INTERFACE_PROPERTY_COLLISION,
+                                  {name, sig->Owner()->Name(), sigFunc->Owner()->Name()},
+                                  classType->GetDeclNode()->Start());
+                continue;
+            }
+            auto &owners = members.collisions[name];
+            for (auto *owner : {sig->Owner(), sigFunc->Owner()}) {
+                if (std::find(owners.begin(), owners.end(), owner) == owners.end()) {
+                    owners.push_back(owner);
+                }
+            }
         }
     }
 
-    similarSignatures.push_back(sigFunc);
+    members.signatures.push_back(sigFunc);
 }
 
-static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *method, MethodType *funcType,
-                                                      ArenaVector<Signature const *> &similarSignatures,
-                                                      ObjectType *classType, Checker *checker)
+static void CheckInterfaceSignatures(Checker *checker, ObjectType *classType, InterfaceMembers &members,
+                                     ir::MethodDefinition *method, MethodType *funcType)
 {
     ir::ScriptFunction *func = method->Function();
     ES2PANDA_ASSERT(func != nullptr);
@@ -1232,11 +1233,10 @@ static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *meth
         (!classType->IsInterface() || func->IsExternal())) {
         return;
     }
-    // Inspect every application of checker declaration in the inherited view. Its
-    // ScriptFunction signature alone would discard substituted owner arguments.
+    // The inherited signatures carry the substituted owner type arguments.
     for (auto *signature : funcType->CallSignatures()) {
         if (signature->Function() == func) {
-            CheckFunctionRedeclarationInInterface(checker, classType, similarSignatures, signature);
+            CheckFunctionRedeclarationInInterface(checker, classType, members, signature);
         }
     }
 }
@@ -1244,7 +1244,7 @@ static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *meth
 static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType)
 {
     ArenaVector<ObjectType *> interfaces(checker->Allocator()->Adapter());
-    ArenaVector<Signature const *> similarSignatures(checker->Allocator()->Adapter());
+    InterfaceMembers members;
     interfaces.emplace_back(classType);
     GetInterfacesOfClass(checker, classType, interfaces);
 
@@ -1262,11 +1262,21 @@ static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType)
                 (node->HasAnyModifier(ir::ModifierFlags::OPTIONAL) || node->Function()->Body() != nullptr)) {
                 MatchInterfaceField(checker, classType, funcType);
             }
-            CallRedeclarationCheckForCorrectSignature(node, funcType, similarSignatures, classType, checker);
+            CheckInterfaceSignatures(checker, classType, members, node, funcType);
             for (auto *const &overload : node->Overloads()) {
-                CallRedeclarationCheckForCorrectSignature(overload, funcType, similarSignatures, classType, checker);
+                CheckInterfaceSignatures(checker, classType, members, overload, funcType);
             }
         }
+    }
+
+    // Retain every implementation, but report the participating interfaces once per name.
+    for (auto const &[name, owners] : members.collisions) {
+        auto names = owners.front()->Name().Mutf8();
+        for (size_t i = 1; i + 1U < owners.size(); ++i) {
+            names += ", " + owners[i]->Name().Mutf8();
+        }
+        checker->LogDiagnostic(diagnostic::INTERFACE_METHOD_COLLISION, {name, names, owners.back()->Name()},
+                               classType->GetDeclNode()->Start());
     }
 }
 

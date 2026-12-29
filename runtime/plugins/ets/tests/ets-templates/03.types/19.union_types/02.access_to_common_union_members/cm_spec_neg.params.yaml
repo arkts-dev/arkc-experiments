@@ -48,6 +48,6 @@ cases:
           }
           let u: A|B = new A
       use: |-
-          u.goo()  // compile-time error, signatures are not equal
+          u.goo()  // CTE: the call must be valid on each alternative
       stdout: |-
-          "Semantic error ESE0244: Member type must be the same for all union objects."  
+          "Semantic error ESE0124: Expected 1 argument, got 0."

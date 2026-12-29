@@ -861,8 +861,11 @@ ir::ClassDefinition *Parser::ParseClassDefinition(ir::ClassDefinitionModifiers m
     } else {
         ExpectToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE, false);
 
-        // Parse ClassBody
-        std::tie(ctor, properties, bodyRange) = ParseClassBody(modifiers, flags);
+        if (Lexer()->GetToken().Type() == lexer::TokenType::EOS) {
+            bodyRange = Lexer()->GetToken().Loc();
+        } else {
+            std::tie(ctor, properties, bodyRange) = ParseClassBody(modifiers, flags);
+        }
     }
 
     auto *classDefinition =
@@ -897,7 +900,8 @@ ir::ModifierFlags Parser::ParseInterfaceMethodModifiers()
     const bool isDefaultInAmbient = (keywordType == lexer::TokenType::KEYW_DEFAULT) && InAmbientContext();
     if (!isPrivate) {
         if (!isDefaultInAmbient) {
-            LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {TokenToString(keywordType)}, Lexer()->GetToken().Start());
+            LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {TokenToString(Lexer()->GetToken().Type())},
+                     Lexer()->GetToken().Start());
         }
         if (keywordType == lexer::TokenType::KEYW_NEW) {
             LogError(diagnostic::ERROR_ARKTS_NO_INTERFACE_CONSTRUCTOR_SIGNATURES);
@@ -1050,6 +1054,16 @@ ir::MethodDefinition *Parser::ParseInterfaceMethod(ir::ModifierFlags flags, ir::
 
     auto [signature, throwMarker] = ParseFunctionSignature(ParserStatus::NEED_RETURN_TYPE);
 
+    // Keep a stray word before the body or terminator in this signature.
+    auto const &token = Lexer()->GetToken();
+    if (token.Type() == lexer::TokenType::LITERAL_IDENT && !token.NewLine()) {
+        auto const next = Lexer()->Lookahead();
+        if (next == lexer::LEX_CHAR_LEFT_BRACE || next == lexer::LEX_CHAR_SEMICOLON) {
+            LogUnexpectedToken(token);
+            Lexer()->NextToken();
+        }
+    }
+
     ir::BlockStatement *body = nullptr;
 
     bool isDeclare = InAmbientContext();
@@ -1095,8 +1109,6 @@ ir::MethodDefinition *Parser::ParseInterfaceMethod(ir::ModifierFlags flags, ir::
                                                    funcExpr, flags, Allocator(), false);
     ES2PANDA_ASSERT(method != nullptr);
     method->SetRange(funcExpr->Range());
-
-    ConsumeSemicolon(method);
 
     return method;
 }

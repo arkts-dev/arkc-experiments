@@ -142,7 +142,7 @@ static bool SameExtensionParameters(TypeRelation *relation, Signature const *ext
            relation->IsIdenticalTo(extension->RestVar()->TsType(), member->RestVar()->TsType());
 }
 
-static void CheckExtensionInType(Checker *checker, ObjectType *objType, ir::ScriptFunction *extensionFunc)
+static bool CheckExtensionInType(Checker *checker, ObjectType const *objType, ir::ScriptFunction *extensionFunc)
 {
     const auto methodName = extensionFunc->Id()->Name();
 
@@ -151,13 +151,13 @@ static void CheckExtensionInType(Checker *checker, ObjectType *objType, ir::Scri
     if (fieldVariable != nullptr) {
         checker->LogError(diagnostic::EXTENSION_NAME_CONFLICT_WITH_FIELD, {methodName, objType->Name()},
                           extensionFunc->Body()->Start());
-        return;
+        return true;
     }
 
     // check if there are class and interfaces' instance methods with the same name as extensions.
     auto *const methodVariable = objType->GetProperty(checker, methodName, PropertySearchFlags::SEARCH_INSTANCE_METHOD);
     if (methodVariable == nullptr || methodVariable->TsType()->IsTypeError()) {
-        return;
+        return false;
     }
 
     const auto *const funcType = methodVariable->TsType()->AsMethodType();
@@ -176,21 +176,11 @@ static void CheckExtensionInType(Checker *checker, ObjectType *objType, ir::Scri
         } else {
             checker->LogDiagnostic(diagnostic::EXTENSION_NONPUBLIC_COLLISION, {funcType->Name(), objType->Name()},
                                    extensionFunc->Body()->Start());
+            continue;
         }
-        return;
+        return true;
     }
-}
-
-static void CheckExtensionIsShadowedByMethod(Checker *checker, ObjectType *type, ir::ScriptFunction *extension)
-{
-    if (type == nullptr) {
-        return;
-    }
-    CheckExtensionInType(checker, type, extension);
-    for (auto *interface : type->Interfaces()) {
-        CheckExtensionIsShadowedByMethod(checker, interface, extension);
-    }
-    CheckExtensionIsShadowedByMethod(checker, type->SuperType(), extension);
+    return false;
 }
 
 void CheckExtensionMethod(Checker *checker, ir::ScriptFunction *extension, ir::AstNode *node)
@@ -206,10 +196,18 @@ void CheckExtensionMethod(Checker *checker, ir::ScriptFunction *extension, ir::A
     if (extension->IsArrow()) {
         return;
     }
-    if (receiver->IsObjectType()) {
-        CheckExtensionIsShadowedByMethod(checker, receiver->AsObjectType(), extension);
-    } else if (receiver->IsArrayType()) {
-        CheckExtensionIsShadowedByMethod(checker, checker->GlobalObjectType(), extension);
+    if (receiver->IsTypeParameter()) {
+        return;
+    }
+    auto *type = receiver->IsObjectType() ? receiver->AsObjectType() : checker->GlobalObjectType();
+    if (CheckExtensionInType(checker, type, extension)) {
+        return;
+    }
+    // A method and its overridden ancestors shadow the same extension.
+    for (auto *base : CollectSupertypes(type)) {
+        if (CheckExtensionInType(checker, base, extension)) {
+            return;
+        }
     }
 }
 

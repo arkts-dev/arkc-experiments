@@ -183,6 +183,7 @@ ir::ExpressionStatement *GlobalDeclTransformer::CreateAssignmentStatement(ir::Cl
     auto *assignmentExpression = util::NodeAllocator::Alloc<ir::AssignmentExpression>(
         allocator_, ident, initializer, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     ES2PANDA_ASSERT(assignmentExpression != nullptr);
+    assignmentExpression->SetOriginalNode(classProperty);
     assignmentExpression->SetRange({ident->Start(), initializer->End()});
     assignmentExpression->SetTsType(initializer->TsType());
 

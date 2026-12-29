@@ -24,4 +24,3 @@ function main(): void {
 }
 
 /* @@? 23:10 Error Semantic error ESE0122: Class name can't be the argument of function or method. */
-/* @@? 23:10 Error Semantic error ESE132307: Class 'C' cannot be used as object */

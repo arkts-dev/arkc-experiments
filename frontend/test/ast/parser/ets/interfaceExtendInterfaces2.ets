@@ -33,6 +33,4 @@ interface C {
 
 interface D extends A, B, C {}
 
-/* @@? 34:1 Warning Warning W90187: Method 'foo' is declared in A and B interfaces. */
-/* @@? 34:1 Warning Warning W90187: Method 'foo' is declared in A and C interfaces. */
-/* @@? 34:1 Warning Warning W90187: Method 'foo' is declared in B and C interfaces. */
+/* @@? 34:1 Warning Warning W90187: Method 'foo' is declared in A, B and C interfaces. */

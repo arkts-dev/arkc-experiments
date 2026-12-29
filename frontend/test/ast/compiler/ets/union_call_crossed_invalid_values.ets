@@ -20,5 +20,4 @@ function invalid(value: A | B): int {
     return /* @@ call */value.f(/* @@ argument */Value, Value);
 }
 
-/* @@@ call Error Semantic error ESE0244: Member type must be the same for all union objects. */
 /* @@@ argument Error Semantic error ESE132307: Class 'Value' cannot be used as object */

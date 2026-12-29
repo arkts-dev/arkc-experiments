@@ -26,12 +26,5 @@ function fn(i: I) {
 /* @@? 19:5 Error Syntax error ESY81515: Interfaces cannot declare constructor signatures. */
 /* @@? 19:5 Error Syntax error ESY0224: Identifier expected, got 'new'. */
 /* @@? 19:10 Error Semantic error ESE0371: Cannot find type 's'. */
-/* @@? 19:11 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
 /* @@? 19:11 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 19:19 Error Syntax error ESY0119: Interface fields must have type annotation. */
-/* @@? 19:20 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 19:20 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 19:20 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 20:1 Error Syntax error ESY0138: Invalid Type. */
 /* @@? 23:16 Error Semantic error ESE0371: Cannot find type 'i'. */
-

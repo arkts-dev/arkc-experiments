@@ -704,7 +704,8 @@ static void CheckMethodModifiers(Checker *checker, ir::MethodDefinition *node)
         node->SetTsType(checker->GlobalTypeError());
     }
 
-    auto const notValidInStatic = ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::FINAL | ir::ModifierFlags::OVERRIDE;
+    // The final/static pair is already reported at the final check above.
+    auto const notValidInStatic = ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::OVERRIDE;
 
     if (node->HasAnyModifier(ir::ModifierFlags::STATIC) && (node->Modifiers() & notValidInStatic) != 0U) {
         checker->LogError(diagnostic::STATIC_METHOD_INVALID_MODIFIER, {}, node->Start());
@@ -1295,8 +1296,8 @@ static Type *SelectPreferredTypeForLiteral(Checker *checker, ir::ArrayExpression
                     continue;
                 }
             }
-            checker->LogError(diagnostic::AMBIGUOUS_ARRAY_LITERAL_TYPE, {match, candidate}, literal->Start());
-            return nullptr;
+            return checker->TypeError(literal, diagnostic::AMBIGUOUS_ARRAY_LITERAL_TYPE, {match, candidate},
+                                      literal->Start());
         }
         match = candidate;
     }
@@ -1325,6 +1326,9 @@ static Type *ExtractArrayPreferredType(Checker *checker, ir::ArrayExpression *ex
     }
     if (expected != nullptr && expected->IsUnionType()) {
         if (auto *picked = SelectPreferredTypeForLiteral(checker, expr, expected->AsUnionType())) {
+            if (picked->IsTypeError()) {
+                return picked;
+            }
             preferredType = picked;
             checker->Expect(expr, picked);
         }
@@ -1341,6 +1345,9 @@ static Type *ExtractArrayPreferredType(Checker *checker, ir::ArrayExpression *ex
 static Type *ResolvePreferredTypeForArrayLiteral(Checker *checker, ir::ArrayExpression *expr)
 {
     Type *preferredType = ExtractArrayPreferredType(checker, expr);
+    if (preferredType != nullptr && preferredType->IsTypeError()) {
+        return preferredType;
+    }
 
     if (!IsArrayExpressionValidInitializerForType(checker, preferredType)) {
         checker->LogError(diagnostic::UNEXPECTED_ARRAY, {checker->ExpectedType(expr)}, expr->Start());
@@ -2754,6 +2761,14 @@ static bool CheckPrimitiveStoreType(Checker *checker, Type *type, lexer::SourceP
 static AssignmentOperatorResult CheckAssignmentExprOperatorType(Checker *checker, ir::AssignmentExpression *expr,
                                                                  Type *leftType);
 
+static ir::ClassProperty *GlobalInitializerField(ir::AssignmentExpression const *expr)
+{
+    auto *origin = expr->OriginalNode();
+    return origin != nullptr && origin->IsClassProperty() && origin->AsClassProperty()->IsTopLevelLexicalDecl()
+               ? origin->AsClassProperty()
+               : nullptr;
+}
+
 checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
 {
     if (expr->TsType() != nullptr) {
@@ -2764,6 +2779,22 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
 
     if (expr->Left()->IsDestructuring()) {
         return expr->SetTsType(CheckDestructuringExpression(checker, expr->Left()->AsDestructuring(), expr->Right()));
+    }
+
+    // A rejected top-level declaration has no storage. Its generated
+    // initializer must never write to the declaration that won lookup.
+    if (auto *field = GlobalInitializerField(expr)) {
+        auto *binding = field->Id()->Variable();
+        if (binding == nullptr || binding->Declaration()->Node() != field) {
+            // Inferred fields keep their initializer. A moved initializer
+            // still has its own annotation and the field's recovery binding.
+            if (field->Value() == nullptr) {
+                checker->Analyzer().CheckNode(field);
+                checker->CheckVariableDeclaration(field->Id(), field->TypeAnnotation(), expr->Right(),
+                                                  field->Modifiers());
+            }
+            return checker->InvalidateType(expr);
+        }
     }
 
     auto *left = expr->Left();
@@ -2811,43 +2842,6 @@ checker::Type *NodeChecker::Check(ir::AssignmentExpression *const expr)
     return expr->SetTsType(CheckAssignmentValue(checker, expr, leftType, rightType, relationNode));
 }
 
-static bool IsLoweredGlobalImmediateInitAssignment(ir::AssignmentExpression const *expr)
-{
-    if (expr->Parent() == nullptr || !expr->Parent()->IsExpressionStatement() || !expr->Left()->IsIdentifier()) {
-        return false;
-    }
-
-    auto *lhsIdent = expr->Left()->AsIdentifier();
-    if (lhsIdent->Variable() == nullptr || lhsIdent->Variable()->Declaration() == nullptr ||
-        lhsIdent->Variable()->Declaration()->Node() == nullptr) {
-        return false;
-    }
-
-    auto *declNode = lhsIdent->Variable()->Declaration()->Node();
-    if (!declNode->IsClassProperty()) {
-        return false;
-    }
-
-    auto *classProp = declNode->AsClassProperty();
-    if (!classProp->IsImmediateInit() || classProp->TypeAnnotation() != nullptr || classProp->Value() == nullptr) {
-        return false;
-    }
-
-    auto const *ownerClass = util::Helpers::GetContainingClassDefinition(classProp);
-    auto const *exprClass = util::Helpers::GetContainingClassDefinition(expr);
-    if (ownerClass == nullptr || exprClass == nullptr || ownerClass != exprClass ||
-        !util::Helpers::IsGlobalClass(ownerClass)) {
-        return false;
-    }
-
-    // Lowering contract:
-    // GlobalDeclTransformer::CreateAssignmentStatement() sets generated statement range to classProperty range.
-    // For unannotated immediate init, RHS is a clone of classProperty value with the same source range.
-    bool sameStmtRange = !(expr->Parent()->Range() != classProp->Range());
-    bool sameRhsRange = !(expr->Right()->Range() != classProp->Value()->Range());
-    return sameStmtRange && sameRhsRange;
-}
-
 static bool ShouldSkipContextualTypingForArrayLiteral(Checker *checker, Type *leftType)
 {
     if (!util::Helpers::IsArrayType(leftType)) {
@@ -2881,12 +2875,10 @@ static checker::Type *HandleSubstitution(Checker *checker, ir::AssignmentExpress
         util::Helpers::IsArrayType(leftType) || leftType->IsTupleType() || leftType->IsUnionType();
     if (expr->Right()->IsArrayExpression() && possibleInferredTypeOfArray) {
         auto *arrayExpr = expr->Right()->AsArrayExpression();
-        // NOTE(likaizheng): Temporary narrow workaround for SPEC issue 838.
-        // The module initializer assigns top-level variables with inferred types.
-        // Reapplying contextual typing on the lowered assignment may trigger ambiguity that does not appear for
-        // function-local unannotated declarations. Keep this guard narrow and remove it after top-level and
-        // function-body declaration checking paths are aligned.
-        bool const skipContextualTyping = IsLoweredGlobalImmediateInitAssignment(expr) &&
+        // Reapplying the inferred element type to the cloned initializer
+        // can make an unannotated array ambiguous.
+        auto const *field = GlobalInitializerField(expr);
+        bool const skipContextualTyping = field != nullptr && field->TypeAnnotation() == nullptr &&
                                           ShouldSkipContextualTypingForArrayLiteral(checker, leftType);
         checker->ModifyPreferredType(arrayExpr, skipContextualTyping ? nullptr : leftType);
     } else if (expr->Right()->IsArrowFunctionExpression() && (leftType->IsArrowType() || leftType->IsUnionType())) {
@@ -3332,7 +3324,12 @@ static void CheckAsyncCallInStaticInit(Checker *checker, ir::CallExpression *exp
 
 static void CheckCallee(Checker *checker, ir::CallExpression *expr)
 {
-    checker->CheckNonNullish(expr->Callee());
+    // A definitely null or undefined callee gets the more specific
+    // no-call-signature diagnostic during resolution.
+    auto const *type = expr->Callee()->TsType();
+    if (!type->IsNullType() && !type->IsUndefinedType()) {
+        checker->CheckNonNullish(expr->Callee());
+    }
     if (expr->Callee()->IsIntrinsicNode()) {
         auto *reference = expr->Callee()->AsIntrinsicNode();
         ES2PANDA_ASSERT(reference->Id() == "directmethod" || reference->Id() == "virtualmethod");
@@ -3813,10 +3810,11 @@ static Type *CheckUnionMember(Checker *checker, ir::MemberExpression *expr, Unio
     if (!properties.empty()) {
         return mismatch();
     }
+    auto const before = checker->SemanticErrorCount();
     auto *signature = CheckUnionArguments(checker, expr, call, call->Arguments(),
                                           Span<std::pair<Type *, MethodType *> const>(methods));
     if (signature == nullptr) {
-        return mismatch();
+        return checker->SemanticErrorCount() == before ? mismatch() : checker->GlobalTypeError();
     }
     call->SetSignature(signature);
     expr->SetReceiverType(receivers);

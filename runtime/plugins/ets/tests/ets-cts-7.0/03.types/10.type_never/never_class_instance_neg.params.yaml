@@ -41,9 +41,8 @@ types:
     #5
     - use: |-
           let x: never[] = new never[10](never)
-      stdout:
-        - "Semantic error ESE132307: Class 'never' cannot be used as object"
-        - "Semantic error ESE0122: Class name can't be the argument of function or method."
+      stdout: |-
+          "Semantic error ESE0122: Class name can't be the argument of function or method."
 
     #6
     - use: |-
