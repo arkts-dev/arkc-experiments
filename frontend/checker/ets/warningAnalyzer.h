@@ -40,8 +40,6 @@ public:
                     util::DiagnosticEngine &diagnosticEngine);
 
 private:
-    void LogWarning(const diagnostic::DiagnosticKind &diagnostic, const util::DiagnosticMessageParams &diagnosticParams,
-                    const lexer::SourcePosition &position) const;
     void LogWarning(const diagnostic::DiagnosticKind &diagnostic, const lexer::SourcePosition &position) const;
 
     void AnalyzeClassDefForFinalModifier(const ir::ClassDefinition *classDef);
@@ -49,7 +47,6 @@ private:
     void CheckTopLevelExpressions(const ir::Expression *expression);
     void CheckProhibitedTopLevelStatements(const ir::Statement *statement);
 
-    void WarningAnnotationUnusedGenericAliasWarn(const ir::AstNode *node);
     void WarningSuggestFinal(const ir::AstNode *node);
     void WarningsProhibitTopLevelStatements(const ir::AstNode *node);
     void WarningBoostEqualityStatement(const ir::AstNode *node);

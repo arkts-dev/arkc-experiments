@@ -126,6 +126,8 @@ public:
         return dumpEtsSrcAfterPhases_;
     }
 
+    bool IsWarningEnabled(uint32_t id) const;
+
     const std::vector<Warnings> &GetEtsWarningCollection() const
     {
         return etsWarningCollection_;

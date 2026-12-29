@@ -15,13 +15,14 @@
 
 #include "diagnosticEngine.h"
 #include "parser/program/program.h"
-#include <memory>
+#include "public/public.h"
 #include "util/diagnostic.h"
 #include "util/helpers.h"
 #include "util/options.h"
 
 #include <csignal>
 #include <iterator>
+#include <memory>
 #include <unordered_set>
 
 namespace ark::es2panda::util {
@@ -105,6 +106,10 @@ void DiagnosticEngine::FinalizeProgramDiagnostics(const parser::Program &program
 
     for (const auto &[_, line] : program.warningSuppressions_) {
         for (const auto &entry : line.warnings) {
+            // An option can disable a warning even when the directive is still needed in other builds.
+            if (entry.id.has_value() && !program.compilation_->options->IsWarningEnabled(*entry.id)) {
+                continue;
+            }
             if (used.count(&entry) == 0) {
                 const auto index = static_cast<size_t>(entry.name.data() - program.SourceCode().data());
                 const auto lineNumber = program.GetLineIndex().GetLocation(index).first;

@@ -54,6 +54,85 @@ def check_mandatory(root, expected, sdk_path, source, line=-1):
         assert codes(output) == [expected], (variant, output)
 
 
+def check_imports(root):
+    root.mkdir()
+    for module in ("left", "right"):
+        (root / f"{module}.ets").write_text(f"module {module}\nexport default class C {{}}\nexport class A {{}}\n")
+        (root / f"{module}Alias.ets").write_text(
+            f"module {module}Alias\nclass C {{}}\nexport {{ C as default }}\n")
+        (root / f"{module}Forward.ets").write_text(
+            f'module {module}Forward\nexport {{ default }} from "./{module}"\n')
+
+    def check(source, expected=(), *options):
+        output = compile_source(root / "test.ets", source, *options, succeeds=all(e.startswith("W") for e in expected))
+        assert codes(output) == list(expected) and "Warning:" not in output, (source, output)
+        return output
+
+    (root / "lib.ets").write_text("module lib\nclass Hidden {}\nexport class C {}\n")
+    for clause, error in (('X from "./lib"', "ESE0358"), ('{ Missing as X } from "./lib"', "ESE0356"),
+                          ('{ Hidden as X } from "./lib"', "ESE0355"), ('{ X } from "./absent"', "F0019")):
+        check(f'import {clause}\nlet x: X = new X()', [error])
+        output = check(f'import {clause}\nfunction f(X: int): int {{ return X }}\nX()\nother()', [error, "ESE0143"])
+        assert "Unresolved reference other" in output, output
+    for specifier, error in (("{default}", "ESY0095"), ("{^}", "ESY0227"), ("{* as X}", "ESY0102"),
+                             ("{A as }", "ESY0112"), ("{default as ^}", "ESY0112"), ("{A A}", "ESY0229"),
+                             ("D { A }", "ESY0228"), ("D,", "ESY0229"), ("* as ~path", "ESY0112")):
+        output = check(f'import {specifier} from "./left"\nlet y = other', [error, "ESE0143"])
+        assert "Unresolved reference other" in output and "*ERROR_LITERAL*" not in output, output
+    check('import m = require("mod")\nlet x = unknown', ["ESY0312", "ESE0143"])
+    check('import A C, X as D} from "./left"\nlet x = unknown', ["ESY0228", "ESE0143"])
+    check('let f = () => { import { A } from\n}', ["ESY0226", "ESY0151"])
+    check('import D, {} from "./left"', ["ESY10292"])
+    check('import type D, {type A} from "./left"', ["ESY135857"])
+    for suffix in ("", "Alias", "Forward"):
+        check(f'import X from "./left{suffix}"\nimport {{ default as X }} from "./right{suffix}"', ["ESE0349"])
+        check(f'import X from "./left{suffix}"\nclass X {{}}', ["ESE0349"])
+    for suffix in ("", "Alias", "Forward"):
+        check(f'import X from "./left{suffix}"\nimport {{ default as Y }} from "./right{suffix}"')
+    check('import { A as X, A as Y } from "./left"')
+    check('import X, { default as Y } from "./left"\nlet y: Y = new X()')
+    check('import { default as X, default as Y } from "./left"')
+    check('import { A as X, A as X } from "./left"', ["W125428"])
+    check('import { A } from "./left"\nimport { A } from "./left"', ["W125428"])
+    check('import { default as X, default as X } from "./left"', ["W125428"])
+    repeated = 'import X from "./left"\nimport { default as X } from "./leftForward"'
+    output = check(repeated, ["W125428"])
+    assert "[test.ets:3:21]" in output, output
+    check(repeated, [], "--ets-semantic-lint=false")
+    suppressed = '// @SuppressWarnings("duplicate-import")\nimport { A, A } from "./left"'
+    check(suppressed)
+    check(suppressed, [], "--ets-semantic-lint=false", "--warnings-as-errors")
+    check(suppressed.replace("duplicate-import", "W125428"), [], "--ets-semantic-lint=false", "--warnings-as-errors")
+    check('// @SuppressWarnings("bad-name")\nclass C {}', ["W326047"], "--ets-semantic-lint=false")
+    middle = "".join(f'import {{ A as B{i} }} from "./left"\n' for i in range(22))
+    output = check(f'import {{ A }} from "./left"\n{middle}import {{ A }} from "./left"', ["W125428"])
+    assert "[test.ets:25:10]" in output, output
+    check('class C {}\nexport { C, C }', ["W0073"])
+    check('class C {}\nexport { C, C as D }')
+    check('export { A, A } from "./left"', ["W0073"])
+    check('export { A, A as B } from "./left"')
+
+
+def check_alias_warnings(root):
+    source = """type C = int
+type Id<T> = T
+type Pair<A, B> = int
+type Nested<T> = Array<Id<T>>
+type Bound<T, U extends T> = U
+type Fallback<T, U = T> = U
+"""
+    output = compile_source(root / "alias.ets", source, "--ets-warnings", succeeds=True)
+    assert codes(output) == ["W0009", "W0009"] and "'A'" in output and "'B'" in output, output
+    output = compile_source(root / "off.ets", source, "--ets-warnings", "--ets-semantic-lint=false", succeeds=True)
+    assert not codes(output), output
+    suppressed = '// @SuppressWarnings("unused-alias-parameter")\ntype Alias<T> = int'
+    for flags in ([], ["--ets-warnings"], ["--ets-warnings", "--ets-semantic-lint=false"]):
+        output = compile_source(root / "suppressed.ets", suppressed, *flags, "--warnings-as-errors", succeeds=True)
+        assert not codes(output), output
+    output = compile_source(root / "bad.ets", "type C = Missing", "--ets-warnings")
+    assert codes(output) == ["ESE0371"], output
+
+
 def check_parser_recovery(root):
     # The next declaration must still be checked, even if the invalid syntax is nested.
     cases = [
@@ -272,6 +351,8 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     check_parser_recovery(root / "parser")
     check_publication(root / "outputs")
     check_project_publication(root / "project")
+    check_imports(root / "imports")
+    check_alias_warnings(root)
     ambient = "api/@ohos.app.ability.AbilityConstant.d.ets"
     check_mandatory(root, "ESY1111", ambient, "let x")
     check_mandatory(root, "ESY125125", ambient, "let x: int = 3")

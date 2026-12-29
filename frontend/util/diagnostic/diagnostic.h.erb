@@ -68,6 +68,18 @@ private:
 inline constexpr DiagnosticKind <%= desc.name %> {util::DiagnosticType::<%= desc.type.upcase %>, <%= desc.id %>, "<%= desc.message %>"};
 % end
 
+inline bool IsLintWarning(uint32_t id)
+{
+    switch (id) {
+% Diagnostic::diagnostics.select { |desc| desc.name.start_with?('LINT_') }.each do |desc|
+        case <%= desc.id %>:
+% end
+            return true;
+        default:
+            return false;
+    }
+}
+
 inline std::optional<uint32_t> FindWarningIdByName(std::string_view name)
 {
 % Diagnostic::diagnostics.select(&:suppression_name).each do |desc|

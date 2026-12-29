@@ -92,11 +92,9 @@ enum class ParseListOptions : uint32_t {
     ALLOW_TYPE_KEYWORD = 1U << 1U,
 };
 
-struct SpecifiersInfo final {
-    ArenaVector<ir::ImportSpecifier *> result;
-    ArenaVector<ir::ImportDefaultSpecifier *> resultDefault;
-    ArenaVector<ir::ExportSpecifier *> resultExportDefault;
-    lexer::SourcePosition rightBackPos {};
+struct ExportSpecifiers final {
+    ArenaVector<ir::ImportSpecifier *> named;
+    ArenaVector<ir::ExportSpecifier *> defaults;
 };
 
 struct ArrowParamState final {
@@ -274,8 +272,7 @@ private:
 
     ir::TemplateLiteral *ParseTemplateLiteral();
     ir::Expression *ParseLeftHandSideExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
-    void ParseNameSpaceImport(ArenaVector<ir::AstNode *> *specifiers);
-    void ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers);
+    void ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, ir::ImportKinds kind);
     ir::StringLiteral *ParseFromClause(bool requireFrom = true);
 
     ir::BooleanLiteral *ParseBooleanLiteral();
@@ -336,7 +333,8 @@ private:
     ir::Expression *ParsePatternElement(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS,
                                         bool allowDefault = true);
     void ParsePatternElementErrorCheck(ExpressionParseFlags flags, bool allowDefault);
-    void ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers);
+    void ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, ir::ImportKinds kind);
+    void SkipInvalidImport();
     // NOLINTNEXTLINE(google-default-arguments)
     ir::ObjectExpression *ParseObjectExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     bool ParseArrayExpressionRightBracketHelper(bool containsRest, const lexer::SourcePosition &startLoc);
@@ -598,30 +596,19 @@ private:
     ir::Statement *CreateReExportDeclarationNode(ir::ResolvedImportDeclaration *reExportDeclaration,
                                                  const lexer::SourcePosition &startLoc,
                                                  const ir::ModifierFlags &modifiers);
-    void ParseNamedExportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, bool defaultExport);
-    void ParseUserSources(std::vector<std::string> userParths);
     ArenaVector<ir::Statement *> ParseTopLevelDeclaration();
-    bool IsDefaultImport();
     bool IsDefaultExport();
-    void ParseNamedSpecifiesDefaultImport(ArenaVector<ir::ImportDefaultSpecifier *> *resultDefault,
-                                          const std::string &fileName);
-    void ParseNamedSpecifiersDefaultExport(ArenaVector<ir::ImportSpecifier *> *result,
-                                           ArenaVector<ir::ImportDefaultSpecifier *> *resultDefault,
-                                           const std::string &fileName);
-    bool ParseNamedSpecifiesImport(ArenaVector<ir::ImportSpecifier *> *result,
-                                   ArenaVector<ir::ExportSpecifier *> *resultExportDefault);
-    SpecifiersInfo ParseNamedSpecifiers(const ir::ImportKinds importKind);
-    SpecifiersInfo ParseExportNamedSpecifiers(const ir::ImportKinds exportKind);
+    void ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result);
+    bool ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,
+                              ArenaVector<ir::ExportSpecifier *> *resultExportDefault);
+    ExportSpecifiers ParseExportNamedSpecifiers(ir::ImportKinds exportKind);
     ir::ExportNamedDeclaration *ParseSingleExport(ir::ModifierFlags modifiers);
     ir::ExportNamedDeclaration *ParseSingleExportForAnonymousConst(ir::ModifierFlags modifiers);
-    ArenaVector<ir::ResolvedImportDeclaration *> ParseImportDeclarations();
-    ir::Statement *ParseImportDeclarationHelper(lexer::SourcePosition startLoc, ArenaVector<ir::AstNode *> &specifiers,
-                                                ir::ImportKinds importKind);
+    void ParseImportDeclarations(ArenaVector<ir::Statement *> &statements);
 
     void ParseSource(parser::Program *program);
     ir::Module *ParseGlobalScript(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements);
     ir::ExpressionStatement *ParseFileHeaderFlag();
-    void ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers);
     void *ApplyAnnotationsToClassElement(ir::AstNode *property, ArenaVector<ir::AnnotationUsage *> &&annotations,
                                          lexer::SourcePosition pos);
     ir::MethodDefinition *ParseClassGetterSetterMethod(const ArenaVector<ir::AstNode *> &properties,
@@ -696,7 +683,7 @@ private:
     ir::Statement *ParseTryStatement();
     ir::Statement *ParseDebuggerStatement();
     ir::Statement *ParseDefaultIfSingleExport(ir::ModifierFlags modifiers);
-    ir::ExportNamedDeclaration *CreateExportNamedDeclaration(const SpecifiersInfo &specs,
+    ir::ExportNamedDeclaration *CreateExportNamedDeclaration(const ExportSpecifiers &specs,
                                                              const ir::ModifierFlags &modifiers,
                                                              const lexer::SourcePosition &startLoc);
     ir::Statement *ParseExport(lexer::SourcePosition startLoc, ir::ModifierFlags modifiers);

@@ -13,13 +13,14 @@
  * limitations under the License.
  */
 
+// @SuppressWarnings("duplicate-import")
+import { A, A } from "./import_export/eitest_export_A_1"
+
 function first(): void {}
 function second(): void {}
-
-// @SuppressWarnings("duplicate-import")
 export { first, first as another };
-// @SuppressWarnings("multiple-aliases")
-export { second as left, second as right };
+// @SuppressWarnings("duplicate-export")
+export { second as left, second as left, second as right };
 
 class Example {
     read(): int { return 1; }

@@ -15,7 +15,7 @@
 
 import {foo as Foo, foo as FOO, flt, dbl} from "import_tests/packages";
 
-// Add warning that "foo" is aliased twice in import statement.
+// Distinct local aliases can name the same exported function.
 
 let x = Foo(dbl /* double based signature */);
 let y = FOO(flt /* float based signature */);

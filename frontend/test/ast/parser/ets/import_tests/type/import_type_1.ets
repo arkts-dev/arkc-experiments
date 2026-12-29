@@ -19,4 +19,3 @@ let aa:A;
 
 
 /* @@@ label Error Semantic error ESE0356: Cannot find imported element 'A' */
-/* @@? 18:8 Error Semantic error ESE0371: Cannot find type 'A'. */

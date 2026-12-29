@@ -13,10 +13,6 @@
 
 warning:
 
-- name: ANNOTATION_UNUSED_GENERIC_ALIAS_WARN
-  id: 9
-  message: "Type alias generic parameter '{}' is not used in type annotation"
-
 - name: ASSIGN_TO_READONLY
   id: 16
   message: "Cannot assign to '{}' because it is a read-only property."
@@ -44,20 +40,10 @@ warning:
   id: 32597
   message: "Call to public API '{}' is deprecated."
 
-- name: DUPLICATE_ALIAS
-  id: 32596
-  suppression_name: multiple-aliases
-  message: "'{}' is explicitly used with alias several times"
-
 - name: DUPLICATE_EXPORT_ALIASES
   id: 73
-  message: "Duplicated export aliases for '{}'."
-  code_fix_ids: [FixRemoveDuplicateExportImport]
-
-- name: DUPLICATE_IMPORT
-  id: 125428
-  suppression_name: duplicate-import
-  message: "'{}' has already imported"
+  suppression_name: duplicate-export
+  message: "Duplicate export of '{}'."
   code_fix_ids: [FixRemoveDuplicateExportImport]
 
 - name: DUPLICATE_SIGS
@@ -114,6 +100,12 @@ warning:
   id: 378312
   message: "This test is always {}."
   suppression_name: constant-condition
+
+- name: LINT_DUPLICATE_IMPORT
+  id: 125428
+  suppression_name: duplicate-import
+  message: "Duplicate import of '{}'."
+  code_fix_ids: [FixRemoveDuplicateExportImport]
 
 - name: LINT_FLOATING_POINT_BITWISE
   id: 480355
@@ -174,6 +166,11 @@ warning:
   id: 73227
   message: "Narrow the union receiver before accessing this property."
   suppression_name: union-property
+
+- name: LINT_UNUSED_ALIAS_PARAMETER
+  id: 9
+  suppression_name: unused-alias-parameter
+  message: "Unused type parameter '{}' in type alias."
 
 - name: MAIN_BAD_RETURN
   id: 88
@@ -321,6 +318,7 @@ graveyard:
 - 1111
 - 2501
 - 11567
+- 32596
 - 49710
 - 52491
 - 59220

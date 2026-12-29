@@ -15,3 +15,5 @@
 
 import {ns} from "./decl/eitest_import"
 import {ns} from "./eitest_import"
+
+/* @@? 17:9 Warning Warning W125428: Duplicate import of 'ns'. */

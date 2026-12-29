@@ -32,6 +32,7 @@
 #include "generated/es2panda_build_info.h"
 #endif
 
+#include <algorithm>
 #include <sstream>
 #include <utility>
 
@@ -281,6 +282,18 @@ void Options::InitializeWarnings()
             etsWarningCollection_.emplace_back(static_cast<Warnings>(i));
         }
     }
+}
+
+bool Options::IsWarningEnabled(uint32_t id) const
+{
+    if (!IsEtsSemanticLint() && diagnostic::IsLintWarning(id)) {
+        return false;
+    }
+    if (id == diagnostic::LINT_UNUSED_ALIAS_PARAMETER.Id()) {
+        auto const &warnings = GetEtsWarningCollection();
+        return std::find(warnings.begin(), warnings.end(), Warnings::ANNOTATION_UNUSED_GENERIC_ALIAS_WARN) != warnings.end();
+    }
+    return true;
 }
 
 bool Options::DetermineExtension()

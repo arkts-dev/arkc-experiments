@@ -17,7 +17,3 @@ import {default/* @@ label */} from /* @@ label1 */"./modules/class_default_modu
 
 
 /* @@@ label Error Syntax error ESY0095: Unexpected token, expected 'as'. */
-/* @@@ label Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@@ label1 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */
-/* @@@ label1 Error Syntax error ESY0228: Unexpected token, expected 'from'. */
-/* @@@ label2 Error Syntax error ESY0151: Unexpected token, expected string literal. */

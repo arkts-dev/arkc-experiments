@@ -8,70 +8,6 @@
         "value": "import_tests/packages",
         "loc": {
           "start": {
-            "line": 17,
-            "column": 23,
-            "program": "import_several_6.ets"
-          },
-          "end": {
-            "line": 17,
-            "column": 46,
-            "program": "import_several_6.ets"
-          }
-        }
-      },
-      "specifiers": [
-        {
-          "type": "ImportNamespaceSpecifier",
-          "local": {
-            "type": "Identifier",
-            "name": "Test",
-            "loc": {
-              "start": {
-                "line": 17,
-                "column": 13,
-                "program": "import_several_6.ets"
-              },
-              "end": {
-                "line": 17,
-                "column": 17,
-                "program": "import_several_6.ets"
-              }
-            }
-          },
-          "loc": {
-            "start": {
-              "line": 17,
-              "column": 8,
-              "program": "import_several_6.ets"
-            },
-            "end": {
-              "line": 17,
-              "column": 17,
-              "program": "import_several_6.ets"
-            }
-          }
-        }
-      ],
-      "loc": {
-        "start": {
-          "line": 17,
-          "column": 1,
-          "program": "import_several_6.ets"
-        },
-        "end": {
-          "line": 17,
-          "column": 47,
-          "program": "import_several_6.ets"
-        }
-      }
-    },
-    {
-      "type": "ImportDeclaration",
-      "source": {
-        "type": "StringLiteral",
-        "value": "import_tests/packages",
-        "loc": {
-          "start": {
             "line": 16,
             "column": 26,
             "program": "import_several_6.ets"
@@ -141,6 +77,70 @@
         "end": {
           "line": 16,
           "column": 50,
+          "program": "import_several_6.ets"
+        }
+      }
+    },
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "import_tests/packages",
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 23,
+            "program": "import_several_6.ets"
+          },
+          "end": {
+            "line": 17,
+            "column": 46,
+            "program": "import_several_6.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportNamespaceSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "Test",
+            "loc": {
+              "start": {
+                "line": 17,
+                "column": 13,
+                "program": "import_several_6.ets"
+              },
+              "end": {
+                "line": 17,
+                "column": 17,
+                "program": "import_several_6.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 8,
+              "program": "import_several_6.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 17,
+              "program": "import_several_6.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 17,
+          "column": 1,
+          "program": "import_several_6.ets"
+        },
+        "end": {
+          "line": 17,
+          "column": 47,
           "program": "import_several_6.ets"
         }
       }

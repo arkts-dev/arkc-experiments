@@ -18,9 +18,27 @@
 #include "importDeclaration.h"
 
 #include "ir/astDump.h"
+#include "ir/module/importDefaultSpecifier.h"
+#include "ir/module/importNamespaceSpecifier.h"
+#include "ir/module/importSpecifier.h"
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
+
+Identifier *ImportBinding(AstNode *specifier)
+{
+    if (specifier->IsImportDefaultSpecifier()) {
+        return specifier->AsImportDefaultSpecifier()->Local();
+    }
+    if (specifier->IsImportNamespaceSpecifier()) {
+        return specifier->AsImportNamespaceSpecifier()->Local();
+    }
+    if (specifier->IsImportSpecifier()) {
+        auto *named = specifier->AsImportSpecifier();
+        return named->Local() == nullptr ? named->Imported() : named->Local();
+    }
+    return nullptr;  // Recovery node in a malformed import list.
+}
 
 void ImportDeclaration::SetSource(StringLiteral *source)
 {
@@ -78,12 +96,11 @@ void ImportDeclaration::DumpImport(SrcDumper *dumper, Span<AstNode *const> speci
         return;
     }
     dumper->Add(IsTypeKind() ? "import type " : "import ");
-    // The parser appends the default binding after the named or namespace bindings.
-    auto *last = specifiers[specifiers.Size() - 1];
-    if (last->IsImportDefaultSpecifier() && !specifiers[0]->IsImportDefaultSpecifier()) {
-        last->Dump(dumper);
+    if (specifiers.Size() > 1 && specifiers[0]->IsImportDefaultSpecifier() &&
+        !specifiers[1]->IsImportDefaultSpecifier()) {
+        specifiers[0]->Dump(dumper);
         dumper->Add(", ");
-        specifiers = specifiers.First(specifiers.Size() - 1);
+        specifiers = specifiers.SubSpan(1);
     }
     if (specifiers.Size() == 1 && !specifiers[0]->IsImportSpecifier()) {
         specifiers[0]->Dump(dumper);

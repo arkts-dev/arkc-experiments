@@ -54,15 +54,11 @@ class CallExpression;
 class ClassStaticBlock;
 class TSInterfaceDeclaration;
 class TSEnumDeclaration;
-class ResolvedImportDeclaration;
-class ImportSpecifier;
-class ImportDefaultSpecifier;
 enum class AstNodeType : uint8_t;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::util {
 
-class DiagnosticEngine;
 class UString;
 
 class Helpers final {
@@ -128,11 +124,6 @@ public:
     static bool IsPattern(const ir::AstNode *node);
     static std::vector<ir::Identifier *> CollectBindingNames(varbinder::Binder *vb, ir::Expression *node);
     static util::StringView FunctionName(ArenaAllocator *allocator, const ir::ScriptFunction *func);
-    static void CheckImportedName(const ArenaVector<ir::ImportSpecifier *> &specifiers,
-                                  const ir::ImportSpecifier *specifier, DiagnosticEngine &diagnosticEngine);
-    static void CheckDefaultImportedName(const ArenaVector<ir::ImportDefaultSpecifier *> &specifiers,
-                                         const ir::ImportDefaultSpecifier *specifier, const std::string &fileName);
-    static void CheckDefaultImport(const ArenaVector<ir::ResolvedImportDeclaration *> &statements);
     static std::tuple<util::StringView, bool> ParamName(ArenaAllocator *allocator, const ir::Expression *param,
                                                         std::uint32_t index);
     static bool IsExported(ir::AstNode const *node) noexcept;

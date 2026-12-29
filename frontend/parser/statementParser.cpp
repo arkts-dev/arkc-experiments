@@ -1344,27 +1344,6 @@ ir::ExportNamedDeclaration *Parser::ParseExportNamedSpecifiers(const lexer::Sour
     return exportDeclaration;
 }
 
-void Parser::ParseNameSpaceImport(ArenaVector<ir::AstNode *> *specifiers)
-{
-    lexer::SourcePosition namespaceStart = lexer_->GetToken().Start();
-    lexer_->NextToken();  // eat `*` character
-
-    if (!IsModuleAsModifier()) {
-        LogExpectedToken(lexer::TokenType::KEYW_AS);
-    }
-
-    lexer_->NextToken();  // eat `as` literal
-
-    ir::Identifier *local = ParseNamedImport(&lexer_->GetToken());
-
-    auto *specifier = AllocNode<ir::ImportNamespaceSpecifier>(local);
-    ES2PANDA_ASSERT(specifier != nullptr);
-    specifier->SetRange({namespaceStart, lexer_->GetToken().End()});
-    specifiers->push_back(specifier);
-
-    lexer_->NextToken();  // eat local name
-}
-
 ir::Identifier *Parser::ParseNamedImport(lexer::Token *importedToken)
 {
     if (importedToken->Type() != lexer::TokenType::LITERAL_IDENT) {
@@ -1380,41 +1359,6 @@ ir::Identifier *Parser::ParseNamedImport(lexer::Token *importedToken)
     local->SetRange(importedToken->Loc());
 
     return local;
-}
-
-void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers)
-{
-    lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat `{` character
-
-    ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
-        [this, specifiers](bool &) {
-            if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-                // test exists for ts extension only
-                LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
-            }
-
-            lexer::Token importedToken = lexer_->GetToken();
-            auto *imported = AllocNode<ir::Identifier>(importedToken.Ident(), Allocator());
-            ir::Identifier *local = nullptr;
-            imported->SetRange(lexer_->GetToken().Loc());
-
-            lexer_->NextToken();  // eat import name
-
-            if (IsModuleAsModifier()) {
-                lexer_->NextToken();  // eat `as` literal
-                local = ParseNamedImport(&lexer_->GetToken());
-                lexer_->NextToken();  // eat local name
-            } else {
-                local = ParseNamedImport(&importedToken);
-            }
-
-            auto *specifier = AllocNode<ir::ImportSpecifier>(imported, local);
-            specifier->SetRange({imported->Start(), local->End()});
-            specifiers->push_back(specifier);
-            return true;
-        },
-        nullptr, ParseListOptions::ALLOW_TRAILING_SEP);
 }
 
 ir::StringLiteral *Parser::ParseFromClause(bool requireFrom)
@@ -1443,21 +1387,6 @@ ir::StringLiteral *Parser::ParseFromClause(bool requireFrom)
     lexer_->NextToken();
 
     return source;
-}
-
-void Parser::ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers)
-{
-    ES2PANDA_ASSERT(specifiers->empty());
-
-    if (lexer_->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-        ParseImportDefaultSpecifier(specifiers);
-    }
-
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-        ParseNameSpaceImport(specifiers);
-    } else if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        ParseNamedImportSpecifiers(specifiers);
-    }
 }
 
 ir::Statement *Parser::AllocBrokenStatement(const lexer::SourcePosition &pos)

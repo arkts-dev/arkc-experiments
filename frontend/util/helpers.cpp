@@ -29,7 +29,6 @@
 #include "ir/base/spreadElement.h"
 #include "ir/ets/destructuring.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -39,8 +38,6 @@
 #include "ir/expressions/literals/numberLiteral.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/objectExpression.h"
-#include "ir/module/importDefaultSpecifier.h"
-#include "ir/module/importSpecifier.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -469,55 +466,6 @@ std::vector<ir::Identifier *> Helpers::CollectBindingNames(varbinder::Binder *vb
     std::vector<ir::Identifier *> bindings;
     CollectBindingName(vb, node, &bindings);
     return bindings;
-}
-
-void Helpers::CheckImportedName(const ArenaVector<ir::ImportSpecifier *> &specifiers,
-                                const ir::ImportSpecifier *specifier, DiagnosticEngine &diagnosticEngine)
-{
-    auto newIdentName = specifier->Imported()->Name();
-    auto newAliasName = specifier->Local()->Name();
-    std::stringstream message {};
-
-    for (auto *it : specifiers) {
-        auto savedIdentName = it->Imported()->Name();
-        auto savedAliasName = it->Local()->Name();
-        if (savedIdentName == savedAliasName && savedAliasName == newIdentName) {
-            diagnosticEngine.LogDiagnostic(diagnostic::DUPLICATE_IMPORT, DiagnosticMessageParams {newIdentName},
-                                           specifier->Start());
-            break;
-        }
-        if (savedIdentName == newIdentName && newAliasName != savedAliasName) {
-            diagnosticEngine.LogDiagnostic(diagnostic::DUPLICATE_ALIAS, DiagnosticMessageParams {newIdentName},
-                                           specifier->Start());
-            break;
-        }
-    }
-}
-
-void Helpers::CheckDefaultImportedName(const ArenaVector<ir::ImportDefaultSpecifier *> &specifiers,
-                                       const ir::ImportDefaultSpecifier *specifier, const std::string &fileName)
-{
-    for (auto *it : specifiers) {
-        if (specifier->Local()->Name() != it->Local()->Name()) {
-            std::cerr << "Warning: default element is explicitly used with alias several times [" << fileName.c_str()
-                      << ":" << specifier->Start().line << ":" << specifier->Start().index << "]" << std::endl;
-            return;
-        }
-    }
-}
-
-void Helpers::CheckDefaultImport(const ArenaVector<ir::ResolvedImportDeclaration *> &statements)
-{
-    for (auto statement : statements) {
-        for (auto specifier : statement->Specifiers()) {
-            if (specifier->Type() == ir::AstNodeType::IMPORT_DEFAULT_SPECIFIER) {
-                auto fileName = statement->ResolvedSource();
-                std::cerr << "Warning: default element has already imported [" << fileName << ":"
-                          << specifier->Start().line << ":" << specifier->Start().index << "]" << std::endl;
-                return;
-            }
-        }
-    }
 }
 
 static util::StringView FunctionNameFromParent(const ir::AstNode *parent, ArenaAllocator *allocator)

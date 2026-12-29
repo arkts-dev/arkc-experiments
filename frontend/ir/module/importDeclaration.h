@@ -20,7 +20,10 @@
 #include "libarkbase/utils/span.h"
 
 namespace ark::es2panda::ir {
+class Identifier;
 class StringLiteral;
+
+Identifier *ImportBinding(AstNode *specifier);
 
 enum class ImportKinds { ALL, TYPES };
 using ExportKinds = ImportKinds;

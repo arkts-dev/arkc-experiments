@@ -192,6 +192,12 @@ void Binder::LookupTypeReference(ir::Identifier *ident)
             continue;
         }
         switch (variable->Declaration()->Node()->Type()) {
+            case ir::AstNodeType::IMPORT_SPECIFIER:
+            case ir::AstNodeType::IMPORT_DEFAULT_SPECIFIER:
+                ES2PANDA_ASSERT(variable->TsType()->IsTypeError());
+                ident->SetVariable(variable);
+                ident->SetTsType(variable->TsType());
+                return;
             case ir::AstNodeType::CLASS_DECLARATION:
             case ir::AstNodeType::CLASS_DEFINITION:
             case ir::AstNodeType::STRUCT_DECLARATION:
@@ -845,16 +851,20 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
     return {hidden, nullptr};
 }
 
-void Binder::ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode,
+bool Binder::ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode,
                                     const util::StringView &imported, const ir::ResolvedImportDeclaration *const import)
 {
     if (ir::IsDefaultExported(node) && !ir::IsExported(declNode) &&
         imported != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
         ThrowError(import->Start(), diagnostic::DEFAULT_EXPORT_DIRECT_IMPORTED);
-    } else if (!ir::IsExported(node) && !ir::IsDefaultExported(node) && !ir::HasExportAlias(node) &&
+        return false;
+    }
+    if (!ir::IsExported(node) && !ir::IsDefaultExported(node) && !ir::HasExportAlias(node) &&
                !node->IsImportSpecifier() && !node->IsImportNamespaceSpecifier() && !node->IsResolvedImportDeclaration()) {
         ThrowError(import->Start(), diagnostic::IMPORTED_NOT_EXPORTED, {imported});
+        return false;
     }
+    return true;
 }
 
 bool Binder::DetectNameConflict(const util::StringView localName, Variable *const var, Variable *const otherVar,
@@ -888,22 +898,14 @@ void Binder::BindNamedImport(ir::ImportSpecifier *importSpecifier, const ir::Res
     }
 
     importSpecifier->Imported()->SetVariable(var);
-    ir::Identifier *const local = importSpecifier->Local();
-    local->SetVariable(var);
-
-    ValidateImportVariable(exportNode != nullptr ? exportNode : var->Declaration()->Node(), var->Declaration()->Node(),
-                           imported, import);
-
-    const auto &localName = local->Name();
-    auto varInGlobalClassScope = Program()->GlobalClassScope()->FindLocal(localName, ResolveBindingOptions::ALL);
-    auto previouslyImportedVariable = TopScope()->FindLocal(localName, ResolveBindingOptions::ALL);
-    if (DetectNameConflict(localName, var, varInGlobalClassScope, local) ||
-        DetectNameConflict(localName, var, previouslyImportedVariable, local)) {
+    auto *local = importSpecifier->Local();
+    auto *node = var->Declaration()->Node();
+    if (!ValidateImportVariable(exportNode != nullptr ? exportNode : node, node, imported, import)) {
         return;
     }
 
     if (var->Declaration()->Node()->IsAnnotationDeclaration() &&
-        var->Declaration()->Node()->AsAnnotationDeclaration()->GetBaseName()->Name() != localName) {
+        var->Declaration()->Node()->AsAnnotationDeclaration()->GetBaseName()->Name() != local->Name()) {
         ThrowError(import->Start(), diagnostic::IMPORT_RENAMES_ANNOTATION, {var->Declaration()->Name()});
         return;
     }
@@ -912,6 +914,18 @@ void Binder::BindNamedImport(ir::ImportSpecifier *importSpecifier, const ir::Res
     if (exportNode == nullptr && ir::HasExportAlias(var->Declaration()->Node()) &&
         !ir::IsExported(var->Declaration()->Node())) {
         ThrowError(importSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
+        return;
+    }
+    InstallImport(local, var);
+}
+
+void Binder::InstallImport(ir::Identifier *local, Variable *var)
+{
+    local->SetVariable(var);
+    const auto &localName = local->Name();
+    auto *global = Program()->GlobalClassScope()->FindLocal(localName, ResolveBindingOptions::ALL);
+    auto *previous = TopScope()->FindLocal(localName, ResolveBindingOptions::ALL);
+    if (DetectNameConflict(localName, var, global, local) || DetectNameConflict(localName, var, previous, local)) {
         return;
     }
     // Ambient annotations are compared with the local definition via its
@@ -924,33 +938,24 @@ void Binder::BindNamedImport(ir::ImportSpecifier *importSpecifier, const ir::Res
 }
 
 void Binder::BindDefaultImport(parser::Program *importedProgram, ir::ImportDefaultSpecifier *importDefaultSpecifier,
-                               const ir::ResolvedImportDeclaration *import)
+                               const ir::ResolvedImportDeclaration *import, ExportLookup &lookup)
 {
     auto *local = importDefaultSpecifier->Local();
-    const auto &localName = local->Name();
     for (const auto &[name, entry] : importedProgram->Exports().aliases) {
         if (name != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY && !ir::IsDefaultExported(entry.declaration)) {
             continue;
         }
-        auto *var = ExportLookup(this).Find(importedProgram, name).first;
+        auto *var = lookup.Find(importedProgram, name).first;
         if (var == nullptr) {
             ThrowError(importDefaultSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {name});
             return;
         }
-        local->SetVariable(var);
-        TopScope()->InsertOrAssignForeignBinding(localName, var);
+        InstallImport(local, var);
         return;
     }
 
-    if (auto var = FindDefaultExport(importedProgram); var != nullptr) {
-        local->SetVariable(var);
-        auto varInGlobalClassScope = Program()->GlobalClassScope()->FindLocal(localName, ResolveBindingOptions::ALL);
-        auto previouslyImportedVariable = TopScope()->FindLocal(localName, ResolveBindingOptions::ALL);
-        if (DetectNameConflict(localName, var, varInGlobalClassScope, local) ||
-            DetectNameConflict(localName, var, previouslyImportedVariable, local)) {
-            return;
-        }
-        TopScope()->InsertForeignBinding(localName, var);
+    if (auto *var = FindDefaultExport(importedProgram); var != nullptr) {
+        InstallImport(local, var);
         return;
     }
     ThrowError(import->Start(), diagnostic::DEFAULT_IMPORT_NOT_FOUND);
@@ -958,6 +963,9 @@ void Binder::BindDefaultImport(parser::Program *importedProgram, ir::ImportDefau
 
 parser::Program *Binder::GetExternalProgram(const ir::ResolvedImportDeclaration *import)
 {
+    if (!import->IsValid()) {
+        return nullptr;
+    }
     auto importee = GetContext()->parser->GetImportPathManager()->SearchResolved(import->ImportInfo());
     if (importee == nullptr) {
         ThrowError(import->Start(), diagnostic::IMPORT_NOT_FOUND_2, {import->ResolvedSource()});
@@ -1063,11 +1071,34 @@ void Binder::InitImplicitThisParam()
     thisParam_ = Allocator()->New<ir::Identifier>("this", Allocator());
 }
 
+// Install recovery bindings only after all imports have had a chance to bind.
+static void RecoverImports(Binder *binder, ir::ResolvedImportDeclaration *import)
+{
+    auto *scope = binder->TopScope();
+    auto *error = binder->GetContext()->GetChecker()->GlobalTypeError();
+    for (auto *spec : import->Specifiers()) {
+        auto *local = ir::ImportBinding(spec);
+        if (local == nullptr || local->Variable() != nullptr ||
+            scope->FindLocal(local->Name(), ResolveBindingOptions::ALL) != nullptr) {
+            continue;
+        }
+        auto *decl = binder->Allocator()->New<ImportDecl>(local->Name(), local->Name(), spec);
+        auto *var = binder->Allocator()->New<LocalVariable>(decl, VariableFlags::READONLY | VariableFlags::INITIALIZED);
+        var->SetScope(scope);
+        var->SetTsType(error);
+        scope->InsertBinding(local->Name(), var);
+        local->SetVariable(var);
+        local->SetTsType(error);
+    }
+}
+
 static void TraverseAST(Binder *binder)
 {
     for (auto *stmt : binder->Program()->Ast()->Statements()) {
         if (!stmt->IsResolvedImportDeclaration()) {
             binder->ResolveReference(stmt);
+        } else if (binder->GetContext()->diagnosticEngine->IsAnyError()) {
+            RecoverImports(binder, stmt->AsResolvedImportDeclaration());
         }
     }
 }
@@ -1218,7 +1249,7 @@ void Binder::BuildImportDeclaration(ir::ResolvedImportDeclaration *decl, ExportL
             auto [variable, exportNode] = lookup.Find(program, named->Imported()->Name());
             BindNamedImport(named, decl, variable, exportNode);
         } else if (specifier->IsImportDefaultSpecifier()) {
-            BindDefaultImport(program, specifier->AsImportDefaultSpecifier(), decl);
+            BindDefaultImport(program, specifier->AsImportDefaultSpecifier(), decl, lookup);
         }
     }
 }
@@ -1290,7 +1321,9 @@ void Binder::ValidateReexports()
             return;
         }
         auto *node = var->Declaration()->Node();
-        ValidateImportVariable(alias != nullptr ? alias : node, node, imported->Name(), edge);
+        if (!ValidateImportVariable(alias != nullptr ? alias : node, node, imported->Name(), edge)) {
+            return;
+        }
         imported->SetVariable(var);
         local->SetVariable(var);
         auto name = local->Name();

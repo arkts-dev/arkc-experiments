@@ -23,9 +23,6 @@
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/importDeclaration.h"
-#include "ir/module/importDefaultSpecifier.h"
-#include "ir/module/importNamespaceSpecifier.h"
-#include "ir/module/importSpecifier.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
@@ -268,18 +265,6 @@ std::string Declgen::Header(const parser::Program &program) const
         }
     }
     return header;
-}
-
-static const Identifier *ImportBinding(const AstNode *specifier)
-{
-    if (specifier->IsImportDefaultSpecifier()) {
-        return specifier->AsImportDefaultSpecifier()->Local();
-    }
-    if (specifier->IsImportNamespaceSpecifier()) {
-        return specifier->AsImportNamespaceSpecifier()->Local();
-    }
-    const auto *named = specifier->AsImportSpecifier();
-    return named->Local() == nullptr ? named->Imported() : named->Local();
 }
 
 // Keep the names used in declarations and their transitive local types.

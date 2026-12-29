@@ -286,7 +286,7 @@ public:
 
     std::map<util::StringView, Variable *> GetNamedExports(parser::Program *program);
     static Variable *FindDefaultExport(parser::Program *program);
-    void ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
+    bool ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
                                 const ir::ResolvedImportDeclaration *import);
 
     void ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
@@ -326,7 +326,8 @@ private:
     void BindNamedImport(ir::ImportSpecifier *specifier, const ir::ResolvedImportDeclaration *import,
                          Variable *variable, const ir::AstNode *exportNode);
     void BindDefaultImport(parser::Program *importedProgram, ir::ImportDefaultSpecifier *specifier,
-                           const ir::ResolvedImportDeclaration *import);
+                           const ir::ResolvedImportDeclaration *import, ExportLookup &lookup);
+    void InstallImport(ir::Identifier *local, Variable *variable);
     void ValidateReexports();
     void CheckPreludeConflicts();
     GlobalScope *BuildPrelude();

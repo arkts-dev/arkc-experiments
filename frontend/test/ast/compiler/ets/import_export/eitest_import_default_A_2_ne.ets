@@ -20,5 +20,3 @@ function main(){
 }
 
 /* @@@ label Error Semantic error ESE0356: Cannot find imported element 'B' */
-/* @@? 19:12 Error Semantic error ESE0371: Cannot find type 'B'. */
-/* @@? 19:20 Error Semantic error ESE0371: Cannot find type 'B'. */

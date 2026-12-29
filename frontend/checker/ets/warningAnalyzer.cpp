@@ -37,8 +37,6 @@
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/variableDeclarator.h"
-#include "ir/ts/tsTypeAliasDeclaration.h"
-#include "ir/ts/tsTypeParameterDeclaration.h"
 #include "parser/program/program.h"
 #include "util/diagnosticEngine.h"
 #include "warningAnalyzer.h"
@@ -59,9 +57,6 @@ WarningAnalyzer::WarningAnalyzer(const ir::AstNode *node, parser::Program *progr
             break;
         case util::gen::warnings::PROHIBIT_TOP_LEVEL_STATEMENTS:
             WarningsProhibitTopLevelStatements(node);
-            break;
-        case util::gen::warnings::ANNOTATION_UNUSED_GENERIC_ALIAS_WARN:
-            WarningAnnotationUnusedGenericAliasWarn(node);
             break;
         case util::gen::warnings::BOOST_EQUALITY_STATEMENT:
             WarningBoostEqualityStatement(node);
@@ -211,31 +206,6 @@ void WarningAnalyzer::CheckProhibitedTopLevelStatements(const ir::Statement *sta
     }
 }
 
-void WarningAnalyzer::WarningAnnotationUnusedGenericAliasWarn(const ir::AstNode *node)
-{
-    if (!node->IsTSTypeAliasDeclaration()) {
-        node->Iterate([&](auto *childNode) { WarningAnnotationUnusedGenericAliasWarn(childNode); });
-        return;
-    }
-
-    auto st = node->AsTSTypeAliasDeclaration();
-    for (auto *const param : st->TypeParams()->Params()) {
-        const auto *const res = st->TypeAnnotation()->FindChild([&param](const ir::AstNode *const astNode) {
-            if (!astNode->IsIdentifier()) {
-                return false;
-            }
-
-            return param->Name()->AsIdentifier()->Variable() == astNode->AsIdentifier()->Variable();
-        });
-
-        if (res == nullptr) {
-            util::DiagnosticMessageParams diagnosticParams = {param->Name()->Name()};
-            LogWarning(diagnostic::ANNOTATION_UNUSED_GENERIC_ALIAS_WARN, diagnosticParams, param->Start());
-            return;
-        }
-    }
-}
-
 void WarningAnalyzer::WarningsProhibitTopLevelStatements(const ir::AstNode *node)
 {
     if (!node->IsClassDeclaration() || program_->NodeContainsNolint(node, Warnings::PROHIBIT_TOP_LEVEL_STATEMENTS)) {
@@ -312,14 +282,7 @@ void WarningAnalyzer::WarningRemoveLambda(const ir::AstNode *node)
 void WarningAnalyzer::LogWarning(const diagnostic::DiagnosticKind &diagnostic,
                                  const lexer::SourcePosition &position) const
 {
-    this->LogWarning(diagnostic, {}, position);
-}
-
-void WarningAnalyzer::LogWarning(const diagnostic::DiagnosticKind &diagnostic,
-                                 const util::DiagnosticMessageParams &diagnosticParams,
-                                 const lexer::SourcePosition &position) const
-{
-    diagnosticEngine_.LogDiagnostic(diagnostic, diagnosticParams, position);
+    diagnosticEngine_.LogDiagnostic(diagnostic, util::DiagnosticMessageParams {}, position);
 }
 
 }  // namespace ark::es2panda::checker

@@ -232,12 +232,8 @@ void ImportExportDecls::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *
 void ImportExportDecls::VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *importDecl)
 {
     for (auto *spec : importDecl->Specifiers()) {
-        if (spec->IsImportSpecifier()) {
-            imports_.emplace(spec->AsImportSpecifier()->Local()->Name(), spec);
-        } else if (spec->IsImportDefaultSpecifier()) {
-            imports_.emplace(spec->AsImportDefaultSpecifier()->Local()->Name(), spec);
-        } else if (spec->IsImportNamespaceSpecifier()) {
-            imports_.emplace(spec->AsImportNamespaceSpecifier()->Local()->Name(), spec);
+        if (auto *local = ir::ImportBinding(spec); local != nullptr) {
+            imports_.emplace(local->Name(), spec);
         }
     }
 }

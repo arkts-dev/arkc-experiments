@@ -19,4 +19,3 @@ let callbackc = (arrElem: Object) => {
 
 /* @@? 17:5 Error Syntax error ESY0226: Import declarations can only be used on the top level and before any other declaration, top level statement or directive. */
 /* @@? 18:1 Error Syntax error ESY0151: Unexpected token, expected string literal. */
-/* @@? 22:79 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

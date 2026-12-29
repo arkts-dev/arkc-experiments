@@ -31,12 +31,15 @@
 #include "ir/base/property.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/chainExpression.h"
 #include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/statements/blockStatement.h"
@@ -49,10 +52,16 @@
 #include "ir/statements/variableDeclarator.h"
 #include "ir/statements/whileStatement.h"
 #include "ir/ts/tsAsExpression.h"
+#include "ir/ts/tsTypeAliasDeclaration.h"
+#include "ir/ts/tsTypeParameter.h"
+#include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/visitor/IterateAstVisitor.h"
 #include "lexer/token/token.h"
 #include "parser/program/program.h"
 #include "varbinder/variable.h"
+
+#include <unordered_map>
+#include <unordered_set>
 
 namespace ark::es2panda::compiler {
 
@@ -186,7 +195,64 @@ private:
 
 class SemanticLintVisitor final : public ir::visitor::IterateAstVisitor {
 public:
-    explicit SemanticLintVisitor(checker::Checker *checker) : checker_(checker) {}
+    SemanticLintVisitor(checker::Checker *checker, bool checkAliasParameters)
+        : checker_(checker), checkAliasParameters_(checkAliasParameters)
+    {
+    }
+
+    void VisitTSTypeAliasDeclaration(ir::TSTypeAliasDeclaration *node) override
+    {
+        if (!checkAliasParameters_ || node->TypeParams() == nullptr) {
+            Iterate(node);
+            return;
+        }
+
+        auto const &params = node->TypeParams()->Params();
+        for (auto *param : params) {
+            if (auto *binding = param->Name()->Variable(); binding != nullptr) {
+                unusedParameters_.insert(binding);
+            }
+        }
+        // References in constraints and defaults count as uses too.
+        Iterate(node);
+        for (auto *param : params) {
+            auto *name = param->Name();
+            if (unusedParameters_.erase(name->Variable()) != 0) {
+                checker_->LogDiagnostic(diagnostic::LINT_UNUSED_ALIAS_PARAMETER, {name->Name()}, name->Start());
+            }
+        }
+    }
+
+    void VisitTypeReference(ir::TypeReference *node) override
+    {
+        if (!unusedParameters_.empty()) {
+            unusedParameters_.erase(node->BaseName()->Variable());
+        }
+        Iterate(node);
+    }
+
+    void VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *node) override
+    {
+        if (node->Parent()->IsReExportDeclaration()) {
+            return;
+        }
+
+        auto &imports = node->IsTypeKind() ? typeImports_ : imports_;
+        for (auto *specifier : node->Specifiers()) {
+            auto *local = ir::ImportBinding(specifier);
+            if (local == nullptr || local->Variable() == nullptr || !IsSourceNode(local)) {
+                continue;
+            }
+
+            // Files in one module share a scope, but each file can spell its own imports.
+            auto &previous = imports[local->Name()];
+            if (previous != nullptr && previous->Variable() == local->Variable() &&
+                previous->Start().Program() == local->Start().Program()) {
+                checker_->LogDiagnostic(diagnostic::LINT_DUPLICATE_IMPORT, {local->Name()}, local->Start());
+            }
+            previous = local;
+        }
+    }
 
     void VisitIfStatement(ir::IfStatement *node) override
     {
@@ -494,6 +560,10 @@ private:
     }
 
     checker::Checker *const checker_;
+    std::unordered_map<util::StringView, ir::Identifier const *> imports_;
+    std::unordered_map<util::StringView, ir::Identifier const *> typeImports_;
+    bool const checkAliasParameters_;
+    std::unordered_set<varbinder::Variable const *> unusedParameters_;
 };
 
 }  // namespace
@@ -514,7 +584,8 @@ bool SemanticLint::PerformForProgram(parser::Program *program)
         return true;
     }
 
-    SemanticLintVisitor visitor(Context()->GetChecker());
+    const bool checkAliases = Options()->IsWarningEnabled(diagnostic::LINT_UNUSED_ALIAS_PARAMETER.Id());
+    SemanticLintVisitor visitor(Context()->GetChecker(), checkAliases);
     visitor.Iterate(program->Ast());
     return true;
 }

@@ -15,6 +15,4 @@
 
 import X1/* @@ label */~ from
 
-
 /* @@@ label Error Syntax error ESY0228: Unexpected token, expected 'from'. */
-/* @@? 20:87 Error Syntax error ESY0151: Unexpected token, expected string literal. */
