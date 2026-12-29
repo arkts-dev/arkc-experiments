@@ -20,6 +20,7 @@ import * as Contracts from "@dep/contracts";
 
 export namespace test2 {
     export abstract class A implements Contracts.test2.I1 {
+        constructor();
         m(): string
     }
 }

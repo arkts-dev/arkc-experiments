@@ -17,6 +17,7 @@
 #define ES2PANDA_IR_MODULE_IMPORT_DECLARATION_H
 
 #include "ir/statement.h"
+#include "libarkbase/utils/span.h"
 
 namespace ark::es2panda::ir {
 class StringLiteral;
@@ -72,6 +73,7 @@ public:
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
+    void DumpImport(SrcDumper *dumper, Span<AstNode *const> specifiers) const;
 
     void Accept(ASTVisitorT *v) override
     {

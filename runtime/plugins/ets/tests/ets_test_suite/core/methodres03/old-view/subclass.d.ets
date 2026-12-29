@@ -20,7 +20,9 @@ import * as Contracts from "@dep/contracts";
 import * as Implementation from "@dep/implementation";
 
 export namespace test6 {
-    export abstract class C2 extends Implementation.test6.C1 implements Contracts.test6.I1 {}
+    export abstract class C2 extends Implementation.test6.C1 implements Contracts.test6.I1 {
+        constructor();
+    }
 }
 
 export namespace test7 {

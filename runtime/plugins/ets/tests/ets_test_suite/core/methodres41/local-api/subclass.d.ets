@@ -21,6 +21,7 @@ import * as LocalImplementation from "@entry/implementation";
 
 export namespace test5 {
     export class B extends LocalImplementation.test5.A {
+        constructor();
         m(): string ;
     }
 }

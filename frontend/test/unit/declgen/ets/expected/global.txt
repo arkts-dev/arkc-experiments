@@ -2,7 +2,6 @@
 
 
 export const P: number;
-
 export function foo(): void;
 
 export default function baz(): void;

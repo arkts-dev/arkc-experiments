@@ -12,9 +12,10 @@ export default class A2 {
   foo77(): A1;
 
   public y: A1;
+  constructor();
 
 }
 
+export { A1 as A1 };
 type A3 = A1;
 
-export { A1 as A1 };

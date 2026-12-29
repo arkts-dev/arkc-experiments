@@ -8,5 +8,7 @@ export class C {
   foo(x: int): string;
   foo(x: string): string;
 
+  constructor();
+
 }
 

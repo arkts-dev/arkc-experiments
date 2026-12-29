@@ -14,7 +14,7 @@
  */
 
 namespace api {
-    class A{}
+    class A { constructor(); }
 }
 
 export default api

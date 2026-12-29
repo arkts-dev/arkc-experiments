@@ -15,10 +15,10 @@
 
 export namespace NS{
     function foo():void
-    class A{}
+    class A { constructor(); }
 
     namespace NS1{
-      class B{}
+      class B { constructor(); }
       function bar():void
     }
 }

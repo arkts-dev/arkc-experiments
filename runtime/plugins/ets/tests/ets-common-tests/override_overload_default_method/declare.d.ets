@@ -23,4 +23,5 @@ export interface I<T> {
 }
 
 export class A<T> implements I<T>{
+    constructor();
 }

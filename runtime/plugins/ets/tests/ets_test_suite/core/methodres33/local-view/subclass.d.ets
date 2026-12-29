@@ -23,7 +23,7 @@ import * as LocalImplementation from "@entry/implementation";
 import * as LocalSubclass2 from "@entry/subclass2";
 
 export namespace test4 {
-    export class D extends LocalImplementation.test4.C1 {}
+    export class D extends LocalImplementation.test4.C1 { constructor(); }
 }
 
 export namespace test5 {

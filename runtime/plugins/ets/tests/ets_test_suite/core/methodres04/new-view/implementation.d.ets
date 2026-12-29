@@ -23,5 +23,5 @@ export namespace test1 {
 }
 
 export namespace test3 {
-    export class C1 {}
+    export class C1 { constructor(); }
 }

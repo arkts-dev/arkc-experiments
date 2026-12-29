@@ -104,8 +104,6 @@ static bool MatchInterfaceField(Checker *checker, ObjectType *owner, MethodType 
 static void CheckInterfaceFunctions(Checker *checker, ObjectType *classType);
 static bool CheckInheritedInterfaceApplications(Checker *checker, ObjectType *type,
                                                const lexer::SourcePosition &pos);
-static bool CheckSuperclassAccessibleDefaultCtor(Checker *checker, ObjectType *classType, ObjectType *superType,
-                                                 ir::ClassDefinition *classDef);
 static void FindAssignments(Checker *checker, const ir::AstNode *node, const varbinder::LocalVariable *classVar,
                             bool &initialized);
 static void CheckConstFields(Checker *checker, const ObjectType *classType);
@@ -1716,8 +1714,6 @@ Signature const *Checker::ImplicitSuperConstructor(ir::ScriptFunction const *con
 
 void Checker::CheckConstructors(ir::ClassDefinition *classDef, ObjectType *classType)
 {
-    const bool superclassAccessible =
-        CheckSuperclassAccessibleDefaultCtor(this, classType, classType->SuperType(), classDef);
     if (classDef->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
         return;
     }
@@ -1726,7 +1722,7 @@ void Checker::CheckConstructors(ir::ClassDefinition *classDef, ObjectType *class
             continue;
         }
         CheckCyclicConstructorCall(this, signature);
-        CheckImplicitSuper(classType, signature, superclassAccessible);
+        CheckImplicitSuper(classType, signature);
     }
 }
 
@@ -1740,7 +1736,7 @@ static bool IsConstructorCall(const ir::Statement *stmt)
     return expr->IsCallExpression() && expr->AsCallExpression()->IsConstructorCall();
 }
 
-void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig, bool superclassAccessible)
+void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig)
 {
     auto *function = ctorSig->Function();
     root_.implicitSuperConstructors_.erase(function);
@@ -1762,7 +1758,7 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig
         auto *call = statement->AsExpressionStatement()->GetExpression()->AsCallExpression();
         CheckExpressionsInConstructor(this, Span<ir::Expression const *const>(call->Arguments()));
     }
-    if (delegated || !superclassAccessible) {
+    if (delegated) {
         return;
     }
 
@@ -1773,8 +1769,16 @@ void Checker::CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig
         return;
     }
 
-    const ir::Expression *use = function->IsSynthetic() ? classType->GetDeclNode()->AsClassDefinition()->Ident()
-                                                       : function->Id();
+    auto *classDef = classType->GetDeclNode()->AsClassDefinition();
+    if (std::none_of(candidates.begin(), candidates.end(), [](Signature const *signature) {
+            return signature->MinArgCount() == 0 && !signature->HasSignatureFlag(SignatureFlags::PRIVATE);
+        })) {
+        LogError(diagnostic::EXTENDING_CLASS_WITH_PRIVATE_CTOR, {classType->SuperType()->Name()},
+                 classDef->Super()->Start());
+        return;
+    }
+
+    const ir::Expression *use = function->IsSynthetic() ? classDef->Ident() : function->Id();
     if (use == nullptr) {
         use = function->Parent()->AsFunctionExpression();
     }
@@ -2265,34 +2269,6 @@ static std::unordered_set<util::StringView> CollectInstancePropsTransitive(check
         }
     }
     return transitivePropNames;
-}
-
-static bool CheckSuperclassAccessibleDefaultCtor(Checker *checker, ObjectType *classType, ObjectType *superType,
-                                                 ir::ClassDefinition *classDef)
-{
-    // LEGACY: a parameterless child constructor triggers this class admission
-    // check even when its written super call selects an accessible constructor
-    // with parameters. The invocation itself has separate accessibility rules.
-    bool hasParamlessCtor =
-        std::any_of(classType->ConstructSignatures(checker).begin(), classType->ConstructSignatures(checker).end(),
-                    [](Signature const *sig) { return sig->MinArgCount() == 0; });
-
-    bool superHasParamlessCtor =
-        std::any_of(superType->ConstructSignatures(checker).begin(), superType->ConstructSignatures(checker).end(),
-                    [](Signature const *sig) { return sig->MinArgCount() == 0; });
-    if (!hasParamlessCtor || !superHasParamlessCtor) {
-        return true;
-    }
-    bool hasAccessibleParamlessCtor =
-        std::any_of(superType->ConstructSignatures(checker).begin(), superType->ConstructSignatures(checker).end(),
-                    [](Signature const *sig) {
-                        return sig->MinArgCount() == 0 && !sig->HasSignatureFlag(SignatureFlags::PRIVATE);
-                    });
-    if (!hasAccessibleParamlessCtor) {
-        checker->LogError(diagnostic::EXTENDING_CLASS_WITH_PRIVATE_CTOR, {superType->Name()},
-                          classDef->Super()->Start());
-    }
-    return hasAccessibleParamlessCtor;
 }
 
 static void CheckValidInheritance(Checker *checker, ObjectType *classType, ir::ClassDefinition *classDef)

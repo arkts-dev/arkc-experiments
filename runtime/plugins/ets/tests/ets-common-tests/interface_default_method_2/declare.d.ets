@@ -26,5 +26,5 @@ export interface I2 extends I {
 }
 
 export class C implements I {
-
+    constructor();
 }

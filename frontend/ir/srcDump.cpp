@@ -21,7 +21,6 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/importDeclaration.h"
 #include "ir/module/importDefaultSpecifier.h"
@@ -288,28 +287,16 @@ static const Identifier *ImportBinding(const AstNode *specifier)
 std::string Declgen::DeclarationHeader(const parser::Program &program) const
 {
     SrcDumper imports;
+    std::vector<AstNode *> bindings;
     for (const auto *import : imports_) {
-        bool named = false;
-        bool started = false;
-        for (const auto *specifier : import->Specifiers()) {
+        bindings.clear();
+        for (auto *specifier : import->Specifiers()) {
             const auto *binding = ImportBinding(specifier);
-            if (binding != nullptr && referencedNames_.count(std::string(binding->Name())) == 0) {
-                continue;
+            if (binding == nullptr || referencedNames_.count(std::string(binding->Name())) != 0) {
+                bindings.push_back(specifier);
             }
-            if (started) {
-                imports.Add(", ");
-            } else {
-                named = specifier->IsImportSpecifier();
-                imports.Add(named ? "import { " : "import ");
-                started = true;
-            }
-            specifier->Dump(&imports);
         }
-        if (started) {
-            imports.Add(named ? " } from " : " from ");
-            import->Source()->Dump(&imports);
-            imports.Add(";\n");
-        }
+        import->DumpImport(&imports, Span<AstNode *const>(bindings));
     }
     return ModuleHeader(program) + imports.Str();
 }

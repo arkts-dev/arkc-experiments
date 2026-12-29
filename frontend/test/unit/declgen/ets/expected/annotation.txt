@@ -3,6 +3,7 @@
 
 export @interface Anno {}
 export class A {
+  constructor();
 
 }
 

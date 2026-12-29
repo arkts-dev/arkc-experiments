@@ -15,4 +15,5 @@
 
 export class A {
     [index : number] : string
+    constructor()
 }

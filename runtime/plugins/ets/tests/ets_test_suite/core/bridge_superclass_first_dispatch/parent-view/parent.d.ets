@@ -16,5 +16,6 @@
 // Compile-only earlier Parent API; the runtime loads parent/parent.ets.
 import { Token } from "@dep/contracts";
 export class Parent {
+    constructor();
     read(value: Token): int;
 }

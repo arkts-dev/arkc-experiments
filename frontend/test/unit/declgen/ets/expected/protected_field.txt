@@ -9,5 +9,7 @@ export class C {
 
   protected bar(x?: int): string;
 
+  constructor();
+
 }
 

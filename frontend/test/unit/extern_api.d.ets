@@ -16,8 +16,8 @@
 export class MyClass {
     foo(arg?: int): string;
 }
-export class WithStaticField { static x: double; }
+export class WithStaticField { static x: double; constructor(); }
 export class Explicit { constructor(); }
-export class Implicit {}
+export class WithParameter { constructor(x: string); }
 export interface MyInterface { foo(arg?: int): void; }
 export interface Options { value: int; }

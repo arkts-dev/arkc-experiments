@@ -27,7 +27,7 @@ export namespace test5 {
 
     export interface I5 extends I2, I3 {}
 
-    export class A1 {}
+    export class A1 { constructor(); }
 }
 
 export namespace test6 {

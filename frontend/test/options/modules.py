@@ -675,6 +675,93 @@ function main(): void {
 
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
+    config, entry = root / "arktsconfig.json", root / "app.ets"
+    lib, app, index = root / "lib.abc", root / "app.abc", root / "lib.etsd"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={config}"]
+    src = root / "lib"
+    src.mkdir()
+    # The local default binding D must never resolve to the unrelated named export D.
+    (src / "model.ets").write_text("""export default class Default { x: int = 10 }
+export class D { x: int = 55 }
+export class Named { x: int = 12 }
+""")
+    (src / "named.ets").write_text("""import D, {Named as N} from "./model"
+export type Pick = D
+export function make(): D { return new D() }
+export function named(): N { return new N() }
+""")
+    (src / "namespace.ets").write_text("""import D, * as M from "./model"
+export type Other = D
+export type Item = M.Named
+""")
+    (src / "aliases.ets").write_text("""import {default as D, default as E} from "./model"
+export type First = D
+export type Second = E
+""")
+    factory = src / "factory.ets"
+    factory.write_text("""export class Closed {
+    private constructor() {}
+    static create(): Closed { return new Closed() }
+    value: int = 32
+}
+export class WithArg { private constructor(x: int) {} }
+export class Base {
+    value: int = 0
+    private constructor() {}
+    private constructor(s: string) {}
+    protected constructor(x: Object) { this.value = 42 }
+}
+""")
+    sources = sorted(src.glob("*.ets"))
+
+    def publish_library():
+        project = {"extends": str(base_config), "files": [str(path) for path in sources],
+                   "compilerOptions": {"baseUrl": str(src), "package": "lib"}}
+        config.write_text(json.dumps(project))
+        run(*args, "--simultaneous", "--emit-declaration", f"--declaration-output={index}", f"--output={lib}")
+        return index.read_bytes()
+
+    def check_client(dependencies):
+        options = {"baseUrl": ".", "paths": {"lib": [str(src)]}, "dependencies": dependencies}
+        config.write_text(json.dumps({"extends": str(base_config), "files": [str(entry)], "compilerOptions": options}))
+        entry.write_text("""module app
+import {Pick, make, named} from "lib/named"
+import {Other, Item} from "lib/namespace"
+import {First, Second} from "lib/aliases"
+import {Closed, Base} from "lib/factory"
+class Child extends Base { constructor() { super("public") } }
+function main(): void {
+    console.log(new Pick().x + named().x, make().x, new Other().x + new Item().x,
+                new First().x + new Second().x, Closed.create().value, new Child().value)
+}
+""")
+        run(*args, entry, f"--output={app}")
+        execute(app, lib, expected="22 10 22 20 32 42")
+        image = app.read_bytes()
+        # A declaration reports an absent signature. Only source can diagnose its private visibility.
+        for statement, error in (("function f(): void { new Closed() }", "ESE0127" if dependencies else "ESE0139"),
+                                 ("function f(): void { new WithArg() }", "ESE0127"),
+                                 ("class Child extends Closed {}", "ESE0192" if dependencies else "ESE201875")):
+            entry.write_text('module app\nimport {Closed, WithArg} from "lib/factory"\n' + statement)
+            run(*args, entry, f"--output={app}", error=error)
+        return image
+
+    # Replacing a more specific private overload must leave the published API unchanged.
+    original = publish_library()
+    before = check_client({})
+    factory.write_text(factory.read_text().replace("private constructor(s: string)", "private constructor(n: int)"))
+    updated = publish_library()
+    assert updated == original
+    after = check_client({})
+    for path in sources:
+        path.unlink()
+    embedded = check_client({"lib": {"path": str(lib)}})
+    detached = check_client({"lib": {"path": str(lib), "declarations": str(index)}})
+    assert before == after == embedded == detached
+
+
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
     config = root / "arktsconfig.json"
     lib, app, index = root / "lib.abc", root / "app.abc", root / "lib.etsd"
     producer, client = root / "index.ets", root / "client.ets"
@@ -1458,11 +1545,23 @@ export function value<T extends Item>(item: T): int;
             run(*args, entry, f"--output={app}")
             execute(app, lib, expected="42 42")
 
+    # The handwritten contract permits receiving an Item, but does not publish a constructor.
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets"]}))
+    for statement, error in (("function f(): Item { return new Item() }", "ESE0127"),
+                             ("function f(): Item { return {value: 42} }", "ESE0291"),
+                             ("class Child extends Item {}", "ESE0192")):
+        entry.write_text('module app\nimport {Item} from "./contract"\n' + statement)
+        run(*args, entry, f"--output={app}", error=error)
+    header.write_text("module library\nexport class Item { constructor(); value: int; }")
+    entry.write_text('module app\nimport {Item} from "./contract"\n'
+                     'function main(): void { console.log(new Item().value) }')
+    run(*args, entry, f"--output={app}")
+    execute(app, lib, expected="42")
+
     entry.write_text('module app\nimport {get} from "./lib";\nfunction main() {console.log(get().value);}')
     # An ordinary name error in an unused body becomes required when that module is an input.
     broken = producer + "function unused(): void { missing(); }"
     source.write_text(broken)
-    config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets"]}))
     run(*args, entry, f"--output={app}")
     out = root / "out"
     out.mkdir()

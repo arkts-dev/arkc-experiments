@@ -315,7 +315,6 @@ private:
     ir::Statement *ParseLabelledStatement(const lexer::LexerPosition &pos);
     bool InAmbientContext() const;
 
-    ir::MethodDefinition *BuildImplicitConstructor(const lexer::SourcePosition &startLoc, ir::ModifierFlags flags);
     ir::Identifier *ParseNamedImport(lexer::Token *importedToken);
     void ConsumeSemicolon(ir::Statement *statement);
     ir::ExportNamedDeclaration *ParseExportNamedSpecifiers(const lexer::SourcePosition &startLoc);

@@ -26,6 +26,7 @@ export namespace test2 {
 
 export namespace test4 {
     export class B extends Implementation.test4.A {
+        constructor();
         m(): string ;
     }
 }

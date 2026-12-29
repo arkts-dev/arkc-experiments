@@ -91,7 +91,8 @@ TEST_F(DeclareTest, ImportedMembersAreExternal)
     CheckFunctionExternalFlag("extern_api.MyInterface.foo:std.core.Int;void;");
     CheckFunctionExternalFlag("extern_api.WithStaticField.<ctor>:void;");
     CheckFunctionExternalFlag("extern_api.Explicit.<ctor>:void;");
-    CheckFunctionExternalFlag("extern_api.Implicit.<ctor>:void;");
+    CheckFunctionExternalFlag("extern_api.WithParameter.<ctor>:std.core.String;void;");
+    EXPECT_EQ(program_->functionInstanceTable.count("extern_api.MyClass.<ctor>:void;"), 0U);
     CheckFunctionExternalFlag("extern_api.extern_api$Options$ObjectLiteral.<ctor>:void;");
     CheckRecordNotExists("extern_consumer.extern_api$Options$ObjectLiteral");
 }

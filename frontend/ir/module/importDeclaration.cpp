@@ -69,26 +69,40 @@ void ImportDeclaration::Dump(ir::SrcDumper *dumper) const
         dumper->GetDeclgen()->CollectImport(this);
         return;
     }
-    dumper->Add("import ");
-    auto const &specifiers = Specifiers();
-    if (specifiers.size() == 1 &&
-        (specifiers[0]->IsImportNamespaceSpecifier() || specifiers[0]->IsImportDefaultSpecifier())) {
+    DumpImport(dumper, Span(Specifiers()));
+}
+
+void ImportDeclaration::DumpImport(SrcDumper *dumper, Span<AstNode *const> specifiers) const
+{
+    if (specifiers.Empty()) {
+        return;
+    }
+    dumper->Add(IsTypeKind() ? "import type " : "import ");
+    // The parser appends the default binding after the named or namespace bindings.
+    auto *last = specifiers[specifiers.Size() - 1];
+    if (last->IsImportDefaultSpecifier() && !specifiers[0]->IsImportDefaultSpecifier()) {
+        last->Dump(dumper);
+        dumper->Add(", ");
+        specifiers = specifiers.First(specifiers.Size() - 1);
+    }
+    if (specifiers.Size() == 1 && !specifiers[0]->IsImportSpecifier()) {
         specifiers[0]->Dump(dumper);
     } else {
         dumper->Add("{ ");
-        for (auto specifier : specifiers) {
-            specifier->Dump(dumper);
-            if (specifier != specifiers.back()) {
+        for (size_t i = 0; i < specifiers.Size(); ++i) {
+            if (i != 0) {
                 dumper->Add(", ");
             }
+            if (specifiers[i]->IsImportDefaultSpecifier()) {
+                dumper->Add("default as ");
+            }
+            specifiers[i]->Dump(dumper);
         }
         dumper->Add(" }");
     }
 
     dumper->Add(" from ");
-
     Source()->Dump(dumper);
-
     dumper->Add(";");
     dumper->Endl();
 }

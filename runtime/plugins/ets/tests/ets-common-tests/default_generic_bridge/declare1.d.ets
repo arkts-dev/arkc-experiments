@@ -22,5 +22,6 @@ export interface AttributeModifier<T> {
 }
 
 export class AttributeUpdater<T> implements AttributeModifier<T> {
+    constructor();
     prop: string;
 }

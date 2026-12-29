@@ -1,5 +1,27 @@
 # Declaration builds and static O1 emission
 
+## Constructors and imports
+
+Only a class implementation can acquire an implicit constructor. The
+compiler publishes it as `constructor();`. A class with no constructor in
+a handwritten `.d.ets` can still be used as a type or through static members.
+Clients cannot construct it with `new`, an object literal or an implicit
+`super()`. Declare each available constructor explicitly.
+
+Declarations list public and protected constructors. A class with only
+private constructors exposes none. A subclass can call an accessible
+`super(args)` even if the superclass also has a private `constructor()`.
+The checker looks for a no-argument superclass constructor only when
+the subclass omits the call.
+
+Embedded and detached declarations keep default, named and namespace
+bindings distinct, even if a named export has the same spelling as a
+local default import.
+
+Regenerate older libraries and their declaration indexes before recompiling
+clients. Older declarations omitted both implicit and private constructors,
+so a reader cannot tell those cases apart.
+
 ## ArkUI3 dependencies
 
 An ArkUI3 library build emits executable ABC and an index of **checked

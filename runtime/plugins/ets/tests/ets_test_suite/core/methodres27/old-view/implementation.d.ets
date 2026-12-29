@@ -27,7 +27,9 @@ export namespace test2 {
 }
 
 export namespace test3 {
-    export class C implements Contracts.test3.I2, Contracts.test3.I3, Contracts.test3.I4, Contracts.test3.I5 {}
+    export class C implements Contracts.test3.I2, Contracts.test3.I3, Contracts.test3.I4, Contracts.test3.I5 {
+        constructor();
+    }
 }
 
 export namespace test4 {

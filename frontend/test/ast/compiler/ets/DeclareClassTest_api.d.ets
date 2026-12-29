@@ -14,5 +14,6 @@
  */
 
 export class my_class {
+    constructor()
     public final  foo(arg?: int): string
 }

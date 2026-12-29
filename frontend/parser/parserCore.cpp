@@ -165,32 +165,40 @@ ir::ClassElement *Parser::ParseClassStaticBlock()
     return staticBlock;
 }
 
-ir::MethodDefinition *Parser::BuildImplicitConstructor(const lexer::SourcePosition &startLoc, ir::ModifierFlags flags)
+void Parser::CreateImplicitConstructor(ArenaVector<ir::AstNode *> &properties, ir::ClassDefinitionModifiers modifiers,
+                                       ir::ModifierFlags flags, const lexer::SourcePosition &startLoc)
 {
+    // A declaration lists the constructors supplied by its implementation.
+    if ((flags & ir::ModifierFlags::DECLARE) != 0 || (modifiers & ir::ClassDefinitionModifiers::ANONYMOUS) != 0) {
+        return;
+    }
+    if (std::any_of(properties.begin(), properties.end(), [](const auto *prop) {
+            return prop->IsMethodDefinition() && prop->AsMethodDefinition()->IsConstructor();
+        })) {
+        return;
+    }
+
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
-
-    const bool isDeclare = (flags & ir::ModifierFlags::DECLARE) != 0U;
-    ir::BlockStatement *body = isDeclare ? nullptr : AllocNode<ir::BlockStatement>(Allocator(), std::move(statements));
+    auto *body = AllocNode<ir::BlockStatement>(Allocator(), std::move(statements));
+    constexpr auto CTOR = ir::ModifierFlags::CONSTRUCTOR;
     auto sfFlags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::SYNTHETIC;
     auto *func = AllocNode<ir::ScriptFunction>(
         Allocator(), ir::ScriptFunction::ScriptFunctionData {
-                         body, ir::FunctionSignature(nullptr, std::move(params), nullptr), sfFlags, flags});
+                         body, ir::FunctionSignature(nullptr, std::move(params), nullptr), sfFlags, CTOR});
 
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
     auto *key = AllocNode<ir::Identifier>("constructor", Allocator());
 
     func->SetIdent(key->Clone(Allocator(), nullptr));
 
-    auto *ctor = AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, key, funcExpr, flags,
+    auto *ctor = AllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR, key, funcExpr, CTOR,
                                                  Allocator(), false);
     ES2PANDA_ASSERT(ctor != nullptr);
 
-    const auto rangeImplicitContstuctor = lexer::SourceRange(startLoc, startLoc);
-    ctor->IterateRecursively(
-        [&rangeImplicitContstuctor](ir::AstNode *node) -> void { node->SetRange(rangeImplicitContstuctor); });
-
-    return ctor;
+    const lexer::SourceRange range(startLoc, startLoc);
+    ctor->IterateRecursively([&range](ir::AstNode *node) { node->SetRange(range); });
+    properties.push_back(ctor);
 }
 
 // NOLINTNEXTLINE(google-default-arguments)

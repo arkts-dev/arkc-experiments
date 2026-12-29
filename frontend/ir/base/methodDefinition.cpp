@@ -285,7 +285,7 @@ bool MethodDefinition::FilterForDeclGen() const
         return false;
     }
 
-    if (Function()->IsSynthetic()) {
+    if (Function()->IsSynthetic() && !IsConstructor()) {
         return true;
     }
 

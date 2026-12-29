@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-export class A {}
+export class A { constructor(); }
 export class B extends A {}
 export interface Input<T> { read(value: T): int; }
-export class Parent<U extends A> implements Input<U> { read(value: U): int; }
+export class Parent<U extends A> implements Input<U> { constructor(); read(value: U): int; }

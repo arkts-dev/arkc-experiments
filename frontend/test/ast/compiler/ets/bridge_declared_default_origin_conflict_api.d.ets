@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-export class A {}
+export class A { constructor(); }
 export interface Input<T> { read(value: T): int; }
 export interface HasDefault extends Input<A> { default read(value: A): int; }
-export class Plain implements HasDefault {}
+export class Plain implements HasDefault { constructor(); }

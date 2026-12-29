@@ -19,9 +19,9 @@
 import * as Contracts from "@dep/contracts";
 
 export namespace test2 {
-    export abstract class A implements Contracts.test2.I1 {}
+    export abstract class A implements Contracts.test2.I1 { constructor(); }
 }
 
 export namespace test4 {
-    export class A implements Contracts.test4.I1 {}
+    export class A implements Contracts.test4.I1 { constructor(); }
 }

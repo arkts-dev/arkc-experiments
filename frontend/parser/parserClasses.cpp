@@ -1268,31 +1268,6 @@ void Parser::CheckPredefinedMethods(ir::ScriptFunction const *function, const le
     }
 }
 
-void Parser::CreateImplicitConstructor(ArenaVector<ir::AstNode *> &properties, ir::ClassDefinitionModifiers modifiers,
-                                       ir::ModifierFlags flags, const lexer::SourcePosition &startLoc)
-{
-    if (std::any_of(properties.cbegin(), properties.cend(), [](ir::AstNode *prop) {
-            return prop->IsMethodDefinition() && prop->AsMethodDefinition()->IsConstructor();
-        })) {
-        return;
-    }
-
-    if ((modifiers & ir::ClassDefinitionModifiers::ANONYMOUS) != 0) {
-        return;
-    }
-
-    ir::ModifierFlags ctorFlags {flags & ir::ModifierFlags::DECLARE};
-    ctorFlags |= ir::ModifierFlags::CONSTRUCTOR;
-    auto *methodDef = BuildImplicitConstructor(startLoc, ctorFlags);
-    ES2PANDA_ASSERT(methodDef != nullptr);
-    if ((flags & ir::ModifierFlags::DECLARE) != 0) {
-        auto func = methodDef->Function();
-        ES2PANDA_ASSERT(func != nullptr);
-        func->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
-    }
-    properties.push_back(methodDef);
-}
-
 void Parser::RejectDeclareModifier(bool member)
 {
     while (Lexer()->GetToken().IsDeclareModifier()) {

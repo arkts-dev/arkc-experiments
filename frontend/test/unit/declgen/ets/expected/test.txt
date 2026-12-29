@@ -8,6 +8,7 @@ export @interface Anno {
 }
 export class C {
   public prop: Number;
+  constructor();
 
 }
 

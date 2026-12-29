@@ -23,9 +23,9 @@ import * as LocalSubclass from "@entry/subclass";
 import * as LocalSubclass2 from "@entry/subclass2";
 
 export namespace test4 {
-    export class C1 implements LocalContracts.test4.I2, LocalContracts.test4.I3 {}
+    export class C1 implements LocalContracts.test4.I2, LocalContracts.test4.I3 { constructor(); }
 }
 
 export namespace test5 {
-    export class C1 implements LocalContracts.test5.I2, LocalContracts.test5.I3 {}
+    export class C1 implements LocalContracts.test5.I2, LocalContracts.test5.I3 { constructor(); }
 }

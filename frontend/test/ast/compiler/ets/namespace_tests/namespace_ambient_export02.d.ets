@@ -14,5 +14,5 @@
  */
 export {ns}
 namespace ns {
-    export class C {}
+    export class C { constructor(); }
 }

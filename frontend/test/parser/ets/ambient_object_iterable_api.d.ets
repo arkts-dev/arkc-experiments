@@ -27,4 +27,5 @@ export class C {
   protected y: string[];
 
   [Symbol.iterator](): CIterator
+  constructor()
 }

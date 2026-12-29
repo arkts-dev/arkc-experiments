@@ -31,9 +31,9 @@ export namespace test5 {
 }
 
 export namespace test6 {
-    export class C1 {}
+    export class C1 { constructor(); }
 }
 
 export namespace test7 {
-    export abstract class C1 implements Contracts.test7.I1 {}
+    export abstract class C1 implements Contracts.test7.I1 { constructor(); }
 }

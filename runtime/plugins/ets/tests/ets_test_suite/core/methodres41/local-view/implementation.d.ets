@@ -19,5 +19,5 @@
 import * as LocalContracts from "@entry/contracts";
 
 export namespace test5 {
-    export class A implements LocalContracts.test5.I1, LocalContracts.test5.I2 {}
+    export class A implements LocalContracts.test5.I1, LocalContracts.test5.I2 { constructor(); }
 }

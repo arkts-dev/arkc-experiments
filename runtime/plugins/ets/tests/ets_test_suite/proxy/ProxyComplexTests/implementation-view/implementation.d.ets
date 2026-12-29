@@ -18,15 +18,21 @@
 import { Base, Derived, A, B1, B2, D2, E4, E6, F6, K4, R11, R12 } from "@proxy/interfaces";
 
 export class AImpl implements A {
+    constructor();
     foo(x: Base): double;
     foo(x: number): double;
 }
-export class AImplChild extends AImpl { foo(x: Object): double; }
+export class AImplChild extends AImpl {
+    constructor();
+    foo(x: Object): double;
+}
 export class EImpl implements E4, E6 {
+    constructor();
     foo(x: Object): double;
     foo(x: char): double;
 }
 export class KImpl implements K4 {
+    constructor();
     a: Int;
     c: Int;
     foo(a: Int): Int;
@@ -34,28 +40,34 @@ export class KImpl implements K4 {
 }
 
 export class B1Impl implements B1 {
+    constructor();
     foo(x: Base): double;
 }
 
 export class B2Impl extends B1Impl implements B2 {
+    constructor();
     foo(x: Base): double;
 }
 
 export class DImpl implements D2 {
+    constructor();
     goo(x: Derived): Derived;
 }
 
 export class FImpl implements F6 {
+    constructor();
     i: Int;
     goo(x: Derived): Derived;
 }
 
 export class RImpl1 implements R11 {
+    constructor();
     a?: Int;
     b?: Number;
 }
 
 export class RImpl2 implements R12 {
+    constructor();
     a?: Int;
     b?: Number;
 }

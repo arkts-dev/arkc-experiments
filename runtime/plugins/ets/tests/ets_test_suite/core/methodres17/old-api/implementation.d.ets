@@ -20,18 +20,21 @@ import * as Contracts from "@dep/contracts";
 
 export namespace test1 {
     export abstract class A implements Contracts.test1.I1 {
+        constructor();
         m(): string
     }
 }
 
 export namespace test4a {
     export abstract class A implements Contracts.test4a.I1 {
+        constructor();
         m(): string
     }
 }
 
 export namespace test4b {
     export abstract class A implements Contracts.test4b.I1 {
+        constructor();
         m(): string
     }
 }

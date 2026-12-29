@@ -3,7 +3,6 @@
 
 export class C {
   constructor c1(b?: Boolean);
-
   constructor c2(s?: string);
 
   foo1(s?: string): void;

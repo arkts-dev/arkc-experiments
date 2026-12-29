@@ -17,5 +17,5 @@
 // The runtime loads the real modules; it never loads this declaration file.
 
 export namespace test2 {
-    export class A {}
+    export class A { constructor(); }
 }

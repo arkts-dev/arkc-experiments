@@ -10,6 +10,5 @@ export function bar(x: A2): A1;
 
 export { A1 as A1 } from "./export_directives_1.d.ets";
 
-let x: A1;
-
 export { A2 as default };
+let x: A1;

@@ -515,7 +515,7 @@ public:
 
 private:
     void CheckConstructors(ir::ClassDefinition *classDef, ObjectType *classType);
-    void CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig, bool superclassAccessible);
+    void CheckImplicitSuper(ObjectType *classType, Signature const *ctorSig);
     bool CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, ir::Expression *init,
                    checker::Type *annotationType, varbinder::Variable *const bindingVar);
 
