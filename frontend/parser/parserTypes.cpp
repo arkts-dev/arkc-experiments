@@ -356,8 +356,6 @@ std::pair<ir::TypeNode *, bool> Parser::GetTypeAnnotationFromToken(TypeAnnotatio
         case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS: {
             return GetTypeAnnotationFromParentheses(options);
         }
-        case lexer::TokenType::PUNCTUATOR_FORMAT:
-            return std::make_pair(ParseTypeFormatPlaceholder(), true);
         case lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET:
             return std::make_pair(ParseTupleType(options), true);
         case lexer::TokenType::KEYW_THIS:
@@ -453,8 +451,15 @@ ir::TypeNode *Parser::ParseThisType(TypeAnnotationParsingOptions *options)
         if (reportErr && (!IsSimpleReturnThis(Lexer()->GetToken()) || isInUnion)) {
             LogError(diagnostic::THIS_IN_NON_STATIC_METHOD, {}, startPos);
         }
-    } else if (reportErr && (isInstance)) {
+    } else if (reportErr && isInstance) {
         LogError(diagnostic::INVALID_RIGHT_INSTANCEOF, {}, startPos);
+        auto end = tokenLoc.end;
+        while (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD) &&
+               Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
+            end = Lexer()->GetToken().End();
+            Lexer()->NextToken();
+        }
+        return AllocBrokenType({startPos, end});
     } else if (reportErr && (!allowThisType || !parseReturnType || isArrowFunc)) {
         LogError(diagnostic::THIS_IN_NON_STATIC_METHOD, {}, startPos);
     }
@@ -481,7 +486,10 @@ ir::TypeNode *Parser::CreateErrorForWrongArrayType(lexer::SourcePosition &startP
 ir::TypeNode *Parser::ParseTsArrayType(ir::TypeNode *typeNode, TypeAnnotationParsingOptions *options)
 {
     while (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
-        if (((*options) & TypeAnnotationParsingOptions::POTENTIAL_NEW_ARRAY) != 0) {
+        // A new index signature can follow an ambient member without a semicolon.
+        if ((*options & TypeAnnotationParsingOptions::POTENTIAL_NEW_ARRAY) != 0 ||
+            (InAmbientContext() && Lexer()->GetToken().NewLine() &&
+             Lexer()->Lookahead() != lexer::LEX_CHAR_RIGHT_SQUARE)) {
             return typeNode;
         }
 

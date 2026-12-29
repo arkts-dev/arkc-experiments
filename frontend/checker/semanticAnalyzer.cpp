@@ -847,7 +847,7 @@ checker::Type *NodeChecker::Check(ir::TemplateElement *expr)
     return expr->TsType();
 }
 
-checker::Type *NodeChecker::Check([[maybe_unused]] ir::IntrinsicNode *node)
+checker::Type *NodeChecker::Check(ir::IntrinsicNode *node)
 {
     auto *checker = GetChecker();
     if (auto *info = ir::GetIntrinsicInfoFor(node); LIKELY(info != nullptr)) {
@@ -6421,8 +6421,14 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
         }
     }
     auto *type = NodeChecker(checker_).Check(node);
-    bool const evaluated = node->IsExpression() && !node->AsExpression()->IsTypeNode() &&
-                           !node->IsParameterExpression() &&
+    if (!node->IsExpression()) {
+        return {node, type};
+    }
+    if (UNLIKELY(type == nullptr)) {
+        checker_->LogError(diagnostic::MISSING_EXPRESSION_TYPE, {ir::ToString(node->Type())}, node->Start());
+        return {node, checker_->InvalidateType(node->AsExpression())};
+    }
+    bool const evaluated = !node->AsExpression()->IsTypeNode() && !node->IsParameterExpression() &&
                            (!node->IsIdentifier() || node->AsIdentifier()->IsReference());
     return {node, evaluated ? FinishExpression(node->AsExpression(), type) : type};
 }

@@ -171,11 +171,7 @@ public:
     static Span<const StdlibPackage> StdLib();
     static bool IsStdLib(const parser::Program *program);
     static bool IsStdLib(std::string_view path);
-    [[nodiscard]] static checker::Type *CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNode *const node,
-                                                               checker::Type *const type);
 
-
-    static std::vector<std::string> Split(const std::string &str, char delimiter);
     static std::string CalcRelativePath(const std::string &target, const std::string &base);
     static std::string RelPathByStrippingPrefix(const std::string &absPath, const std::string &prefix);
 };

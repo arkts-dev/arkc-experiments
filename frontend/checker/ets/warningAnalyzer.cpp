@@ -23,8 +23,6 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
@@ -39,13 +37,16 @@
 #include "ir/statements/variableDeclarator.h"
 #include "parser/program/program.h"
 #include "util/diagnosticEngine.h"
+#include "varbinder/binder.h"
 #include "warningAnalyzer.h"
+
+#include <unordered_set>
 
 namespace ark::es2panda::checker {
 
-WarningAnalyzer::WarningAnalyzer(const ir::AstNode *node, parser::Program *program, util::gen::warnings::Enum warning,
-                                 util::DiagnosticEngine &diagnosticEngine)
-    : program_(program), diagnosticEngine_(diagnosticEngine)
+WarningAnalyzer::WarningAnalyzer(Checker *checker, parser::Program *program, const ir::AstNode *node,
+                                 util::gen::warnings::Enum warning)
+    : program_(program), diagnosticEngine_(checker->DiagnosticEngine())
 {
     if (node == nullptr) {
         return;
@@ -53,7 +54,7 @@ WarningAnalyzer::WarningAnalyzer(const ir::AstNode *node, parser::Program *progr
 
     switch (warning) {
         case util::gen::warnings::SUGGEST_FINAL:
-            WarningSuggestFinal(node);
+            SuggestFinal(checker, node);
             break;
         case util::gen::warnings::PROHIBIT_TOP_LEVEL_STATEMENTS:
             WarningsProhibitTopLevelStatements(node);
@@ -72,103 +73,60 @@ WarningAnalyzer::WarningAnalyzer(const ir::AstNode *node, parser::Program *progr
     }
 }
 
-void WarningAnalyzer::AnalyzeClassDefForFinalModifier(const ir::ClassDefinition *classDef)
+void WarningAnalyzer::SuggestFinal(Checker *checker, const ir::AstNode *node)
 {
-    ES2PANDA_ASSERT(classDef != nullptr);
-
-    if (program_ == nullptr || classDef->HasAnyModifier(ir::ModifierFlags::FINAL) || classDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || classDef->HasAnyModifier(ir::ModifierFlags::STATIC) ||
-        classDef->IsGlobal() || ir::IsExported(classDef) || ir::HasExportAlias(classDef)) {
+    if (program_->IsDeclarationModule() || checker->IsAnyError()) {
         return;
     }
 
-    const auto &statements = program_->Ast()->Statements();
-    for (const auto *it : statements) {
-        if (!it->IsClassDeclaration() ||
-            classDef->Ident()->Name() == it->AsClassDeclaration()->Definition()->Ident()->Name()) {
-            continue;
+    // A subclass can be outside the subtree selected for warnings. Use the checked
+    // declarations so that type aliases and unrelated methods with the same name work.
+    std::unordered_set<const ir::AstNode *> extended;
+    std::unordered_set<const ir::ScriptFunction *> overridden;
+    program_->Ast()->IterateRecursively([&](const ir::AstNode *child) {
+        if (child->IsClassDefinition()) {
+            auto *type = child->AsClassDefinition()->TsType();
+            if (type != nullptr && type->IsObjectType()) {
+                if (auto *base = type->AsObjectType()->SuperType()) {
+                    extended.insert(base->GetDeclNode());
+                }
+            }
+        } else if (child->IsMethodDefinition()) {
+            auto bases = checker->OverriddenMethods(child->AsMethodDefinition()->Function());
+            overridden.insert(bases.begin(), bases.end());
         }
+    });
 
-        const auto *itAsClassDef = it->AsClassDeclaration()->Definition();
-
-        if (!itAsClassDef->IsGlobal()) {
-            const auto *superClass = itAsClassDef->Super();
-
-            if (superClass == nullptr) {
+    auto *defaultExport = varbinder::Binder::FindDefaultExport(program_);
+    auto suggest = [&](const ir::AstNode *decl) {
+        if (!decl->IsClassDeclaration() || program_->NodeContainsNolint(decl, Warnings::SUGGEST_FINAL)) {
+            return;
+        }
+        auto *cls = decl->AsClassDeclaration()->Definition();
+        if (cls->IsGlobal() || (defaultExport != nullptr && defaultExport == cls->Ident()->Variable()) ||
+            ir::IsExported(decl) || ir::IsDefaultExported(decl) || ir::HasExportAlias(decl) ||
+            cls->HasAnyModifier(ir::ModifierFlags::FINAL | ir::ModifierFlags::STATIC | ir::ModifierFlags::DECLARE)) {
+            return;
+        }
+        if (!cls->HasAnyModifier(ir::ModifierFlags::ABSTRACT) && extended.count(cls) == 0) {
+            LogWarning(diagnostic::SUGGEST_FINAL_MODIFIER_FOR_CLASS, cls->Ident()->Start());
+        }
+        for (auto *member : cls->Body()) {
+            if (!member->IsMethodDefinition() ||
+                member->HasAnyModifier(ir::ModifierFlags::STATIC | ir::ModifierFlags::PRIVATE |
+                                       ir::ModifierFlags::ABSTRACT | ir::ModifierFlags::FINAL) ||
+                program_->NodeContainsNolint(member, Warnings::SUGGEST_FINAL)) {
                 continue;
             }
-
-            if (superClass->IsTypeReference() &&
-                superClass->AsTypeReference()->Part()->GetIdent()->Name() == classDef->Ident()->Name()) {
-                return;
+            auto *method = member->AsMethodDefinition();
+            auto *function = method->Function();
+            if (!method->IsConstructor() && !function->IsSynthetic() && overridden.count(function) == 0) {
+                LogWarning(diagnostic::SUGGEST_FINAL_MODIFIER_FOR_METHOD, method->Id()->Start());
             }
         }
-    }
-
-    LogWarning(diagnostic::SUGGEST_FINAL_MODIFIER_FOR_CLASS, classDef->Ident()->Start());
-}
-
-void WarningAnalyzer::AnalyzeClassMethodForFinalModifier(const ir::MethodDefinition *methodDef,
-                                                         const ir::ClassDefinition *classDef)
-{
-    ES2PANDA_ASSERT(methodDef != nullptr && classDef != nullptr);
-
-    if (methodDef->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || methodDef->HasAnyModifier(ir::ModifierFlags::STATIC) || classDef->HasAnyModifier(ir::ModifierFlags::FINAL) || program_ == nullptr ||
-        methodDef->HasAnyModifier(ir::ModifierFlags::FINAL) || methodDef->IsConstructor() || classDef->IsGlobal()) {
-        return;
-    }
-
-    bool suggestFinal = true;
-
-    const auto &statements = program_->Ast()->Statements();
-    for (const auto *it : statements) {
-        if (!it->IsClassDeclaration() || it->AsClassDeclaration()->Definition()->IsGlobal() ||
-            classDef->Ident()->Name() == it->AsClassDeclaration()->Definition()->Ident()->Name()) {
-            continue;
-        }
-
-        const auto *statementDef = it->AsClassDeclaration()->Definition();
-        for (const auto *bodyPart : statementDef->Body()) {
-            if (!bodyPart->IsMethodDefinition()) {
-                continue;
-            }
-            auto *classAsObject = classDef->TsType()->AsObjectType();
-            auto *potentialDescendant = statementDef->TsType()->AsObjectType();
-            if (!potentialDescendant->IsDescendantOf(classAsObject)) {
-                continue;
-            }
-            auto signature = Checker::GetSignatureFromMethodDefinition(bodyPart->AsMethodDefinition());
-            ES2PANDA_ASSERT(signature != nullptr);
-            const util::StringView bodyMethodName = signature->Function()->Id()->Name();
-            const auto *func = methodDef->Function();
-            ES2PANDA_ASSERT(func != nullptr);
-            if (bodyPart->HasAnyModifier(ir::ModifierFlags::OVERRIDE) && bodyMethodName != compiler::Signatures::CTOR &&
-                bodyMethodName == func->Id()->Name()) {
-                suggestFinal = false;
-                break;
-            }
-        }
-    }
-
-    if (suggestFinal) {
-        LogWarning(diagnostic::SUGGEST_FINAL_MODIFIER_FOR_METHOD, classDef->Ident()->Start());
-    }
-}
-
-void WarningAnalyzer::WarningSuggestFinal(const ir::AstNode *node)
-{
-    if (node->IsClassDeclaration() && !program_->NodeContainsNolint(node, Warnings::SUGGEST_FINAL)) {
-        if (node->AsClassDeclaration()->Definition()->IsClassDefinition()) {
-            AnalyzeClassDefForFinalModifier(node->AsClassDeclaration()->Definition());
-        }
-
-        const auto &classBody = node->AsClassDeclaration()->Definition()->Body();
-        for (const auto *it : classBody) {
-            if (it->IsMethodDefinition()) {
-                AnalyzeClassMethodForFinalModifier(it->AsMethodDefinition(), node->AsClassDeclaration()->Definition());
-            }
-        }
-    }
-    node->Iterate([&](auto *childNode) { WarningSuggestFinal(childNode); });
+    };
+    suggest(node);
+    node->IterateRecursively(suggest);
 }
 
 void WarningAnalyzer::CheckTopLevelExpressions(const ir::Expression *expression)

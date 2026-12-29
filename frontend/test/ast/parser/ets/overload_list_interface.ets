@@ -18,10 +18,4 @@ interface Reader {
     overload read { readNumber }
 }
 
-/* @@? 16:1 Error Semantic error ESE567795: Method 'readNumber' in Reader cannot overload property readNumber in Reader. */
-/* @@? 18:14 Error Semantic error ESE0371: Cannot find type 'read'. */
-/* @@? 18:19 Error Syntax error ESY0224: Identifier expected, got 'end of stream'. */
-/* @@? 18:19 Error Syntax error ESY0228: Unexpected token, expected ','. */
-/* @@? 18:21 Error Semantic error ESE0351: Variable 'readNumber' has already been declared. */
-/* @@? 18:32 Error Syntax error ESY0138: Invalid Type. */
-/* @@? 19:1 Error Syntax error ESY0227: Unexpected token '}'. */
+/* @@? 18:5 Error Syntax error ESY496052: Explicit overload lists are not supported. Declare the overloads with the same name. */

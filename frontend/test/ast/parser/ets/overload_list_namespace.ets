@@ -18,7 +18,4 @@ namespace Readers {
     overload read { readNumber }
 }
 
-/* @@? 18:5 Error Semantic error ESE0143: Unresolved reference overload */
-/* @@? 18:14 Error Syntax error ESY0227: Unexpected token 'read'. */
-/* @@? 18:14 Error Semantic error ESE0143: Unresolved reference read */
-/* @@? 18:19 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 18:5 Error Syntax error ESY496052: Explicit overload lists are not supported. Declare the overloads with the same name. */

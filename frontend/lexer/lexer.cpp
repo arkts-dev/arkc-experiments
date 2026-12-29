@@ -990,16 +990,6 @@ void Lexer::ScanAmpersandPunctuator()
     }
 }
 
-void Lexer::ScanAtPunctuator()
-{
-    GetToken().type_ = TokenType::PUNCTUATOR_AT;
-
-    if (Iterator().Peek() == LEX_CHAR_AT) {
-        GetToken().type_ = TokenType::PUNCTUATOR_FORMAT;
-        Iterator().Forward(1U);
-    }
-}
-
 void Lexer::ScanVLinePunctuator()
 {
     GetToken().type_ = TokenType::PUNCTUATOR_BITWISE_OR;
@@ -1362,10 +1352,26 @@ void Lexer::ScanToken(Keywords *kws)
 {
     KeywordsUtil &kwu = kws->Util();
 
+    auto &it = Iterator();
+    while (UNLIKELY(it.Peek() == LEX_CHAR_AT)) {
+        const auto start = it.Index();
+        it.Forward(1);
+        if (it.Peek() != LEX_CHAR_AT) {
+            it.Backward(1);
+            break;
+        }
+        // A run of '@' signs cannot start an annotation. Recover at the next token.
+        while (it.Peek() == LEX_CHAR_AT) {
+            it.Forward(1);
+        }
+        LogError(diagnostic::UNEXPECTED_TOKEN_PARAM, {SourceView(start, it.Index())},
+                 SourcePosition {start, pos_.line_ + pos_.nextTokenLine_, program_});
+        SkipWhiteSpaces();
+    }
     SetTokenStart();
 
-    auto cp = Iterator().Peek();
-    Iterator().Forward(1);
+    auto cp = it.Peek();
+    it.Forward(1);
 
     switch (cp) {
         case LEX_CHAR_EXCLAMATION: {
@@ -1469,7 +1475,7 @@ void Lexer::ScanToken(Keywords *kws)
             break;
         }
         case LEX_CHAR_AT: {
-            ScanAtPunctuator();
+            GetToken().type_ = TokenType::PUNCTUATOR_AT;
             break;
         }
         case LEX_CHAR_DOLLAR_SIGN:

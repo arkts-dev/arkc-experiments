@@ -90,12 +90,6 @@ class Parser;
 
 using FunctionSignature = std::tuple<ir::FunctionSignature, ark::es2panda::ir::ScriptFunctionFlags>;
 
-// NOLINTBEGIN(modernize-avoid-c-arrays)
-inline constexpr char const ARRAY_FORMAT_NODE = '[';
-inline constexpr char const EXPRESSION_FORMAT_NODE = 'E';
-inline constexpr char const STATEMENT_FORMAT_NODE = 'S';
-// NOLINTEND(modernize-avoid-c-arrays)
-
 class ClassElementDescriptor final {
 public:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)

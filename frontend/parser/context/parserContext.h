@@ -80,9 +80,6 @@ namespace ark::es2panda::parser {
 
 class ParserContext final {
 public:
-    // NOLINTNEXTLINE(modernize-avoid-c-arrays)
-    inline static constexpr char const DEFAULT_SOURCE_FILE[] = "<auxiliary_tmp>.ets";
-
     explicit ParserContext(const Program *program, ParserStatus status);
 
     explicit ParserContext(ParserContext *current, ParserStatus newStatus, util::StringView label = "")
@@ -151,23 +148,11 @@ public:
 
     const ParserContext *FindLabel(const util::StringView &label) const;
 
-    [[nodiscard]] std::string_view FormattingFileName() const noexcept
-    {
-        return formattingFileName_;
-    }
-
-    template <typename T>
-    void SetFormattingFileName(T &&fileName)
-    {
-        formattingFileName_ = std::string_view {std::forward<T>(fileName)};
-    }
-
 private:
     const Program *program_;
     ParserContext *prev_ {};
     ParserStatus status_ {};
     util::StringView label_ {};
-    std::string_view formattingFileName_ {DEFAULT_SOURCE_FILE};
 };
 }  // namespace ark::es2panda::parser
 

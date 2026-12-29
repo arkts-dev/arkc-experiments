@@ -24,7 +24,6 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/memberExpression.h"
-#include "parser/innerSourceParser.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 

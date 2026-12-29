@@ -82,10 +82,10 @@ interface I1 {
 /* @@? 17:12 Error Syntax error ESY0115: Duplicated modifier is not allowed. */
 /* @@? 17:20 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 18:12 Error Syntax error ESY0115: Duplicated modifier is not allowed. */
-/* @@? 18:30 Error Semantic error ESE0083: Native, Abstract and Declare methods cannot have body. */
+/* @@? 18:30 Error Semantic error ESE0083: Native and abstract methods cannot have a body. */
 /* @@? 22:12 Error Syntax error ESY0120: Access modifier must precede field and method modifiers. */
 /* @@? 22:36 Error Semantic error ESE0047: Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier. */
-/* @@? 22:46 Error Semantic error ESE0083: Native, Abstract and Declare methods cannot have body. */
+/* @@? 22:46 Error Semantic error ESE0083: Native and abstract methods cannot have a body. */
 /* @@? 26:18 Error Syntax error ESY0116: Native method cannot be async. */
 /* @@? 27:20 Error Syntax error ESY0118: Abstract method cannot be async. */
 /* @@? 27:20 Error Semantic error ESE0019: Non abstract class has abstract method. */

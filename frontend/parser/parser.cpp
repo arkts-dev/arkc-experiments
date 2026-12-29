@@ -484,14 +484,9 @@ bool Parser::CheckAccessorDeclaration(ir::ModifierFlags memberModifiers)
 
     auto pos = Lexer()->Save();
     Lexer()->NextToken();
-    if (Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT) ||
-        Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_FORMAT)) {
-        Lexer()->Rewind(pos);
-        return true;
-    }
+    bool const isAccessor = Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT;
     Lexer()->Rewind(pos);
-
-    return false;
+    return isAccessor;
 }
 
 ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties, ir::ModifierFlags memberModifiers,
@@ -723,10 +718,6 @@ ir::TypeNode *Parser::ParseTypeReference(TypeAnnotationParsingOptions *options)
     auto startPos = Lexer()->GetToken().Start();
     ir::TypeReferencePart *typeRefPart = nullptr;
 
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT) {
-        return ParseTypeFormatPlaceholder();
-    }
-
     while (true) {
         auto partPos = Lexer()->GetToken().Start();
         auto [typeName, typeParams] = ParseTypeReferencePart(options);
@@ -857,6 +848,10 @@ ir::ExportNamedDeclaration *Parser::CreateExportNamedDeclaration(const ExportSpe
 
 ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierFlags modifiers)
 {
+    if (auto *invalid = RejectOverloadList()) {
+        return invalid;
+    }
+
     // export a constant variable anonymously, as export default new A()
     if ((modifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0U &&
         Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_MULTIPLY &&
@@ -2116,15 +2111,54 @@ ExternalSourceParser::~ExternalSourceParser()
     parser_->GetProgram()->Binder()->ResetTopScope(savedTopScope_);
 }
 
-//================================================================================================//
-//  InnerSourceParser class
-//================================================================================================//
+// Keep the fragment text in the arena. Identifiers can refer to it after the lexer is gone.
+class Parser::Fragment final {
+public:
+    Fragment(Parser *parser, std::string_view source)
+        : parser_(parser),
+          saved_(parser->Lexer()),
+          lexer_(&parser->GetContext(), util::UString(source, parser->Allocator()).View().Utf8(),
+                 parser->DiagnosticEngine())
+    {
+        parser_->SetLexer(&lexer_);
+    }
 
-InnerSourceParser::InnerSourceParser(Parser *parser) : parser_(parser), savedLexer_(parser_->Lexer()) {}
+    NO_COPY_SEMANTIC(Fragment);
+    NO_MOVE_SEMANTIC(Fragment);
 
-InnerSourceParser::~InnerSourceParser()
+    ~Fragment()
+    {
+        parser_->SetLexer(saved_);
+    }
+
+private:
+    Parser *parser_;
+    lexer::Lexer *saved_;
+    lexer::Lexer lexer_;
+};
+
+ir::TypeNode *Parser::ParseTypeFragment(std::string_view source)
 {
-    parser_->SetLexer(savedLexer_);
+    Fragment fragment(this, source);
+    Lexer()->NextToken();
+    auto options = TypeAnnotationParsingOptions::NO_OPTS;
+    return ParseTypeAnnotation(&options);
+}
+
+ir::Expression *Parser::ParseExpressionFragment(std::string_view source)
+{
+    Fragment fragment(this, source);
+    Lexer()->NextToken();
+    return ParseExpression();
+}
+
+ir::MethodDefinition *Parser::ParseMethodFragment(std::string_view source)
+{
+    Fragment fragment(this, source);
+    auto savedCtx = SavedStatusContext<ParserStatus::IN_CLASS_BODY>(&GetContext());
+    Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
+    auto *member = ParseClassElement(ArenaVector<ir::AstNode *> {Allocator()->Adapter()}, ir::ModifierFlags::NONE);
+    return member != nullptr && member->IsMethodDefinition() ? member->AsMethodDefinition() : nullptr;
 }
 
 }  // namespace ark::es2panda::parser

@@ -452,9 +452,6 @@ ir::Expression *Parser::ParsePrimaryExpression(ExpressionParseFlags flags)
             ParseFunctionDeclaration(true, ir::ModifierFlags::NONE);
             return AllocBrokenExpression(Lexer()->GetToken().Loc());
         }
-        case lexer::TokenType::PUNCTUATOR_FORMAT: {
-            return ParseExpressionFormatPlaceholder();
-        }
         case lexer::TokenType::KEYW_TYPEOF: {
             return ParseUnaryOrPrefixUpdateExpression();
         }
@@ -730,7 +727,6 @@ std::optional<ir::Expression *> Parser::GetPostPrimaryExpression(ir::Expression 
 
             return returnExpression;
         }
-        case lexer::TokenType::PUNCTUATOR_FORMAT:
         case lexer::TokenType::PUNCTUATOR_ARROW:
             LogUnexpectedToken(Lexer()->GetToken());
             [[fallthrough]];

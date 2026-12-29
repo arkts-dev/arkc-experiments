@@ -103,11 +103,6 @@ ir::Statement *Parser::ParseStatementPunctuatorsHelper(StatementParsingFlags fla
             return ParseBlockStatement();
         case lexer::TokenType::PUNCTUATOR_SEMI_COLON:
             return ParseEmptyStatement();
-        case lexer::TokenType::PUNCTUATOR_FORMAT:  // 1
-            if (lexer_->Lookahead() == static_cast<char32_t>(STATEMENT_FORMAT_NODE)) {
-                return ParseStatementFormatPlaceholder();
-            }
-            [[fallthrough]];
         default:
             return ParseExpressionStatement(flags);
     }
@@ -145,10 +140,12 @@ ir::Statement *Parser::ParseStatementControlFlowTokenHelper(StatementParsingFlag
 ir::Statement *Parser::ParseStatement(StatementParsingFlags flags)
 {
     RejectDeclareModifier();
+    if (auto *invalid = RejectOverloadList()) {
+        return invalid;
+    }
     const auto tokenType = lexer_->GetToken().Type();
-    bool isPunctuatorToken = tokenType == lexer::TokenType::PUNCTUATOR_LEFT_BRACE ||
-                             tokenType == lexer::TokenType::PUNCTUATOR_SEMI_COLON ||
-                             tokenType == lexer::TokenType::PUNCTUATOR_FORMAT;
+    bool isPunctuatorToken =
+        tokenType == lexer::TokenType::PUNCTUATOR_LEFT_BRACE || tokenType == lexer::TokenType::PUNCTUATOR_SEMI_COLON;
     if (isPunctuatorToken) {
         return ParseStatementPunctuatorsHelper(flags);
     }
@@ -362,11 +359,6 @@ void Parser::ConsumeSemicolon(ir::Statement *statement)
 
 ArenaVector<ir::Statement *> Parser::ParseStatementList(StatementParsingFlags flags)
 {
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
-        lexer_->Lookahead() == static_cast<char32_t>(ARRAY_FORMAT_NODE)) {
-        return std::move(ParseStatementsArrayFormatPlaceholder());
-    }
-
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
     ParseDirectivePrologue(&statements);
 

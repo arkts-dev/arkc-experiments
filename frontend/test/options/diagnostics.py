@@ -125,6 +125,26 @@ def check_imports(root):
     check('export { A, A as B } from "./left"')
 
 
+def check_diagnostic_paths(root):
+    for name in ("left", "right"):
+        directory = root / name
+        directory.mkdir(parents=True)
+        (directory / "api.ets").write_text(f"module {name}\nexport class C {{ value: Missing }}\n")
+    source = """import { C as A } from "./left/api"
+import { C as B } from "./right/api"
+let a = new A()
+let b = new B()"""
+    for options, prefix in [
+        ([], str(root) + "/"),
+        ([f"--ets-warnings:base-path={root}"], "["),
+        (["--ets-warnings:diagnostic-format=build-system"], str(root) + "/"),
+    ]:
+        output = compile_source(root / "test.ets", source, *options)
+        assert codes(output) == ["ESE0371", "ESE0371"], output
+        for name in ("left", "right"):
+            assert output.count(f"{prefix}{name}/api.ets:2:25") == 1, output
+
+
 def check_export_bindings(root):
     root.mkdir()
     for module in ("left", "right"):
@@ -253,6 +273,83 @@ type Fallback<T, U = T> = U
         assert not codes(output), output
     output = compile_source(root / "bad.ets", "type C = Missing", "--ets-warnings")
     assert codes(output) == ["ESE0371"], output
+
+
+def check_index_and_fragment_syntax(root):
+    compile_source(root / "index.d.ets", """
+interface I { [value: string]: int }
+class C { [value: number]: string }
+""", succeeds=True)
+    output = compile_source(root / "duplicate.d.ets", """
+class C {
+    [index: number]: string
+    [index: string]: string
+}
+""")
+    assert codes(output) == ["ESY0326"] and "[duplicate.d.ets:5:5]" in output, output
+    output = compile_source(root / "bodies.d.ets", """
+class C { f(): void {} }
+interface I { f(): void {} }
+function g(): void {}
+""")
+    assert codes(output) == ["ESY0331"] * 3, output
+    output = compile_source(root / "this.ets", """
+class C<T> {
+    f(v: Object): boolean { return v instanceof this }
+    g(v: Object): boolean { return v instanceof this.field }
+}
+""")
+    assert codes(output) == ["ESY0130", "ESY0130"], output
+    for declaration in (
+        "export overload read { one, two }",
+        "overload read { one, two }",
+        "class C { static overload read { one, two } }",
+        "namespace N { overload read { one, two } }",
+        "interface I { overload read { one, two } }",
+    ):
+        output = compile_source(root / "obsolete.ets", declaration + '\nlet later: int = "wrong"')
+        assert codes(output) == ["ESY496052", "ESE0318"], output
+    compile_source(root / "ordinary.ets", """
+function overload(x: int): int { return x }
+class C { overload: int = overload(0) }
+""", succeeds=True)
+    for bad in (
+        "class C { @@[N1] }",
+        "class C<@@E1> {}",
+        "function f(@@[E1]): void {}",
+        "function f(): void { f(@@[E1]); }",
+        "interface I { @@[N1] }",
+        "function f(): void { @@[S1] }",
+    ):
+        output = compile_source(root / "invalid.ets", bad + '\nlet later: int = "wrong"')
+        assert "Unexpected token '@@'." in output and codes(output)[-1] == "ESE0318", (bad, output)
+        assert "placeholder" not in output and "insert" not in output, (bad, output)
+
+
+def check_suggest_final(root):
+    def check(source, expected):
+        output = compile_source(root / "final.ets", source, "--ets-warnings:enable=ets-suggest-final",
+                                succeeds=True)
+        assert codes(output) == expected, output
+        return output
+
+    for source in (
+        "export class API { f(): void {} }",
+        "export default class API { f(): void {} }",
+        "class API { f(): void {} }\nexport default API",
+        "class API { f(): void {} }\nexport { API as Public }",
+    ):
+        check(source, [])
+    check("class A { private f(): void {} static g(): void {} }", ["W0001"])
+    output = check("""class Base<T> {
+    f(x: T): void {}
+    other(): void {}
+}
+final class Child extends Base<int> { override f(x: int): void {} }""", ["W0002"])
+    assert "[final.ets:4:5]" in output, output
+    check("""class A { f(): void {} }
+type Parent = A
+final class B extends Parent { override f(): void {} }""", [])
 
 
 def check_parser_recovery(root):
@@ -543,7 +640,10 @@ def check_project_publication(root):
 check_invalid_arguments()
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
+    check_index_and_fragment_syntax(root / "index")
+    check_suggest_final(root / "final")
     check_parser_recovery(root / "parser")
+    check_diagnostic_paths(root / "paths")
     check_publication(root / "outputs")
     check_project_publication(root / "project")
     check_imports(root / "imports")

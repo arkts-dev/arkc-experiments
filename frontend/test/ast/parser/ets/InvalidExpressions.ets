@@ -100,12 +100,7 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 51:16 Error Syntax error ESY0053: Invalid left-hand side operator. */
 /* @@? 55:1 Error Syntax error ESY0227: Unexpected token 'function'. */
 /* @@? 55:12 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 55:24 Error Syntax error ESY0010: There is no any node to insert at the placeholder position. */
 /* @@? 55:24 Error Syntax error ESY0227: Unexpected token '@@'. */
-/* @@? 55:24 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 55:26 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 55:27 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 55:29 Error Syntax error ESY0295: void is a predefined type, cannot be used as an identifier */
 /* @@? 57:1 Error Syntax error ESY0227: Unexpected token 'function'. */
 /* @@? 57:26 Error Syntax error ESY0133: Default value is allowed only for optional parameters. */
-/* @@? 112:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */
+/* @@? 107:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

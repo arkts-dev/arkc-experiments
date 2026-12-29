@@ -192,9 +192,6 @@ punctuators:
 - name: PUNCTUATOR_AT
   string: "@"
 
-- name: PUNCTUATOR_FORMAT
-  string: "@@"
-
 - name: PUNCTUATOR_RIGHT_PARENTHESIS
   string: ")"
 

@@ -910,31 +910,24 @@ ArenaVector<ir::Expression *> Parser::ParseCallExpressionArguments(bool &trailin
 {
     ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
 
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
-        lexer_->Lookahead() == static_cast<char32_t>(ARRAY_FORMAT_NODE)) {
-        arguments = std::move(ParseExpressionsArrayFormatPlaceholder());
-        endLoc = Lexer()->GetToken().End();
-        ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-    } else {
-        ParseList(
-            lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE,
-            [this, &trailingComma, &arguments](bool &) {
-                trailingComma = false;
-                ir::Expression *argument {};
-                if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD) {
-                    argument = ParseSpreadElement();
-                } else {
-                    argument = ParseExpression();
-                }
-                arguments.push_back(argument);
+    ParseList(
+        lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE,
+        [this, &trailingComma, &arguments](bool &) {
+            trailingComma = false;
+            ir::Expression *argument {};
+            if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD) {
+                argument = ParseSpreadElement();
+            } else {
+                argument = ParseExpression();
+            }
+            arguments.push_back(argument);
 
-                if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
-                    trailingComma = true;
-                }
-                return true;
-            },
-            &endLoc, ParseListOptions::ALLOW_TRAILING_SEP);
-    }
+            if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
+                trailingComma = true;
+            }
+            return true;
+        },
+        &endLoc, ParseListOptions::ALLOW_TRAILING_SEP);
 
     return arguments;
 }

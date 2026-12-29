@@ -46,45 +46,9 @@ using DiagnosticStorage = std::vector<std::shared_ptr<Diagnostic>>;
 // The final slot tracks suppressed diagnostics through the same checkpoints as visible diagnostics.
 using DiagnosticCheckpoint = std::array<size_t, DiagnosticType::COUNT + 1U>;
 
-class DiagnosticPrinter {
-public:
-    DiagnosticPrinter() = default;
-    NO_COPY_SEMANTIC(DiagnosticPrinter);
-    NO_MOVE_SEMANTIC(DiagnosticPrinter);
-    virtual ~DiagnosticPrinter() = default;
-
-    virtual void Print(const Diagnostic &diagnostic, const std::string &basePath) const = 0;
-    virtual void Print(const Diagnostic &diagnostic, std::ostream &out, const std::string &basePath) const = 0;
-};
-
-class CLIDiagnosticPrinter final : public DiagnosticPrinter {
-public:
-    CLIDiagnosticPrinter() = default;
-    NO_COPY_SEMANTIC(CLIDiagnosticPrinter);
-    NO_MOVE_SEMANTIC(CLIDiagnosticPrinter);
-    ~CLIDiagnosticPrinter() override = default;
-
-    void Print(const Diagnostic &diagnostic, const std::string &basePath) const override;
-    void Print(const Diagnostic &diagnostic, std::ostream &out, const std::string &basePath) const override;
-};
-
-class CustomDiagnosticPrinter final : public DiagnosticPrinter {
-public:
-    CustomDiagnosticPrinter() = default;
-    NO_COPY_SEMANTIC(CustomDiagnosticPrinter);
-    NO_MOVE_SEMANTIC(CustomDiagnosticPrinter);
-    ~CustomDiagnosticPrinter() override = default;
-
-    void Print(const Diagnostic &diagnostic, const std::string &basePath) const override;
-    void Print(const Diagnostic &diagnostic, std::ostream &out, const std::string &basePath) const override;
-
-private:
-    mutable int counter_ {1};
-};
-
 class DiagnosticEngine final {
 public:
-    explicit DiagnosticEngine() : printer_(std::make_unique<CLIDiagnosticPrinter>())
+    DiagnosticEngine()
     {
         g_diagnosticEngine = this;
     }
@@ -137,9 +101,9 @@ public:
         basePath_ = basePath;
     }
 
-    void SetPrinter(std::unique_ptr<DiagnosticPrinter> printer)
+    void SetBuildSystemFormat(bool enabled)
     {
-        printer_ = std::move(printer);
+        buildSystemFormat_ = enabled;
     }
 
     const DiagnosticStorage &GetDiagnosticStorage(size_t slot);
@@ -158,10 +122,9 @@ private:
     static constexpr size_t SUPPRESSED_WARNINGS = DiagnosticType::COUNT;
     std::array<DiagnosticStorage, std::tuple_size_v<DiagnosticCheckpoint>> diagnostics_;
     DiagnosticStorage completed_;
-    std::unique_ptr<DiagnosticPrinter> printer_;
+    bool buildSystemFormat_ {false};
     bool wError_ {false};
-    // NOLINTNEXTLINE(readability-redundant-string-init)
-    std::string basePath_ {""};
+    std::string basePath_;
 };
 
 }  // namespace ark::es2panda::util

@@ -433,7 +433,6 @@ set(ES2PANDA_LIB_SRC
   parser/context/parserContext.cpp
   parser/expressionParser.cpp
   parser/parserCore.cpp
-  parser/formattedParser.cpp
   parser/parser.cpp
   parser/parserAnnotations.cpp
   parser/parserClasses.cpp

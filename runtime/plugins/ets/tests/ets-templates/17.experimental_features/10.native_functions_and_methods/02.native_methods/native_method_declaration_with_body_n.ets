@@ -16,7 +16,7 @@
 /*---
 desc: Native method declaration.
 tags: [compile-only, negative]
-expected_out: "Semantic error ESE0083: Native, Abstract and Declare methods cannot have body."
+expected_out: "Semantic error ESE0083: Native and abstract methods cannot have a body."
 ---*/
 
 abstract class A {

@@ -685,13 +685,6 @@ bool Helpers::IsStdLib(std::string_view path)
                        [path](const auto &package) { return package.name == path; });
 }
 
-checker::Type *Helpers::CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNode *const node,
-                                               checker::Type *const type)
-{
-    ES2PANDA_ASSERT(type != nullptr || !node->IsExpression());
-    return type;
-}
-
 bool Helpers::IsGlobalVar(const ark::es2panda::varbinder::Variable *var)
 {
     return var->Declaration()->Node()->IsClassDeclaration() &&
@@ -714,56 +707,45 @@ bool Helpers::IsExported(ir::AstNode const *node) noexcept
     return exported;
 }
 
-std::vector<std::string> Helpers::Split(const std::string &str, char delimiter)
+// The mobile build has no std::filesystem. Both arguments are absolute, resolved paths.
+static std::vector<std::string_view> PathComponents(std::string_view path)
 {
-    std::vector<std::string> items;
-
-    size_t start = 0;
-    size_t pos = str.find(delimiter);
-    while (pos != std::string::npos) {
-        std::string item = str.substr(start, pos - start);
-        items.emplace_back(item);
-        start = pos + 1;
-        pos = str.find(delimiter, start);
+    std::vector<std::string_view> components;
+    const auto delim = ark::os::file::File::GetPathDelim();
+    while (!path.empty()) {
+        auto end = path.find(delim);
+        if (end != 0) {
+            components.push_back(path.substr(0, end));
+        }
+        if (end == std::string_view::npos) {
+            break;
+        }
+        path.remove_prefix(end + delim.size());
     }
-    std::string tail = str.substr(start);
-    items.emplace_back(tail);
-
-    return items;
+    return components;
 }
 
-/*
-    it is better to use std::filesystem::relative()
-    but using std::filesystem::relative() in xts_static CI pipeline is disallowed
-    and there is no relative() in std::experimental::filesystem
-*/
 std::string Helpers::CalcRelativePath(const std::string &target, const std::string &base)
 {
-    std::string targetPath = ark::os::GetAbsolutePath(target);
-    std::string basePath = ark::os::GetAbsolutePath(base);
-    // if path doesn't exist, then ark::os::GetAbsolutePath() will return empty string
-    if (targetPath.empty() || basePath.empty()) {
-        return "";
+    const auto file = ark::os::GetAbsolutePath(target);
+    const auto directory = ark::os::GetAbsolutePath(base);
+    if (file.empty() || directory.empty()) {
+        return {};
     }
-    auto delim = ark::os::file::File::GetPathDelim();
-    ES2PANDA_ASSERT(delim.length() == 1);
-    auto delimChar = delim[0];
-
-    std::string ret;
-    auto targetPathVec = Split(targetPath, delimChar);
-    auto basePathVec = Split(basePath, delimChar);
-
-    auto mismatched = std::mismatch(targetPathVec.begin(), targetPathVec.end(), basePathVec.begin(), basePathVec.end());
-    if (mismatched.first == targetPathVec.end() && mismatched.second == basePathVec.end()) {
-        return ".";
+    const auto to = PathComponents(file);
+    const auto from = PathComponents(directory);
+    auto [suffix, parent] = std::mismatch(to.begin(), to.end(), from.begin(), from.end());
+    std::string result;
+    for (; parent != from.end(); ++parent) {
+        result += result.empty() ? ".." : "/..";
     }
-    for (auto itBase = mismatched.second; itBase != basePathVec.end(); ++itBase) {
-        ret += "../";
+    for (; suffix != to.end(); ++suffix) {
+        if (!result.empty()) {
+            result += '/';
+        }
+        result += *suffix;
     }
-    for (auto itP = mismatched.first; itP != targetPathVec.end(); ++itP) {
-        ret += *itP + "/";
-    }
-    return ret;
+    return result.empty() ? "." : result;
 }
 
 std::string Helpers::RelPathByStrippingPrefix(const std::string &absPath, const std::string &prefix)

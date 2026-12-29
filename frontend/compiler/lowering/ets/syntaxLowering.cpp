@@ -24,6 +24,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/newArrayInstanceExpression.h"
 #include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
@@ -33,6 +34,7 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/chainExpression.h"
 #include "ir/expressions/conditionalExpression.h"
+#include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/nullLiteral.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
@@ -48,7 +50,7 @@
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
-#include "parser/parser.h"
+#include "parser/program/program.h"
 #include "util/diagnosticEngine.h"
 
 #include <algorithm>
@@ -187,6 +189,41 @@ static ir::AstNode *LowerChain(public_lib::Context *ctx, ir::ChainExpression *ch
     return RefineSourceRanges(block);
 }
 
+static ir::MethodDefinition *IndexMethod(public_lib::Context *ctx, ir::IndexSignature *index, bool setter)
+{
+    auto *allocator = ctx->Allocator();
+    ArenaVector<ir::Expression *> parameters(allocator->Adapter());
+    auto parameter = [&](util::StringView name, ir::TypeNode *type) {
+        auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
+        id->SetTypeAnnotation(type);
+        parameters.push_back(ctx->AllocNode<ir::ParameterExpression>(id, false, allocator));
+    };
+
+    // The setter takes the original annotations. The getter needs its own children.
+    auto key = index->Name() == ERROR_LITERAL ? util::StringView("_") : index->Name();
+    parameter(key, setter ? index->KeyType() : index->KeyType()->Clone(allocator, nullptr));
+    ir::TypeNode *result;
+    if (setter) {
+        parameter(key.Is("value") ? "item" : "value", index->ValueType());
+        result = ctx->AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::VOID, allocator);
+    } else {
+        result = index->ValueType()->Clone(allocator, nullptr);
+    }
+
+    auto name = setter ? Signatures::SET_INDEX_METHOD : Signatures::GET_INDEX_METHOD;
+    auto flags = ir::ModifierFlags::PUBLIC | ir::ModifierFlags::DECLARE;
+    auto *function = ctx->AllocNode<ir::ScriptFunction>(
+        allocator,
+        ir::ScriptFunction::ScriptFunctionData {nullptr, ir::FunctionSignature(nullptr, std::move(parameters), result),
+                                                ir::ScriptFunctionFlags::METHOD, flags});
+    function->SetIdent(ctx->AllocNode<ir::Identifier>(name, allocator));
+    auto *method = ctx->AllocNode<ir::MethodDefinition>(
+        ir::MethodDefinitionKind::METHOD, ctx->AllocNode<ir::Identifier>(name, allocator),
+        ctx->AllocNode<ir::FunctionExpression>(function), flags, allocator, false);
+    SetSourceRangesRecursively(method, index->Range());
+    return method;
+}
+
 static void LowerIndexSignature(public_lib::Context *ctx, ir::AstNode *owner, ArenaVector<ir::AstNode *> &body)
 {
     auto isIndex = [](const ir::AstNode *member) { return member->IsIndexSignature(); };
@@ -207,22 +244,10 @@ static void LowerIndexSignature(public_lib::Context *ctx, ir::AstNode *owner, Ar
         body.erase(std::remove_if(it, body.end(), detach), body.end());
         return;
     }
-    auto *allocator = ctx->Allocator();
-    auto name = index->Name() == ERROR_LITERAL ? "_" : index->Name().Mutf8();
-    auto *getter = ctx->parser->CreateFormattedClassMethodDefinition("$_get(" + name + ": @@T1): @@T2",
-                                                                     index->KeyType()->Clone(allocator, nullptr),
-                                                                     index->ValueType()->Clone(allocator, nullptr));
-    auto *setter = ctx->parser->CreateFormattedClassMethodDefinition("$_set(" + name + ": @@T1, value: @@T2): void",
-                                                                     index->KeyType(), index->ValueType());
-
     body.erase(it);
     index->SetParent(nullptr);
-    for (auto *method : {getter, setter}) {
-        SetSourceRangesRecursively(method, index->Range());
+    for (auto *method : {IndexMethod(ctx, index, false), IndexMethod(ctx, index, true)}) {
         method->SetParent(owner);
-        method->AddModifiers(ir::ModifierFlags::DECLARE);
-        ES2PANDA_ASSERT(method->AsMethodDefinition()->Function() != nullptr);
-        method->AsMethodDefinition()->Function()->AddModifiers(ir::ModifierFlags::DECLARE);
         body.push_back(method);
     }
 }

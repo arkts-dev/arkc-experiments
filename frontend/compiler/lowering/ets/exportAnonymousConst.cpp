@@ -17,12 +17,12 @@
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/expressions/blockExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/statement.h"
 #include "ir/statements/variableDeclaration.h"
+#include "ir/statements/variableDeclarator.h"
 
 namespace ark::es2panda::compiler {
 
@@ -42,10 +42,16 @@ bool ExportAnonymousConstPhase::PerformForProgram(parser::Program *program)
                 continue;
             }
             auto *ctx = Context();
-            auto *id = ctx->AllocNode<ir::Identifier>(spec->Exported()->Name(), ctx->Allocator());
+            auto *allocator = ctx->Allocator();
+            auto *id = ctx->AllocNode<ir::Identifier>(spec->Exported()->Name(), allocator);
             id->SetRange(expression->Range());
-            auto *block = ctx->parser->CreateFormattedExpression("const @@I1 = @@E2;", id, expression);
-            auto *decl = block->AsBlockExpression()->Statements().front()->AsVariableDeclaration();
+            auto *binding = ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::CONST, id, expression);
+            binding->SetRange(expression->Range());
+            ArenaVector<ir::VariableDeclarator *> bindings(allocator->Adapter());
+            bindings.push_back(binding);
+            auto *decl = ctx->AllocNode<ir::VariableDeclaration>(
+                ir::VariableDeclaration::VariableDeclarationKind::CONST, allocator, std::move(bindings));
+            decl->SetRange(expression->Range());
             decl->AddModifiers(ir::ModifierFlags::CONST | ir::ModifierFlags::STATIC | ir::ModifierFlags::PUBLIC);
             decl->SetParent(module);
             auto &statements = module->StatementsForUpdates();

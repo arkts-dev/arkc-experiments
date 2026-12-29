@@ -53,6 +53,14 @@ fatal:
   id: 142054
   message: "{}"
 
+- name: INVALID_INTRINSIC
+  id: 61709
+  message: "Internal compiler error: the checker received an unknown intrinsic."
+
+- name: MISSING_EXPRESSION_TYPE
+  id: 44221
+  message: "Internal compiler error: the checker returned no type for '{}'."
+
 - name: MISSING_OUTPUT_FILE
   id: 25
   message: "Output file path must be specified."
@@ -80,6 +88,14 @@ fatal:
 - name: PLUGIN_LOAD_FAILED
   id: 4
   message: "Failed to load plugin {}"
+
+- name: POSTCOND_FAILED
+  id: 22257
+  message: "Internal compiler error: postcondition failed for {}."
+
+- name: PRECOND_FAILED
+  id: 37346
+  message: "Internal compiler error: precondition failed for {}."
 
 - name: PROJECT_EXT_NOT
   id: 9
@@ -143,3 +159,4 @@ graveyard:
 - 26
 - 27
 # See frontend/util/diagnostic/README.md before contributing.
+# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

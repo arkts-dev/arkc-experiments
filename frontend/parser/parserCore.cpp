@@ -212,32 +212,22 @@ Parser::ClassBody Parser::ParseClassBody(ir::ClassDefinitionModifiers modifiers,
     ir::MethodDefinition *ctor = nullptr;
     ArenaVector<ir::AstNode *> properties(Allocator()->Adapter());
 
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
-        lexer_->Lookahead() == static_cast<char32_t>(ARRAY_FORMAT_NODE)) {
-        properties = std::move(ParseAstNodesArrayFormatPlaceholder());
-        if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-            // NOTE(schernykh): add info about LoC
-            LOG(FATAL, ES2PANDA) << "Unexpected " << lexer::TokenToString(lexer_->GetToken().Type())
-                                 << ", expected '}'.";
+    while (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE &&
+           lexer_->GetToken().Type() != lexer::TokenType::EOS) {
+        if (lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON)) {
+            continue;
         }
-    } else {
-        while (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE &&
-               lexer_->GetToken().Type() != lexer::TokenType::EOS) {
-            if (lexer_->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON)) {
-                continue;
-            }
 
-            util::ErrorRecursionGuard infiniteLoopBlocker(Lexer());
-            ir::AstNode *property = ParseClassElement(properties, flags);
-            if (property->IsEmptyStatement()) {  // Error processing.
-                continue;
-            }
-
-            if (CheckClassElement(property, ctor, properties)) {
-                continue;
-            }
-            properties.push_back(property);
+        util::ErrorRecursionGuard infiniteLoopBlocker(Lexer());
+        ir::AstNode *property = ParseClassElement(properties, flags);
+        if (property->IsEmptyStatement()) {  // Error processing.
+            continue;
         }
+
+        if (CheckClassElement(property, ctor, properties)) {
+            continue;
+        }
+        properties.push_back(property);
     }
 
     CreateImplicitConstructor(properties, modifiers, flags, startOfInnerBody);
@@ -278,12 +268,6 @@ ArenaVector<ir::Expression *> Parser::ParseFunctionParams()
         return true;
     };
 
-    if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
-        lexer_->Lookahead() == static_cast<char32_t>(ARRAY_FORMAT_NODE)) {
-        auto parameters = ParseExpressionsArrayFormatPlaceholder();
-        ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
-        return parameters;
-    }
     ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, lexer::NextTokenFlags::NONE, parseFunc, nullptr,
               ParseListOptions::ALLOW_TRAILING_SEP);
 
@@ -518,6 +502,35 @@ util::StringView Parser::ParseSymbolIteratorIdentifier() const noexcept
     return util::StringView {compiler::Signatures::ITERATOR_METHOD};
 }
 
+// 'overload' remains an ordinary identifier. Only reject the obsolete declaration
+// when both the name and the opening brace are present.
+ir::Statement *Parser::RejectOverloadList()
+{
+    using TT = lexer::TokenType;
+    const auto &token = lexer_->GetToken();
+    if (token.Type() != TT::LITERAL_IDENT || !token.Ident().Is("overload")) {
+        return nullptr;
+    }
+    const auto saved = lexer_->Save();
+    const auto start = token.Start();
+    lexer_->NextToken();
+    if (token.NewLine() || (token.Type() != TT::LITERAL_IDENT && token.Type() != TT::KEYW_CONSTRUCTOR) ||
+        lexer_->Lookahead() != lexer::LEX_CHAR_LEFT_BRACE) {
+        lexer_->Rewind(saved);
+        return nullptr;
+    }
+
+    LogError(diagnostic::EXPLICIT_OVERLOAD_LIST, {}, start);
+    lexer_->NextToken();  // '{'
+    lexer_->NextToken();
+    while (token.Type() == TT::LITERAL_IDENT || token.Type() == TT::PUNCTUATOR_PERIOD ||
+           token.Type() == TT::PUNCTUATOR_COMMA) {
+        lexer_->NextToken();
+    }
+    lexer_->TryEatTokenType(TT::PUNCTUATOR_RIGHT_BRACE);
+    return AllocBrokenStatement({start, token.Start()});
+}
+
 // The opening bracket was consumed by the member parser. Do not retry its contents as separate declarations.
 void Parser::RejectBracketedMember(const lexer::SourcePosition &start)
 {
@@ -584,12 +597,6 @@ ir::Identifier *Parser::ExpectIdentifier([[maybe_unused]] bool isReference, bool
 {
     auto const &token = lexer_->GetToken();
     auto const tokenType = token.Type();
-    if (tokenType == lexer::TokenType::PUNCTUATOR_FORMAT) {
-        if (auto *ident = ParseIdentifierFormatPlaceholder(std::nullopt); ident != nullptr) {
-            return ident;
-        }
-    }
-
     auto const tokenStart = token.Start();
     if (auto *errorIdent = ValidateIdentifierAndReportErrors(token, isUserDefinedType, options, tokenStart);
         errorIdent != nullptr) {

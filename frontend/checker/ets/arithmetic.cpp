@@ -464,11 +464,6 @@ static std::tuple<Type *, Type *> CheckEagerOperator(Checker *checker, Operator 
     auto op = expr->OperatorType();
     auto pos = expr->Start();
     Type *rightType = checker->Analyzer().CheckNode(right);
-    if (leftType == nullptr || rightType == nullptr) {
-        checker->LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, leftType == nullptr ? left->Start() : pos);
-        auto *other = leftType == nullptr ? rightType : leftType;
-        return {other, other};
-    }
     ES2PANDA_ASSERT(op != lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     if ((op == lexer::TokenType::PUNCTUATOR_EXPONENTIATION ||
          op == lexer::TokenType::PUNCTUATOR_EXPONENTIATION_EQUAL) && IsNegativeBigIntLiteralExpression(right)) {
@@ -517,11 +512,6 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::BinaryExpression *ex
     auto &state = Analyzer().State();
     auto entry = state.Facts();
     Type *leftType = CheckLeftOperand(this, left);
-    if (leftType == nullptr) {
-        LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, left->Start());
-        auto rightType = Analyzer().CheckNode(right);
-        return {rightType, rightType};
-    }
 
     bool const leftCompletes = state.HasNormalContinuation();
     std::optional<bool> takeRight;
@@ -577,11 +567,6 @@ std::tuple<Type *, Type *> Checker::CheckBinaryOperator(ir::BinaryExpression *ex
         rightType = GlobalNeverType();
     }
     state.RestoreFlowFacts(CheckedOperations::TransferExpression(this, expr, std::move(entry)));
-
-    if (rightType == nullptr) {
-        LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, pos);
-        return {leftType, leftType};
-    }
 
     auto *type = operationType == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING
                      ? CheckBinaryOperatorNullishCoalescing(this, leftType, rightType, pos)

@@ -17,7 +17,6 @@
 #define ES2PANDA_PARSER_CORE_PARSER_IMPL_H
 
 #include "generated/tokenType.h"
-#include "innerSourceParser.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/scriptFunctionSignature.h"
 #include "ir/module/importDeclaration.h"
@@ -355,7 +354,6 @@ private:
     ir::ClassElement *ParseClassStaticBlock();
     ArrowFunctionDescriptor ConvertToArrowParameter(ir::Expression *expr, bool isAsync);
 
-    using NodeFormatType = std::tuple<bool, char, std::size_t>;
     ir::Statement *ParseThrowStatement();
 
     using ClassBody = std::tuple<ir::MethodDefinition *, ArenaVector<ir::AstNode *>, lexer::SourceRange>;
@@ -433,10 +431,10 @@ private:
     ir::TSTypeAssertion *ParseTypeAssertion();
 
     ir::TSTypeParameterInstantiation *ParseTypeParameterInstantiation(TypeAnnotationParsingOptions *options);
-    ir::AstNode *ParseTypeParameterInstantiationImpl(TypeAnnotationParsingOptions *options);
+    ir::TSTypeParameterInstantiation *ParseTypeParameterInstantiationImpl(TypeAnnotationParsingOptions *options);
 
     ir::TSTypeParameterDeclaration *ParseTypeParameterDeclaration(TypeAnnotationParsingOptions *options);
-    ir::AstNode *ParseTypeParameterDeclarationImpl(TypeAnnotationParsingOptions *options);
+    ir::TSTypeParameterDeclaration *ParseTypeParameterDeclarationImpl(TypeAnnotationParsingOptions *options);
 
     ir::Expression *ParseQualifiedName(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     ir::Expression *ParseQualifiedReference(ir::Expression *typeName,
@@ -494,42 +492,12 @@ public:
     [[nodiscard]] bool IsValidIdentifierName(const lexer::Token &token) const noexcept;
     void AddDirectImportsToDirectExternalDecls(const std::vector<Program *> &directImportsFromMainSource) const;
 
-public:
-    //============================================================================================//
-    // Methods to create AST node(s) from the specified string (part of valid -code!)
-    // NOTE: ScopeInitPhase, SetParent should be called on created subtree after calling any of these methods,
-    //============================================================================================//
+    ir::TypeNode *ParseTypeFragment(std::string_view source);
+    ir::Expression *ParseExpressionFragment(std::string_view source);
+    ir::MethodDefinition *ParseMethodFragment(std::string_view source);
 
-    template <typename>
-    static constexpr bool STATIC_FALSE = false;
-
-    std::string_view FormattingFileName()
-    {
-        return GetContext().FormattingFileName();
-    }
-
-    ir::TypeNode *CreateFormattedTypeAnnotation(std::string_view const sourceCode);
-    ir::TypeNode *CreateFormattedTypeAnnotation(std::string_view sourceCode, std::vector<ir::AstNode *> &args);
-
-#include "parser/parserTemplates.h"
-
-    ir::Expression *CreateExpression(std::string_view sourceCode,
-                                     ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
-    ir::Expression *CreateFormattedExpression(std::string_view sourceCode, std::vector<ir::AstNode *> &insertingNodes);
-
-    ir::Expression *CreateFormattedExpression(std::string_view const sourceCode, ArenaVector<ir::Expression *> &args);
-    ir::Expression *CreateFormattedExpression(std::string_view const sourceCode, std::vector<ir::Expression *> &args);
-    ir::Statement *CreateFormattedStatement(std::string_view sourceCode, std::vector<ir::AstNode *> &insertingNodes);
-    ArenaVector<ir::Statement *> CreateStatements(std::string_view sourceCode);
-    ArenaVector<ir::Statement *> CreateFormattedStatements(std::string_view sourceCode,
-                                                           std::vector<ir::AstNode *> &insertingNodes);
     ir::Statement *ParseTopLevelAnnotation(ir::ModifierFlags memberModifiers);
     ArenaVector<ir::AnnotationUsage *> ParseAnnotations(bool isTopLevelSt);
-    ir::Statement *CreateFormattedClassDeclaration(std::string_view sourceCode,
-                                                   std::vector<ir::AstNode *> &insertingNodes,
-                                                   bool allowStatic = false);
-    ir::AstNode *CreateFormattedClassMethodDefinition(std::string_view sourceCode,
-                                                      std::vector<ir::AstNode *> &insertingNodes);
     void ApplyAnnotationsToNode(ir::AstNode *node, ArenaVector<ir::AnnotationUsage *> &&annotations,
                                 lexer::SourcePosition pos,
                                 TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::NO_OPTS);
@@ -545,25 +513,10 @@ public:
 private:
     void ParseNotParsed(util::ImportPathManager::ParseInfo *notParsedElement);
 
-    NodeFormatType GetFormatPlaceholderType();
-    ir::Statement *ParseStatementFormatPlaceholder();
-    ir::Expression *ParseExpressionFormatPlaceholder();
-    ir::Identifier *ParseIdentifierFormatPlaceholder(std::optional<NodeFormatType> nodeFormat);
-    ir::TypeNode *ParseTypeFormatPlaceholder(std::optional<NodeFormatType> nodeFormat = std::nullopt);
-    ir::AstNode *ParseTypeParametersFormatPlaceholder();
     void ApplyAnnotationsToArrayType(ir::AstNode *node, ArenaVector<ir::AnnotationUsage *> &&annotations,
                                      lexer::SourcePosition pos);
     void ApplyAnnotationsToSpecificNodeType(ir::AstNode *node, ArenaVector<ir::AnnotationUsage *> &&annotations,
                                             lexer::SourcePosition pos);
-    ArenaVector<ir::AstNode *> &ParseAstNodesArrayFormatPlaceholder();
-    ArenaVector<ir::Statement *> &ParseStatementsArrayFormatPlaceholder();
-    ArenaVector<ir::Expression *> &ParseExpressionsArrayFormatPlaceholder();
-    [[nodiscard]] std::unique_ptr<lexer::Lexer> InitFormattedLexer(std::string_view formattedName,
-                                                                   std::string_view sourceCode);
-    ir::Statement *CreateStatement(std::string_view sourceCode);
-    ir::MethodDefinition *CreateConstructorDefinition(ir::ModifierFlags modifiers, std::string_view sourceCode);
-    ir::Statement *CreateClassDeclaration(std::string_view sourceCode, bool allowStatic = false);
-    ir::TypeNode *CreateTypeAnnotation(TypeAnnotationParsingOptions *options, std::string_view sourceCode);
     // NOLINTNEXTLINE(google-default-arguments)
     void ValidateGetterSetter(ir::MethodDefinitionKind methodDefinition, const ir::ScriptFunction *func,
                               bool hasReceiver = false);
@@ -804,6 +757,7 @@ private:
                                            const lexer::SourcePosition &startLoc, bool ignoreCallExpression);
     bool ParsePotentialNonNullExpression(ir::Expression **expression, lexer::SourcePosition startLoc);
     void RejectDeclareModifier(bool member = false);
+    ir::Statement *RejectOverloadList();
     std::pair<ir::ModifierFlags, lexer::SourcePosition> ParseMemberModifiers();
     void SkipInvalidType() const;
     bool IsStructKeyword() const;
@@ -831,7 +785,7 @@ private:
     }
 
     friend class ExternalSourceParser;
-    friend class InnerSourceParser;
+    class Fragment;
 
 private:
     std::optional<ir::Expression *> GetPostPrimaryExpression(ir::Expression *returnExpression,
@@ -841,8 +795,6 @@ private:
                                                             lexer::SourcePosition startLoc, bool ignoreCallExpression);
     ir::ScriptFunction *ParseFunctionCommon(ParserStatus newStatus = ParserStatus::NO_OPTS);
     void ValidateArrowParameterAssignmentCommon(ir::AssignmentExpression *expr);
-
-    std::vector<ir::AstNode *> insertingNodes_ {};
 };
 
 class ExternalSourceParser final {
@@ -861,27 +813,6 @@ private:
     Program *savedProgram_;
     lexer::Lexer *savedLexer_;
     varbinder::GlobalScope *savedTopScope_;
-};
-
-class SavedFormattingFileName final {
-public:
-    SavedFormattingFileName(Parser *parser, std::string_view fname)
-        : parser_(parser), savedFname_(parser->FormattingFileName())
-    {
-        parser->SetFormattingFileName(fname);
-    }
-
-    NO_COPY_SEMANTIC(SavedFormattingFileName);
-    NO_MOVE_SEMANTIC(SavedFormattingFileName);
-
-    ~SavedFormattingFileName()
-    {
-        parser_->SetFormattingFileName(savedFname_);
-    }
-
-private:
-    Parser *parser_;
-    std::string_view savedFname_;
 };
 
 }  // namespace ark::es2panda::parser

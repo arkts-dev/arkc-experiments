@@ -207,10 +207,6 @@ semantic:
   message: "Bad operand type: multiple types left in the normalized union type ({}). Unions are not allowed in binary expressions
     except equality."
 
-- name: BINOP_UNEXPECTED_ERROR
-  id: 118
-  message: "Unexpected type error in binary expression"
-
 - name: BINOP_UNION
   id: 109
   message: "Bad operand type, unions are not allowed in binary expressions except equality."
@@ -684,10 +680,6 @@ semantic:
   id: 236
   message: "Type '{}' cannot be used as an index type. Only primitive or unboxable integral types can be used as index."
 
-- name: INVALID_INTRINSIC
-  id: 61055
-  message: "Invalid internal intrinsic expression"
-
 - name: INVALID_LAMBDA_PARAMETER
   id: 395
   message: "Invalid lambda parameter. Expected: 'identifier(: type)?', 'identifier?(: type)?' or '...identifier(: type)?'."
@@ -1010,14 +1002,6 @@ semantic:
   id: 10
   message: "Value is possibly nullish."
 
-- name: POSTCOND_FAILED
-  id: 267
-  message: "Postcondition check failed for {}"
-
-- name: PRECOND_FAILED
-  id: 266
-  message: "Precondition check failed for {}"
-
 - name: PRIVATE_FIELD_MISMATCH
   id: 1566490
   message: "Private field '{}' must be declared in an enclosing class."
@@ -1289,7 +1273,7 @@ semantic:
 
 - name: UNEXPECTED_FUNC_BODY
   id: 83
-  message: "Native, Abstract and Declare methods cannot have body."
+  message: "Native and abstract methods cannot have a body."
 
 - name: UNEXPECTED_NONVOID
   id: 94
@@ -1430,6 +1414,7 @@ graveyard:
 - 114
 - 115
 - 116
+- 118
 - 119
 - 120
 - 123
@@ -1488,6 +1473,8 @@ graveyard:
 - 262
 - 263
 - 265
+- 266
+- 267
 - 268
 - 271
 - 272
@@ -1553,6 +1540,7 @@ graveyard:
 - 33781
 - 38251
 - 53205
+- 61055
 - 67633
 - 121810
 - 123454
@@ -1572,3 +1560,4 @@ graveyard:
 - 1195013
 - 1365480
 # See frontend/util/diagnostic/README.md before contributing.
+# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

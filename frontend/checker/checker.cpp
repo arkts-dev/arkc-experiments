@@ -117,7 +117,7 @@ void InferMatchContext::Discard(util::DiagnosticStorage *errors)
     for (size_t kind = 0; kind < current.size(); ++kind) {
         auto const &log = diagnosticEngine_.GetDiagnosticStorage(kind);
         for (size_t index = diagnosticCheckpoint_[kind]; index < current[kind]; ++index) {
-            if (!IsInRange(*log[index])) {
+            if (kind == util::DiagnosticType::FATAL || !IsInRange(*log[index])) {
                 retained.push_back(log[index]);
             } else if (errors != nullptr &&
                        (kind == util::DiagnosticType::SYNTAX || kind == util::DiagnosticType::SEMANTIC)) {

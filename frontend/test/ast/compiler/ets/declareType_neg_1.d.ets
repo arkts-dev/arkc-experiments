@@ -18,5 +18,5 @@ const type typeA = int;
 
 /* @@? 16:7 Error Syntax error ESY1111: Missing type annotation for 'type'. */
 /* @@? 16:12 Error Syntax error ESY0227: Unexpected token 'typeA'. */
-/* @@? 16:12 Error Syntax error ESY0331: Ambient functions, constructors, and methods cannot have bodies. Ambient modules and namespaces can contain only ambient declarations. */
+/* @@? 16:12 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
 /* @@? 16:20 Error Syntax error ESY0227: Unexpected token 'int'. */

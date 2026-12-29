@@ -69,7 +69,8 @@ TEST_F(GlobalObjectTypeTest, GeneratedInterfaceMethodsUseTheirDeclarationContext
             for (auto const *source : {"generatedDefault(value: T): T { return this.identity(value); }",
                                        "generatedAbstract(value: T): T;"}) {
                 SCOPED_TRACE(source);
-                auto *method = context->parser->CreateFormattedClassMethodDefinition(source)->AsMethodDefinition();
+                auto *method = context->parser->ParseMethodFragment(source);
+                ASSERT_NE(method, nullptr);
                 method->SetParent(owner->Body());
                 owner->Body()->Body().push_back(method);
                 compiler::CheckLoweredNode(binder, checker, method);

@@ -20,4 +20,3 @@
 
 
 /* @@? 15:1 Error Syntax error ESY0227: Unexpected token '@@'. */
-/* @@? 15:3 Error Syntax error ESY0227: Unexpected token 'interface'. */

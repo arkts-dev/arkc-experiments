@@ -18,9 +18,4 @@ class Reader {
     overload read { readNumber }
 }
 
-/* @@? 18:13 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 18:18 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 18:19 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 18:21 Error Semantic error ESE0351: Variable 'readNumber' has already been declared. */
-/* @@? 18:31 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 19:1 Error Syntax error ESY0227: Unexpected token '}'. */
+/* @@? 18:5 Error Syntax error ESY496052: Explicit overload lists are not supported. Declare the overloads with the same name. */

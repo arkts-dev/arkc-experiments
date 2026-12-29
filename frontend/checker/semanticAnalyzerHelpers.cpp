@@ -212,21 +212,6 @@ void CheckExtensionMethod(Checker *checker, ir::ScriptFunction *extension, ir::A
     }
 }
 
-static void CheckMethodBodyForNativeAbstractDeclare(Checker *checker, ir::MethodDefinition *node,
-                                                    ir::ScriptFunction *scriptFunc)
-{
-    if ((node->HasAnyModifier(ir::ModifierFlags::NATIVE) && !node->IsConstructor()) || node->HasAnyModifier(ir::ModifierFlags::ABSTRACT) || node->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        checker->LogError(diagnostic::UNEXPECTED_FUNC_BODY, {}, scriptFunc->Body()->Start());
-    }
-}
-
-static void CheckNativeConstructorBody(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc)
-{
-    if (node->HasAnyModifier(ir::ModifierFlags::NATIVE) && node->IsConstructor()) {
-        checker->LogError(diagnostic::NATIVE_WITH_BODY, {}, scriptFunc->Body()->Start());
-    }
-}
-
 static bool HasSourceSpelling(Checker *checker, Type const *result)
 {
     std::unordered_set<Type const *> visited;
@@ -275,9 +260,11 @@ static bool HasSourceSpelling(Checker *checker, Type const *result)
 
 void DoBodyTypeChecking(Checker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc)
 {
-    if (scriptFunc->HasBody()) {
-        CheckMethodBodyForNativeAbstractDeclare(checker, node, scriptFunc);
-        CheckNativeConstructorBody(checker, node, scriptFunc);
+    // The parser rejects bodies in ambient declarations, including interfaces.
+    if (scriptFunc->HasBody() && !node->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
+        node->HasAnyModifier(ir::ModifierFlags::NATIVE | ir::ModifierFlags::ABSTRACT)) {
+        auto const &error = node->IsConstructor() ? diagnostic::NATIVE_WITH_BODY : diagnostic::UNEXPECTED_FUNC_BODY;
+        checker->LogError(error, {}, scriptFunc->Body()->Start());
     }
 
     if (scriptFunc->WasChecked() || !scriptFunc->HasBody() ||

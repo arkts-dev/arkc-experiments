@@ -34,20 +34,20 @@ class Program;
 }  // namespace ark::es2panda::parser
 
 namespace ark::es2panda::checker {
+class Checker;
+
 class WarningAnalyzer final {
 public:
-    WarningAnalyzer(const ir::AstNode *node, parser::Program *program, util::gen::warnings::Enum warning,
-                    util::DiagnosticEngine &diagnosticEngine);
+    WarningAnalyzer(Checker *checker, parser::Program *program, const ir::AstNode *node,
+                    util::gen::warnings::Enum warning);
 
 private:
     void LogWarning(const diagnostic::DiagnosticKind &diagnostic, const lexer::SourcePosition &position) const;
 
-    void AnalyzeClassDefForFinalModifier(const ir::ClassDefinition *classDef);
-    void AnalyzeClassMethodForFinalModifier(const ir::MethodDefinition *methodDef, const ir::ClassDefinition *classDef);
     void CheckTopLevelExpressions(const ir::Expression *expression);
     void CheckProhibitedTopLevelStatements(const ir::Statement *statement);
 
-    void WarningSuggestFinal(const ir::AstNode *node);
+    void SuggestFinal(Checker *checker, const ir::AstNode *node);
     void WarningsProhibitTopLevelStatements(const ir::AstNode *node);
     void WarningBoostEqualityStatement(const ir::AstNode *node);
     void WarningRemoveAsync(const ir::AstNode *node);

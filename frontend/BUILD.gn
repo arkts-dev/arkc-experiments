@@ -305,7 +305,6 @@ libes2panda_sources = [
   "lexer/token/number.cpp",
   "lexer/token/sourceLocation.cpp",
   "lexer/token/token.cpp",
-  "parser/formattedParser.cpp",
   "parser/nolintParser.cpp",
   "parser/parser.cpp",
   "parser/parserAnnotations.cpp",

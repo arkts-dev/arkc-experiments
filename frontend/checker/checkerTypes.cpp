@@ -457,7 +457,7 @@ static void CheckWarnings(Checker *checker, parser::Program *program, const util
 {
     const auto &etsWarningCollection = options.GetEtsWarningCollection();
     for (const auto warning : etsWarningCollection) {
-        WarningAnalyzer(program->Ast(), program, warning, checker->DiagnosticEngine());
+        WarningAnalyzer(checker, program, program->Ast(), warning);
     }
 }
 

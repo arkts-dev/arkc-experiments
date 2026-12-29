@@ -21,59 +21,71 @@
 #include "util/options.h"
 
 #include <csignal>
+#include <iostream>
 #include <iterator>
 #include <memory>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace ark::es2panda::util {
 
-void CLIDiagnosticPrinter::Print(const Diagnostic &diagnostic, std::ostream &out, const std::string &basePath) const
-{
-    // Message collected and printed once to avoid spliting printed message in case multithreading execution
-    std::ostringstream stream;
-    // NOLINTNEXTLINE(readability-redundant-string-init)
-    std::string fileName = "";
-    if (!basePath.empty()) {
-        fileName = util::Helpers::CalcRelativePath(diagnostic.File(), basePath);
-    }
-    // if basePath is empty, it means basepath in cmdline is not setted, then output base name of file
-    // if fileName is empty, it means basePath in cmdline option is wrong, maybe basepath is not a real path in system
-    if (fileName.empty() || basePath.empty()) {
-        fileName = util::BaseName(diagnostic.File());
-    }
-    if (!diagnostic.File().empty()) {
-        stream << "[" << fileName << ":" << diagnostic.Line() << ":" << diagnostic.Offset() << "] ";
-    }
-    stream << DiagnosticTypeToString(diagnostic.Type()) << " " << diagnostic.ToStringUniqueNumber() << ": "
-           << diagnostic.Message() << std::endl;
-    out << stream.str();
-}
-
-void CLIDiagnosticPrinter::Print(const Diagnostic &diagnostic, const std::string &basePath) const
-{
-    // NOTE(pronai) test harness is not prepared for cerr
-    Print(diagnostic, std::cout, basePath);
-}
-
-void CustomDiagnosticPrinter::Print(const Diagnostic &diagnostic, const std::string &basePath) const
-{
-    Print(diagnostic, std::cout, basePath);
-}
-
-void CustomDiagnosticPrinter::Print(const Diagnostic &diagnostic, std::ostream &out,
-                                    [[maybe_unused]] const std::string &basePath) const
+static void PrintBuildDiagnostic(const Diagnostic &diagnostic, size_t number)
 {
     std::ostringstream stream;
-    const bool warning = diagnostic.Type() == DiagnosticType::WARNING || diagnostic.Type() == DiagnosticType::PLUGIN_WARNING;
-    stream << counter_++ << (warning ? " WARNING: " : " ERROR: ") << DiagnosticTypeToString(diagnostic.Type()) << " "
-           << diagnostic.ToStringUniqueNumber() << std::endl;
+    const bool warning =
+        diagnostic.Type() == DiagnosticType::WARNING || diagnostic.Type() == DiagnosticType::PLUGIN_WARNING;
+    stream << number << (warning ? " WARNING: " : " ERROR: ") << DiagnosticTypeToString(diagnostic.Type()) << " "
+           << diagnostic.ToStringUniqueNumber() << '\n';
     stream << (warning ? "Warning Message: " : "Error Message: ") << diagnostic.Message();
     if (!diagnostic.File().empty()) {
-        stream << " At File: " << diagnostic.File() << ":" << diagnostic.Line() << ":" << diagnostic.Offset()
-               << std::endl;
+        stream << " At File: " << diagnostic.File() << ":" << diagnostic.Line() << ":" << diagnostic.Offset() << '\n';
     }
-    stream << std::endl;
-    out << stream.str();
+    stream << '\n';
+    std::cout << stream.str();
+}
+
+static void PrintDiagnostic(const Diagnostic &diagnostic, std::string_view file)
+{
+    std::ostringstream stream;
+    if (!file.empty()) {
+        stream << "[" << file << ":" << diagnostic.Line() << ":" << diagnostic.Offset() << "] ";
+    }
+    stream << DiagnosticTypeToString(diagnostic.Type()) << " " << diagnostic.ToStringUniqueNumber() << ": "
+           << diagnostic.Message() << '\n';
+    std::cout << stream.str();
+}
+
+static void PrintDiagnostics(const DiagnosticStorage &diagnostics, const std::string &basePath)
+{
+    if (!basePath.empty()) {
+        // Sorting by file lets us resolve each relative path once.
+        std::string_view previous;
+        std::string relative;
+        for (auto const &entry : diagnostics) {
+            auto const &file = entry->File();
+            if (previous != file) {
+                relative = Helpers::CalcRelativePath(file, basePath);
+                previous = file;
+            }
+            PrintDiagnostic(*entry, relative.empty() ? file : relative);
+        }
+        return;
+    }
+
+    // An empty owner marks a short name shared by multiple sources.
+    std::unordered_map<std::string_view, std::string_view> owners;
+    for (auto const &entry : diagnostics) {
+        std::string_view file = entry->File();
+        auto [it, inserted] = owners.try_emplace(BaseName(file), file);
+        if (!inserted && it->second != file) {
+            it->second = {};
+        }
+    }
+    for (auto const &entry : diagnostics) {
+        std::string_view file = entry->File();
+        auto name = BaseName(file);
+        PrintDiagnostic(*entry, owners.at(name).empty() ? file : name);
+    }
 }
 
 Diagnostic *DiagnosticEngine::LogDiagnostic(const diagnostic::DiagnosticKind &kind,
@@ -201,8 +213,14 @@ void DiagnosticEngine::FlushDiagnostic()
     std::sort(completed_.begin(), completed_.end(), [](const auto &lhs, const auto &rhs) { return *lhs < *rhs; });
     auto last = std::unique(completed_.begin(), completed_.end(),
                             [](const auto &lhs, const auto &rhs) { return *lhs == *rhs; });
-    for (auto it = completed_.begin(); it != last; ++it) {
-        printer_->Print(**it, basePath_);
+    completed_.erase(last, completed_.end());
+    if (buildSystemFormat_) {
+        size_t number = 1;
+        for (auto const &entry : completed_) {
+            PrintBuildDiagnostic(*entry, number++);
+        }
+    } else {
+        PrintDiagnostics(completed_, basePath_);
     }
     completed_.clear();
 }

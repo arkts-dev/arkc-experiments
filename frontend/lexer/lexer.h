@@ -357,7 +357,6 @@ private:
     void ScanDotPunctuator(KeywordsUtil &kwu);
     void ScanColonPunctuator();
     bool ScanDollarPunctuator();
-    void ScanAtPunctuator();
 
     void SkipMultiLineComment();
     void ScanBackTick();

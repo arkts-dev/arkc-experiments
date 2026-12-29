@@ -18,9 +18,4 @@ export class Reader {
     overload constructor { fromNumber }
 }
 
-/* @@? 18:13 Error Syntax error ESY0121: Field type annotation expected. */
-/* @@? 18:26 Error Syntax error ESY0228: Unexpected token, expected '('. */
-/* @@? 18:39 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
-/* @@? 18:39 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
-/* @@? 19:1 Error Syntax error ESY0331: Ambient functions, constructors, and methods cannot have bodies. Ambient modules and namespaces can contain only ambient declarations. */
-/* @@? 19:1 Error Syntax error ESY0227: Unexpected token '}'. */
+/* @@? 18:5 Error Syntax error ESY496052: Explicit overload lists are not supported. Declare the overloads with the same name. */

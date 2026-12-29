@@ -253,9 +253,7 @@ void Options::InitializeWarnings()
     if (WasSetEtsWarningsBasePath()) {
         diagnosticEngine_.SetBasePath(GetEtsWarningsBasePath());
     }
-    if (WasSetEtsWarningsDiagnosticFormat() && GetEtsWarningsDiagnosticFormat() == "build-system") {
-        diagnosticEngine_.SetPrinter(std::make_unique<CustomDiagnosticPrinter>());
-    }
+    diagnosticEngine_.SetBuildSystemFormat(GetEtsWarningsDiagnosticFormat() == "build-system");
     std::array<bool, Warnings::COUNT> warningSet {};
     ES2PANDA_ASSERT(Warnings::LAST < Warnings::COUNT);
 

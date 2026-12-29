@@ -16,7 +16,4 @@
 function readNumber(x: int): int { return x; }
 overload read { readNumber }
 
-/* @@? 17:1 Error Semantic error ESE0143: Unresolved reference overload */
-/* @@? 17:10 Error Syntax error ESY0227: Unexpected token 'read'. */
-/* @@? 17:10 Error Semantic error ESE0143: Unresolved reference read */
-/* @@? 17:15 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 17:1 Error Syntax error ESY496052: Explicit overload lists are not supported. Declare the overloads with the same name. */

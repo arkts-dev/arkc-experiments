@@ -20,5 +20,6 @@ namespace MySpace{
     }
 }
 
-/* @@? 18:20 Error Semantic error ESE0083: Native, Abstract and Declare methods cannot have body. */
+/* @@? 18:20 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */
 /* @@? 19:9 Error Semantic error ESE0018: Native and Declare methods should have explicit return type. */
+/* @@? 19:14 Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */

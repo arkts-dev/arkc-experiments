@@ -635,6 +635,9 @@ ir::AstNode *Parser::ParseClassElement(const ArenaVector<ir::AstNode *> &propert
     }
 
     auto [seenStatic, isStepToken, isDefault] = HandleClassElementModifiers(memberModifiers);
+    if (auto *invalid = RejectOverloadList()) {
+        return invalid;
+    }
 
     ir::AstNode *result = nullptr;
     auto delcStartLoc = Lexer()->GetToken().Start();
@@ -1059,7 +1062,9 @@ ir::MethodDefinition *Parser::ParseInterfaceMethod(ir::ModifierFlags flags, ir::
     }
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        if (methodKind == ir::MethodDefinitionKind::SET || methodKind == ir::MethodDefinitionKind::GET) {
+        if (isDeclare) {
+            LogError(diagnostic::IMPLEMENTATION_IN_AMBIENT_CONTEXT);
+        } else if (methodKind == ir::MethodDefinitionKind::SET || methodKind == ir::MethodDefinitionKind::GET) {
             LogError(diagnostic::GETTER_SETTER_NOT_ABSTRACT, {}, startLoc);
         }
         body = ParseBlockStatement();
@@ -1147,6 +1152,9 @@ ir::AstNode *Parser::ParseTypeLiteralOrInterfaceMember()
 
     auto modLoc = Lexer()->GetToken().Start();
     ir::ModifierFlags modifiers = ParseInterfaceMethodModifiers();
+    if (auto *invalid = RejectOverloadList()) {
+        return invalid;
+    }
     char32_t nextCp = Lexer()->Lookahead();
     auto startLoc = Lexer()->GetToken().Start();
     auto readonlyTok = Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_READONLY);

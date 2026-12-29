@@ -1811,6 +1811,32 @@ function probe(receiver: ConstRelationReceiver): void {
     EXPECT_TRUE(checked);
 }
 
+TEST_F(GlobalObjectTypeTest, RejectedOverloadRetainsCompilerFailures)
+{
+    bool checked = false;
+    InitializeChecker("_.ets", "module trial\nlet value = 1\n", [&](public_lib::Context *context) {
+        auto *engine = context->diagnosticEngine;
+        auto *program = context->parserProgram;
+        auto *checker = context->GetChecker();
+        auto range = program->Ast()->Range();
+        engine->ClearDiagnostics();
+        {
+            checker::InferMatchContext trial(checker, range, false);
+            checker->LogError(diagnostic::INVALID_INTRINSIC, {}, range.start);
+            checker->LogError(diagnostic::INVALID_CAST_CONVERSION, {"int", "string"}, range.start);
+            EXPECT_TRUE(trial.HasErrors());
+        }
+        EXPECT_TRUE(engine->GetDiagnosticStorage(util::DiagnosticType::SEMANTIC).empty());
+        auto const &failures = engine->GetDiagnosticStorage(util::DiagnosticType::FATAL);
+        ASSERT_EQ(failures.size(), 1U);
+        EXPECT_EQ(failures.front()->GetId(), diagnostic::INVALID_INTRINSIC.Id());
+        EXPECT_TRUE(engine->CompilationFailed());
+        engine->ClearDiagnostics();
+        checked = true;
+    });
+    EXPECT_TRUE(checked);
+}
+
 TEST_F(GlobalObjectTypeTest, LineWarningSuppressionsPreserveErrorsAndSourceLifetime)
 {
     std::string const source =
@@ -1849,9 +1875,8 @@ TEST_F(GlobalObjectTypeTest, LineWarningSuppressionsPreserveErrorsAndSourceLifet
         EXPECT_TRUE(engine->IsAnyError());
         engine->ClearDiagnostics();
 
-        std::vector<ir::Expression *> args;
         std::string const fragment = "// @SuppressWarnings(\"W369037\")\n1";
-        EXPECT_NE(context->parser->CreateFormattedExpression(fragment, args), nullptr);
+        EXPECT_NE(context->parser->ParseExpressionFragment(fragment), nullptr);
         EXPECT_FALSE(program->IsWarningSuppressed(fragment.find('1'), id));
         EXPECT_TRUE(program->IsWarningSuppressed(first, id));
 
@@ -6356,8 +6381,8 @@ TEST_F(GlobalObjectTypeTest, WarningQueriesDoNotRetainPreviousClassPair)
     auto *unrelated = findClass("E");
     ASSERT_NE(base, nullptr);
     ASSERT_NE(unrelated, nullptr);
-    util::DiagnosticEngine diagnostics;
-    checker::WarningAnalyzer(base, program, Warnings::SUGGEST_FINAL, diagnostics);
+    auto &diagnostics = Checker()->DiagnosticEngine();
+    checker::WarningAnalyzer(Checker(), program, base, Warnings::SUGGEST_FINAL);
     auto methodWarnings = [&]() {
         const auto &warnings = diagnostics.GetDiagnosticStorage(util::DiagnosticType::WARNING);
         return std::count_if(warnings.begin(), warnings.end(), [](const auto &warning) {
@@ -6366,7 +6391,7 @@ TEST_F(GlobalObjectTypeTest, WarningQueriesDoNotRetainPreviousClassPair)
     };
     EXPECT_EQ(methodWarnings(), 0);
     diagnostics.ClearDiagnostics();
-    checker::WarningAnalyzer(unrelated, program, Warnings::SUGGEST_FINAL, diagnostics);
+    checker::WarningAnalyzer(Checker(), program, unrelated, Warnings::SUGGEST_FINAL);
     // B.f overrides A.f, not E.f: the second query must use its own class pair.
     EXPECT_EQ(methodWarnings(), 1);
 }

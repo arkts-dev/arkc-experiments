@@ -94,10 +94,6 @@ syntax:
   id: 102
   message: "The '*' token is not allowed as a selective binding (between braces)."
 
-- name: ASYNC_CONSTRUCTOR
-  id: 200
-  message: "Constructor should not be async."
-
 - name: ASYNC_FLAG_ONLY_FOR_TOP_FUN
   id: 202
   message: "'async' flags must be used for functions only at top-level."
@@ -303,6 +299,10 @@ syntax:
   id: 230
   message: "Expected '{}', got '{}'."
 
+- name: EXPLICIT_OVERLOAD_LIST
+  id: 496052
+  message: "Explicit overload lists are not supported. Declare the overloads with the same name."
+
 - name: EXPLICIT_PARAM_TYPE
   id: 194
   message: "Parameter declaration should have an explicit type annotation."
@@ -422,8 +422,7 @@ syntax:
 
 - name: IMPLEMENTATION_IN_AMBIENT_CONTEXT
   id: 331
-  message: "Ambient functions, constructors, and methods cannot have bodies. Ambient modules and namespaces can contain only
-    ambient declarations."
+  message: "An ambient context allows only declarations without implementations."
 
 - name: IMPLEMENTS_CLAUSE_EMPTY
   id: 185
@@ -469,10 +468,6 @@ syntax:
 - name: INDEX_TYPE_NOT_NUMBER
   id: 18
   message: "Invalid index type '{}' in index signature."
-
-- name: INSERT_NODE_ABSENT
-  id: 10
-  message: "There is no any node to insert at the placeholder position."
 
 - name: INSUFFICIENT_PARAM_IN_ARROW_FUN
   id: 64
@@ -522,10 +517,6 @@ syntax:
   id: 258
   message: "Invalid character escape sequence."
 
-- name: INVALID_CLASS_METHOD
-  id: 13
-  message: "Cannot parse class method definition property."
-
 - name: INVALID_CONSTRUCTOR_MODIFIER
   id: 201
   message: "Only access modifiers and 'native' are allowed on a constructor."
@@ -545,10 +536,6 @@ syntax:
 - name: INVALID_IDENTIFIER_PART
   id: 263
   message: "Invalid identifier part."
-
-- name: INVALID_INSERT_NODE
-  id: 11
-  message: "Inserting node type differs from that required by format specification."
 
 - name: INVALID_LEFT_FOR_IN
   id: 174
@@ -577,14 +564,6 @@ syntax:
 - name: INVALID_LEFT_SITE_OPERATOR
   id: 53
   message: "Invalid left-hand side operator."
-
-- name: INVALID_NODE_NUMBER
-  id: 8
-  message: "Invalid node number in format expression."
-
-- name: INVALID_NODE_TYPE
-  id: 9
-  message: "Invalid node type in format expression."
 
 - name: INVALID_NUM
   id: 249
@@ -1090,7 +1069,12 @@ syntax:
 graveyard:
 - 2
 - 3
+- 8
+- 9
+- 10
+- 11
 - 12
+- 13
 - 14
 - 15
 - 29
@@ -1156,6 +1140,7 @@ graveyard:
 - 187
 - 188
 - 193
+- 200
 - 205
 - 206
 - 208
@@ -1218,3 +1203,4 @@ graveyard:
 - 1024113
 - 1024114
 # See frontend/util/diagnostic/README.md before contributing.
+# See ets_frontend/ets2panda/util/diagnostic/README.md before contributing.

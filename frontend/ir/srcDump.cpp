@@ -281,7 +281,7 @@ static auto AstFromType(Declgen *dg, const checker::Type *type)
     ES2PANDA_ASSERT(type != nullptr);
     auto typeStr = checker::TypePrinter::ToString(type);
     auto *parser = dg->GetCtx()->parser;
-    return parser->CreateFormattedTypeAnnotation(typeStr);
+    return parser->ParseTypeFragment(typeStr);
 }
 
 static std::string ModuleHeader(const parser::Program &program)

@@ -16,4 +16,4 @@
 function foo(p: string): void /* @@ label */{}
 
 
-/* @@@ label Error Semantic error ESE0083: Native, Abstract and Declare methods cannot have body. */
+/* @@@ label Error Syntax error ESY0331: An ambient context allows only declarations without implementations. */

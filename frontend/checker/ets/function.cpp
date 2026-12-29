@@ -1740,11 +1740,20 @@ static bool CheckOverride(Checker *checker, OverrideMap &overrides, Signature co
     return found;
 }
 
-bool Checker::Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const
+Span<ir::ScriptFunction const *const> Checker::OverriddenMethods(ir::ScriptFunction const *derived) const
 {
     auto const &overrides = Queries().overrides_;
     auto it = overrides.find(derived);
-    return it != overrides.end() && std::find(it->second.begin(), it->second.end(), base) != it->second.end();
+    if (it == overrides.end()) {
+        return {};
+    }
+    return Span<ir::ScriptFunction const *const>(it->second);
+}
+
+bool Checker::Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const
+{
+    auto bases = OverriddenMethods(derived);
+    return std::find(bases.begin(), bases.end(), base) != bases.end();
 }
 
 static bool CheckInterfaceOverride(Checker *checker, OverrideMap &overrides, ObjectType *interface,

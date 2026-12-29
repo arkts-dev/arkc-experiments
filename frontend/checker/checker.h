@@ -363,6 +363,7 @@ public:
     static Signature const *GetSignatureFromMethodDefinition(const ir::MethodDefinition *methodDef);
     Signature const *AdjustForTypeParameters(Signature const *source, Signature const *target);
     void CheckOverride(Signature const *signature);
+    Span<ir::ScriptFunction const *const> OverriddenMethods(ir::ScriptFunction const *derived) const;
     bool Overrides(ir::ScriptFunction const *derived, ir::ScriptFunction const *base) const;
     [[nodiscard]] bool IsReturnTypeSubstitutable(Signature const *s1, Signature const *s2);
     void ValidateSignatureAccessibility(ObjectType *callee, Signature const *signature, ir::AstNode const *use,

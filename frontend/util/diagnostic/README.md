@@ -11,7 +11,13 @@ rule, even when two rules produce identical text.
 | `W` | Compiler warnings, including semantic lint |
 | `EP` | Plugin failures and plugin checks on source or runtime signatures |
 | `EAC` | ArkTS project configuration |
-| `F` | Driver, invocation and output failures |
+| `F` | Driver, invocation, output and internal compiler failures |
+
+An expression with invalid source has the checker's error type. A missing
+expression type, an unknown compiler intrinsic or a failed phase contract
+means the compiler broke an invariant. Report the operation and its source
+position when available. Discarding an overload attempt must preserve the
+failure, even when it points inside the argument list.
 
 For example, `ESE0361` means the provider has no export with the requested
 name. `ESE0362` means different declarations claim the same public name.
@@ -23,6 +29,18 @@ implicit arguments, the complete runtime signature can collide even though
 the source signatures are distinct. That case is `EP0001`. `EP0002` reports a
 plugin failure without an earlier error. `EP0003` carries a plugin's rejection
 of a source function or call, at that function or call.
+
+## Source locations
+
+The CLI prints a basename when it identifies a single file in the report.
+When two files share that name, it prints both paths. Use
+`--ets-warnings:base-path=DIR` to show paths relative to a project directory.
+The build-system format keeps the original file paths.
+
+The parser accepts source fragments for declaration printing and tests.
+Lowerings build index methods and default-export bindings directly.
+There is no placeholder syntax in ArkTS. A run of adjacent `@` signs is
+an unexpected token, including inside a type or parameter list.
 
 ## Semantic lint
 
@@ -112,6 +130,6 @@ Use `--warnings-as-errors=true` to fail compilation if any warning remains
 after source suppressions. Both standard library build targets use this flag.
 
 The lexer recognizes the complete directive in single-line comments. Source
-replacement clears the lexical metadata. Formatted AST fragments do not
+replacement clears the lexical metadata. Parsed fragments do not
 contribute directives to their owning source. Keep directives for generated
 stdlib sources in their templates.

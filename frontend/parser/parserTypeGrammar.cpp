@@ -294,6 +294,9 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterfaceBody()
         util::ErrorRecursionGuard infiniteLoopBlocker(Lexer());
 
         ir::AstNode *member = ParseTypeLiteralOrInterfaceMember();
+        if (member->IsEmptyStatement()) {
+            continue;
+        }
         if (member->IsMethodDefinition() && member->AsMethodDefinition()->Function() != nullptr &&
             member->AsMethodDefinition()->Function()->IsOverload() &&
             member->AsMethodDefinition()->Function()->Body() != nullptr) {
@@ -343,11 +346,7 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterface()
         Lexer()->NextToken();  // eat 'override'
     }
 
-    bool const formattedParsing = Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
-                                  Lexer()->Lookahead() == static_cast<char32_t>(ARRAY_FORMAT_NODE);
-
-    ArenaVector<ir::AstNode *> members =
-        !formattedParsing ? ParseTypeLiteralOrInterfaceBody() : std::move(ParseAstNodesArrayFormatPlaceholder());
+    auto members = ParseTypeLiteralOrInterfaceBody();
 
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
         // redundant check since we have the same check
@@ -361,7 +360,7 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterface()
 // NOLINTNEXTLINE(google-default-arguments)
 
 //  Auxiliary method to reduce the size of functions.
-ir::AstNode *Parser::ParseTypeParameterDeclarationImpl(TypeAnnotationParsingOptions *options)
+ir::TSTypeParameterDeclaration *Parser::ParseTypeParameterDeclarationImpl(TypeAnnotationParsingOptions *options)
 {
     ArenaVector<ir::TSTypeParameter *> params(Allocator()->Adapter());
     bool seenDefault = false;
@@ -407,15 +406,7 @@ ir::TSTypeParameterDeclaration *Parser::ParseTypeParameterDeclaration(TypeAnnota
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
     Lexer()->NextToken();  // eat '<'
 
-    ir::AstNode *typeParamDecl;
-
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
-        Lexer()->Lookahead() == static_cast<char32_t>(EXPRESSION_FORMAT_NODE)) {
-        typeParamDecl = ParseTypeParametersFormatPlaceholder();
-    } else {
-        typeParamDecl = ParseTypeParameterDeclarationImpl(options);
-    }
-
+    auto *typeParamDecl = ParseTypeParameterDeclarationImpl(options);
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_GREATER_THAN) {
         if ((*options & TypeAnnotationParsingOptions::REPORT_ERROR) == 0) {
             return nullptr;
@@ -428,10 +419,8 @@ ir::TSTypeParameterDeclaration *Parser::ParseTypeParameterDeclaration(TypeAnnota
 
     if (typeParamDecl != nullptr) {
         typeParamDecl->SetRange({startLoc, endLoc});
-        return typeParamDecl->AsTSTypeParameterDeclaration();
     }
-
-    return nullptr;
+    return typeParamDecl;
 }
 
 std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> Parser::ParseSuperClass()
@@ -500,9 +489,6 @@ ir::Expression *Parser::ParseQualifiedName(ExpressionParseFlags flags)
     ir::Expression *expr = nullptr;
 
     switch (Lexer()->GetToken().Type()) {
-        case lexer::TokenType::PUNCTUATOR_FORMAT:
-            expr = ParseIdentifierFormatPlaceholder(std::nullopt);
-            break;
         case lexer::TokenType::LITERAL_IDENT:
             expr = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
             ES2PANDA_ASSERT(expr != nullptr);
@@ -534,8 +520,6 @@ ir::Expression *Parser::ParseQualifiedReference(ir::Expression *typeName, Expres
             Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
             Lexer()->NextToken();  // eat '*'
             propName = AllocNode<ir::Identifier>(varbinder::Binder::STAR_IMPORT, Allocator());
-        } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT) {
-            propName = ParseIdentifierFormatPlaceholder(std::nullopt);
         } else if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
             LogError(diagnostic::ID_EXPECTED);
             propName = AllocBrokenExpression(Lexer()->GetToken().Loc());
@@ -564,7 +548,7 @@ ir::Expression *Parser::ParseQualifiedReference(ir::Expression *typeName, Expres
 }
 
 //  Auxiliary method to reduce the size of functions.
-ir::AstNode *Parser::ParseTypeParameterInstantiationImpl(TypeAnnotationParsingOptions *options)
+ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiationImpl(TypeAnnotationParsingOptions *options)
 {
     ir::TypeArgumentBuilder params;
 
@@ -624,14 +608,7 @@ ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiation(TypeAn
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
     Lexer()->NextToken();  // eat '<'
 
-    ir::AstNode *typeParamInst;
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_FORMAT &&
-        Lexer()->Lookahead() == static_cast<char32_t>(EXPRESSION_FORMAT_NODE)) {
-        typeParamInst = ParseTypeParametersFormatPlaceholder();
-    } else {
-        typeParamInst = ParseTypeParameterInstantiationImpl(options);
-    }
-
+    auto *typeParamInst = ParseTypeParameterInstantiationImpl(options);
     if (inPotentialNewArray) {
         *options |= TypeAnnotationParsingOptions::POTENTIAL_NEW_ARRAY;
     }
@@ -647,10 +624,8 @@ ir::TSTypeParameterInstantiation *Parser::ParseTypeParameterInstantiation(TypeAn
     }
     if (typeParamInst != nullptr) {
         typeParamInst->SetRange({startLoc, endLoc});
-        return typeParamInst->AsTSTypeParameterInstantiation();
     }
-
-    return nullptr;
+    return typeParamInst;
 }
 
 void Parser::ConvertThisKeywordToIdentIfNecessary()
