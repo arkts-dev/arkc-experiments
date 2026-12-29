@@ -185,6 +185,12 @@ ir::Statement *Parser::ParseTopLevelDeclStatement(StatementParsingFlags flags)
         }
         case lexer::TokenType::KEYW_CONST:
             memberModifiers |= ir::ModifierFlags::CONST;
+            if (InAmbientContext() && (memberModifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0U &&
+                (GetContext().Status() & ParserStatus::IN_NAMESPACE) == 0U) {
+                result = ParseVariableDeclaration(VariableParsingFlags::CONST | VariableParsingFlags::DEFAULT_EXPORT);
+                ConsumeSemicolon(result);
+                break;
+            }
             [[fallthrough]];
         case lexer::TokenType::KEYW_LET:
             result = ParseStatement(flags);

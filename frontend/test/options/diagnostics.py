@@ -189,6 +189,16 @@ def check_export_clients(root):
     check("forward", 'export { default, A as D } from "./origin"', both)
     check("renamed", 'export { default as D } from "./origin"', 'import { D } from "./TARGET"\nlet a = new D()')
     check("constant", 'export default 5', 'import five from "./TARGET"\nlet n: int = five')
+    for file, statement, expected in [
+        ("impl.ets", "export default const: int", "ESY0224"),
+        ("ordinary.d.ets", "export const: int", "ESY0224"),
+        ("nested.d.ets", "namespace N { export default const: int }", "ESY0224"),
+        ("init.d.ets", "export default const: int = 1", "ESY125125"),
+        ("list.d.ets", "export default const: int, n: int", "ESE0374"),
+        ("type.d.ets", "export default const: ;", "ESY0138"),
+    ]:
+        output = compile_source(root / file, statement)
+        assert codes(output) == [expected] and "gensym" not in output, output
     check("different", 'export default function foo(): int { return 7 }\n'
           'let msg: string = "hello"\nexport { msg as foo }',
           'import f, { foo } from "./TARGET"\nlet text: string = foo\nlet action: int = f()')

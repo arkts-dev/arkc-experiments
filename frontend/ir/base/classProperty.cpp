@@ -235,10 +235,13 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
     if (dumper->IsDeclgen() && !(ir::IsExported(this) || ir::IsDefaultExported(this) || (!isNamespaceTransformed && !HasAnyModifier(ir::ModifierFlags::PRIVATE)))) {
         return;
     }
-    // The export clause carries the expression. Its backing field has a
-    // compiler-only name and is recreated when reading the declaration.
     if (dumper->IsDeclgen() && compiler::HasGlobalClassParent(this) &&
         Id()->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
+        // Publish the type without exposing the initializer or its private dependencies.
+        dumper->Add("export default const");
+        DumpCheckerTypeForDeclGen(dumper);
+        dumper->Add(";");
+        dumper->SetDefaultExport();
         return;
     }
     if (dumper->IsDeclgen() && RegisterUnexportedForDeclGen(dumper)) {

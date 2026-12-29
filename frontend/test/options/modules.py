@@ -40,6 +40,33 @@ def execute(entry, *libraries, expected="ready\n25 13"):
     assert output.strip() == expected, output
 
 
+# The consumer sees the type of the default value, without its initializer.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    args = [compiler, "--extension=ets", f"--arktsconfig={base_config}", "--warnings-as-errors"]
+    provider, library = root / "lib.ets", root / "lib.abc"
+    entry, app = root / "client.ets", root / "client.abc"
+    api = root / "api.d.ets"
+    provider.write_text("""module lib
+export class Item { n: int = 73 }
+function make(): Item { return new Item() }
+export default (make())
+""")
+    run(*args, provider, f"--output={library}", "--generate-decl:enabled", f"--generate-decl:path={api}")
+    text = api.read_text()
+    assert "export default const: Item;" in text and "gensym" not in text and "make" not in text, text
+    provider.unlink()
+    entry.write_text("""module app
+import item, { Item } from "./api"
+function main(): void {
+    let value: Item = item
+    console.log(value.n)
+}
+""")
+    run(*args, entry, f"--output={app}")
+    execute(app, library, expected="73")
+
+
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
     entry, app = root / "app.ets", root / "app.abc"

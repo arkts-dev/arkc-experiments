@@ -38,7 +38,8 @@ enum class VariableParsingFlags : uint32_t {
     VAR = 1U << 3U,
     LET = 1U << 4U,
     CONST = 1U << 5U,
-    IN_FOR = 1U << 6U
+    IN_FOR = 1U << 6U,
+    DEFAULT_EXPORT = 1U << 7U
 };
 
 enum class ExpressionParseFlags : uint32_t {

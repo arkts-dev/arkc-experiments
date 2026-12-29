@@ -13,7 +13,10 @@
  * limitations under the License.
  */
 
+#include "generated/signatures.h"
 #include "ir/annotationAllowed.h"
+#include "ir/expressions/identifier.h"
+#include "ir/typeNode.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/srcDump.h"
@@ -109,6 +112,15 @@ void VariableDeclaration::Dump(ir::AstDumper *dumper) const
 void VariableDeclaration::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
+    if (Declarators().size() == 1 && Declarators().front()->Id()->IsIdentifier()) {
+        auto *id = Declarators().front()->Id()->AsIdentifier();
+        if (id->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY && id->TypeAnnotation() != nullptr) {
+            dumper->Add("export default const: ");
+            id->TypeAnnotation()->Dump(dumper);
+            dumper->Add(";");
+            return;
+        }
+    }
 
     switch (Kind()) {
         case VariableDeclarationKind::CONST:

@@ -1550,8 +1550,14 @@ ir::Expression *Parser::ParseVariableDeclaratorKey(VariableParsingFlags flags)
 {
     ir::Expression *init = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
-        LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {":"});
-        init = AllocBrokenExpression(Lexer()->GetToken().Loc());
+        if ((flags & VariableParsingFlags::DEFAULT_EXPORT) != 0U) {
+            // A declaration of an anonymous default has no source-level binding.
+            init = AllocNode<ir::Identifier>(compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, Allocator());
+            init->SetRange(Lexer()->GetToken().Loc());
+        } else {
+            LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {":"});
+            init = AllocBrokenExpression(Lexer()->GetToken().Loc());
+        }
     } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
         init = ParseArrayOrDestructuringExpression(ExpressionParseFlags::MUST_BE_PATTERN);
     } else {
@@ -1593,7 +1599,11 @@ ir::VariableDeclarator *Parser::ParseVariableDeclaratorInitializer(ir::Expressio
     lexer::SourcePosition endLoc = initializer->End();
 
     if (InAmbientContext() && !init->IsBrokenExpression()) {
-        LogError(diagnostic::AMBIENT_INITIALIZER, {init->AsIdentifier()->Name()}, initializer->Start());
+        auto name = init->AsIdentifier()->Name();
+        if (name == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
+            name = util::StringView("default");
+        }
+        LogError(diagnostic::AMBIENT_INITIALIZER, {name}, initializer->Start());
     }
 
     auto *declarator = AllocNode<ir::VariableDeclarator>(GetFlag(flags), init, initializer);
