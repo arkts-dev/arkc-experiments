@@ -16,6 +16,7 @@
 #include "checker/types/type.h"
 #include "classProperty.h"
 #include "compiler/lowering/util.h"
+#include "generated/signatures.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
@@ -232,6 +233,12 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
         Parent()->IsClassDefinition() && Parent()->AsClassDefinition()->IsNamespaceTransformed();
     // For declgen dump only if explicitly marked as export or it is public property of class (not namespace or module)
     if (dumper->IsDeclgen() && !(ir::IsExported(this) || ir::IsDefaultExported(this) || (!isNamespaceTransformed && !HasAnyModifier(ir::ModifierFlags::PRIVATE)))) {
+        return;
+    }
+    // The export clause carries the expression. Its backing field has a
+    // compiler-only name and is recreated when reading the declaration.
+    if (dumper->IsDeclgen() && compiler::HasGlobalClassParent(this) &&
+        Id()->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
         return;
     }
     if (dumper->IsDeclgen() && RegisterUnexportedForDeclGen(dumper)) {

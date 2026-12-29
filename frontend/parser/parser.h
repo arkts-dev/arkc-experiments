@@ -273,7 +273,6 @@ private:
     ir::TemplateLiteral *ParseTemplateLiteral();
     ir::Expression *ParseLeftHandSideExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     void ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, ir::ImportKinds kind);
-    ir::StringLiteral *ParseFromClause(bool requireFrom = true);
 
     ir::BooleanLiteral *ParseBooleanLiteral();
     ir::NullLiteral *ParseNullLiteral();
@@ -307,7 +306,6 @@ private:
 
     ir::Identifier *ParseNamedImport(lexer::Token *importedToken);
     void ConsumeSemicolon(ir::Statement *statement);
-    ir::ExportNamedDeclaration *ParseExportNamedSpecifiers(const lexer::SourcePosition &startLoc);
     ir::Statement *ParseVariableDeclaration(VariableParsingFlags flags = VariableParsingFlags::NO_OPTS);
     void CheckRestrictedBinding();
     void CheckRestrictedBinding(lexer::TokenType keywordType);
@@ -597,11 +595,10 @@ private:
                                                  const lexer::SourcePosition &startLoc,
                                                  const ir::ModifierFlags &modifiers);
     ArenaVector<ir::Statement *> ParseTopLevelDeclaration();
-    bool IsDefaultExport();
-    void ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result);
+    bool ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result);
     bool ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,
                               ArenaVector<ir::ExportSpecifier *> *resultExportDefault);
-    ExportSpecifiers ParseExportNamedSpecifiers(ir::ImportKinds exportKind);
+    ExportSpecifiers ParseExportNamedSpecifiers(ir::ImportKinds exportKind, const lexer::SourcePosition &start);
     ir::ExportNamedDeclaration *ParseSingleExport(ir::ModifierFlags modifiers);
     ir::ExportNamedDeclaration *ParseSingleExportForAnonymousConst(ir::ModifierFlags modifiers);
     void ParseImportDeclarations(ArenaVector<ir::Statement *> &statements);
@@ -702,7 +699,6 @@ private:
     ir::AstNode *ParseAnnotationsInInterfaceBody();
     void ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, bool isReExport = false);
     void CheckModuleAsModifier();
-    bool IsModuleAsModifier();
     bool IsFixedArrayTypeNode(ir::AstNode *node);
     ir::Expression *ParseFunctionParameterExpression(ir::AnnotatedExpression *paramIdent, bool isOptional);
     std::pair<ir::Expression *, std::string> TypeAnnotationValue(ir::TypeNode *typeAnnotation);

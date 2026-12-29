@@ -18,4 +18,4 @@ export {MyAnno as /* @@ label */NA}
 @interface MyAnno{} 
 
 
-/* @@@ label Error Syntax error ESY0280: Can not rename annotation 'MyAnno' in export or import statements. */
+/* @@@ label Error Semantic error ESE0357: Cannot rename annotation 'MyAnno' in an import or export. */

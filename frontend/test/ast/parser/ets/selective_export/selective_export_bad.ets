@@ -20,4 +20,4 @@ function bar(): int {
 }
 
 
-/* @@@ label Error Syntax error ESY0279: Cannot find name 'foo' to export. */
+/* @@@ label Error Semantic error ESE293854: Cannot find name 'foo' to export. */

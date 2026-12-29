@@ -16,4 +16,4 @@
 /* @@ label */import {MyAnno as NA} from "./annotation_export"
 
 
-/* @@@ label Error Semantic error ESE0357: Can not rename annotation 'MyAnno' in export or import statements. */
+/* @@@ label Error Semantic error ESE0357: Cannot rename annotation 'MyAnno' in an import or export. */

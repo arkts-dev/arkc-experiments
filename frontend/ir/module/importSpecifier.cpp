@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
 #include "importSpecifier.h"
@@ -51,7 +52,14 @@ void ImportSpecifier::Dump(ir::AstDumper *dumper) const
 
 void ImportSpecifier::Dump(ir::SrcDumper *dumper) const
 {
-    imported_->Dump(dumper);
+    if (imported_->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
+        dumper->Add("default");
+        if (local_ != nullptr && local_->Name() == imported_->Name()) {
+            return;
+        }
+    } else {
+        imported_->Dump(dumper);
+    }
     if (local_ != nullptr) {
         dumper->Add(" as ");
         local_->Dump(dumper);

@@ -14,18 +14,13 @@
  */
 
 namespace NS {
+    let n: number = 1
     static {
-        /* @@ label1 */throw new Error();
-
-        try {/* @@ label2 */throw new Error()}
-        finally {/* @@ label3 */throw new Error()}
-
-        try {throw new Error()}
-        catch(e) {/* @@ label4 */throw new Error()}
+        n = 2;
+    }
+    /* @@ label */static {
+        n = 3
     }
 }
 
-/* @@@ label1 Error SyntaxError: Unhandled throw statement.  */
-/* @@@ label2 Error SyntaxError: Unhandled throw statement.  */
-/* @@@ label3 Error SyntaxError: Unhandled throw statement.  */
-/* @@@ label4 Error SyntaxError: Unhandled throw statement.  */
+/* @@@ label Error Syntax error ESY0034: Only one static block is allowed in one namespace or class. */

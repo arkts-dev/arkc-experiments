@@ -15,3 +15,5 @@
 
 export interface I {}
 export type {/* @@ label */I}
+
+/* @@@ label Warning Warning W0073: Duplicate export of 'I'. */

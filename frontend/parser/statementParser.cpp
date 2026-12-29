@@ -1290,60 +1290,6 @@ ir::Identifier *Parser::ParseNamedExport(lexer::Token *exportedToken)
     return exported;
 }
 
-ir::ExportNamedDeclaration *Parser::ParseExportNamedSpecifiers(const lexer::SourcePosition &startLoc)
-{
-    lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat `{` character
-
-    ArenaVector<ir::ExportSpecifier *> specifiers(Allocator()->Adapter());
-    lexer::SourcePosition endPos;
-
-    ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
-        [this, &specifiers](bool &) {
-            if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-                // test exists for ts extension only
-                LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
-            }
-
-            lexer::Token localToken = lexer_->GetToken();
-            auto *local = AllocNode<ir::Identifier>(lexer_->GetToken().Ident(), Allocator());
-            local->SetRange(lexer_->GetToken().Loc());
-
-            lexer_->NextToken();  // eat local name
-
-            ir::Identifier *exported = nullptr;
-
-            if (IsModuleAsModifier()) {
-                lexer_->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);  // eat `as` literal
-                exported = ParseNamedExport(&lexer_->GetToken());
-                lexer_->NextToken();  // eat exported name
-            } else {
-                exported = ParseNamedExport(&localToken);
-            }
-
-            if (exported != nullptr) {  // Error processing.
-                auto *specifier = AllocNode<ir::ExportSpecifier>(local, exported);
-                specifier->SetRange({local->Start(), exported->End()});
-                specifiers.push_back(specifier);
-            }
-            return true;
-        },
-        &endPos, ParseListOptions::ALLOW_TRAILING_SEP);
-
-    ir::StringLiteral *source = nullptr;
-
-    if (lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_FROM) {
-        source = ParseFromClause();
-    }
-
-    auto *exportDeclaration = AllocNode<ir::ExportNamedDeclaration>(Allocator(), source, std::move(specifiers));
-    ES2PANDA_ASSERT(exportDeclaration != nullptr);
-    exportDeclaration->SetRange({startLoc, endPos});
-    ConsumeSemicolon(exportDeclaration);
-
-    return exportDeclaration;
-}
-
 ir::Identifier *Parser::ParseNamedImport(lexer::Token *importedToken)
 {
     if (importedToken->Type() != lexer::TokenType::LITERAL_IDENT) {
@@ -1359,34 +1305,6 @@ ir::Identifier *Parser::ParseNamedImport(lexer::Token *importedToken)
     local->SetRange(importedToken->Loc());
 
     return local;
-}
-
-ir::StringLiteral *Parser::ParseFromClause(bool requireFrom)
-{
-    if (lexer_->GetToken().KeywordType() != lexer::TokenType::KEYW_FROM) {
-        // unexpected_token_5.ts
-        if (requireFrom) {
-            LogExpectedToken(lexer::TokenType::KEYW_FROM);
-            lexer_->NextToken();  // eat `from` literal
-        }
-    } else {
-        lexer_->NextToken();  // eat `from` literal
-    }
-
-    if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_STRING) {
-        // test exists for ts extension only
-        LogExpectedToken(lexer::TokenType::LITERAL_STRING);
-        lexer_->GetToken().SetTokenType(lexer::TokenType::LITERAL_STRING);
-        lexer_->GetToken().SetTokenStr(ERROR_LITERAL);
-    }
-
-    auto *source = AllocNode<ir::StringLiteral>(lexer_->GetToken().String());
-    ES2PANDA_ASSERT(source != nullptr);
-    source->SetRange(lexer_->GetToken().Loc());
-
-    lexer_->NextToken();
-
-    return source;
 }
 
 ir::Statement *Parser::AllocBrokenStatement(const lexer::SourcePosition &pos)

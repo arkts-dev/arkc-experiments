@@ -19,5 +19,5 @@ namespace NS {
 
 NS.baz();
 
-/* @@? 17:14 Error Syntax error ESY0279: Cannot find name 'baz' to export. */
+/* @@? 17:14 Error Semantic error ESE293854: Cannot find name 'baz' to export. */
 /* @@? 20:4 Error Semantic error ESE0087: Property 'baz' does not exist on type 'NS' */

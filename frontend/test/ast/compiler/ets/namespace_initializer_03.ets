@@ -15,9 +15,17 @@
 
 namespace NS {
     static {
-        /* @@ label */return /* @@ label2 */1;
+        /* @@ label1 */throw new Error();
+
+        try {/* @@ label2 */throw new Error()}
+        finally {/* @@ label3 */throw new Error()}
+
+        try {throw new Error()}
+        catch(e) {/* @@ label4 */throw new Error()}
     }
 }
 
-/* @@@ label Error SyntaxError: return keyword should be used in function body.  */
-/* @@@ label2 Error TypeError: All return statements in the function should be empty or have a value.  */
+/* @@@ label1 Error Semantic error ESE293855: A throw in a namespace initializer must be caught. */
+/* @@@ label2 Error Semantic error ESE293855: A throw in a namespace initializer must be caught. */
+/* @@@ label3 Error Semantic error ESE293855: A throw in a namespace initializer must be caught. */
+/* @@@ label4 Error Semantic error ESE293855: A throw in a namespace initializer must be caught. */

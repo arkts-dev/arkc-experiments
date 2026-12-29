@@ -15,3 +15,5 @@
 
 export type class A {}
 export type {/* @@ label */A}
+
+/* @@@ label Warning Warning W0073: Duplicate export of 'A'. */

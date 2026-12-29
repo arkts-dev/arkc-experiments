@@ -22,6 +22,7 @@
 #include "ir/base/classProperty.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
+#include "ir/module/exportSpecifier.h"
 #include "ir/module/importDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -31,6 +32,8 @@
 #include "public/public.h"
 #include "srcDump.h"
 #include "util/helpers.h"
+
+#include <set>
 
 namespace ark::es2panda::ir {
 
@@ -167,12 +170,47 @@ void SrcDumper::DumpExports(const parser::Program &program)
     if (dg_ == nullptr) {
         return;
     }
-    for (auto *declaration : program.Exports().declarations) {
-        if (declaration->HasDumpData(HasDefaultExport())) {
-            ss_ << '\n';
-            declaration->Dump(this);
-            ss_ << ';';
+    // A local declaration already prints its named export. Lists still need
+    // to publish aliases, imported bindings and the second name of a default.
+    std::set<util::StringView> emitted;
+    for (auto *clause : program.Exports().named.clauses) {
+        if (!clause->IsExportNamedDeclaration()) {
+            continue;
         }
+        bool first = true;
+        for (auto *spec : clause->AsExportNamedDeclaration()->Specifiers()) {
+            auto source = spec->Exported()->Name();
+            auto name = spec->Local()->Name();
+            bool isDefault = spec->IsDefaultExport() || ir::IsDefaultExported(clause);
+            if (isDefault) {
+                if (HasDefaultExport()) {
+                    continue;
+                }
+            } else {
+                auto const &alias = program.Exports().aliases.at(name);
+                if ((source == name && alias.importSpecifier == nullptr) || !emitted.insert(name).second) {
+                    continue;
+                }
+            }
+            ss_ << (first ? "\nexport { " : ", ");
+            first = false;
+            if (isDefault && !spec->IsDefaultExport()) {
+                spec->Exported()->Dump(this);
+                ss_ << " as default";
+            } else {
+                spec->Dump(this);
+            }
+            if (isDefault) {
+                SetDefaultExport();
+            }
+        }
+        if (!first) {
+            ss_ << " };";
+        }
+    }
+    auto name = program.Exports().defaultName;
+    if (!HasDefaultExport() && !name.Empty()) {
+        ss_ << "\nexport { " << name << " as default };";
     }
 }
 

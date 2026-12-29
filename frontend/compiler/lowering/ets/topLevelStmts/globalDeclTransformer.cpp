@@ -32,7 +32,6 @@
 #include "ir/statements/emptyStatement.h"
 #include "ir/statements/expressionStatement.h"
 #include "ir/statements/functionDeclaration.h"
-#include "ir/statements/tryStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "util/helpers.h"
@@ -164,41 +163,11 @@ void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *va
     }
 }
 
-static bool IsFinalBlockOfTryStatement(ir::AstNode const *node)
-{
-    if (!node->IsBlockStatement() || node->Parent() == nullptr) {
-        return false;
-    }
-
-    auto parent = node->Parent();
-    return parent->IsTryStatement() && (parent->AsTryStatement()->FinallyBlock() == node);
-}
-
 void GlobalDeclTransformer::VisitClassStaticBlock(ir::ClassStaticBlock *classStaticBlock)
 {
-    auto containUnhandledThrow = [&](ir::AstNode *ast) {
-        if (!ast->IsThrowStatement()) {
-            return;
-        }
-
-        auto const *parent = ast->Parent();
-        while (parent != nullptr) {
-            if (parent->IsTryStatement() && !parent->AsTryStatement()->CatchClauses().empty()) {
-                return;
-            }
-
-            if (parent->IsCatchClause() || IsFinalBlockOfTryStatement(parent)) {
-                break;
-            }
-            parent = parent->Parent();
-        }
-        parser_->LogError(diagnostic::UNHANDLED_THROW_IN_INITIALIZER, {}, ast->Start());
-    };
-
-    ES2PANDA_ASSERT((classStaticBlock->Function()->Flags() & ir::ScriptFunctionFlags::STATIC_BLOCK) != 0);
-    classStaticBlock->IterateRecursivelyPostorder(containUnhandledThrow);
+    ES2PANDA_ASSERT(classStaticBlock->Function()->IsStaticBlock());
     if (currentModule_->IsNamespace() && blocks_.size() == 1) {
-        parser_->LogError(diagnostic::MULTIPLE_STATIC_BLOCK, {}, blocks_.front()->Start());
+        parser_->LogError(diagnostic::MULTIPLE_STATIC_BLOCK, {}, classStaticBlock->Start());
     }
     blocks_.emplace_back(classStaticBlock);
 }

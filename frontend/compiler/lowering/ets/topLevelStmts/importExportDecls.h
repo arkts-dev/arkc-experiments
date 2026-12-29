@@ -30,11 +30,12 @@ public:
     explicit ImportExportDecls(public_lib::Context *ctx) : parser_(ctx->parser), ctx_(ctx) {}
 
     void HandleGlobalStmts(parser::Program *program);
+    void HandleNamespace(parser::Program *program, ir::Module *ns, ir::ClassDefinition *owner);
 
 private:
     void ProcessScope(ir::Module *module);
     void AddAlias(util::StringView name, const ir::Identifier *local, const ir::AstNode *declaration);
-    void VerifyExports();
+    void MarkExports();
 
     void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl) override;
     void VisitVariableDeclaration(ir::VariableDeclaration *varDecl) override;

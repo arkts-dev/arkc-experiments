@@ -17,6 +17,7 @@
 #include "generated/diagnostic.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
+#include "generated/signatures.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/ets/destructuring.h"
 #include "ir/ets/module.h"
@@ -25,7 +26,6 @@
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
-#include "ir/module/importDefaultSpecifier.h"
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/module/importSpecifier.h"
 #include "ir/statement.h"
@@ -84,21 +84,28 @@ static void MergeNamespaces(ir::Module *module, public_lib::Context *ctx)
 
 void ImportExportDecls::AddAlias(util::StringView name, const ir::Identifier *local, const ir::AstNode *declaration)
 {
-    auto [it, inserted] = exports_.aliases.emplace(name, parser::ModuleExports::Alias {local->Name(), declaration});
-    if (inserted) {
-        return;
+    // A name can have several spellings for the same binding. Index its first
+    // occurrence for lookup. The binder validates all claims after imports bind.
+    exports_.aliases.try_emplace(name, parser::ModuleExports::Alias {local->Name(), declaration});
+}
+
+static bool ExportsDefault(const ir::Statement *statement)
+{
+    if (ir::IsDefaultExported(statement)) {
+        return true;
     }
-    // Two forwarding declarations can reach the same binding under different
-    // names, or different bindings under the same name. The binder compares them.
-    if (declaration->IsResolvedImportDeclaration() && it->second.declaration->IsResolvedImportDeclaration()) {
-        return;
+    if (statement->IsExportNamedDeclaration()) {
+        auto const &specs = statement->AsExportNamedDeclaration()->Specifiers();
+        return std::any_of(specs.begin(), specs.end(), [](auto *spec) { return spec->IsDefault(); });
     }
-    if (it->second.local == local->Name()) {
-        parser_->DiagnosticEngine().LogDiagnostic(diagnostic::DUPLICATE_EXPORT_ALIASES, util::DiagnosticMessageParams {name},
-                                                  local->Start());
-    } else {
-        parser_->LogError(diagnostic::CANNOT_EXPORT_DIFFERENT_OBJECTS_WITH_SAME_NAME, {name.Mutf8()}, local->Start());
+    if (statement->IsReExportDeclaration()) {
+        auto const &specs = statement->AsReExportDeclaration()->GetResolvedImportDeclarations()->Specifiers();
+        return std::any_of(specs.begin(), specs.end(), [](auto *spec) {
+            return spec->IsImportSpecifier() &&
+                   spec->AsImportSpecifier()->Local()->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
+        });
     }
+    return false;
 }
 
 void ImportExportDecls::ProcessScope(ir::Module *module)
@@ -106,15 +113,12 @@ void ImportExportDecls::ProcessScope(ir::Module *module)
     MergeNamespaces(module, ctx_);
     bool hasDefault = false;
     for (auto *stmt : module->Statements()) {
-        if (stmt->HasAnyModifier(ir::ModifierFlags::DEFAULT_EXPORT)) {
+        if (ExportsDefault(stmt)) {
             if (hasDefault) {
                 parser_->DiagnosticEngine().LogDiagnostic(diagnostic::MULTIPLE_DEFAULT_EXPORTS,
                                                           util::DiagnosticMessageParams {}, stmt->Start());
             }
             hasDefault = true;
-        }
-        if (stmt->IsModule()) {
-            ImportExportDecls(ctx_).ProcessScope(stmt->AsModule());
         }
         stmt->Accept(this);
         if (stmt->IsReExportDeclaration()) {
@@ -122,7 +126,7 @@ void ImportExportDecls::ProcessScope(ir::Module *module)
             if (!import->IsValid()) {
                 continue;
             }
-            exports_.reExports.push_back(stmt->AsReExportDeclaration());
+            exports_.named.clauses.push_back(stmt);
             for (auto *spec : import->Specifiers()) {
                 if (spec->IsImportSpecifier()) {
                     auto *item = spec->AsImportSpecifier();
@@ -131,12 +135,14 @@ void ImportExportDecls::ProcessScope(ir::Module *module)
                     auto *local = spec->AsImportNamespaceSpecifier()->Local();
                     if (!local->Name().Empty()) {
                         AddAlias(local->Name(), local, spec);
+                    } else {
+                        exports_.wildcards.push_back(import);
                     }
                 }
             }
         }
     }
-    VerifyExports();
+    MarkExports();
     if (hasDefault) {
         for (auto const &[name, node] : fieldMap_) {
             if (ir::IsDefaultExported(node) ||
@@ -154,6 +160,12 @@ void ImportExportDecls::HandleGlobalStmts(parser::Program *program)
     program->SetExports(std::move(exports_));
 }
 
+void ImportExportDecls::HandleNamespace(parser::Program *program, ir::Module *ns, ir::ClassDefinition *owner)
+{
+    ProcessScope(ns);
+    program->RecordNamespaceExports(owner, std::move(exports_.named));
+}
+
 void ImportExportDecls::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl)
 {
     fieldMap_.emplace(funcDecl->Function()->Id()->Name(), funcDecl->Function());
@@ -162,6 +174,10 @@ void ImportExportDecls::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDe
 void ImportExportDecls::VisitVariableDeclaration(ir::VariableDeclaration *varDecl)
 {
     for (auto *decl : varDecl->Declarators()) {
+        if (ir::IsDefaultExported(varDecl) && decl != varDecl->Declarators().front()) {
+            parser_->DiagnosticEngine().LogDiagnostic(diagnostic::MULTIPLE_DEFAULT_EXPORTS,
+                                                      util::DiagnosticMessageParams {}, decl->Start());
+        }
         auto *id = decl->Id();
         if (id->IsIdentifier()) {
             fieldMap_.emplace(id->AsIdentifier()->Name(), decl);
@@ -214,18 +230,11 @@ void ImportExportDecls::VisitModule(ir::Module *etsModule)
 
 void ImportExportDecls::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl)
 {
-    if (exportDecl->Specifiers().empty()) {
-        parser_->LogError(diagnostic::EMPTY_EXPORT_SPECIFIER_LIST, {}, exportDecl->Start());
-        return;
-    }
-
-    exports_.declarations.push_back(exportDecl);
+    exports_.named.clauses.push_back(exportDecl);
     for (auto *spec : exportDecl->Specifiers()) {
-        if (ir::IsDefaultExported(exportDecl) && spec != exportDecl->Specifiers().front()) {
-            parser_->LogError(diagnostic::EXPORT_DEFAULT_WITH_MUPLTIPLE_SPECIFIER, {}, exportDecl->Start());
-            break;
-        }
-        AddAlias(spec->Local()->Name(), spec->Exported(), exportDecl);
+        bool isDefault = spec->IsDefault() || ir::IsDefaultExported(exportDecl);
+        auto name = isDefault ? compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY : spec->Local()->Name();
+        AddAlias(name, spec->Exported(), exportDecl);
     }
 }
 
@@ -234,13 +243,18 @@ void ImportExportDecls::VisitResolvedImportDeclaration(ir::ResolvedImportDeclara
     for (auto *spec : importDecl->Specifiers()) {
         if (auto *local = ir::ImportBinding(spec); local != nullptr) {
             imports_.emplace(local->Name(), spec);
+            // Namespace imports create a local declaration. Named imports
+            // share the source variable and must leave its visibility alone.
+            if (spec->IsImportNamespaceSpecifier()) {
+                fieldMap_.emplace(local->Name(), spec);
+            }
         }
     }
 }
 
 static bool HasDirectExport(const ir::AstNode *node)
 {
-    if (ir::IsExported(node) || ir::IsDefaultExported(node)) {
+    if (ir::IsExported(node)) {
         return true;
     }
     // A modifier on the whole statement applies to each of its bindings.
@@ -250,38 +264,38 @@ static bool HasDirectExport(const ir::AstNode *node)
     return node->IsVariableDeclarator() && ir::IsExported(node->Parent());
 }
 
-void ImportExportDecls::VerifyExports()
+void ImportExportDecls::MarkExports()
 {
-    for (auto *declaration : exports_.declarations) {
-        for (auto *spec : declaration->Specifiers()) {
-            auto name = spec->Local()->Name();
+    // Capture written modifiers before an export list adds visibility.
+    for (auto &[name, entry] : exports_.aliases) {
+        auto field = fieldMap_.find(name);
+        if (field != fieldMap_.end() && HasDirectExport(field->second)) {
+            exports_.named.direct.push_back(name);
+        }
+        if (entry.declaration->IsExportNamedDeclaration()) {
+            auto imported = imports_.find(entry.local);
+            if (imported != imports_.end()) {
+                entry.importSpecifier = imported->second;
+            }
+        }
+    }
+    for (auto *clause : exports_.named.clauses) {
+        if (!clause->IsExportNamedDeclaration()) {
+            continue;
+        }
+        for (auto *spec : clause->AsExportNamedDeclaration()->Specifiers()) {
             auto local = spec->Exported()->Name();
-            auto start = spec->Local()->Start();
             auto field = fieldMap_.find(local);
             if (field == fieldMap_.end()) {
-                auto imported = imports_.find(local);
-                if (imported == imports_.end()) {
-                    parser_->LogError(diagnostic::CAN_NOT_FIND_NAME_TO_EXPORT, {local}, start);
-                } else if (!imported->second->IsImportNamespaceSpecifier()) {
-                    exports_.aliases.at(name).importSpecifier = imported->second;
-                }
                 continue;
             }
-
-            auto *node = field->second;
-            if (name == local) {
-                node->AddModifiers(ir::IsDefaultExported(declaration) ? ir::ModifierFlags::DEFAULT_EXPORT
-                                                                      : ir::ModifierFlags::EXPORT);
-                continue;
+            if (spec->IsDefault() || ir::IsDefaultExported(clause)) {
+                field->second->AddModifiers(ir::ModifierFlags::DEFAULT_EXPORT);
+            } else if (spec->Local()->Name() != local) {
+                field->second->AddModifiers(ir::ModifierFlags::EXPORT_WITH_ALIAS);
+            } else {
+                field->second->AddModifiers(ir::ModifierFlags::EXPORT);
             }
-            if (node->IsAnnotationDeclaration()) {
-                parser_->LogError(diagnostic::CAN_NOT_RENAME_ANNOTATION, {local}, start);
-            }
-            auto other = fieldMap_.find(name);
-            if (other != fieldMap_.end() && HasDirectExport(other->second)) {
-                parser_->LogError(diagnostic::DUPLICATE_EXPORT_NAME, {name.Mutf8()}, start);
-            }
-            node->AddModifiers(ir::ModifierFlags::EXPORT_WITH_ALIAS);
         }
     }
 }

@@ -56,9 +56,8 @@ cases:
       - 'const NUM: int = 445'
     export_ex:
       - 'type {NUM, NUM as V}'
-  - description: '7. Duplicated export type. Class. With AS DEFAULT. Expect warning.'
+  - description: '7. Export a class under its own name and as the default.'
     data:
       - 'class D {}'
     export_ex:
       - 'type {D, D as default}'
-    expected_out: "Warning W0073: Duplicate export of 'D'."

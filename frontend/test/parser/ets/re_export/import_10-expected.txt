@@ -262,4 +262,4 @@
     }
   }
 }
-[re_export_4.ets:17:1] Semantic error ESE0362: Ambiguous export 'foo'
+[re_export_4.ets:17:9] Semantic error ESE0362: Different declarations are exported as 'foo'.

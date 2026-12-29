@@ -5870,12 +5870,37 @@ checker::Type *NodeChecker::Check(ir::SwitchStatement *st)
     return nullptr;
 }
 
+static bool EscapesNamespaceInitializer(const ir::ThrowStatement *statement)
+{
+    auto *child = static_cast<const ir::AstNode *>(statement);
+    for (auto *parent = child->Parent(); parent != nullptr; child = parent, parent = parent->Parent()) {
+        if (parent->IsScriptFunction()) {
+            if (!parent->AsScriptFunction()->IsStaticBlock()) {
+                return false;
+            }
+            auto *owner = util::Helpers::GetContainingClassDefinition(parent);
+            return owner != nullptr && owner->IsNamespaceTransformed();
+        }
+        // A handler covers only the try body. A throw from its catch or finally
+        // can still be handled by an enclosing try in this function.
+        if (parent->IsTryStatement() && parent->AsTryStatement()->Block() == child &&
+            !parent->AsTryStatement()->CatchClauses().empty()) {
+            return false;
+        }
+    }
+    return false;
+}
+
 checker::Type *NodeChecker::Check(ir::ThrowStatement *st)
 {
     Checker *checker = GetChecker();
     Type *argType = checker->Analyzer().CheckNode(st->argument_);
-    if (!argType->IsTypeError() && !checker->Relation()->IsSubtypeOf(argType, checker->GlobalBuiltinThrowableType())) {
-        checker->LogError(diagnostic::INVALID_THROW_TYPE, {argType}, st->Start());
+    if (!argType->IsTypeError()) {
+        if (!checker->Relation()->IsSubtypeOf(argType, checker->GlobalBuiltinThrowableType())) {
+            checker->LogError(diagnostic::INVALID_THROW_TYPE, {argType}, st->Start());
+        } else if (EscapesNamespaceInitializer(st)) {
+            checker->LogError(diagnostic::UNHANDLED_THROW_IN_INITIALIZER, {}, st->Start());
+        }
     }
 
     checker->Analyzer().State().EndPath();

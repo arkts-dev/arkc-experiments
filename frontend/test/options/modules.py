@@ -1157,7 +1157,7 @@ console.log(new View() instanceof Item, first(), second(), task());
     assert output.strip() == "true 1 2 1", output
 
     entry.write_text('module app\nimport {first} from "values";\nnamespace Empty { export {first}; }')
-    run(*args, entry, error="ESY0279")
+    run(*args, entry, error="ESE293854")
 
     entry.write_text("""module app
 function x(): int { return 1; }
@@ -1235,7 +1235,7 @@ export function show(): void { console.log(a, b, reads); }
     run(*args, root / "pair.ets", error="ESE71336")
 
     (root / "pair.ets").write_text("module pair\nexport const x: int = 1;\nconst y: int = 2;\nexport {y as x};")
-    run(*args, root / "pair.ets", error="ESY0281")
+    run(*args, root / "pair.ets", error="ESE0362")
 
     (root / "pair.ets").write_text("module pair\nexport function x(): int { return 1; }\nexport {x as y};")
     entry.write_text('module app\nimport * as Api from "pair";\nconst sum = Api.x() + Api.y();')

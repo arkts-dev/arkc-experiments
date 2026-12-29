@@ -16,4 +16,4 @@
 export {foo} from "./export"
 export {foo} from "./export_2"
 
-/* @@? 17:1 Error Semantic error ESE0362: Ambiguous export 'foo' */
+/* @@? 17:9 Error Semantic error ESE0362: Different declarations are exported as 'foo'. */

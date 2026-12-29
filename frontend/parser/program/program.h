@@ -34,8 +34,9 @@
 
 namespace ark::es2panda::ir {
 class BlockStatement;
-class ExportNamedDeclaration;
-class ReExportDeclaration;
+class ClassDefinition;
+class ResolvedImportDeclaration;
+class Statement;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::varbinder {
@@ -171,10 +172,18 @@ struct ModuleExports {
     };
     using Aliases = ArenaMap<util::StringView, Alias>;
 
+    struct Named {
+        // Keep clause order for diagnostics. Direct names are needed only
+        // where a clause also claims a name exported at its declaration.
+        ArenaVector<ir::Statement *> clauses;
+        ArenaVector<util::StringView> direct;
+    };
+
     Aliases aliases;
     util::StringView defaultName {};
-    ArenaVector<const ir::ExportNamedDeclaration *> declarations;
-    ArenaVector<ir::ReExportDeclaration *> reExports;
+    Named named;
+    ArenaVector<ir::ResolvedImportDeclaration *> wildcards;
+    ArenaVector<std::pair<ir::ClassDefinition *, Named>> namespaceExports;
 };
 
 class Program {
@@ -221,6 +230,13 @@ public:
     void SetExports(ModuleExports &&exports)
     {
         exports_ = std::move(exports);
+    }
+
+    void RecordNamespaceExports(ir::ClassDefinition *owner, ModuleExports::Named &&exports)
+    {
+        if (!exports.clauses.empty()) {
+            exports_.namespaceExports.emplace_back(owner, std::move(exports));
+        }
     }
 
     void SetBinder(varbinder::Binder *varbinder);

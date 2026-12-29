@@ -22,4 +22,4 @@ export {
 }
 
 
-/* @@? 21:10 Error Syntax error ESY0281: The given name 'foo' is already used in another export. */
+/* @@? 21:10 Error Semantic error ESE0362: Different declarations are exported as 'foo'. */

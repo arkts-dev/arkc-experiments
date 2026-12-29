@@ -20,4 +20,4 @@ export {foo}
 export type {TestClass as foo}
 
 
-/* @@? 20:14 Error Syntax error ESY0344: Cannot export two different names with the same export alias name 'foo'. */
+/* @@? 20:27 Error Semantic error ESE0362: Different declarations are exported as 'foo'. */

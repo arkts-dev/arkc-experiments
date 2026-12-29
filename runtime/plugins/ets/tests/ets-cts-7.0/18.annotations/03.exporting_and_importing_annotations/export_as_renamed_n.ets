@@ -21,7 +21,7 @@ name: Export With Rename
 tags:
 - compile-only
 - negative
-expected_out: "Syntax error ESY0280: Can not rename annotation 'MyAnnotationToExport' in export or import statements."
+expected_out: "Semantic error ESE0357: Cannot rename annotation 'MyAnnotationToExport' in an import or export."
 ---*/
 
 @interface MyAnnotationToExport {}

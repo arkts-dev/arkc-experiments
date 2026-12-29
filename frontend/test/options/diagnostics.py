@@ -21,9 +21,9 @@ import tempfile
 compiler, config, work = map(Path, sys.argv[1:])
 
 
-def compile_source(path, source, *options, succeeds=False):
+def compile_source(path, source, *options, succeeds=False, module="sample"):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("module sample\n" + source + "\n", encoding="utf-8")
+    path.write_text(f"module {module}\n{source}\n", encoding="utf-8")
     abc = path.with_suffix(".abc")
     result = subprocess.run([compiler, "--extension=ets", f"--arktsconfig={config}", "--opt-level=0",
                              *options, f"--output={abc}", path], capture_output=True, text=True, timeout=30)
@@ -111,6 +111,106 @@ def check_imports(root):
     check('class C {}\nexport { C, C as D }')
     check('export { A, A } from "./left"', ["W0073"])
     check('export { A, A as B } from "./left"')
+
+
+def check_export_bindings(root):
+    root.mkdir()
+    for module in ("left", "right"):
+        (root / f"{module}.ets").write_text(f"module {module}\nexport class A {{}}\n")
+    (root / "alias.ets").write_text('module alias\nexport { A as B } from "./left"\n')
+
+    def check(name, source, expected=()):
+        output = compile_source(root / f"{name}.ets", source, succeeds=all(e.startswith("W") for e in expected))
+        assert codes(output) == list(expected), (source, output)
+        return output
+
+    local = 'import { A } from "./left"\nexport { A }'
+    check("same", local + '\nexport { A } from "./left"', ["W0073"])
+    check("different", local + '\nexport { A } from "./right"', ["ESE0362"])
+    check("reverse", 'import { A } from "./left"\nexport { A } from "./right"\nexport { A }', ["ESE0362"])
+    check("aliases", 'import { A as X, A as Y } from "./left"\nexport { X as A, Y as A }', ["W0073"])
+    check("forward", local + '\nexport { B as A } from "./alias"', ["W0073"])
+    check("differentNames", 'import { A } from "./left"\nexport { A as X, A as Y }')
+    check("unknown", 'export { Unknown }', ["ESE293854"])
+    check("missing", 'import { Unknown } from "./left"\nexport { Unknown }', ["ESE0356"])
+    check("conflict", 'export class A {}\nexport { A } from "./left"', ["ESE0362"])
+    ns = 'export * as Lib from "./left"'
+    check("sameNS", ns + "\n" + ns, ["W0073"])
+    check("otherNS", ns + '\nexport * as Lib from "./right"', ["ESE0362"])
+    check("nested", 'namespace N { class C {} export { C } }\nlet value = new N.C()')
+    check("direct", "export class C {}\nexport { C }", ["W0073"])
+    check("nestedDirect", "namespace N { export class C {} export { C } }", ["W0073"])
+    check("nestedConflict", "namespace N { export class C {} class D {} export { D as C } }", ["ESE0362"])
+    check("both", "export default class C {}\nexport { C }")
+    check("bothList", "class C {}\nexport type { C, C as default }")
+    check("distinct", 'export default class A {}\nexport { A } from "./left"')
+    check("broken", 'export { A as , B as } from "./left"', ["ESY0112", "ESY0112"])
+    for module in ("first", "second"):
+        (root / f"{module}.ets").write_text(f"module {module}\n{ns}\n")
+    check("star", 'export * from "./first"\nexport * from "./second"')
+    (root / "annotation.ets").write_text("module annotation\nexport @interface Anno {}\n")
+    check("annotationAlias", 'export { Anno as Other } from "./annotation"', ["ESE0357"])
+    check("annotationName", 'export { Anno } from "./annotation"')
+    check("noAlias", 'export { default as } from "./left"', ["ESY0112"])
+    check("noAs", 'export { default X } from "./left"', ["ESY0095"])
+    check("noTarget", "export { A as }", ["ESY0112"])
+    check("noConstantAlias", "export { 1 }", ["ESY0095"])
+    check("wrongConstantAlias", "export { 1 as Foo }", ["ESY0228"])
+    check("twoDefaults", "class A {}\nexport { A as default, A as default }", ["ESY0005"])
+    check("threeDefaults", "export default 1; export default 2; export default 3", ["ESE0374", "ESE0374"])
+    missing = check("missingDefault", 'export { default } from "./left"', ["ESE0361"])
+    assert "'default'" in missing and "gensym" not in missing, missing
+
+
+def check_export_clients(root):
+    def check(name, source, imports, missing=None):
+        directory = root / name
+        directory.mkdir(parents=True)
+        (directory / "origin.ets").write_text("module origin\nexport default class C {}\nexport class A {}\n")
+        declaration = directory / "api.d.ets"
+        output = compile_source(directory / "lib.ets", source, "--generate-decl:enabled",
+                                f"--generate-decl:path={declaration}", succeeds=True, module="lib")
+        assert not codes(output), output
+        assert "gensym" not in declaration.read_text(), declaration.read_text()
+        for target in ("lib", "api"):
+            client = directory / f"client_{target}.ets"
+            output = compile_source(client, imports.replace("TARGET", target), succeeds=True)
+            assert not codes(output), output
+            if missing:
+                output = compile_source(directory / f"missing_{target}.ets", f'import {{ D }} from "./{target}"')
+                assert codes(output) == [missing], output
+
+    both = 'import First, { D } from "./TARGET"\nlet a = new First()\nlet b = new D()'
+    default = 'import First from "./TARGET"\nlet a = new First()'
+    check("both", "export default class D {}\nexport { D }", both)
+    check("mixed", "class D {}\nexport { D, D as default }", both)
+    check("imported", 'import { A as D } from "./origin"\nexport default D', default, "ESE0356")
+    check("local", "class D {}\nexport default D", default, "ESE0353")
+    check("forward", 'export { default, A as D } from "./origin"', both)
+    check("renamed", 'export { default as D } from "./origin"', 'import { D } from "./TARGET"\nlet a = new D()')
+    check("constant", 'export default 5', 'import five from "./TARGET"\nlet n: int = five')
+    check("different", 'export default function foo(): int { return 7 }\n'
+          'let msg: string = "hello"\nexport { msg as foo }',
+          'import f, { foo } from "./TARGET"\nlet text: string = foo\nlet action: int = f()')
+    check("namespace", 'import * as Api from "./origin"\nexport { Api }',
+          'import { Api } from "./TARGET"\nlet a = new Api.A()')
+    check("namespaceAlias", 'import * as Other from "./origin"\nexport { Other as Api }',
+          'import * as C from "./TARGET"\nlet a = new C.Api.A()')
+
+
+def check_initializer_throws(root):
+    def check(name, body, expected=()):
+        source = "namespace NS { static { " + body + " } }"
+        output = compile_source(root / f"{name}.ets", source, succeeds=all(e.startswith("W") for e in expected))
+        assert codes(output) == list(expected), (body, output)
+
+    check("closure", "let f = (): void => { throw new Error() }")
+    check("catch", "try { try {} catch (e) { throw new Error() } } catch (x) {}")
+    check("finally", "try { try {} finally { throw new Error() } } catch (x) {}", ["W0021"])
+    check("direct", "throw new Error()", ["ESE293855"])
+    check("rethrow", "try { throw new Error() } catch (e) { throw e }", ["ESE293855"])
+    check("invalid", "throw 42", ["ESE0205"])
+    check("missing", "throw missing", ["ESE0143"])
 
 
 def check_alias_warnings(root):
@@ -352,6 +452,9 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     check_publication(root / "outputs")
     check_project_publication(root / "project")
     check_imports(root / "imports")
+    check_export_bindings(root / "exports")
+    check_export_clients(root / "clients")
+    check_initializer_throws(root / "throws")
     check_alias_warnings(root)
     ambient = "api/@ohos.app.ability.AbilityConstant.d.ets"
     check_mandatory(root, "ESY1111", ambient, "let x")

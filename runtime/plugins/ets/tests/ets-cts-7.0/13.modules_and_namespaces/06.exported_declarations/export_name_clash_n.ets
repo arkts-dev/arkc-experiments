@@ -18,7 +18,7 @@ desc: >-
     A compile-time error occurs if a declaration is exported with the name
     of another exported declaration.
 tags: [compile-only, negative]
-expected_out: "Syntax error ESY0281: The given name 'foo' is already used in another export."
+expected_out: "Semantic error ESE0362: Different declarations are exported as 'foo'."
 ---*/
 
 export function foo(): void {}

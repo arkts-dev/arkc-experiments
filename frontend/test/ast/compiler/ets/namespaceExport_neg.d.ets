@@ -30,3 +30,5 @@ namespace A {
 }
 
 export default A
+
+/* @@? 27:20 Warning Warning W0073: Duplicate export of 'A'. */

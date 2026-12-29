@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,14 +13,7 @@
  * limitations under the License.
  */
 
-/* @@ label */namespace NS {
-    let n: number = 1
-    static {
-        n = 2;
-    }
-    static {
-        n = 3
-    }
-}
-
-/* @@@ label Error SyntaxError: Only one static block is allowed.  */
+import { ns } from "../ast/compiler/ets/import_export/eitest_dup_import/decl/eitest_import"
+import { ns } from "../ast/compiler/ets/import_export/eitest_dup_import/eitest_import"
+import First, { default as Second, A } from "./provider"
+import Third, * as Api from "./provider"

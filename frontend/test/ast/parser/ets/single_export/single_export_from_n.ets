@@ -13,7 +13,7 @@
 export a /* @@ label */from /* @@ label1 */"./type"
 
 
-/* @@? 13:8 Error Syntax error ESY0279: Cannot find name 'a' to export. */
+/* @@? 13:8 Error Semantic error ESE293854: Cannot find name 'a' to export. */
 /* @@@ label Error Syntax error ESY0227: Unexpected token 'from'. */
 /* @@@ label Error Semantic error ESE0143: Unresolved reference from */
 /* @@@ label1 Error Syntax error ESY0227: Unexpected token './type'. */

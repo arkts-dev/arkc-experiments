@@ -257,8 +257,7 @@ static void DumpPrefix(const ir::MethodDefinition *m, ir::SrcDumper *dumper)
     if (global || IsNamespaceTransformed(m)) {
         if (ir::IsExported(m)) {
             dumper->Add("export ");
-        }
-        if (ir::IsDefaultExported(m)) {
+        } else if (ir::IsDefaultExported(m)) {
             dumper->Add("export default ");
             dumper->SetDefaultExport();
         }

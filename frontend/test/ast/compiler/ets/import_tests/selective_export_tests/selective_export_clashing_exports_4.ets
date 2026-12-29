@@ -22,4 +22,4 @@ export {
 }
 
 
-/* @@? 21:10 Error Syntax error ESY0281: The given name 'foo' is already used in another export. */
+/* @@? 18:5 Error Semantic error ESE71336: Exported variable 'msg' requires type annotation. */

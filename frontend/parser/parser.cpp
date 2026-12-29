@@ -829,7 +829,6 @@ ir::ExportNamedDeclaration *Parser::CreateExportNamedDeclaration(const ExportSpe
                                                                  const ir::ModifierFlags &modifiers,
                                                                  const lexer::SourcePosition &startLoc)
 {
-    const size_t exportDefaultMaxSize = 1;
     ArenaVector<ir::ExportSpecifier *> exports(Allocator()->Adapter());
     auto endLoc = startLoc;
     for (auto spec : specs.named) {
@@ -839,7 +838,8 @@ ir::ExportNamedDeclaration *Parser::CreateExportNamedDeclaration(const ExportSpe
         endLoc = endLoc.index < spec->End().index ? spec->End() : endLoc;
     }
 
-    if (specs.defaults.size() > exportDefaultMaxSize) {
+    if (specs.defaults.size() > 1 || ((modifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0U &&
+                                      specs.defaults.size() + specs.named.size() > 1)) {
         LogError(diagnostic::EXPORT_DEFAULT_WITH_MUPLTIPLE_SPECIFIER, {}, startLoc);
     }
     for (auto spec : specs.defaults) {
@@ -876,7 +876,7 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
     } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
         ir::ExportKinds exportKind =
             (modifiers & ir::ModifierFlags::EXPORT_TYPE) != 0U ? ir::ExportKinds::TYPES : ir::ExportKinds::ALL;
-        auto specs = ParseExportNamedSpecifiers(exportKind);
+        auto specs = ParseExportNamedSpecifiers(exportKind, startLoc);
 
         if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_FROM) {
             if (!specs.defaults.empty()) {
@@ -968,17 +968,19 @@ ir::ExportNamedDeclaration *Parser::ParseSingleExportForAnonymousConst(ir::Modif
 
     auto *exported = AllocNode<ir::Identifier>(compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, Allocator());
     ES2PANDA_ASSERT(exported != nullptr);
-    exported->SetRange(Lexer()->GetToken().Loc());
+    exported->SetRange(constantExpression->Range());
 
     ArenaVector<ir::ExportSpecifier *> exports(Allocator()->Adapter());
     auto *exportSpecifier = AllocNode<ir::ExportSpecifier>(exported, exported->Clone(Allocator(), nullptr));
     exportSpecifier->SetConstantExpression(constantExpression);
     exportSpecifier->SetDefault();
+    exportSpecifier->SetRange(constantExpression->Range());
     exports.push_back(exportSpecifier);
 
     auto result = AllocNode<ir::ExportNamedDeclaration>(Allocator(), static_cast<ir::StringLiteral *>(nullptr),
                                                         std::move(exports));
     ES2PANDA_ASSERT(result != nullptr);
+    result->SetRange(constantExpression->Range());
     result->AddModifiers(modifiers);
     ConsumeSemicolon(result);
 
@@ -1021,15 +1023,6 @@ ir::ExportNamedDeclaration *Parser::ParseSingleExport(ir::ModifierFlags modifier
     return result;
 }
 
-bool Parser::IsDefaultExport()
-{
-    if (Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_DEFAULT)) {
-        Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_AS);
-        return true;
-    }
-    return false;
-}
-
 bool Parser::IsPrimitiveType(const lexer::TokenType &tokenType)
 {
     switch (tokenType) {
@@ -1050,38 +1043,58 @@ bool Parser::IsPrimitiveType(const lexer::TokenType &tokenType)
     }
 }
 
-void Parser::ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result)
+bool Parser::ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result)
 {
-    auto *local = AllocNode<ir::Identifier>(Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE
-                                                ? compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY
-                                                : Lexer()->GetToken().Ident(),
-                                            Allocator());
-    ES2PANDA_ASSERT(local != nullptr);
-    local->SetRange(Lexer()->GetToken().Loc());
-    if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
-        Lexer()->NextToken();
-    }
+    auto start = Lexer()->GetToken().Loc();
+    Lexer()->NextToken();
     auto *imported = AllocNode<ir::Identifier>(compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, Allocator());
-    auto *specifierResult = AllocNode<ir::ImportSpecifier>(imported, local);
-    specifierResult->SetRange({local->Start(), local->End()});
-    result->emplace_back(specifierResult);
+    imported->SetRange(start);
+    ir::Identifier *local;
+    if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_AS)) {
+        if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+            LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+            return false;
+        }
+        local = ParseNamedImport(&Lexer()->GetToken());
+        Lexer()->NextToken();
+    } else if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
+        LogError(diagnostic::UNEXPECTED_TOKEN_AS);
+        Lexer()->NextToken();
+        return false;
+    } else {
+        local = imported->Clone(Allocator(), nullptr);
+    }
+    auto *specifier = AllocNode<ir::ImportSpecifier>(imported, local);
+    specifier->SetRange({imported->Start(), local->End()});
+    result->emplace_back(specifier);
+    return true;
 }
 
 bool Parser::ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,
                                   ArenaVector<ir::ExportSpecifier *> *resultExportDefault)
 {
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        ir::Expression *constantExpression = ParseUnaryOrPrefixUpdateExpression();
-        auto *exported = AllocNode<ir::Identifier>(compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, Allocator());
-        ES2PANDA_ASSERT(exported != nullptr);
-        exported->SetRange(Lexer()->GetToken().Loc());
-        auto *exportedAnonyConst = AllocNode<ir::ExportSpecifier>(exported, exported->Clone(Allocator(), nullptr));
-        ES2PANDA_ASSERT(exportedAnonyConst != nullptr);
-        exportedAnonyConst->SetConstantExpression(constantExpression);
-        exportedAnonyConst->SetDefault();
-        resultExportDefault->emplace_back(exportedAnonyConst);
-        return Lexer()->TryEatTokenType(lexer::TokenType::KEYW_AS) &&
-               Lexer()->TryEatTokenType(lexer::TokenType::KEYW_DEFAULT);
+        auto *expression = ParseUnaryOrPrefixUpdateExpression();
+        if (expression->IsBrokenExpression()) {
+            return false;
+        }
+        if (!Lexer()->TryEatTokenType(lexer::TokenType::KEYW_AS)) {
+            LogError(diagnostic::UNEXPECTED_TOKEN_AS);
+            return false;
+        }
+        if (!Lexer()->TryEatTokenType(lexer::TokenType::KEYW_DEFAULT)) {
+            LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {"default"});
+            Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
+            return false;
+        }
+        auto *name = AllocNode<ir::Identifier>(compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, Allocator());
+        name->SetRange(expression->Range());
+        auto *spec = AllocNode<ir::ExportSpecifier>(name, name->Clone(Allocator(), nullptr));
+        spec->SetRange(expression->Range());
+        spec->SetConstantExpression(expression);
+        spec->SetDefault();
+        resultExportDefault->emplace_back(spec);
+        return true;
     }
 
     lexer::Token importedToken = Lexer()->GetToken();
@@ -1097,6 +1110,10 @@ bool Parser::ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,
             Lexer()->NextToken();
             resultExportDefault->emplace_back(exportedAnonyConst);
             return true;
+        }
+        if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+            LogError(diagnostic::UNEXPECTED_TOKEN_ID);
+            return false;
         }
         local = ParseNamedImport(&Lexer()->GetToken());
         Lexer()->NextToken();
@@ -1188,7 +1205,7 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
     }
 }
 
-ExportSpecifiers Parser::ParseExportNamedSpecifiers(const ir::ExportKinds exportKind)
+ExportSpecifiers Parser::ParseExportNamedSpecifiers(const ir::ExportKinds exportKind, const lexer::SourcePosition &start)
 {
     if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_BRACE)) {
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
@@ -1198,6 +1215,9 @@ ExportSpecifiers Parser::ParseExportNamedSpecifiers(const ir::ExportKinds export
     ArenaVector<ir::ImportSpecifier *> result(Allocator()->Adapter());
     ArenaVector<ir::ExportSpecifier *> resultExportDefault(Allocator()->Adapter());
 
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
+        LogError(diagnostic::EMPTY_EXPORT_SPECIFIER_LIST, {}, start);
+    }
     ParseList(
         lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
         [this, &result, &resultExportDefault, exportKind](bool &typeKeywordOnSpecifier) {
@@ -1208,13 +1228,11 @@ ExportSpecifiers Parser::ParseExportNamedSpecifiers(const ir::ExportKinds export
                 LogError(diagnostic::ASTERIKS_NOT_ALLOWED_IN_SELECTIVE_BINDING);
             }
 
-            if (!IsDefaultExport()) {
-                typeKeywordOnSpecifier = false;
-                return ParseExportSpecifier(&result, &resultExportDefault);
-            }
-            ParseDefaultExportAlias(&result);
             typeKeywordOnSpecifier = false;
-            return true;
+            if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_DEFAULT) {
+                return ParseDefaultExportAlias(&result);
+            }
+            return ParseExportSpecifier(&result, &resultExportDefault);
         },
         nullptr, ParseListOptions::ALLOW_TRAILING_SEP | ParseListOptions::ALLOW_TYPE_KEYWORD);
     return {std::move(result), std::move(resultExportDefault)};
@@ -1531,7 +1549,10 @@ ir::Expression *Parser::CreateParameterThis(ir::TypeNode *typeAnnotation)
 ir::Expression *Parser::ParseVariableDeclaratorKey(VariableParsingFlags flags)
 {
     ir::Expression *init = nullptr;
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
+        LogError(diagnostic::IDENTIFIER_EXPECTED_HERE, {":"});
+        init = AllocBrokenExpression(Lexer()->GetToken().Loc());
+    } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
         init = ParseArrayOrDestructuringExpression(ExpressionParseFlags::MUST_BE_PATTERN);
     } else {
         init = ExpectIdentifier();

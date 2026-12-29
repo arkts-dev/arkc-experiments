@@ -15,6 +15,7 @@
 
 #include "compiler/lowering/ets/topLevelStmts/globalClassHandler.h"
 #include "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.h"
+#include "compiler/lowering/ets/topLevelStmts/importExportDecls.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
@@ -61,6 +62,7 @@ ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::Module *ns)
     }
 
     classDecl->SetRange(ns->Range());
+    ImportExportDecls(context_).HandleNamespace(program_, ns, classDef);
     LowerMembers(ns, classDecl);
     const bool exportInterfaces = ns->HasAnyModifier(ir::ModifierFlags::DECLARE) &&
                                   (ir::IsExported(ns) || ir::IsDefaultExported(ns));

@@ -1020,14 +1020,7 @@ void ScopesInitPhase::VisitClassProperty(ir::ClassProperty *classProp)
 
 void ScopesInitPhase::ParseGlobalClass(ir::ClassDefinition *global)
 {
-    bool defaultExported = false;
-    for (auto decl : global->Body()) {
-        if (ir::IsDefaultExported(decl)) {
-            if (defaultExported) {
-                LogDiagnostic(diagnostic::MULTIPLE_DEFAULT_EXPORTS, decl->Start());
-            }
-            defaultExported = true;
-        }
+    for (auto *decl : global->Body()) {
         CallNode(decl);
     }
     CallNodeAnnotations(global);

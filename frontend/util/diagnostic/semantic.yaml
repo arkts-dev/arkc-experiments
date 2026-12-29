@@ -95,7 +95,7 @@ semantic:
 
 - name: AMBIGUOUS_EXPORT
   id: 362
-  message: "Ambiguous export '{}'"
+  message: "Different declarations are exported as '{}'."
 
 - name: AMBIGUOUS_FUNC_REF
   id: 126
@@ -500,7 +500,7 @@ semantic:
 
 - name: EXPORT_INCORRECT
   id: 361
-  message: "Incorrect export '{}'"
+  message: "The source module has no export named '{}'."
 
 - name: EXPR_NONCONSTRUCTIBLE
   id: 292
@@ -658,7 +658,7 @@ semantic:
 
 - name: IMPORT_RENAMES_ANNOTATION
   id: 357
-  message: "Can not rename annotation '{}' in export or import statements."
+  message: "Cannot rename annotation '{}' in an import or export."
 
 - name: IMPORT_TYPE_NOT_ALLOWED
   id: 626389
@@ -917,6 +917,10 @@ semantic:
 - name: MISSING_ARRAY_SIZE
   id: 421701
   message: "Missing array size when create fixed-size array {}."
+
+- name: MISSING_EXPORT_BINDING
+  id: 293854
+  message: "Cannot find name '{}' to export."
 
 - name: MISSING_EXTENSION_ACCESSOR
   id: 246
@@ -1471,6 +1475,10 @@ semantic:
 - name: UNEXPECTED_VOID
   id: 93
   message: "'{}' shouldn't have void return type."
+
+- name: UNHANDLED_THROW_IN_INITIALIZER
+  id: 293855
+  message: "A throw in a namespace initializer must be caught."
 
 - name: UNINITIALIZED_FIXED_ARRAY_ELEMENT
   id: 461884

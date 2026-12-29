@@ -25,7 +25,7 @@ cases:
       - 'class D {}'
     export_ex:
       - 'default type {C, D}'
-    expected_out: "Syntax error ESY0279: Cannot find name 'type' to export."
+    expected_out: "Semantic error ESE293854: Cannot find name 'type' to export."
   - description: '2. Only one default export is allowed in a module.'
     data:
       - 'class D {}'

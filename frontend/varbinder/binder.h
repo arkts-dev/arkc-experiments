@@ -328,7 +328,7 @@ private:
     void BindDefaultImport(parser::Program *importedProgram, ir::ImportDefaultSpecifier *specifier,
                            const ir::ResolvedImportDeclaration *import, ExportLookup &lookup);
     void InstallImport(ir::Identifier *local, Variable *variable);
-    void ValidateReexports();
+    void ValidateExports();
     void CheckPreludeConflicts();
     GlobalScope *BuildPrelude();
     void ThrowRedeclarationError(const lexer::SourcePosition &pos, const Variable *const var,

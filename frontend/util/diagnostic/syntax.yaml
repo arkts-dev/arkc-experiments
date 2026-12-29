@@ -139,21 +139,9 @@ syntax:
   id: 103145
   message: "{} signatures in object types are not supported. Use '$_invoke' method instead."
 
-- name: CANNOT_EXPORT_DIFFERENT_OBJECTS_WITH_SAME_NAME
-  id: 344
-  message: "Cannot export two different names with the same export alias name '{}'."
-
 - name: CANNOT_INITIALIZE_ARRAY
   id: 63526
   message: "Expression to initialize array element is missed."
-
-- name: CAN_NOT_FIND_NAME_TO_EXPORT
-  id: 279
-  message: "Cannot find name '{}' to export."
-
-- name: CAN_NOT_RENAME_ANNOTATION
-  id: 280
-  message: "Can not rename annotation '{}' in export or import statements."
 
 - name: CATCH_CLAUSE_VAR_HAS_INIT
   id: 101
@@ -234,10 +222,6 @@ syntax:
 - name: DUPLICATED_MODIFIER
   id: 115
   message: "Duplicated modifier is not allowed."
-
-- name: DUPLICATE_EXPORT_NAME
-  id: 281
-  message: "The given name '{}' is already used in another export."
 
 - name: DUPLICATE_GROUP_NAME
   id: 82
@@ -1280,10 +1264,6 @@ syntax:
   id: 170
   message: "Unexpected token, expected 'while'."
 
-- name: UNHANDLED_THROW_IN_INITIALIZER
-  id: 243
-  message: "Unhandled throw statement."
-
 - name: UNSUPPORTED_CHAR_LIT
   id: 261
   message: "Unsupported character literal."
@@ -1372,11 +1352,15 @@ graveyard:
 - 235
 - 236
 - 237
+- 243
 - 272
 - 273
 - 274
 - 275
 - 276
+- 279
+- 280
+- 281
 - 282
 - 283
 - 284
@@ -1399,6 +1383,7 @@ graveyard:
 - 324
 - 325
 - 327
+- 344
 - 7095
 - 18871
 - 30818

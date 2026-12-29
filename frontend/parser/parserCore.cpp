@@ -864,14 +864,3 @@ ir::ScriptFunction *Parser::ParseFunctionCommon(ParserStatus newStatus)
     return funcNode;
 }
 }  // namespace ark::es2panda::parser
-
-namespace ark::es2panda::parser {
-bool Parser::IsModuleAsModifier()
-{
-    if (Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_AS) {
-        return false;
-    }
-    CheckModuleAsModifier();
-    return true;
-}
-}  // namespace ark::es2panda::parser
