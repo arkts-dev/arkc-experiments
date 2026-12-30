@@ -151,7 +151,7 @@ struct BodyBuilder {
     }
 
     tir::Value const *Operand(ir::Expression const *expr, checker::Type const *expected, bool discarded = false) const;
-    LocalBindings const *Bindings() const;
+    LocalBindings *Bindings() const;
     LocalBinding Binding(ir::Expression const *expr) const;
     tir::Value const *Receiver(ir::AstNode const *origin) const;
     varbinder::Scope *Scope() const
@@ -2398,7 +2398,7 @@ static varbinder::LocalVariable const *LocalSlot(ir::ScriptFunction const *funct
                : nullptr;
 }
 
-LocalBindings const *BodyBuilder::Bindings() const
+LocalBindings *BodyBuilder::Bindings() const
 {
     if (adaptation != nullptr) {
         return &adaptation->locals;
@@ -4252,17 +4252,17 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
 static varbinder::LocalVariable *DeclareStorage(BodyBuilder const &body, varbinder::Scope *scope,
                                                 varbinder::LocalVariable *source)
 {
-    if (body.adaptation == nullptr && !source->GetScope()->IsFunctionParamScope()) {
-        if (!body.calls.locals.shared.empty()) {
-            body.calls.bindings[body.function].emplace(source, LocalBinding {source});
-        }
+    auto *locals = body.Bindings();
+    if (locals == nullptr) {
+        ES2PANDA_ASSERT(!source->GetScope()->IsFunctionParamScope());
         return source;
     }
-    // Lifted locals and the initialized values of defaulted parameters
-    // need storage in the body, outside their original lexical scope.
-    auto *slot = tir::NewLocal(body.ctx, scope, source->TsType());
-    auto &locals = body.adaptation == nullptr ? body.calls.bindings[body.function] : body.adaptation->locals;
-    locals.emplace(source, LocalBinding {slot});
+    // Lifted locals and initialized defaults need storage in the body.
+    auto *slot = source;
+    if (body.adaptation != nullptr || source->GetScope()->IsFunctionParamScope()) {
+        slot = tir::NewLocal(body.ctx, scope, source->TsType());
+    }
+    locals->emplace(source, LocalBinding {slot});
     return slot;
 }
 
@@ -4299,8 +4299,9 @@ static bool DeclareLocal(BodyBuilder const &body, ArenaVector<tir::Statement> &s
     auto *value = body.Values(origin).CreateCall({tir::CallSite::Kind::CONSTRUCT, origin, plan.type, plan.constructor},
                                                  std::move(args));
     auto *slot = tir::NewLocal(body.ctx, scope, plan.type);
-    auto &locals = body.adaptation == nullptr ? body.calls.bindings[body.function] : body.adaptation->locals;
-    locals.insert_or_assign(binding, LocalBinding {slot, getter, setter});
+    auto *locals = body.Bindings();
+    ES2PANDA_ASSERT(locals != nullptr);
+    locals->insert_or_assign(binding, LocalBinding {slot, getter, setter});
     steps.emplace_back(tir::Evaluate {value, slot});
     return true;
 }
@@ -4618,10 +4619,18 @@ static std::optional<tir::Block> TryBuildBody(public_lib::Context *context, ir::
             return code;
         }
     }
+    // Closures capture source slots directly or use a complete map. Defaults
+    // relocate storage even when there are no shared mutable variables.
+    const auto &statements = block->AsBlockStatement()->Statements();
+    bool hasDefaults = !statements.empty() && ir::ParameterForDefaultInitializer(statements.front()) != nullptr;
+    if (hasDefaults || !calls.locals.shared.empty()) {
+        calls.bindings.try_emplace(function);
+    }
+    auto *locals = builder.Bindings();
     for (auto *param : function->Scope()->ParamScope()->Params()) {
         if (calls.locals.shared.count(param) == 0) {
-            if (!calls.locals.shared.empty()) {
-                calls.bindings[function].emplace(param, LocalBinding {param});
+            if (locals != nullptr) {
+                locals->emplace(param, LocalBinding {param});
             }
             continue;
         }
