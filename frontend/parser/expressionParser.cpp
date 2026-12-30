@@ -330,15 +330,13 @@ ArrowFunctionDescriptor Parser::ConvertToArrowParameter(ir::Expression *expr, bo
         return ArrowFunctionDescriptor {std::move(params), lexer_->GetToken().Start(), arrowStatus};
     }
 
-    bool seenOptional = false;
-
     switch (expr->Type()) {
         case ir::AstNodeType::REST_ELEMENT:
         case ir::AstNodeType::IDENTIFIER:
         case ir::AstNodeType::OBJECT_EXPRESSION:
         case ir::AstNodeType::ASSIGNMENT_EXPRESSION:
         case ir::AstNodeType::ARRAY_EXPRESSION: {
-            arrowStatus |= ValidateArrowParameter(expr, &seenOptional);
+            arrowStatus |= ValidateArrowParameter(expr);
 
             params.push_back(expr);
             break;
@@ -347,7 +345,7 @@ ArrowFunctionDescriptor Parser::ConvertToArrowParameter(ir::Expression *expr, bo
             auto &sequence = expr->AsSequenceExpression()->Sequence();
 
             for (auto *it : sequence) {
-                arrowStatus |= ValidateArrowParameter(it, &seenOptional);
+                arrowStatus |= ValidateArrowParameter(it);
             }
 
             params.swap(sequence);
@@ -364,7 +362,7 @@ ArrowFunctionDescriptor Parser::ConvertToArrowParameter(ir::Expression *expr, bo
                 }
 
                 for (auto *it : arguments) {
-                    arrowStatus |= ValidateArrowParameter(it, &seenOptional);
+                    arrowStatus |= ValidateArrowParameter(it);
                 }
 
                 params.swap(arguments);
@@ -431,9 +429,7 @@ void Parser::ValidateParenthesizedExpression(ir::Expression *lhsExpression)
     switch (lhsExpression->Type()) {
         case ir::AstNodeType::IDENTIFIER: {
             auto *ident = lhsExpression->AsIdentifier();
-            if ((ident->IdFlags() & ir::IdentifierFlags::OPTIONAL) != 0U) {
-                LogError(diagnostic::UNEXPECTED_QUESTION_MARK, {}, ident->Start());
-            } else if (ident->TypeAnnotation() != nullptr) {
+            if (ident->TypeAnnotation() != nullptr) {
                 LogError(diagnostic::UNEXPECTED_TOKEN, {}, ident->TypeAnnotation()->Start());
             }
             break;
@@ -999,7 +995,7 @@ ir::Expression *Parser::ParseElementAccess(ir::Expression *primaryExpr, bool isO
     }
 
     auto *memberExpr = AllocNode<ir::MemberExpression>(primaryExpr, propertyNode,
-                                                       ir::MemberExpressionKind::ELEMENT_ACCESS, true, isOptional);
+                                                       ir::MemberExpressionKind::ELEMENT_ACCESS, isOptional);
     ES2PANDA_ASSERT(memberExpr != nullptr);
     memberExpr->SetRange({primaryExpr->Start(), end});
     return memberExpr;
@@ -1011,7 +1007,7 @@ ir::MemberExpression *Parser::ParsePropertyAccess(ir::Expression *primaryExpr, b
     auto *ident = Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT ? ParseIdentifierToken()
                                                                                : ExpectIdentifier(true);
     auto *memberExpr = AllocNode<ir::MemberExpression>(primaryExpr, ident, ir::MemberExpressionKind::PROPERTY_ACCESS,
-                                                       false, isOptional);
+                                                       isOptional);
     ES2PANDA_ASSERT(memberExpr != nullptr);
     memberExpr->SetRange({primaryExpr->Start(), ident->End()});
 

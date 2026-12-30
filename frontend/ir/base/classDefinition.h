@@ -369,7 +369,6 @@ public:
 
     const FunctionExpression *Ctor() const;
     bool HasNativeMethod() const;
-    bool HasMatchingPrivateKey(const util::StringView &name) const;
 
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;

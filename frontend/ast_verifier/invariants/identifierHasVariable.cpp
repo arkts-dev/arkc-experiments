@@ -15,83 +15,45 @@
 
 #include "ast_verifier/invariants/identifierHasVariable.h"
 #include "ast_verifier/helpers.h"
+#include "checker/types/type.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/ts/tsEnumDeclaration.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 
-class IdentifierHasVariable::ExceptionsMatcher final {
-public:
-    explicit ExceptionsMatcher(ir::Identifier const *ast) : ast_(ast) {}
-    bool Match()
-    {
-        auto res = IsLengthProp() || IsEmptyName() || IsInObjectExpr() || IsBuiltinType() || IsCheckedSelector();
-        return res;
-    }
-
-private:
-    bool IsLengthProp()
-    {
-        return ast_->Parent() != nullptr && ast_->Parent()->IsMemberExpression() && ast_->Name().Is("length");
-    }
-
-    bool IsEmptyName()
-    {
-        // NOTE(kkonkuznetsov): some identifiers have empty names
-        return ast_->Name().Empty();
-    }
-
-    bool IsInObjectExpr()
-    {
-        // NOTE(kkonkuznetsov): object expressions
-        const auto *parent = ast_->Parent();
-        while (parent != nullptr) {
-            if (parent->IsObjectExpression()) {
-                return true;
-            }
-
-            parent = parent->Parent();
-        }
+static bool HasImplicitBinding(const ir::Identifier *id)
+{
+    auto const *parent = id->Parent();
+    if (parent == nullptr) {
         return false;
     }
-
-    bool IsBuiltinType()
-    {
-        auto name = ast_->Name();
-        // NOTE(mmartin): find a better solution to handle utility type resolution
-        return name.Is(Signatures::FIXED_ARRAY_TYPE_NAME) ||
-               name.Is(Signatures::VALUE_ARRAY_TYPE_NAME) || name.Is(compiler::Signatures::ANY_TYPE_NAME) ||
-               name.Is(Signatures::ANY) || name.Is(compiler::Signatures::AWAITED_TYPE_NAME) ||
-               name.Is(compiler::Signatures::RETURN_TYPE_TYPE_NAME);
+    if (parent->IsTypeReference() && parent->AsTypeReference()->BaseName() == id) {
+        auto name = id->Name();
+        return name.Is(Signatures::FIXED_ARRAY_TYPE_NAME) || name.Is(Signatures::VALUE_ARRAY_TYPE_NAME) ||
+               name.Is(Signatures::ANY_TYPE_NAME) || name.Is(Signatures::ANY) ||
+               name.Is(Signatures::AWAITED_TYPE_NAME) || name.Is(Signatures::RETURN_TYPE_TYPE_NAME);
     }
-
-    bool IsCheckedSelector()
-    {
-        auto const *parent = ast_->Parent();
-        if (parent == nullptr || !parent->IsMemberExpression()) {
-            return false;
-        }
-        auto const *member = parent->AsMemberExpression();
-        if (member->IsComputed() || member->Property() != ast_) {
-            return false;
-        }
-        if (!member->GetComponentTypeMemberAccessors().empty()) {
-            return true;
-        }
-        auto const *use = member->Parent();
-        return use != nullptr && use->IsCallExpression() && use->AsCallExpression()->Callee() == member &&
-               ir::GetExtensionReceiver(use->AsCallExpression()) != nullptr;
+    if (!parent->IsMemberExpression() || id->Role() != ir::IdentifierRole::SELECTOR) {
+        return false;
     }
-
-private:
-    const ir::Identifier *ast_ {};
-};
+    auto const *member = parent->AsMemberExpression();
+    auto const *receiver = member->ReceiverType();
+    if (receiver != nullptr && receiver->IsArrayType() && id->Name().Is("length")) {
+        return true;
+    }
+    if (!member->GetComponentTypeMemberAccessors().empty()) {
+        return true;
+    }
+    auto const *use = member->Parent();
+    return use != nullptr && use->IsCallExpression() && use->AsCallExpression()->Callee() == member &&
+           ir::GetExtensionReceiver(use->AsCallExpression()) != nullptr;
+}
 
 CheckResult IdentifierHasVariable::operator()(const ir::AstNode *ast)
 {
@@ -106,7 +68,7 @@ CheckResult IdentifierHasVariable::operator()(const ir::AstNode *ast)
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    if (ast->AsIdentifier()->IsLabel()) {
+    if (ast->AsIdentifier()->Role() == ir::IdentifierRole::LABEL) {
         // Labels denote control destinations, never storage or value bindings.
         if (ast->AsIdentifier()->Variable() == nullptr) {
             return {CheckDecision::CORRECT, CheckAction::CONTINUE};
@@ -119,7 +81,7 @@ CheckResult IdentifierHasVariable::operator()(const ir::AstNode *ast)
     }
 
     const auto *id = ast->AsIdentifier();
-    if (ExceptionsMatcher {id}.Match()) {
+    if (HasImplicitBinding(id)) {
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 

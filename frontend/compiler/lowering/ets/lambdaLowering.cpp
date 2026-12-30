@@ -731,7 +731,6 @@ static ir::ScriptFunction *AddClosureMethod(public_lib::Context *ctx, ir::ClassD
     auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
     auto flags = ir::ScriptFunctionFlags::METHOD;
     if (kind == ir::MethodDefinitionKind::GET) {
-        id->SetAccessor();
         flags |= ir::ScriptFunctionFlags::GETTER;
     }
     auto *block = ctx->AllocNode<ir::BlockStatement>(allocator, ArenaVector<ir::Statement *>(allocator->Adapter()));
@@ -1627,9 +1626,7 @@ static bool IsConvertibleFunctionReference(const ir::AstNode *node)
     if (node->IsIdentifier()) {
         auto *id = node->AsIdentifier();
         auto *var = id->Variable();
-        // We are running this lowering only for  files
-        // so it is correct to pass  extension here to isReference()
-        return (id->IsReference() && id->TsType() != nullptr && id->TsType()->IsArrowType() &&
+        return (id->IsValueReference() && id->TsType() != nullptr && id->TsType()->IsArrowType() &&
                 !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsMethodReferenceBinding(var));
     }
 

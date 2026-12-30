@@ -16,14 +16,18 @@
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
-#include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
-#include "ir/base/scriptFunction.h"
+#include "ir/base/property.h"
 #include "ir/base/spreadElement.h"
+#include "ir/ets/parameterExpression.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/expressions/updateExpression.h"
+#include "ir/module/exportSpecifier.h"
+#include "ir/module/importSpecifier.h"
 #include "ir/srcDump.h"
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/variableDeclarator.h"
@@ -61,11 +65,85 @@ AstNode const *BindingWrite(Identifier const *identifier) noexcept
     return nullptr;
 }
 
-bool Identifier::IsLabel() const noexcept
+IdentifierRole Identifier::Role() const noexcept
 {
-    auto *parent = Parent();
-    return parent != nullptr &&
-           (parent->IsLabelledStatement() || parent->IsBreakStatement() || parent->IsContinueStatement());
+    auto *child = static_cast<AstNode const *>(this);
+    for (auto *parent = Parent(); parent != nullptr; child = parent, parent = parent->Parent()) {
+        switch (parent->Type()) {
+            case AstNodeType::BREAK_STATEMENT:
+            case AstNodeType::CONTINUE_STATEMENT:
+            case AstNodeType::LABELLED_STATEMENT:
+                return IdentifierRole::LABEL;
+            case AstNodeType::ANNOTATION_USAGE:
+                return IdentifierRole::ANNOTATION_NAME;
+            case AstNodeType::TYPE_REFERENCE:
+                if (parent->Parent() != nullptr && parent->Parent()->IsAnnotationUsage() &&
+                    parent->AsTypeReference()->TargetName() == this) {
+                    return IdentifierRole::ANNOTATION_NAME;
+                }
+                return IdentifierRole::TYPE_NAME;
+            case AstNodeType::IMPORT_DEFAULT_SPECIFIER:
+            case AstNodeType::IMPORT_NAMESPACE_SPECIFIER:
+                return IdentifierRole::IMPORT_EXPORT;
+            case AstNodeType::IMPORT_SPECIFIER:
+                return parent->AsImportSpecifier()->Imported() == child ? IdentifierRole::IMPORT_EXPORT
+                                                                       : IdentifierRole::BINDING;
+            case AstNodeType::EXPORT_SPECIFIER: {
+                auto *spec = parent->AsExportSpecifier();
+                if (spec->DefaultValue() == child) {
+                    return IdentifierRole::VALUE;
+                }
+                return spec->Local() == child ? IdentifierRole::IMPORT_EXPORT : IdentifierRole::BINDING;
+            }
+            case AstNodeType::MEMBER_EXPRESSION: {
+                auto *member = parent->AsMemberExpression();
+                return member->Property() == child && !member->IsComputed() ? IdentifierRole::SELECTOR
+                                                                            : IdentifierRole::VALUE;
+            }
+            case AstNodeType::PROPERTY: {
+                auto *property = parent->AsProperty();
+                if (property->Value() != child) {
+                    return property->IsComputed() ? IdentifierRole::VALUE : IdentifierRole::SELECTOR;
+                }
+                continue;
+            }
+            case AstNodeType::CLASS_PROPERTY:
+                return parent->AsClassProperty()->Value() == child ? IdentifierRole::VALUE : IdentifierRole::BINDING;
+            case AstNodeType::TS_ENUM_MEMBER:
+                return parent->AsTSEnumMember()->Init() == child ? IdentifierRole::VALUE : IdentifierRole::BINDING;
+            case AstNodeType::VARIABLE_DECLARATOR:
+                return parent->AsVariableDeclarator()->Init() == child ? IdentifierRole::VALUE : IdentifierRole::BINDING;
+            case AstNodeType::PARAMETER_EXPRESSION:
+                return parent->AsParameterExpression()->Initializer() == child ? IdentifierRole::VALUE
+                                                                               : IdentifierRole::BINDING;
+            case AstNodeType::CATCH_CLAUSE:
+            case AstNodeType::METHOD_DEFINITION:
+            case AstNodeType::SCRIPT_FUNCTION:
+            case AstNodeType::CLASS_DEFINITION:
+            case AstNodeType::ANNOTATION_DECLARATION:
+            case AstNodeType::STRUCT_DECLARATION:
+            case AstNodeType::TS_ENUM_DECLARATION:
+            case AstNodeType::TS_INTERFACE_DECLARATION:
+            case AstNodeType::TS_MODULE_DECLARATION:
+            case AstNodeType::TS_TYPE_ALIAS_DECLARATION:
+            case AstNodeType::TS_TYPE_PARAMETER:
+                return IdentifierRole::BINDING;
+            case AstNodeType::ASSIGNMENT_PATTERN:
+                if (parent->AsAssignmentPattern()->Left() != child) {
+                    return IdentifierRole::VALUE;
+                }
+                [[fallthrough]];
+            case AstNodeType::DESTRUCTURING:
+            case AstNodeType::ARRAY_PATTERN:
+            case AstNodeType::OBJECT_PATTERN:
+            case AstNodeType::REST_ELEMENT:
+                // The enclosing declaration or assignment owns the pattern.
+                continue;
+            default:
+                return IdentifierRole::VALUE;
+        }
+    }
+    return IdentifierRole::VALUE;
 }
 
 bool Identifier::IsReceiver() const noexcept
@@ -74,39 +152,23 @@ bool Identifier::IsReceiver() const noexcept
 }
 
 Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, ArenaAllocator *const allocator)
-    : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator)
+    : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator),
+      accessors_(other.accessors_),
+      name_(other.name_)
 {
-    name_ = other.name_;
-    flags_ = other.flags_;
-    accessors_ = other.accessors_;
 }
 
-Identifier::Identifier(ArenaAllocator *const allocator) : Identifier(ERROR_LITERAL, allocator)
-{
-    AddIdFlags(IdentifierFlags::ERROR_PLACEHOLDER);
-}
+Identifier::Identifier(ArenaAllocator *const allocator) : Identifier(ERROR_LITERAL, allocator) {}
 
 Identifier::Identifier(util::StringView const name, [[maybe_unused]] ArenaAllocator *const allocator)
     : AnnotatedExpression(AstNodeType::IDENTIFIER), name_(name)
 {
-    if (name == ERROR_LITERAL) {
-        AddIdFlags(IdentifierFlags::ERROR_PLACEHOLDER);
-    }
 }
 
 Identifier::Identifier(util::StringView const name, TypeNode *const typeAnnotation,
                        [[maybe_unused]] ArenaAllocator *const allocator)
     : AnnotatedExpression(AstNodeType::IDENTIFIER, typeAnnotation), name_(name)
 {
-    if (name == ERROR_LITERAL) {
-        AddIdFlags(IdentifierFlags::ERROR_PLACEHOLDER);
-    }
-}
-
-void Identifier::SetName(const util::StringView &newName) noexcept
-{
-    ES2PANDA_ASSERT(newName != ERROR_LITERAL);
-    AsMutable<Identifier>()->name_ = newName;
 }
 
 Identifier *Identifier::Clone(ArenaAllocator *const allocator, AstNode *const parent)
@@ -120,16 +182,6 @@ Identifier *Identifier::Clone(ArenaAllocator *const allocator, AstNode *const pa
     }
 
     clone->SetRange(Range());
-    return clone;
-}
-
-Identifier *Identifier::CloneReference(ArenaAllocator *const allocator, AstNode *const parent)
-{
-    auto *const clone = Clone(allocator, parent);
-    ES2PANDA_ASSERT(clone != nullptr);
-    if (clone->IsReference()) {
-        clone->SetTsTypeAnnotation(nullptr);
-    }
     return clone;
 }
 
@@ -156,10 +208,7 @@ void Identifier::Dump(ir::AstDumper *dumper) const
         dumper->Add({{"type", "ErrorIdentifier"}, {"typeAnnotation", AstDumper::Optional(TypeAnnotation())}});
         return;
     }
-    dumper->Add({{"type", IsPrivateIdent() ? "PrivateIdentifier" : "Identifier"},
-                 {"name", Name()},
-                 {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
-                 {"optional", AstDumper::Optional(IsOptional())}});
+    dumper->Add({{"type", "Identifier"}, {"name", Name()}, {"typeAnnotation", AstDumper::Optional(TypeAnnotation())}});
 }
 
 void Identifier::Dump(ir::SrcDumper *dumper) const
@@ -173,196 +222,10 @@ void Identifier::Dump(ir::SrcDumper *dumper) const
         return;
     }
 
-    if (IsPrivateIdent()) {
-        dumper->Add("private ");
-    }
-
-    auto name = std::string(Name());
-    dumper->Add(name);
-    if (IsOptional()) {
-        dumper->Add("?");
-    }
-
+    dumper->Add(Name().Utf8());
     if (dumper->IsDeclgen()) {
         dumper->GetDeclgen()->Reference(dumper, this);
     }
-}
-
-bool Identifier::IsDeclaration() const
-{
-    // We can determine reference status from parent node
-    if (Parent() == nullptr) {
-        return false;
-    }
-
-    auto const *const parent = Parent();
-
-    // We need two Parts because check is too long to fit in one function
-    if (CheckDeclarationsPart1(parent) || CheckDeclarationsPart2(parent)) {
-        return true;
-    }
-
-    // This will check other cases that are not related to declarations
-    return CheckNotDeclarations(parent);
-}
-
-bool Identifier::CheckNotDeclarations(const ir::AstNode *parent) const
-{
-    // Parameters in methods are not references
-    // Example:
-    // function foo(a: int)
-    if (parent->IsParameterExpression()) {
-        return true;
-    }
-
-    if (parent->IsClassProperty()) {
-        // RHS is a reference
-        // Example: const foo1: (self: Object, x: int) => int = foo;
-        // foo here is a reference
-        auto *prop = parent->AsClassProperty();
-        return !(prop->Value() == this);
-    }
-
-    // Identifier in catch is not a reference
-    // Example:
-    //
-    // _try_{
-    //   _throw_new_Exception();}_catch_(e)_{}
-    if (parent->IsCatchClause()) {
-        return true;
-    }
-
-    // Type Parameter is not a reference
-    // Example:
-    // interface X <K> {}
-    if (parent->IsTSTypeParameter()) {
-        return true;
-    }
-
-    // Rest Parameter is not a reference
-    // Example:
-    // class A {
-    //    constructor(... items :Object[]){}
-    // }
-    if (parent->IsRestElement()) {
-        return true;
-    }
-
-    // Script function identifiers are not references
-    // Example:
-    // public static foo()
-    if (parent->IsScriptFunction()) {
-        return true;
-    }
-
-    // Helper function to reduce function size
-    return CheckDefinitions(parent);
-}
-
-bool Identifier::CheckDefinitions(const ir::AstNode *parent) const
-{
-    // New methods are not references
-    if (parent->IsMethodDefinition()) {
-        return true;
-    }
-
-    // New classes are not references
-    if (parent->IsClassDefinition()) {
-        return true;
-    }
-
-    return false;
-}
-
-bool Identifier::CheckDeclarationsPart1(const ir::AstNode *parent) const
-{
-    // All declarations are not references
-    if (parent->IsVariableDeclarator()) {
-        auto *decl = parent->AsVariableDeclarator();
-
-        // Example: let goo = foo;
-        // RHS is a reference
-        return !(decl->Init() == this);
-    }
-
-    // All declarations are not references
-    if (parent->IsVariableDeclaration()) {
-        return true;
-    }
-
-    if (parent->IsClassDeclaration() || parent->IsAnnotationDeclaration()) {
-        return true;
-    }
-
-    if (parent->IsFunctionDeclaration()) {
-        return true;
-    }
-
-    if (parent->IsImportDeclaration()) {
-        return true;
-    }
-
-    if (parent->IsStructDeclaration()) {
-        return true;
-    }
-
-    if (Parent()->IsClassDefinition()) {
-        return Parent()->AsClassDefinition()->IsGlobal();
-    }
-
-    return false;
-}
-
-bool Identifier::CheckDeclarationsPart2(const ir::AstNode *parent) const
-{
-    // All declarations are not references
-    if (parent->IsExportNamedDeclaration()) {
-        return true;
-    }
-
-    if (parent->IsTSEnumDeclaration()) {
-        // NOTE(kkonkuznetsov): fix in TS
-        // Should not be a reference
-        // However currently some TS tests depend on declaration ident being a reference
-        return !(false);
-    }
-
-    if (parent->IsTSInterfaceDeclaration()) {
-        // NOTE(kkonkuznetsov): This should not be a reference
-        // Example:
-        //
-        // interface foo {
-        //     a: number,
-        // }
-        //
-        // However currently some TS tests depend on interface ident being a reference
-        return !(false);
-    }
-
-    if (parent->IsTSModuleDeclaration()) {
-        return true;
-    }
-
-    if (parent->IsTSTypeAliasDeclaration()) {
-        return true;
-    }
-
-    if (parent->IsTSTypeParameterDeclaration()) {
-        return true;
-    }
-
-    if (parent->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        return true;
-    }
-
-    if (parent->Parent() != nullptr) {
-        if (parent->Parent()->IsTSEnumDeclaration() &&
-            !(parent->IsTSEnumMember() && parent->AsTSEnumMember()->Init() == this)) {
-            return true;
-        }
-    }
-
-    return false;
 }
 
 std::string Identifier::ToString() const

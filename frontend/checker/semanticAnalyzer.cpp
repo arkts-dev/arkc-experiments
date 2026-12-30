@@ -1644,7 +1644,7 @@ static varbinder::Variable *ExtensionReceiverBinding(ir::ScriptFunction const *f
 varbinder::Variable const *ReadBinding(ir::AstNode const *use)
 {
     if (use->IsIdentifier()) {
-        return use->AsIdentifier()->IsReference() ? use->Variable() : nullptr;
+        return use->AsIdentifier()->IsValueReference() ? use->Variable() : nullptr;
     }
     if (use->IsThisExpression()) {
         if (auto *function = FindExtensionReceiverFunction(use); function != nullptr) {
@@ -1755,7 +1755,7 @@ static bool IsInvalidArrayMemberAssignment(ir::AssignmentExpression *expr, Check
         objectType = checker->GetMemberLookupType(leftExpr->Object()->TsType());
     }
     if (objectType->IsArrayType() || objectType->IsTupleType() || objectType->IsResizableArrayType()) {
-        if (objectType->IsArrayType() && leftExpr->Property()->IsIdentifier() &&
+        if (objectType->IsArrayType() && !leftExpr->IsComputed() &&
             leftExpr->Property()->AsIdentifier()->Name().Is("length")) {
             checker->LogError(diagnostic::ARRAY_LENGTH_MODIFICATION, {}, expr->Left()->Start());
             return true;
@@ -4884,7 +4884,7 @@ checker::Type *NodeChecker::Check(ir::ImportDeclaration *st)
 checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
 {
     auto *local = st->Local();
-    if (local->Variable() == nullptr) {
+    if (local == nullptr || local->Variable() == nullptr) {
         return nullptr;
     }
     return local->SetTsType(GetChecker()->GetTypeOfVariable(local->Variable()));
@@ -6146,7 +6146,7 @@ static varbinder::Variable *SelectTypeMember(Checker *checker, Type *base, ir::I
         return nullptr;
     }
     ValidateNamespaceProperty(checker, binding, owner, member);
-    if (!member->IsAnnotationUsage() && binding->Declaration() != nullptr &&
+    if (!member->IsAnnotationName() && binding->Declaration() != nullptr &&
         binding->Declaration()->IsAnnotationDecl()) {
         checker->LogError(diagnostic::ANNOTATION_AS_TYPE, {}, member->Start());
         return nullptr;
@@ -6282,7 +6282,7 @@ VerifiedType SemanticAnalyzer::CheckNode(ir::AstNode *node)
         return {node, checker_->InvalidateType(node->AsExpression())};
     }
     bool const evaluated = !node->AsExpression()->IsTypeNode() && !node->IsParameterExpression() &&
-                           (!node->IsIdentifier() || node->AsIdentifier()->IsReference());
+                           (!node->IsIdentifier() || node->AsIdentifier()->IsValueReference());
     return {node, evaluated ? FinishExpression(node->AsExpression(), type) : type};
 }
 

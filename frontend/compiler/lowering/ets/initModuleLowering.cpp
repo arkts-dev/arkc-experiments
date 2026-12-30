@@ -45,8 +45,7 @@ bool InitModuleLowering::Perform()
         params.push_back(ctx->AllocNode<ir::StringLiteral>(util::StringView(target->ModuleName())));
         auto *module = ctx->AllocNode<ir::IntrinsicNode>("typereference", std::move(params));
         auto *init = ctx->AllocNode<ir::Identifier>(Signatures::CLASS_INITIALIZE_METHOD, allocator);
-        auto *callee = ctx->AllocNode<ir::MemberExpression>(module, init, ir::MemberExpressionKind::PROPERTY_ACCESS,
-                                                           false, false);
+        auto *callee = ctx->AllocNode<ir::MemberExpression>(module, init, ir::MemberExpressionKind::PROPERTY_ACCESS);
         auto *call = ctx->AllocNode<ir::CallExpression>(callee, ArenaVector<ir::Expression *>(allocator->Adapter()),
                                                        nullptr, false);
         SetSourceRangesRecursively(call, statement->GetExpression()->Range());

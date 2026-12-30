@@ -142,7 +142,7 @@ void ImportExportDecls::ProcessScope(ir::Module *module)
                     AddAlias(item->Local()->Name(), item->Imported(), import);
                 } else if (spec->IsImportNamespaceSpecifier()) {
                     auto *local = spec->AsImportNamespaceSpecifier()->Local();
-                    if (!local->Name().Empty()) {
+                    if (local != nullptr) {
                         AddAlias(local->Name(), local, spec);
                     } else {
                         exports_.wildcards.push_back(import);

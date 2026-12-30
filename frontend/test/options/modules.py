@@ -2827,6 +2827,8 @@ import { annotation } from "arkruntime"
 @annotation.AccessRestriction(["library"])
 @Retention("SOURCE")
 export @interface LibraryOnly {}
+@LibraryOnly
+export let hiddenIndex: int = 0
 export abstract class Base<T> {
     @LibraryOnly
     protected constructor() {}
@@ -2837,6 +2839,18 @@ export class Allowed extends Base<int> {}
 """)
     run(*producer)
     for consumer in consumers():
+        # The imported name is a use. The alias declares a spelling. A dotted
+        # selector does not read that binding, but a computed index does.
+        entry.write_text("""module app
+import { hiddenIndex as index } from "library"
+class Holder { index: int = 1 }
+function use(values: int[], h: Holder): int {
+    return values[index] + h.index
+}
+""")
+        output = run(*consumer, "--exit-after-phase=CheckerPhase", error="ESE154780")
+        assert output.count(" error ") == 2 and output.count("'hiddenIndex' is restricted by 'LibraryOnly'") == 2, output
+        assert ":2:10]" in output and ":5:19]" in output, output
         imports = 'module app\nimport { Base, Allowed } from "library"\n'
         for usage, member in (
             ("class Child extends Base<int> {}", "constructor"),

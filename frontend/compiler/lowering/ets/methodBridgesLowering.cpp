@@ -92,11 +92,9 @@ static ir::MethodDefinition *BuildAdapterHeader(public_lib::Context *context, ir
     if (requiredFunction->IsGetter()) {
         kind = ir::MethodDefinitionKind::GET;
         functionFlags = ir::ScriptFunctionFlags::METHOD | ir::ScriptFunctionFlags::GETTER;
-        name->SetAccessor();
     } else if (requiredFunction->IsSetter()) {
         kind = ir::MethodDefinitionKind::SET;
         functionFlags = ir::ScriptFunctionFlags::METHOD | ir::ScriptFunctionFlags::SETTER;
-        name->SetMutator();
     }
 
     bool const isProtected = requiredFunction->HasAnyModifier(ir::ModifierFlags::PROTECTED);

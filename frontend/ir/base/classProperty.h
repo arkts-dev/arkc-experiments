@@ -99,11 +99,6 @@ public:
     const ClassProperty *Storage() const;
     [[nodiscard]] const Expression *EnumInitializer() const;
 
-    [[nodiscard]] PrivateFieldKind ToPrivateFieldKind(bool const isStatic) const override
-    {
-        return isStatic ? PrivateFieldKind::STATIC_FIELD : PrivateFieldKind::FIELD;
-    }
-
     [[nodiscard]] ClassProperty *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb) override;

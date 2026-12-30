@@ -59,7 +59,6 @@ ir::AnnotationUsage *CreateArkruntimeAnnotation(public_lib::Context *ctx, std::s
     auto *allocator = ctx->Allocator();
     auto *ns = ctx->AllocNode<ir::Identifier>(ArkruntimeImportName("annotation", allocator), allocator);
     auto *ident = ctx->AllocNode<ir::Identifier>(name, allocator);
-    ident->SetAnnotationUsage();
     auto *reference =
         ctx->AllocNode<ir::TypeReference>(ident, nullptr, allocator, ir::TypeReference::QualifierList(&ns, 1U));
     auto *annotation = ctx->AllocNode<ir::AnnotationUsage>(reference, allocator);
@@ -330,8 +329,7 @@ ir::CallExpression *CreateBoundInstanceCall(public_lib::Context *ctx, ir::AstNod
     name->SetVariable(method);
     name->SetTsType(methodType);
     name->SetRange(source->Range());
-    auto *member =
-        ctx->AllocNode<ir::MemberExpression>(receiver, name, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+    auto *member = ctx->AllocNode<ir::MemberExpression>(receiver, name, ir::MemberExpressionKind::PROPERTY_ACCESS);
     // The entry owner identifies the runtime declaration. The receiver
     // retains its checked type, including the arguments of a generic cell.
     member->SetReceiverType(receiver->TsType());

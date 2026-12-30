@@ -376,7 +376,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
 
     auto *leftHandSide = AllocNode<ir::MemberExpression>(Allocator()->New<ir::ThisExpression>(),
                                                          Allocator()->New<ir::Identifier>(PARAM_VALUE, Allocator()),
-                                                         ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+                                                         ir::MemberExpressionKind::PROPERTY_ACCESS);
     auto *rightHandSide = MakeParamRefIdent(context_, inputValueParam);
     auto *initializer =
         AllocNode<ir::AssignmentExpression>(leftHandSide, rightHandSide, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
@@ -689,8 +689,7 @@ ir::ArrayExpression *EnumLoweringPhase::CreateEnumItemsArray(const ir::TSEnumDec
     for (auto *member : enumDecl->Members()) {
         auto *owner = enumClass->Ident()->Clone(Allocator(), nullptr);
         auto *key = member->AsTSEnumMember()->Key()->AsIdentifier()->Clone(Allocator(), nullptr);
-        elements.push_back(
-            AllocNode<ir::MemberExpression>(owner, key, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false));
+        elements.push_back(AllocNode<ir::MemberExpression>(owner, key, ir::MemberExpressionKind::PROPERTY_ACCESS));
     }
     return AllocNode<ir::ArrayExpression>(std::move(elements), Allocator());
 }
@@ -705,7 +704,7 @@ static ir::MemberExpression *CreateStaticAccessMemberExpression(public_lib::Cont
     auto *const arrayIdentifierClone = arrayIdentifier->Clone(ctx->Allocator(), nullptr);
 
     return ctx->AllocNode<ir::MemberExpression>(enumClassIdentifierClone, arrayIdentifierClone,
-                                                ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+                                                ir::MemberExpressionKind::PROPERTY_ACCESS);
 }
 
 static ir::ThrowStatement *CreateThrowStatement(public_lib::Context *ctx, ir::ParameterExpression *const parameter,
@@ -729,8 +728,7 @@ static ir::CallExpression *CreateCallInstanceMethod(public_lib::Context *ctx, st
                                                     ir::Expression *thisArg)
 {
     auto methodId = ctx->AllocNode<ir::Identifier>(methodName, ctx->Allocator());
-    auto callee = ctx->AllocNode<ir::MemberExpression>(thisArg, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS,
-                                                       false, false);
+    auto callee = ctx->AllocNode<ir::MemberExpression>(thisArg, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS);
 
     ArenaVector<ir::Expression *> callArguments({}, ctx->Allocator()->Adapter());
     return ctx->AllocNode<ir::CallExpression>(callee, std::move(callArguments), nullptr, false);
@@ -749,7 +747,7 @@ static ir::VariableDeclaration *CreateForLoopInitVariableDeclaration(public_lib:
     auto *const lengthIdent = ctx->AllocNode<ir::Identifier>("length", ctx->Allocator());
     auto *const propertyAccessExpr = CreateStaticAccessMemberExpression(ctx, enumClassIdentifier, namesArrayIdentifier);
     auto *const arrayLengthExpr = ctx->AllocNode<ir::MemberExpression>(
-        propertyAccessExpr, lengthIdent, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+        propertyAccessExpr, lengthIdent, ir::MemberExpressionKind::PROPERTY_ACCESS);
     auto *const oneLiteral = ctx->AllocNode<ir::NumberLiteral>(lexer::Number((int32_t)1));
     auto *const init =
         ctx->AllocNode<ir::BinaryExpression>(arrayLengthExpr, oneLiteral, lexer::TokenType::PUNCTUATOR_MINUS);
@@ -798,7 +796,7 @@ static ir::ForUpdateStatement *CreateForLoop(public_lib::Context *ctx, ir::Class
     auto *const itemsArrayStaticAccessForCond =
         CreateStaticAccessMemberExpression(ctx, enumClass->Ident(), itemsArrayIdent);
     auto *const itemsArrayElementForCond = ctx->AllocNode<ir::MemberExpression>(
-        itemsArrayStaticAccessForCond, forLoopIdentCloneForCond, ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
+        itemsArrayStaticAccessForCond, forLoopIdentCloneForCond, ir::MemberExpressionKind::ELEMENT_ACCESS);
     auto getter = methodName == checker::EnumType::VALUE_OF_METHOD_NAME ? checker::EnumType::GET_NAME_METHOD_NAME
                                                                         : checker::EnumType::VALUE_OF_METHOD_NAME;
     auto *value = CreateCallInstanceMethod(ctx, getter, itemsArrayElementForCond);
@@ -809,7 +807,7 @@ static ir::ForUpdateStatement *CreateForLoop(public_lib::Context *ctx, ir::Class
         CreateStaticAccessMemberExpression(ctx, enumClass->Ident(), itemsArrayIdent);
     auto *const itemsArrayElementForReturn =
         ctx->AllocNode<ir::MemberExpression>(itemsArrayStaticAccessForReturn, forLoopIdentCloneForReturn,
-                                             ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
+                                             ir::MemberExpressionKind::ELEMENT_ACCESS);
     auto *const returnStmt = ctx->AllocNode<ir::ReturnStatement>(itemsArrayElementForReturn);
     auto *const ifStmt = ctx->AllocNode<ir::IfStatement>(condExpr, returnStmt, nullptr);
     auto *const forLoop =
@@ -867,7 +865,7 @@ void EnumLoweringPhase::CreatePayloadMethod(const ir::TSEnumDeclaration *enumDec
 {
     auto *value = AllocNode<ir::MemberExpression>(AllocNode<ir::ThisExpression>(),
                                                   AllocNode<ir::Identifier>(PARAM_VALUE, Allocator()),
-                                                  ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+                                                  ir::MemberExpressionKind::PROPERTY_ACCESS);
     ArenaVector<ir::Statement *> body(Allocator()->Adapter());
     body.push_back(AllocNode<ir::ReturnStatement>(value));
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());

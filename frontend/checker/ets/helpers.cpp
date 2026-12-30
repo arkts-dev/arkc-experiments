@@ -403,7 +403,7 @@ static Type *GetIdentifierReferenceType(Checker *checker, ir::Identifier *ident,
 static Type *GetIdentifierReadType(Checker *checker, ir::Identifier *ident, Type *type)
 {
     auto *parent = ident->Parent();
-    if (parent == nullptr || !ident->IsReference()) {
+    if (parent == nullptr || !ident->IsValueReference()) {
         return type;
     }
     auto *write = ir::BindingWrite(ident);
@@ -442,8 +442,7 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident, Type *extracted)
 
     ident->SetVariable(resolved);
     auto *type = GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident, extracted));
-    // Annotation names are validated by the annotation checker.
-    if (ident->IsReference() && !ident->IsAnnotationUsage()) {
+    if (ident->IsValueReference()) {
         ValidateResolvedIdentifier(ident, type);
         ValidatePropertyAccess(resolved, util::Helpers::GetContainingObjectType(ident), ident);
     }
@@ -818,7 +817,7 @@ Type *Checker::GetReferencedTypeBase(ir::Identifier *name)
         return name->SetTsType(GlobalTypeError());
     }
 
-    if (name->IsAnnotationUsage() && var->Declaration()->IsAnnotationDecl()) {
+    if (name->IsAnnotationName() && var->Declaration()->IsAnnotationDecl()) {
         return name->SetTsType(GetTypeOfVariable(var));
     }
     return name->SetTsType(ResolveReferencedType(this, var->AsLocalVariable(), name));

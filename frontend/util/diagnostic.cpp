@@ -115,12 +115,12 @@ bool Diagnostic::operator==(const Diagnostic &rhs) const
 
 DiagnosticType Diagnostic::Type() const
 {
-    return kind_->Type();
+    return type_;
 }
 
 uint32_t Diagnostic::GetId() const
 {
-    return kind_->Id();
+    return id_;
 }
 
 const char *DiagnosticTypeToString(DiagnosticType type)
@@ -177,7 +177,7 @@ std::string Diagnostic::ToStringUniqueNumber() const
 
 Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticMessageParams &params,
                        const lexer::SourcePosition &pos)
-    : posData_(pos), kind_(&kind), message_(Format(kind.Message(), params))
+    : posData_(pos), type_(kind.Type()), id_(kind.Id()), message_(Format(kind.Message(), params))
 {
     if (pos.Program() != nullptr) {
         file_ = pos.Program()->SourceFilePath().Utf8();
@@ -186,7 +186,8 @@ Diagnostic::Diagnostic(const diagnostic::DiagnosticKind &kind, const DiagnosticM
 
 Diagnostic::Diagnostic(std::string_view file, const diagnostic::DiagnosticKind &kind,
                        const DiagnosticMessageParams &params)
-    : posData_(lexer::SourceLocation {}), file_(file), kind_(&kind), message_(Format(kind.Message(), params))
+    : posData_(lexer::SourceLocation {}), file_(file), type_(kind.Type()), id_(kind.Id()),
+      message_(Format(kind.Message(), params))
 {
 }
 

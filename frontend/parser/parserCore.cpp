@@ -46,7 +46,6 @@
 #include "parserStatusContext.h"
 #include "public/public.h"
 #include "util/errorRecovery.h"
-#include "varbinder/privateBinding.h"
 
 using namespace std::literals::string_literals;
 

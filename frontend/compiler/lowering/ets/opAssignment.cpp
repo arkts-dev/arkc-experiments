@@ -64,8 +64,7 @@ static ir::Expression *PrepareTarget(public_lib::Context *ctx, ir::Expression *t
         key = CaptureLoweredInput(ctx, key, statements, inputs);
     }
     return ctx->AllocNode<ir::MemberExpression>(receiver->Clone(ctx->Allocator(), nullptr)->AsExpression(),
-                                                key->Clone(ctx->Allocator(), nullptr)->AsExpression(), member->Kind(),
-                                                member->IsComputed(), false);
+                                                key->Clone(ctx->Allocator(), nullptr)->AsExpression(), member->Kind());
 }
 
 static ir::Expression *ConvertResult(public_lib::Context *ctx, ir::Expression *value, checker::Type *type)
@@ -74,8 +73,7 @@ static ir::Expression *ConvertResult(public_lib::Context *ctx, ir::Expression *v
     if (type->IsObjectType() && type->AsObjectType()->IsBoxedPrimitive()) {
         util::UString name("to" + std::string(type->AsObjectType()->Name().Utf8()), allocator);
         auto *method = ctx->AllocNode<ir::Identifier>(name.View(), allocator);
-        auto *callee = ctx->AllocNode<ir::MemberExpression>(value, method, ir::MemberExpressionKind::PROPERTY_ACCESS,
-                                                            false, false);
+        auto *callee = ctx->AllocNode<ir::MemberExpression>(value, method, ir::MemberExpressionKind::PROPERTY_ACCESS);
         return ctx->AllocNode<ir::CallExpression>(callee, ArenaVector<ir::Expression *> {allocator->Adapter()}, nullptr,
                                                   false);
     }

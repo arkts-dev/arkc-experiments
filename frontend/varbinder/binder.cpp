@@ -212,7 +212,7 @@ void Binder::LookupTypeReference(ir::Identifier *ident)
             CheckAndSetVariableReference(this, ident, variable);
             return;
         default:
-            ThrowError(ident->Start(), ident->IsAnnotationUsage() ? diagnostic::NOT_AN_ANNOTATION
+            ThrowError(ident->Start(), ident->IsAnnotationName() ? diagnostic::NOT_AN_ANNOTATION
                                                                    : diagnostic::VALUE_NAME_AS_TYPE,
                        {name});
             CreateDummyVariable(this, ident);
@@ -244,7 +244,7 @@ static void RecordCapturedWrite(Scope const *scope, ir::Identifier const *identi
 
 void Binder::LookupIdentReference(ir::Identifier *ident)
 {
-    if (ident->IsErrorPlaceHolder() || !ident->IsReference()) {
+    if (ident->IsErrorPlaceHolder() || !ident->IsValueReference()) {
         return;
     }
     if (ident->Variable() != nullptr) {
@@ -283,7 +283,8 @@ void Binder::BuildClassProperty(const ir::ClassProperty *prop)
 void Binder::BuildTypeReference(ir::TypeReference *typeRef)
 {
     auto *baseName = typeRef->BaseName();
-    ES2PANDA_ASSERT(baseName->IsReference());
+    ES2PANDA_ASSERT(baseName->Parent() == typeRef);
+    ES2PANDA_ASSERT(baseName->Role() == ir::IdentifierRole::TYPE_NAME || baseName->IsAnnotationName());
 
     LookupTypeReference(baseName);
     LookupTypeArgumentReferences(typeRef);
@@ -1180,7 +1181,7 @@ void Binder::BuildFunctionName(const ir::ScriptFunction *func) const
     ss << funcScope->Name() << compiler::Signatures::METHOD_SEPARATOR;
 
     const auto *signature = func->Signature();
-    const auto funcName = util::Helpers::FunctionName(Allocator(), func);
+    const auto funcName = util::Helpers::FunctionName(func);
 
     if (func->IsStaticBlock()) {
         ss << compiler::Signatures::CCTOR;
@@ -1503,8 +1504,7 @@ void Binder::ExportLookup::ValidateForwarded(ExportBindings &exported, ir::Impor
 {
     for (auto *spec : edge->Specifiers()) {
         if (spec->IsImportNamespaceSpecifier()) {
-            auto *name = spec->AsImportNamespaceSpecifier()->Local();
-            if (!name->Name().Empty()) {
+            if (auto *name = spec->AsImportNamespaceSpecifier()->Local()) {
                 RecordExport(binder, exported, name, name->Variable());
             }
             continue;

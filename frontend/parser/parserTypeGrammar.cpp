@@ -52,7 +52,6 @@
 #include "parser.h"
 #include "parser/parserStatusContext.h"
 #include "util/errorRecovery.h"
-#include "varbinder/privateBinding.h"
 
 namespace ark::es2panda::parser {
 
@@ -632,10 +631,6 @@ ParserStatus Parser::ValidateArrowParameterAssignment(ir::AssignmentExpression *
         LogError(diagnostic::INVALID_DESTRUCTURING_TARGET);
     }
 
-    if (assignmentExpr->Left()->IsIdentifier() && assignmentExpr->Left()->AsIdentifier()->IsOptional()) {
-        LogError(diagnostic::OPTIONAL_PARAMETER_WITH_INITIALIZER, {}, assignmentExpr->Start());
-    }
-
     ValidateArrowParameterBindings(assignmentExpr);
     return ParserStatus::HAS_COMPLEX_PARAM;
 }
@@ -668,7 +663,7 @@ ParserStatus Parser::ValidateArrowParameterObject(ir::ObjectExpression *objectPa
     return ParserStatus::HAS_COMPLEX_PARAM;
 }
 
-ParserStatus Parser::ValidateArrowParameter(ir::Expression *expr, bool *seenOptional)
+ParserStatus Parser::ValidateArrowParameter(ir::Expression *expr)
 {
     switch (expr->Type()) {
         case ir::AstNodeType::SPREAD_ELEMENT: {
@@ -676,23 +671,10 @@ ParserStatus Parser::ValidateArrowParameter(ir::Expression *expr, bool *seenOpti
                 LogError(diagnostic::INVALID_REST_ELEMENT);
             }
 
-            [[fallthrough]];
+            ValidateArrowParameterBindings(expr);
+            return ParserStatus::HAS_COMPLEX_PARAM;
         }
         case ir::AstNodeType::IDENTIFIER: {
-            const util::StringView &identifier = expr->AsIdentifier()->Name();
-            bool isOptional = expr->AsIdentifier()->IsOptional();
-            if ((*seenOptional) && !isOptional) {
-                LogError(diagnostic::REQUIRED_PARAMETER_AFTER_OPTIONAL, {}, expr->Start());
-            }
-
-            (*seenOptional) |= isOptional;
-
-            if (identifier.Is("arguments")) {
-                LogError(diagnostic::BIND_ARGUMENTS_IN_STRICT_MODE);
-            } else if (identifier.Is("eval")) {
-                LogError(diagnostic::BIND_EVAL_IN_STRICT_MODE);
-            }
-
             ValidateArrowParameterBindings(expr);
             return ParserStatus::NO_OPTS;
         }

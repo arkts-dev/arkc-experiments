@@ -108,11 +108,6 @@ void MemberExpression::SubstituteAccessTypes(checker::TypeRelation *relation, ch
     }
 }
 
-bool MemberExpression::IsPrivateReference() const noexcept
-{
-    return property_->IsIdentifier() && property_->AsIdentifier()->IsPrivateIdent();
-}
-
 void MemberExpression::TransformChildren(const NodeTransformer &cb)
 {
     object_ = cb(object_)->AsExpression();
@@ -130,7 +125,7 @@ void MemberExpression::Dump(ir::AstDumper *dumper) const
     dumper->Add({{"type", "MemberExpression"},
                  {"object", object_},
                  {"property", property_},
-                 {"computed", computed_},
+                 {"computed", IsComputed()},
                  {"optional", IsOptional()}});
 }
 
@@ -140,7 +135,7 @@ void MemberExpression::Dump(ir::SrcDumper *dumper) const
     ES2PANDA_ASSERT(property_ != nullptr);
 
     // A numeric receiver before a dot needs token separation from the member.
-    bool const wrapReceiver = object_->IsNumberLiteral() && (MemberExpressionKind::ELEMENT_ACCESS & kind_) == 0U;
+    bool const wrapReceiver = object_->IsNumberLiteral() && !IsComputed();
     if (wrapReceiver) {
         dumper->Add('(');
     }
@@ -150,11 +145,11 @@ void MemberExpression::Dump(ir::SrcDumper *dumper) const
     }
     if (IsOptional()) {
         dumper->Add("?");
-        if ((MemberExpressionKind::ELEMENT_ACCESS & kind_) != 0U) {
+        if (IsComputed()) {
             dumper->Add(".");
         }
     }
-    if ((MemberExpressionKind::ELEMENT_ACCESS & kind_) != 0U) {
+    if (IsComputed()) {
         dumper->Add("[");
         property_->Dump(dumper);
         dumper->Add("]");
@@ -189,7 +184,7 @@ std::string MemberExpression::ToString() const
 
     auto str2 = property_ != nullptr ? property_->ToString() : std::string {INVALID_EXPRESSION};
 
-    if (kind_ == MemberExpressionKind::ELEMENT_ACCESS) {
+    if (IsComputed()) {
         return str1 + '[' + str2 + ']';
     }
 

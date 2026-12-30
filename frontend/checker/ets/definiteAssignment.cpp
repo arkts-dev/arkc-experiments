@@ -784,7 +784,7 @@ void AssignmentAnalysis::AnalyzeId(const ir::Identifier *id, const ir::AstNode *
     if (id->Parent()->IsMemberExpression()) {
         const ir::MemberExpression *membExpr = id->Parent()->AsMemberExpression();
         if (id == membExpr->Property() && !IsInstanceThis(membExpr->Object()) &&
-            membExpr->HasMemberKind(ir::MemberExpressionKind::PROPERTY_ACCESS)) {
+            !membExpr->IsComputed()) {
             return;  // something.property
         }
     }

@@ -631,7 +631,7 @@ void ScopesInitPhase::VisitClassStaticBlock(ir::ClassStaticBlock *staticBlock)
 void ScopesInitPhase::VisitImportNamespaceSpecifier(ir::ImportNamespaceSpecifier *spec)
 {
     auto *local = spec->Local();
-    if (local->Name().Empty() || local->Variable() != nullptr) {
+    if (local == nullptr || local->Variable() != nullptr) {
         return;
     }
     if (auto *target = Binder()->GetExternalProgram(spec->Parent()->AsImportDeclaration())) {
@@ -766,7 +766,7 @@ void ScopesInitPhase::VisitReExportDeclaration(ir::ReExportDeclaration *reExport
             continue;
         }
         auto *id = spec->AsImportNamespaceSpecifier()->Local();
-        if (id->Name().Empty() || id->Variable() != nullptr) {
+        if (id == nullptr || id->Variable() != nullptr) {
             continue;
         }
         if (auto *target = Binder()->GetExternalProgram(edge)) {

@@ -92,13 +92,6 @@ ir::Expression *Parser::ParseAnnotationName()
 {
     ir::Expression *expr = nullptr;
 
-    auto setAnnotation = [](ir::Identifier *ident) {
-        if constexpr (IS_USAGE) {
-            ident->SetAnnotationUsage();
-        } else {
-            ident->SetAnnotationDecl();
-        }
-    };
     auto save = Lexer()->Save();
     ir::Identifier *ident = nullptr;
     Lexer()->NextToken();
@@ -125,7 +118,6 @@ ir::Expression *Parser::ParseAnnotationName()
         LogError(diagnostic::INVALID_ANNOTATION_NAME, {}, expr->Start());
     }
 
-    setAnnotation(ident);
     return expr;
 }
 

@@ -74,16 +74,10 @@ public:
 
     void SetOrigEnumMember(ir::TSEnumMember *enumMember);
 
-    [[nodiscard]] bool IsPrivateElement() const noexcept;
-
     [[nodiscard]] bool IsComputed() const noexcept
     {
         return AsMutable<ClassElement>()->isComputed_;
     }
-
-    [[nodiscard]] virtual PrivateFieldKind ToPrivateFieldKind(bool isStatic) const = 0;
-
-protected:
 
 protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)

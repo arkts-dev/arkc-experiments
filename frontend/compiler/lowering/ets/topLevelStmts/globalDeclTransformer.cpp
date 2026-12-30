@@ -250,7 +250,7 @@ void GlobalDeclTransformer::ProcessDestructuringDeclarator(ir::VariableDeclarato
             auto *number = allocator_->New<ir::NumberLiteral>(lexer::Number(position));
             number->SetRange(id->Range());
             auto *access = util::NodeAllocator::Alloc<ir::MemberExpression>(
-                allocator_, array, number, ir::MemberExpressionKind::ELEMENT_ACCESS, true, false);
+                allocator_, array, number, ir::MemberExpressionKind::ELEMENT_ACCESS);
             access->SetRange(id->Range());
             return access;
         };

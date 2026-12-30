@@ -712,7 +712,7 @@ private:
         }
         if (callee->IsIdentifier()) {
             auto *identifier = callee->AsIdentifier();
-            return identifier->IsReference()
+            return identifier->IsValueReference()
                        ? Complete(identifier, entry, context, !HasLocalStorage(identifier->Variable()),
                                   FlowOperation::READ, IdentifierCalleeCanThrow)
                        : entry;
@@ -810,15 +810,8 @@ private:
         }
         if (expression->IsIdentifier()) {
             auto *identifier = expression->AsIdentifier();
-            if (!identifier->IsReference()) {
+            if (!identifier->IsValueReference()) {
                 return next;
-            }
-            auto *parent = identifier->Parent();
-            if (parent != nullptr && parent->IsProperty()) {
-                auto *property = parent->AsProperty();
-                if (property->Key() == identifier && property->Value() != identifier && !property->IsComputed()) {
-                    return next;
-                }
             }
             auto *variable = identifier->Variable();
             return Complete(expression, next, context, !HasLocalStorage(variable), FlowOperation::READ);

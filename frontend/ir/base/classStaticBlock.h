@@ -28,11 +28,6 @@ public:
     {
     }
 
-    PrivateFieldKind ToPrivateFieldKind([[maybe_unused]] bool isStatic) const override
-    {
-        return PrivateFieldKind::FIELD;
-    }
-
     ir::ScriptFunction *Function();
     const ir::ScriptFunction *Function() const;
     void SetFunction(ir::ScriptFunction *function);

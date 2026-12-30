@@ -27,9 +27,8 @@ CheckResult ReferenceTypeAnnotationIsNull::operator()(const ir::AstNode *ast)
         return {CheckDecision::CORRECT, CheckAction::CONTINUE};
     }
 
-    // We are running AST verifier only for  files so it is correct to pass  extension here
-    auto const *const id = ast->AsIdentifier();
-    if (id->IsReference() && id->TypeAnnotation() != nullptr) {
+    auto const *id = ast->AsIdentifier();
+    if (id->TypeAnnotation() != nullptr && id->Role() != ir::IdentifierRole::BINDING) {
         AddCheckMessage("An identifier reference has a type annotation.", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }

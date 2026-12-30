@@ -18,14 +18,11 @@
 
 #include "ast_verifier/invariantBase.h"
 
-#include "ir/expressions/identifier.h"
-
 namespace ark::es2panda::compiler::ast_verifier {
 
 class IdentifierHasVariable final : public InvariantBase<VerifierInvariants::IDENTIFIER_HAS_VARIABLE> {
 public:
     using Base::Base;
-    class ExceptionsMatcher;
     [[nodiscard]] CheckResult operator()(const ir::AstNode *ast);
 };
 

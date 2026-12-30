@@ -123,7 +123,7 @@ public:
     static bool IsBindingPattern(const ir::AstNode *node);
     static bool IsPattern(const ir::AstNode *node);
     static std::vector<ir::Identifier *> CollectBindingNames(varbinder::Binder *vb, ir::Expression *node);
-    static util::StringView FunctionName(ArenaAllocator *allocator, const ir::ScriptFunction *func);
+    static util::StringView FunctionName(const ir::ScriptFunction *func);
     static std::tuple<util::StringView, bool> ParamName(ArenaAllocator *allocator, const ir::Expression *param,
                                                         std::uint32_t index);
     static bool IsExported(ir::AstNode const *node) noexcept;

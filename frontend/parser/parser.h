@@ -458,7 +458,7 @@ private:
     static bool CheckClassElementInterfaceBody(ir::AstNode *property, ArenaVector<ir::AstNode *> &properties);
     bool IsNamespaceDecl();
 
-    ParserStatus ValidateArrowParameter(ir::Expression *expr, bool *seenOptional);
+    ParserStatus ValidateArrowParameter(ir::Expression *expr);
 
     std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseSuperClass();
     bool ParseHeritageSeparator(lexer::SourcePosition const &elementStart);
@@ -656,7 +656,7 @@ private:
     void LookForOptionalMethod(char32_t &nextCp);
     ir::AstNode *ParseTypeLiteralOrInterfaceMember();
     ir::AstNode *ParseAnnotationsInInterfaceBody();
-    void ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, bool isReExport = false);
+    void ParseNamespaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, bool isReExport = false);
     void CheckModuleAsModifier();
     bool IsFixedArrayTypeNode(ir::AstNode *node);
     ir::Expression *ParseFunctionParameterExpression(ir::AnnotatedExpression *paramIdent, bool isOptional);

@@ -104,11 +104,6 @@ void Binder::ThrowInvalidCapture(const lexer::SourcePosition &pos, const util::S
     ThrowError(pos, diagnostic::INVALID_CAPTURE, {name});
 }
 
-void Binder::ThrowPrivateFieldMismatch(const lexer::SourcePosition &pos, const util::StringView &name) const
-{
-    ThrowError(pos, diagnostic::UNDECLARED_PRIVATE_FIELD, {name});
-}
-
 void Binder::LookupReference(const util::StringView &name)
 {
     auto res = scope_->Find(name);
@@ -162,29 +157,6 @@ void Binder::InstantiateArguments()
 
         iter = scope->Parent();
     }
-}
-
-void Binder::InstantiatePrivateContext(const ir::Identifier *ident) const
-{
-    auto *classDef = util::Helpers::GetContainingClassDefinition(ident);
-
-    while (classDef != nullptr) {
-        auto *scope = classDef->Scope();
-        Variable *variable = scope->FindLocal(classDef->InternalName(), varbinder::ResolveBindingOptions::BINDINGS);
-        ES2PANDA_ASSERT(variable != nullptr);
-        if (!variable->HasFlag(VariableFlags::INITIALIZED)) {
-            break;
-        }
-
-        if (classDef->HasMatchingPrivateKey(ident->Name())) {
-            variable->SetLexical(scope);
-            return;
-        }
-
-        classDef = util::Helpers::GetContainingClassDefinition(classDef->Parent());
-    }
-
-    ThrowPrivateFieldMismatch(ident->Start(), ident->Name());
 }
 
 util::StringView Binder::BuildFunctionName(util::StringView name, uint32_t idx)

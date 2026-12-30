@@ -1223,10 +1223,6 @@ semantic:
   id: 37
   message: "Field '{}' is absent from the declaration of annotation '{}'."
 
-- name: UNDECLARED_PRIVATE_FIELD
-  id: 1566490
-  message: "No enclosing class declares private field '{}'."
-
 - name: UNEXPORTED_TYPE_IN_PUBLIC_API
   id: 1236581
   message: "An exported declaration refers to the unexported type '{}' declared at {}:{}:{}."

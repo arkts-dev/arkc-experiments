@@ -72,14 +72,4 @@ void ClassElement::SetId(Identifier *id)
     }
 }
 
-bool ClassElement::IsPrivateElement() const noexcept
-{
-    if (IsClassStaticBlock()) {
-        return false;
-    }
-
-    auto const key = ir::AsClassElement(AsMutable())->key_;
-    return key->IsIdentifier() && key->AsIdentifier()->IsPrivateIdent();
-}
-
 }  // namespace ark::es2panda::ir

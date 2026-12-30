@@ -150,7 +150,6 @@ public:
         functionScopes_.clear();
     }
 
-    void ThrowPrivateFieldMismatch(const lexer::SourcePosition &pos, const util::StringView &name) const;
     void ThrowRedeclaration(const lexer::SourcePosition &pos, const util::StringView &name, DeclType declType) const;
     void ThrowLocalRedeclaration(const lexer::SourcePosition &pos, const util::StringView &name) const;
     void ThrowUnresolvableType(const lexer::SourcePosition &pos, const util::StringView &name) const;
@@ -215,7 +214,6 @@ private:
     void LookupReference(const util::StringView &name);
     void InstantiateArguments();
     [[nodiscard]] bool InstantiateArgumentsImpl(Scope **scope, Scope *iter, const ir::AstNode *node);
-    void InstantiatePrivateContext(const ir::Identifier *ident) const;
     void BuildVarDeclarator(ir::VariableDeclarator *varDecl);
     void BuildVarDeclaratorId(ir::AstNode *childNode);
     void BuildVarDeclaratorIdFromIdentifier(ir::Identifier *ident);

@@ -87,7 +87,7 @@ static ir::BlockStatement *CreateFieldAccessorBody(Context *ctx, checker::Object
         receiver->SetOriginalNode(field);
     }
     auto *member = ctx->AllocNode<ir::MemberExpression>(receiver, ctx->AllocNode<ir::Identifier>(name, allocator),
-                                                        ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+                                                        ir::MemberExpressionKind::PROPERTY_ACCESS);
     ArenaVector<ir::Statement *> statements(allocator->Adapter());
     if (setter) {
         auto *value = ctx->AllocNode<ir::Identifier>(name, allocator);

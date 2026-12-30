@@ -114,14 +114,6 @@ syntax:
   id: 65
   message: "An async function parameter cannot contain 'await'."
 
-- name: BIND_ARGUMENTS_IN_STRICT_MODE
-  id: 182
-  message: "Cannot declare 'arguments' in strict mode."
-
-- name: BIND_EVAL_IN_STRICT_MODE
-  id: 190
-  message: "Cannot declare 'eval' in strict mode."
-
 - name: CATCH_PARAMETER_INITIALIZER
   id: 101
   message: "A catch parameter cannot have an initializer."

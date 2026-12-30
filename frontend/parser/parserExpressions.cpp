@@ -282,7 +282,6 @@ ir::Expression *Parser::ParsePropertyDefinition(ExpressionParseFlags flags)
             if (function->Body() != nullptr) {
                 function->AddFlag(ir::ScriptFunctionFlags::ARROW);
                 function->SetRange(value->Range());
-                function->SetIdent(key->AsIdentifier()->Clone(Allocator(), nullptr));
 
                 value = AllocNode<ir::ArrowFunctionExpression>(function, Allocator());
                 value->SetRange(function->Range());

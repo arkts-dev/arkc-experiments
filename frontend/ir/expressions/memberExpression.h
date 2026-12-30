@@ -38,22 +38,7 @@ class AccessorResolution;
 
 namespace ark::es2panda::ir {
 
-using ENUMBITOPS_OPERATORS;
-
-enum class MemberExpressionKind : uint8_t {
-    NONE = 0,
-    ELEMENT_ACCESS = 1U << 0U,
-    PROPERTY_ACCESS = 1U << 1U,
-    GETTER = 1U << 2U,
-    SETTER = 1U << 3U,
-};
-
-}  // namespace ark::es2panda::ir
-
-template <>
-struct enumbitops::IsAllowedType<ark::es2panda::ir::MemberExpressionKind> final : std::true_type {};
-
-namespace ark::es2panda::ir {
+enum class MemberExpressionKind : uint8_t { PROPERTY_ACCESS, ELEMENT_ACCESS };
 
 class MemberExpression final : public MaybeOptionalExpression {
     friend class checker::NodeChecker;
@@ -75,19 +60,17 @@ public:
     using ComponentTypeMemberAccessors = ArenaVector<std::pair<checker::Type *, MemberAccessor>>;
     using ComponentAccessorView = Span<ComponentTypeMemberAccessors::value_type const>;
 
-    explicit MemberExpression(Expression *object, Expression *property, MemberExpressionKind kind, bool computed,
-                              bool optional)
+    explicit MemberExpression(Expression *object, Expression *property, MemberExpressionKind kind,
+                              bool optional = false)
         : MaybeOptionalExpression(AstNodeType::MEMBER_EXPRESSION, optional),
           object_(object),
           property_(property),
-          kind_(kind),
-          computed_(computed)
+          kind_(kind)
     {
+        ES2PANDA_ASSERT(IsComputed() || property->IsIdentifier());
     }
 
     explicit MemberExpression(Tag tag, MemberExpression const &other, ArenaAllocator *allocator);
-
-    // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
 
     [[nodiscard]] Expression *Object() noexcept
     {
@@ -121,7 +104,7 @@ public:
 
     [[nodiscard]] varbinder::LocalVariable *PropVar() noexcept
     {
-        if (Kind() == MemberExpressionKind::ELEMENT_ACCESS) {
+        if (IsComputed()) {
             return nullptr;
         }
         return Property()->Variable() != nullptr ? Property()->Variable()->AsLocalVariable() : nullptr;
@@ -129,7 +112,7 @@ public:
 
     [[nodiscard]] const varbinder::LocalVariable *PropVar() const noexcept
     {
-        if (Kind() == MemberExpressionKind::ELEMENT_ACCESS) {
+        if (IsComputed()) {
             return nullptr;
         }
         return Property()->Variable() != nullptr ? Property()->Variable()->AsLocalVariable() : nullptr;
@@ -137,17 +120,12 @@ public:
 
     [[nodiscard]] bool IsComputed() const noexcept
     {
-        return computed_;
+        return kind_ == MemberExpressionKind::ELEMENT_ACCESS;
     }
 
     [[nodiscard]] MemberExpressionKind Kind() const noexcept
     {
         return kind_;
-    }
-
-    [[nodiscard]] bool HasMemberKind(MemberExpressionKind kind) const noexcept
-    {
-        return (kind_ & kind) != 0;
     }
 
     checker::AccessorResolution const *Accessors() const noexcept
@@ -195,8 +173,6 @@ public:
         return uncheckedType_;
     }
 
-    [[nodiscard]] bool IsPrivateReference() const noexcept;
-
     [[nodiscard]] MemberExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -236,7 +212,6 @@ protected:
     MemberExpression(MemberExpression const &other)
         : MaybeOptionalExpression(other),
           kind_(other.kind_),
-          computed_(other.computed_),
           accessors_(other.accessors_),
           uncheckedType_(other.uncheckedType_),
           receiverType_(other.receiverType_)
@@ -247,7 +222,6 @@ private:
     EPtr<Expression> object_ = nullptr;
     EPtr<Expression> property_ = nullptr;
     MemberExpressionKind const kind_;
-    bool const computed_;
     EPtr<checker::AccessorResolution const> accessors_ {nullptr};
     EPtr<checker::Type> uncheckedType_ {};
     EPtr<checker::Type> receiverType_ {};

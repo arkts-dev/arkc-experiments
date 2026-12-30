@@ -232,7 +232,7 @@ static ir::AstNode *TransformIdentifier(public_lib::Context *ctx, ir::Identifier
 
         auto *const memberExpression = ctx->AllocNode<ir::MemberExpression>(
             ctx->AllocNode<ir::ThisExpression>(), ctx->AllocNode<ir::Identifier>(newName, ctx->Allocator()),
-            ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+            ir::MemberExpressionKind::PROPERTY_ACCESS);
 
         memberExpression->SetParent(parent);
         memberExpression->SetRange(ident->Range());
@@ -277,7 +277,7 @@ static void TransformMethodBody(public_lib::Context *ctx, ir::AstNode *const bod
             }
 
             // Process captured variables.
-            if (node->IsIdentifier() && node->Variable() != nullptr && node->AsIdentifier()->IsReference()) {
+            if (node->IsIdentifier() && node->Variable() != nullptr && node->AsIdentifier()->IsValueReference()) {
                 return TransformIdentifier(ctx, node->AsIdentifier(), functionScope, capturedVariables);
             }
 
@@ -581,7 +581,6 @@ static ir::ClassDeclaration *GenerateImplementation(public_lib::Context *ctx, ir
         classDef->EmplaceImplements(implements);
 
         auto *id = ctx->AllocNode<ir::Identifier>(Signatures::INTERFACE_OBJ_LITERAL, allocator);
-        id->SetAnnotationUsage();
         auto *annotation = ctx->AllocNode<ir::AnnotationUsage>(id, allocator);
         annotation->AddModifiers(ir::ModifierFlags::ANNOTATION_USAGE);
         annotation->SetParent(classDef);

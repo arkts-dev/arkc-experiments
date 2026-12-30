@@ -111,14 +111,6 @@ bool ClassDefinition::HasNativeMethod() const
     });
 }
 
-bool ClassDefinition::HasMatchingPrivateKey(const util::StringView &name) const
-{
-    auto const &body = Body();
-    return std::any_of(body.cbegin(), body.cend(), [&name](auto *element) {
-        return ir::AsClassElement(element)->IsPrivateElement() && ir::AsClassElement(element)->Id()->Name() == name;
-    });
-}
-
 void ClassDefinition::TransformChildren(const NodeTransformer &cb)
 {
     if (ident_ != nullptr) {

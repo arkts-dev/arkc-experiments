@@ -885,7 +885,8 @@ ArenaSet<Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstNode const *
         }
         if (ast->IsIdentifier()) {
             auto *variable = ast->AsIdentifier()->Variable();
-            if (variable == nullptr || !variable->HasFlag(VariableFlags::LOCAL)) {
+            if (variable == nullptr || !variable->HasFlag(VariableFlags::LOCAL) ||
+                !ast->AsIdentifier()->IsValueReference()) {
                 return;
             }
             auto *scope = variable->GetScope();

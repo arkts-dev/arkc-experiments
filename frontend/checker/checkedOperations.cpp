@@ -485,7 +485,7 @@ FlowFacts::Types CheckedOperations::Prepare(ControlFlowGraph const &graph, FlowP
 static bool HasFreshValues(ir::AstNode const *node)
 {
     if ((node->IsExpression() && node->AsExpression()->IsTypeNode()) ||
-        (node->IsIdentifier() && !node->AsIdentifier()->IsReference())) {
+        (node->IsIdentifier() && !node->AsIdentifier()->IsValueReference())) {
         return true;
     }
     if ((node->IsExpression() && node->AsExpression()->TsType() != nullptr) ||

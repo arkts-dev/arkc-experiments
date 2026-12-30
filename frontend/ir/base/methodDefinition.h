@@ -153,7 +153,6 @@ public:
 
     ScriptFunction *Function();
     const ScriptFunction *Function() const;
-    PrivateFieldKind ToPrivateFieldKind(bool isStatic) const override;
 
     [[nodiscard]] MethodDefinition *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 

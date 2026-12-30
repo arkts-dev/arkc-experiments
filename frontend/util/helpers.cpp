@@ -52,7 +52,6 @@
 #include "util/importPathManager.h"
 #include "util/ustring.h"
 #include "varbinder/binder.h"
-#include "varbinder/privateBinding.h"
 
 #include <iomanip>
 
@@ -469,7 +468,7 @@ std::vector<ir::Identifier *> Helpers::CollectBindingNames(varbinder::Binder *vb
     return bindings;
 }
 
-static util::StringView FunctionNameFromParent(const ir::AstNode *parent, ArenaAllocator *allocator)
+static util::StringView FunctionNameFromParent(const ir::AstNode *parent)
 {
     switch (parent->Type()) {
         case ir::AstNodeType::VARIABLE_DECLARATOR: {
@@ -488,11 +487,7 @@ static util::StringView FunctionNameFromParent(const ir::AstNode *parent, ArenaA
                 auto *ident = methodDef->Id();
                 ES2PANDA_ASSERT(ident != nullptr);
 
-                if (!ident->IsPrivateIdent()) {
-                    return ident->Name();
-                }
-
-                return util::UString(varbinder::PrivateBinding::ToPrivateBinding(ident->Name()), allocator).View();
+                return ident->Name();
             }
 
             break;
@@ -532,7 +527,7 @@ static util::StringView FunctionNameFromParent(const ir::AstNode *parent, ArenaA
     return util::StringView();
 }
 
-util::StringView Helpers::FunctionName(ArenaAllocator *allocator, const ir::ScriptFunction *func)
+util::StringView Helpers::FunctionName(const ir::ScriptFunction *func)
 {
     if (func->Id() != nullptr) {
         return func->Id()->Name();
@@ -553,7 +548,7 @@ util::StringView Helpers::FunctionName(ArenaAllocator *allocator, const ir::Scri
         parent = parent->Parent()->Parent();
     }
 
-    return FunctionNameFromParent(parent, allocator);
+    return FunctionNameFromParent(parent);
 }
 
 std::tuple<util::StringView, bool> Helpers::ParamName(ArenaAllocator *allocator, const ir::Expression *param,

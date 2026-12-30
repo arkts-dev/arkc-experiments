@@ -65,17 +65,6 @@ enum class ModifierFlags : uint32_t {
     EXPORTED = EXPORT | DEFAULT_EXPORT | EXPORT_TYPE
 };
 
-enum class PrivateFieldKind {
-    FIELD,
-    METHOD,
-    GET,
-    SET,
-    STATIC_FIELD,
-    STATIC_METHOD,
-    STATIC_GET,
-    STATIC_SET
-};
-
 enum class ScriptFunctionFlags : uint32_t {
     NONE = 0U,
     GENERATOR = 1U << 0U,

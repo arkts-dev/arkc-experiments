@@ -23,6 +23,7 @@ class Identifier;
 
 class ImportNamespaceSpecifier final : public Statement {
 public:
+    // A wildcard re-export has no local binding.
     explicit ImportNamespaceSpecifier(Identifier *local)
         : Statement(AstNodeType::IMPORT_NAMESPACE_SPECIFIER), local_(local)
     {

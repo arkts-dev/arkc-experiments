@@ -214,41 +214,6 @@ static std::string GetRestrictedEntityName(ir::AstNode const *declNode)
     return std::string {};
 }
 
-static bool IsDeclarationNameReference(ir::AstNode const *node)
-{
-    auto *parent = node->Parent();
-    if (parent == nullptr) {
-        return false;
-    }
-
-    if (parent->IsClassDefinition()) {
-        return parent->AsClassDefinition()->Ident() == node;
-    }
-    if (parent->IsAnnotationDeclaration()) {
-        return parent->AsAnnotationDeclaration()->GetBaseName() == node;
-    }
-    if (parent->IsFunctionDeclaration()) {
-        return parent->AsFunctionDeclaration()->Function() != nullptr &&
-               parent->AsFunctionDeclaration()->Function()->Id() == node;
-    }
-    if (parent->IsClassProperty()) {
-        return parent->AsClassProperty()->Id() == node;
-    }
-    if (parent->IsVariableDeclarator()) {
-        return parent->AsVariableDeclarator()->Id() == node;
-    }
-    if (parent->IsMethodDefinition()) {
-        return parent->AsMethodDefinition()->Id() == node;
-    }
-    if (parent->IsTSInterfaceDeclaration()) {
-        return parent->AsTSInterfaceDeclaration()->Id() == node;
-    }
-    if (parent->IsScriptFunction()) {
-        return parent->AsScriptFunction()->Id() == node;
-    }
-    return false;
-}
-
 class AccessRestrictions final {
 public:
     AccessRestrictions(Checker *checker, std::string_view module) : checker_(checker), module_(module) {}
@@ -257,15 +222,16 @@ public:
     {
         if (node->IsIdentifier()) {
             auto *id = node->AsIdentifier();
-            if (!IsDeclarationNameReference(id) && !id->IsAnnotationUsage() &&
-                !(id->Parent()->IsMemberExpression() && id->Parent()->AsMemberExpression()->Property() == id)) {
+            // The property name carries a selected member. In a computed access
+            // the index is a separate expression and may itself be restricted.
+            auto role = id->Role();
+            if (role == ir::IdentifierRole::VALUE || role == ir::IdentifierRole::SELECTOR ||
+                role == ir::IdentifierRole::TYPE_NAME || role == ir::IdentifierRole::IMPORT_EXPORT) {
                 CheckVariable(id, id->Variable());
             }
         } else if (node->IsAnnotationUsage()) {
             auto *annotation = node->AsAnnotationUsage();
             CheckUse(annotation->GetBaseName(), ResolveAnnotationDeclaration(checker_, annotation));
-        } else if (node->IsMemberExpression()) {
-            CheckVariable(node, node->AsMemberExpression()->PropVar());
         } else if (node->IsCallExpression()) {
             CheckSignature(node, node->AsCallExpression()->Signature());
         } else if (node->IsNewClassInstanceExpression()) {

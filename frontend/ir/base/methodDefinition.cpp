@@ -56,24 +56,6 @@ const ScriptFunction *MethodDefinition::Function() const
     return value->IsFunctionExpression() ? value->AsFunctionExpression()->Function() : nullptr;
 }
 
-PrivateFieldKind MethodDefinition::ToPrivateFieldKind(bool const isStatic) const
-{
-    switch (Kind()) {
-        case MethodDefinitionKind::METHOD: {
-            return isStatic ? PrivateFieldKind::STATIC_METHOD : PrivateFieldKind::METHOD;
-        }
-        case MethodDefinitionKind::GET: {
-            return isStatic ? PrivateFieldKind::STATIC_GET : PrivateFieldKind::GET;
-        }
-        case MethodDefinitionKind::SET: {
-            return isStatic ? PrivateFieldKind::STATIC_SET : PrivateFieldKind::SET;
-        }
-        default: {
-            ES2PANDA_UNREACHABLE();
-        }
-    }
-}
-
 void MethodDefinition::ResolveReferences(const NodeTraverser &cb) const
 {
     auto key = AsMutable()->AsMethodDefinition()->key_;

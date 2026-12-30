@@ -103,8 +103,7 @@ static ir::Expression *LowerArrayCreation(public_lib::Context *ctx, ir::NewArray
         result = ctx->AllocNode<ir::NewClassInstanceExpression>(array, std::move(args));
     } else {
         auto *create = ctx->AllocNode<ir::Identifier>("create", allocator);
-        auto *callee = ctx->AllocNode<ir::MemberExpression>(name, create, ir::MemberExpressionKind::PROPERTY_ACCESS,
-                                                          false, false);
+        auto *callee = ctx->AllocNode<ir::MemberExpression>(name, create, ir::MemberExpressionKind::PROPERTY_ACCESS);
         create->SetRange(element->Range());
         callee->SetRange(element->Range());
         result = ctx->AllocNode<ir::CallExpression>(callee, std::move(args), types, false);

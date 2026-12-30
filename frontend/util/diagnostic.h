@@ -163,7 +163,8 @@ public:
 private:
     std::variant<lexer::SourceLocation, lexer::SourcePosition> posData_;
     std::string file_;
-    const diagnostic::DiagnosticKind *kind_;
+    DiagnosticType type_;
+    uint32_t id_;
     std::string message_;
 };
 

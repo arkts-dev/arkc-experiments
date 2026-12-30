@@ -691,11 +691,6 @@ ir::MethodDefinition *Parser::ParseClassGetterSetterMethod(const ArenaVector<ir:
     Lexer()->NextToken();  // eat get/set
     auto *methodName = ExpectIdentifier();
     ES2PANDA_ASSERT(methodName != nullptr);
-    if (desc.methodKind == ir::MethodDefinitionKind::GET) {
-        methodName->SetAccessor();
-    } else {
-        methodName->SetMutator();
-    }
 
     desc.newStatus = ParserStatus::ALLOW_SUPER;
     desc.modifiers = memberModifiers;
@@ -733,13 +728,10 @@ ir::MethodDefinition *Parser::ParseInterfaceGetterSetterMethod(const ir::Modifie
     ES2PANDA_ASSERT(id != nullptr);
     ES2PANDA_ASSERT(func != nullptr);
     if (methodKind == ir::MethodDefinitionKind::GET) {
-        id->SetAccessor();
         func->AddFlag(ir::ScriptFunctionFlags::GETTER);
     } else {
-        id->SetMutator();
         func->AddFlag(ir::ScriptFunctionFlags::SETTER);
     }
-    method->AddModifiers(ir::ModifierFlags::PUBLIC);
 
     func->SetIdent(id->Clone(Allocator(), nullptr));
     func->AddModifiers(method->Modifiers());

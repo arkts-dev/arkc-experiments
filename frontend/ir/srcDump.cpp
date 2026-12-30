@@ -407,8 +407,11 @@ void Declgen::Run()
             return referencedModules_.count(import) == 0;
         }
         const auto &specs = import->Specifiers();
-        return specs.size() == 1 && specs[0]->IsImportNamespaceSpecifier() &&
-               referencedNames_.count(std::string(ImportBinding(specs[0])->Name())) == 0;
+        if (specs.size() != 1 || !specs[0]->IsImportNamespaceSpecifier()) {
+            return false;
+        }
+        auto *local = ImportBinding(specs[0]);
+        return local != nullptr && referencedNames_.count(std::string(local->Name())) == 0;
     };
     imports_.erase(std::remove_if(imports_.begin(), imports_.end(), unused), imports_.end());
 }

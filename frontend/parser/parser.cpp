@@ -879,7 +879,7 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
     ArenaVector<ir::AstNode *> specifiers(Allocator()->Adapter());
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-        ParseNameSpaceSpecifier(&specifiers, true);
+        ParseNamespaceSpecifier(&specifiers, true);
         // export * as xxx from yyy, the xxx should have export flag to pass the following check.
         specifiers[0]->AddModifiers(ir::ModifierFlags::EXPORT);
     } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
@@ -1262,21 +1262,20 @@ ExportSpecifiers Parser::ParseExportNamedSpecifiers(const ir::ExportKinds export
     return result;
 }
 
-void Parser::ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, bool isReExport)
+void Parser::ParseNamespaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, bool isReExport)
 {
     auto const start = Lexer()->GetToken().Start();
+    auto end = Lexer()->GetToken().End();
     Lexer()->NextToken();  // eat '*'
 
     auto const &token = Lexer()->GetToken();
     const bool bare = token.KeywordType() == lexer::TokenType::KEYW_FROM ||
                       token.Type() == lexer::TokenType::PUNCTUATOR_COMMA;
-    ir::Identifier *local;
-    auto end = token.End();
+    ir::Identifier *local = nullptr;
     if (bare) {
         if (!isReExport) {
             LogError(diagnostic::EXPECTED_TOKEN, {"as"});
         }
-        local = AllocNode<ir::Identifier>(util::StringView(""), Allocator());
     } else {
         // The lexer already diagnosed an escaped keyword.
         if (token.Type() == lexer::TokenType::LITERAL_IDENT && token.Ident().Is("as")) {
@@ -1307,7 +1306,7 @@ void Parser::ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, boo
 void Parser::ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, ir::ImportKinds kind)
 {
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-        ParseNameSpaceSpecifier(specifiers);
+        ParseNamespaceSpecifier(specifiers);
         return;
     }
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
@@ -1339,7 +1338,7 @@ void Parser::ParseImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, ir::I
             LogError(diagnostic::EXPECTED_TOKEN, {","});
         }
         if (next == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-            ParseNameSpaceSpecifier(specifiers);
+            ParseNamespaceSpecifier(specifiers);
         } else {
             ParseNamedImportSpecifiers(specifiers, kind);
         }

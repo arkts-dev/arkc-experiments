@@ -23,29 +23,35 @@
 namespace ark::es2panda::ir {
 void ImportNamespaceSpecifier::TransformChildren(const NodeTransformer &cb)
 {
+    if (local_ == nullptr) {
+        return;
+    }
     if (auto *transformedNode = cb(local_); local_ != transformedNode) {
         local_->SetTransformedNode(transformedNode);
         local_ = transformedNode->AsIdentifier();
+        local_->SetParent(this);
     }
 }
 
 void ImportNamespaceSpecifier::Iterate(const NodeTraverser &cb) const
 {
-    cb(local_);
+    if (local_ != nullptr) {
+        cb(local_);
+    }
 }
 
 void ImportNamespaceSpecifier::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ImportNamespaceSpecifier"}, {"local", local_}});
+    dumper->Add({{"type", "ImportNamespaceSpecifier"}, {"local", AstDumper::Optional(local_)}});
 }
 
 void ImportNamespaceSpecifier::Dump(ir::SrcDumper *dumper) const
 {
-    dumper->Add("* ");
-    if (!local_->Name().Empty()) {
-        dumper->Add("as ");
+    dumper->Add("*");
+    if (local_ != nullptr) {
+        dumper->Add(" as ");
+        local_->Dump(dumper);
     }
-    local_->Dump(dumper);
 }
 
 }  // namespace ark::es2panda::ir
