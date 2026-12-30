@@ -30,7 +30,7 @@
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/reExportDeclaration.h"
-#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/module/importDeclaration.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ets/typeReferencePart.h"
 #include "ir/expressions/blockExpression.h"
@@ -735,7 +735,7 @@ struct Binder::ExportLookup {
     std::pair<Variable *, const ir::AstNode *> Find(parser::Program *program, util::StringView name);
 
     void Validate(const parser::ModuleExports::Named &named, const ClassScope *ns = nullptr);
-    void ValidateForwarded(ExportBindings &exported, ir::ResolvedImportDeclaration *edge);
+    void ValidateForwarded(ExportBindings &exported, ir::ImportDeclaration *edge);
 
     struct Wildcards {
         std::vector<parser::Program *> targets;
@@ -786,7 +786,7 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
             auto *binding = alias->AsImportNamespaceSpecifier()->Local()->Variable();
             return {binding, reexport != nullptr ? reexport : alias};
         }
-        bool forwarded = alias != nullptr && alias->IsResolvedImportDeclaration();
+        bool forwarded = alias != nullptr && alias->IsImportDeclaration();
         auto local = alias == nullptr ? name : found->second.local;
         auto *variable = forwarded ? nullptr : FindModuleBinding(program, local, alias);
         if (variable == nullptr && !forwarded && local == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
@@ -818,14 +818,14 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
             }
         } else if (alias != nullptr && visited.emplace(program, name).second) {
             if (forwarded) {
-                pending.push_back({binder->GetExternalProgram(alias->AsResolvedImportDeclaration()), local, alias});
+                pending.push_back({binder->GetExternalProgram(alias->AsImportDeclaration()), local, alias});
             } else {
                 // In a cycle the local import may not have a binding yet.
                 auto *spec = found->second.importSpecifier;
                 if (spec != nullptr && !spec->IsImportNamespaceSpecifier()) {
                     auto source = spec->IsImportDefaultSpecifier() ? compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY
                                                                    : spec->AsImportSpecifier()->Imported()->Name();
-                    auto *target = binder->GetExternalProgram(spec->Parent()->AsResolvedImportDeclaration());
+                    auto *target = binder->GetExternalProgram(spec->Parent()->AsImportDeclaration());
                     pending.push_back({target, source, alias});
                 }
             }
@@ -842,7 +842,7 @@ std::pair<Variable *, const ir::AstNode *> Binder::ExportLookup::Find(parser::Pr
 }
 
 bool Binder::ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode,
-                                    const util::StringView &imported, const ir::ResolvedImportDeclaration *const import)
+                                    const util::StringView &imported, const ir::ImportDeclaration *const import)
 {
     if (ir::IsDefaultExported(node) && !ir::IsExported(declNode) &&
         imported != compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
@@ -850,7 +850,7 @@ bool Binder::ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *
         return false;
     }
     if (!ir::IsExported(node) && !ir::IsDefaultExported(node) && !ir::HasExportAlias(node) &&
-        !node->IsImportSpecifier() && !node->IsImportNamespaceSpecifier() && !node->IsResolvedImportDeclaration()) {
+        !node->IsImportSpecifier() && !node->IsImportNamespaceSpecifier() && !node->IsImportDeclaration()) {
         ThrowError(import->Start(), diagnostic::IMPORT_OF_UNEXPORTED_NAME, {imported});
         return false;
     }
@@ -878,8 +878,8 @@ bool Binder::DetectNameConflict(const util::StringView localName, Variable *cons
     return true;
 }
 
-void Binder::BindNamedImport(ir::ImportSpecifier *importSpecifier, const ir::ResolvedImportDeclaration *import,
-                             Variable *var, const ir::AstNode *exportNode)
+void Binder::BindNamedImport(ir::ImportSpecifier *importSpecifier, const ir::ImportDeclaration *import, Variable *var,
+                             const ir::AstNode *exportNode)
 {
     auto imported = importSpecifier->Imported()->Name();
     if (var == nullptr) {
@@ -928,7 +928,7 @@ void Binder::InstallImport(ir::Identifier *local, Variable *var)
 }
 
 void Binder::BindDefaultImport(parser::Program *importedProgram, ir::ImportDefaultSpecifier *importDefaultSpecifier,
-                               const ir::ResolvedImportDeclaration *import, ExportLookup &lookup)
+                               const ir::ImportDeclaration *import, ExportLookup &lookup)
 {
     auto *local = importDefaultSpecifier->Local();
     auto *var = lookup.Find(importedProgram, compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY).first;
@@ -939,16 +939,19 @@ void Binder::BindDefaultImport(parser::Program *importedProgram, ir::ImportDefau
     ThrowError(import->Start(), diagnostic::MISSING_DEFAULT_EXPORT);
 }
 
-parser::Program *Binder::GetExternalProgram(const ir::ResolvedImportDeclaration *import)
+parser::Program *Binder::GetExternalProgram(const ir::ImportDeclaration *import)
 {
-    if (!import->IsValid()) {
-        return nullptr;
+    auto *target = import->Target();
+    if (target == nullptr || !target->IsDeclarationModule()) {
+        return target;
     }
-    auto importee = GetContext()->parser->GetImportPathManager()->SearchResolved(import->ImportInfo());
-    if (importee == nullptr) {
-        ThrowError(import->Start(), diagnostic::IMPORTED_MODULE_NOT_FOUND, {import->ResolvedSource()});
+    // A later source import can supply the implementation of this contract.
+    const auto &info = target->GetImportInfo();
+    auto *program = GetContext()->parser->GetImportPathManager()->SearchResolved(info);
+    if (program == nullptr) {
+        ThrowError(import->Start(), diagnostic::IMPORTED_MODULE_NOT_FOUND, {info.ResolvedSource()});
     }
-    return importee;
+    return program;
 }
 
 void Binder::HandleCustomNodes(ir::AstNode *childNode)
@@ -968,9 +971,9 @@ void Binder::HandleCustomNodes(ir::AstNode *childNode)
             // ValidateReexports resolves forwarded names without installing
             // the nested import's bindings in the current module.
             return;
-        case ir::AstNodeType::RESOLVED_IMPORT_DECLARATION: {
+        case ir::AstNodeType::IMPORT_DECLARATION: {
             ExportLookup lookup(this);
-            return BuildImportDeclaration(childNode->AsResolvedImportDeclaration(), lookup);
+            return BuildImportDeclaration(childNode->AsImportDeclaration(), lookup);
         }
         case ir::AstNodeType::MEMBER_EXPRESSION: {
             return BuildMemberExpression(childNode->AsMemberExpression());
@@ -1050,7 +1053,7 @@ void Binder::InitImplicitThisParam()
 }
 
 // Install recovery bindings only after all imports have had a chance to bind.
-static void RecoverImports(Binder *binder, ir::ResolvedImportDeclaration *import)
+static void RecoverImports(Binder *binder, ir::ImportDeclaration *import)
 {
     auto *scope = binder->TopScope();
     auto *error = binder->GetContext()->GetChecker()->GlobalTypeError();
@@ -1073,10 +1076,10 @@ static void RecoverImports(Binder *binder, ir::ResolvedImportDeclaration *import
 static void TraverseAST(Binder *binder)
 {
     for (auto *stmt : binder->Program()->Ast()->Statements()) {
-        if (!stmt->IsResolvedImportDeclaration()) {
+        if (!stmt->IsImportDeclaration()) {
             binder->ResolveReference(stmt);
         } else if (binder->GetContext()->diagnosticEngine->IsAnyError()) {
-            RecoverImports(binder, stmt->AsResolvedImportDeclaration());
+            RecoverImports(binder, stmt->AsImportDeclaration());
         }
     }
 }
@@ -1170,8 +1173,8 @@ void Binder::BindImports(GlobalScope *prelude)
         TopScope()->SetPrelude(prelude);
         CheckPreludeConflicts();
         for (auto *stmt : program->Ast()->Statements()) {
-            if (stmt->IsResolvedImportDeclaration()) {
-                BuildImportDeclaration(stmt->AsResolvedImportDeclaration(), lookup);
+            if (stmt->IsImportDeclaration()) {
+                BuildImportDeclaration(stmt->AsImportDeclaration(), lookup);
             }
         }
     };
@@ -1210,7 +1213,7 @@ void Binder::BuildNewClassInstanceExpression(ir::NewClassInstanceExpression *cla
     }
 }
 
-void Binder::BuildImportDeclaration(ir::ResolvedImportDeclaration *decl, ExportLookup &lookup)
+void Binder::BuildImportDeclaration(ir::ImportDeclaration *decl, ExportLookup &lookup)
 {
     if (!decl->IsValid() || decl->Specifiers().empty()) {
         return;
@@ -1286,8 +1289,8 @@ static bool SameExport(Binder *binder, const Variable *left, const Variable *rig
     auto *lhs = left->Declaration()->Node();
     auto *rhs = right->Declaration()->Node();
     return lhs->IsImportNamespaceSpecifier() && rhs->IsImportNamespaceSpecifier() &&
-           binder->GetExternalProgram(lhs->Parent()->AsResolvedImportDeclaration()) ==
-               binder->GetExternalProgram(rhs->Parent()->AsResolvedImportDeclaration());
+           binder->GetExternalProgram(lhs->Parent()->AsImportDeclaration()) ==
+               binder->GetExternalProgram(rhs->Parent()->AsImportDeclaration());
 }
 
 static util::StringView ExportSpelling(util::StringView name)
@@ -1338,7 +1341,7 @@ static void ValidateLocalExports(Binder *binder, ExportBindings &exported, const
     }
 }
 
-void Binder::ExportLookup::ValidateForwarded(ExportBindings &exported, ir::ResolvedImportDeclaration *edge)
+void Binder::ExportLookup::ValidateForwarded(ExportBindings &exported, ir::ImportDeclaration *edge)
 {
     for (auto *spec : edge->Specifiers()) {
         if (spec->IsImportNamespaceSpecifier()) {
@@ -1383,7 +1386,7 @@ void Binder::ExportLookup::Validate(const parser::ModuleExports::Named &named, c
         if (clause->IsExportNamedDeclaration()) {
             ValidateLocalExports(binder, exported, clause->AsExportNamedDeclaration(), ns);
         } else {
-            ValidateForwarded(exported, clause->AsReExportDeclaration()->GetResolvedImportDeclarations());
+            ValidateForwarded(exported, clause->AsReExportDeclaration()->Import());
         }
     }
 }

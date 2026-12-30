@@ -19,6 +19,10 @@
 #include "ir/statement.h"
 #include "libarkbase/utils/span.h"
 
+namespace ark::es2panda::parser {
+class Program;
+}  // namespace ark::es2panda::parser
+
 namespace ark::es2panda::ir {
 class Identifier;
 class StringLiteral;
@@ -28,48 +32,38 @@ Identifier *ImportBinding(AstNode *specifier);
 enum class ImportKinds { ALL, TYPES };
 using ExportKinds = ImportKinds;
 
-class ImportDeclaration : public Statement {
+class ImportDeclaration final : public Statement {
 public:
-    void EmplaceSpecifiers(AstNode *source);
-    void ClearSpecifiers();
-    void SetValueSpecifiers(AstNode *source, size_t index);
-    [[nodiscard]] ArenaVector<AstNode *> &SpecifiersForUpdate();
-
-    explicit ImportDeclaration(StringLiteral *source, ArenaVector<AstNode *> &&specifiers,
-                               const ImportKinds importKinds = ImportKinds::ALL)
+    ImportDeclaration(StringLiteral *source, parser::Program *target, ArenaVector<AstNode *> &&specifiers,
+                      ImportKinds kind)
         : Statement(AstNodeType::IMPORT_DECLARATION),
           source_(source),
+          target_(target),
           specifiers_(std::move(specifiers)),
-          importKinds_(importKinds)
+          importKinds_(kind)
     {
     }
 
     const StringLiteral *Source() const
     {
-        return AsMutable<ImportDeclaration>()->source_;
+        return source_;
     }
 
-    StringLiteral *Source()
+    // The parser resolves the request once. A declaration may later be
+    // associated with an implementation in the same compilation.
+    parser::Program *Target() const
     {
-        return AsMutable<ImportDeclaration>()->source_;
+        return target_;
     }
 
-    void SetSource(StringLiteral *source);
+    bool IsValid() const
+    {
+        return target_ != nullptr;
+    }
 
     const ArenaVector<AstNode *> &Specifiers() const
     {
-        return AsMutable<ImportDeclaration>()->specifiers_;
-    }
-
-    void SetSpecifiers(ArenaVector<AstNode *> &&specifiersList)
-    {
-        auto newNode = AsMutable<ImportDeclaration>();
-        auto &specifiers = newNode->specifiers_;
-        specifiers = std::move(specifiersList);
-
-        for (auto *specifier : specifiers) {
-            specifier->SetParent(newNode);
-        }
+        return specifiers_;
     }
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -85,12 +79,12 @@ public:
 
     bool IsTypeKind() const
     {
-        return AsMutable<ImportDeclaration>()->importKinds_ == ImportKinds::TYPES;
+        return importKinds_ == ImportKinds::TYPES;
     }
 
 private:
-
     StringLiteral *source_;
+    parser::Program *target_;
     ArenaVector<AstNode *> specifiers_;
     ImportKinds importKinds_;
 };

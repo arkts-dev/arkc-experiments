@@ -682,9 +682,15 @@ function main(): void { console.log(render(), greet()); }
     syntax = run(*args[:-1], source, "--parse-only", "--dump-ast")
     assert '"name": "missing"' in syntax and '"type": "Program"' in syntax, syntax
     run(*args[:-1], source, error="ESE0143")
+    # A missing dependency prevents lowering but leaves the statement intact for tooling.
+    phase = "plugins-after-parse"
+    source.write_text('module some.library\ninitModule("./missing.ets");')
+    dump = run(*args[:-1], source, "--exit-after-phase", phase, "--dump-after-phases", phase, error="F0019")
+    tree, _ = json.JSONDecoder().raw_decode(dump.split("\n", 1)[1])
+    statement, = tree["statements"]
+    assert statement["expression"]["callee"]["name"] == "initModule", statement
     # Check the parsed tree before interface properties become accessors.
     source.write_text("module some.library\ninterface Fields { readonly run?: (input: int[]) => int; }")
-    phase = "plugins-after-parse"
     dump = run(*args[:-1], source, "--exit-after-phase", phase, "--dump-after-phases", phase)
     tree = json.loads(dump.split("\n", 1)[1])
     field, = tree["statements"][0]["body"]["body"]
@@ -1819,6 +1825,27 @@ export function value<T extends Item>(item: T): int;
                              f'function main(): void {{ console.log({calls}); }}')
             run(*args, entry, f"--output={app}")
             execute(app, lib, expected="42 42")
+
+    # A declaration can be parsed before its implementation. Both edges
+    # must resolve to one Item even when one is a namespace re-export.
+    published = root / "published.d.ets"
+    run(*args, source, "--generate-decl:enabled", f"--generate-decl:path={published}", f"--output={lib}")
+    facade = root / "facade.ets"
+    facade.write_text('module facade\nexport * as API from "./published"\n')
+    config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets"]}))
+    run(*args, facade, f"--output={root / 'facade.abc'}")
+    for first, second in (("./published", "./lib"), ("./lib", "./published")):
+        entry.write_text(f'''module app
+import {{ get }} from "{first}"
+import {{ Item, value }} from "{second}"
+import {{ API }} from "./facade"
+function main(): void {{
+    let item: Item = API.get()
+    console.log(value(item), API.value(get()))
+}}
+''')
+        run(*args, entry, "--ast-verifier:phases=each", f"--output={app}")
+        execute(app, lib, root / "facade.abc", expected="42 42")
 
     # The handwritten contract permits receiving an Item, but does not publish a constructor.
     config.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets"]}))

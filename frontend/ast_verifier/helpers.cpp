@@ -25,7 +25,7 @@ namespace ark::es2panda::compiler::ast_verifier {
 
 bool IsImportLike(const ir::AstNode *ast)
 {
-    return (ast->IsResolvedImportDeclaration() || ast->IsReExportDeclaration() || ast->IsImportSpecifier() ||
+    return (ast->IsImportDeclaration() || ast->IsReExportDeclaration() || ast->IsImportSpecifier() ||
             ast->IsImportDefaultSpecifier() || ast->IsImportNamespaceSpecifier());
 }
 

@@ -44,117 +44,42 @@ function main() {
 The binder builds one shared prelude scope from the named exports of these modules.
 Generated code refers to selected runtime declarations through internal aliases.
 
-## 4. How variables are stored
+## 4. Local and imported names
 
-All declared variables in source files are inserted into scopes - during parsing the source code. Each scope (local scope, param scope, global scope, ...) has a **bindings_** named field, that stores the identifier, and a pointer to the created Variable objects.
+Each scope maps names to variables and has one lexical parent. The global
+scope tracks imported names in `foreignBindings_`. An import can therefore
+share the producer's variable without making it part of the importer's
+public interface.
 
- * map<string, Variable*> bindings_
-
-Each scope has a pointer to its parent scope. When a variable is referred in source code, the actual scope is checked. If the variable is not found in the actual scope, its parent scope is investigated, and so on. Search continues until the global scope is reached, which is the end of scope chain.
-
-### 4.1. Storage of imported variables
-
-Both import and export directives are only allowed in top-level. It means, that all the export marked variables are placed into the global scope of the actual program. Similarly, all the variables are stored in the global scope of the actual program that are imported.
-
-According to this, global scope has an extra **foreignBindings_** member that helps to know which variables are defined locally and imported from external sources.
-
-  * map<string, Variable*> bindings_
-  * map<string, boolean> foreignBindings_
-
-So, all the variables in global scope are inserted into **bindings_**, and also placed into the **foreignBindings_** as well.
-
-### 4.2. How to import variables
-
-When importing variables from an external source, only the global scope of the external source is checked for the variables. Only those variables can be imported, that are not foreign (name of the variable is in `foreignBindings_` with `false` value) and marked for export.
-This **foreignBinding_** member helps to eliminate "export waterfall" that is demonstrated by the following example:
-
-
-```
-// C.ets
-export let a = 2
-```
-
-```b.ets
-// B.ets
-import { a } from c.ets  // 'a' marked as foreign
-```
-
-```
-// A.ets
-import { a } from b.ets
-// 'a' is not visible here, since 'a' is foreign in B.ets
-```
-
-### 4.3. Improvement possibilities/suggestions
-
-Foreign marker can be improved. Since **Variable** objects are stored by pointers, it is not a solution to remove 'export' flag when they are imported. Deep copy of **Variable** objects is a solution, to remove 'export' flag when variables are imported, but it could significantly increase memory consumption.
-
-Currently, all variables - locally defined or imported ones - are stored in `foreignBindings_`. It could be enough if just imported ones are placed into that structure.
-
+For example, if `b` imports `a.x`, a consumer of `b` cannot import `x` from
+`b` unless `b` also exports it. An explicit re-export can expose `a.x` under
+a different name without introducing a local variable.
 
 ## 5. Import directives
 
-Import directives make entities exported from other compilation units available for use in the current compilation unit by using different binding forms.
+The parser resolves a provider for each import. A quoted locator can refer to
+a declared module, a dependency alias or a file. A name and a path that
+select the same root share one program. A `type` import restricts how the
+local binding can be used.
 
-An import declaration has the following two parts:
-* Import path that determines a compilation unit to import from;
-* Import binding that defines what entities, and in what form—qualified or unqualified—can be used by the current compilation unit.
+| Form | Local binding |
+|---|---|
+| `import { Point } from "./geometry"` | The exported `Point` |
+| `import { Point as P } from "./geometry"` | The same declaration under `P` |
+| `import * as Geo from "./geometry"` | The module's exports under `Geo` |
+| `import P from "./geometry"` | The default export under `P` |
+| `import { default as P } from "./geometry"` | The same default export |
+| `import type { Point } from "./geometry"` | The type `Point` |
 
-Import directive use the following form:
-```'import' allBinding|selectiveBindings|defaultBinding|typeBinding 'from' importPath;```
+`ImportDeclaration` owns the source operand and its specifiers. It refers
+to the selected program without copying provider data. During binding,
+`Binder::GetExternalProgram` checks whether a selected declaration now has
+an implementation in the same compilation. This also works when a cycle
+makes the declaration available first.
 
-## 5.1. Resolving importPath
-
-The import path can be a declared module name, a dependency alias or a path.
-The resolver maps a module name and the path of its root to the same program.
-
-## 5.2. Handle binding forms (allBinding|selectiveBindings|defaultBinding|typeBinding)
-
-The import specifier list will be filled until an import directive can be found, which may contain the following binding forms:
-
-### 5.2.1. allBinding: '*' importAlias
-
-```import * as N from "./test"```
-
- It is mandatory to add importAlias, but there is a temporary exception due to stdlib sources, which will have to be handled later and eliminate from the current implementation.
-The name of a compilation unit will be introduced as a result of import * as N where N is an identifier. In this case, it will be parsed by the *ParseNameSpaceSpecifier* (outdated/deprecated name, left from an old version of the standard). The allocated ImportNamespaceSpecifier AST node will be created here with the imported token, and that will be added to the specifier list.
-
-### 5.2.2. selectiveBindings: '{' importBinding (',' importBinding)* '}'
-
-The same bound entities can use several import bindings. The same bound entities can use one import directive, or several import directives with the same import path.
-```import {sin as Sine, PI} from "..."```
-
-The *ParseNamedSpecifiers* method will create the *ImportSpecifier* AST Node with local name, which in case of import alias it will be a different identifier than the imported token. This specifier will be added to the specifier list.
-
-### 5.2.3 defaultBinding: Identifier | ( '{' 'default' 'as' Identifier '}' );
-
-Default import binding allows importing a declaration exported from some module as default export. Knowing the actual name of the declaration is not required as the new name is given at importing. A compile-time error occurs if another form of import is used to import an entity initially exported as default. As for now the compiler only support the following default import syntax:
-```import ident from "...""```
-but not the
-```import { default as ident} from "..." "```
-The latest one recently added to the standard (#17739)
-
-The *ParseImportDefaultSpecifier* will create an *ImportDefaultSpecifier* AST node with the imported identifier member, and it will be added to the specifiers list.
-
-### 5.2.4. typeBinding: 'type' selectiveBindings;
-
-```import type {A} from "..."```
-
-The difference between import and import type is that the first form imports all top-level declarations which were exported, and the second imports only exported types. There are two possible import kind that can be set to the *ResolvedImportDeclaration* AST node:
-* ir::ImportKinds::ALL;
-* ir::ImportKinds::TYPES
-
-The *ParseImportDeclarations* method itself will set the importKind member if it will met a type keyword token during the parsing process of import directive.
-
-## 5.3. Build ResolvedImportDeclaration nodes
-
-The *ResolvedImportDeclaration* nodes will be added to the statements list.
-
-The binder component will build/validate all the scope bindings. It's not a standalone analysis; each binder validation is triggered during the parsing process. Currently, the triggers can include:
-* Create a new scope
-* Add a declaration for the current scope. If the current scope cannot accept the binding due to the scoping rules, a SyntaxError `es2panda::Error` is raised.
-
-So the binder's BuildImportDeclaration method will be called for every *ResolvedImportDeclaration* nodes which will import these foreign bindings specified in the specifiers and insert it to the global scope's variable map, called *bindings_*.
+The scope pass visits the specifiers. `Binder::BindImports` installs the
+local bindings after the modules have scopes. A namespace import gets a
+local declaration. Named imports keep the producer's variables.
 
 ## 6. Exported declarations and export directives
 
@@ -333,10 +258,10 @@ The selective directive introduces neither `add` nor `sum` into the lexical
 scope of `middle.ets`. A private function named `sum` there can have its
 own implementation. Callers importing `sum` still get `source.add`.
 
-`ReExportDeclaration` owns its `ResolvedImportDeclaration`, which owns the
+`ReExportDeclaration` owns its `ImportDeclaration`, which owns the
 specifiers. A structural walk visits each of these nodes. The binder handles
 the enclosing export and skips ordinary import binding for its child.
-`ValidateReexports` resolves the selected names and checks for ambiguity.
+`Binder::ValidateExports` resolves the selected names and checks for ambiguity.
 `ExportLookup::Find` follows a module and requested name through aliases and wildcard
 exports. An explicit export takes precedence over a wildcard. Reaching the
 same declaration along several paths does not introduce an ambiguity.

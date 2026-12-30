@@ -100,7 +100,7 @@
     _(UNION_TYPE, UnionType)                                                       \
     _(NEW_ARRAY_INSTANCE_EXPRESSION, NewArrayInstanceExpression)                   \
     _(NEW_CLASS_INSTANCE_EXPRESSION, NewClassInstanceExpression)                   \
-    _(RESOLVED_IMPORT_DECLARATION, ResolvedImportDeclaration)                      \
+    RETIRED(RESOLVED_IMPORT_DECLARATION, ResolvedImportDeclaration)                \
     _(PARAMETER_EXPRESSION, ParameterExpression)                                   \
     _(TUPLE, Tuple)                                                                \
     _(MODULE, Module)                                                              \

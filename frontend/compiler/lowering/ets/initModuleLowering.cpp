@@ -33,6 +33,13 @@ bool InitModuleLowering::Perform()
     auto *ctx = Context();
     auto *allocator = ctx->Allocator();
     for (auto [statement, target] : ctx->parser->ModuleInitializations()) {
+        if (target == nullptr) {
+            // The import diagnostic already explains the failure. Never bind a failed directive as a call.
+            auto *error = ctx->AllocNode<ir::Identifier>(allocator);
+            error->SetRange(statement->GetExpression()->Range());
+            statement->SetExpression(error);
+            continue;
+        }
         // The target's declared module name is known once its header has been parsed.
         ArenaVector<ir::Expression *> params(allocator->Adapter());
         params.push_back(ctx->AllocNode<ir::StringLiteral>(util::StringView(target->ModuleName())));

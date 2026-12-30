@@ -78,7 +78,6 @@
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
-#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
@@ -294,8 +293,6 @@ private:
 
 DEFINE_UNREACHABLE_CHECK(ScriptFunction)
 DEFINE_UNREACHABLE_CHECK(Module)
-DEFINE_UNREACHABLE_CHECK(ResolvedImportDeclaration)
-
 
 DEFINE_UNREACHABLE_CHECK(FunctionExpression)
 DEFINE_UNREACHABLE_CHECK(OmittedExpression)
@@ -4883,8 +4880,8 @@ checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
         return st->Local()->TsType();
     }
 
-    ES2PANDA_ASSERT(st->Parent()->IsResolvedImportDeclaration());
-    auto *importDecl = st->Parent()->AsResolvedImportDeclaration();
+    ES2PANDA_ASSERT(st->Parent()->IsImportDeclaration());
+    auto *importDecl = st->Parent()->AsImportDeclaration();
     return checker->GetImportNamespaceType(importDecl, st->Local()->AsIdentifier());
 }
 
@@ -6334,14 +6331,12 @@ void SemanticAnalyzer::CheckDiagnosticNow(ir::AstNode *node, bool warnAtEntry)
 checker::Type *NodeChecker::Check(ir::AstNode *node)
 {
     switch (node->Type()) {
-#define DISPATCH_NODE(Tag, Node)                                                 \
-    case ir::AstNodeType::Tag:                                                   \
-        if constexpr (std::is_same_v<ir::Node, ir::ResolvedImportDeclaration>) { \
-            return Check(static_cast<ir::ImportDeclaration *>(node));            \
-        } else if constexpr (std::is_same_v<ir::Node, ir::Module>) {             \
-            return Check(static_cast<ir::BlockStatement *>(node));               \
-        } else {                                                                 \
-            return Check(node->As##Node());                                      \
+#define DISPATCH_NODE(Tag, Node)                                   \
+    case ir::AstNodeType::Tag:                                     \
+        if constexpr (std::is_same_v<ir::Node, ir::Module>) {      \
+            return Check(static_cast<ir::BlockStatement *>(node)); \
+        } else {                                                   \
+            return Check(node->As##Node());                        \
         }
         ACTIVE_AST_NODE_MAPPING(DISPATCH_NODE)
 #undef DISPATCH_NODE

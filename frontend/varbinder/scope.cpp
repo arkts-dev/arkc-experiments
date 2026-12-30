@@ -24,7 +24,6 @@
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
-#include "ir/module/importDeclaration.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -581,15 +580,6 @@ Variable *ModuleScope::AddBinding(ArenaAllocator *allocator, Variable *currentVa
         default: {
             return AddLexical<LocalVariable>(allocator, currentVariable, newDecl);
         }
-    }
-}
-
-void ModuleScope::AddImportDecl(ir::ImportDeclaration *importDecl, ImportDeclList &&decls)
-{
-    auto res = imports_.emplace_back(importDecl, decls);
-
-    for (auto &decl : res.second) {
-        decl->BindNode(importDecl);
     }
 }
 

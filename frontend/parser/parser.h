@@ -510,9 +510,8 @@ public:
                                 TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::NO_OPTS);
     [[nodiscard]] bool IsInitializerBlockStart() const;
 
-    ir::ResolvedImportDeclaration *BuildImportDeclaration(ir::ImportKinds importKind,
-                                                          ArenaVector<ir::AstNode *> &&specifiers,
-                                                          ir::StringLiteral *pathToResolve, parser::Program *program);
+    ir::ImportDeclaration *BuildImportDeclaration(ir::ImportKinds importKind, ArenaVector<ir::AstNode *> &&specifiers,
+                                                  ir::StringLiteral *source, parser::Program *program);
 
     void ParseSources();
     void ParseInSimultMode();
@@ -547,9 +546,8 @@ private:
 #ifdef USE_FTW
     static int NFTWCallBack(const char *fpath, const struct stat * /*unused*/, int tflag, struct FTW * /*unused*/);
 #endif
-    ir::ResolvedImportDeclaration *ParseImportPathBuildImport(ArenaVector<ir::AstNode *> &&specifiers, bool requireFrom,
-                                                              lexer::SourcePosition startLoc,
-                                                              ir::ImportKinds importKind);
+    ir::ImportDeclaration *ParseImportPathBuildImport(ArenaVector<ir::AstNode *> &&specifiers, bool requireFrom,
+                                                      lexer::SourcePosition startLoc, ir::ImportKinds importKind);
     ArenaVector<ir::Statement *> ParseTopLevelDeclaration();
     bool ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result);
     bool ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,

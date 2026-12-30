@@ -33,7 +33,7 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/module.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/module/importDeclaration.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"

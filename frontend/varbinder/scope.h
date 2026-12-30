@@ -847,14 +847,12 @@ class ModuleScope final : public GlobalScope {
 public:
     template <typename K, typename V>
     using ModuleEntry = ArenaVector<std::pair<K, V>>;
-    using ImportDeclList = ArenaVector<ImportDecl *>;
     using ExportDeclList = ArenaVector<ExportDecl *>;
     using LocalExportNameMap = ArenaMultiMap<varbinder::Variable *, util::StringView>;
 
     explicit ModuleScope(ArenaAllocator *allocator)
         : GlobalScope(allocator),
           allocator_(allocator),
-          imports_(allocator_->Adapter()),
           exports_(allocator_->Adapter()),
           localExports_(allocator_->Adapter())
     {
@@ -863,11 +861,6 @@ public:
     ScopeType Type() const override
     {
         return ScopeType::MODULE;
-    }
-
-    const ModuleEntry<ir::ImportDeclaration *, ImportDeclList> &Imports() const
-    {
-        return imports_;
     }
 
     const ModuleEntry<ir::AstNode *, ExportDeclList> &Exports() const
@@ -879,8 +872,6 @@ public:
     {
         return localExports_;
     }
-
-    void AddImportDecl(ir::ImportDeclaration *importDecl, ImportDeclList &&decls);
 
     void AddExportDecl(ir::AstNode *exportDecl, ExportDecl *decl);
 
@@ -894,7 +885,6 @@ private:
     Variable *AddImport(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
 
     ArenaAllocator *allocator_;
-    ModuleEntry<ir::ImportDeclaration *, ImportDeclList> imports_;
     ModuleEntry<ir::AstNode *, ExportDeclList> exports_;
     LocalExportNameMap localExports_;
 };

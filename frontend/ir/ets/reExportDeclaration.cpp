@@ -14,16 +14,21 @@
  */
 
 #include "ir/astNode.h"
-#include "ir/ets/resolvedImportDeclaration.h"
-#include "ir/srcDump.h"
 #include "ir/ets/reExportDeclaration.h"
+
 #include "ir/astDump.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
 
 void ReExportDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    import_ = cb(import_)->AsResolvedImportDeclaration();
+    if (auto *replacement = cb(import_); replacement != import_) {
+        import_->SetTransformedNode(replacement);
+        import_ = replacement->AsImportDeclaration();
+        import_->SetParent(this);
+    }
 }
 
 void ReExportDeclaration::Iterate(const NodeTraverser &cb) const
@@ -33,12 +38,12 @@ void ReExportDeclaration::Iterate(const NodeTraverser &cb) const
 
 void ReExportDeclaration::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ReExportDeclaration"}, {"ets_import_declarations", GetResolvedImportDeclarations()}});
+    dumper->Add({{"type", "ReExportDeclaration"}, {"ets_import_declarations", Import()}});
 }
 
 void ReExportDeclaration::Dump([[maybe_unused]] ir::SrcDumper *dumper) const
 {
-    auto importDeclaration = GetResolvedImportDeclarations();
+    auto *importDeclaration = Import();
     const auto &specifiers = importDeclaration->Specifiers();
     dumper->Add("export ");
     if (specifiers.size() == 1 &&
@@ -60,7 +65,5 @@ void ReExportDeclaration::Dump([[maybe_unused]] ir::SrcDumper *dumper) const
     dumper->Add(";");
     dumper->Endl();
 }
-
-
 
 }  // namespace ark::es2panda::ir

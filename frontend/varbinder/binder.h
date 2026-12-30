@@ -17,7 +17,6 @@
 #define ES2PANDA_VARBINDER_VARBINDER_H
 
 #include "ir/ets/reExportDeclaration.h"
-#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/importSpecifier.h"
 #include "ir/statements/annotationDeclaration.h"
@@ -55,7 +54,7 @@ struct Context;
 }  // namespace ark::es2panda::public_lib
 
 namespace ark::es2panda::ir {
-class ResolvedImportDeclaration;
+class ImportDeclaration;
 class ObjectExpression;
 class TypeReference;
 class MethodDefinition;
@@ -282,12 +281,12 @@ public:
     void BuildNewClassInstanceExpression(ir::NewClassInstanceExpression *classInstance);
     [[nodiscard]] bool DetectNameConflict(const util::StringView localName, Variable *const var,
                                           Variable *const otherVar, ir::Identifier const *local);
-    parser::Program *GetExternalProgram(const ir::ResolvedImportDeclaration *import);
+    parser::Program *GetExternalProgram(const ir::ImportDeclaration *import);
 
     std::map<util::StringView, Variable *> GetNamedExports(parser::Program *program);
     static Variable *FindDefaultExport(parser::Program *program);
     bool ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
-                                const ir::ResolvedImportDeclaration *import);
+                                const ir::ImportDeclaration *import);
 
     void ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
     LocalScope *ResolvePropertyReference(ir::ClassProperty *prop, ClassScope *scope);
@@ -322,11 +321,11 @@ private:
     void BuildProgram();
     void BuildExternalProgram(parser::Program *extProgram);
     void BindImports(GlobalScope *prelude);
-    void BuildImportDeclaration(ir::ResolvedImportDeclaration *decl, ExportLookup &lookup);
-    void BindNamedImport(ir::ImportSpecifier *specifier, const ir::ResolvedImportDeclaration *import,
-                         Variable *variable, const ir::AstNode *exportNode);
+    void BuildImportDeclaration(ir::ImportDeclaration *decl, ExportLookup &lookup);
+    void BindNamedImport(ir::ImportSpecifier *specifier, const ir::ImportDeclaration *import, Variable *variable,
+                         const ir::AstNode *exportNode);
     void BindDefaultImport(parser::Program *importedProgram, ir::ImportDefaultSpecifier *specifier,
-                           const ir::ResolvedImportDeclaration *import, ExportLookup &lookup);
+                           const ir::ImportDeclaration *import, ExportLookup &lookup);
     void InstallImport(ir::Identifier *local, Variable *variable);
     void ValidateExports();
     void CheckPreludeConflicts();

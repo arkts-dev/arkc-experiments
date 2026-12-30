@@ -16,21 +16,18 @@
 #ifndef ES2PANDA_IR_RE_EXPORT_DECLARATION_H
 #define ES2PANDA_IR_RE_EXPORT_DECLARATION_H
 
-#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/module/importDeclaration.h"
-#include "util/importPathManager.h"
-#include "varbinder/binder.h"
 
 namespace ark::es2panda::ir {
 
 class ReExportDeclaration final : public Statement {
 public:
-    explicit ReExportDeclaration(ResolvedImportDeclaration *import)
+    explicit ReExportDeclaration(ImportDeclaration *import)
         : Statement(AstNodeType::REEXPORT_STATEMENT), import_(import)
     {
     }
 
-    ResolvedImportDeclaration *GetResolvedImportDeclarations() const
+    ImportDeclaration *Import() const
     {
         return import_;
     }
@@ -48,7 +45,7 @@ public:
     }
 
 private:
-    EPtr<ResolvedImportDeclaration> import_;
+    EPtr<ImportDeclaration> import_;
 };
 }  // namespace ark::es2panda::ir
 

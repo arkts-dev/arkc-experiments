@@ -453,7 +453,7 @@ public:
     void ModifyPreferredType(ir::ArrayExpression *arrayExpr, Type *newPreferredType);
     Type *GetBitwiseOperandType(Type *type) const;
 
-    Type *GetImportNamespaceType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident);
+    Type *GetImportNamespaceType(ir::ImportDeclaration *importDecl, ir::Identifier *ident);
     // Utility type handler functions
     Type *HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantiation *typeParams,
                                          const ir::Identifier *const ident);

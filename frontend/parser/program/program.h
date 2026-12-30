@@ -34,7 +34,7 @@
 namespace ark::es2panda::ir {
 class BlockStatement;
 class ClassDefinition;
-class ResolvedImportDeclaration;
+class ImportDeclaration;
 class Statement;
 }  // namespace ark::es2panda::ir
 
@@ -181,7 +181,7 @@ struct ModuleExports {
     Aliases aliases;
     util::StringView defaultName {};
     Named named;
-    ArenaVector<ir::ResolvedImportDeclaration *> wildcards;
+    ArenaVector<ir::ImportDeclaration *> wildcards;
     ArenaVector<std::pair<ir::ClassDefinition *, Named>> namespaceExports;
 };
 

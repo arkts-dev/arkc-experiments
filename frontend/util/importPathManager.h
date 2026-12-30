@@ -243,8 +243,6 @@ public:
     std::string ResolveModulePart(const parser::Program &root, StringView locator,
                                   const lexer::SourcePosition &pos) const;
     parser::Program *LoadModulePart(std::string_view path);
-    // API version for resolving paths. Kept only for API compatibility. Doesn't support 'dependencies'.
-    util::StringView ResolvePathAPI(parser::Program *importer, ir::StringLiteral *importPath) const;
 
     const ArkTsConfig &ArkTSConfig() const;
 

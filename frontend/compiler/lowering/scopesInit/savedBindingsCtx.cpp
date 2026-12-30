@@ -14,36 +14,16 @@
  */
 
 #include "ir/astNode.h"
-#include "ir/module/importDeclaration.h"
 #include "savedBindingsCtx.h"
 
 namespace ark::es2panda::compiler {
 
-void ImportDeclarationContext::BindImportDecl(ir::ImportDeclaration *importDecl)
-{
-    varbinder::ModuleScope::ImportDeclList declList(Allocator()->Adapter());
-
-    for (const auto &[name, variable] : Binder()->GetScope()->CodegenOrderedBindings()) {
-        if (SavedBindings().find(name) != SavedBindings().end()) {
-            continue;
-        }
-
-        declList.push_back(variable->Declaration()->AsImportDecl());
-    }
-
-    Binder()->GetScope()->AsModuleScope()->AddImportDecl(importDecl, std::move(declList));
-}
-
 void ExportDeclarationContext::BindExportDecl(ir::AstNode *exportDecl)
 {
-    if (Binder() == nullptr) {
-        return;
-    }
+    varbinder::ModuleScope::ExportDeclList declList(binder_->Allocator()->Adapter());
 
-    varbinder::ModuleScope::ExportDeclList declList(Allocator()->Adapter());
-
-    for (const auto &[name, variable] : Binder()->GetScope()->Bindings()) {
-        if (SavedBindings().find(name) != SavedBindings().end()) {
+    for (const auto &[name, variable] : binder_->GetScope()->Bindings()) {
+        if (savedBindings_.find(name) != savedBindings_.end()) {
             continue;
         }
 
@@ -51,11 +31,11 @@ void ExportDeclarationContext::BindExportDecl(ir::AstNode *exportDecl)
 
         variable->AddFlag(varbinder::VariableFlags::LOCAL_EXPORT);
         auto *decl =
-            Binder()->AddDecl<varbinder::ExportDecl>(variable->Declaration()->Node()->Start(), exportName, name);
+            binder_->AddDecl<varbinder::ExportDecl>(variable->Declaration()->Node()->Start(), exportName, name);
         declList.push_back(decl);
     }
 
-    auto *moduleScope = Binder()->GetScope()->AsModuleScope();
+    auto *moduleScope = binder_->GetScope()->AsModuleScope();
     moduleScope->AddExportDecl(exportDecl, std::move(declList));
 }
 

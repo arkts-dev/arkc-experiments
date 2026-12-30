@@ -18,17 +18,7 @@
 #include "checker/types/ets/enumType.h"
 #include "checker/types/type.h"
 #include "ir/astNode.h"
-#include "ir/base/classDefinition.h"
-#include "ir/base/methodDefinition.h"
-#include "ir/base/scriptFunction.h"
-#include "ir/base/spreadElement.h"
-#include "ir/ets/parameterExpression.h"
 #include "ir/expressions/functionExpression.h"
-#include "ir/expressions/identifier.h"
-#include "ir/statements/annotationDeclaration.h"
-#include "ir/ts/tsEnumDeclaration.h"
-#include "ir/ts/tsInterfaceBody.h"
-#include "ir/ts/tsInterfaceDeclaration.h"
 #include "nodeHasType.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
@@ -72,7 +62,7 @@ private:
 
     bool MatchImportExport() const
     {
-        return nulltypeNode_->IsReExportDeclaration() || nulltypeNode_->IsResolvedImportDeclaration();
+        return nulltypeNode_->IsReExportDeclaration() || nulltypeNode_->IsImportDeclaration();
     }
 
     bool AnyChildStringLiteral() const

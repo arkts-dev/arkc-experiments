@@ -40,29 +40,18 @@ Identifier *ImportBinding(AstNode *specifier)
     return nullptr;  // Recovery node in a malformed import list.
 }
 
-void ImportDeclaration::SetSource(StringLiteral *source)
-{
-    auto newNode = this->AsMutable<ImportDeclaration>();
-    newNode->source_ = source;
-
-    if (source != nullptr) {
-        source->SetParent(newNode);
-    }
-}
-
 void ImportDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    auto const source = Source();
-    if (auto *transformedNode = cb(source); source != transformedNode) {
-        source->SetTransformedNode(transformedNode);
-        SetSource(transformedNode->AsStringLiteral());
+    if (auto *replacement = cb(source_); replacement != source_) {
+        source_->SetTransformedNode(replacement);
+        source_ = replacement->AsStringLiteral();
+        source_->SetParent(this);
     }
-
-    auto const &specifiers = Specifiers();
-    for (size_t index = 0; index < specifiers.size(); ++index) {
-        if (auto *transformedNode = cb(specifiers[index]); specifiers[index] != transformedNode) {
-            specifiers[index]->SetTransformedNode(transformedNode);
-            SetValueSpecifiers(transformedNode, index);
+    for (auto *&spec : specifiers_) {
+        if (auto *replacement = cb(spec); replacement != spec) {
+            spec->SetTransformedNode(replacement);
+            spec = replacement;
+            spec->SetParent(this);
         }
     }
 }
@@ -72,8 +61,7 @@ void ImportDeclaration::Iterate(const NodeTraverser &cb) const
     for (auto *it : VectorIterationGuard(Specifiers())) {
         cb(it);
     }
-    auto source = AsMutable<ImportDeclaration>()->source_;
-    cb(source);
+    cb(source_);
 }
 
 void ImportDeclaration::Dump(ir::AstDumper *dumper) const
@@ -122,32 +110,6 @@ void ImportDeclaration::DumpImport(SrcDumper *dumper, Span<AstNode *const> speci
     Source()->Dump(dumper);
     dumper->Add(";");
     dumper->Endl();
-}
-
-void ImportDeclaration::EmplaceSpecifiers(AstNode *source)
-{
-    auto newNode = this->AsMutable<ImportDeclaration>();
-    newNode->specifiers_.emplace_back(source);
-}
-
-void ImportDeclaration::ClearSpecifiers()
-{
-    auto newNode = this->AsMutable<ImportDeclaration>();
-    newNode->specifiers_.clear();
-}
-
-void ImportDeclaration::SetValueSpecifiers(AstNode *source, size_t index)
-{
-    auto newNode = this->AsMutable<ImportDeclaration>();
-    auto &arenaVector = newNode->specifiers_;
-    ES2PANDA_ASSERT(arenaVector.size() > index);
-    arenaVector[index] = source;
-}
-
-[[nodiscard]] ArenaVector<AstNode *> &ImportDeclaration::SpecifiersForUpdate()
-{
-    auto newNode = this->AsMutable<ImportDeclaration>();
-    return newNode->specifiers_;
 }
 
 }  // namespace ark::es2panda::ir

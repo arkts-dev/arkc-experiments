@@ -22,7 +22,7 @@
 #include "ir/ets/destructuring.h"
 #include "ir/ets/module.h"
 #include "ir/ets/reExportDeclaration.h"
-#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/module/importDeclaration.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
@@ -37,7 +37,6 @@
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
-#include "util/helpers.h"
 
 #include <algorithm>
 
@@ -99,7 +98,7 @@ static bool ExportsDefault(const ir::Statement *statement)
         return std::any_of(specs.begin(), specs.end(), [](auto *spec) { return spec->IsDefault(); });
     }
     if (statement->IsReExportDeclaration()) {
-        auto const &specs = statement->AsReExportDeclaration()->GetResolvedImportDeclarations()->Specifiers();
+        auto const &specs = statement->AsReExportDeclaration()->Import()->Specifiers();
         return std::any_of(specs.begin(), specs.end(), [](auto *spec) {
             return spec->IsImportSpecifier() &&
                    spec->AsImportSpecifier()->Local()->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY;
@@ -122,7 +121,7 @@ void ImportExportDecls::ProcessScope(ir::Module *module)
         }
         stmt->Accept(this);
         if (stmt->IsReExportDeclaration()) {
-            auto *import = stmt->AsReExportDeclaration()->GetResolvedImportDeclarations();
+            auto *import = stmt->AsReExportDeclaration()->Import();
             if (!import->IsValid()) {
                 continue;
             }
@@ -238,7 +237,7 @@ void ImportExportDecls::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *
     }
 }
 
-void ImportExportDecls::VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *importDecl)
+void ImportExportDecls::VisitImportDeclaration(ir::ImportDeclaration *importDecl)
 {
     for (auto *spec : importDecl->Specifiers()) {
         if (auto *local = ir::ImportBinding(spec); local != nullptr) {

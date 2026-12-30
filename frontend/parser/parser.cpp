@@ -29,7 +29,6 @@
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
-#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
@@ -923,9 +922,8 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
     return reExport;
 }
 
-ir::ResolvedImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir::AstNode *> &&specifiers,
-                                                                  bool requireFrom, lexer::SourcePosition startLoc,
-                                                                  ir::ImportKinds importKind)
+ir::ImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir::AstNode *> &&specifiers, bool requireFrom,
+                                                          lexer::SourcePosition startLoc, ir::ImportKinds importKind)
 {
     bool const missingFrom = requireFrom && !Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_FROM);
     if (missingFrom) {
@@ -937,7 +935,7 @@ ir::ResolvedImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir
         }
         auto *source = AllocNode<ir::StringLiteral>(ERROR_LITERAL);
         source->SetRange(Lexer()->GetToken().Loc());
-        auto *decl = AllocNode<ir::ResolvedImportDeclaration>(source, util::ImportInfo {}, std::move(specifiers), importKind);
+        auto *decl = AllocNode<ir::ImportDeclaration>(source, nullptr, std::move(specifiers), importKind);
         decl->SetRange({startLoc, source->End()});
         SkipInvalidImport();
         return decl;
@@ -948,8 +946,8 @@ ir::ResolvedImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir
     ES2PANDA_ASSERT(importPathStringLiteral != nullptr);
     importPathStringLiteral->SetRange(Lexer()->GetToken().Loc());
     Lexer()->NextToken();
-    auto *const importDeclaration = BuildImportDeclaration(importKind, std::move(specifiers), importPathStringLiteral,
-                                                           const_cast<parser::Program *>(GetContext().GetProgram()));
+    auto *importDeclaration =
+        BuildImportDeclaration(importKind, std::move(specifiers), importPathStringLiteral, GetProgram());
     ES2PANDA_ASSERT(importDeclaration != nullptr);
     importDeclaration->SetRange({startLoc, importPathStringLiteral->End()});
     if (Lexer()->GetToken().Ident().Is("assert")) {
@@ -960,17 +958,12 @@ ir::ResolvedImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir
     return importDeclaration;
 }
 
-ir::ResolvedImportDeclaration *Parser::BuildImportDeclaration(ir::ImportKinds importKind,
-                                                              ArenaVector<ir::AstNode *> &&specifiers,
-                                                              ir::StringLiteral *pathToResolve,
-                                                              parser::Program *program)
+ir::ImportDeclaration *Parser::BuildImportDeclaration(ir::ImportKinds importKind,
+                                                      ArenaVector<ir::AstNode *> &&specifiers,
+                                                      ir::StringLiteral *source, parser::Program *program)
 {
-    auto importedProg = GetImportPathManager()->GatherImportInfo(program, pathToResolve);
-    if (importedProg != nullptr) {
-        return AllocNode<ir::ResolvedImportDeclaration>(pathToResolve, importedProg->GetImportInfo(),
-                                                        std::move(specifiers), importKind);
-    }
-    return AllocNode<ir::ResolvedImportDeclaration>(pathToResolve, std::move(specifiers), importKind);
+    auto *target = GetImportPathManager()->GatherImportInfo(program, source);
+    return AllocNode<ir::ImportDeclaration>(source, target, std::move(specifiers), importKind);
 }
 
 void Parser::ParseImportDeclarations(ArenaVector<ir::Statement *> &statements)
@@ -1747,7 +1740,7 @@ ir::Statement *Parser::ParseImportDeclaration([[maybe_unused]] StatementParsingF
 
     ArenaVector<ir::AstNode *> specifiers(Allocator()->Adapter());
 
-    ir::ResolvedImportDeclaration *importDeclaration {};
+    ir::ImportDeclaration *importDeclaration {};
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_STRING) {
         ParseImportSpecifiers(&specifiers, ir::ImportKinds::ALL);
         if (specifiers.empty()) {

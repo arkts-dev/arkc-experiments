@@ -16,10 +16,9 @@
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "varbinder/declaration.h"
+#include "varbinder/variable.h"
 #include "variableNameIdentifierNameSame.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/memberExpression.h"
-#include "ir/ets/resolvedImportDeclaration.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
 

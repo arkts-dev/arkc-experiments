@@ -44,7 +44,7 @@ private:
     void VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl) override;
     void VisitTSTypeAliasDeclaration(ir::TSTypeAliasDeclaration *typeAliasDecl) override;
     void VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *interfaceDecl) override;
-    void VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *importDecl) override;
+    void VisitImportDeclaration(ir::ImportDeclaration *importDecl) override;
     void VisitAnnotationDeclaration(ir::AnnotationDeclaration *annotationDecl) override;
     void VisitModule(ir::Module *etsModule) override;
 

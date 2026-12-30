@@ -262,7 +262,6 @@ private:
     void VisitImportDefaultSpecifier([[maybe_unused]] ir::ImportDefaultSpecifier *importSpec) override {};
     void VisitReExportDeclaration(ir::ReExportDeclaration *reExport) override;
     void VisitParameterExpression(ir::ParameterExpression *paramExpr) override;
-    void VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *importDecl) override;
     void VisitTSEnumMember(ir::TSEnumMember *enumMember) override;
     void VisitMethodDefinition(ir::MethodDefinition *method) override;
     void VisitFunctionType(ir::FunctionType *funcType) override;

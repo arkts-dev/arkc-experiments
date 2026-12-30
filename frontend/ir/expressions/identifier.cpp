@@ -303,10 +303,6 @@ bool Identifier::CheckDeclarationsPart1(const ir::AstNode *parent) const
         return true;
     }
 
-    if (parent->IsResolvedImportDeclaration()) {
-        return true;
-    }
-
     if (parent->IsStructDeclaration()) {
         return true;
     }

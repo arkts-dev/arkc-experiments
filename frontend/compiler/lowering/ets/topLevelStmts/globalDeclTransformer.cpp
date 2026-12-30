@@ -60,7 +60,7 @@ GlobalDeclTransformer::Result GlobalDeclTransformer::Transform()
             case ir::AstNodeType::STRUCT_DECLARATION:
             case ir::AstNodeType::TS_ENUM_DECLARATION:
             case ir::AstNodeType::TS_INTERFACE_DECLARATION:
-            case ir::AstNodeType::RESOLVED_IMPORT_DECLARATION:
+            case ir::AstNodeType::IMPORT_DECLARATION:
             case ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION:
             case ir::AstNodeType::REEXPORT_STATEMENT:
             case ir::AstNodeType::EXPORT_ALL_DECLARATION:

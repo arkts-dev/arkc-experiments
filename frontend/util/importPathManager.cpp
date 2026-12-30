@@ -14,7 +14,6 @@
  */
 
 #include "assembler/assembly-type.h"
-#include "compiler/lowering/ets/declGenPhase.h"
 #include "es2panda.h"
 #include "generated/diagnostic.h"
 #include "generated/signatures.h"
@@ -23,13 +22,12 @@
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/statement.h"
-#include "ir/ts/tsQualifiedName.h"
 #include "libarkbase/os/filesystem.h"
 #include "libarkbase/utils/logger.h"
 #include "libarkfile/class_data_accessor-inl.h"
 #include "libarkfile/file-inl.h"
-#include "parser/parser.h"
 #include "parser/program/program.h"
+#include "public/public.h"
 #include "schemaMetadataGenerated.h"
 #include "util/arktsconfig.h"
 #include "util/diagnostic.h"
@@ -126,15 +124,6 @@ static bool IsRelativePath(std::string_view path)
         }
     }
     return false;
-}
-
-util::StringView ImportPathManager::ResolvePathAPI(parser::Program *importer, ir::StringLiteral *importPath) const
-{
-    srcPos_ = importPath->Start();
-    // NOTE(itrubachev) import path manager should be refactored
-    auto importInfo = ResolvePath(importer, *importPath);
-    auto resolvedPath = UString(importInfo.ResolvedSource(), Context()->Allocator());
-    return resolvedPath.View();
 }
 
 static std::string FindIndexFile(const std::string &directory)

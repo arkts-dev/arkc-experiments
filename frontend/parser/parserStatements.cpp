@@ -30,7 +30,6 @@
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/reExportDeclaration.h"
-#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
@@ -260,11 +259,7 @@ ir::Statement *Parser::ParseInitModuleStatement()
     }
 
     auto *target = GetImportPathManager()->GatherImportInfo(GetProgram(), args.front()->AsStringLiteral());
-    if (target == nullptr) {
-        ES2PANDA_ASSERT(DiagnosticEngine().IsAnyError());
-        return AllocBrokenStatement(call->Range());
-    }
-
+    ES2PANDA_ASSERT(target != nullptr || DiagnosticEngine().IsAnyError());
     auto *statement = AllocNode<ir::ExpressionStatement>(call);
     statement->SetRange(call->Range());
     ConsumeSemicolon(statement);

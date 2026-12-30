@@ -19,32 +19,24 @@
 #include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/functionType.h"
-#include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/reExportDeclaration.h"
-#include "ir/ets/resolvedImportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
 #include "ir/expression.h"
-#include "ir/expressions/arrowFunctionExpression.h"
-#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/updateExpression.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/module/importDeclaration.h"
-#include "ir/module/importDefaultSpecifier.h"
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/module/importSpecifier.h"
 #include "ir/statements/annotationDeclaration.h"
@@ -136,11 +128,11 @@ void ScopesInitPhase::VisitBlockStatement(ir::BlockStatement *blockStmt)
     HandleBlockStmt(blockStmt, GetScope());
 }
 
-void ScopesInitPhase::VisitImportDeclaration(ir::ImportDeclaration *importDeclaration)
+void ScopesInitPhase::VisitImportDeclaration(ir::ImportDeclaration *import)
 {
-    ImportDeclarationContext importCtx(Binder());
-    Iterate(importDeclaration);
-    importCtx.BindImportDecl(importDeclaration);
+    if (import->IsValid()) {
+        Iterate(import);
+    }
 }
 
 varbinder::FunctionParamScope *ScopesInitPhase::HandleFunctionSig(ir::TSTypeParameterDeclaration *typeParams,
@@ -745,7 +737,7 @@ void ScopesInitPhase::MaybeAddOverload(ir::MethodDefinition *method, ir::Identif
 
 void ScopesInitPhase::VisitReExportDeclaration(ir::ReExportDeclaration *reExport)
 {
-    auto *edge = reExport->GetResolvedImportDeclarations();
+    auto *edge = reExport->Import();
     if (!edge->IsValid()) {
         return;
     }
@@ -773,15 +765,6 @@ void ScopesInitPhase::VisitParameterExpression(ir::ParameterExpression *paramExp
     paramExpr->SetVariable(var);
     var->AddFlag(varbinder::VariableFlags::INITIALIZED);
     Iterate(paramExpr);
-}
-
-void ScopesInitPhase::VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *importDecl)
-{
-    if (!importDecl->IsValid()) {
-        return;
-    }
-    ImportDeclarationContext importCtx(Binder());
-    Iterate(importDecl);
 }
 
 void ScopesInitPhase::VisitTSEnumMember(ir::TSEnumMember *enumMember)
@@ -941,7 +924,7 @@ void ScopesInitPhase::AddGlobalToBinder(parser::Program *program)
 void ScopesInitPhase::HandleModule(ir::BlockStatement *script)
 {
     for (auto decl : script->Statements()) {
-        if (decl->IsResolvedImportDeclaration() || decl->IsReExportDeclaration()) {
+        if (decl->IsImportDeclaration() || decl->IsReExportDeclaration()) {
             CallNode(decl);
         } else {
             auto classCtx =

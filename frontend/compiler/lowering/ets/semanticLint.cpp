@@ -40,7 +40,7 @@
 #include "ir/base/property.h"
 #include "ir/base/spreadElement.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/module/importDeclaration.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -371,7 +371,7 @@ public:
         Iterate(node);
     }
 
-    void VisitResolvedImportDeclaration(ir::ResolvedImportDeclaration *node) override
+    void VisitImportDeclaration(ir::ImportDeclaration *node) override
     {
         if (node->Parent()->IsReExportDeclaration()) {
             return;

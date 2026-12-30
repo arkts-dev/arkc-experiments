@@ -56,7 +56,7 @@
 #include "ir/ets/functionType.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/resolvedImportDeclaration.h"
+#include "ir/module/importDeclaration.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -1463,7 +1463,7 @@ void Checker::ModifyPreferredType(ir::ArrayExpression *const arrayExpr, Type *co
     }
 }
 
-Type *Checker::GetImportNamespaceType(ir::ResolvedImportDeclaration *importDecl, ir::Identifier *ident)
+Type *Checker::GetImportNamespaceType(ir::ImportDeclaration *importDecl, ir::Identifier *ident)
 {
     auto *program = Binder()->GetExternalProgram(importDecl);
     if (program == nullptr) {

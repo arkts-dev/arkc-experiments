@@ -23,8 +23,6 @@
 
 namespace ark::es2panda::ir {
 class AstNode;
-class ImportDeclaration;
-class ResolvedImportDeclaration;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::varbinder {

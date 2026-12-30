@@ -60,7 +60,7 @@ static void OrderModuleDeclarations(parser::Program *program)
     }
 
     auto first = std::find_if(statements.rbegin(), statements.rend(), [](auto *statement) {
-        return statement->IsResolvedImportDeclaration();
+        return statement->IsImportDeclaration();
     }).base();
     auto global = std::find_if(first, statements.end(), [](auto *statement) {
         return statement->IsClassDeclaration() && statement->AsClassDeclaration()->Definition()->IsGlobal();
