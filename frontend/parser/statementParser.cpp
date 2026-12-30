@@ -1278,41 +1278,17 @@ ir::Statement *Parser::ParseWhileStatement()
     return whileStatement;
 }
 
-ir::Identifier *Parser::ParseNamedExport(lexer::Token *exportedToken)
+ir::Identifier *Parser::ParseModuleBinding(const lexer::Token &token)
 {
-    if (exportedToken->Type() != lexer::TokenType::LITERAL_IDENT) {
-        // test exists for js and ts extensions
+    if (token.Type() != lexer::TokenType::LITERAL_IDENT) {
         LogError(diagnostic::EXPECTED_IDENTIFIER);
-        exportedToken->SetTokenType(lexer::TokenType::LITERAL_IDENT);
-        exportedToken->SetTokenStr(ERROR_LITERAL);
+        return AllocBrokenExpression(token.Loc());
     }
-
-    CheckRestrictedBinding(exportedToken->KeywordType());
-
-    const util::StringView &exportedString = exportedToken->Ident();
-
-    auto *exported = AllocNode<ir::Identifier>(exportedString, Allocator());
-    ES2PANDA_ASSERT(exported != nullptr);
-    exported->SetRange(exportedToken->Loc());
-
-    return exported;
-}
-
-ir::Identifier *Parser::ParseNamedImport(lexer::Token *importedToken)
-{
-    if (importedToken->Type() != lexer::TokenType::LITERAL_IDENT) {
-        LogError(diagnostic::EXPECTED_IDENTIFIER);
-        importedToken->SetTokenType(lexer::TokenType::LITERAL_IDENT);
-        importedToken->SetTokenStr(ERROR_LITERAL);
-    }
-
-    CheckRestrictedBinding(importedToken->KeywordType());
-
-    auto *local = AllocNode<ir::Identifier>(importedToken->Ident(), Allocator());
-    ES2PANDA_ASSERT(local != nullptr);
-    local->SetRange(importedToken->Loc());
-
-    return local;
+    CheckRestrictedBinding(token.Ident(), token.Start());
+    auto *name = AllocNode<ir::Identifier>(token.Ident(), Allocator());
+    ES2PANDA_ASSERT(name != nullptr);
+    name->SetRange(token.Loc());
+    return name;
 }
 
 ir::Statement *Parser::AllocBrokenStatement(const lexer::SourcePosition &pos)

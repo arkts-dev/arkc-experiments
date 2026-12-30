@@ -23,8 +23,8 @@ class Identifier;
 
 class ImportSpecifier final : public Statement {
 public:
-    explicit ImportSpecifier(Identifier *imported, Identifier *local)
-        : Statement(AstNodeType::IMPORT_SPECIFIER), imported_(imported), local_(local)
+    explicit ImportSpecifier(Identifier *imported, Identifier *alias = nullptr)
+        : Statement(AstNodeType::IMPORT_SPECIFIER), imported_(imported), alias_(alias)
     {
     }
 
@@ -40,22 +40,12 @@ public:
 
     Identifier *Local()
     {
-        return local_;
+        return alias_ != nullptr ? alias_ : imported_;
     }
 
     const Identifier *Local() const
     {
-        return local_;
-    }
-
-    bool IsRemovable() const
-    {
-        return isRemovable_;
-    }
-
-    void SetRemovable(bool isRemovable)
-    {
-        isRemovable_ = isRemovable;
+        return alias_ != nullptr ? alias_ : imported_;
     }
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -70,8 +60,7 @@ public:
 
 private:
     Identifier *imported_;
-    Identifier *local_;
-    bool isRemovable_ {false};
+    Identifier *alias_;
 };
 }  // namespace ark::es2panda::ir
 

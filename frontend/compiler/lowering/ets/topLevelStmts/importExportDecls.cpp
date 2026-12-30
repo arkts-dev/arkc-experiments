@@ -95,7 +95,7 @@ static bool ExportsDefault(const ir::Statement *statement)
     }
     if (statement->IsExportNamedDeclaration()) {
         auto const &specs = statement->AsExportNamedDeclaration()->Specifiers();
-        return std::any_of(specs.begin(), specs.end(), [](auto *spec) { return spec->IsDefault(); });
+        return std::any_of(specs.begin(), specs.end(), [](auto *spec) { return spec->IsDefaultExport(); });
     }
     if (statement->IsReExportDeclaration()) {
         auto const &specs = statement->AsReExportDeclaration()->Import()->Specifiers();
@@ -111,13 +111,23 @@ void ImportExportDecls::ProcessScope(ir::Module *module)
 {
     MergeNamespaces(module, ctx_);
     bool hasDefault = false;
-    for (auto *stmt : module->Statements()) {
+    auto &statements = module->StatementsForUpdates();
+    for (size_t i = 0; i < statements.size(); ++i) {
+        auto *stmt = statements[i];
         if (ExportsDefault(stmt)) {
             if (hasDefault) {
                 parser_->DiagnosticEngine().LogDiagnostic(diagnostic::MULTIPLE_DEFAULT_EXPORTS,
                                                           util::DiagnosticMessageParams {}, stmt->Start());
             }
             hasDefault = true;
+        }
+        if (stmt->IsExportNamedDeclaration()) {
+            if (auto *decl = CollectLocalExports(stmt->AsExportNamedDeclaration()); decl != nullptr) {
+                decl->SetParent(module);
+                statements.insert(statements.begin() + i, decl);
+                ++i;  // Keep the new initializer at the export's position.
+            }
+            continue;
         }
         stmt->Accept(this);
         if (stmt->IsReExportDeclaration()) {
@@ -227,14 +237,42 @@ void ImportExportDecls::VisitModule(ir::Module *etsModule)
     fieldMap_.emplace(etsModule->Ident()->Name(), etsModule);
 }
 
-void ImportExportDecls::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl)
+static ir::VariableDeclaration *MakeDefaultConstant(public_lib::Context *ctx, ir::Expression *value)
 {
-    exports_.named.clauses.push_back(exportDecl);
-    for (auto *spec : exportDecl->Specifiers()) {
-        bool isDefault = spec->IsDefault() || ir::IsDefaultExported(exportDecl);
-        auto name = isDefault ? compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY : spec->Local()->Name();
-        AddAlias(name, spec->Exported(), exportDecl);
+    auto *allocator = ctx->Allocator();
+    auto *id = ctx->AllocNode<ir::Identifier>(Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, allocator);
+    id->SetRange(value->Range());
+    auto *binding = ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::CONST, id, value);
+    binding->SetRange(value->Range());
+    ArenaVector<ir::VariableDeclarator *> bindings(allocator->Adapter());
+    bindings.push_back(binding);
+    auto *decl = ctx->AllocNode<ir::VariableDeclaration>(ir::VariableDeclaration::VariableDeclarationKind::CONST,
+                                                         allocator, std::move(bindings));
+    decl->SetRange(value->Range());
+    decl->AddModifiers(ir::ModifierFlags::CONST | ir::ModifierFlags::STATIC | ir::ModifierFlags::PUBLIC);
+    return decl;
+}
+
+ir::VariableDeclaration *ImportExportDecls::CollectLocalExports(ir::ExportNamedDeclaration *clause)
+{
+    ir::VariableDeclaration *storage = nullptr;
+    exports_.named.clauses.push_back(clause);
+    for (auto *spec : clause->Specifiers()) {
+        if (spec->DefaultValue() != nullptr) {
+            auto *local = ctx_->AllocNode<ir::Identifier>(Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, ctx_->Allocator());
+            local->SetRange(spec->DefaultValue()->Range());
+            auto *value = spec->BindDefaultValue(local);
+            // Duplicate defaults already have a diagnostic. Give them one recovery binding.
+            if (fieldMap_.find(local->Name()) == fieldMap_.end()) {
+                storage = MakeDefaultConstant(ctx_, value);
+                VisitVariableDeclaration(storage);
+            }
+        }
+        bool isDefault = spec->IsDefaultExport() || ir::IsDefaultExported(clause);
+        auto name = isDefault ? Signatures::REEXPORT_DEFAULT_ANONYMOUSLY : spec->Exported()->Name();
+        AddAlias(name, spec->Local(), clause);
     }
+    return storage;
 }
 
 void ImportExportDecls::VisitImportDeclaration(ir::ImportDeclaration *importDecl)
@@ -283,14 +321,14 @@ void ImportExportDecls::MarkExports()
             continue;
         }
         for (auto *spec : clause->AsExportNamedDeclaration()->Specifiers()) {
-            auto local = spec->Exported()->Name();
+            auto local = spec->Local()->Name();
             auto field = fieldMap_.find(local);
             if (field == fieldMap_.end()) {
                 continue;
             }
-            if (spec->IsDefault() || ir::IsDefaultExported(clause)) {
+            if (spec->IsDefaultExport() || ir::IsDefaultExported(clause)) {
                 field->second->AddModifiers(ir::ModifierFlags::DEFAULT_EXPORT);
-            } else if (spec->Local()->Name() != local) {
+            } else if (spec->Exported()->Name() != local) {
                 field->second->AddModifiers(ir::ModifierFlags::EXPORT_WITH_ALIAS);
             } else {
                 field->second->AddModifiers(ir::ModifierFlags::EXPORT);

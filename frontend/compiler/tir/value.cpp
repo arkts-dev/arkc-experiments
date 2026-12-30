@@ -852,15 +852,19 @@ static bool VerifyValue(checker::TypeRelation *relation, ir::ScriptFunction cons
 StaticInitializerPlan PlanStaticInitializer(ir::ScriptFunction const *function)
 {
     auto *owner = function->Signature()->Owner()->GetDeclNode()->AsClassDefinition();
+    // Module and namespace bodies already contain the ordered assignments.
+    // Field expressions retained for inference must not run a second time.
+    if (owner->IsInitInCctor()) {
+        return {};
+    }
     StaticInitializerPlan plan {};
-    bool const fieldsInBody = owner->IsGlobal() && owner->IsInitInCctor();
     std::optional<size_t> blockIndex;
     for (auto *member : owner->Body()) {
         if (!owner->IsGlobal() && member->IsClassStaticBlock() &&
             member->AsClassStaticBlock()->Function() == function) {
             blockIndex = plan.fields.size();
         }
-        if (!fieldsInBody && member->IsClassProperty() && member->HasAnyModifier(ir::ModifierFlags::STATIC) &&
+        if (member->IsClassProperty() && member->HasAnyModifier(ir::ModifierFlags::STATIC) &&
             member->AsClassProperty()->Value() != nullptr) {
             plan.fields.push_back(member->AsClassProperty());
         }

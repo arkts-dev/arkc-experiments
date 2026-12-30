@@ -23,7 +23,6 @@
 #include "ir/ets/module.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/module/exportNamedDeclaration.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -551,111 +550,6 @@ bool GlobalScope::IsForeignBinding(const util::StringView &name) const
     return foreignBindings_.find(name) != foreignBindings_.end();
 }
 
-// ModuleScope
-
-Variable *ModuleScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
-{
-    switch (newDecl->Type()) {
-        case DeclType::VAR: {
-            return AddVar<LocalVariable>(allocator, currentVariable, newDecl);
-        }
-        case DeclType::FUNC: {
-            return AddFunction<LocalVariable>(allocator, currentVariable, newDecl);
-        }
-        case DeclType::ENUM: {
-            return InsertBinding(newDecl->Name(), allocator->New<EnumVariable>(newDecl, false)).first->second;
-        }
-        case DeclType::ENUM_LITERAL: {
-            return AddTSBinding<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::ENUM_LITERAL);
-        }
-        case DeclType::INTERFACE: {
-            return AddTSBinding<LocalVariable>(allocator, currentVariable, newDecl, VariableFlags::INTERFACE);
-        }
-        case DeclType::IMPORT: {
-            return AddImport(allocator, currentVariable, newDecl);
-        }
-        case DeclType::EXPORT: {
-            return allocator->New<LocalVariable>(newDecl, VariableFlags::NONE);
-        }
-        default: {
-            return AddLexical<LocalVariable>(allocator, currentVariable, newDecl);
-        }
-    }
-}
-
-void ModuleScope::AddExportDecl(ir::AstNode *exportDecl, ExportDecl *decl)
-{
-    ES2PANDA_ASSERT(decl != nullptr);
-    decl->BindNode(exportDecl);
-
-    ArenaVector<ExportDecl *> decls(allocator_->Adapter());
-    decls.push_back(decl);
-
-    AddExportDecl(exportDecl, std::move(decls));
-}
-
-void ModuleScope::AddExportDecl(ir::AstNode *exportDecl, ExportDeclList &&decls)
-{
-    auto res = exports_.emplace_back(exportDecl, decls);
-
-    for (auto &decl : res.second) {
-        decl->BindNode(exportDecl);
-    }
-}
-
-Variable *ModuleScope::AddImport(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
-{
-    if (currentVariable != nullptr && currentVariable->Declaration()->Type() != DeclType::VAR) {
-        return nullptr;
-    }
-
-    if (newDecl->Node()->IsImportNamespaceSpecifier()) {
-        return InsertBinding(newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::READONLY))
-            .first->second;
-    }
-
-    auto *variable = allocator->New<ModuleVariable>(newDecl, VariableFlags::NONE);
-    ES2PANDA_ASSERT(variable != nullptr);
-    variable->ExoticName() = newDecl->AsImportDecl()->ImportName();
-    InsertBinding(newDecl->Name(), variable);
-    return variable;
-}
-
-bool ModuleScope::ExportAnalysis()
-{
-    std::set<util::StringView> exportedNames;
-
-    for (const auto &[exportDecl, decls] : exports_) {
-        if (exportDecl->IsExportNamedDeclaration()) {
-            const auto *exportNamedDecl = exportDecl->AsExportNamedDeclaration();
-
-            if (exportNamedDecl->Source() != nullptr) {
-                continue;
-            }
-        }
-
-        for (const auto *decl : decls) {
-            varbinder::Variable *variable = FindLocal(decl->LocalName(), varbinder::ResolveBindingOptions::BINDINGS);
-
-            if (variable == nullptr) {
-                continue;
-            }
-
-            auto result = exportedNames.insert(decl->ExportName());
-            if (!result.second) {
-                return false;
-            }
-
-            if (!variable->IsModuleVariable()) {
-                variable->AddFlag(VariableFlags::LOCAL_EXPORT);
-                localExports_.insert({variable, decl->ExportName()});
-            }
-        }
-    }
-
-    return true;
-}
-
 // LocalScope
 
 Variable *LocalScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
@@ -916,7 +810,7 @@ Scope const *EnclosingCaptureScope(Scope const *scope)
         if (scope->IsFunctionParamScope()) {
             return scope->AsFunctionParamScope()->GetFunctionScope();
         }
-        if (scope->IsFunctionScope() || scope->IsClassScope() || scope->IsGlobalScope() || scope->IsModuleScope()) {
+        if (scope->IsFunctionScope() || scope->IsClassScope() || scope->IsGlobalScope()) {
             return scope;
         }
     }

@@ -279,7 +279,6 @@ set(ES2PANDA_LIB_SRC
   compiler/tir/transform.cpp
   compiler/tir/value.cpp
   compiler/lowering/checkerPhase.cpp
-  compiler/lowering/scopesInit/savedBindingsCtx.cpp
   compiler/lowering/scopesInit/scopesInitPhase.cpp
   compiler/lowering/phase.cpp
   compiler/lowering/plugin_phase.cpp
@@ -294,7 +293,6 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/boxingForLocals.cpp
   compiler/lowering/ets/declGenPhase.cpp
   compiler/lowering/ets/defaultParametersLowering.cpp
-  compiler/lowering/ets/exportAnonymousConst.cpp
   compiler/lowering/ets/lambdaLowering.cpp
   compiler/lowering/ets/semanticLint.cpp
   compiler/lowering/ets/initModuleLowering.cpp

@@ -30,7 +30,10 @@
 #include "util/importPathManager.h"
 #include "util/recursiveGuard.h"
 
+#include <optional>
 #include <utility>
+#include <variant>
+#include <vector>
 
 namespace ark::es2panda::lexer {
 enum class NextTokenFlags : uint32_t;
@@ -92,10 +95,18 @@ enum class ParseListOptions : uint32_t {
     ALLOW_TYPE_KEYWORD = 1U << 1U,
 };
 
-struct ExportSpecifiers final {
-    ArenaVector<ir::ImportSpecifier *> named;
-    ArenaVector<ir::ExportSpecifier *> defaults;
+// The trailing 'from' decides whether the names are local references or imports.
+struct ExportName final {
+    ir::Identifier *name;
+    ir::Identifier *alias;
 };
+
+struct DefaultExport final {
+    ir::ExportSpecifier *spec;
+    lexer::SourcePosition keyword;
+};
+
+using ExportSpecifiers = std::vector<std::variant<ExportName, DefaultExport>>;
 
 struct ModuleInitialization final {
     ir::ExpressionStatement *statement;
@@ -179,7 +190,6 @@ private:
     void ValidateGroupedExpression(ir::Expression *lhsExpression);
     void ValidateLvalueAssignmentTarget(ir::Expression *node);
     void ValidateArrowParameterBindings(const ir::Expression *node);
-    ir::Identifier *ParseNamedExport(lexer::Token *exportedToken);
 
     // StatementParser.Cpp
 
@@ -304,7 +314,7 @@ private:
     ir::Statement *ParseLabelledStatement(const lexer::LexerPosition &pos);
     bool InAmbientContext() const;
 
-    ir::Identifier *ParseNamedImport(lexer::Token *importedToken);
+    ir::Identifier *ParseModuleBinding(const lexer::Token &token);
     void ConsumeSemicolon(ir::Statement *statement);
     ir::Statement *ParseVariableDeclaration(VariableParsingFlags flags = VariableParsingFlags::NO_OPTS);
     void CheckRestrictedBinding();
@@ -549,12 +559,10 @@ private:
     ir::ImportDeclaration *ParseImportFrom(ArenaVector<ir::AstNode *> &&specifiers, lexer::SourcePosition start,
                                            ir::ImportKinds kind);
     ArenaVector<ir::Statement *> ParseTopLevelDeclaration();
-    bool ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result);
-    bool ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,
-                              ArenaVector<ir::ExportSpecifier *> *resultExportDefault);
+    bool ParseDefaultExportAlias(ExportSpecifiers &result);
+    bool ParseExportSpecifier(ExportSpecifiers &result);
     ExportSpecifiers ParseExportNamedSpecifiers(ir::ImportKinds exportKind, const lexer::SourcePosition &start);
     ir::ExportNamedDeclaration *ParseSingleExport(ir::ModifierFlags modifiers);
-    ir::ExportNamedDeclaration *ParseSingleExportForAnonymousConst(ir::ModifierFlags modifiers);
     void ParseImportDeclarations(ArenaVector<ir::Statement *> &statements);
 
     void ParseSource(parser::Program *program);
@@ -633,7 +641,7 @@ private:
     ir::Expression *ParseCoverParenthesizedExpressionAndArrowParameterList();
     ir::Statement *ParseTryStatement();
     ir::Statement *ParseDebuggerStatement();
-    ir::Statement *ParseDefaultIfSingleExport(ir::ModifierFlags modifiers);
+    bool IsSelectiveExport();
     ir::ExportNamedDeclaration *CreateExportNamedDeclaration(const ExportSpecifiers &specs,
                                                              const ir::ModifierFlags &modifiers,
                                                              const lexer::SourcePosition &startLoc);

@@ -24,9 +24,14 @@ class Identifier;
 
 class ExportSpecifier final : public Statement {
 public:
-    explicit ExportSpecifier(Identifier *local, Identifier *exported)
-        : Statement(AstNodeType::EXPORT_SPECIFIER), local_(local), exported_(exported)
+    explicit ExportSpecifier(Identifier *local, Identifier *alias = nullptr)
+        : Statement(AstNodeType::EXPORT_SPECIFIER), local_(local), alias_(alias)
     {
+    }
+
+    explicit ExportSpecifier(Expression *value) : Statement(AstNodeType::EXPORT_SPECIFIER), value_(value)
+    {
+        AddModifiers(ModifierFlags::DEFAULT_EXPORT);
     }
 
     const Identifier *Local() const
@@ -36,28 +41,15 @@ public:
 
     const Identifier *Exported() const
     {
-        return exported_;
+        return alias_ != nullptr ? alias_ : local_;
     }
 
-    void SetDefault()
+    const Expression *DefaultValue() const
     {
-        isDefault_ = true;
+        return value_;
     }
 
-    bool IsDefault() const
-    {
-        return isDefault_;
-    }
-
-    void SetConstantExpression(ir::Expression *constantExpression)
-    {
-        constantExpression_ = constantExpression;
-    }
-
-    ir::Expression *GetConstantExpression() const
-    {
-        return constantExpression_;
-    }
+    Expression *BindDefaultValue(Identifier *local);
 
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
@@ -71,14 +63,13 @@ public:
 
     [[nodiscard]] bool IsDefaultExport() const noexcept
     {
-        return IsDefault() || ir::IsDefaultExported(this);
+        return ir::IsDefaultExported(this);
     }
 
 private:
-    Identifier *local_;
-    Identifier *exported_;
-    bool isDefault_ = false;
-    ir::Expression *constantExpression_ = nullptr;
+    Identifier *local_ {};
+    Identifier *alias_ {};
+    Expression *value_ {};
 };
 }  // namespace ark::es2panda::ir
 

@@ -19,51 +19,18 @@
 #include "ir/statement.h"
 
 namespace ark::es2panda::ir {
-class StringLiteral;
 class ExportSpecifier;
 
 class ExportNamedDeclaration final : public Statement {
 public:
-    explicit ExportNamedDeclaration([[maybe_unused]] ArenaAllocator *allocator, StringLiteral *source,
-                                    ArenaVector<ExportSpecifier *> &&specifiers)
-        : Statement(AstNodeType::EXPORT_NAMED_DECLARATION), source_(source), specifiers_(std::move(specifiers))
+    explicit ExportNamedDeclaration(ArenaVector<ExportSpecifier *> &&specifiers)
+        : Statement(AstNodeType::EXPORT_NAMED_DECLARATION), specifiers_(std::move(specifiers))
     {
-    }
-
-    explicit ExportNamedDeclaration([[maybe_unused]] ArenaAllocator *allocator, AstNode *decl,
-                                    ArenaVector<ExportSpecifier *> &&specifiers)
-        : Statement(AstNodeType::EXPORT_NAMED_DECLARATION), decl_(decl), specifiers_(std::move(specifiers))
-    {
-    }
-
-    explicit ExportNamedDeclaration([[maybe_unused]] ArenaAllocator *allocator, AstNode *decl)
-        : Statement(AstNodeType::EXPORT_NAMED_DECLARATION), decl_(decl), specifiers_(allocator->Adapter())
-    {
-    }
-
-    const AstNode *Decl() const
-    {
-        return decl_;
-    }
-
-    const StringLiteral *Source() const
-    {
-        return source_;
     }
 
     [[nodiscard]] const ArenaVector<ExportSpecifier *> &Specifiers() const noexcept
     {
         return specifiers_;
-    }
-
-    [[nodiscard]] ArenaVector<ExportSpecifier *> &Specifiers() noexcept
-    {
-        return specifiers_;
-    }
-
-    void ReplaceSpecifiers(ArenaVector<ExportSpecifier *> &specifiers)
-    {
-        specifiers_ = std::move(specifiers);
     }
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -76,11 +43,7 @@ public:
         v->Accept(this);
     }
 
-    [[nodiscard]] bool HasDumpData(bool hasDefaultExport) const noexcept;
-
 private:
-    StringLiteral *source_ {};
-    AstNode *decl_ {};
     ArenaVector<ExportSpecifier *> specifiers_;
 };
 }  // namespace ark::es2panda::ir

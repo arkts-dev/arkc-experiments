@@ -57,11 +57,7 @@ Binder::Binder(public_lib::Context *context)
 
 void Binder::InitTopScope()
 {
-    if (GetContext()->options->IsModule()) {
-        topScope_ = Allocator()->New<ModuleScope>(Allocator());
-    } else {
-        topScope_ = Allocator()->New<GlobalScope>(Allocator());
-    }
+    topScope_ = Allocator()->New<GlobalScope>(Allocator());
     scope_ = topScope_;
     varScope_ = topScope_;
 }
@@ -516,7 +512,7 @@ void Binder::AddMandatoryParams()
     auto iter = functionScopes_.begin();
     [[maybe_unused]] auto *funcScope = *iter++;
 
-    ES2PANDA_ASSERT(funcScope->IsGlobalScope() || funcScope->IsModuleScope());
+    ES2PANDA_ASSERT(funcScope->IsGlobalScope());
 
     AddMandatoryParams(FUNCTION_MANDATORY_PARAMS);
 

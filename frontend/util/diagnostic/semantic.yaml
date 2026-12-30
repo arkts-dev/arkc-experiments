@@ -543,10 +543,6 @@ semantic:
   id: 295768
   message: "Exponentiation requires two numeric operands or two bigint operands."
 
-- name: INVALID_EXPORT_BINDING
-  id: 367
-  message: "Invalid export binding."
-
 - name: INVALID_EXTENSION_RECEIVER
   id: 82
   message: "An extension receiver must be a class, interface, array or type parameter."

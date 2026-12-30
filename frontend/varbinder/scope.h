@@ -800,7 +800,7 @@ protected:
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 
-class GlobalScope : public FunctionScope {
+class GlobalScope final : public FunctionScope {
 public:
     explicit GlobalScope(ArenaAllocator *allocator)
         : FunctionScope(allocator, nullptr), foreignBindings_(allocator->Adapter())
@@ -841,52 +841,6 @@ public:
 private:
     const GlobalScope *prelude_ {};
     ArenaUnorderedSet<util::StringView> foreignBindings_;
-};
-
-class ModuleScope final : public GlobalScope {
-public:
-    template <typename K, typename V>
-    using ModuleEntry = ArenaVector<std::pair<K, V>>;
-    using ExportDeclList = ArenaVector<ExportDecl *>;
-    using LocalExportNameMap = ArenaMultiMap<varbinder::Variable *, util::StringView>;
-
-    explicit ModuleScope(ArenaAllocator *allocator)
-        : GlobalScope(allocator),
-          allocator_(allocator),
-          exports_(allocator_->Adapter()),
-          localExports_(allocator_->Adapter())
-    {
-    }
-
-    ScopeType Type() const override
-    {
-        return ScopeType::MODULE;
-    }
-
-    const ModuleEntry<ir::AstNode *, ExportDeclList> &Exports() const
-    {
-        return exports_;
-    }
-
-    const LocalExportNameMap &LocalExports() const
-    {
-        return localExports_;
-    }
-
-    void AddExportDecl(ir::AstNode *exportDecl, ExportDecl *decl);
-
-    void AddExportDecl(ir::AstNode *exportDecl, ExportDeclList &&decls);
-
-    Variable *AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl) override;
-
-    bool ExportAnalysis();
-
-private:
-    Variable *AddImport(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl);
-
-    ArenaAllocator *allocator_;
-    ModuleEntry<ir::AstNode *, ExportDeclList> exports_;
-    LocalExportNameMap localExports_;
 };
 
 template <typename DeclType, typename VariableType>

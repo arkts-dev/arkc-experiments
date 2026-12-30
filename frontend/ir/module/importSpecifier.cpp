@@ -24,45 +24,41 @@
 namespace ark::es2panda::ir {
 void ImportSpecifier::TransformChildren(const NodeTransformer &cb)
 {
-    if (local_ != nullptr) {
-        if (auto *transformedNode = cb(local_); local_ != transformedNode) {
-            local_->SetTransformedNode(transformedNode);
-            local_ = transformedNode->AsIdentifier();
-        }
+    if (auto *replacement = cb(imported_); replacement != imported_) {
+        imported_->SetTransformedNode(replacement);
+        ReplaceChild(imported_, replacement->AsIdentifier());
     }
-
-    if (auto *transformedNode = cb(imported_); imported_ != transformedNode) {
-        imported_->SetTransformedNode(transformedNode);
-        imported_ = transformedNode->AsIdentifier();
+    if (alias_ != nullptr) {
+        if (auto *replacement = cb(alias_); replacement != alias_) {
+            alias_->SetTransformedNode(replacement);
+            ReplaceChild(alias_, replacement->AsIdentifier());
+        }
     }
 }
 
 void ImportSpecifier::Iterate(const NodeTraverser &cb) const
 {
-    if (local_ != nullptr) {
-        cb(local_);
-    }
     cb(imported_);
+    if (alias_ != nullptr) {
+        cb(alias_);
+    }
 }
 
 void ImportSpecifier::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ImportSpecifier"}, {"local", ir::AstDumper::Optional(local_)}, {"imported", imported_}});
+    dumper->Add({{"type", "ImportSpecifier"}, {"local", Local()}, {"imported", imported_}});
 }
 
 void ImportSpecifier::Dump(ir::SrcDumper *dumper) const
 {
     if (imported_->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
         dumper->Add("default");
-        if (local_ != nullptr && local_->Name() == imported_->Name()) {
-            return;
-        }
     } else {
         imported_->Dump(dumper);
     }
-    if (local_ != nullptr) {
+    if (alias_ != nullptr) {
         dumper->Add(" as ");
-        local_->Dump(dumper);
+        alias_->Dump(dumper);
     }
 }
 

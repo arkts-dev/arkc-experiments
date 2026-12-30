@@ -21,50 +21,72 @@
 #include "exportSpecifier.h"
 
 namespace ark::es2panda::ir {
+Expression *ExportSpecifier::BindDefaultValue(Identifier *local)
+{
+    ES2PANDA_ASSERT(value_ != nullptr && local_ == nullptr && alias_ == nullptr);
+    auto *value = value_;
+    DetachChild(value);
+    value_ = nullptr;
+    ReplaceChild(local_, local);
+    return value;
+}
+
 void ExportSpecifier::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(local_); local_ != transformedNode) {
-        local_->SetTransformedNode(transformedNode);
-        local_ = transformedNode->AsIdentifier();
+    if (value_ != nullptr) {
+        if (auto *replacement = cb(value_); replacement != value_) {
+            value_->SetTransformedNode(replacement);
+            ReplaceChild(value_, replacement->AsExpression());
+        }
+        return;
     }
-
-    if (auto *transformedNode = cb(exported_); exported_ != transformedNode) {
-        exported_->SetTransformedNode(transformedNode);
-        exported_ = transformedNode->AsIdentifier();
+    if (auto *replacement = cb(local_); replacement != local_) {
+        local_->SetTransformedNode(replacement);
+        ReplaceChild(local_, replacement->AsIdentifier());
+    }
+    if (alias_ != nullptr) {
+        if (auto *replacement = cb(alias_); replacement != alias_) {
+            alias_->SetTransformedNode(replacement);
+            ReplaceChild(alias_, replacement->AsIdentifier());
+        }
     }
 }
 
 void ExportSpecifier::Iterate(const NodeTraverser &cb) const
 {
+    if (value_ != nullptr) {
+        cb(value_);
+        return;
+    }
     cb(local_);
-    cb(exported_);
+    if (alias_ != nullptr) {
+        cb(alias_);
+    }
 }
 
 void ExportSpecifier::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ExportSpecifier"}, {"local", local_}, {"exported", exported_}});
+    dumper->Add({{"type", "ExportSpecifier"},
+                 {"local", AstDumper::Optional(local_)},
+                 {"exported", AstDumper::Optional(alias_)},
+                 {"default", AstDumper::Optional(IsDefaultExport())},
+                 {"value", AstDumper::Optional(value_)}});
 }
 
 void ExportSpecifier::Dump(ir::SrcDumper *dumper) const
 {
-    if (GetConstantExpression() != nullptr) {
-        GetConstantExpression()->Dump(dumper);
-        dumper->Add(" as default");
+    if (value_ != nullptr) {
+        dumper->Add("(");
+        value_->Dump(dumper);
+        dumper->Add(") as default");
         return;
     }
-
+    local_->Dump(dumper);
     if (IsDefaultExport()) {
-        if (!dumper->HasDefaultExport()) {
-            exported_->Dump(dumper);
-            dumper->Add(" as default");
-        }
-        return;
-    }
-
-    exported_->Dump(dumper);
-    if (local_ != nullptr && local_->Name() != exported_->Name()) {
+        dumper->Add(" as default");
+    } else if (alias_ != nullptr) {
         dumper->Add(" as ");
-        local_->Dump(dumper);
+        alias_->Dump(dumper);
     }
 }
 

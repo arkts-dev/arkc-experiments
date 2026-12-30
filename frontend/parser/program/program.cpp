@@ -177,13 +177,13 @@ const varbinder::ClassScope *Program::GlobalClassScope() const
 
 varbinder::GlobalScope *Program::GlobalScope()
 {
-    ES2PANDA_ASSERT(ast_->Scope()->IsGlobalScope() || ast_->Scope()->IsModuleScope());
+    ES2PANDA_ASSERT(ast_->Scope()->IsGlobalScope());
     return static_cast<varbinder::GlobalScope *>(ast_->Scope());
 }
 
 const varbinder::GlobalScope *Program::GlobalScope() const
 {
-    ES2PANDA_ASSERT(ast_->Scope()->IsGlobalScope() || ast_->Scope()->IsModuleScope());
+    ES2PANDA_ASSERT(ast_->Scope()->IsGlobalScope());
     return static_cast<const varbinder::GlobalScope *>(ast_->Scope());
 }
 

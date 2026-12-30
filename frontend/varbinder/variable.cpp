@@ -54,6 +54,5 @@ void LocalVariable::SetLexical(Scope *scope)
 }
 
 void GlobalVariable::SetLexical([[maybe_unused]] Scope *scope) {}
-void ModuleVariable::SetLexical([[maybe_unused]] Scope *scope) {}
 void EnumVariable::SetLexical([[maybe_unused]] Scope *scope) {}
 }  // namespace ark::es2panda::varbinder

@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "compiler/lowering/scopesInit/savedBindingsCtx.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
@@ -34,8 +33,6 @@
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/module/exportNamedDeclaration.h"
-#include "ir/module/exportSpecifier.h"
 #include "ir/module/importDeclaration.h"
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/module/importSpecifier.h"
@@ -366,24 +363,6 @@ void ScopesInitPhase::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl
     Iterate(funcDecl);
 }
 
-void ScopesInitPhase::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl)
-{
-    if (exportDecl->Decl() != nullptr) {
-        ExportDeclarationContext exportDeclCtx(Binder());
-        Iterate(exportDecl);
-        exportDeclCtx.BindExportDecl(exportDecl);
-    } else {
-        varbinder::ModuleScope::ExportDeclList exportDecls(program_->Allocator()->Adapter());
-
-        for (auto *spec : exportDecl->Specifiers()) {
-            auto *decl = AddOrGetDecl<varbinder::ExportDecl>(Binder(), spec->Local()->Name(), spec, exportDecl->Start(),
-                                                             spec->Exported()->Name(), spec->Local()->Name(), spec);
-            exportDecls.push_back(decl);
-        }
-        Binder()->GetScope()->AsModuleScope()->AddExportDecl(exportDecl, std::move(exportDecls));
-    }
-}
-
 void ScopesInitPhase::CallFuncParams(const ArenaVector<ir::Expression *> &params)
 {
     // NOTE: extract params to separate class
@@ -473,14 +452,6 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
     }
 }
 
-void ScopesInitPhase::AnalyzeExports()
-{
-    if (Options()->IsModule() && Binder()->TopScope()->IsModuleScope() &&
-        !Binder()->TopScope()->AsModuleScope()->ExportAnalysis()) {
-        LogDiagnostic(diagnostic::INVALID_EXPORT_BINDING, Program()->Ast()->End());
-    }
-}
-
 void ScopesInitPhase::VisitTSModuleDeclaration(ir::TSModuleDeclaration *moduleDecl)
 {
     if (!moduleDecl->IsExternalOrAmbient()) {
@@ -540,7 +511,6 @@ bool ScopesInitPhase::Perform()
         SetProgram(program);
         ES2PANDA_ASSERT(program->Ast() != nullptr);
         HandleModule(program->Ast());
-        AnalyzeExports();
     };
 
     using Kind = util::ModuleKind;
@@ -614,7 +584,7 @@ void ScopesInitPhase::VisitImportNamespaceSpecifier(ir::ImportNamespaceSpecifier
         return;
     }
     AddOrGetDecl<varbinder::ImportDecl>(Binder(), importSpec->Local()->Name(), importSpec, importSpec->Start(),
-                                        importSpec->Local()->Name(), importSpec->Local()->Name(), importSpec);
+                                        importSpec->Local()->Name(), importSpec);
     auto var = Binder()->GetScope()->FindLocal(importSpec->Local()->Name(), varbinder::ResolveBindingOptions::BINDINGS);
     importSpec->Local()->SetVariable(var);
     var->AddFlag(varbinder::VariableFlags::NAMESPACE);
@@ -751,7 +721,7 @@ void ScopesInitPhase::VisitReExportDeclaration(ir::ReExportDeclaration *reExport
         if (id->Name().Empty() || id->Variable() != nullptr) {
             continue;
         }
-        auto *decl = Allocator()->New<varbinder::ImportDecl>(id->Name(), id->Name(), spec);
+        auto *decl = Allocator()->New<varbinder::ImportDecl>(id->Name(), spec);
         auto flags = varbinder::VariableFlags::READONLY | varbinder::VariableFlags::NAMESPACE;
         auto *binding = Allocator()->New<varbinder::LocalVariable>(decl, flags);
         binding->SetScope(Binder()->GetScope());

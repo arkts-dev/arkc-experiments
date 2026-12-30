@@ -228,7 +228,7 @@ bool HasLocalStorage(varbinder::Variable const *variable)
     // block locals in field initializers belong to the current evaluation even
     // when no function encloses their scope (optional chaining uses such locals).
     auto *scope = variable->GetScope();
-    return scope != nullptr && !scope->IsClassScope() && !scope->IsGlobalScope() && !scope->IsModuleScope();
+    return scope != nullptr && !scope->IsClassScope() && !scope->IsGlobalScope();
 }
 
 bool CanRefineVariable(varbinder::Variable const *variable)

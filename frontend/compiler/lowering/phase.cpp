@@ -22,7 +22,6 @@
 #include "compiler/lowering/ets/fieldAccessorConstruction.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/enumLowering.h"
-#include "compiler/lowering/ets/exportAnonymousConst.h"
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/initModuleLowering.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
@@ -96,7 +95,6 @@ std::vector<Phase *> GetPhaseList()
     // NOLINTBEGIN
     return {
         new PluginPhase {public_lib::Stage::PARSED},
-        new ExportAnonymousConstPhase,
         new InitModuleLowering,
         new TopLevelStatements,
         new SyntaxLowering,

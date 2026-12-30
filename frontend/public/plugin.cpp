@@ -203,8 +203,7 @@ bool ImportNames(Context *ctx, bool (*select)(std::string_view), std::string_vie
         for (auto name : names) {
             auto spelling = util::UString(name, allocator).View();
             auto *local = ctx->AllocNode<ir::Identifier>(spelling, allocator);
-            auto *external = ctx->AllocNode<ir::Identifier>(spelling, allocator);
-            specifiers.push_back(ctx->AllocNode<ir::ImportSpecifier>(external, local));
+            specifiers.push_back(ctx->AllocNode<ir::ImportSpecifier>(local));
         }
         auto *root = program->Ast();
         auto *source = ctx->AllocNode<ir::StringLiteral>(path);

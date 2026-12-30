@@ -38,7 +38,6 @@ class ClassDeclaration;
 class ClassDefinition;
 class ContinueStatement;
 class DoWhileStatement;
-class ExportAllDeclaration;
 class ExportDefaultDeclaration;
 class ExportNamedDeclaration;
 class Expression;

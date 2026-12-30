@@ -259,6 +259,87 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
             assert str(lib) in errors and str(other) in errors, errors
 
 
+# The parser records each spelling at its own position. An expression between
+# two local exports is evaluated once where it was written.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, library = root / "lib.ets", root / "lib.abc"
+    entry, app = root / "client.ets", root / "app.abc"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}"]
+    source.write_text("""module provider
+function f(): int { return 73 }
+class Original { a: int = 11 }
+function make(): int { console.log("make"); return 42 }
+console.log("before")
+export { f, (make()) as default, Original as Alias }
+console.log("after")
+""")
+    phase = "plugins-after-parse"
+    dump = run(*args, source, f"--output={library}", "--exit-after-phase", phase, "--dump-after-phases", phase)
+    tree, _ = json.JSONDecoder().raw_decode(dump.split("\n", 1)[1])
+    clause, = (s for s in tree["statements"] if s["type"] == "ExportNamedDeclaration")
+    first, value, last = clause["specifiers"]
+    assert first["local"]["name"] == "f" and "exported" not in first, first
+    assert value["default"] and "local" not in value, value
+    assert value["value"]["type"] == "CallExpression" and value["value"]["callee"]["name"] == "make", value
+    assert last["local"]["name"] == "Original" and last["exported"]["name"] == "Alias", last
+    assert "gensym" not in dump, dump
+    entry.write_text("""module app
+import value, { f, Alias } from "./lib"
+function main(): void { console.log(value, f(), new Alias().a) }
+""")
+    run(*args, source, f"--output={library}")
+    run(*args, entry, f"--output={app}")
+    execute(app, library, expected="before\nmake\nafter\n42 73 11")
+
+    # A bare name forwards the variable. A grouped expression captures its current value.
+    entry.write_text('module app\nimport value from "./lib"\nfunction main(): void { console.log(value) }')
+    for expression, expected in [("current", "25"), ("(current)", "18"), ("get()", "18"), ("Values.value", "31")]:
+        source.write_text(f"""module provider
+let current: int = 18
+class Values {{ static value: int = 31 }}
+function get(): int {{ return current }}
+export default {expression}
+current = 25
+""")
+        run(*args, source, f"--output={library}")
+        run(*args, entry, f"--output={app}")
+        execute(app, library, expected=expected)
+
+    for clause in ("export default make()", "export { (make()) as default }"):
+        entry.write_text(f"""module app
+namespace N {{
+    function make(): int {{ console.log("make"); return 42 }}
+    console.log("before")
+    {clause}
+    console.log("after")
+    export function use(): int {{ return 73 }}
+}}
+function main(): void {{ console.log(N.use()) }}
+""")
+        run(*args, entry, f"--output={app}")
+        execute(app, expected="before\nmake\nafter\n73")
+    # The same rule applies to ordinary namespace fields. Initializers retained
+    # for inference and constants used to execute before the body and again in it.
+    entry.write_text("""module app
+namespace N {
+    function make(label: string): int { console.log(label); return 42 }
+    console.log("before")
+    const v = make("const")
+    let w = make("inferred")
+    let x: int = make("typed")
+    export function use(): int { return v + w + x }
+}
+function main(): void { console.log(N.use()) }
+""")
+    run(*args, entry, f"--output={app}")
+    execute(app, expected="before\nconst\ninferred\ntyped\n126")
+
+    source.write_text("module provider\nexport default missing()")
+    error = run(*args, source, f"--output={library}", error="ESE0143: Cannot resolve name 'missing'.")
+    assert "[lib.ets:2:16]" in error and error.count("error E") == 1, error
+
+
 # The consumer sees the type of the default value, without its initializer.
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)

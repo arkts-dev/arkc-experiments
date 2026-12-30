@@ -179,8 +179,8 @@ void SrcDumper::DumpExports(const parser::Program &program)
         }
         bool first = true;
         for (auto *spec : clause->AsExportNamedDeclaration()->Specifiers()) {
-            auto source = spec->Exported()->Name();
-            auto name = spec->Local()->Name();
+            auto source = spec->Local()->Name();
+            auto name = spec->Exported()->Name();
             bool isDefault = spec->IsDefaultExport() || ir::IsDefaultExported(clause);
             if (isDefault) {
                 if (HasDefaultExport()) {
@@ -195,7 +195,7 @@ void SrcDumper::DumpExports(const parser::Program &program)
             ss_ << (first ? "\nexport { " : ", ");
             first = false;
             if (isDefault && !spec->IsDefaultExport()) {
-                spec->Exported()->Dump(this);
+                spec->Local()->Dump(this);
                 ss_ << " as default";
             } else {
                 spec->Dump(this);

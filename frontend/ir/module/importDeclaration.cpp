@@ -43,8 +43,7 @@ Identifier *ImportBinding(AstNode *specifier)
         return specifier->AsImportNamespaceSpecifier()->Local();
     }
     if (specifier->IsImportSpecifier()) {
-        auto *named = specifier->AsImportSpecifier();
-        return named->Local() == nullptr ? named->Imported() : named->Local();
+        return specifier->AsImportSpecifier()->Local();
     }
     return nullptr;  // Recovery node in a malformed import list.
 }

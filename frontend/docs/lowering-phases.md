@@ -26,10 +26,11 @@ have been loaded. The metadata loader itself selects metadata programs.
 ## From parsing to binding
 
 The `plugins-after-parse` hook can request imports and register callable
-kinds. `ExportAnonymousConstPhase`, `InitModuleLowering` and
-`TopLevelStatements` prepare module declarations and executable top-level
-statements. The latter phase can load the standard library and parse
-additional sources. Its elapsed time includes that work.
+kinds. `InitModuleLowering` prepares explicit module initialization.
+`TopLevelStatements` loads the standard library, parses additional
+sources and prepares declarations in each module and namespace. A named
+default export refers to its existing binding. A default expression
+becomes a constant initialized at the position of the export.
 
 The bundled specification describes `initModule` as a standard library
 function. The parser recognizes the explicit statement with one string

@@ -1225,7 +1225,7 @@ static ir::ClassDefinition *ClosureOwner(ir::ScriptFunction const *enclosing, pa
     // An object method can be materialized after an outer function handed
     // its body to TIR. Its lexical scopes still lead to the declaring class.
     for (varbinder::Scope *scope = enclosing->Scope(); scope != nullptr; scope = scope->Parent()) {
-        if (scope->IsGlobalScope() || scope->IsModuleScope()) {
+        if (scope->IsGlobalScope()) {
             return program->GlobalClass();
         }
         auto *node = scope->Node();

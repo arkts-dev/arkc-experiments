@@ -39,7 +39,7 @@ private:
 
     void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl) override;
     void VisitVariableDeclaration(ir::VariableDeclaration *varDecl) override;
-    void VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl) override;
+    ir::VariableDeclaration *CollectLocalExports(ir::ExportNamedDeclaration *clause);
     void VisitClassDeclaration(ir::ClassDeclaration *classDecl) override;
     void VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl) override;
     void VisitTSTypeAliasDeclaration(ir::TSTypeAliasDeclaration *typeAliasDecl) override;

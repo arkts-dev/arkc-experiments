@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
@@ -23,86 +22,40 @@
 namespace ark::es2panda::ir {
 void ExportNamedDeclaration::TransformChildren(const NodeTransformer &cb)
 {
-    if (decl_ != nullptr) {
-        if (auto *transformedNode = cb(decl_); decl_ != transformedNode) {
-            decl_->SetTransformedNode(transformedNode);
-            decl_ = transformedNode;
-        }
-    } else {
-        if (source_ != nullptr) {
-            if (auto *transformedNode = cb(source_); source_ != transformedNode) {
-                source_->SetTransformedNode(transformedNode);
-                source_ = transformedNode->AsStringLiteral();
-            }
-        }
-
-        for (auto *&it : VectorIterationGuard(specifiers_)) {
-            if (auto *transformedNode = cb(it); it != transformedNode) {
-                it->SetTransformedNode(transformedNode);
-                it = transformedNode->AsExportSpecifier();
-            }
+    for (auto *&spec : VectorIterationGuard(specifiers_)) {
+        if (auto *replacement = cb(spec); spec != replacement) {
+            spec->SetTransformedNode(replacement);
+            ReplaceChild(spec, replacement->AsExportSpecifier());
         }
     }
 }
 
 void ExportNamedDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    if (decl_ != nullptr) {
-        cb(decl_);
-    } else {
-        if (source_ != nullptr) {
-            cb(source_);
-        }
-
-        for (auto *it : VectorIterationGuard(specifiers_)) {
-            cb(it);
-        }
+    for (auto *spec : VectorIterationGuard(specifiers_)) {
+        cb(spec);
     }
 }
 
 void ExportNamedDeclaration::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ExportNamedDeclaration"},
-                 {"declaration", AstDumper::Nullish(decl_)},
-                 {"source", AstDumper::Nullish(source_)},
-                 {"specifiers", specifiers_}});
-}
-
-bool ExportNamedDeclaration::HasDumpData(bool hasDefaultExport) const noexcept
-{
-    if (!specifiers_.empty()) {
-        if (!hasDefaultExport) {
-            return true;
-        }
-
-        for (const auto *spec : specifiers_) {
-            if (!spec->IsDefaultExport() || spec->GetConstantExpression() != nullptr) {
-                return true;
-            }
-        }
-    }
-    return false;
+    dumper->Add({{"type", "ExportNamedDeclaration"}, {"specifiers", specifiers_}});
 }
 
 void ExportNamedDeclaration::Dump(ir::SrcDumper *dumper) const
 {
-    if (!HasDumpData(dumper->HasDefaultExport())) {
-        return;
-    }
-
-    dumper->Add("export { ");
+    bool first = true;
     for (const auto *spec : specifiers_) {
         if (spec->IsDefaultExport() && dumper->HasDefaultExport()) {
             continue;
         }
-
+        dumper->Add(first ? "export { " : ", ");
+        first = false;
         spec->Dump(dumper);
-
-        if (spec != specifiers_.back()) {
-            dumper->Add(", ");
-        }
     }
-    dumper->Add(" }");
+    if (!first) {
+        dumper->Add(" }");
+    }
 }
 
 }  // namespace ark::es2panda::ir

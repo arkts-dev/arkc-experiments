@@ -50,7 +50,6 @@ protected:
      * throw error if so.
      * Side effect: fill local_exports_
      */
-    void AnalyzeExports();
 
 protected:
     template <typename T>
@@ -102,7 +101,6 @@ protected:
     void VisitClassDeclaration(ir::ClassDeclaration *classDecl) override;
     void VisitDoWhileStatement(ir::DoWhileStatement *doWhileStmt) override;
     void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl) override;
-    void VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl) override;
     void VisitAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl) override;
     void VisitAnnotationUsage(ir::AnnotationUsage *annoUsage) override;
 

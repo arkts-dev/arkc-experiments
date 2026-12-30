@@ -63,7 +63,6 @@ GlobalDeclTransformer::Result GlobalDeclTransformer::Transform()
             case ir::AstNodeType::IMPORT_DECLARATION:
             case ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION:
             case ir::AstNodeType::REEXPORT_STATEMENT:
-            case ir::AstNodeType::EXPORT_ALL_DECLARATION:
             case ir::AstNodeType::ANNOTATION_DECLARATION:
             case ir::AstNodeType::EMPTY_STATEMENT:
                 body[kept++] = stmt;

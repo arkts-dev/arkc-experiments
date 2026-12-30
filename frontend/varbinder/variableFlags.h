@@ -31,7 +31,6 @@ namespace ark::es2panda::varbinder {
     _(FUNC, FunctionDecl)                    \
     _(PARAM, ParameterDecl)                  \
     _(IMPORT, ImportDecl)                    \
-    _(EXPORT, ExportDecl)                    \
     _(ANNOTATIONDECL, AnnotationDecl)        \
     _(ANNOTATIONUSAGE, AnnotationUsage)      \
     /* TS */                                 \
@@ -67,8 +66,7 @@ enum class DeclType {
     _(LOOP, LoopScope)                            \
     _(LOOP_DECL, LoopDeclarationScope)            \
     _(FUNCTION, FunctionScope)                    \
-    _(GLOBAL, GlobalScope)                        \
-    _(MODULE, ModuleScope)
+    _(GLOBAL, GlobalScope)
 
 enum class ScopeType {
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
@@ -102,7 +100,6 @@ enum class ResolveBindingOptions : uint32_t {
 #define VARIABLE_TYPES(_)     \
     _(LOCAL, LocalVariable)   \
     _(GLOBAL, GlobalVariable) \
-    _(MODULE, ModuleVariable) \
     _(ENUM, EnumVariable)
 
 enum class VariableType {
@@ -117,7 +114,6 @@ enum class VariableKind {
     VAR,
     LEXICAL,
     FUNCTION,
-    MODULE,
 };
 
 enum class VariableFlags : uint64_t {
@@ -135,7 +131,6 @@ enum class VariableFlags : uint64_t {
     REST_ARG = 1U << 10U,
     NUMERIC_NAME = 1U << 11U,
     TYPE = 1U << 12U,
-    LOCAL_EXPORT = 1U << 13U,
     TYPE_PARAMETER = 1U << 14U,
     STATIC = 1U << 15U,
     CLASS = 1U << 16U,

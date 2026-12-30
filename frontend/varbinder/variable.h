@@ -194,31 +194,6 @@ public:
     void SetLexical([[maybe_unused]] Scope *scope) override;
 };
 
-class ModuleVariable final : public Variable {
-public:
-    explicit ModuleVariable(Decl *decl, VariableFlags flags) : Variable(decl, flags) {}
-
-    VariableType Type() const override
-    {
-        return VariableType::MODULE;
-    }
-
-    const util::StringView &ExoticName() const
-    {
-        return exoticName_;
-    }
-
-    util::StringView &ExoticName()
-    {
-        return exoticName_;
-    }
-
-    void SetLexical([[maybe_unused]] Scope *scope) override;
-
-private:
-    util::StringView exoticName_ {};
-};
-
 class EnumVariable final : public Variable {
 public:
     explicit EnumVariable(Decl *decl, bool backReference = false)

@@ -1063,7 +1063,7 @@ static void RecoverImports(Binder *binder, ir::ImportDeclaration *import)
             scope->FindLocal(local->Name(), ResolveBindingOptions::ALL) != nullptr) {
             continue;
         }
-        auto *decl = binder->Allocator()->New<ImportDecl>(local->Name(), local->Name(), spec);
+        auto *decl = binder->Allocator()->New<ImportDecl>(local->Name(), spec);
         auto *var = binder->Allocator()->New<LocalVariable>(decl, VariableFlags::READONLY | VariableFlags::INITIALIZED);
         var->SetScope(scope);
         var->SetTsType(error);
@@ -1324,8 +1324,8 @@ static void ValidateLocalExports(Binder *binder, ExportBindings &exported, const
                                  const ClassScope *ns = nullptr)
 {
     for (auto *spec : clause->Specifiers()) {
-        auto *source = spec->Exported();
-        auto *name = spec->Local();
+        auto *source = spec->Local();
+        auto *name = spec->Exported();
         if (source->IsErrorPlaceHolder() || name->IsErrorPlaceHolder()) {
             continue;
         }
@@ -1335,7 +1335,7 @@ static void ValidateLocalExports(Binder *binder, ExportBindings &exported, const
             binder->ThrowError(source->Start(), diagnostic::MISSING_EXPORT_BINDING, {ExportSpelling(source->Name())});
             continue;
         }
-        if (!spec->IsDefault() && !ir::IsDefaultExported(clause)) {
+        if (!spec->IsDefaultExport() && !ir::IsDefaultExported(clause)) {
             RecordExport(binder, exported, name, var);
         }
     }
