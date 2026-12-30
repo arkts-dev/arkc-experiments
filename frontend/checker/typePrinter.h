@@ -17,7 +17,13 @@
 #define ES2PANDA_CHECKER_TYPE_PRINTER_H
 #include <sstream>
 #include <string>
+#include <string_view>
+#include <unordered_map>
 #include <vector>
+
+namespace ark::es2panda::ir {
+class AstNode;
+}  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::checker {
 class Type;
@@ -36,12 +42,36 @@ class UnionType;
 // Source and diagnostic rendering; never an identity or backend representation key.
 class TypePrinter final {
 public:
-    static void Print(Type const *type, std::stringstream &ss);
-    static std::string ToString(Type const *type);
-    static void Print(Signature const *signature, std::stringstream &ss, bool printAsMethod = false);
-    static std::string ToString(Signature const *signature);
+    static std::string ToString(Type const *type)
+    {
+        return TypePrinter {}.Render(type);
+    }
+
+    // Render all arguments together. Only a diagnostic with a name collision needs a second pass.
+    template <class Format>
+    static auto ForDiagnostic(Format format)
+    {
+        Names names;
+        TypePrinter printer;
+        printer.names_ = &names;
+        auto result = format(printer);
+        if (names.ambiguous) {
+            return format(printer);
+        }
+        return result;
+    }
+
+    std::string Render(Type const *type);
+    std::string Render(Signature const *signature, bool printAsMethod = false);
 
 private:
+    struct Names {
+        std::unordered_map<std::string_view, ir::AstNode const *> declarations;
+        bool ambiguous {};
+    };
+
+    Names *names_ {};
+    void PrintName(std::string_view name, ir::AstNode const *decl, std::stringstream &ss);
     void PrintImpl(Type const *type, std::stringstream &ss);
     void PrintImpl(Signature const *signature, std::stringstream &ss, bool printAsMethod = false);
     std::vector<Type const *> active_;

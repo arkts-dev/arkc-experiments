@@ -1512,24 +1512,24 @@ static void LogOverloadMismatch(Checker *checker, Span<Signature const *const> s
                                              : function->Id()->Name().Utf8();
         }
     }
-    name += '(';
-    if (hasFactory) {
-        name += "...";
-    }
-    for (size_t i = 0; i < arguments.size(); ++i) {
-        if (i != 0 || hasFactory) {
-            name += ", ";
+    auto call = TypePrinter::ForDiagnostic([&](auto &printer) {
+        std::string text = name + (hasFactory ? "(..." : "(");
+        for (size_t i = 0; i < arguments.size(); ++i) {
+            if (i != 0 || hasFactory) {
+                text += ", ";
+            }
+            auto *argument = arguments[i];
+            auto *type = argument->TsType();
+            if (type != nullptr && !ContainsTypeError(type)) {
+                text += printer.Render(type);
+            } else {
+                text += argument->IsStringLiteral() ? ir::SrcDumper::DumpEtsSrc(argument) : argument->ToString();
+            }
         }
-        auto *argument = arguments[i];
-        auto *type = argument->TsType();
-        if (type != nullptr && !ContainsTypeError(type)) {
-            name += TypePrinter::ToString(type);
-        } else {
-            name += argument->IsStringLiteral() ? ir::SrcDumper::DumpEtsSrc(argument) : argument->ToString();
-        }
-    }
-    name += ')';
-    checker->LogError(diagnostic::NO_MATCHING_SIGNATURE_FOR_CALL, {signatureKind, name.c_str()}, pos);
+        text += ')';
+        return text;
+    });
+    checker->LogError(diagnostic::NO_MATCHING_SIGNATURE_FOR_CALL, {signatureKind, call}, pos);
 }
 
 Signature const *Checker::ResolveConstructExpression(ObjectType *type, ir::NewClassInstanceExpression *expr)

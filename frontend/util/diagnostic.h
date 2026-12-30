@@ -59,19 +59,6 @@ enum DiagnosticType {
 
 const char *DiagnosticTypeToString(DiagnosticType type);
 
-class AsSrc final {
-public:
-    explicit AsSrc(const checker::Type *type) : type_(type) {}
-
-    const checker::Type *GetType() const
-    {
-        return type_;
-    }
-
-private:
-    checker::Type const *type_;
-};
-
 // Format the argument number only if the overload failure is reported.
 struct ArgumentNumber {
     size_t value;
@@ -81,7 +68,7 @@ std::string TypeArgumentCount(size_t minimum, size_t maximum);
 
 using DiagnosticMessageElement =
     std::variant<std::string, std::string_view, const char *const, StringView, size_t, ArgumentNumber, lexer::TokenType,
-                 AsSrc, const checker::Type *const, checker::Signature const *const>;
+                 const checker::Type *const, checker::Signature const *const>;
 using DiagnosticMessageParams = std::vector<DiagnosticMessageElement>;
 
 struct DiagnosticWithParams final {

@@ -31,7 +31,6 @@
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
 #include "checker/typeNarrowing.h"
-#include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/differenceType.h"
@@ -962,7 +961,7 @@ checker::Type *NodeChecker::Check(ir::NewClassInstanceExpression *expr)
 
     if (type != nullptr && type->IsArrayType()) {
         if (expr->GetArguments().empty()) {
-            checker->LogError(diagnostic::MISSING_ARRAY_SIZE, {checker::TypePrinter::ToString(type)}, expr->Start());
+            checker->LogError(diagnostic::MISSING_ARRAY_SIZE, {type}, expr->Start());
             return expr->SetTsType(checker->GlobalTypeError());
         }
         if (expr->GetArguments().size() > 1) {

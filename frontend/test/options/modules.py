@@ -843,6 +843,15 @@ export namespace N {
         run(*consume)
         execute(app, library, expected="hi 17 2 17 18")
 
+        entry.write_text(imports + """class Pair<X, Y> {}
+function copy(value: Alias.Pair<int, string>): Pair<int, string> { return value }
+function same(value: M.N.Pair<int>): Alias.Pair<string> { return value }
+""")
+        errors = run(*consume, error="ESE0091: Cannot return a value of type 'types.example.N.Pair<Int,String>' "
+                                     "where 'app.Pair<Int,String>' is required.")
+        assert "type 'Pair<Int,Int>' where 'Pair<String,String>' is required." in errors, errors
+        assert errors.count("error E") == 2, errors
+
         for use, reason in [
             ('M.N.Id<int> = "wrong"', "ESE0318"),
             ('M.N.Choose<int> = "wrong"', "ESE0318"),

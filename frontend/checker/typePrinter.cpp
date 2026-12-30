@@ -25,33 +25,64 @@
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "generated/tokenType.h"
+#include "ir/ets/module.h"
+#include "parser/program/program.h"
 
 #include <algorithm>
 
 namespace ark::es2panda::checker {
-std::string TypePrinter::ToString(Type const *type)
+std::string TypePrinter::Render(Type const *type)
 {
     std::stringstream ss;
-    Print(type, ss);
+    PrintImpl(type, ss);
     return ss.str();
-}
-std::string TypePrinter::ToString(Signature const *signature)
-{
-    std::stringstream ss;
-    Print(signature, ss);
-    return ss.str();
-}
-void TypePrinter::Print(Type const *type, std::stringstream &ss)
-{
-    TypePrinter {}.PrintImpl(type, ss);
 }
 
-void TypePrinter::Print(Signature const *signature, std::stringstream &ss, bool printAsMethod)
+std::string TypePrinter::Render(Signature const *signature, bool printAsMethod)
 {
+    std::stringstream ss;
     if (auto *kind = signature->Kind()) {
         ss << "@" << kind->name << " ";
     }
-    TypePrinter {}.PrintImpl(signature, ss, printAsMethod);
+    PrintImpl(signature, ss, printAsMethod);
+    return ss.str();
+}
+
+void TypePrinter::PrintName(std::string_view name, ir::AstNode const *decl, std::stringstream &ss)
+{
+    if (names_ == nullptr || decl == nullptr) {
+        ss << name;
+        return;
+    }
+    auto [it, inserted] = names_->declarations.try_emplace(name, decl);
+    if (inserted || it->second == decl) {
+        ss << name;
+        return;
+    }
+    // A null entry marks this spelling as ambiguous for every occurrence.
+    it->second = nullptr;
+    names_->ambiguous = true;
+    if (decl->IsTSTypeParameter()) {
+        auto pos = decl->AsTSTypeParameter()->Name()->Start();
+        ss << name;
+        if (auto *program = pos.Program()) {
+            auto loc = pos.ToLocation();
+            ss << " (" << program->FileNameWithExtension() << ":" << loc.line << ":" << loc.col << ")";
+        }
+        return;
+    }
+
+    for (auto *owner = decl->Parent(); owner != nullptr; owner = owner->Parent()) {
+        if (owner->IsClassDefinition()) {
+            ss << owner->AsClassDefinition()->InternalName() << ".";
+            break;
+        }
+        if (owner->IsModule()) {
+            ss << owner->AsModule()->Program()->ModuleName() << ".";
+            break;
+        }
+    }
+    ss << name;
 }
 
 void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
@@ -267,7 +298,7 @@ void TypePrinter::PrintDifferenceType(DifferenceType const *type, std::stringstr
 
 void TypePrinter::PrintObjectType(ObjectType const *type, std::stringstream &ss)
 {
-    ss << type->Name();
+    PrintName(type->Name().Utf8(), type->GetDeclNode(), ss);
     if (type->TypeArguments().empty()) {
         return;
     }
@@ -287,7 +318,8 @@ void TypePrinter::PrintResizableArrayType(ResizableArrayType const *type, std::s
         if (type->HasTypeFlag(TypeFlag::READONLY)) {
             ss << "readonly ";
         }
-        ss << "Array<";
+        PrintName("Array", type->GetDeclNode(), ss);
+        ss << "<";
         PrintImpl(type->ElementType(), ss);
         ss << ">";
     }
@@ -323,7 +355,7 @@ void TypePrinter::PrintTypeAliasType(TypeAliasType const *type, std::stringstrea
         return;
     }
 
-    ss << type->name_;
+    PrintName(type->TypeName().Utf8(), type->GetDeclNode(), ss);
 
     auto const &arguments = type->TypeArguments();
     if (!arguments.empty()) {
@@ -340,7 +372,7 @@ void TypePrinter::PrintTypeAliasType(TypeAliasType const *type, std::stringstrea
 }
 void TypePrinter::PrintTypeParameter(TypeParameter const *type, std::stringstream &ss)
 {
-    ss << type->Name();
+    PrintName(type->Name().Utf8(), type->GetDeclNode(), ss);
 }
 void TypePrinter::PrintUnionType(UnionType const *type, std::stringstream &ss)
 {

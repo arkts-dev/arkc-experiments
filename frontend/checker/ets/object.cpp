@@ -25,7 +25,6 @@
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
-#include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/differenceType.h"
 #include "checker/types/ets/intersectionType.h"
@@ -1868,7 +1867,7 @@ bool Checker::ValidateArrayIndex(ir::Expression *const expr)
     if (!expressionType->IsObjectType() ||
         !expressionType->AsObjectType()->HasObjectFlag(ObjectFlags::BUILTIN_ARRAY_INDEX |
                                                        ObjectFlags::NUMERIC_ENUM_OBJECT)) {
-        LogError(diagnostic::INVALID_INDEX_TYPE, {checker::TypePrinter::ToString(expressionType)}, expr->Start());
+        LogError(diagnostic::INVALID_INDEX_TYPE, {expressionType}, expr->Start());
         return false;
     }
 

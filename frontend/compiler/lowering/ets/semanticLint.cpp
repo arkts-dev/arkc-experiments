@@ -273,9 +273,10 @@ static void CheckOverloadOrder(checker::Checker *checker, ir::MethodDefinition *
         auto earlier = std::find_if(signatures.begin(), later,
                                     [&](auto *candidate) { return EarlierOverloadCovers(checker, candidate, *later); });
         if (earlier != later) {
-            checker->LogDiagnostic(diagnostic::LINT_UNREACHABLE_OVERLOAD,
-                                   {checker::TypePrinter::ToString(*later), checker::TypePrinter::ToString(*earlier)},
-                                   (*later)->Function()->Id()->Start());
+            auto params = checker::TypePrinter::ForDiagnostic([&](auto &printer) {
+                return util::DiagnosticMessageParams {printer.Render(*later), printer.Render(*earlier)};
+            });
+            checker->LogDiagnostic(diagnostic::LINT_UNREACHABLE_OVERLOAD, params, (*later)->Function()->Id()->Start());
         }
     }
 }

@@ -34,7 +34,7 @@ std::string TypeArgumentCount(size_t minimum, size_t maximum)
     return std::to_string(minimum) + " to " + std::to_string(maximum) + " type arguments";
 }
 
-std::string Format(const DiagnosticMessageElement &elem)
+static std::string Format(const DiagnosticMessageElement &elem, checker::TypePrinter &printer)
 {
     if (std::holds_alternative<std::string>(elem)) {
         return std::get<std::string>(elem);
@@ -57,25 +57,17 @@ std::string Format(const DiagnosticMessageElement &elem)
     if (std::holds_alternative<lexer::TokenType>(elem)) {
         return TokenToString(std::get<lexer::TokenType>(elem));
     }
-    if (std::holds_alternative<AsSrc>(elem)) {
-        std::stringstream ss;
-        checker::TypePrinter::Print(std::get<AsSrc>(elem).GetType(), ss);
-        return ss.str();
+    if (auto *type = std::get_if<const checker::Type *const>(&elem)) {
+        return printer.Render(*type);
     }
-    if (std::holds_alternative<const checker::Type *const>(elem)) {
-        std::stringstream ss;
-        checker::TypePrinter::Print(std::get<const checker::Type *const>(elem), ss);
-        return ss.str();
-    }
-    if (std::holds_alternative<checker::Signature const *const>(elem)) {
-        std::stringstream ss;
-        checker::TypePrinter::Print(std::get<checker::Signature const *const>(elem), ss, true);
-        return ss.str();
+    if (auto *signature = std::get_if<checker::Signature const *const>(&elem)) {
+        return printer.Render(*signature, true);
     }
     ES2PANDA_UNREACHABLE();
 }
 
-static std::string Format(std::string_view formatString, const DiagnosticMessageParams &params)
+static std::string Format(std::string_view formatString, const DiagnosticMessageParams &params,
+                          checker::TypePrinter &printer)
 {
     std::string result;
     size_t pos = 0;
@@ -88,12 +80,17 @@ static std::string Format(std::string_view formatString, const DiagnosticMessage
         result.append(formatString.substr(pos, nextPos - pos));
         ASSERT_PRINT(paramIndex < params.size(),
                      "Too few params (" + std::to_string(params.size()) + ") given for " + std::string(formatString));
-        result.append(Format(params.at(paramIndex++)));
+        result.append(Format(params.at(paramIndex++), printer));
         pos = nextPos + 2U;
     }
     ASSERT_PRINT(paramIndex == params.size(), "Placeholder and param count mismatch in " + std::string(formatString));
     result.append(formatString.substr(pos));
     return result;
+}
+
+static std::string Format(std::string_view formatString, const DiagnosticMessageParams &params)
+{
+    return checker::TypePrinter::ForDiagnostic([&](auto &printer) { return Format(formatString, params, printer); });
 }
 
 static auto DiagnosticKey(const Diagnostic &diagnostic)

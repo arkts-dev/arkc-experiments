@@ -349,8 +349,7 @@ static checker::Type *CheckObjectExprBaseOnUnionType(Checker *checker, ir::Objec
             CheckObjectExprBaseOnObjectType(checker, expr, specificType->AsObjectType());
             return specificType;
         }
-        checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {checker::TypePrinter::ToString(preferredType)},
-                          expr->Start());
+        checker->LogError(diagnostic::AMBIGUOUS_REFERENCE, {preferredType}, expr->Start());
         return checker->GlobalTypeError();
     }
     checker->Expect(expr, matchingObjectTypes.front());
@@ -471,27 +470,29 @@ static bool IsMethodPropertyAssignable(Checker *const checker, std::string_view 
     }
 
     auto *const sourceSignature = valueType->AsArrowType()->ArrowSignature();
-    std::string methodType {};
-
-    for (auto *const targetSignature : propertyType->AsMethodType()->CallSignatures()) {
-        if (propertyName != targetSignature->Function()->Id()->Name().Utf8()) {
-            continue;
-        }
-
-        if (MethodCanOverride(checker, targetSignature, sourceSignature)) {
+    auto const &signatures = propertyType->AsMethodType()->CallSignatures();
+    auto matchesName = [&](auto *signature) { return propertyName == signature->Function()->Id()->Name().Utf8(); };
+    for (auto *signature : signatures) {
+        if (matchesName(signature) && MethodCanOverride(checker, signature, sourceSignature)) {
             return true;
         }
-        if (!methodType.empty()) {
-            methodType += " | ";
+    }
+    auto params = TypePrinter::ForDiagnostic([&](auto &printer) {
+        std::string methodType;
+        for (auto *signature : signatures) {
+            if (matchesName(signature)) {
+                if (!methodType.empty()) {
+                    methodType += " | ";
+                }
+                methodType += printer.Render(signature);
+            }
         }
-        methodType += TypePrinter::ToString(targetSignature);
-    }
-    if (methodType.empty()) {
-        methodType = TypePrinter::ToString(propertyType);
-    }
-    checker->LogError(diagnostic::PROPERTY_TYPE_MISMATCH,
-                      {checker::TypePrinter::ToString(sourceSignature), methodType, propertyName}, value->Start());
-
+        if (methodType.empty()) {
+            methodType = printer.Render(propertyType);
+        }
+        return util::DiagnosticMessageParams {printer.Render(sourceSignature), methodType, propertyName};
+    });
+    checker->LogError(diagnostic::PROPERTY_TYPE_MISMATCH, params, value->Start());
     return false;
 }
 

@@ -23,7 +23,6 @@
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
 #include "checker/typeErasure.h"
-#include "checker/typePrinter.h"
 #include "checker/typeResolver.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/differenceType.h"
@@ -1262,16 +1261,9 @@ static bool CheckFunctionContainsClashingSignature(Checker *checker, const check
     for (auto *it : funcType->CallSignatures()) {
         if (checker::SignatureIsIdenticalTo(checker->Relation(), it, signature) &&
             it->Function()->Id()->Name() == signature->Function()->Id()->Name()) {
-            std::stringstream ss;
-            checker::TypePrinter::Print(it, ss, true);
-            auto sigStr1 = ss.str();
-            ss.str(std::string {});  // Clear buffer
-            checker::TypePrinter::Print(signature, ss, true);
-            auto sigStr2 = ss.str();
-            checker->LogError(
-                diagnostic::CONFLICTING_FUNCTION_SIGNATURES,
-                {it->Function()->Id()->Name(), sigStr1.c_str(), signature->Function()->Id()->Name(), sigStr2.c_str()},
-                signature->Function()->ReturnTypeAnnotation()->Start());
+            checker->LogError(diagnostic::CONFLICTING_FUNCTION_SIGNATURES,
+                              {it->Function()->Id()->Name(), it, signature->Function()->Id()->Name(), signature},
+                              signature->Function()->ReturnTypeAnnotation()->Start());
             return false;
         }
     }
