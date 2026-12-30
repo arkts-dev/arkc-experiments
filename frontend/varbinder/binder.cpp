@@ -660,6 +660,15 @@ struct Binder::ExportLookup {
 
     std::pair<Variable *, const ir::AstNode *> Find(parser::Program *program, util::StringView name);
 
+    Variable *FindPublic(parser::Program *program, util::StringView name)
+    {
+        auto [variable, alias] = Find(program, name);
+        if (variable == nullptr || (alias == nullptr && !ir::IsExported(variable->Declaration()->Node()))) {
+            return nullptr;
+        }
+        return variable;
+    }
+
     void Validate(const parser::ModuleExports::Named &named, const ClassScope *ns = nullptr);
     void ValidateForwarded(ExportBindings &exported, ir::ImportDeclaration *edge);
 
@@ -1379,6 +1388,11 @@ void Binder::BuildImportDeclaration(ir::ImportDeclaration *decl, ExportLookup &l
 }
 
 // Enumerate each spelling once, then use the same lookup as a named import.
+Variable *Binder::FindNamedExport(parser::Program *program, util::StringView name)
+{
+    return ExportLookup(this).FindPublic(program, name);
+}
+
 std::map<util::StringView, Variable *> Binder::GetNamedExports(parser::Program *target)
 {
     ExportLookup lookup(this);
@@ -1413,8 +1427,8 @@ std::map<util::StringView, Variable *> Binder::GetNamedExports(parser::Program *
     }
 
     for (auto it = names.begin(); it != names.end();) {
-        auto [variable, alias] = lookup.Find(target, it->first);
-        if (variable == nullptr || (alias == nullptr && !ir::IsExported(variable->Declaration()->Node()))) {
+        auto *variable = lookup.FindPublic(target, it->first);
+        if (variable == nullptr) {
             it = names.erase(it);
         } else {
             it->second = variable;

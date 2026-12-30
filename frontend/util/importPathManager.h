@@ -240,6 +240,7 @@ public:
     }
 
     parser::Program *ResolveImport(parser::Program *importer, const ir::AstNode &source);
+    parser::Program *LoadDependency(parser::Program *importer, std::string_view locator);
     std::string ResolveModulePart(const parser::Program &root, StringView locator,
                                   const lexer::SourcePosition &pos) const;
     parser::Program *LoadModulePart(std::string_view path);

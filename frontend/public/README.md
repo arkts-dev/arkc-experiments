@@ -19,9 +19,14 @@ extern "C" void example_AfterCheck(api::Context *context);
 Each hook runs once if the compilation reaches its phase. The loader
 rejects a library that exports neither hook.
 
-* After parsing, use `RegisterCallableKind` and `ImportNames`. Keep the
+* After parsing, call `RegisterCallableKind` and keep the
   [callable descriptor](include/arkts/callable.h) alive for the lifetime
   of the plugin. Its name identifies the callable kind in binary metadata.
+* Call `RequireModule` for dependencies of the plugin itself. A locator
+  must select one provider across the selected inputs. After checking,
+  `RequiredModule` takes the same locator and `LookupType` selects an
+  exported type, including re-exports. No names enter the source scope.
+  Use `ImportNames` only to introduce ordinary source bindings.
 * After checking, `RegisterTransforms` provides typed views of modules,
   functions, calls and arguments. Register operations in the callback.
   Returning false discards the plan. A compilation accepts one plan

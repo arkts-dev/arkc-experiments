@@ -97,6 +97,13 @@ parser::Program *ImportPathManager::GetGlobalProgram() const
     return ctx_.parserProgram;
 }
 
+parser::Program *ImportPathManager::LoadDependency(parser::Program *importer, std::string_view locator)
+{
+    srcPos_ = importer->Ast()->Start();
+    auto info = ResolvePath(importer, locator);
+    return info.IsValid() ? LoadProgram(&info) : nullptr;
+}
+
 parser::Program *ImportPathManager::ResolveImport(parser::Program *importer, const ir::AstNode &source)
 {
     srcPos_ = source.Start();

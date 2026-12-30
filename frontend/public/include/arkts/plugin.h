@@ -33,8 +33,10 @@ namespace ark::es2panda::plugin {
 // Borrowed for a hook invocation. Its representation is private to the compiler.
 using Context = public_lib::Context;
 
-// Parsed hook. Resolve the new dependencies together after editing the selected modules.
+// Parsed hook. RequireModule loads one provider for the plugin without
+// adding names to source. ImportNames creates explicit source bindings.
 [[nodiscard]] bool RegisterCallableKind(Context *context, CallableKind const &kind);
+[[nodiscard]] bool RequireModule(Context *context, bool (*select)(std::string_view), std::string_view locator);
 [[nodiscard]] bool ImportNames(Context *context, bool (*select)(std::string_view), std::string_view from,
                                std::initializer_list<std::string_view> names);
 void Fail(Context *context, std::string_view message);
@@ -235,7 +237,11 @@ public:
 
     Types const types;
     std::vector<Module> Modules() const;
+    // RequiredModule uses the locator from RequireModule. FindDependency
+    // takes the declared name of an already loaded dependency.
+    Module RequiredModule(std::string_view locator) const;
     Module FindDependency(std::string_view name) const;
+    // A module exposes only its exported types to other modules.
     Type LookupType(Module module, std::string_view name) const;
     void Error(Function function, std::string_view message) const;
     void Error(Call call, std::string_view message) const;

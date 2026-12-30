@@ -19,6 +19,9 @@ import * as B from arkui.component.builder
 import * as S from arkui.incremental.annotation
 import { StateContext } from arkui.incremental.runtime.state
 
+type __memo_id_type = string
+class __memo_context_type { name: __memo_id_type = "user" }
+
 @interface Builder {}
 @interface memo {}
 
@@ -48,6 +51,7 @@ function run(__memo_context: StateContext, __memo_id: int): int {
 }
 
 function main() {
+    arktest.assertEQ(new __memo_context_type().name, "user")
     arktest.assertEQ(plain() + local() + nested(), 42)
     const context = new StateContext()
     arktest.assertEQ(run(context, 1), 6)

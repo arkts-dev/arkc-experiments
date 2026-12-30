@@ -56,8 +56,10 @@ TEST_F(PublicApiRegressionTest, CallableRegistrationEndsBeforeBinding)
     bool registered = false;
     hooks.afterCheck = [&](plugin::Context *context) {
         EXPECT_FALSE(plugin::RegisterCallableKind(context, LATE));
+        EXPECT_FALSE(plugin::RequireModule(context, [](std::string_view) { return true; }, "unused"));
         EXPECT_FALSE(plugin::ImportNames(context, [](std::string_view) { return true; }, "unused", {"name"}));
         registered = plugin::RegisterTransforms(context, [](plugin::Transforms &plan) {
+            EXPECT_FALSE(plan.RequiredModule("unused"));
             EXPECT_FALSE(plan.SetImplicitParameters(LATE, {plan.types.Int()}));
             EXPECT_FALSE(plan.SetImplicitParameters(KIND, {}));
             EXPECT_FALSE(plan.SetImplicitParameters(KIND, {plugin::Type {}}));

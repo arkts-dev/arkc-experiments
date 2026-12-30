@@ -46,6 +46,7 @@
 #include "public/public.h"
 #include "util/diagnosticEngine.h"
 #include "util/helpers.h"
+#include "util/importPathManager.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
 #include "varbinder/variable.h"
@@ -178,13 +179,8 @@ bool RegisterCallableKind(Context *ctx, CallableKind const &kind)
     return true;
 }
 
-bool ImportNames(Context *ctx, bool (*select)(std::string_view), std::string_view from,
-                 std::initializer_list<std::string_view> names)
+static std::vector<parser::Program *> SelectedPrograms(Context *ctx, bool (*select)(std::string_view))
 {
-    if (!AtPhase(ctx, public_lib::Stage::PARSED) || select == nullptr || from.empty() || names.size() == 0 ||
-        std::any_of(names.begin(), names.end(), [](std::string_view name) { return name.empty(); })) {
-        return false;
-    }
     std::vector<parser::Program *> programs;
     compiler::ProgramsToBeEmittedSelector::Apply(ctx, [&](parser::Program *program) {
         if (select(program->ModuleName())) {
@@ -192,6 +188,42 @@ bool ImportNames(Context *ctx, bool (*select)(std::string_view), std::string_vie
         }
         return true;
     });
+    return programs;
+}
+
+bool RequireModule(Context *ctx, bool (*select)(std::string_view), std::string_view locator)
+{
+    if (!AtPhase(ctx, public_lib::Stage::PARSED) || select == nullptr || locator.empty()) {
+        return false;
+    }
+    auto programs = SelectedPrograms(ctx, select);
+    if (programs.empty()) {
+        return true;
+    }
+    auto &provider = ctx->pluginModules[std::string(locator)];
+    for (auto *program : programs) {
+        auto *target = ctx->parser->GetImportPathManager()->LoadDependency(program, locator);
+        if (target == nullptr) {
+            return false;
+        }
+        if (provider != nullptr && provider != target) {
+            Fail(ctx, "The same plugin dependency resolves to different modules across the compilation inputs.");
+            return false;
+        }
+        provider = target;
+    }
+    ctx->parser->ParseSources();
+    return !ctx->diagnosticEngine->IsAnyError();
+}
+
+bool ImportNames(Context *ctx, bool (*select)(std::string_view), std::string_view from,
+                 std::initializer_list<std::string_view> names)
+{
+    if (!AtPhase(ctx, public_lib::Stage::PARSED) || select == nullptr || from.empty() || names.size() == 0 ||
+        std::any_of(names.begin(), names.end(), [](std::string_view name) { return name.empty(); })) {
+        return false;
+    }
+    auto programs = SelectedPrograms(ctx, select);
     if (programs.empty()) {
         return true;
     }
@@ -627,6 +659,13 @@ std::vector<Module> Transforms::Modules() const
     return modules;
 }
 
+Module Transforms::RequiredModule(std::string_view locator) const
+{
+    const auto &modules = plan_.context->pluginModules;
+    auto it = modules.find(std::string(locator));
+    return it == modules.end() ? Module {} : ModuleRef::Wrap(it->second);
+}
+
 Module Transforms::FindDependency(std::string_view name) const
 {
     Module result;
@@ -647,8 +686,12 @@ Type Transforms::LookupType(Module module, std::string_view name) const
     auto *checker = plan_.context->GetChecker();
     varbinder::GlobalScopeContext global(checker->Binder(), program);
     checker::ScopeContext scope(checker, program->GlobalScope());
-    auto *binding = program->GlobalScope()->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
+    auto *binding = checker->Binder()->FindNamedExport(program, name);
     if (binding == nullptr) {
+        return {};
+    }
+    auto *decl = binding->Declaration();
+    if (!decl->IsTypeAliasDecl() && !decl->IsClassDecl() && !decl->IsInterfaceDecl() && !decl->IsEnumDecl()) {
         return {};
     }
     auto *type = checker->GetTypeOfVariable(binding);

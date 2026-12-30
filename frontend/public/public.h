@@ -139,6 +139,7 @@ struct Context final {
     // Plugins register descriptors before binding. Imported and generated
     // headers can carry a resolved kind without spelling an annotation.
     std::vector<plugin::CallableKind const *> callableKinds;
+    std::unordered_map<std::string, parser::Program *> pluginModules;
     std::unordered_map<ir::AstNode const *, plugin::CallableKind const *> declaredCallableKinds;
     std::shared_ptr<compiler::BodyTransforms const> bodyTransforms;
     std::vector<compiler::LiteralBuffer> contextLiterals;

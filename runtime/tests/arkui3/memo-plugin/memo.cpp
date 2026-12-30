@@ -83,11 +83,12 @@ bool Skip(std::string_view name)
     if (name.empty()) {
         return true;
     }
-    for (auto prefix :
+    for (std::string_view prefix :
          {"@koalaui/compat", "@koalaui.compat", "@koalaui/common", "@koalaui.common", "@koalaui/harness",
           "@koalaui.harness", "@koalaui/runtime", "@koalaui.runtime", "arkui.incremental.runtime",
           "arkui.stateManagement.internals", "arkui.stateManagement.index", "arkui.stateManagement.runtime"}) {
-        if (name.find(prefix) == 0) {
+        if (name == prefix || (name.size() > prefix.size() && name.substr(0, prefix.size()) == prefix &&
+                               (name[prefix.size()] == '.' || name[prefix.size()] == '/'))) {
             return true;
         }
     }
@@ -451,31 +452,40 @@ Type MemoContext(api::Transforms const &plan, api::Module module)
     return plan.types.IsInt(key) && context.IsReference() ? context : Type {};
 }
 
-bool Parse(api::Context *context, std::string_view module)
+std::string_view ContextLocator()
+{
+    auto *locator = std::getenv("ARKUI3_MEMO_CONTEXT");
+    return locator == nullptr ? STATE_MODULE : std::string_view(locator);
+}
+
+bool Parse(api::Context *context)
 {
     if (!api::RegisterCallableKind(context, MEMO)) {
         return false;
     }
     auto select = [](std::string_view name) { return !Skip(name); };
-    return module.empty() || api::ImportNames(context, select, module, {"__memo_context_type", "__memo_id_type"});
+    auto locator = ContextLocator();
+    return locator.empty() || api::RequireModule(context, select, locator);
 }
 
 bool Lower(api::Context *context, bool trackContent)
 {
     return api::RegisterTransforms(context, [trackContent](api::Transforms &plan) {
         auto modules = plan.Modules();
-        Type state;
-        for (auto module : modules) {
-            if (!Skip(module.Name()) || module.Name() == STATE_MODULE) {
-                state = MemoContext(plan, module);
-                if (state) {
+        auto provider = plan.RequiredModule(ContextLocator());
+        if (!provider) {
+            // Building the runtime itself needs no extra import.
+            for (auto module : modules) {
+                if (module.Name() == STATE_MODULE) {
+                    provider = module;
                     break;
                 }
             }
         }
-        if (!state) {
-            state = MemoContext(plan, plan.FindDependency(STATE_MODULE));
+        if (!provider) {
+            provider = plan.FindDependency(STATE_MODULE);
         }
+        auto state = MemoContext(plan, provider);
         if (state && !plan.SetImplicitParameters(MEMO, {state, plan.types.Int()})) {
             return false;
         }
@@ -500,9 +510,8 @@ bool Enabled(const char *name)
 
 extern "C" void memo_AfterParse(ark::es2panda::plugin::Context *context)
 {
-    auto *module = std::getenv("ARKUI3_MEMO_CONTEXT");
-    if (!memo::Parse(context, module == nullptr ? memo::STATE_MODULE : std::string_view(module))) {
-        ark::es2panda::plugin::Fail(context, "Cannot register the memo callable kind or import the memo types.");
+    if (!memo::Parse(context)) {
+        ark::es2panda::plugin::Fail(context, "Cannot register the memo callable kind or load its runtime module.");
     }
 }
 

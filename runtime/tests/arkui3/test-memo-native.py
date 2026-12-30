@@ -25,7 +25,8 @@ def main(build):
         runtime = [build / 'bin/ark', f'--boot-panda-files={build}/plugins/ets/etsstdlib.abc',
                    '--load-runtimes=ets', '--compiler-enable-jit=false', '--compiler-enable-osr=false']
 
-        def compile_module(name, sources, dependencies=None, *flags, errors=None, contains=''):
+        def compile_module(name, sources, dependencies=None, *flags, errors=None, contains='', context=None):
+            options_env = env if context is None else dict(env, ARKUI3_MEMO_CONTEXT=context)
             options = {'baseUrl': tmp, 'dependencies': dependencies or {}}
             project = {'extends': str(build / 'bin/arktsconfig.json'), 'compilerOptions': options,
                        'files': [str(path) for path in sources]}
@@ -34,13 +35,13 @@ def main(build):
             abc = root / f'{name}.abc'
             command = [*compiler, f'--arktsconfig={config}', f'--output={abc}', *flags]
             if errors:
-                result = subprocess.run(command, cwd=root, env=env, text=True, capture_output=True)
+                result = subprocess.run(command, cwd=root, env=options_env, text=True, capture_output=True)
                 diagnostics = result.stdout + result.stderr
                 if (result.returncode <= 0 or contains not in diagnostics
                         or any(diagnostics.count(code) != count for code, count in errors.items())):
                     raise AssertionError(f'Expected {errors} in {name}\n{diagnostics}')
             else:
-                subprocess.run(command, cwd=root, env=env, check=True)
+                subprocess.run(command, cwd=root, env=options_env, check=True)
             return abc
 
         sources = [FIXTURES / f'{name}.ets' for name in (
@@ -71,6 +72,27 @@ def main(build):
         modules = (line.split()[1] for path in sources for line in path.read_text().splitlines()
                    if line.startswith('module '))
         dependencies = {module: {'path': str(provider)} for module in modules}
+        # The plugin loads its provider without installing source bindings.
+        hidden = root / 'hidden.ets'
+        hidden.write_text('module hidden\nfunction f(x: __memo_id_type, y: __memo_context_type) {}\n')
+        compile_module('hidden', [hidden], dependencies, errors={'ESE0371': 2})
+
+        # A configured locator can select a differently named module and its re-exports.
+        facade = root / 'context.ets'
+        facade.write_text('module custom.provider\n'
+                          'export { StateContext as __memo_context_type, __memo_id_type } '
+                          'from arkui.incremental.runtime.state\n')
+        caller = root / 'caller.ets'
+        caller.write_text('module arkui.incremental.runtimeClient\n'
+                          'import { memo } from arkui.incremental.runtime.annotations\n'
+                          '@memo export function read(): int { return 42 }\n')
+        compile_module('custom', [caller, facade], dependencies, context='./context')
+        facade.write_text('module custom.provider\n'
+                          'import { StateContext } from arkui.incremental.runtime.state\n'
+                          'type __memo_context_type = StateContext\ntype __memo_id_type = int\n')
+        compile_module('private', [caller, facade], dependencies, context='./context',
+                       errors={'EP0003': 1}, contains='Memo functions require')
+
         clients = [FIXTURES / 'app.ets', FIXTURES / 'shadow.ets']
         clients.extend(HERE / 'memo-binary' / f'{name}.ets' for name in (
             'callable-client', 'contextual-callback', 'entry-client', 'plain', 'consumer', 'mixed', 'repeat',
