@@ -738,24 +738,9 @@
                             "name": "i",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 18,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -849,24 +834,9 @@
                             "name": "j",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 18,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -960,24 +930,9 @@
                             "name": "k",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 18,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 27,
@@ -1071,24 +1026,9 @@
                             "name": "l",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 28,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 28,
-                                      "column": 18,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 28,
@@ -1182,24 +1122,9 @@
                             "name": "m",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 18,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 29,
@@ -1293,24 +1218,9 @@
                             "name": "n",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 18,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 30,
@@ -1404,24 +1314,9 @@
                             "name": "o",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 31,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 31,
-                                      "column": 18,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 31,
@@ -1515,24 +1410,9 @@
                             "name": "p",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 18,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 32,
@@ -1626,24 +1506,9 @@
                             "name": "q",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 33,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 33,
-                                      "column": 18,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 33,
@@ -1737,24 +1602,9 @@
                             "name": "r",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 34,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 34,
-                                      "column": 18,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 34,
@@ -1848,24 +1698,9 @@
                             "name": "s",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Float",
-                                  "loc": {
-                                    "start": {
-                                      "line": 35,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 35,
-                                      "column": 17,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Float",
                                 "loc": {
                                   "start": {
                                     "line": 35,
@@ -2026,24 +1861,9 @@
                             "name": "t",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Int",
-                                  "loc": {
-                                    "start": {
-                                      "line": 36,
-                                      "column": 12,
-                                      "program": "boxingConversion2.ets"
-                                    },
-                                    "end": {
-                                      "line": 36,
-                                      "column": 15,
-                                      "program": "boxingConversion2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Int",
                                 "loc": {
                                   "start": {
                                     "line": 36,

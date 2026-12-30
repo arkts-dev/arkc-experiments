@@ -20,17 +20,15 @@
 #include "compiler/lowering/ets/asyncMethodLowering.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
-#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
+#include "ir/opaqueTypeNode.h"
 #include "ir/typeNode.h"
 #include "varbinder/binder.h"
 #include "varbinder/scope.h"
@@ -59,19 +57,8 @@ static void CreateFuncDecl(checker::Checker *checker, ir::MethodDefinition *func
     func->Function()->Id()->SetVariable(var);
 }
 
-static ir::TypeReference *CreateAsyncImplMethodReturnTypeAnnotation(checker::Checker *checker,
-                                                                    ir::ScriptFunction *asyncFunc)
+static ir::TypeNode *CreateAsyncImplMethodReturnTypeAnnotation(checker::Checker *checker, ir::ScriptFunction *asyncFunc)
 {
-    auto *ctx = checker->Binder()->GetContext();
-    auto *allocator = ctx->Allocator();
-    auto *objectId = ctx->AllocNode<ir::Identifier>(compiler::Signatures::BUILTIN_OBJECT_CLASS, allocator);
-    checker->Binder()->LookupTypeReference(objectId);
-    auto *part = ctx->AllocNode<ir::TypeReferencePart>(objectId, nullptr, nullptr, allocator);
-    auto *returnTypeAnn = ctx->AllocNode<ir::TypeReference>(part, allocator);
-    ES2PANDA_ASSERT(returnTypeAnn != nullptr);
-    objectId->SetParent(returnTypeAnn->Part());
-    returnTypeAnn->Part()->SetParent(returnTypeAnn);
-
     auto *asyncFuncRetTypeAnn = asyncFunc->ReturnTypeAnnotation();
     auto *promiseType = [checker](ir::TypeNode *type) {
         if (type != nullptr) {
@@ -80,8 +67,9 @@ static ir::TypeReference *CreateAsyncImplMethodReturnTypeAnnotation(checker::Che
         return checker->GlobalBuiltinPromiseType()->AsObjectType();
     }(asyncFuncRetTypeAnn);
     auto *retType = checker::CreateUnionType(checker, {promiseType, promiseType->AsObjectType()->TypeArguments()[0]});
-    returnTypeAnn->SetTsType(retType);
-    return returnTypeAnn;
+    auto *annotation = checker->Binder()->GetContext()->AllocNode<ir::OpaqueTypeNode>(retType, checker->Allocator());
+    annotation->SetRange(asyncFuncRetTypeAnn != nullptr ? asyncFuncRetTypeAnn->Range() : asyncFunc->Range());
+    return annotation;
 }
 
 // LEGACY async construction copies checked parameter bindings and remaps the
@@ -160,7 +148,7 @@ static ir::MethodDefinition *CreateAsyncImplMethod(checker::Checker *checker, ir
         }
     });
 
-    ir::TypeReference *returnTypeAnn = nullptr;
+    ir::TypeNode *returnTypeAnn = nullptr;
 
     if (!asyncFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::INFERRED_RETURN_TYPE)) {
         returnTypeAnn = CreateAsyncImplMethodReturnTypeAnnotation(checker, asyncFunc);

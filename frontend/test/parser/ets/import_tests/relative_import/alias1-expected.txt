@@ -307,42 +307,10 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "TSQualifiedName",
-                                  "left": {
-                                    "type": "Identifier",
-                                    "name": "G",
-                                    "loc": {
-                                      "start": {
-                                        "line": 21,
-                                        "column": 20,
-                                        "program": "alias1.ets"
-                                      },
-                                      "end": {
-                                        "line": 21,
-                                        "column": 21,
-                                        "program": "alias1.ets"
-                                      }
-                                    }
-                                  },
-                                  "right": {
-                                    "type": "Identifier",
-                                    "name": "bar",
-                                    "loc": {
-                                      "start": {
-                                        "line": 21,
-                                        "column": 22,
-                                        "program": "alias1.ets"
-                                      },
-                                      "end": {
-                                        "line": 21,
-                                        "column": 25,
-                                        "program": "alias1.ets"
-                                      }
-                                    }
-                                  },
+                              "qualifiers": [
+                                {
+                                  "type": "Identifier",
+                                  "name": "G",
                                   "loc": {
                                     "start": {
                                       "line": 21,
@@ -351,15 +319,19 @@
                                     },
                                     "end": {
                                       "line": 21,
-                                      "column": 25,
+                                      "column": 21,
                                       "program": "alias1.ets"
                                     }
                                   }
-                                },
+                                }
+                              ],
+                              "name": {
+                                "type": "Identifier",
+                                "name": "bar",
                                 "loc": {
                                   "start": {
                                     "line": 21,
-                                    "column": 20,
+                                    "column": 22,
                                     "program": "alias1.ets"
                                   },
                                   "end": {

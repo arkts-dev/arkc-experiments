@@ -152,60 +152,30 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 19,
-                          "column": 18,
-                          "program": "launch_this_callee.ets"
-                        },
-                        "end": {
-                          "line": 19,
-                          "column": 25,
-                          "program": "launch_this_callee.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 18,
+                        "program": "launch_this_callee.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 25,
+                        "program": "launch_this_callee.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Foo",
-                              "loc": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 26,
-                                  "program": "launch_this_callee.ets"
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 29,
-                                  "program": "launch_this_callee.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 19,
-                                "column": 26,
-                                "program": "launch_this_callee.ets"
-                              },
-                              "end": {
-                                "line": 19,
-                                "column": 29,
-                                "program": "launch_this_callee.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Foo",
                           "loc": {
                             "start": {
                               "line": 19,
@@ -218,25 +188,25 @@
                               "program": "launch_this_callee.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 19,
-                          "column": 25,
-                          "program": "launch_this_callee.ets"
                         },
-                        "end": {
-                          "line": 19,
-                          "column": 30,
-                          "program": "launch_this_callee.ets"
+                        "loc": {
+                          "start": {
+                            "line": 19,
+                            "column": 26,
+                            "program": "launch_this_callee.ets"
+                          },
+                          "end": {
+                            "line": 19,
+                            "column": 29,
+                            "program": "launch_this_callee.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 19,
-                        "column": 18,
+                        "column": 25,
                         "program": "launch_this_callee.ets"
                       },
                       "end": {
@@ -289,24 +259,9 @@
                           "params": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Foo",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 19,
-                                      "program": "launch_this_callee.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 22,
-                                      "program": "launch_this_callee.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Foo",
                                 "loc": {
                                   "start": {
                                     "line": 20,
@@ -629,24 +584,9 @@
                       "name": "x",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Foo",
-                            "loc": {
-                              "start": {
-                                "line": 25,
-                                "column": 18,
-                                "program": "launch_this_callee.ets"
-                              },
-                              "end": {
-                                "line": 25,
-                                "column": 21,
-                                "program": "launch_this_callee.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Foo",
                           "loc": {
                             "start": {
                               "line": 25,
@@ -702,24 +642,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Foo",
-                      "loc": {
-                        "start": {
-                          "line": 25,
-                          "column": 24,
-                          "program": "launch_this_callee.ets"
-                        },
-                        "end": {
-                          "line": 25,
-                          "column": 27,
-                          "program": "launch_this_callee.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Foo",
                     "loc": {
                       "start": {
                         "line": 25,
@@ -883,60 +808,30 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 29,
-                          "column": 19,
-                          "program": "launch_this_callee.ets"
-                        },
-                        "end": {
-                          "line": 29,
-                          "column": 26,
-                          "program": "launch_this_callee.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
+                    "loc": {
+                      "start": {
+                        "line": 29,
+                        "column": 19,
+                        "program": "launch_this_callee.ets"
+                      },
+                      "end": {
+                        "line": 29,
+                        "column": 26,
+                        "program": "launch_this_callee.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Foo",
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 27,
-                                  "program": "launch_this_callee.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 30,
-                                  "program": "launch_this_callee.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 29,
-                                "column": 27,
-                                "program": "launch_this_callee.ets"
-                              },
-                              "end": {
-                                "line": 29,
-                                "column": 30,
-                                "program": "launch_this_callee.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Foo",
                           "loc": {
                             "start": {
                               "line": 29,
@@ -949,25 +844,25 @@
                               "program": "launch_this_callee.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 29,
-                          "column": 26,
-                          "program": "launch_this_callee.ets"
                         },
-                        "end": {
-                          "line": 29,
-                          "column": 31,
-                          "program": "launch_this_callee.ets"
+                        "loc": {
+                          "start": {
+                            "line": 29,
+                            "column": 27,
+                            "program": "launch_this_callee.ets"
+                          },
+                          "end": {
+                            "line": 29,
+                            "column": 30,
+                            "program": "launch_this_callee.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 29,
-                        "column": 19,
+                        "column": 26,
                         "program": "launch_this_callee.ets"
                       },
                       "end": {
@@ -1020,24 +915,9 @@
                           "params": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Foo",
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 19,
-                                      "program": "launch_this_callee.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 22,
-                                      "program": "launch_this_callee.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Foo",
                                 "loc": {
                                   "start": {
                                     "line": 30,
@@ -1376,24 +1256,9 @@
                       "name": "x",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Foo",
-                            "loc": {
-                              "start": {
-                                "line": 35,
-                                "column": 19,
-                                "program": "launch_this_callee.ets"
-                              },
-                              "end": {
-                                "line": 35,
-                                "column": 22,
-                                "program": "launch_this_callee.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Foo",
                           "loc": {
                             "start": {
                               "line": 35,
@@ -1495,24 +1360,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Foo",
-                      "loc": {
-                        "start": {
-                          "line": 35,
-                          "column": 33,
-                          "program": "launch_this_callee.ets"
-                        },
-                        "end": {
-                          "line": 35,
-                          "column": 36,
-                          "program": "launch_this_callee.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Foo",
                     "loc": {
                       "start": {
                         "line": 35,

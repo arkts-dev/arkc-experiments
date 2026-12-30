@@ -2074,24 +2074,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "BitopsBitsInByte",
-                                  "loc": {
-                                    "start": {
-                                      "line": 45,
-                                      "column": 15,
-                                      "program": "BitopsBitsInByte.ets"
-                                    },
-                                    "end": {
-                                      "line": 45,
-                                      "column": 31,
-                                      "program": "BitopsBitsInByte.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "BitopsBitsInByte",
                                 "loc": {
                                   "start": {
                                     "line": 45,

@@ -294,25 +294,10 @@
                               "type": "NewClassInstanceExpression",
                               "typeReference": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 27,
-                                        "program": "array_indexing_with_chaining_non_nullish.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 33,
-                                        "program": "array_indexing_with_chaining_non_nullish.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
+                                  "decorators": [],
                                   "loc": {
                                     "start": {
                                       "line": 18,
@@ -321,7 +306,7 @@
                                     },
                                     "end": {
                                       "line": 18,
-                                      "column": 34,
+                                      "column": 33,
                                       "program": "array_indexing_with_chaining_non_nullish.ets"
                                     }
                                   }
@@ -357,25 +342,10 @@
                               "type": "NewClassInstanceExpression",
                               "typeReference": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 41,
-                                        "program": "array_indexing_with_chaining_non_nullish.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 42,
-                                        "program": "array_indexing_with_chaining_non_nullish.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "decorators": [],
                                   "loc": {
                                     "start": {
                                       "line": 18,
@@ -384,7 +354,7 @@
                                     },
                                     "end": {
                                       "line": 18,
-                                      "column": 43,
+                                      "column": 42,
                                       "program": "array_indexing_with_chaining_non_nullish.ets"
                                     }
                                   }
@@ -815,62 +785,32 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Array",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 1,
-                      "column": 1,
-                      "program": "array_indexing_with_chaining_non_nullish.ets"
-                    },
-                    "end": {
-                      "line": 1,
-                      "column": 3,
-                      "program": "array_indexing_with_chaining_non_nullish.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Array",
+                "decorators": [],
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": "array_indexing_with_chaining_non_nullish.ets"
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 3,
+                    "program": "array_indexing_with_chaining_non_nullish.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Object",
-                          "decorators": [],
-                          "loc": {
-                            "start": {
-                              "line": 1,
-                              "column": 3,
-                              "program": "array_indexing_with_chaining_non_nullish.ets"
-                            },
-                            "end": {
-                              "line": 1,
-                              "column": 3,
-                              "program": "array_indexing_with_chaining_non_nullish.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 1,
-                            "column": 3,
-                            "program": "array_indexing_with_chaining_non_nullish.ets"
-                          },
-                          "end": {
-                            "line": 1,
-                            "column": 3,
-                            "program": "array_indexing_with_chaining_non_nullish.ets"
-                          }
-                        }
-                      },
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Object",
+                      "decorators": [],
                       "loc": {
                         "start": {
                           "line": 1,
@@ -883,25 +823,25 @@
                           "program": "array_indexing_with_chaining_non_nullish.ets"
                         }
                       }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 1,
-                      "column": 3,
-                      "program": "array_indexing_with_chaining_non_nullish.ets"
                     },
-                    "end": {
-                      "line": 1,
-                      "column": 3,
-                      "program": "array_indexing_with_chaining_non_nullish.ets"
+                    "loc": {
+                      "start": {
+                        "line": 1,
+                        "column": 3,
+                        "program": "array_indexing_with_chaining_non_nullish.ets"
+                      },
+                      "end": {
+                        "line": 1,
+                        "column": 3,
+                        "program": "array_indexing_with_chaining_non_nullish.ets"
+                      }
                     }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 1,
-                    "column": 1,
+                    "column": 3,
                     "program": "array_indexing_with_chaining_non_nullish.ets"
                   },
                   "end": {
@@ -969,25 +909,10 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 19,
-                          "column": 12,
-                          "program": "array_indexing_with_chaining_non_nullish.ets"
-                        },
-                        "end": {
-                          "line": 19,
-                          "column": 18,
-                          "program": "array_indexing_with_chaining_non_nullish.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
+                    "decorators": [],
                     "loc": {
                       "start": {
                         "line": 19,
@@ -996,7 +921,7 @@
                       },
                       "end": {
                         "line": 19,
-                        "column": 20,
+                        "column": 18,
                         "program": "array_indexing_with_chaining_non_nullish.ets"
                       }
                     }

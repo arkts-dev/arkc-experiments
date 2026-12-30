@@ -24,24 +24,9 @@
         "types": [
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "Long",
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 12,
-                    "program": "ensureNotNullArgNotNullable.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 16,
-                    "program": "ensureNotNullArgNotNullable.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "Long",
               "loc": {
                 "start": {
                   "line": 16,
@@ -186,24 +171,9 @@
                       "name": "t",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "tmp",
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 18,
-                                "program": "ensureNotNullArgNotNullable.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 21,
-                                "program": "ensureNotNullArgNotNullable.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "tmp",
                           "loc": {
                             "start": {
                               "line": 18,

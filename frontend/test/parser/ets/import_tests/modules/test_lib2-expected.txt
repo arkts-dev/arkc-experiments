@@ -157,24 +157,9 @@
                       "name": "c",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "C",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 22,
-                                "program": "test_lib2.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 23,
-                                "program": "test_lib2.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "C",
                           "loc": {
                             "start": {
                               "line": 17,

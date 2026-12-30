@@ -140,60 +140,30 @@
                       },
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Array",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 24,
-                                "program": "class_def_varargs_1.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 26,
-                                "program": "class_def_varargs_1.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Array",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 24,
+                              "program": "class_def_varargs_1.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 26,
+                              "program": "class_def_varargs_1.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "T",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 23,
-                                        "program": "class_def_varargs_1.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 24,
-                                        "program": "class_def_varargs_1.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 23,
-                                      "program": "class_def_varargs_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 24,
-                                      "program": "class_def_varargs_1.ets"
-                                    }
-                                  }
-                                },
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "T",
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -206,21 +176,21 @@
                                     "program": "class_def_varargs_1.ets"
                                   }
                                 }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 23,
-                                "program": "class_def_varargs_1.ets"
                               },
-                              "end": {
-                                "line": 17,
-                                "column": 26,
-                                "program": "class_def_varargs_1.ets"
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 23,
+                                  "program": "class_def_varargs_1.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 24,
+                                  "program": "class_def_varargs_1.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 17,
@@ -399,56 +369,41 @@
                       },
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Array",
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 28,
-                                "program": "class_def_varargs_1.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 30,
-                                "program": "class_def_varargs_1.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Array",
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 28,
+                              "program": "class_def_varargs_1.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 30,
+                              "program": "class_def_varargs_1.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "PrimitiveType",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 25,
-                                    "program": "class_def_varargs_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 28,
-                                    "program": "class_def_varargs_1.ets"
-                                  }
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "PrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 25,
+                                  "program": "class_def_varargs_1.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 28,
+                                  "program": "class_def_varargs_1.ets"
                                 }
                               }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 25,
-                                "program": "class_def_varargs_1.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 30,
-                                "program": "class_def_varargs_1.ets"
-                              }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 18,
@@ -504,60 +459,30 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Foo",
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 34,
-                          "program": "class_def_varargs_1.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 37,
-                          "program": "class_def_varargs_1.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Foo",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 34,
+                        "program": "class_def_varargs_1.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 37,
+                        "program": "class_def_varargs_1.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 38,
-                                  "program": "class_def_varargs_1.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 39,
-                                  "program": "class_def_varargs_1.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 38,
-                                "program": "class_def_varargs_1.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 39,
-                                "program": "class_def_varargs_1.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 18,
@@ -570,25 +495,25 @@
                               "program": "class_def_varargs_1.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 37,
-                          "program": "class_def_varargs_1.ets"
                         },
-                        "end": {
-                          "line": 18,
-                          "column": 40,
-                          "program": "class_def_varargs_1.ets"
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 38,
+                            "program": "class_def_varargs_1.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 39,
+                            "program": "class_def_varargs_1.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 18,
-                        "column": 34,
+                        "column": 37,
                         "program": "class_def_varargs_1.ets"
                       },
                       "end": {
@@ -687,60 +612,30 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Foo",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 23,
-                                      "program": "class_def_varargs_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 26,
-                                      "program": "class_def_varargs_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Foo",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 23,
+                                    "program": "class_def_varargs_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 26,
+                                    "program": "class_def_varargs_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "T",
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 27,
-                                              "program": "class_def_varargs_1.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 28,
-                                              "program": "class_def_varargs_1.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 19,
-                                            "column": 27,
-                                            "program": "class_def_varargs_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 19,
-                                            "column": 28,
-                                            "program": "class_def_varargs_1.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "T",
                                       "loc": {
                                         "start": {
                                           "line": 19,
@@ -753,25 +648,25 @@
                                           "program": "class_def_varargs_1.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 26,
-                                      "program": "class_def_varargs_1.ets"
                                     },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 29,
-                                      "program": "class_def_varargs_1.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 27,
+                                        "program": "class_def_varargs_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 28,
+                                        "program": "class_def_varargs_1.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 19,
-                                    "column": 23,
+                                    "column": 26,
                                     "program": "class_def_varargs_1.ets"
                                   },
                                   "end": {

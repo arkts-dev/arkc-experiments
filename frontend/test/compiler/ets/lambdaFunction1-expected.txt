@@ -1456,24 +1456,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 40,
-                                      "column": 17,
-                                      "program": "lambdaFunction1.ets"
-                                    },
-                                    "end": {
-                                      "line": 40,
-                                      "column": 18,
-                                      "program": "lambdaFunction1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 40,

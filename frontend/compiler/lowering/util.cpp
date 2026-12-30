@@ -30,7 +30,6 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
@@ -41,7 +40,6 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/variableDeclaration.h"
-#include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "util/helpers.h"
 #include "util/nodeAllocator.h"
@@ -62,9 +60,8 @@ ir::AnnotationUsage *CreateArkruntimeAnnotation(public_lib::Context *ctx, std::s
     auto *ns = ctx->AllocNode<ir::Identifier>(ArkruntimeImportName("annotation", allocator), allocator);
     auto *ident = ctx->AllocNode<ir::Identifier>(name, allocator);
     ident->SetAnnotationUsage();
-    auto *qualified = ctx->AllocNode<ir::TSQualifiedName>(ns, ident, allocator);
-    auto *part = ctx->AllocNode<ir::TypeReferencePart>(qualified, nullptr, nullptr, allocator);
-    auto *reference = ctx->AllocNode<ir::TypeReference>(part, allocator);
+    auto *reference =
+        ctx->AllocNode<ir::TypeReference>(ident, nullptr, allocator, ir::TypeReference::QualifierList(&ns, 1U));
     auto *annotation = ctx->AllocNode<ir::AnnotationUsage>(reference, allocator);
     annotation->AddModifiers(ir::ModifierFlags::ANNOTATION_USAGE);
     return annotation;

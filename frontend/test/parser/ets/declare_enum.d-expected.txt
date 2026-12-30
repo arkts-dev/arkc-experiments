@@ -22,24 +22,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "Enum",
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 1,
-                  "program": "declare_enum.d.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 1,
-                  "program": "declare_enum.d.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "Enum",
             "loc": {
               "start": {
                 "line": 16,
@@ -267,24 +252,9 @@
                       "name": "name",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 1,
-                                "program": "declare_enum.d.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 1,
-                                "program": "declare_enum.d.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -420,24 +390,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Item",
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 1,
-                      "program": "declare_enum.d.ets"
-                    },
-                    "end": {
-                      "line": 16,
-                      "column": 1,
-                      "program": "declare_enum.d.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Item",
                 "loc": {
                   "start": {
                     "line": 16,
@@ -504,24 +459,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Item",
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 1,
-                      "program": "declare_enum.d.ets"
-                    },
-                    "end": {
-                      "line": 16,
-                      "column": 1,
-                      "program": "declare_enum.d.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Item",
                 "loc": {
                   "start": {
                     "line": 16,
@@ -719,24 +659,9 @@
                       "name": "name",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 1,
-                                "program": "declare_enum.d.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 1,
-                                "program": "declare_enum.d.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -792,24 +717,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Item",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 1,
-                          "program": "declare_enum.d.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 1,
-                          "program": "declare_enum.d.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 16,
@@ -973,24 +883,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Item",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 1,
-                          "program": "declare_enum.d.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 1,
-                          "program": "declare_enum.d.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 16,
@@ -1109,24 +1004,9 @@
                   "type": "TSArrayType",
                   "elementType": {
                     "type": "TypeReference",
-                    "part": {
-                      "type": "TypeReferencePart",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "Item",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 1,
-                            "program": "declare_enum.d.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 1,
-                            "program": "declare_enum.d.ets"
-                          }
-                        }
-                      },
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Item",
                       "loc": {
                         "start": {
                           "line": 16,
@@ -1262,24 +1142,9 @@
                       "name": "e",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Item",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 1,
-                                "program": "declare_enum.d.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 1,
-                                "program": "declare_enum.d.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Item",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -1335,24 +1200,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 1,
-                          "program": "declare_enum.d.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 1,
-                          "program": "declare_enum.d.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 16,

@@ -257,24 +257,9 @@
                       "name": "a",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "func_type",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 25,
-                                "program": "functionPointerArray.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 34,
-                                "program": "functionPointerArray.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "func_type",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -330,60 +315,30 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Array",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 46,
-                          "program": "functionPointerArray.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 48,
-                          "program": "functionPointerArray.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Array",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 46,
+                        "program": "functionPointerArray.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 48,
+                        "program": "functionPointerArray.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "func_type",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 37,
-                                  "program": "functionPointerArray.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 46,
-                                  "program": "functionPointerArray.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 37,
-                                "program": "functionPointerArray.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 46,
-                                "program": "functionPointerArray.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "func_type",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -396,21 +351,21 @@
                               "program": "functionPointerArray.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 37,
-                          "program": "functionPointerArray.ets"
                         },
-                        "end": {
-                          "line": 20,
-                          "column": 48,
-                          "program": "functionPointerArray.ets"
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 37,
+                            "program": "functionPointerArray.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 46,
+                            "program": "functionPointerArray.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 20,
@@ -617,60 +572,30 @@
                             "name": "arr",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 21,
-                                      "program": "functionPointerArray.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 23,
-                                      "program": "functionPointerArray.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 21,
+                                    "program": "functionPointerArray.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 23,
+                                    "program": "functionPointerArray.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "func_type",
-                                          "loc": {
-                                            "start": {
-                                              "line": 25,
-                                              "column": 12,
-                                              "program": "functionPointerArray.ets"
-                                            },
-                                            "end": {
-                                              "line": 25,
-                                              "column": 21,
-                                              "program": "functionPointerArray.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 25,
-                                            "column": 12,
-                                            "program": "functionPointerArray.ets"
-                                          },
-                                          "end": {
-                                            "line": 25,
-                                            "column": 21,
-                                            "program": "functionPointerArray.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "func_type",
                                       "loc": {
                                         "start": {
                                           "line": 25,
@@ -683,21 +608,21 @@
                                           "program": "functionPointerArray.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 12,
-                                      "program": "functionPointerArray.ets"
                                     },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 23,
-                                      "program": "functionPointerArray.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 12,
+                                        "program": "functionPointerArray.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 21,
+                                        "program": "functionPointerArray.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -808,24 +733,9 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "func_type",
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 10,
-                                      "program": "functionPointerArray.ets"
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 19,
-                                      "program": "functionPointerArray.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "func_type",
                                 "loc": {
                                   "start": {
                                     "line": 27,
@@ -919,60 +829,30 @@
                             "name": "array",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 28,
-                                      "column": 23,
-                                      "program": "functionPointerArray.ets"
-                                    },
-                                    "end": {
-                                      "line": 28,
-                                      "column": 25,
-                                      "program": "functionPointerArray.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 23,
+                                    "program": "functionPointerArray.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 25,
+                                    "program": "functionPointerArray.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "func_type",
-                                          "loc": {
-                                            "start": {
-                                              "line": 28,
-                                              "column": 14,
-                                              "program": "functionPointerArray.ets"
-                                            },
-                                            "end": {
-                                              "line": 28,
-                                              "column": 23,
-                                              "program": "functionPointerArray.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 28,
-                                            "column": 14,
-                                            "program": "functionPointerArray.ets"
-                                          },
-                                          "end": {
-                                            "line": 28,
-                                            "column": 23,
-                                            "program": "functionPointerArray.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "func_type",
                                       "loc": {
                                         "start": {
                                           "line": 28,
@@ -985,21 +865,21 @@
                                           "program": "functionPointerArray.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 28,
-                                      "column": 14,
-                                      "program": "functionPointerArray.ets"
                                     },
-                                    "end": {
-                                      "line": 28,
-                                      "column": 25,
-                                      "program": "functionPointerArray.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 28,
+                                        "column": 14,
+                                        "program": "functionPointerArray.ets"
+                                      },
+                                      "end": {
+                                        "line": 28,
+                                        "column": 23,
+                                        "program": "functionPointerArray.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 28,

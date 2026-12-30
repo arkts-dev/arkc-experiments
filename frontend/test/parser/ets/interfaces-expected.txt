@@ -1048,24 +1048,9 @@
           "type": "TSInterfaceHeritage",
           "expression": {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "I",
-                "loc": {
-                  "start": {
-                    "line": 27,
-                    "column": 22,
-                    "program": "interfaces.ets"
-                  },
-                  "end": {
-                    "line": 27,
-                    "column": 23,
-                    "program": "interfaces.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "I",
               "loc": {
                 "start": {
                   "line": 27,
@@ -1109,24 +1094,9 @@
           "type": "TSInterfaceHeritage",
           "expression": {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "I0",
-                "loc": {
-                  "start": {
-                    "line": 27,
-                    "column": 25,
-                    "program": "interfaces.ets"
-                  },
-                  "end": {
-                    "line": 27,
-                    "column": 27,
-                    "program": "interfaces.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "I0",
               "loc": {
                 "start": {
                   "line": 27,

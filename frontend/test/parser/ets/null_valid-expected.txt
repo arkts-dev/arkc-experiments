@@ -106,24 +106,9 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 9,
-                          "program": "null_valid.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 15,
-                          "program": "null_valid.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 17,

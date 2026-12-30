@@ -147,24 +147,9 @@
                             "name": "test_class",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "ExportDefaultClass",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 19,
-                                      "program": "check_exported_default_class.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 37,
-                                      "program": "check_exported_default_class.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "ExportDefaultClass",
                                 "loc": {
                                   "start": {
                                     "line": 19,
@@ -208,24 +193,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "ExportDefaultClass",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 44,
-                                      "program": "check_exported_default_class.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 62,
-                                      "program": "check_exported_default_class.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "ExportDefaultClass",
                                 "loc": {
                                   "start": {
                                     "line": 19,

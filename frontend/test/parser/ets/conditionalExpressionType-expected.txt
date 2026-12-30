@@ -549,24 +549,9 @@
                             "name": "c",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Short",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 13,
-                                      "program": "conditionalExpressionType.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 18,
-                                      "program": "conditionalExpressionType.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Short",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -1031,24 +1016,9 @@
                             "name": "e",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Byte",
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 13,
-                                      "program": "conditionalExpressionType.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 17,
-                                      "program": "conditionalExpressionType.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Byte",
                                 "loc": {
                                   "start": {
                                     "line": 29,
@@ -1757,24 +1727,9 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Char",
-                                  "loc": {
-                                    "start": {
-                                      "line": 40,
-                                      "column": 13,
-                                      "program": "conditionalExpressionType.ets"
-                                    },
-                                    "end": {
-                                      "line": 40,
-                                      "column": 17,
-                                      "program": "conditionalExpressionType.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Char",
                                 "loc": {
                                   "start": {
                                     "line": 40,
@@ -2060,24 +2015,9 @@
                             "name": "c",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Int",
-                                  "loc": {
-                                    "start": {
-                                      "line": 44,
-                                      "column": 13,
-                                      "program": "conditionalExpressionType.ets"
-                                    },
-                                    "end": {
-                                      "line": 44,
-                                      "column": 16,
-                                      "program": "conditionalExpressionType.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Int",
                                 "loc": {
                                   "start": {
                                     "line": 44,
@@ -2802,24 +2742,9 @@
                             "name": "e",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Short",
-                                  "loc": {
-                                    "start": {
-                                      "line": 54,
-                                      "column": 13,
-                                      "program": "conditionalExpressionType.ets"
-                                    },
-                                    "end": {
-                                      "line": 54,
-                                      "column": 18,
-                                      "program": "conditionalExpressionType.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Short",
                                 "loc": {
                                   "start": {
                                     "line": 54,

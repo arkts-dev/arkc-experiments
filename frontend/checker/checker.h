@@ -371,14 +371,14 @@ public:
     // Helpers
     static std::string GetAsyncImplName(const util::StringView &name);
     static std::string GetAsyncImplName(ir::MethodDefinition *asyncMethod);
-    Type *GetReferencedTypeFromBase(Type *baseType, ir::Expression *name);
-    Type *GetReferencedTypeBase(ir::Expression *name);
+    varbinder::Variable *ResolveQualifiedTypeName(ir::TypeReference *reference);
+    Type *GetReferencedTypeBase(ir::Identifier *name);
     Type *GetTypeFromInterfaceReference(varbinder::Variable *var);
     Type *GetTypeFromTypeAliasReference(varbinder::Variable *var);
     Type *GetTypeFromClassReference(varbinder::Variable *var);
     Type *GetNormalizedType(Type *tsType);
     Type const *GetNormalizedType(Type const *tsType);
-    Type *HandleTypeAlias(ir::Expression *name, const ir::TSTypeParameterInstantiation *typeParams,
+    Type *HandleTypeAlias(ir::Identifier *name, const ir::TSTypeParameterInstantiation *typeParams,
                           ir::TSTypeAliasDeclaration *const typeAliasNode);
     checker::Type *GetElementTypeOfArray(checker::Type *type) const;
     const checker::Type *GetElementTypeOfArray(const checker::Type *type) const;
@@ -389,8 +389,8 @@ public:
     void CheckFunctionSignatureAnnotations(const ArenaVector<ir::Expression *> &params,
                                            ir::TSTypeParameterDeclaration *typeParams,
                                            ir::TypeNode *returnTypeAnnotation);
-    bool IsFixedArray(ir::TypeReferencePart *part);
-    bool IsValueArray(ir::TypeReferencePart *part);
+    bool IsFixedArray(const ir::TypeReference *reference);
+    bool IsValueArray(const ir::TypeReference *reference);
 
     template <typename T>
     void CheckAnnotations(ir::AnnotationAllowed<T> *node)
@@ -589,36 +589,6 @@ private:
     bool hasErrorChecker_ {false};
     bool isRecursive_;
     bool cleanup_ {true};
-};
-
-template <typename T>
-class RecursionPreserver final {
-public:
-    explicit RecursionPreserver(std::unordered_set<T *> &elementStack, T *element)
-        : elementStack_(elementStack), element_(element)
-    {
-        recursion_ = !elementStack_.insert(element_).second;
-    }
-
-    bool &operator*()
-    {
-        return recursion_;
-    }
-
-    ~RecursionPreserver()
-    {
-        if (!recursion_) {
-            elementStack_.erase(element_);
-        }
-    }
-
-    NO_COPY_SEMANTIC(RecursionPreserver);
-    NO_MOVE_SEMANTIC(RecursionPreserver);
-
-private:
-    std::unordered_set<T *> &elementStack_;
-    T *element_;
-    bool recursion_;
 };
 
 class InferMatchContext final {

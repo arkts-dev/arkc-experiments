@@ -98,24 +98,9 @@
                             "name": "x",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Boolean",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 11,
-                                      "program": "new_object_3.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 18,
-                                      "program": "new_object_3.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Boolean",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -159,24 +144,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Boolean",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 25,
-                                      "program": "new_object_3.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 32,
-                                      "program": "new_object_3.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Boolean",
                                 "loc": {
                                   "start": {
                                     "line": 18,

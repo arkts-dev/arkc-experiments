@@ -77,60 +77,30 @@
                       "name": "i",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "FixedArray",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 19,
-                                "program": "main_entry_point_6.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 29,
-                                "program": "main_entry_point_6.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "FixedArray",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 19,
+                              "program": "main_entry_point_6.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 29,
+                              "program": "main_entry_point_6.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "string",
-                                    "loc": {
-                                      "start": {
-                                        "line": 16,
-                                        "column": 30,
-                                        "program": "main_entry_point_6.ets"
-                                      },
-                                      "end": {
-                                        "line": 16,
-                                        "column": 36,
-                                        "program": "main_entry_point_6.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 16,
-                                      "column": 30,
-                                      "program": "main_entry_point_6.ets"
-                                    },
-                                    "end": {
-                                      "line": 16,
-                                      "column": 36,
-                                      "program": "main_entry_point_6.ets"
-                                    }
-                                  }
-                                },
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "string",
                                 "loc": {
                                   "start": {
                                     "line": 16,
@@ -143,25 +113,25 @@
                                     "program": "main_entry_point_6.ets"
                                   }
                                 }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 29,
-                                "program": "main_entry_point_6.ets"
                               },
-                              "end": {
-                                "line": 16,
-                                "column": 37,
-                                "program": "main_entry_point_6.ets"
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 30,
+                                  "program": "main_entry_point_6.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 36,
+                                  "program": "main_entry_point_6.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 16,
-                              "column": 19,
+                              "column": 29,
                               "program": "main_entry_point_6.ets"
                             },
                             "end": {

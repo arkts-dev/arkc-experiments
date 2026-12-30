@@ -191,24 +191,9 @@
           "type": "TSInterfaceHeritage",
           "expression": {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "J",
-                "loc": {
-                  "start": {
-                    "line": 20,
-                    "column": 21,
-                    "program": "override6.ets"
-                  },
-                  "end": {
-                    "line": 20,
-                    "column": 22,
-                    "program": "override6.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "J",
               "loc": {
                 "start": {
                   "line": 20,
@@ -287,24 +272,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "I",
-                  "loc": {
-                    "start": {
-                      "line": 22,
-                      "column": 20,
-                      "program": "override6.ets"
-                    },
-                    "end": {
-                      "line": 22,
-                      "column": 21,
-                      "program": "override6.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "I",
                 "loc": {
                   "start": {
                     "line": 22,

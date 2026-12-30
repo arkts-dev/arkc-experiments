@@ -21,24 +21,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "T",
-            "loc": {
-              "start": {
-                "line": 15,
-                "column": 18,
-                "program": "generic_typealias_7_neg.ets"
-              },
-              "end": {
-                "line": 15,
-                "column": 19,
-                "program": "generic_typealias_7_neg.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "T",
           "loc": {
             "start": {
               "line": 15,
@@ -223,60 +208,45 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "type_a",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 12,
-                                      "program": "generic_typealias_7_neg.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 18,
-                                      "program": "generic_typealias_7_neg.ets"
-                                    }
-                                  }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 19,
-                                          "program": "generic_typealias_7_neg.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 22,
-                                          "program": "generic_typealias_7_neg.ets"
-                                        }
-                                      }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 18,
-                                      "program": "generic_typealias_7_neg.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 23,
-                                      "program": "generic_typealias_7_neg.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "type_a",
                                 "loc": {
                                   "start": {
                                     "line": 18,
                                     "column": 12,
+                                    "program": "generic_typealias_7_neg.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 18,
+                                    "program": "generic_typealias_7_neg.ets"
+                                  }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 19,
+                                        "program": "generic_typealias_7_neg.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 22,
+                                        "program": "generic_typealias_7_neg.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 18,
                                     "program": "generic_typealias_7_neg.ets"
                                   },
                                   "end": {

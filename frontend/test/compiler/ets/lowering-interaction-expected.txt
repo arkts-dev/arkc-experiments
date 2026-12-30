@@ -196,24 +196,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "C",
-                    "loc": {
-                      "start": {
-                        "line": 19,
-                        "column": 20,
-                        "program": "lowering-interaction.ets"
-                      },
-                      "end": {
-                        "line": 19,
-                        "column": 21,
-                        "program": "lowering-interaction.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "C",
                   "loc": {
                     "start": {
                       "line": 19,
@@ -262,24 +247,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "C",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 12,
-                      "program": "lowering-interaction.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 13,
-                      "program": "lowering-interaction.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "C",
                 "loc": {
                   "start": {
                     "line": 19,
@@ -566,60 +536,30 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Array",
-                  "loc": {
-                    "start": {
-                      "line": 25,
-                      "column": 19,
-                      "program": "lowering-interaction.ets"
-                    },
-                    "end": {
-                      "line": 25,
-                      "column": 21,
-                      "program": "lowering-interaction.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Array",
+                "loc": {
+                  "start": {
+                    "line": 25,
+                    "column": 19,
+                    "program": "lowering-interaction.ets"
+                  },
+                  "end": {
+                    "line": 25,
+                    "column": 21,
+                    "program": "lowering-interaction.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "C",
-                          "loc": {
-                            "start": {
-                              "line": 25,
-                              "column": 18,
-                              "program": "lowering-interaction.ets"
-                            },
-                            "end": {
-                              "line": 25,
-                              "column": 19,
-                              "program": "lowering-interaction.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 25,
-                            "column": 18,
-                            "program": "lowering-interaction.ets"
-                          },
-                          "end": {
-                            "line": 25,
-                            "column": 19,
-                            "program": "lowering-interaction.ets"
-                          }
-                        }
-                      },
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "C",
                       "loc": {
                         "start": {
                           "line": 25,
@@ -632,21 +572,21 @@
                           "program": "lowering-interaction.ets"
                         }
                       }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 25,
-                      "column": 18,
-                      "program": "lowering-interaction.ets"
                     },
-                    "end": {
-                      "line": 25,
-                      "column": 21,
-                      "program": "lowering-interaction.ets"
+                    "loc": {
+                      "start": {
+                        "line": 25,
+                        "column": 18,
+                        "program": "lowering-interaction.ets"
+                      },
+                      "end": {
+                        "line": 25,
+                        "column": 19,
+                        "program": "lowering-interaction.ets"
+                      }
                     }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 25,
@@ -741,60 +681,30 @@
                       "name": "base",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Array",
-                            "loc": {
-                              "start": {
-                                "line": 27,
-                                "column": 23,
-                                "program": "lowering-interaction.ets"
-                              },
-                              "end": {
-                                "line": 27,
-                                "column": 25,
-                                "program": "lowering-interaction.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Array",
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 23,
+                              "program": "lowering-interaction.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 25,
+                              "program": "lowering-interaction.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "C",
-                                    "loc": {
-                                      "start": {
-                                        "line": 27,
-                                        "column": 22,
-                                        "program": "lowering-interaction.ets"
-                                      },
-                                      "end": {
-                                        "line": 27,
-                                        "column": 23,
-                                        "program": "lowering-interaction.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 22,
-                                      "program": "lowering-interaction.ets"
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 23,
-                                      "program": "lowering-interaction.ets"
-                                    }
-                                  }
-                                },
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "C",
                                 "loc": {
                                   "start": {
                                     "line": 27,
@@ -807,21 +717,21 @@
                                     "program": "lowering-interaction.ets"
                                   }
                                 }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 27,
-                                "column": 22,
-                                "program": "lowering-interaction.ets"
                               },
-                              "end": {
-                                "line": 27,
-                                "column": 25,
-                                "program": "lowering-interaction.ets"
+                              "loc": {
+                                "start": {
+                                  "line": 27,
+                                  "column": 22,
+                                  "program": "lowering-interaction.ets"
+                                },
+                                "end": {
+                                  "line": 27,
+                                  "column": 23,
+                                  "program": "lowering-interaction.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 27,
@@ -1076,24 +986,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "IR",
-                      "loc": {
-                        "start": {
-                          "line": 31,
-                          "column": 11,
-                          "program": "lowering-interaction.ets"
-                        },
-                        "end": {
-                          "line": 31,
-                          "column": 13,
-                          "program": "lowering-interaction.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "IR",
                     "loc": {
                       "start": {
                         "line": 31,

@@ -266,60 +266,45 @@
                             "name": "r",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Promise",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 12,
-                                      "program": "launch_function_returning_void.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 19,
-                                      "program": "launch_function_returning_void.ets"
-                                    }
-                                  }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 21,
-                                          "column": 20,
-                                          "program": "launch_function_returning_void.ets"
-                                        },
-                                        "end": {
-                                          "line": 21,
-                                          "column": 24,
-                                          "program": "launch_function_returning_void.ets"
-                                        }
-                                      }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 19,
-                                      "program": "launch_function_returning_void.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 25,
-                                      "program": "launch_function_returning_void.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Promise",
                                 "loc": {
                                   "start": {
                                     "line": 21,
                                     "column": 12,
+                                    "program": "launch_function_returning_void.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 19,
+                                    "program": "launch_function_returning_void.ets"
+                                  }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 20,
+                                        "program": "launch_function_returning_void.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 24,
+                                        "program": "launch_function_returning_void.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 19,
                                     "program": "launch_function_returning_void.ets"
                                   },
                                   "end": {

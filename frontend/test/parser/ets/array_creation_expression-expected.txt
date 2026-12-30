@@ -49,24 +49,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 8,
-                      "program": "array_creation_expression.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 14,
-                      "program": "array_creation_expression.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "number",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -133,24 +118,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "loc": {
-                    "start": {
-                      "line": 18,
-                      "column": 8,
-                      "program": "array_creation_expression.ets"
-                    },
-                    "end": {
-                      "line": 18,
-                      "column": 14,
-                      "program": "array_creation_expression.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "number",
                 "loc": {
                   "start": {
                     "line": 18,
@@ -714,24 +684,9 @@
                                 "types": [
                                   {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "T",
-                                        "loc": {
-                                          "start": {
-                                            "line": 25,
-                                            "column": 26,
-                                            "program": "array_creation_expression.ets"
-                                          },
-                                          "end": {
-                                            "line": 25,
-                                            "column": 27,
-                                            "program": "array_creation_expression.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "T",
                                       "loc": {
                                         "start": {
                                           "line": 25,
@@ -920,63 +875,33 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Array",
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 34,
-                      "program": "array_creation_expression.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 36,
-                      "program": "array_creation_expression.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Array",
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 34,
+                    "program": "array_creation_expression.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 36,
+                    "program": "array_creation_expression.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "UnionType",
-                      "types": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 27,
-                                  "column": 20,
-                                  "program": "array_creation_expression.ets"
-                                },
-                                "end": {
-                                  "line": 27,
-                                  "column": 21,
-                                  "program": "array_creation_expression.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 27,
-                                "column": 20,
-                                "program": "array_creation_expression.ets"
-                              },
-                              "end": {
-                                "line": 27,
-                                "column": 21,
-                                "program": "array_creation_expression.ets"
-                              }
-                            }
-                          },
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "UnionType",
+                    "types": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 27,
@@ -990,49 +915,49 @@
                             }
                           }
                         },
-                        {
-                          "type": "UndefinedType",
-                          "loc": {
-                            "start": {
-                              "line": 27,
-                              "column": 24,
-                              "program": "array_creation_expression.ets"
-                            },
-                            "end": {
-                              "line": 27,
-                              "column": 33,
-                              "program": "array_creation_expression.ets"
-                            }
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 20,
+                            "program": "array_creation_expression.ets"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 21,
+                            "program": "array_creation_expression.ets"
                           }
                         }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 27,
-                          "column": 19,
-                          "program": "array_creation_expression.ets"
-                        },
-                        "end": {
-                          "line": 27,
-                          "column": 33,
-                          "program": "array_creation_expression.ets"
+                      },
+                      {
+                        "type": "UndefinedType",
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 24,
+                            "program": "array_creation_expression.ets"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 33,
+                            "program": "array_creation_expression.ets"
+                          }
                         }
                       }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 19,
-                      "program": "array_creation_expression.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 36,
-                      "program": "array_creation_expression.ets"
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 27,
+                        "column": 19,
+                        "program": "array_creation_expression.ets"
+                      },
+                      "end": {
+                        "line": 27,
+                        "column": 33,
+                        "program": "array_creation_expression.ets"
+                      }
                     }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 27,
@@ -1352,24 +1277,9 @@
                               "params": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "string",
-                                      "loc": {
-                                        "start": {
-                                          "line": 32,
-                                          "column": 17,
-                                          "program": "array_creation_expression.ets"
-                                        },
-                                        "end": {
-                                          "line": 32,
-                                          "column": 23,
-                                          "program": "array_creation_expression.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "string",
                                     "loc": {
                                       "start": {
                                         "line": 32,
@@ -1563,24 +1473,9 @@
                               "params": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "loc": {
-                                        "start": {
-                                          "line": 33,
-                                          "column": 17,
-                                          "program": "array_creation_expression.ets"
-                                        },
-                                        "end": {
-                                          "line": 33,
-                                          "column": 23,
-                                          "program": "array_creation_expression.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "number",
                                     "loc": {
                                       "start": {
                                         "line": 33,
@@ -1774,24 +1669,9 @@
                               "params": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 34,
-                                          "column": 17,
-                                          "program": "array_creation_expression.ets"
-                                        },
-                                        "end": {
-                                          "line": 34,
-                                          "column": 20,
-                                          "program": "array_creation_expression.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Int",
                                     "loc": {
                                       "start": {
                                         "line": 34,
@@ -1966,24 +1846,9 @@
                                 "type": "NewClassInstanceExpression",
                                 "typeReference": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Point",
-                                      "loc": {
-                                        "start": {
-                                          "line": 35,
-                                          "column": 30,
-                                          "program": "array_creation_expression.ets"
-                                        },
-                                        "end": {
-                                          "line": 35,
-                                          "column": 35,
-                                          "program": "array_creation_expression.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Point",
                                     "loc": {
                                       "start": {
                                         "line": 35,
@@ -2031,24 +1896,9 @@
                               "params": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Point",
-                                      "loc": {
-                                        "start": {
-                                          "line": 35,
-                                          "column": 17,
-                                          "program": "array_creation_expression.ets"
-                                        },
-                                        "end": {
-                                          "line": 35,
-                                          "column": 22,
-                                          "program": "array_creation_expression.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Point",
                                     "loc": {
                                       "start": {
                                         "line": 35,
@@ -2223,60 +2073,30 @@
                                 "type": "NewClassInstanceExpression",
                                 "typeReference": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "ListTest",
-                                      "loc": {
-                                        "start": {
-                                          "line": 36,
-                                          "column": 40,
-                                          "program": "array_creation_expression.ets"
-                                        },
-                                        "end": {
-                                          "line": 36,
-                                          "column": 48,
-                                          "program": "array_creation_expression.ets"
-                                        }
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "ListTest",
+                                    "loc": {
+                                      "start": {
+                                        "line": 36,
+                                        "column": 40,
+                                        "program": "array_creation_expression.ets"
+                                      },
+                                      "end": {
+                                        "line": 36,
+                                        "column": 48,
+                                        "program": "array_creation_expression.ets"
                                       }
-                                    },
-                                    "typeParams": {
-                                      "type": "TSTypeParameterInstantiation",
-                                      "params": [
-                                        {
-                                          "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "Point",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 36,
-                                                  "column": 49,
-                                                  "program": "array_creation_expression.ets"
-                                                },
-                                                "end": {
-                                                  "line": 36,
-                                                  "column": 54,
-                                                  "program": "array_creation_expression.ets"
-                                                }
-                                              }
-                                            },
-                                            "loc": {
-                                              "start": {
-                                                "line": 36,
-                                                "column": 49,
-                                                "program": "array_creation_expression.ets"
-                                              },
-                                              "end": {
-                                                "line": 36,
-                                                "column": 54,
-                                                "program": "array_creation_expression.ets"
-                                              }
-                                            }
-                                          },
+                                    }
+                                  },
+                                  "typeArguments": {
+                                    "type": "TSTypeParameterInstantiation",
+                                    "params": [
+                                      {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Point",
                                           "loc": {
                                             "start": {
                                               "line": 36,
@@ -2289,25 +2109,25 @@
                                               "program": "array_creation_expression.ets"
                                             }
                                           }
-                                        }
-                                      ],
-                                      "loc": {
-                                        "start": {
-                                          "line": 36,
-                                          "column": 48,
-                                          "program": "array_creation_expression.ets"
                                         },
-                                        "end": {
-                                          "line": 36,
-                                          "column": 55,
-                                          "program": "array_creation_expression.ets"
+                                        "loc": {
+                                          "start": {
+                                            "line": 36,
+                                            "column": 49,
+                                            "program": "array_creation_expression.ets"
+                                          },
+                                          "end": {
+                                            "line": 36,
+                                            "column": 54,
+                                            "program": "array_creation_expression.ets"
+                                          }
                                         }
                                       }
-                                    },
+                                    ],
                                     "loc": {
                                       "start": {
                                         "line": 36,
-                                        "column": 40,
+                                        "column": 48,
                                         "program": "array_creation_expression.ets"
                                       },
                                       "end": {
@@ -2351,60 +2171,30 @@
                               "params": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "ListTest",
-                                      "loc": {
-                                        "start": {
-                                          "line": 36,
-                                          "column": 17,
-                                          "program": "array_creation_expression.ets"
-                                        },
-                                        "end": {
-                                          "line": 36,
-                                          "column": 25,
-                                          "program": "array_creation_expression.ets"
-                                        }
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "ListTest",
+                                    "loc": {
+                                      "start": {
+                                        "line": 36,
+                                        "column": 17,
+                                        "program": "array_creation_expression.ets"
+                                      },
+                                      "end": {
+                                        "line": 36,
+                                        "column": 25,
+                                        "program": "array_creation_expression.ets"
                                       }
-                                    },
-                                    "typeParams": {
-                                      "type": "TSTypeParameterInstantiation",
-                                      "params": [
-                                        {
-                                          "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "Point",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 36,
-                                                  "column": 26,
-                                                  "program": "array_creation_expression.ets"
-                                                },
-                                                "end": {
-                                                  "line": 36,
-                                                  "column": 31,
-                                                  "program": "array_creation_expression.ets"
-                                                }
-                                              }
-                                            },
-                                            "loc": {
-                                              "start": {
-                                                "line": 36,
-                                                "column": 26,
-                                                "program": "array_creation_expression.ets"
-                                              },
-                                              "end": {
-                                                "line": 36,
-                                                "column": 31,
-                                                "program": "array_creation_expression.ets"
-                                              }
-                                            }
-                                          },
+                                    }
+                                  },
+                                  "typeArguments": {
+                                    "type": "TSTypeParameterInstantiation",
+                                    "params": [
+                                      {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Point",
                                           "loc": {
                                             "start": {
                                               "line": 36,
@@ -2417,25 +2207,25 @@
                                               "program": "array_creation_expression.ets"
                                             }
                                           }
-                                        }
-                                      ],
-                                      "loc": {
-                                        "start": {
-                                          "line": 36,
-                                          "column": 25,
-                                          "program": "array_creation_expression.ets"
                                         },
-                                        "end": {
-                                          "line": 36,
-                                          "column": 32,
-                                          "program": "array_creation_expression.ets"
+                                        "loc": {
+                                          "start": {
+                                            "line": 36,
+                                            "column": 26,
+                                            "program": "array_creation_expression.ets"
+                                          },
+                                          "end": {
+                                            "line": 36,
+                                            "column": 31,
+                                            "program": "array_creation_expression.ets"
+                                          }
                                         }
                                       }
-                                    },
+                                    ],
                                     "loc": {
                                       "start": {
                                         "line": 36,
-                                        "column": 17,
+                                        "column": 25,
                                         "program": "array_creation_expression.ets"
                                       },
                                       "end": {

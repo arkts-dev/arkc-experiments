@@ -130,24 +130,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "First",
-            "loc": {
-              "start": {
-                "line": 17,
-                "column": 15,
-                "program": "test-type-alias-call6.ets"
-              },
-              "end": {
-                "line": 17,
-                "column": 20,
-                "program": "test-type-alias-call6.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "First",
           "loc": {
             "start": {
               "line": 17,
@@ -210,24 +195,9 @@
         "types": [
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "First",
-                "loc": {
-                  "start": {
-                    "line": 18,
-                    "column": 14,
-                    "program": "test-type-alias-call6.ets"
-                  },
-                  "end": {
-                    "line": 18,
-                    "column": 19,
-                    "program": "test-type-alias-call6.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "First",
               "loc": {
                 "start": {
                   "line": 18,
@@ -256,24 +226,9 @@
           },
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "Second",
-                "loc": {
-                  "start": {
-                    "line": 18,
-                    "column": 22,
-                    "program": "test-type-alias-call6.ets"
-                  },
-                  "end": {
-                    "line": 18,
-                    "column": 28,
-                    "program": "test-type-alias-call6.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "Second",
               "loc": {
                 "start": {
                   "line": 18,
@@ -347,24 +302,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "Third",
-            "loc": {
-              "start": {
-                "line": 19,
-                "column": 17,
-                "program": "test-type-alias-call6.ets"
-              },
-              "end": {
-                "line": 19,
-                "column": 22,
-                "program": "test-type-alias-call6.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "Third",
           "loc": {
             "start": {
               "line": 19,
@@ -582,24 +522,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Callback",
-                  "loc": {
-                    "start": {
-                      "line": 22,
-                      "column": 22,
-                      "program": "test-type-alias-call6.ets"
-                    },
-                    "end": {
-                      "line": 22,
-                      "column": 30,
-                      "program": "test-type-alias-call6.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Callback",
                 "loc": {
                   "start": {
                     "line": 22,

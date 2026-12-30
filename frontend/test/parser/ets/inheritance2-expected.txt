@@ -173,24 +173,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 17,
-                  "column": 17,
-                  "program": "inheritance2.ets"
-                },
-                "end": {
-                  "line": 17,
-                  "column": 18,
-                  "program": "inheritance2.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 17,
@@ -369,24 +354,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "B",
-              "loc": {
-                "start": {
-                  "line": 18,
-                  "column": 17,
-                  "program": "inheritance2.ets"
-                },
-                "end": {
-                  "line": 18,
-                  "column": 18,
-                  "program": "inheritance2.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "B",
             "loc": {
               "start": {
                 "line": 18,
@@ -565,24 +535,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "C",
-              "loc": {
-                "start": {
-                  "line": 19,
-                  "column": 17,
-                  "program": "inheritance2.ets"
-                },
-                "end": {
-                  "line": 19,
-                  "column": 18,
-                  "program": "inheritance2.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "C",
             "loc": {
               "start": {
                 "line": 19,
@@ -837,24 +792,9 @@
                             "name": "d",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "D",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 13,
-                                      "program": "inheritance2.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 14,
-                                      "program": "inheritance2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "D",
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -898,24 +838,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "D",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 21,
-                                      "program": "inheritance2.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 22,
-                                      "program": "inheritance2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "D",
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -994,24 +919,9 @@
                             "name": "c",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "C",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 13,
-                                      "program": "inheritance2.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 14,
-                                      "program": "inheritance2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "C",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -1105,24 +1015,9 @@
                             "name": "b",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "B",
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 13,
-                                      "program": "inheritance2.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 14,
-                                      "program": "inheritance2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "B",
                                 "loc": {
                                   "start": {
                                     "line": 24,
@@ -1216,24 +1111,9 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 13,
-                                      "program": "inheritance2.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 14,
-                                      "program": "inheritance2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -1327,24 +1207,9 @@
                             "name": "o",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 13,
-                                      "program": "inheritance2.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 19,
-                                      "program": "inheritance2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 26,

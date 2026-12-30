@@ -21,24 +21,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "String",
-            "loc": {
-              "start": {
-                "line": 16,
-                "column": 13,
-                "program": "test_type_alias8.ets"
-              },
-              "end": {
-                "line": 16,
-                "column": 19,
-                "program": "test_type_alias8.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "String",
           "loc": {
             "start": {
               "line": 16,
@@ -154,24 +139,9 @@
                       "name": "n",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 17,
-                                "program": "test_type_alias8.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 23,
-                                "program": "test_type_alias8.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 18,
@@ -350,24 +320,9 @@
                       "name": "n",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "name",
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 17,
-                                "program": "test_type_alias8.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 21,
-                                "program": "test_type_alias8.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "name",
                           "loc": {
                             "start": {
                               "line": 21,
@@ -567,24 +522,9 @@
                             "name": "x",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "name",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 12,
-                                      "program": "test_type_alias8.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 16,
-                                      "program": "test_type_alias8.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "name",
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -678,24 +618,9 @@
                             "name": "y",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "String",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 12,
-                                      "program": "test_type_alias8.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 18,
-                                      "program": "test_type_alias8.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "String",
                                 "loc": {
                                   "start": {
                                     "line": 26,

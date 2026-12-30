@@ -125,24 +125,9 @@
                       "name": "t",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 9,
-                                "program": "override12.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 10,
-                                "program": "override12.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -198,24 +183,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "T",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 13,
-                          "program": "override12.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 14,
-                          "program": "override12.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "T",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -384,24 +354,9 @@
                       "name": "t",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 10,
-                                "program": "override12.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 11,
-                                "program": "override12.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 18,
@@ -457,24 +412,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "T",
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 14,
-                          "program": "override12.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 15,
-                          "program": "override12.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "T",
                     "loc": {
                       "start": {
                         "line": 18,
@@ -739,60 +679,30 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 21,
-                  "column": 17,
-                  "program": "override12.ets"
-                },
-                "end": {
-                  "line": 21,
-                  "column": 18,
-                  "program": "override12.ets"
-                }
+          "name": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 21,
+                "column": 17,
+                "program": "override12.ets"
+              },
+              "end": {
+                "line": 21,
+                "column": 18,
+                "program": "override12.ets"
               }
-            },
-            "typeParams": {
-              "type": "TSTypeParameterInstantiation",
-              "params": [
-                {
-                  "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 21,
-                          "column": 19,
-                          "program": "override12.ets"
-                        },
-                        "end": {
-                          "line": 21,
-                          "column": 25,
-                          "program": "override12.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 21,
-                        "column": 19,
-                        "program": "override12.ets"
-                      },
-                      "end": {
-                        "line": 21,
-                        "column": 25,
-                        "program": "override12.ets"
-                      }
-                    }
-                  },
+            }
+          },
+          "typeArguments": {
+            "type": "TSTypeParameterInstantiation",
+            "params": [
+              {
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Object",
                   "loc": {
                     "start": {
                       "line": 21,
@@ -805,25 +715,25 @@
                       "program": "override12.ets"
                     }
                   }
-                }
-              ],
-              "loc": {
-                "start": {
-                  "line": 21,
-                  "column": 18,
-                  "program": "override12.ets"
                 },
-                "end": {
-                  "line": 21,
-                  "column": 26,
-                  "program": "override12.ets"
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 19,
+                    "program": "override12.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 25,
+                    "program": "override12.ets"
+                  }
                 }
               }
-            },
+            ],
             "loc": {
               "start": {
                 "line": 21,
-                "column": 17,
+                "column": 18,
                 "program": "override12.ets"
               },
               "end": {
@@ -902,24 +812,9 @@
                       "name": "t",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Object",
-                            "loc": {
-                              "start": {
-                                "line": 22,
-                                "column": 18,
-                                "program": "override12.ets"
-                              },
-                              "end": {
-                                "line": 22,
-                                "column": 24,
-                                "program": "override12.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Object",
                           "loc": {
                             "start": {
                               "line": 22,
@@ -975,24 +870,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 27,
-                          "program": "override12.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 33,
-                          "program": "override12.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 22,
@@ -1161,24 +1041,9 @@
                       "name": "t",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Object",
-                            "loc": {
-                              "start": {
-                                "line": 25,
-                                "column": 19,
-                                "program": "override12.ets"
-                              },
-                              "end": {
-                                "line": 25,
-                                "column": 25,
-                                "program": "override12.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Object",
                           "loc": {
                             "start": {
                               "line": 25,
@@ -1234,24 +1099,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 25,
-                          "column": 28,
-                          "program": "override12.ets"
-                        },
-                        "end": {
-                          "line": 25,
-                          "column": 34,
-                          "program": "override12.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 25,

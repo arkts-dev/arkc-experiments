@@ -412,24 +412,9 @@
           "type": "TSInterfaceHeritage",
           "expression": {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "I1",
-                "loc": {
-                  "start": {
-                    "line": 20,
-                    "column": 22,
-                    "program": "interface_method_default_body.ets"
-                  },
-                  "end": {
-                    "line": 20,
-                    "column": 24,
-                    "program": "interface_method_default_body.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "I1",
               "loc": {
                 "start": {
                   "line": 20,
@@ -508,24 +493,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "I2",
-                  "loc": {
-                    "start": {
-                      "line": 25,
-                      "column": 20,
-                      "program": "interface_method_default_body.ets"
-                    },
-                    "end": {
-                      "line": 25,
-                      "column": 22,
-                      "program": "interface_method_default_body.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "I2",
                 "loc": {
                   "start": {
                     "line": 25,

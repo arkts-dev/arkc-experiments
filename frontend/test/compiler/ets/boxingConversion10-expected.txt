@@ -102,24 +102,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Double",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 8,
-                      "program": "boxingConversion10.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 14,
-                      "program": "boxingConversion10.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Double",
                 "loc": {
                   "start": {
                     "line": 17,

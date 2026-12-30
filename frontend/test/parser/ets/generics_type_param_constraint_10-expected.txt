@@ -77,24 +77,9 @@
                       "name": "x",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 42,
-                                "program": "generics_type_param_constraint_10.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 43,
-                                "program": "generics_type_param_constraint_10.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -150,24 +135,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "T",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 46,
-                          "program": "generics_type_param_constraint_10.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 47,
-                          "program": "generics_type_param_constraint_10.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "T",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -217,60 +187,30 @@
                       },
                       "constraint": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Comparable",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 24,
-                                "program": "generics_type_param_constraint_10.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 34,
-                                "program": "generics_type_param_constraint_10.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Comparable",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 24,
+                              "program": "generics_type_param_constraint_10.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 34,
+                              "program": "generics_type_param_constraint_10.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "T",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 35,
-                                        "program": "generics_type_param_constraint_10.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 36,
-                                        "program": "generics_type_param_constraint_10.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 35,
-                                      "program": "generics_type_param_constraint_10.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 36,
-                                      "program": "generics_type_param_constraint_10.ets"
-                                    }
-                                  }
-                                },
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "T",
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -283,25 +223,25 @@
                                     "program": "generics_type_param_constraint_10.ets"
                                   }
                                 }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 34,
-                                "program": "generics_type_param_constraint_10.ets"
                               },
-                              "end": {
-                                "line": 17,
-                                "column": 38,
-                                "program": "generics_type_param_constraint_10.ets"
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 35,
+                                  "program": "generics_type_param_constraint_10.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 36,
+                                  "program": "generics_type_param_constraint_10.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 17,
-                              "column": 24,
+                              "column": 34,
                               "program": "generics_type_param_constraint_10.ets"
                             },
                             "end": {
@@ -548,24 +488,9 @@
                           "params": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "string",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 9,
-                                      "program": "generics_type_param_constraint_10.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 15,
-                                      "program": "generics_type_param_constraint_10.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "string",
                                 "loc": {
                                   "start": {
                                     "line": 22,

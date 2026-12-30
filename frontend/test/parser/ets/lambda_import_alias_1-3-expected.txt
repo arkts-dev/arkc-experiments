@@ -223,24 +223,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "A",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 28,
-                          "program": "lambda_import_alias_1-3.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 29,
-                          "program": "lambda_import_alias_1-3.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "A",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -276,24 +261,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "A",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 43,
-                                  "program": "lambda_import_alias_1-3.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 44,
-                                  "program": "lambda_import_alias_1-3.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "A",
                             "loc": {
                               "start": {
                                 "line": 17,

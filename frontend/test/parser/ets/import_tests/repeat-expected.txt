@@ -215,24 +215,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "string",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 12,
-                          "program": "repeat.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 18,
-                          "program": "repeat.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "string",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -340,24 +325,9 @@
                           "name": "name",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "string",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 12,
-                                    "program": "repeat.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 18,
-                                    "program": "repeat.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "string",
                               "loc": {
                                 "start": {
                                   "line": 20,

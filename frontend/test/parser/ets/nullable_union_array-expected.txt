@@ -98,63 +98,33 @@
                             "name": "values",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 34,
-                                      "program": "nullable_union_array.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 36,
-                                      "program": "nullable_union_array.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 34,
+                                    "program": "nullable_union_array.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 36,
+                                    "program": "nullable_union_array.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "UnionType",
-                                      "types": [
-                                        {
-                                          "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "string",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 17,
-                                                  "column": 18,
-                                                  "program": "nullable_union_array.ets"
-                                                },
-                                                "end": {
-                                                  "line": 17,
-                                                  "column": 24,
-                                                  "program": "nullable_union_array.ets"
-                                                }
-                                              }
-                                            },
-                                            "loc": {
-                                              "start": {
-                                                "line": 17,
-                                                "column": 18,
-                                                "program": "nullable_union_array.ets"
-                                              },
-                                              "end": {
-                                                "line": 17,
-                                                "column": 24,
-                                                "program": "nullable_union_array.ets"
-                                              }
-                                            }
-                                          },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "UnionType",
+                                    "types": [
+                                      {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "string",
                                           "loc": {
                                             "start": {
                                               "line": 17,
@@ -168,39 +138,24 @@
                                             }
                                           }
                                         },
-                                        {
-                                          "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "Int",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 17,
-                                                  "column": 25,
-                                                  "program": "nullable_union_array.ets"
-                                                },
-                                                "end": {
-                                                  "line": 17,
-                                                  "column": 28,
-                                                  "program": "nullable_union_array.ets"
-                                                }
-                                              }
-                                            },
-                                            "loc": {
-                                              "start": {
-                                                "line": 17,
-                                                "column": 25,
-                                                "program": "nullable_union_array.ets"
-                                              },
-                                              "end": {
-                                                "line": 17,
-                                                "column": 28,
-                                                "program": "nullable_union_array.ets"
-                                              }
-                                            }
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 18,
+                                            "program": "nullable_union_array.ets"
                                           },
+                                          "end": {
+                                            "line": 17,
+                                            "column": 24,
+                                            "program": "nullable_union_array.ets"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Int",
                                           "loc": {
                                             "start": {
                                               "line": 17,
@@ -214,49 +169,49 @@
                                             }
                                           }
                                         },
-                                        {
-                                          "type": "NullType",
-                                          "loc": {
-                                            "start": {
-                                              "line": 17,
-                                              "column": 29,
-                                              "program": "nullable_union_array.ets"
-                                            },
-                                            "end": {
-                                              "line": 17,
-                                              "column": 33,
-                                              "program": "nullable_union_array.ets"
-                                            }
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 25,
+                                            "program": "nullable_union_array.ets"
+                                          },
+                                          "end": {
+                                            "line": 17,
+                                            "column": 28,
+                                            "program": "nullable_union_array.ets"
                                           }
                                         }
-                                      ],
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 17,
-                                          "program": "nullable_union_array.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 33,
-                                          "program": "nullable_union_array.ets"
+                                      },
+                                      {
+                                        "type": "NullType",
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 29,
+                                            "program": "nullable_union_array.ets"
+                                          },
+                                          "end": {
+                                            "line": 17,
+                                            "column": 33,
+                                            "program": "nullable_union_array.ets"
+                                          }
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 17,
-                                      "program": "nullable_union_array.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 36,
-                                      "program": "nullable_union_array.ets"
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 17,
+                                        "program": "nullable_union_array.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 33,
+                                        "program": "nullable_union_array.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 17,

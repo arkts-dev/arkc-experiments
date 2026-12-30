@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "ir/ets/typeReferencePart.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/ets/typeReference.h"
 #include "ir/ts/tsClassImplements.h"
@@ -138,6 +137,6 @@ Identifier *AnnotationDeclaration::GetBaseName() const
     if (Expr()->IsIdentifier()) {
         return AsMutable<AnnotationDeclaration>()->expr_->AsIdentifier();
     }
-    return expr_->AsTypeReference()->Part()->GetIdent();
+    return expr_->AsTypeReference()->TargetName();
 }
 }  // namespace ark::es2panda::ir

@@ -186,24 +186,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "SameInterface",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 27,
-                      "program": "import_interface_test.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 40,
-                      "program": "import_interface_test.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "SameInterface",
                 "loc": {
                   "start": {
                     "line": 19,
@@ -621,24 +606,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "MyClass",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 26,
-                                      "program": "import_interface_test.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 33,
-                                      "program": "import_interface_test.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "MyClass",
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -732,24 +702,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "MyClass2",
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 26,
-                                      "program": "import_interface_test.ets"
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 34,
-                                      "program": "import_interface_test.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "MyClass2",
                                 "loc": {
                                   "start": {
                                     "line": 27,

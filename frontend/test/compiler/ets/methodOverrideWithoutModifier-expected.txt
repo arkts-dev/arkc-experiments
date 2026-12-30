@@ -291,24 +291,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 22,
-                  "column": 17,
-                  "program": "methodOverrideWithoutModifier.ets"
-                },
-                "end": {
-                  "line": 22,
-                  "column": 18,
-                  "program": "methodOverrideWithoutModifier.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 22,

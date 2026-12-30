@@ -162,42 +162,10 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "TSQualifiedName",
-                                  "left": {
-                                    "type": "Identifier",
-                                    "name": "Time",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 19,
-                                        "program": "class_instance_import_alias.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 23,
-                                        "program": "class_instance_import_alias.ets"
-                                      }
-                                    }
-                                  },
-                                  "right": {
-                                    "type": "Identifier",
-                                    "name": "Chrono",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 24,
-                                        "program": "class_instance_import_alias.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 30,
-                                        "program": "class_instance_import_alias.ets"
-                                      }
-                                    }
-                                  },
+                              "qualifiers": [
+                                {
+                                  "type": "Identifier",
+                                  "name": "Time",
                                   "loc": {
                                     "start": {
                                       "line": 19,
@@ -206,15 +174,19 @@
                                     },
                                     "end": {
                                       "line": 19,
-                                      "column": 30,
+                                      "column": 23,
                                       "program": "class_instance_import_alias.ets"
                                     }
                                   }
-                                },
+                                }
+                              ],
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Chrono",
                                 "loc": {
                                   "start": {
                                     "line": 19,
-                                    "column": 19,
+                                    "column": 24,
                                     "program": "class_instance_import_alias.ets"
                                   },
                                   "end": {

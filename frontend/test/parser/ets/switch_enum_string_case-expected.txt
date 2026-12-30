@@ -22,24 +22,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "Enum",
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 1,
-                  "program": "switch_enum_string_case.ets"
-                },
-                "end": {
-                  "line": 20,
-                  "column": 1,
-                  "program": "switch_enum_string_case.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "Enum",
             "loc": {
               "start": {
                 "line": 20,
@@ -94,24 +79,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "String",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "String",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -355,24 +325,9 @@
                       "name": "value",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -432,24 +387,9 @@
                       "name": "name",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -757,24 +697,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Item",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 1,
-                        "program": "switch_enum_string_case.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 1,
-                        "program": "switch_enum_string_case.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Item",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -872,24 +797,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Item",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Item",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -952,24 +862,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Item",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 1,
-                        "program": "switch_enum_string_case.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 1,
-                        "program": "switch_enum_string_case.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Item",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -1067,24 +962,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Item",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Item",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -1147,24 +1027,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Item",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 1,
-                        "program": "switch_enum_string_case.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 1,
-                        "program": "switch_enum_string_case.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Item",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -1262,24 +1127,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Item",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 1,
-                      "program": "switch_enum_string_case.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Item",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -1512,24 +1362,9 @@
               "type": "TSArrayType",
               "elementType": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Item",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 1,
-                        "program": "switch_enum_string_case.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 1,
-                        "program": "switch_enum_string_case.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Item",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -1633,24 +1468,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -1851,24 +1671,9 @@
                       "name": "name",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -1924,24 +1729,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Item",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -2513,24 +2303,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "IllegalArgumentError",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 1,
-                                  "program": "switch_enum_string_case.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 1,
-                                  "program": "switch_enum_string_case.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "IllegalArgumentError",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -2741,24 +2516,9 @@
                       "name": "value",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -2814,24 +2574,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Item",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Item",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -3403,24 +3148,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Error",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 1,
-                                  "program": "switch_enum_string_case.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 1,
-                                  "program": "switch_enum_string_case.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Error",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -3628,24 +3358,9 @@
                   "type": "TSArrayType",
                   "elementType": {
                     "type": "TypeReference",
-                    "part": {
-                      "type": "TypeReferencePart",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "Item",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 1,
-                            "program": "switch_enum_string_case.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 1,
-                            "program": "switch_enum_string_case.ets"
-                          }
-                        }
-                      },
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Item",
                       "loc": {
                         "start": {
                           "line": 20,
@@ -3976,24 +3691,9 @@
                       "name": "e",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Item",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 1,
-                                "program": "switch_enum_string_case.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Item",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -4049,24 +3749,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 1,
-                          "program": "switch_enum_string_case.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 20,

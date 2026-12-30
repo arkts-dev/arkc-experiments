@@ -71,24 +71,9 @@
         ],
         "returnType": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "Value",
-              "loc": {
-                "start": {
-                  "line": 15,
-                  "column": 48,
-                  "program": "generic_typealias_9.ets"
-                },
-                "end": {
-                  "line": 15,
-                  "column": 53,
-                  "program": "generic_typealias_9.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "Value",
             "loc": {
               "start": {
                 "line": 15,
@@ -286,60 +271,30 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "AnimationRange",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 12,
-                                      "program": "generic_typealias_9.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 26,
-                                      "program": "generic_typealias_9.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "AnimationRange",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 12,
+                                    "program": "generic_typealias_9.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 26,
+                                    "program": "generic_typealias_9.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Int",
-                                          "loc": {
-                                            "start": {
-                                              "line": 18,
-                                              "column": 27,
-                                              "program": "generic_typealias_9.ets"
-                                            },
-                                            "end": {
-                                              "line": 18,
-                                              "column": 30,
-                                              "program": "generic_typealias_9.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 18,
-                                            "column": 27,
-                                            "program": "generic_typealias_9.ets"
-                                          },
-                                          "end": {
-                                            "line": 18,
-                                            "column": 30,
-                                            "program": "generic_typealias_9.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Int",
                                       "loc": {
                                         "start": {
                                           "line": 18,
@@ -352,25 +307,25 @@
                                           "program": "generic_typealias_9.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 26,
-                                      "program": "generic_typealias_9.ets"
                                     },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 31,
-                                      "program": "generic_typealias_9.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 27,
+                                        "program": "generic_typealias_9.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 30,
+                                        "program": "generic_typealias_9.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 18,
-                                    "column": 12,
+                                    "column": 26,
                                     "program": "generic_typealias_9.ets"
                                   },
                                   "end": {
@@ -464,24 +419,9 @@
                               ],
                               "returnType": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Int",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 48,
-                                        "program": "generic_typealias_9.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 51,
-                                        "program": "generic_typealias_9.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Int",
                                   "loc": {
                                     "start": {
                                       "line": 18,

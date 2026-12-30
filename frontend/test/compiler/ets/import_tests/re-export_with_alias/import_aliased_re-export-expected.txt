@@ -483,24 +483,9 @@
                             "name": "tmp_var",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "AliasedClass",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 18,
-                                      "program": "import_aliased_re-export.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 30,
-                                      "program": "import_aliased_re-export.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "AliasedClass",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -544,24 +529,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "AliasedClass",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 37,
-                                      "program": "import_aliased_re-export.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 49,
-                                      "program": "import_aliased_re-export.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "AliasedClass",
                                 "loc": {
                                   "start": {
                                     "line": 23,

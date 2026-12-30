@@ -451,9 +451,6 @@ private:
     ir::TSTypeParameterDeclaration *ParseTypeParameterDeclaration(TypeAnnotationParsingOptions *options);
     ir::TSTypeParameterDeclaration *ParseTypeParameterDeclarationImpl(TypeAnnotationParsingOptions *options);
 
-    ir::Expression *ParseQualifiedName(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
-    ir::Expression *ParseQualifiedReference(ir::Expression *typeName,
-                                            ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     ir::Statement *ParsePotentialExpressionStatement(StatementParsingFlags flags);
     void ConvertThisKeywordToIdentIfNecessary();
     ir::TSTypeParameterDeclaration *ParseFunctionTypeParameters();
@@ -604,8 +601,7 @@ private:
     // NOLINTNEXTLINE(google-default-arguments)
     void ParseClassFieldDefinition(ir::Identifier *fieldName, ir::ModifierFlags modifiers,
                                    ArenaVector<ir::AstNode *> *declarations, bool isDefault);
-    std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseTypeReferencePart(
-        TypeAnnotationParsingOptions *options);
+    ir::TypeReference *ParseTypeName(TypeAnnotationParsingOptions *options);
     ir::TypeNode *ParseTypeReference(TypeAnnotationParsingOptions *options);
     ir::TypeNode *ParsePrimitiveType(TypeAnnotationParsingOptions *options, ir::PrimitiveKind type);
     ir::TypeNode *ParseUnionType(ir::TypeNode *firstType);

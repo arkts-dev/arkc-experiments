@@ -26,7 +26,6 @@
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -114,7 +113,7 @@ ir::Expression *Parser::ParseAnnotationName()
             auto opt = TypeAnnotationParsingOptions::NO_OPTS;
             expr = ParseTypeReference(&opt);
             ES2PANDA_ASSERT(expr != nullptr);
-            ident = expr->AsTypeReference()->Part()->GetIdent();
+            ident = expr->AsTypeReference()->TargetName();
         } else {
             expr = ExpectIdentifier();
             ES2PANDA_ASSERT(expr != nullptr);
@@ -414,7 +413,7 @@ static lexer::SourcePosition GetAnnotationExpressionEndLoc(ir::Expression *expr)
         return expr->AsIdentifier()->End();
     }
 
-    return expr->AsTypeReference()->Part()->GetIdent()->End();
+    return expr->AsTypeReference()->TargetName()->End();
 }
 
 ir::AnnotationUsage *Parser::ParseAnnotationUsage()

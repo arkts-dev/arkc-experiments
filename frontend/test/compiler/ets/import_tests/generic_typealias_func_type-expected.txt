@@ -190,24 +190,9 @@
                                     "name": "num",
                                     "typeAnnotation": {
                                       "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 14,
-                                              "program": "generic_typealias_func_type.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 20,
-                                              "program": "generic_typealias_func_type.ets"
-                                            }
-                                          }
-                                        },
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "number",
                                         "loc": {
                                           "start": {
                                             "line": 19,
@@ -270,24 +255,9 @@
                                       "type": "NewClassInstanceExpression",
                                       "typeReference": {
                                         "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Int",
-                                            "loc": {
-                                              "start": {
-                                                "line": 19,
-                                                "column": 29,
-                                                "program": "generic_typealias_func_type.ets"
-                                              },
-                                              "end": {
-                                                "line": 19,
-                                                "column": 32,
-                                                "program": "generic_typealias_func_type.ets"
-                                              }
-                                            }
-                                          },
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Int",
                                           "loc": {
                                             "start": {
                                               "line": 19,

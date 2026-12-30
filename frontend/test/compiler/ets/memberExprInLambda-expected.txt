@@ -160,60 +160,30 @@
                             "name": "arr",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 22,
-                                      "program": "memberExprInLambda.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 24,
-                                      "program": "memberExprInLambda.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 22,
+                                    "program": "memberExprInLambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 24,
+                                    "program": "memberExprInLambda.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 16,
-                                              "program": "memberExprInLambda.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 22,
-                                              "program": "memberExprInLambda.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 19,
-                                            "column": 16,
-                                            "program": "memberExprInLambda.ets"
-                                          },
-                                          "end": {
-                                            "line": 19,
-                                            "column": 22,
-                                            "program": "memberExprInLambda.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
                                       "loc": {
                                         "start": {
                                           "line": 19,
@@ -226,21 +196,21 @@
                                           "program": "memberExprInLambda.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 16,
-                                      "program": "memberExprInLambda.ets"
                                     },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 24,
-                                      "program": "memberExprInLambda.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 16,
+                                        "program": "memberExprInLambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 22,
+                                        "program": "memberExprInLambda.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 19,
@@ -399,24 +369,9 @@
                             "name": "ITERATE_FUNC",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "BenchmarkFunc",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 25,
-                                      "program": "memberExprInLambda.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 38,
-                                      "program": "memberExprInLambda.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "BenchmarkFunc",
                                 "loc": {
                                   "start": {
                                     "line": 20,

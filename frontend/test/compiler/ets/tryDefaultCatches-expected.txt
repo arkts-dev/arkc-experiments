@@ -99,24 +99,9 @@
                               "type": "NewClassInstanceExpression",
                               "typeReference": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "NullPointerError",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 15,
-                                        "program": "tryDefaultCatches.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 31,
-                                        "program": "tryDefaultCatches.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "NullPointerError",
                                   "loc": {
                                     "start": {
                                       "line": 18,

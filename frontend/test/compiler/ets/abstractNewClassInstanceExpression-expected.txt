@@ -449,24 +449,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "A",
-                    "loc": {
-                      "start": {
-                        "line": 26,
-                        "column": 18,
-                        "program": "abstractNewClassInstanceExpression.ets"
-                      },
-                      "end": {
-                        "line": 26,
-                        "column": 19,
-                        "program": "abstractNewClassInstanceExpression.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "A",
                   "loc": {
                     "start": {
                       "line": 26,
@@ -515,24 +500,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "A",
-                  "loc": {
-                    "start": {
-                      "line": 26,
-                      "column": 10,
-                      "program": "abstractNewClassInstanceExpression.ets"
-                    },
-                    "end": {
-                      "line": 26,
-                      "column": 11,
-                      "program": "abstractNewClassInstanceExpression.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "A",
                 "loc": {
                   "start": {
                     "line": 26,

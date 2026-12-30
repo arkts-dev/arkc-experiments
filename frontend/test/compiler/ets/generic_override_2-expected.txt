@@ -68,24 +68,9 @@
                               "name": "value",
                               "typeAnnotation": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "T",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 46,
-                                        "program": "generic_override_2.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 47,
-                                        "program": "generic_override_2.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "T",
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -144,24 +129,9 @@
                           "types": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "U",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 52,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 53,
-                                      "program": "generic_override_2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "U",
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -190,60 +160,30 @@
                             },
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "PL",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 54,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 56,
-                                      "program": "generic_override_2.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "PL",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 54,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 56,
+                                    "program": "generic_override_2.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "U",
-                                          "loc": {
-                                            "start": {
-                                              "line": 17,
-                                              "column": 57,
-                                              "program": "generic_override_2.ets"
-                                            },
-                                            "end": {
-                                              "line": 17,
-                                              "column": 58,
-                                              "program": "generic_override_2.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 17,
-                                            "column": 57,
-                                            "program": "generic_override_2.ets"
-                                          },
-                                          "end": {
-                                            "line": 17,
-                                            "column": 58,
-                                            "program": "generic_override_2.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "U",
                                       "loc": {
                                         "start": {
                                           "line": 17,
@@ -256,25 +196,25 @@
                                           "program": "generic_override_2.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 56,
-                                      "program": "generic_override_2.ets"
                                     },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 59,
-                                      "program": "generic_override_2.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 57,
+                                        "program": "generic_override_2.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 58,
+                                        "program": "generic_override_2.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 17,
-                                    "column": 54,
+                                    "column": 56,
                                     "program": "generic_override_2.ets"
                                   },
                                   "end": {
@@ -365,24 +305,9 @@
                               "name": "error",
                               "typeAnnotation": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Any",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 34,
-                                        "program": "generic_override_2.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 37,
-                                        "program": "generic_override_2.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Any",
                                   "loc": {
                                     "start": {
                                       "line": 18,
@@ -441,24 +366,9 @@
                           "types": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "E",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 42,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 43,
-                                      "program": "generic_override_2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "E",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -487,60 +397,30 @@
                             },
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "PL",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 44,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 46,
-                                      "program": "generic_override_2.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "PL",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 44,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 46,
+                                    "program": "generic_override_2.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "E",
-                                          "loc": {
-                                            "start": {
-                                              "line": 18,
-                                              "column": 47,
-                                              "program": "generic_override_2.ets"
-                                            },
-                                            "end": {
-                                              "line": 18,
-                                              "column": 48,
-                                              "program": "generic_override_2.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 18,
-                                            "column": 47,
-                                            "program": "generic_override_2.ets"
-                                          },
-                                          "end": {
-                                            "line": 18,
-                                            "column": 48,
-                                            "program": "generic_override_2.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "E",
                                       "loc": {
                                         "start": {
                                           "line": 18,
@@ -553,25 +433,25 @@
                                           "program": "generic_override_2.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 46,
-                                      "program": "generic_override_2.ets"
                                     },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 49,
-                                      "program": "generic_override_2.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 47,
+                                        "program": "generic_override_2.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 48,
+                                        "program": "generic_override_2.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 18,
-                                    "column": 44,
+                                    "column": 46,
                                     "program": "generic_override_2.ets"
                                   },
                                   "end": {
@@ -650,63 +530,33 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "PL",
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 52,
-                          "program": "generic_override_2.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 54,
-                          "program": "generic_override_2.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "PL",
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 52,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 54,
+                        "program": "generic_override_2.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "UnionType",
-                          "types": [
-                            {
-                              "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "U",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 55,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 56,
-                                      "program": "generic_override_2.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 55,
-                                    "program": "generic_override_2.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 56,
-                                    "program": "generic_override_2.ets"
-                                  }
-                                }
-                              },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "UnionType",
+                        "types": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "U",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -720,39 +570,24 @@
                                 }
                               }
                             },
-                            {
-                              "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "E",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 57,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 58,
-                                      "program": "generic_override_2.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 57,
-                                    "program": "generic_override_2.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 58,
-                                    "program": "generic_override_2.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 55,
+                                "program": "generic_override_2.ets"
                               },
+                              "end": {
+                                "line": 18,
+                                "column": 56,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "E",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -765,39 +600,39 @@
                                   "program": "generic_override_2.ets"
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 55,
-                              "program": "generic_override_2.ets"
                             },
-                            "end": {
-                              "line": 18,
-                              "column": 58,
-                              "program": "generic_override_2.ets"
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 57,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 58,
+                                "program": "generic_override_2.ets"
+                              }
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 54,
-                          "program": "generic_override_2.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 59,
-                          "program": "generic_override_2.ets"
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 55,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 58,
+                            "program": "generic_override_2.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 18,
-                        "column": 52,
+                        "column": 54,
                         "program": "generic_override_2.ets"
                       },
                       "end": {
@@ -874,24 +709,9 @@
                       },
                       "default": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "never",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 17,
-                                "program": "generic_override_2.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 22,
-                                "program": "generic_override_2.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "never",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -1150,60 +970,30 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "PL",
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 23,
-                      "program": "generic_override_2.ets"
-                    },
-                    "end": {
-                      "line": 21,
-                      "column": 25,
-                      "program": "generic_override_2.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "PL",
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 23,
+                    "program": "generic_override_2.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 25,
+                    "program": "generic_override_2.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 26,
-                              "program": "generic_override_2.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 27,
-                              "program": "generic_override_2.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 21,
-                            "column": 26,
-                            "program": "generic_override_2.ets"
-                          },
-                          "end": {
-                            "line": 21,
-                            "column": 27,
-                            "program": "generic_override_2.ets"
-                          }
-                        }
-                      },
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "T",
                       "loc": {
                         "start": {
                           "line": 21,
@@ -1216,25 +1006,25 @@
                           "program": "generic_override_2.ets"
                         }
                       }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 25,
-                      "program": "generic_override_2.ets"
                     },
-                    "end": {
-                      "line": 21,
-                      "column": 28,
-                      "program": "generic_override_2.ets"
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 26,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 27,
+                        "program": "generic_override_2.ets"
+                      }
                     }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 21,
-                    "column": 23,
+                    "column": 25,
                     "program": "generic_override_2.ets"
                   },
                   "end": {
@@ -1334,24 +1124,9 @@
                               "name": "value",
                               "typeAnnotation": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "T",
-                                    "loc": {
-                                      "start": {
-                                        "line": 22,
-                                        "column": 46,
-                                        "program": "generic_override_2.ets"
-                                      },
-                                      "end": {
-                                        "line": 22,
-                                        "column": 47,
-                                        "program": "generic_override_2.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "T",
                                   "loc": {
                                     "start": {
                                       "line": 22,
@@ -1410,24 +1185,9 @@
                           "types": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "U",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 52,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 53,
-                                      "program": "generic_override_2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "U",
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -1456,60 +1216,30 @@
                             },
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "PL",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 54,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 56,
-                                      "program": "generic_override_2.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "PL",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 54,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 56,
+                                    "program": "generic_override_2.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "U",
-                                          "loc": {
-                                            "start": {
-                                              "line": 22,
-                                              "column": 57,
-                                              "program": "generic_override_2.ets"
-                                            },
-                                            "end": {
-                                              "line": 22,
-                                              "column": 58,
-                                              "program": "generic_override_2.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 22,
-                                            "column": 57,
-                                            "program": "generic_override_2.ets"
-                                          },
-                                          "end": {
-                                            "line": 22,
-                                            "column": 58,
-                                            "program": "generic_override_2.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "U",
                                       "loc": {
                                         "start": {
                                           "line": 22,
@@ -1522,25 +1252,25 @@
                                           "program": "generic_override_2.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 56,
-                                      "program": "generic_override_2.ets"
                                     },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 59,
-                                      "program": "generic_override_2.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 22,
+                                        "column": 57,
+                                        "program": "generic_override_2.ets"
+                                      },
+                                      "end": {
+                                        "line": 22,
+                                        "column": 58,
+                                        "program": "generic_override_2.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 22,
-                                    "column": 54,
+                                    "column": 56,
                                     "program": "generic_override_2.ets"
                                   },
                                   "end": {
@@ -1631,24 +1361,9 @@
                               "name": "error",
                               "typeAnnotation": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Any",
-                                    "loc": {
-                                      "start": {
-                                        "line": 23,
-                                        "column": 34,
-                                        "program": "generic_override_2.ets"
-                                      },
-                                      "end": {
-                                        "line": 23,
-                                        "column": 37,
-                                        "program": "generic_override_2.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Any",
                                   "loc": {
                                     "start": {
                                       "line": 23,
@@ -1707,24 +1422,9 @@
                           "types": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "E",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 42,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 43,
-                                      "program": "generic_override_2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "E",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -1753,60 +1453,30 @@
                             },
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "PL",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 44,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 46,
-                                      "program": "generic_override_2.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "PL",
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 44,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 46,
+                                    "program": "generic_override_2.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "E",
-                                          "loc": {
-                                            "start": {
-                                              "line": 23,
-                                              "column": 47,
-                                              "program": "generic_override_2.ets"
-                                            },
-                                            "end": {
-                                              "line": 23,
-                                              "column": 48,
-                                              "program": "generic_override_2.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 23,
-                                            "column": 47,
-                                            "program": "generic_override_2.ets"
-                                          },
-                                          "end": {
-                                            "line": 23,
-                                            "column": 48,
-                                            "program": "generic_override_2.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "E",
                                       "loc": {
                                         "start": {
                                           "line": 23,
@@ -1819,25 +1489,25 @@
                                           "program": "generic_override_2.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 46,
-                                      "program": "generic_override_2.ets"
                                     },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 49,
-                                      "program": "generic_override_2.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 47,
+                                        "program": "generic_override_2.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 48,
+                                        "program": "generic_override_2.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 23,
-                                    "column": 44,
+                                    "column": 46,
                                     "program": "generic_override_2.ets"
                                   },
                                   "end": {
@@ -1916,63 +1586,33 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "PL",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 52,
-                          "program": "generic_override_2.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 54,
-                          "program": "generic_override_2.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "PL",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 52,
+                        "program": "generic_override_2.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 54,
+                        "program": "generic_override_2.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "UnionType",
-                          "types": [
-                            {
-                              "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "U",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 55,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 56,
-                                      "program": "generic_override_2.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 23,
-                                    "column": 55,
-                                    "program": "generic_override_2.ets"
-                                  },
-                                  "end": {
-                                    "line": 23,
-                                    "column": 56,
-                                    "program": "generic_override_2.ets"
-                                  }
-                                }
-                              },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "UnionType",
+                        "types": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "U",
                               "loc": {
                                 "start": {
                                   "line": 23,
@@ -1986,39 +1626,24 @@
                                 }
                               }
                             },
-                            {
-                              "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "E",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 57,
-                                      "program": "generic_override_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 58,
-                                      "program": "generic_override_2.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 23,
-                                    "column": 57,
-                                    "program": "generic_override_2.ets"
-                                  },
-                                  "end": {
-                                    "line": 23,
-                                    "column": 58,
-                                    "program": "generic_override_2.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 55,
+                                "program": "generic_override_2.ets"
                               },
+                              "end": {
+                                "line": 23,
+                                "column": 56,
+                                "program": "generic_override_2.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "E",
                               "loc": {
                                 "start": {
                                   "line": 23,
@@ -2031,39 +1656,39 @@
                                   "program": "generic_override_2.ets"
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 23,
-                              "column": 55,
-                              "program": "generic_override_2.ets"
                             },
-                            "end": {
-                              "line": 23,
-                              "column": 58,
-                              "program": "generic_override_2.ets"
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 57,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 58,
+                                "program": "generic_override_2.ets"
+                              }
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 54,
-                          "program": "generic_override_2.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 59,
-                          "program": "generic_override_2.ets"
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 55,
+                            "program": "generic_override_2.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 58,
+                            "program": "generic_override_2.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 23,
-                        "column": 52,
+                        "column": 54,
                         "program": "generic_override_2.ets"
                       },
                       "end": {
@@ -2140,24 +1765,9 @@
                       },
                       "default": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "never",
-                            "loc": {
-                              "start": {
-                                "line": 22,
-                                "column": 17,
-                                "program": "generic_override_2.ets"
-                              },
-                              "end": {
-                                "line": 22,
-                                "column": 22,
-                                "program": "generic_override_2.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "never",
                           "loc": {
                             "start": {
                               "line": 22,
@@ -2220,63 +1830,33 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "P",
-                              "loc": {
-                                "start": {
-                                  "line": 24,
-                                  "column": 20,
-                                  "program": "generic_override_2.ets"
-                                },
-                                "end": {
-                                  "line": 24,
-                                  "column": 21,
-                                  "program": "generic_override_2.ets"
-                                }
+                          "name": {
+                            "type": "Identifier",
+                            "name": "P",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 20,
+                                "program": "generic_override_2.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 21,
+                                "program": "generic_override_2.ets"
                               }
-                            },
-                            "typeParams": {
-                              "type": "TSTypeParameterInstantiation",
-                              "params": [
-                                {
-                                  "type": "UnionType",
-                                  "types": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "U",
-                                          "loc": {
-                                            "start": {
-                                              "line": 24,
-                                              "column": 22,
-                                              "program": "generic_override_2.ets"
-                                            },
-                                            "end": {
-                                              "line": 24,
-                                              "column": 23,
-                                              "program": "generic_override_2.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 24,
-                                            "column": 22,
-                                            "program": "generic_override_2.ets"
-                                          },
-                                          "end": {
-                                            "line": 24,
-                                            "column": 23,
-                                            "program": "generic_override_2.ets"
-                                          }
-                                        }
-                                      },
+                            }
+                          },
+                          "typeArguments": {
+                            "type": "TSTypeParameterInstantiation",
+                            "params": [
+                              {
+                                "type": "UnionType",
+                                "types": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "U",
                                       "loc": {
                                         "start": {
                                           "line": 24,
@@ -2290,39 +1870,24 @@
                                         }
                                       }
                                     },
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "E",
-                                          "loc": {
-                                            "start": {
-                                              "line": 24,
-                                              "column": 24,
-                                              "program": "generic_override_2.ets"
-                                            },
-                                            "end": {
-                                              "line": 24,
-                                              "column": 25,
-                                              "program": "generic_override_2.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 24,
-                                            "column": 24,
-                                            "program": "generic_override_2.ets"
-                                          },
-                                          "end": {
-                                            "line": 24,
-                                            "column": 25,
-                                            "program": "generic_override_2.ets"
-                                          }
-                                        }
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 22,
+                                        "program": "generic_override_2.ets"
                                       },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 23,
+                                        "program": "generic_override_2.ets"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "E",
                                       "loc": {
                                         "start": {
                                           "line": 24,
@@ -2335,39 +1900,39 @@
                                           "program": "generic_override_2.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 22,
-                                      "program": "generic_override_2.ets"
                                     },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 25,
-                                      "program": "generic_override_2.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 24,
+                                        "program": "generic_override_2.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 25,
+                                        "program": "generic_override_2.ets"
+                                      }
                                     }
                                   }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 24,
-                                  "column": 21,
-                                  "program": "generic_override_2.ets"
-                                },
-                                "end": {
-                                  "line": 24,
-                                  "column": 26,
-                                  "program": "generic_override_2.ets"
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 22,
+                                    "program": "generic_override_2.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 25,
+                                    "program": "generic_override_2.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 24,
-                                "column": 20,
+                                "column": 21,
                                 "program": "generic_override_2.ets"
                               },
                               "end": {

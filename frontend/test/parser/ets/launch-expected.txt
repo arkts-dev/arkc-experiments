@@ -152,24 +152,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 19,
-                          "column": 29,
-                          "program": "launch.ets"
-                        },
-                        "end": {
-                          "line": 19,
-                          "column": 35,
-                          "program": "launch.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 19,
@@ -205,24 +190,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Object",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 20,
-                                  "program": "launch.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 26,
-                                  "program": "launch.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Object",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -379,24 +349,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 26,
-                          "program": "launch.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 32,
-                          "program": "launch.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 23,
@@ -432,24 +387,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Object",
-                              "loc": {
-                                "start": {
-                                  "line": 24,
-                                  "column": 20,
-                                  "program": "launch.ets"
-                                },
-                                "end": {
-                                  "line": 24,
-                                  "column": 26,
-                                  "program": "launch.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Object",
                             "loc": {
                               "start": {
                                 "line": 24,
@@ -850,24 +790,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 28,
-                          "column": 33,
-                          "program": "launch.ets"
-                        },
-                        "end": {
-                          "line": 28,
-                          "column": 39,
-                          "program": "launch.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 28,
@@ -903,24 +828,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Object",
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 14,
-                                  "program": "launch.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 20,
-                                  "program": "launch.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Object",
                             "loc": {
                               "start": {
                                 "line": 29,
@@ -1124,24 +1034,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 32,
-                          "column": 23,
-                          "program": "launch.ets"
-                        },
-                        "end": {
-                          "line": 32,
-                          "column": 29,
-                          "program": "launch.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 32,
@@ -1198,24 +1093,9 @@
                           "params": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 33,
-                                      "column": 10,
-                                      "program": "launch.ets"
-                                    },
-                                    "end": {
-                                      "line": 33,
-                                      "column": 16,
-                                      "program": "launch.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 33,
@@ -1421,24 +1301,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Object",
-                              "loc": {
-                                "start": {
-                                  "line": 36,
-                                  "column": 14,
-                                  "program": "launch.ets"
-                                },
-                                "end": {
-                                  "line": 36,
-                                  "column": 20,
-                                  "program": "launch.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Object",
                             "loc": {
                               "start": {
                                 "line": 36,
@@ -1621,123 +1486,30 @@
                             "name": "p",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Promise",
-                                  "loc": {
-                                    "start": {
-                                      "line": 40,
-                                      "column": 10,
-                                      "program": "launch.ets"
-                                    },
-                                    "end": {
-                                      "line": 40,
-                                      "column": 17,
-                                      "program": "launch.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Promise",
+                                "loc": {
+                                  "start": {
+                                    "line": 40,
+                                    "column": 10,
+                                    "program": "launch.ets"
+                                  },
+                                  "end": {
+                                    "line": 40,
+                                    "column": 17,
+                                    "program": "launch.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Awaited",
-                                          "loc": {
-                                            "start": {
-                                              "line": 40,
-                                              "column": 18,
-                                              "program": "launch.ets"
-                                            },
-                                            "end": {
-                                              "line": 40,
-                                              "column": 25,
-                                              "program": "launch.ets"
-                                            }
-                                          }
-                                        },
-                                        "typeParams": {
-                                          "type": "TSTypeParameterInstantiation",
-                                          "params": [
-                                            {
-                                              "type": "TypeReference",
-                                              "part": {
-                                                "type": "TypeReferencePart",
-                                                "name": {
-                                                  "type": "Identifier",
-                                                  "name": "Object",
-                                                  "loc": {
-                                                    "start": {
-                                                      "line": 40,
-                                                      "column": 26,
-                                                      "program": "launch.ets"
-                                                    },
-                                                    "end": {
-                                                      "line": 40,
-                                                      "column": 32,
-                                                      "program": "launch.ets"
-                                                    }
-                                                  }
-                                                },
-                                                "loc": {
-                                                  "start": {
-                                                    "line": 40,
-                                                    "column": 26,
-                                                    "program": "launch.ets"
-                                                  },
-                                                  "end": {
-                                                    "line": 40,
-                                                    "column": 32,
-                                                    "program": "launch.ets"
-                                                  }
-                                                }
-                                              },
-                                              "loc": {
-                                                "start": {
-                                                  "line": 40,
-                                                  "column": 26,
-                                                  "program": "launch.ets"
-                                                },
-                                                "end": {
-                                                  "line": 40,
-                                                  "column": 32,
-                                                  "program": "launch.ets"
-                                                }
-                                              }
-                                            }
-                                          ],
-                                          "loc": {
-                                            "start": {
-                                              "line": 40,
-                                              "column": 25,
-                                              "program": "launch.ets"
-                                            },
-                                            "end": {
-                                              "line": 40,
-                                              "column": 34,
-                                              "program": "launch.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 40,
-                                            "column": 18,
-                                            "program": "launch.ets"
-                                          },
-                                          "end": {
-                                            "line": 40,
-                                            "column": 34,
-                                            "program": "launch.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Awaited",
                                       "loc": {
                                         "start": {
                                           "line": 40,
@@ -1746,29 +1518,77 @@
                                         },
                                         "end": {
                                           "line": 40,
+                                          "column": 25,
+                                          "program": "launch.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeArguments": {
+                                      "type": "TSTypeParameterInstantiation",
+                                      "params": [
+                                        {
+                                          "type": "TypeReference",
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "Object",
+                                            "loc": {
+                                              "start": {
+                                                "line": 40,
+                                                "column": 26,
+                                                "program": "launch.ets"
+                                              },
+                                              "end": {
+                                                "line": 40,
+                                                "column": 32,
+                                                "program": "launch.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 40,
+                                              "column": 26,
+                                              "program": "launch.ets"
+                                            },
+                                            "end": {
+                                              "line": 40,
+                                              "column": 32,
+                                              "program": "launch.ets"
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 40,
+                                          "column": 25,
+                                          "program": "launch.ets"
+                                        },
+                                        "end": {
+                                          "line": 40,
                                           "column": 34,
                                           "program": "launch.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 40,
-                                      "column": 17,
-                                      "program": "launch.ets"
                                     },
-                                    "end": {
-                                      "line": 40,
-                                      "column": 34,
-                                      "program": "launch.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 40,
+                                        "column": 18,
+                                        "program": "launch.ets"
+                                      },
+                                      "end": {
+                                        "line": 40,
+                                        "column": 34,
+                                        "program": "launch.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 40,
-                                    "column": 10,
+                                    "column": 17,
                                     "program": "launch.ets"
                                   },
                                   "end": {
@@ -1879,24 +1699,9 @@
                             "params": [
                               {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "loc": {
-                                      "start": {
-                                        "line": 41,
-                                        "column": 14,
-                                        "program": "launch.ets"
-                                      },
-                                      "end": {
-                                        "line": 41,
-                                        "column": 20,
-                                        "program": "launch.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
                                   "loc": {
                                     "start": {
                                       "line": 41,
@@ -2543,24 +2348,9 @@
                               ],
                               "returnType": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "loc": {
-                                      "start": {
-                                        "line": 47,
-                                        "column": 28,
-                                        "program": "launch.ets"
-                                      },
-                                      "end": {
-                                        "line": 47,
-                                        "column": 34,
-                                        "program": "launch.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
                                   "loc": {
                                     "start": {
                                       "line": 47,
@@ -2703,24 +2493,9 @@
                             "params": [
                               {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "loc": {
-                                      "start": {
-                                        "line": 48,
-                                        "column": 14,
-                                        "program": "launch.ets"
-                                      },
-                                      "end": {
-                                        "line": 48,
-                                        "column": 20,
-                                        "program": "launch.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
                                   "loc": {
                                     "start": {
                                       "line": 48,

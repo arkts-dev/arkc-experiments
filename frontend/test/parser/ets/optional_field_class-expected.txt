@@ -52,24 +52,9 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 13,
-                          "program": "optional_field_class.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 19,
-                          "program": "optional_field_class.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 18,
@@ -168,24 +153,9 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 19,
-                          "column": 21,
-                          "program": "optional_field_class.ets"
-                        },
-                        "end": {
-                          "line": 19,
-                          "column": 27,
-                          "program": "optional_field_class.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 19,

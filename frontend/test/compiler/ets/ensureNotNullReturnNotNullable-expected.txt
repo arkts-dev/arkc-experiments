@@ -75,24 +75,9 @@
                   "types": [
                     {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Object",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 18,
-                              "program": "ensureNotNullReturnNotNullable.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 24,
-                              "program": "ensureNotNullReturnNotNullable.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Object",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -157,24 +142,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Object",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 14,
-                                  "program": "ensureNotNullReturnNotNullable.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 20,
-                                  "program": "ensureNotNullReturnNotNullable.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Object",
                             "loc": {
                               "start": {
                                 "line": 17,

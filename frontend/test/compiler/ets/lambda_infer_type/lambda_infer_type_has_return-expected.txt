@@ -116,24 +116,9 @@
                                           "name": "a",
                                           "typeAnnotation": {
                                             "type": "TypeReference",
-                                            "part": {
-                                              "type": "TypeReferencePart",
-                                              "name": {
-                                                "type": "Identifier",
-                                                "name": "A",
-                                                "loc": {
-                                                  "start": {
-                                                    "line": 19,
-                                                    "column": 20,
-                                                    "program": "lambda_infer_type_has_return.ets"
-                                                  },
-                                                  "end": {
-                                                    "line": 19,
-                                                    "column": 21,
-                                                    "program": "lambda_infer_type_has_return.ets"
-                                                  }
-                                                }
-                                              },
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "A",
                                               "loc": {
                                                 "start": {
                                                   "line": 19,
@@ -177,24 +162,9 @@
                                           "type": "NewClassInstanceExpression",
                                           "typeReference": {
                                             "type": "TypeReference",
-                                            "part": {
-                                              "type": "TypeReferencePart",
-                                              "name": {
-                                                "type": "Identifier",
-                                                "name": "A",
-                                                "loc": {
-                                                  "start": {
-                                                    "line": 19,
-                                                    "column": 28,
-                                                    "program": "lambda_infer_type_has_return.ets"
-                                                  },
-                                                  "end": {
-                                                    "line": 19,
-                                                    "column": 29,
-                                                    "program": "lambda_infer_type_has_return.ets"
-                                                  }
-                                                }
-                                              },
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "A",
                                               "loc": {
                                                 "start": {
                                                   "line": 19,
@@ -375,24 +345,9 @@
                               "params": [],
                               "returnType": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A",
-                                    "loc": {
-                                      "start": {
-                                        "line": 22,
-                                        "column": 30,
-                                        "program": "lambda_infer_type_has_return.ets"
-                                      },
-                                      "end": {
-                                        "line": 22,
-                                        "column": 31,
-                                        "program": "lambda_infer_type_has_return.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
                                   "loc": {
                                     "start": {
                                       "line": 22,

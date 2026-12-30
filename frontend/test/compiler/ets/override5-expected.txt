@@ -323,24 +323,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 17,
-                  "program": "override5.ets"
-                },
-                "end": {
-                  "line": 20,
-                  "column": 18,
-                  "program": "override5.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 20,

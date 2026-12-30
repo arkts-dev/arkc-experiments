@@ -21,24 +21,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "Test",
-            "loc": {
-              "start": {
-                "line": 16,
-                "column": 35,
-                "program": "internals.ets"
-              },
-              "end": {
-                "line": 16,
-                "column": 39,
-                "program": "internals.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "Test",
           "loc": {
             "start": {
               "line": 16,
@@ -98,24 +83,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "Test",
-            "loc": {
-              "start": {
-                "line": 17,
-                "column": 25,
-                "program": "internals.ets"
-              },
-              "end": {
-                "line": 17,
-                "column": 29,
-                "program": "internals.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "Test",
           "loc": {
             "start": {
               "line": 17,
@@ -209,24 +179,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "string",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 12,
-                          "program": "internals.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 18,
-                          "program": "internals.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "string",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -334,24 +289,9 @@
                           "name": "name",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "string",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 12,
-                                    "program": "internals.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 18,
-                                    "program": "internals.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "string",
                               "loc": {
                                 "start": {
                                   "line": 20,

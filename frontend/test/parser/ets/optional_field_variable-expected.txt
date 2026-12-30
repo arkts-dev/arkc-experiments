@@ -188,25 +188,10 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Int",
-                              "decorators": [],
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 15,
-                                  "program": "optional_field_variable.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 18,
-                                  "program": "optional_field_variable.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Int",
+                            "decorators": [],
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -215,7 +200,7 @@
                               },
                               "end": {
                                 "line": 18,
-                                "column": 19,
+                                "column": 18,
                                 "program": "optional_field_variable.ets"
                               }
                             }
@@ -388,25 +373,10 @@
                       "name": "param",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Object",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 23,
-                                "program": "optional_field_variable.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 29,
-                                "program": "optional_field_variable.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Object",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 21,
@@ -415,7 +385,7 @@
                             },
                             "end": {
                               "line": 21,
-                              "column": 30,
+                              "column": 29,
                               "program": "optional_field_variable.ets"
                             }
                           }
@@ -474,25 +444,10 @@
                             "name": "var1",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 16,
-                                      "program": "optional_field_variable.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 22,
-                                      "program": "optional_field_variable.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
+                                "decorators": [],
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -501,7 +456,7 @@
                                   },
                                   "end": {
                                     "line": 23,
-                                    "column": 23,
+                                    "column": 22,
                                     "program": "optional_field_variable.ets"
                                   }
                                 }
@@ -588,25 +543,10 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 20,
-                                      "program": "optional_field_variable.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 26,
-                                      "program": "optional_field_variable.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
+                                "decorators": [],
                                 "loc": {
                                   "start": {
                                     "line": 24,
@@ -615,7 +555,7 @@
                                   },
                                   "end": {
                                     "line": 24,
-                                    "column": 27,
+                                    "column": 26,
                                     "program": "optional_field_variable.ets"
                                   }
                                 }
@@ -771,25 +711,10 @@
                               "name": "i",
                               "typeAnnotation": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Number",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 26,
-                                        "column": 18,
-                                        "program": "optional_field_variable.ets"
-                                      },
-                                      "end": {
-                                        "line": 26,
-                                        "column": 24,
-                                        "program": "optional_field_variable.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Number",
+                                  "decorators": [],
                                   "loc": {
                                     "start": {
                                       "line": 26,
@@ -798,7 +723,7 @@
                                     },
                                     "end": {
                                       "line": 26,
-                                      "column": 26,
+                                      "column": 24,
                                       "program": "optional_field_variable.ets"
                                     }
                                   }

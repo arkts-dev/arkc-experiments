@@ -101,24 +101,9 @@
                               "types": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 15,
-                                          "program": "tupleIndexWithNumbers.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 21,
-                                          "program": "tupleIndexWithNumbers.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "number",
                                     "loc": {
                                       "start": {
                                         "line": 17,
@@ -147,24 +132,9 @@
                                 },
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 23,
-                                          "program": "tupleIndexWithNumbers.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 29,
-                                          "program": "tupleIndexWithNumbers.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "number",
                                     "loc": {
                                       "start": {
                                         "line": 17,

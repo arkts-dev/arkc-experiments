@@ -102,24 +102,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "Enum",
-              "loc": {
-                "start": {
-                  "line": 23,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                },
-                "end": {
-                  "line": 23,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "Enum",
             "loc": {
               "start": {
                 "line": 23,
@@ -450,24 +435,9 @@
                       "name": "name",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -775,24 +745,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Color",
-                    "loc": {
-                      "start": {
-                        "line": 23,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      },
-                      "end": {
-                        "line": 23,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Color",
                   "loc": {
                     "start": {
                       "line": 23,
@@ -890,24 +845,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Color",
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Color",
                 "loc": {
                   "start": {
                     "line": 23,
@@ -970,24 +910,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Color",
-                    "loc": {
-                      "start": {
-                        "line": 23,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      },
-                      "end": {
-                        "line": 23,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Color",
                   "loc": {
                     "start": {
                       "line": 23,
@@ -1085,24 +1010,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Color",
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Color",
                 "loc": {
                   "start": {
                     "line": 23,
@@ -1165,24 +1075,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Color",
-                    "loc": {
-                      "start": {
-                        "line": 23,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      },
-                      "end": {
-                        "line": 23,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Color",
                   "loc": {
                     "start": {
                       "line": 23,
@@ -1280,24 +1175,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Color",
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Color",
                 "loc": {
                   "start": {
                     "line": 23,
@@ -1530,24 +1410,9 @@
               "type": "TSArrayType",
               "elementType": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Color",
-                    "loc": {
-                      "start": {
-                        "line": 23,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      },
-                      "end": {
-                        "line": 23,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Color",
                   "loc": {
                     "start": {
                       "line": 23,
@@ -1838,24 +1703,9 @@
                       "name": "name",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -1911,24 +1761,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Color",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Color",
                     "loc": {
                       "start": {
                         "line": 23,
@@ -2500,24 +2335,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "IllegalArgumentError",
-                              "loc": {
-                                "start": {
-                                  "line": 23,
-                                  "column": 1,
-                                  "program": "enum_export.ets"
-                                },
-                                "end": {
-                                  "line": 23,
-                                  "column": 1,
-                                  "program": "enum_export.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "IllegalArgumentError",
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -2770,24 +2590,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Color",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Color",
                     "loc": {
                       "start": {
                         "line": 23,
@@ -3359,24 +3164,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Error",
-                              "loc": {
-                                "start": {
-                                  "line": 23,
-                                  "column": 1,
-                                  "program": "enum_export.ets"
-                                },
-                                "end": {
-                                  "line": 23,
-                                  "column": 1,
-                                  "program": "enum_export.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Error",
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -3584,24 +3374,9 @@
                   "type": "TSArrayType",
                   "elementType": {
                     "type": "TypeReference",
-                    "part": {
-                      "type": "TypeReferencePart",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "Color",
-                        "loc": {
-                          "start": {
-                            "line": 23,
-                            "column": 1,
-                            "program": "enum_export.ets"
-                          },
-                          "end": {
-                            "line": 23,
-                            "column": 1,
-                            "program": "enum_export.ets"
-                          }
-                        }
-                      },
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Color",
                       "loc": {
                         "start": {
                           "line": 23,
@@ -3932,24 +3707,9 @@
                       "name": "e",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Color",
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Color",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -4005,24 +3765,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 23,
@@ -4235,24 +3980,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "Enum",
-              "loc": {
-                "start": {
-                  "line": 27,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                },
-                "end": {
-                  "line": 27,
-                  "column": 1,
-                  "program": "enum_export.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "Enum",
             "loc": {
               "start": {
                 "line": 27,
@@ -4307,24 +4037,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "String",
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "String",
                 "loc": {
                   "start": {
                     "line": 27,
@@ -4568,24 +4283,9 @@
                       "name": "value",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              },
-                              "end": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 27,
@@ -4645,24 +4345,9 @@
                       "name": "name",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              },
-                              "end": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 27,
@@ -4970,24 +4655,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Commands",
-                    "loc": {
-                      "start": {
-                        "line": 27,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      },
-                      "end": {
-                        "line": 27,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Commands",
                   "loc": {
                     "start": {
                       "line": 27,
@@ -5085,24 +4755,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Commands",
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Commands",
                 "loc": {
                   "start": {
                     "line": 27,
@@ -5165,24 +4820,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Commands",
-                    "loc": {
-                      "start": {
-                        "line": 27,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      },
-                      "end": {
-                        "line": 27,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Commands",
                   "loc": {
                     "start": {
                       "line": 27,
@@ -5280,24 +4920,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Commands",
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Commands",
                 "loc": {
                   "start": {
                     "line": 27,
@@ -5481,24 +5106,9 @@
               "type": "TSArrayType",
               "elementType": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Commands",
-                    "loc": {
-                      "start": {
-                        "line": 27,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      },
-                      "end": {
-                        "line": 27,
-                        "column": 1,
-                        "program": "enum_export.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Commands",
                   "loc": {
                     "start": {
                       "line": 27,
@@ -5602,24 +5212,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 27,
@@ -5820,24 +5415,9 @@
                       "name": "name",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              },
-                              "end": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 27,
@@ -5893,24 +5473,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Commands",
-                      "loc": {
-                        "start": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Commands",
                     "loc": {
                       "start": {
                         "line": 27,
@@ -6482,24 +6047,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "IllegalArgumentError",
-                              "loc": {
-                                "start": {
-                                  "line": 27,
-                                  "column": 1,
-                                  "program": "enum_export.ets"
-                                },
-                                "end": {
-                                  "line": 27,
-                                  "column": 1,
-                                  "program": "enum_export.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "IllegalArgumentError",
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -6710,24 +6260,9 @@
                       "name": "value",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              },
-                              "end": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 27,
@@ -6783,24 +6318,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Commands",
-                      "loc": {
-                        "start": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Commands",
                     "loc": {
                       "start": {
                         "line": 27,
@@ -7372,24 +6892,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Error",
-                              "loc": {
-                                "start": {
-                                  "line": 27,
-                                  "column": 1,
-                                  "program": "enum_export.ets"
-                                },
-                                "end": {
-                                  "line": 27,
-                                  "column": 1,
-                                  "program": "enum_export.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Error",
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -7597,24 +7102,9 @@
                   "type": "TSArrayType",
                   "elementType": {
                     "type": "TypeReference",
-                    "part": {
-                      "type": "TypeReferencePart",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "Commands",
-                        "loc": {
-                          "start": {
-                            "line": 27,
-                            "column": 1,
-                            "program": "enum_export.ets"
-                          },
-                          "end": {
-                            "line": 27,
-                            "column": 1,
-                            "program": "enum_export.ets"
-                          }
-                        }
-                      },
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Commands",
                       "loc": {
                         "start": {
                           "line": 27,
@@ -7896,24 +7386,9 @@
                       "name": "e",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Commands",
-                            "loc": {
-                              "start": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              },
-                              "end": {
-                                "line": 27,
-                                "column": 1,
-                                "program": "enum_export.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Commands",
                           "loc": {
                             "start": {
                               "line": 27,
@@ -7969,24 +7444,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 27,
@@ -8275,24 +7735,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "AmbientColor",
-                  "loc": {
-                    "start": {
-                      "line": 33,
-                      "column": 7,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 33,
-                      "column": 19,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "AmbientColor",
                 "loc": {
                   "start": {
                     "line": 33,

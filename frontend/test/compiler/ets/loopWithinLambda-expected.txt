@@ -546,24 +546,9 @@
                             "name": "funcWithLambda",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T1",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 25,
-                                      "program": "loopWithinLambda.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 27,
-                                      "program": "loopWithinLambda.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "T1",
                                 "loc": {
                                   "start": {
                                     "line": 21,
@@ -914,24 +899,9 @@
                             "name": "it",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T2",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 13,
-                                      "program": "loopWithinLambda.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 15,
-                                      "program": "loopWithinLambda.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "T2",
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -1400,24 +1370,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "I2v",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 11,
-                      "program": "loopWithinLambda.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 14,
-                      "program": "loopWithinLambda.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "I2v",
                 "loc": {
                   "start": {
                     "line": 20,

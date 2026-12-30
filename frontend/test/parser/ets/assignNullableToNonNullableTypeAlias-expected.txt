@@ -175,24 +175,9 @@
         "types": [
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "A",
-                "loc": {
-                  "start": {
-                    "line": 18,
-                    "column": 11,
-                    "program": "assignNullableToNonNullableTypeAlias.ets"
-                  },
-                  "end": {
-                    "line": 18,
-                    "column": 12,
-                    "program": "assignNullableToNonNullableTypeAlias.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "A",
               "loc": {
                 "start": {
                   "line": 18,
@@ -358,24 +343,9 @@
                             "name": "x",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 13,
-                                      "program": "assignNullableToNonNullableTypeAlias.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 19,
-                                      "program": "assignNullableToNonNullableTypeAlias.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 21,
@@ -454,24 +424,9 @@
                             "name": "an",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "AN",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 14,
-                                      "program": "assignNullableToNonNullableTypeAlias.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 16,
-                                      "program": "assignNullableToNonNullableTypeAlias.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "AN",
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -515,24 +470,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 23,
-                                      "program": "assignNullableToNonNullableTypeAlias.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 24,
-                                      "program": "assignNullableToNonNullableTypeAlias.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 22,

@@ -178,24 +178,9 @@
                             "name": "Byte_",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Byte",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 14,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 18,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Byte",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -239,24 +224,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Byte",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 25,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 29,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Byte",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -1928,24 +1898,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Byte",
-                                      "loc": {
-                                        "start": {
-                                          "line": 40,
-                                          "column": 32,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 40,
-                                          "column": 36,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Byte",
                                     "loc": {
                                       "start": {
                                         "line": 40,
@@ -2054,24 +2009,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Byte",
-                                      "loc": {
-                                        "start": {
-                                          "line": 41,
-                                          "column": 32,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 41,
-                                          "column": 36,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Byte",
                                     "loc": {
                                       "start": {
                                         "line": 41,
@@ -2180,24 +2120,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 42,
-                                          "column": 32,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 42,
-                                          "column": 38,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 42,
@@ -2488,24 +2413,9 @@
                             "name": "Short_",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Short",
-                                  "loc": {
-                                    "start": {
-                                      "line": 48,
-                                      "column": 15,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 48,
-                                      "column": 20,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Short",
                                 "loc": {
                                   "start": {
                                     "line": 48,
@@ -2549,24 +2459,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Short",
-                                  "loc": {
-                                    "start": {
-                                      "line": 48,
-                                      "column": 27,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 48,
-                                      "column": 32,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Short",
                                 "loc": {
                                   "start": {
                                     "line": 48,
@@ -4123,24 +4018,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Short",
-                                      "loc": {
-                                        "start": {
-                                          "line": 69,
-                                          "column": 35,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 69,
-                                          "column": 40,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Short",
                                     "loc": {
                                       "start": {
                                         "line": 69,
@@ -4249,24 +4129,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Short",
-                                      "loc": {
-                                        "start": {
-                                          "line": 70,
-                                          "column": 35,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 70,
-                                          "column": 40,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Short",
                                     "loc": {
                                       "start": {
                                         "line": 70,
@@ -4375,24 +4240,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 71,
-                                          "column": 35,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 71,
-                                          "column": 41,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 71,
@@ -4750,24 +4600,9 @@
                             "name": "Char_",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Char",
-                                  "loc": {
-                                    "start": {
-                                      "line": 77,
-                                      "column": 14,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 77,
-                                      "column": 18,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Char",
                                 "loc": {
                                   "start": {
                                     "line": 77,
@@ -4811,24 +4646,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Char",
-                                  "loc": {
-                                    "start": {
-                                      "line": 77,
-                                      "column": 25,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 77,
-                                      "column": 29,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Char",
                                 "loc": {
                                   "start": {
                                     "line": 77,
@@ -6422,24 +6242,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Char",
-                                      "loc": {
-                                        "start": {
-                                          "line": 98,
-                                          "column": 32,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 98,
-                                          "column": 36,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Char",
                                     "loc": {
                                       "start": {
                                         "line": 98,
@@ -6548,24 +6353,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Char",
-                                      "loc": {
-                                        "start": {
-                                          "line": 99,
-                                          "column": 32,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 99,
-                                          "column": 36,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Char",
                                     "loc": {
                                       "start": {
                                         "line": 99,
@@ -6674,24 +6464,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 100,
-                                          "column": 32,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 100,
-                                          "column": 38,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 100,
@@ -6982,24 +6757,9 @@
                             "name": "Int_",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Int",
-                                  "loc": {
-                                    "start": {
-                                      "line": 106,
-                                      "column": 13,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 106,
-                                      "column": 16,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Int",
                                 "loc": {
                                   "start": {
                                     "line": 106,
@@ -7043,24 +6803,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Int",
-                                  "loc": {
-                                    "start": {
-                                      "line": 106,
-                                      "column": 23,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 106,
-                                      "column": 26,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Int",
                                 "loc": {
                                   "start": {
                                     "line": 106,
@@ -8502,24 +8247,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 126,
-                                          "column": 31,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 126,
-                                          "column": 34,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Int",
                                     "loc": {
                                       "start": {
                                         "line": 126,
@@ -8628,24 +8358,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 127,
-                                          "column": 31,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 127,
-                                          "column": 34,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Int",
                                     "loc": {
                                       "start": {
                                         "line": 127,
@@ -8754,24 +8469,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 128,
-                                          "column": 31,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 128,
-                                          "column": 37,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 128,
@@ -9062,24 +8762,9 @@
                             "name": "Long_",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Long",
-                                  "loc": {
-                                    "start": {
-                                      "line": 134,
-                                      "column": 14,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 134,
-                                      "column": 18,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Long",
                                 "loc": {
                                   "start": {
                                     "line": 134,
@@ -9123,24 +8808,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Long",
-                                  "loc": {
-                                    "start": {
-                                      "line": 134,
-                                      "column": 25,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 134,
-                                      "column": 29,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Long",
                                 "loc": {
                                   "start": {
                                     "line": 134,
@@ -10467,24 +10137,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Long",
-                                      "loc": {
-                                        "start": {
-                                          "line": 153,
-                                          "column": 32,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 153,
-                                          "column": 36,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Long",
                                     "loc": {
                                       "start": {
                                         "line": 153,
@@ -10593,24 +10248,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Long",
-                                      "loc": {
-                                        "start": {
-                                          "line": 154,
-                                          "column": 32,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 154,
-                                          "column": 36,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Long",
                                     "loc": {
                                       "start": {
                                         "line": 154,
@@ -10719,24 +10359,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 155,
-                                          "column": 32,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 155,
-                                          "column": 38,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 155,
@@ -11027,24 +10652,9 @@
                             "name": "Float_",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Float",
-                                  "loc": {
-                                    "start": {
-                                      "line": 161,
-                                      "column": 15,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 161,
-                                      "column": 20,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Float",
                                 "loc": {
                                   "start": {
                                     "line": 161,
@@ -11088,24 +10698,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Float",
-                                  "loc": {
-                                    "start": {
-                                      "line": 161,
-                                      "column": 27,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 161,
-                                      "column": 32,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Float",
                                 "loc": {
                                   "start": {
                                     "line": 161,
@@ -12202,24 +11797,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Float",
-                                      "loc": {
-                                        "start": {
-                                          "line": 178,
-                                          "column": 35,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 178,
-                                          "column": 40,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Float",
                                     "loc": {
                                       "start": {
                                         "line": 178,
@@ -12328,24 +11908,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Float",
-                                      "loc": {
-                                        "start": {
-                                          "line": 179,
-                                          "column": 35,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 179,
-                                          "column": 40,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Float",
                                     "loc": {
                                       "start": {
                                         "line": 179,
@@ -12454,24 +12019,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 180,
-                                          "column": 35,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 180,
-                                          "column": 41,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 180,
@@ -12762,24 +12312,9 @@
                             "name": "Double_",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Double",
-                                  "loc": {
-                                    "start": {
-                                      "line": 186,
-                                      "column": 16,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 186,
-                                      "column": 22,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Double",
                                 "loc": {
                                   "start": {
                                     "line": 186,
@@ -12823,24 +12358,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Double",
-                                  "loc": {
-                                    "start": {
-                                      "line": 186,
-                                      "column": 29,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 186,
-                                      "column": 35,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Double",
                                 "loc": {
                                   "start": {
                                     "line": 186,
@@ -13822,24 +13342,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Double",
-                                      "loc": {
-                                        "start": {
-                                          "line": 202,
-                                          "column": 38,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 202,
-                                          "column": 44,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Double",
                                     "loc": {
                                       "start": {
                                         "line": 202,
@@ -13948,24 +13453,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Double",
-                                      "loc": {
-                                        "start": {
-                                          "line": 203,
-                                          "column": 38,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 203,
-                                          "column": 44,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Double",
                                     "loc": {
                                       "start": {
                                         "line": 203,
@@ -14074,24 +13564,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 204,
-                                          "column": 38,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 204,
-                                          "column": 44,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 204,
@@ -14382,24 +13857,9 @@
                             "name": "Boolean_",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Boolean",
-                                  "loc": {
-                                    "start": {
-                                      "line": 210,
-                                      "column": 17,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 210,
-                                      "column": 24,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Boolean",
                                 "loc": {
                                   "start": {
                                     "line": 210,
@@ -14443,24 +13903,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Boolean",
-                                  "loc": {
-                                    "start": {
-                                      "line": 210,
-                                      "column": 31,
-                                      "program": "cast_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 210,
-                                      "column": 38,
-                                      "program": "cast_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Boolean",
                                 "loc": {
                                   "start": {
                                     "line": 210,
@@ -14797,24 +14242,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Boolean",
-                                      "loc": {
-                                        "start": {
-                                          "line": 220,
-                                          "column": 39,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 220,
-                                          "column": 46,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Boolean",
                                     "loc": {
                                       "start": {
                                         "line": 220,
@@ -14923,24 +14353,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Boolean",
-                                      "loc": {
-                                        "start": {
-                                          "line": 221,
-                                          "column": 39,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 221,
-                                          "column": 46,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Boolean",
                                     "loc": {
                                       "start": {
                                         "line": 221,
@@ -15049,24 +14464,9 @@
                                 },
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 222,
-                                          "column": 39,
-                                          "program": "cast_expressions.ets"
-                                        },
-                                        "end": {
-                                          "line": 222,
-                                          "column": 45,
-                                          "program": "cast_expressions.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 222,

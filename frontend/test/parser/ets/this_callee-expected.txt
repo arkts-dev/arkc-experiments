@@ -72,24 +72,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "foo",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 17,
-                          "program": "this_callee.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 20,
-                          "program": "this_callee.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "foo",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -323,24 +308,9 @@
                       "name": "x",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "foo",
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 17,
-                                "program": "this_callee.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 20,
-                                "program": "this_callee.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "foo",
                           "loc": {
                             "start": {
                               "line": 21,
@@ -396,24 +366,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "foo",
-                      "loc": {
-                        "start": {
-                          "line": 21,
-                          "column": 23,
-                          "program": "this_callee.ets"
-                        },
-                        "end": {
-                          "line": 21,
-                          "column": 26,
-                          "program": "this_callee.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "foo",
                     "loc": {
                       "start": {
                         "line": 21,
@@ -577,24 +532,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "foo",
-                      "loc": {
-                        "start": {
-                          "line": 25,
-                          "column": 18,
-                          "program": "this_callee.ets"
-                        },
-                        "end": {
-                          "line": 25,
-                          "column": 21,
-                          "program": "this_callee.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "foo",
                     "loc": {
                       "start": {
                         "line": 25,
@@ -844,24 +784,9 @@
                       "name": "x",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "foo",
-                            "loc": {
-                              "start": {
-                                "line": 29,
-                                "column": 18,
-                                "program": "this_callee.ets"
-                              },
-                              "end": {
-                                "line": 29,
-                                "column": 21,
-                                "program": "this_callee.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "foo",
                           "loc": {
                             "start": {
                               "line": 29,
@@ -963,24 +888,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "foo",
-                      "loc": {
-                        "start": {
-                          "line": 29,
-                          "column": 32,
-                          "program": "this_callee.ets"
-                        },
-                        "end": {
-                          "line": 29,
-                          "column": 35,
-                          "program": "this_callee.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "foo",
                     "loc": {
                       "start": {
                         "line": 29,

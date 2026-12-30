@@ -238,60 +238,30 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Array",
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 11,
-                      "program": "promiseCasting.ets"
-                    },
-                    "end": {
-                      "line": 21,
-                      "column": 13,
-                      "program": "promiseCasting.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Array",
+                "loc": {
+                  "start": {
+                    "line": 21,
+                    "column": 11,
+                    "program": "promiseCasting.ets"
+                  },
+                  "end": {
+                    "line": 21,
+                    "column": 13,
+                    "program": "promiseCasting.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Cb",
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 9,
-                              "program": "promiseCasting.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 11,
-                              "program": "promiseCasting.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 21,
-                            "column": 9,
-                            "program": "promiseCasting.ets"
-                          },
-                          "end": {
-                            "line": 21,
-                            "column": 11,
-                            "program": "promiseCasting.ets"
-                          }
-                        }
-                      },
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Cb",
                       "loc": {
                         "start": {
                           "line": 21,
@@ -304,21 +274,21 @@
                           "program": "promiseCasting.ets"
                         }
                       }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 9,
-                      "program": "promiseCasting.ets"
                     },
-                    "end": {
-                      "line": 21,
-                      "column": 13,
-                      "program": "promiseCasting.ets"
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 9,
+                        "program": "promiseCasting.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 11,
+                        "program": "promiseCasting.ets"
+                      }
                     }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 21,
@@ -455,24 +425,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Cb",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 23,
-                          "program": "promiseCasting.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 25,
-                          "program": "promiseCasting.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Cb",
                     "loc": {
                       "start": {
                         "line": 23,
@@ -2514,60 +2469,30 @@
                             "name": "ps",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 42,
-                                      "column": 19,
-                                      "program": "promiseCasting.ets"
-                                    },
-                                    "end": {
-                                      "line": 42,
-                                      "column": 21,
-                                      "program": "promiseCasting.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 42,
+                                    "column": 19,
+                                    "program": "promiseCasting.ets"
+                                  },
+                                  "end": {
+                                    "line": 42,
+                                    "column": 21,
+                                    "program": "promiseCasting.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Object",
-                                          "loc": {
-                                            "start": {
-                                              "line": 42,
-                                              "column": 13,
-                                              "program": "promiseCasting.ets"
-                                            },
-                                            "end": {
-                                              "line": 42,
-                                              "column": 19,
-                                              "program": "promiseCasting.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 42,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 42,
-                                            "column": 19,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Object",
                                       "loc": {
                                         "start": {
                                           "line": 42,
@@ -2580,21 +2505,21 @@
                                           "program": "promiseCasting.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 42,
-                                      "column": 13,
-                                      "program": "promiseCasting.ets"
                                     },
-                                    "end": {
-                                      "line": 42,
-                                      "column": 21,
-                                      "program": "promiseCasting.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 42,
+                                        "column": 13,
+                                        "program": "promiseCasting.ets"
+                                      },
+                                      "end": {
+                                        "line": 42,
+                                        "column": 19,
+                                        "program": "promiseCasting.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 42,
@@ -2706,24 +2631,9 @@
                                 "type": "NewClassInstanceExpression",
                                 "typeReference": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 42,
-                                          "column": 43,
-                                          "program": "promiseCasting.ets"
-                                        },
-                                        "end": {
-                                          "line": 42,
-                                          "column": 49,
-                                          "program": "promiseCasting.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 42,
@@ -2771,24 +2681,9 @@
                               "params": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 42,
-                                          "column": 28,
-                                          "program": "promiseCasting.ets"
-                                        },
-                                        "end": {
-                                          "line": 42,
-                                          "column": 34,
-                                          "program": "promiseCasting.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 42,
@@ -3100,24 +2995,9 @@
                                   "params": [
                                     {
                                       "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Cb",
-                                          "loc": {
-                                            "start": {
-                                              "line": 44,
-                                              "column": 24,
-                                              "program": "promiseCasting.ets"
-                                            },
-                                            "end": {
-                                              "line": 44,
-                                              "column": 26,
-                                              "program": "promiseCasting.ets"
-                                            }
-                                          }
-                                        },
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Cb",
                                         "loc": {
                                           "start": {
                                             "line": 44,
@@ -3635,60 +3515,30 @@
                                     },
                                     "typeAnnotation": {
                                       "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Promise",
-                                          "loc": {
-                                            "start": {
-                                              "line": 51,
-                                              "column": 33,
-                                              "program": "promiseCasting.ets"
-                                            },
-                                            "end": {
-                                              "line": 51,
-                                              "column": 40,
-                                              "program": "promiseCasting.ets"
-                                            }
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Promise",
+                                        "loc": {
+                                          "start": {
+                                            "line": 51,
+                                            "column": 33,
+                                            "program": "promiseCasting.ets"
+                                          },
+                                          "end": {
+                                            "line": 51,
+                                            "column": 40,
+                                            "program": "promiseCasting.ets"
                                           }
-                                        },
-                                        "typeParams": {
-                                          "type": "TSTypeParameterInstantiation",
-                                          "params": [
-                                            {
-                                              "type": "TypeReference",
-                                              "part": {
-                                                "type": "TypeReferencePart",
-                                                "name": {
-                                                  "type": "Identifier",
-                                                  "name": "Cb",
-                                                  "loc": {
-                                                    "start": {
-                                                      "line": 51,
-                                                      "column": 41,
-                                                      "program": "promiseCasting.ets"
-                                                    },
-                                                    "end": {
-                                                      "line": 51,
-                                                      "column": 43,
-                                                      "program": "promiseCasting.ets"
-                                                    }
-                                                  }
-                                                },
-                                                "loc": {
-                                                  "start": {
-                                                    "line": 51,
-                                                    "column": 41,
-                                                    "program": "promiseCasting.ets"
-                                                  },
-                                                  "end": {
-                                                    "line": 51,
-                                                    "column": 43,
-                                                    "program": "promiseCasting.ets"
-                                                  }
-                                                }
-                                              },
+                                        }
+                                      },
+                                      "typeArguments": {
+                                        "type": "TSTypeParameterInstantiation",
+                                        "params": [
+                                          {
+                                            "type": "TypeReference",
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "Cb",
                                               "loc": {
                                                 "start": {
                                                   "line": 51,
@@ -3701,25 +3551,25 @@
                                                   "program": "promiseCasting.ets"
                                                 }
                                               }
-                                            }
-                                          ],
-                                          "loc": {
-                                            "start": {
-                                              "line": 51,
-                                              "column": 40,
-                                              "program": "promiseCasting.ets"
                                             },
-                                            "end": {
-                                              "line": 51,
-                                              "column": 44,
-                                              "program": "promiseCasting.ets"
+                                            "loc": {
+                                              "start": {
+                                                "line": 51,
+                                                "column": 41,
+                                                "program": "promiseCasting.ets"
+                                              },
+                                              "end": {
+                                                "line": 51,
+                                                "column": 43,
+                                                "program": "promiseCasting.ets"
+                                              }
                                             }
                                           }
-                                        },
+                                        ],
                                         "loc": {
                                           "start": {
                                             "line": 51,
-                                            "column": 33,
+                                            "column": 40,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {

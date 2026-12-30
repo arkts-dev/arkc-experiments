@@ -218,24 +218,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "TestClass",
-            "loc": {
-              "start": {
-                "line": 19,
-                "column": 26,
-                "program": "export_type_alias.ets"
-              },
-              "end": {
-                "line": 19,
-                "column": 35,
-                "program": "export_type_alias.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "TestClass",
           "loc": {
             "start": {
               "line": 19,

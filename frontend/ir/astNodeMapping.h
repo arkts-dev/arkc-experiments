@@ -95,7 +95,7 @@
     _(GENERIC_INSTANTIATED_NODE, GenericInstantiatedNode)                          \
     _(PRIMITIVE_TYPE, PrimitiveType)                                               \
     _(TYPE_REFERENCE, TypeReference)                                               \
-    _(TYPE_REFERENCE_PART, TypeReferencePart)                                      \
+    RETIRED(TYPE_REFERENCE_PART, TypeReferencePart)                                \
     _(DESTRUCTURING, Destructuring)                                                \
     _(UNION_TYPE, UnionType)                                                       \
     _(NEW_ARRAY_INSTANCE_EXPRESSION, NewArrayInstanceExpression)                   \
@@ -150,7 +150,7 @@
     RETIRED(TS_CONSTRUCTOR_TYPE, TSConstructorType)                                \
     _(TS_TYPE_ALIAS_DECLARATION, TSTypeAliasDeclaration)                           \
     RETIRED(TS_TYPE_REFERENCE, TSTypeReference)                                    \
-    _(TS_QUALIFIED_NAME, TSQualifiedName)                                          \
+    RETIRED(TS_QUALIFIED_NAME, TSQualifiedName)                                    \
     RETIRED(TS_INDEXED_ACCESS_TYPE, TSIndexedAccessType)                           \
     _(TS_INTERFACE_DECLARATION, TSInterfaceDeclaration)                            \
     _(TS_INTERFACE_BODY, TSInterfaceBody)                                          \

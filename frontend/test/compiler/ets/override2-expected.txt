@@ -474,24 +474,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 24,
-                  "column": 26,
-                  "program": "override2.ets"
-                },
-                "end": {
-                  "line": 24,
-                  "column": 27,
-                  "program": "override2.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 24,
@@ -523,24 +508,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "I",
-                  "loc": {
-                    "start": {
-                      "line": 24,
-                      "column": 39,
-                      "program": "override2.ets"
-                    },
-                    "end": {
-                      "line": 24,
-                      "column": 40,
-                      "program": "override2.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "I",
                 "loc": {
                   "start": {
                     "line": 24,

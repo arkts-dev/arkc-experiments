@@ -99,24 +99,9 @@
                               "type": "NewClassInstanceExpression",
                               "typeReference": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Error",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 15,
-                                        "program": "throwInFinallyBlock1.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 20,
-                                        "program": "throwInFinallyBlock1.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Error",
                                   "loc": {
                                     "start": {
                                       "line": 18,
@@ -271,24 +256,9 @@
                                               "type": "NewClassInstanceExpression",
                                               "typeReference": {
                                                 "type": "TypeReference",
-                                                "part": {
-                                                  "type": "TypeReferencePart",
-                                                  "name": {
-                                                    "type": "Identifier",
-                                                    "name": "Error",
-                                                    "loc": {
-                                                      "start": {
-                                                        "line": 24,
-                                                        "column": 19,
-                                                        "program": "throwInFinallyBlock1.ets"
-                                                      },
-                                                      "end": {
-                                                        "line": 24,
-                                                        "column": 24,
-                                                        "program": "throwInFinallyBlock1.ets"
-                                                      }
-                                                    }
-                                                  },
+                                                "name": {
+                                                  "type": "Identifier",
+                                                  "name": "Error",
                                                   "loc": {
                                                     "start": {
                                                       "line": 24,
@@ -504,24 +474,9 @@
                                     "type": "NewClassInstanceExpression",
                                     "typeReference": {
                                       "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Error",
-                                          "loc": {
-                                            "start": {
-                                              "line": 30,
-                                              "column": 17,
-                                              "program": "throwInFinallyBlock1.ets"
-                                            },
-                                            "end": {
-                                              "line": 30,
-                                              "column": 22,
-                                              "program": "throwInFinallyBlock1.ets"
-                                            }
-                                          }
-                                        },
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Error",
                                         "loc": {
                                           "start": {
                                             "line": 30,

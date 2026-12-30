@@ -12027,24 +12027,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Mat4",
-                    "loc": {
-                      "start": {
-                        "line": 281,
-                        "column": 20,
-                        "program": "manyLocalsParamRegUsage.ets"
-                      },
-                      "end": {
-                        "line": 281,
-                        "column": 24,
-                        "program": "manyLocalsParamRegUsage.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Mat4",
                   "loc": {
                     "start": {
                       "line": 281,
@@ -17370,24 +17355,9 @@
                               "params": [],
                               "returnType": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Mat4",
-                                    "loc": {
-                                      "start": {
-                                        "line": 558,
-                                        "column": 22,
-                                        "program": "manyLocalsParamRegUsage.ets"
-                                      },
-                                      "end": {
-                                        "line": 558,
-                                        "column": 26,
-                                        "program": "manyLocalsParamRegUsage.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Mat4",
                                   "loc": {
                                     "start": {
                                       "line": 558,
@@ -17451,24 +17421,9 @@
                               "params": [],
                               "returnType": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Mat4",
-                                    "loc": {
-                                      "start": {
-                                        "line": 558,
-                                        "column": 33,
-                                        "program": "manyLocalsParamRegUsage.ets"
-                                      },
-                                      "end": {
-                                        "line": 558,
-                                        "column": 37,
-                                        "program": "manyLocalsParamRegUsage.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Mat4",
                                   "loc": {
                                     "start": {
                                       "line": 558,

@@ -196,10 +196,7 @@ static checker::Type *NormalizeType(UnboxContext *uctx, checker::Type *t)
 static ir::AstNode *NormalizeNodeType(UnboxContext *uctx, ir::AstNode *child)
 {
     if (child->IsExpression() && child->AsExpression()->IsTypeNode()) {
-        // Avoid dealing with annotation usages.
-        // TypeReferenceParts only appear within TypeReference, the only way to get one is
-        // again through AnnotationUsage (since it wasn't replaced by OpaqueTypeNode).
-        if (child->Parent()->IsAnnotationUsage() || child->IsTypeReferencePart()) {
+        if (child->Parent()->IsAnnotationUsage()) {
             return child;
         }
         auto typeNodeType = checker::TypeResolver(uctx->checker).Resolve(child->AsExpression()->AsTypeNode());

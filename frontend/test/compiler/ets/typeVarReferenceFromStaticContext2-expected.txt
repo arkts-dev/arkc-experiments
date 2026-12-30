@@ -120,60 +120,30 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Foo",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 26,
-                          "program": "typeVarReferenceFromStaticContext2.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 29,
-                          "program": "typeVarReferenceFromStaticContext2.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Foo",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 26,
+                        "program": "typeVarReferenceFromStaticContext2.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 29,
+                        "program": "typeVarReferenceFromStaticContext2.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "U",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 30,
-                                  "program": "typeVarReferenceFromStaticContext2.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 31,
-                                  "program": "typeVarReferenceFromStaticContext2.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 30,
-                                "program": "typeVarReferenceFromStaticContext2.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 31,
-                                "program": "typeVarReferenceFromStaticContext2.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "U",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -186,25 +156,25 @@
                               "program": "typeVarReferenceFromStaticContext2.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 29,
-                          "program": "typeVarReferenceFromStaticContext2.ets"
                         },
-                        "end": {
-                          "line": 17,
-                          "column": 32,
-                          "program": "typeVarReferenceFromStaticContext2.ets"
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 30,
+                            "program": "typeVarReferenceFromStaticContext2.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 31,
+                            "program": "typeVarReferenceFromStaticContext2.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 17,
-                        "column": 26,
+                        "column": 29,
                         "program": "typeVarReferenceFromStaticContext2.ets"
                       },
                       "end": {
@@ -284,60 +254,30 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Foo",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 20,
-                                  "program": "typeVarReferenceFromStaticContext2.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 23,
-                                  "program": "typeVarReferenceFromStaticContext2.ets"
-                                }
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Foo",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 20,
+                                "program": "typeVarReferenceFromStaticContext2.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 23,
+                                "program": "typeVarReferenceFromStaticContext2.ets"
                               }
-                            },
-                            "typeParams": {
-                              "type": "TSTypeParameterInstantiation",
-                              "params": [
-                                {
-                                  "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "U",
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 24,
-                                          "program": "typeVarReferenceFromStaticContext2.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 25,
-                                          "program": "typeVarReferenceFromStaticContext2.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 24,
-                                        "program": "typeVarReferenceFromStaticContext2.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 25,
-                                        "program": "typeVarReferenceFromStaticContext2.ets"
-                                      }
-                                    }
-                                  },
+                            }
+                          },
+                          "typeArguments": {
+                            "type": "TSTypeParameterInstantiation",
+                            "params": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "U",
                                   "loc": {
                                     "start": {
                                       "line": 18,
@@ -350,25 +290,25 @@
                                       "program": "typeVarReferenceFromStaticContext2.ets"
                                     }
                                   }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 23,
-                                  "program": "typeVarReferenceFromStaticContext2.ets"
                                 },
-                                "end": {
-                                  "line": 18,
-                                  "column": 26,
-                                  "program": "typeVarReferenceFromStaticContext2.ets"
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 24,
+                                    "program": "typeVarReferenceFromStaticContext2.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 25,
+                                    "program": "typeVarReferenceFromStaticContext2.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 20,
+                                "column": 23,
                                 "program": "typeVarReferenceFromStaticContext2.ets"
                               },
                               "end": {

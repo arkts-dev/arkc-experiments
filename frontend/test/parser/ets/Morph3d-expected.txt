@@ -283,56 +283,41 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Array",
-                  "loc": {
-                    "start": {
-                      "line": 22,
-                      "column": 19,
-                      "program": "Morph3d.ets"
-                    },
-                    "end": {
-                      "line": 22,
-                      "column": 21,
-                      "program": "Morph3d.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Array",
+                "loc": {
+                  "start": {
+                    "line": 22,
+                    "column": 19,
+                    "program": "Morph3d.ets"
+                  },
+                  "end": {
+                    "line": 22,
+                    "column": 21,
+                    "program": "Morph3d.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "PrimitiveType",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 13,
-                          "program": "Morph3d.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 19,
-                          "program": "Morph3d.ets"
-                        }
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "PrimitiveType",
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 13,
+                        "program": "Morph3d.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 19,
+                        "program": "Morph3d.ets"
                       }
                     }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 22,
-                      "column": 13,
-                      "program": "Morph3d.ets"
-                    },
-                    "end": {
-                      "line": 22,
-                      "column": 21,
-                      "program": "Morph3d.ets"
-                    }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 22,
@@ -4379,24 +4364,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Morph3d",
-                                  "loc": {
-                                    "start": {
-                                      "line": 61,
-                                      "column": 15,
-                                      "program": "Morph3d.ets"
-                                    },
-                                    "end": {
-                                      "line": 61,
-                                      "column": 22,
-                                      "program": "Morph3d.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Morph3d",
                                 "loc": {
                                   "start": {
                                     "line": 61,

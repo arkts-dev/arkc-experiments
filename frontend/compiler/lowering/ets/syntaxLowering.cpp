@@ -27,7 +27,6 @@
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/blockExpression.h"
@@ -71,9 +70,7 @@ static ir::TypeReference *ArrayReference(public_lib::Context *ctx, ir::TSArrayTy
     name->SetRange(node->Range());
     auto *args = ctx->AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(&element, 1U));
     args->SetRange(range);
-    auto *part = ctx->AllocNode<ir::TypeReferencePart>(name, args, nullptr, allocator);
-    part->SetRange(range);
-    auto *type = ctx->AllocNode<ir::TypeReference>(part, allocator);
+    auto *type = ctx->AllocNode<ir::TypeReference>(name, args, allocator);
     if (node->HasAnnotations()) {
         auto start = node->Annotations().front()->Start();
         if (start.index < range.start.index) {
@@ -101,9 +98,7 @@ static ir::Expression *LowerArrayCreation(public_lib::Context *ctx, ir::NewArray
     // A callable supplied as a value fills each element. Only a written arrow runs per index.
     ir::Expression *result = nullptr;
     if (node->Initializer()->IsArrowFunctionExpression()) {
-        auto *part = ctx->AllocNode<ir::TypeReferencePart>(name, types, nullptr, allocator);
-        auto *array = ctx->AllocNode<ir::TypeReference>(part, allocator);
-        part->SetRange(element->Range());
+        auto *array = ctx->AllocNode<ir::TypeReference>(name, types, allocator);
         array->SetRange(element->Range());
         result = ctx->AllocNode<ir::NewClassInstanceExpression>(array, std::move(args));
     } else {

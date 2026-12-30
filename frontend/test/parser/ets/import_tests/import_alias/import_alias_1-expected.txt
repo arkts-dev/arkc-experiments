@@ -177,42 +177,10 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "TSQualifiedName",
-                                  "left": {
-                                    "type": "Identifier",
-                                    "name": "all",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 17,
-                                        "program": "import_alias_1.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 20,
-                                        "program": "import_alias_1.ets"
-                                      }
-                                    }
-                                  },
-                                  "right": {
-                                    "type": "Identifier",
-                                    "name": "bar2",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 21,
-                                        "program": "import_alias_1.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 25,
-                                        "program": "import_alias_1.ets"
-                                      }
-                                    }
-                                  },
+                              "qualifiers": [
+                                {
+                                  "type": "Identifier",
+                                  "name": "all",
                                   "loc": {
                                     "start": {
                                       "line": 19,
@@ -221,15 +189,19 @@
                                     },
                                     "end": {
                                       "line": 19,
-                                      "column": 25,
+                                      "column": 20,
                                       "program": "import_alias_1.ets"
                                     }
                                   }
-                                },
+                                }
+                              ],
+                              "name": {
+                                "type": "Identifier",
+                                "name": "bar2",
                                 "loc": {
                                   "start": {
                                     "line": 19,
-                                    "column": 17,
+                                    "column": 21,
                                     "program": "import_alias_1.ets"
                                   },
                                   "end": {

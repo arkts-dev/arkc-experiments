@@ -40,9 +40,8 @@ public:
     {
         return nulltypeNode_->IsAnnotationUsage() || nulltypeNode_->IsVariableDeclarator() || MatchTypeParameter() ||
                nulltypeNode_->IsTSEnumDeclaration() || nulltypeNode_->IsTSInterfaceDeclaration() ||
-               nulltypeNode_->IsTSQualifiedName() || nulltypeNode_->IsParameterExpression() ||
-               nulltypeNode_->IsTypeReference() || MatchImportExport() || nulltypeNode_->IsTryStatement() ||
-               nulltypeNode_->IsAssignmentExpression();
+               nulltypeNode_->IsParameterExpression() || nulltypeNode_->IsTypeReference() || MatchImportExport() ||
+               nulltypeNode_->IsTryStatement() || nulltypeNode_->IsAssignmentExpression();
     }
 
 private:

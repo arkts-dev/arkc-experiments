@@ -49,24 +49,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "String",
-                  "loc": {
-                    "start": {
-                      "line": 18,
-                      "column": 15,
-                      "program": "subpackage_module_2.ets"
-                    },
-                    "end": {
-                      "line": 18,
-                      "column": 21,
-                      "program": "subpackage_module_2.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "String",
                 "loc": {
                   "start": {
                     "line": 18,

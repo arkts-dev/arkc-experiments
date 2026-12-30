@@ -20,7 +20,6 @@
 #include "checker/types/ets/methodType.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/typeRelation.h"
-#include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "objectType.h"
 #include "util/helpers.h"

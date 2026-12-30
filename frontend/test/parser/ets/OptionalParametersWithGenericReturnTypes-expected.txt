@@ -125,24 +125,9 @@
                       "name": "param",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Number",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 17,
-                                "program": "OptionalParametersWithGenericReturnTypes.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 23,
-                                "program": "OptionalParametersWithGenericReturnTypes.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Number",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -198,60 +183,30 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "A",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 26,
-                          "program": "OptionalParametersWithGenericReturnTypes.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 27,
-                          "program": "OptionalParametersWithGenericReturnTypes.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "A",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 26,
+                        "program": "OptionalParametersWithGenericReturnTypes.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 27,
+                        "program": "OptionalParametersWithGenericReturnTypes.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 28,
-                                  "program": "OptionalParametersWithGenericReturnTypes.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 29,
-                                  "program": "OptionalParametersWithGenericReturnTypes.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 28,
-                                "program": "OptionalParametersWithGenericReturnTypes.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 29,
-                                "program": "OptionalParametersWithGenericReturnTypes.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -264,25 +219,25 @@
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 27,
-                          "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
-                        "end": {
-                          "line": 17,
-                          "column": 30,
-                          "program": "OptionalParametersWithGenericReturnTypes.ets"
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 28,
+                            "program": "OptionalParametersWithGenericReturnTypes.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 29,
+                            "program": "OptionalParametersWithGenericReturnTypes.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 17,
-                        "column": 26,
+                        "column": 27,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       },
                       "end": {
@@ -676,24 +631,9 @@
                       "name": "param",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Number",
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 17,
-                                "program": "OptionalParametersWithGenericReturnTypes.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 23,
-                                "program": "OptionalParametersWithGenericReturnTypes.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Number",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -749,60 +689,30 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "B",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 26,
-                          "program": "OptionalParametersWithGenericReturnTypes.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 27,
-                          "program": "OptionalParametersWithGenericReturnTypes.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "B",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 26,
+                        "program": "OptionalParametersWithGenericReturnTypes.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 27,
+                        "program": "OptionalParametersWithGenericReturnTypes.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 23,
-                                  "column": 28,
-                                  "program": "OptionalParametersWithGenericReturnTypes.ets"
-                                },
-                                "end": {
-                                  "line": 23,
-                                  "column": 29,
-                                  "program": "OptionalParametersWithGenericReturnTypes.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 28,
-                                "program": "OptionalParametersWithGenericReturnTypes.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 29,
-                                "program": "OptionalParametersWithGenericReturnTypes.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -816,39 +726,24 @@
                             }
                           }
                         },
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "U",
-                              "loc": {
-                                "start": {
-                                  "line": 23,
-                                  "column": 30,
-                                  "program": "OptionalParametersWithGenericReturnTypes.ets"
-                                },
-                                "end": {
-                                  "line": 23,
-                                  "column": 31,
-                                  "program": "OptionalParametersWithGenericReturnTypes.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 30,
-                                "program": "OptionalParametersWithGenericReturnTypes.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 31,
-                                "program": "OptionalParametersWithGenericReturnTypes.ets"
-                              }
-                            }
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 28,
+                            "program": "OptionalParametersWithGenericReturnTypes.ets"
                           },
+                          "end": {
+                            "line": 23,
+                            "column": 29,
+                            "program": "OptionalParametersWithGenericReturnTypes.ets"
+                          }
+                        }
+                      },
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "U",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -861,25 +756,25 @@
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 27,
-                          "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
-                        "end": {
-                          "line": 23,
-                          "column": 32,
-                          "program": "OptionalParametersWithGenericReturnTypes.ets"
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 30,
+                            "program": "OptionalParametersWithGenericReturnTypes.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 31,
+                            "program": "OptionalParametersWithGenericReturnTypes.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 23,
-                        "column": 26,
+                        "column": 27,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       },
                       "end": {

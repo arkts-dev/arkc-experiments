@@ -77,24 +77,9 @@
                       "name": "s",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 12,
-                                "program": "proxy_method.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 18,
-                                "program": "proxy_method.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -154,24 +139,9 @@
                       "name": "q",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 24,
-                                "program": "proxy_method.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 30,
-                                "program": "proxy_method.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -623,24 +593,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 9,
-                                      "program": "proxy_method.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 10,
-                                      "program": "proxy_method.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 23,

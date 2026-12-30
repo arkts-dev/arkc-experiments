@@ -81,7 +81,6 @@
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -144,7 +143,6 @@
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/ts/tsNonNullExpression.h"
-#include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsThisType.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
@@ -1044,12 +1042,6 @@ checker::Type *NodeChecker::Check(ir::TypeReference *node)
 {
     Checker *checker = GetChecker();
     checker->CheckAnnotations(node);
-    return checker::TypeResolver(checker).Resolve(node);
-}
-
-checker::Type *NodeChecker::Check(ir::TypeReferencePart *node)
-{
-    Checker *checker = GetChecker();
     return checker::TypeResolver(checker).Resolve(node);
 }
 
@@ -6126,38 +6118,50 @@ checker::Type *NodeChecker::Check(ir::TSThisType *node)
     return checker::TypeResolver(checker).Resolve(node);
 }
 
-checker::Type *NodeChecker::Check(ir::TSQualifiedName *expr)
+static varbinder::Variable *SelectTypeMember(Checker *checker, Type *base, ir::Identifier *member)
 {
-    if (expr->TsType() != nullptr) {
-        return expr->TsType();
+    if (base->IsTypeError()) {
+        return nullptr;
     }
+    auto *owner = base->IsObjectType() ? base->AsObjectType() : nullptr;
+    auto *binding = owner == nullptr
+                        ? nullptr
+                        : owner->GetProperty(checker, member->Name(), PropertySearchFlags::SEARCH_DECL, member);
+    if (binding == nullptr) {
+        checker->LogError(diagnostic::UNKNOWN_TYPE, {member->Name()}, member->Start());
+        return nullptr;
+    }
+    ValidateNamespaceProperty(checker, binding, owner, member);
+    if (!member->IsAnnotationUsage() && binding->Declaration() != nullptr &&
+        binding->Declaration()->IsAnnotationDecl()) {
+        checker->LogError(diagnostic::ANNOTATION_AS_TYPE, {}, member->Start());
+        return nullptr;
+    }
+    member->SetVariable(binding);
+    return binding;
+}
 
-    Checker *checker = GetChecker();
-    checker::Type *baseType = checker->Analyzer().CheckNode(expr->Left());
-    if (baseType->IsTypeError()) {
-        return checker->InvalidateType(expr);
+varbinder::Variable *Checker::ResolveQualifiedTypeName(ir::TypeReference *reference)
+{
+    ES2PANDA_ASSERT(reference->IsQualified());
+    auto *target = reference->TargetName();
+    if (target->Variable() != nullptr) {
+        return target->Variable();
     }
-    if (baseType->IsObjectType()) {
-        auto searchName = expr->Right()->Name();
-        auto *object = baseType->AsObjectType();
-        varbinder::Variable *prop = object->GetProperty(checker, searchName, PropertySearchFlags::SEARCH_DECL, expr);
-        // NOTE(dslynko): in debugger evaluation mode must lazily generate module's properties here.
-        if (prop == nullptr) {
-            checker->LogError(diagnostic::UNKNOWN_TYPE, {expr->Right()->Name()}, expr->Right()->Start());
-            return checker->GlobalTypeError();
+    auto *first = reference->BaseName();
+    if (first->Variable() == nullptr) {
+        LogError(diagnostic::UNKNOWN_TYPE, {first->Name()}, first->Start());
+        return nullptr;
+    }
+    Type *base = first->SetTsType(GetTypeOfVariable(first->Variable()));
+    for (auto *id : reference->Qualifiers().SubSpan(1)) {
+        auto *binding = SelectTypeMember(this, base, id);
+        if (binding == nullptr) {
+            return nullptr;
         }
-
-        ValidateNamespaceProperty(checker, prop, baseType->AsObjectType(), expr->Right());
-        expr->Right()->SetVariable(prop);
-        if (!expr->Right()->IsAnnotationUsage() && prop->Declaration() != nullptr &&
-            prop->Declaration()->IsAnnotationDecl()) {
-            return checker->TypeError(expr, diagnostic::ANNOTATION_AS_TYPE, expr->Start());
-        }
-        return checker->GetTypeOfVariable(prop);
+        base = id->SetTsType(GetTypeOfVariable(binding));
     }
-
-    checker->LogError(diagnostic::UNKNOWN_TYPE, {expr->Right()->Name()}, expr->Right()->Start());
-    return checker->GlobalTypeError();
+    return SelectTypeMember(this, base, target);
 }
 
 checker::Type *NodeChecker::Check(ir::TSTypeAliasDeclaration *st)

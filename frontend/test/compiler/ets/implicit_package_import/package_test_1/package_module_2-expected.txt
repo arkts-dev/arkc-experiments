@@ -145,24 +145,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "string",
-                  "loc": {
-                    "start": {
-                      "line": 28,
-                      "column": 11,
-                      "program": "package_module_2.ets"
-                    },
-                    "end": {
-                      "line": 28,
-                      "column": 17,
-                      "program": "package_module_2.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "string",
                 "loc": {
                   "start": {
                     "line": 28,
@@ -380,24 +365,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 13,
-                      "program": "package_module_2.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 19,
-                      "program": "package_module_2.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "number",
                 "loc": {
                   "start": {
                     "line": 19,
@@ -487,24 +457,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "number",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 17,
-                          "program": "package_module_2.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 23,
-                          "program": "package_module_2.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "number",
                     "loc": {
                       "start": {
                         "line": 22,
@@ -544,24 +499,9 @@
                             "name": "local_var",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 20,
-                                      "program": "package_module_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 26,
-                                      "program": "package_module_2.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "number",
                                 "loc": {
                                   "start": {
                                     "line": 23,

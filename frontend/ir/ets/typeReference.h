@@ -17,29 +17,56 @@
 #define ES2PANDA_IR_TYPE_REFERENCE_H
 
 #include "ir/typeNode.h"
+#include "libarkbase/utils/span.h"
 
 namespace ark::es2panda::ir {
 
 class TypeReference final : public TypeNode {
 public:
-    explicit TypeReference(ir::TypeReferencePart *part, ArenaAllocator *const allocator)
-        : TypeNode(AstNodeType::TYPE_REFERENCE, allocator), part_(part)
+    using QualifierList = Span<Identifier *const>;
+
+    TypeReference(Identifier *target, TSTypeParameterInstantiation *arguments, ArenaAllocator *allocator,
+                  QualifierList qualifiers = {});
+
+    QualifierList Qualifiers() const
     {
+        return qualifiers_ != nullptr ? qualifiers_->ToConst() : QualifierList {};
     }
 
-    ir::TypeReferencePart *Part()
+    bool IsQualified() const
     {
-        return AsMutable<TypeReference>()->part_;
+        return qualifiers_ != nullptr;
     }
 
-    ir::TypeReferencePart *Part() const
+    Identifier *BaseName()
     {
-        return AsMutable<TypeReference>()->part_;
+        return IsQualified() ? (*qualifiers_)[0] : TargetName();
     }
 
-    void SetPart(TypeReferencePart *part);
+    const Identifier *BaseName() const
+    {
+        return IsQualified() ? (*qualifiers_)[0] : TargetName();
+    }
 
-    ir::Identifier *BaseName() const;
+    Identifier *TargetName()
+    {
+        return target_;
+    }
+
+    const Identifier *TargetName() const
+    {
+        return target_;
+    }
+
+    TSTypeParameterInstantiation *TypeArguments()
+    {
+        return arguments_;
+    }
+
+    const TSTypeParameterInstantiation *TypeArguments() const
+    {
+        return arguments_;
+    }
 
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
@@ -54,8 +81,11 @@ public:
     [[nodiscard]] TypeReference *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
 private:
-
-    ir::TypeReferencePart *part_;
+    // The common case stores only the target. A qualified reference owns an
+    // exact list of the preceding identifiers in source order.
+    EPtr<Span<Identifier *>> qualifiers_ {};
+    EPtr<Identifier> target_;
+    EPtr<TSTypeParameterInstantiation> arguments_;
 };
 }  // namespace ark::es2panda::ir
 

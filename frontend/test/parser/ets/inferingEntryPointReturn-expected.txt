@@ -83,56 +83,41 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 19,
-                                      "program": "inferingEntryPointReturn.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 21,
-                                      "program": "inferingEntryPointReturn.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 19,
+                                    "program": "inferingEntryPointReturn.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 21,
+                                    "program": "inferingEntryPointReturn.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 12,
-                                          "program": "inferingEntryPointReturn.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 19,
-                                          "program": "inferingEntryPointReturn.ets"
-                                        }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 12,
+                                        "program": "inferingEntryPointReturn.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 19,
+                                        "program": "inferingEntryPointReturn.ets"
                                       }
                                     }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 12,
-                                      "program": "inferingEntryPointReturn.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 21,
-                                      "program": "inferingEntryPointReturn.ets"
-                                    }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 17,

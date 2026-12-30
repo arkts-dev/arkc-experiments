@@ -72,60 +72,45 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 34,
-                          "program": "async_func_return_type.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 41,
-                          "program": "async_func_return_type.ets"
-                        }
-                      }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "PrimitiveType",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 42,
-                              "program": "async_func_return_type.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 48,
-                              "program": "async_func_return_type.ets"
-                            }
-                          }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 41,
-                          "program": "async_func_return_type.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 49,
-                          "program": "async_func_return_type.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
                     "loc": {
                       "start": {
                         "line": 16,
                         "column": 34,
+                        "program": "async_func_return_type.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 41,
+                        "program": "async_func_return_type.ets"
+                      }
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "PrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 42,
+                            "program": "async_func_return_type.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 48,
+                            "program": "async_func_return_type.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 41,
                         "program": "async_func_return_type.ets"
                       },
                       "end": {
@@ -237,60 +222,45 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 23,
-                          "program": "async_func_return_type.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 30,
-                          "program": "async_func_return_type.ets"
-                        }
-                      }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "PrimitiveType",
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 31,
-                              "program": "async_func_return_type.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 34,
-                              "program": "async_func_return_type.ets"
-                            }
-                          }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 30,
-                          "program": "async_func_return_type.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 35,
-                          "program": "async_func_return_type.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
                     "loc": {
                       "start": {
                         "line": 18,
                         "column": 23,
+                        "program": "async_func_return_type.ets"
+                      },
+                      "end": {
+                        "line": 18,
+                        "column": 30,
+                        "program": "async_func_return_type.ets"
+                      }
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "PrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 31,
+                            "program": "async_func_return_type.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 34,
+                            "program": "async_func_return_type.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 18,
+                        "column": 30,
                         "program": "async_func_return_type.ets"
                       },
                       "end": {
@@ -497,60 +467,45 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 36,
-                          "program": "async_func_return_type.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 43,
-                          "program": "async_func_return_type.ets"
-                        }
-                      }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "PrimitiveType",
-                          "loc": {
-                            "start": {
-                              "line": 22,
-                              "column": 44,
-                              "program": "async_func_return_type.ets"
-                            },
-                            "end": {
-                              "line": 22,
-                              "column": 50,
-                              "program": "async_func_return_type.ets"
-                            }
-                          }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 43,
-                          "program": "async_func_return_type.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 51,
-                          "program": "async_func_return_type.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
                     "loc": {
                       "start": {
                         "line": 22,
                         "column": 36,
+                        "program": "async_func_return_type.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 43,
+                        "program": "async_func_return_type.ets"
+                      }
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "PrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 44,
+                            "program": "async_func_return_type.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 50,
+                            "program": "async_func_return_type.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 43,
                         "program": "async_func_return_type.ets"
                       },
                       "end": {

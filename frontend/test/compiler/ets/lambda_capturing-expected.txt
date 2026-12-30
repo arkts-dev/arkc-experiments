@@ -228,24 +228,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "EasingCurve",
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 27,
-                          "program": "lambda_capturing.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 38,
-                          "program": "lambda_capturing.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "EasingCurve",
                     "loc": {
                       "start": {
                         "line": 18,

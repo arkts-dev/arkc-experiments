@@ -116,24 +116,9 @@
                                 },
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 34,
-                                          "program": "undefinedNullObjectTypeAnnotation.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 40,
-                                          "program": "undefinedNullObjectTypeAnnotation.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 17,
@@ -367,24 +352,9 @@
                           "type": "NewClassInstanceExpression",
                           "typeReference": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Object",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 15,
-                                    "program": "undefinedNullObjectTypeAnnotation.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 21,
-                                    "program": "undefinedNullObjectTypeAnnotation.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
                               "loc": {
                                 "start": {
                                   "line": 20,

@@ -52,24 +52,9 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "TreeNode",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 17,
-                          "program": "AccessBinaryTrees.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 25,
-                          "program": "AccessBinaryTrees.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "TreeNode",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -168,24 +153,9 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "TreeNode",
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 18,
-                          "program": "AccessBinaryTrees.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 26,
-                          "program": "AccessBinaryTrees.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "TreeNode",
                     "loc": {
                       "start": {
                         "line": 18,
@@ -365,24 +335,9 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "TreeNode",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 21,
-                                    "program": "AccessBinaryTrees.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 29,
-                                    "program": "AccessBinaryTrees.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "TreeNode",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -474,24 +429,9 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "TreeNode",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 45,
-                                    "program": "AccessBinaryTrees.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 53,
-                                    "program": "AccessBinaryTrees.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "TreeNode",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -1958,24 +1898,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "TreeNode",
-                      "loc": {
-                        "start": {
-                          "line": 40,
-                          "column": 47,
-                          "program": "AccessBinaryTrees.ets"
-                        },
-                        "end": {
-                          "line": 40,
-                          "column": 55,
-                          "program": "AccessBinaryTrees.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "TreeNode",
                     "loc": {
                       "start": {
                         "line": 40,
@@ -2064,24 +1989,9 @@
                               "type": "NewClassInstanceExpression",
                               "typeReference": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "TreeNode",
-                                    "loc": {
-                                      "start": {
-                                        "line": 42,
-                                        "column": 17,
-                                        "program": "AccessBinaryTrees.ets"
-                                      },
-                                      "end": {
-                                        "line": 42,
-                                        "column": 25,
-                                        "program": "AccessBinaryTrees.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "TreeNode",
                                   "loc": {
                                     "start": {
                                       "line": 42,
@@ -2544,24 +2454,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "TreeNode",
-                              "loc": {
-                                "start": {
-                                  "line": 48,
-                                  "column": 15,
-                                  "program": "AccessBinaryTrees.ets"
-                                },
-                                "end": {
-                                  "line": 48,
-                                  "column": 23,
-                                  "program": "AccessBinaryTrees.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "TreeNode",
                             "loc": {
                               "start": {
                                 "line": 48,
@@ -5475,24 +5370,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "AccessBinaryTrees",
-                                  "loc": {
-                                    "start": {
-                                      "line": 80,
-                                      "column": 15,
-                                      "program": "AccessBinaryTrees.ets"
-                                    },
-                                    "end": {
-                                      "line": 80,
-                                      "column": 32,
-                                      "program": "AccessBinaryTrees.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "AccessBinaryTrees",
                                 "loc": {
                                   "start": {
                                     "line": 80,

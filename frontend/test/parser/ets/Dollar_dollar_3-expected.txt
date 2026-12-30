@@ -196,24 +196,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "A",
-                    "loc": {
-                      "start": {
-                        "line": 17,
-                        "column": 15,
-                        "program": "Dollar_dollar_3.ets"
-                      },
-                      "end": {
-                        "line": 17,
-                        "column": 16,
-                        "program": "Dollar_dollar_3.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "A",
                   "loc": {
                     "start": {
                       "line": 17,

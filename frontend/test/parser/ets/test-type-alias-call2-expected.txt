@@ -130,24 +130,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "First",
-            "loc": {
-              "start": {
-                "line": 17,
-                "column": 15,
-                "program": "test-type-alias-call2.ets"
-              },
-              "end": {
-                "line": 17,
-                "column": 20,
-                "program": "test-type-alias-call2.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "First",
           "loc": {
             "start": {
               "line": 17,
@@ -207,24 +192,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "Second",
-            "loc": {
-              "start": {
-                "line": 18,
-                "column": 17,
-                "program": "test-type-alias-call2.ets"
-              },
-              "end": {
-                "line": 18,
-                "column": 23,
-                "program": "test-type-alias-call2.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "Second",
           "loc": {
             "start": {
               "line": 18,
@@ -442,24 +412,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Callback",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 22,
-                      "program": "test-type-alias-call2.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 30,
-                      "program": "test-type-alias-call2.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Callback",
                 "loc": {
                   "start": {
                     "line": 20,

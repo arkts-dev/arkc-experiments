@@ -55,24 +55,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "I",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 11,
-                          "program": "override8.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 12,
-                          "program": "override8.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "I",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -208,24 +193,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "I",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 20,
-                      "program": "override8.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 21,
-                      "program": "override8.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "I",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -316,24 +286,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "I",
-                      "loc": {
-                        "start": {
-                          "line": 21,
-                          "column": 27,
-                          "program": "override8.ets"
-                        },
-                        "end": {
-                          "line": 21,
-                          "column": 28,
-                          "program": "override8.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "I",
                     "loc": {
                       "start": {
                         "line": 21,

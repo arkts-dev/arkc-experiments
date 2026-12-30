@@ -1887,24 +1887,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Body",
-                      "loc": {
-                        "start": {
-                          "line": 38,
-                          "column": 69,
-                          "program": "AccessNBody.ets"
-                        },
-                        "end": {
-                          "line": 38,
-                          "column": 73,
-                          "program": "AccessNBody.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Body",
                     "loc": {
                       "start": {
                         "line": 38,
@@ -2621,60 +2606,30 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Array",
-                  "loc": {
-                    "start": {
-                      "line": 47,
-                      "column": 19,
-                      "program": "AccessNBody.ets"
-                    },
-                    "end": {
-                      "line": 47,
-                      "column": 21,
-                      "program": "AccessNBody.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Array",
+                "loc": {
+                  "start": {
+                    "line": 47,
+                    "column": 19,
+                    "program": "AccessNBody.ets"
+                  },
+                  "end": {
+                    "line": 47,
+                    "column": 21,
+                    "program": "AccessNBody.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Body",
-                          "loc": {
-                            "start": {
-                              "line": 47,
-                              "column": 15,
-                              "program": "AccessNBody.ets"
-                            },
-                            "end": {
-                              "line": 47,
-                              "column": 19,
-                              "program": "AccessNBody.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 47,
-                            "column": 15,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 47,
-                            "column": 19,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Body",
                       "loc": {
                         "start": {
                           "line": 47,
@@ -2687,21 +2642,21 @@
                           "program": "AccessNBody.ets"
                         }
                       }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 47,
-                      "column": 15,
-                      "program": "AccessNBody.ets"
                     },
-                    "end": {
-                      "line": 47,
-                      "column": 21,
-                      "program": "AccessNBody.ets"
+                    "loc": {
+                      "start": {
+                        "line": 47,
+                        "column": 15,
+                        "program": "AccessNBody.ets"
+                      },
+                      "end": {
+                        "line": 47,
+                        "column": 19,
+                        "program": "AccessNBody.ets"
+                      }
                     }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 47,
@@ -2796,60 +2751,30 @@
                       "name": "bodies",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Array",
-                            "loc": {
-                              "start": {
-                                "line": 48,
-                                "column": 38,
-                                "program": "AccessNBody.ets"
-                              },
-                              "end": {
-                                "line": 48,
-                                "column": 40,
-                                "program": "AccessNBody.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Array",
+                          "loc": {
+                            "start": {
+                              "line": 48,
+                              "column": 38,
+                              "program": "AccessNBody.ets"
+                            },
+                            "end": {
+                              "line": 48,
+                              "column": 40,
+                              "program": "AccessNBody.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Body",
-                                    "loc": {
-                                      "start": {
-                                        "line": 48,
-                                        "column": 34,
-                                        "program": "AccessNBody.ets"
-                                      },
-                                      "end": {
-                                        "line": 48,
-                                        "column": 38,
-                                        "program": "AccessNBody.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 48,
-                                      "column": 34,
-                                      "program": "AccessNBody.ets"
-                                    },
-                                    "end": {
-                                      "line": 48,
-                                      "column": 38,
-                                      "program": "AccessNBody.ets"
-                                    }
-                                  }
-                                },
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Body",
                                 "loc": {
                                   "start": {
                                     "line": 48,
@@ -2862,21 +2787,21 @@
                                     "program": "AccessNBody.ets"
                                   }
                                 }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 48,
-                                "column": 34,
-                                "program": "AccessNBody.ets"
                               },
-                              "end": {
-                                "line": 48,
-                                "column": 40,
-                                "program": "AccessNBody.ets"
+                              "loc": {
+                                "start": {
+                                  "line": 48,
+                                  "column": 34,
+                                  "program": "AccessNBody.ets"
+                                },
+                                "end": {
+                                  "line": 48,
+                                  "column": 38,
+                                  "program": "AccessNBody.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 48,
@@ -3639,24 +3564,9 @@
                                   "name": "b",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Body",
-                                        "loc": {
-                                          "start": {
-                                            "line": 55,
-                                            "column": 22,
-                                            "program": "AccessNBody.ets"
-                                          },
-                                          "end": {
-                                            "line": 55,
-                                            "column": 26,
-                                            "program": "AccessNBody.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Body",
                                       "loc": {
                                         "start": {
                                           "line": 55,
@@ -5386,24 +5296,9 @@
                                   "name": "bodyi",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Body",
-                                        "loc": {
-                                          "start": {
-                                            "line": 72,
-                                            "column": 26,
-                                            "program": "AccessNBody.ets"
-                                          },
-                                          "end": {
-                                            "line": 72,
-                                            "column": 30,
-                                            "program": "AccessNBody.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Body",
                                       "loc": {
                                         "start": {
                                           "line": 72,
@@ -5760,24 +5655,9 @@
                                         "name": "bodyj",
                                         "typeAnnotation": {
                                           "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "Body",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 74,
-                                                  "column": 30,
-                                                  "program": "AccessNBody.ets"
-                                                },
-                                                "end": {
-                                                  "line": 74,
-                                                  "column": 34,
-                                                  "program": "AccessNBody.ets"
-                                                }
-                                              }
-                                            },
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "Body",
                                             "loc": {
                                               "start": {
                                                 "line": 74,
@@ -8213,24 +8093,9 @@
                                   "name": "body",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Body",
-                                        "loc": {
-                                          "start": {
-                                            "line": 89,
-                                            "column": 25,
-                                            "program": "AccessNBody.ets"
-                                          },
-                                          "end": {
-                                            "line": 89,
-                                            "column": 29,
-                                            "program": "AccessNBody.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Body",
                                       "loc": {
                                         "start": {
                                           "line": 89,
@@ -9719,24 +9584,9 @@
                                   "name": "bodyi",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Body",
-                                        "loc": {
-                                          "start": {
-                                            "line": 103,
-                                            "column": 26,
-                                            "program": "AccessNBody.ets"
-                                          },
-                                          "end": {
-                                            "line": 103,
-                                            "column": 30,
-                                            "program": "AccessNBody.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Body",
                                       "loc": {
                                         "start": {
                                           "line": 103,
@@ -10611,24 +10461,9 @@
                                         "name": "bodyj",
                                         "typeAnnotation": {
                                           "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "Body",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 106,
-                                                  "column": 30,
-                                                  "program": "AccessNBody.ets"
-                                                },
-                                                "end": {
-                                                  "line": 106,
-                                                  "column": 34,
-                                                  "program": "AccessNBody.ets"
-                                                }
-                                              }
-                                            },
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "Body",
                                             "loc": {
                                               "start": {
                                                 "line": 106,
@@ -12287,24 +12122,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Body",
-                      "loc": {
-                        "start": {
-                          "line": 124,
-                          "column": 23,
-                          "program": "AccessNBody.ets"
-                        },
-                        "end": {
-                          "line": 124,
-                          "column": 27,
-                          "program": "AccessNBody.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Body",
                     "loc": {
                       "start": {
                         "line": 124,
@@ -12340,24 +12160,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Body",
-                              "loc": {
-                                "start": {
-                                  "line": 125,
-                                  "column": 20,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 125,
-                                  "column": 24,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Body",
                             "loc": {
                               "start": {
                                 "line": 125,
@@ -12887,24 +12692,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Body",
-                      "loc": {
-                        "start": {
-                          "line": 127,
-                          "column": 22,
-                          "program": "AccessNBody.ets"
-                        },
-                        "end": {
-                          "line": 127,
-                          "column": 26,
-                          "program": "AccessNBody.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Body",
                     "loc": {
                       "start": {
                         "line": 127,
@@ -12940,24 +12730,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Body",
-                              "loc": {
-                                "start": {
-                                  "line": 128,
-                                  "column": 20,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 128,
-                                  "column": 24,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Body",
                             "loc": {
                               "start": {
                                 "line": 128,
@@ -13487,24 +13262,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Body",
-                      "loc": {
-                        "start": {
-                          "line": 130,
-                          "column": 22,
-                          "program": "AccessNBody.ets"
-                        },
-                        "end": {
-                          "line": 130,
-                          "column": 26,
-                          "program": "AccessNBody.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Body",
                     "loc": {
                       "start": {
                         "line": 130,
@@ -13540,24 +13300,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Body",
-                              "loc": {
-                                "start": {
-                                  "line": 131,
-                                  "column": 20,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 131,
-                                  "column": 24,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Body",
                             "loc": {
                               "start": {
                                 "line": 131,
@@ -14087,24 +13832,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Body",
-                      "loc": {
-                        "start": {
-                          "line": 133,
-                          "column": 23,
-                          "program": "AccessNBody.ets"
-                        },
-                        "end": {
-                          "line": 133,
-                          "column": 27,
-                          "program": "AccessNBody.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Body",
                     "loc": {
                       "start": {
                         "line": 133,
@@ -14140,24 +13870,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Body",
-                              "loc": {
-                                "start": {
-                                  "line": 134,
-                                  "column": 20,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 134,
-                                  "column": 24,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Body",
                             "loc": {
                               "start": {
                                 "line": 134,
@@ -14687,24 +14402,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Body",
-                      "loc": {
-                        "start": {
-                          "line": 136,
-                          "column": 19,
-                          "program": "AccessNBody.ets"
-                        },
-                        "end": {
-                          "line": 136,
-                          "column": 23,
-                          "program": "AccessNBody.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Body",
                     "loc": {
                       "start": {
                         "line": 136,
@@ -14740,24 +14440,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Body",
-                              "loc": {
-                                "start": {
-                                  "line": 137,
-                                  "column": 20,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 137,
-                                  "column": 24,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Body",
                             "loc": {
                               "start": {
                                 "line": 137,
@@ -15480,24 +15165,9 @@
                                   "name": "bodies",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "NBodySystem",
-                                        "loc": {
-                                          "start": {
-                                            "line": 143,
-                                            "column": 26,
-                                            "program": "AccessNBody.ets"
-                                          },
-                                          "end": {
-                                            "line": 143,
-                                            "column": 37,
-                                            "program": "AccessNBody.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "NBodySystem",
                                       "loc": {
                                         "start": {
                                           "line": 143,
@@ -15541,24 +15211,9 @@
                                   "type": "NewClassInstanceExpression",
                                   "typeReference": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "NBodySystem",
-                                        "loc": {
-                                          "start": {
-                                            "line": 143,
-                                            "column": 44,
-                                            "program": "AccessNBody.ets"
-                                          },
-                                          "end": {
-                                            "line": 143,
-                                            "column": 55,
-                                            "program": "AccessNBody.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "NBodySystem",
                                       "loc": {
                                         "start": {
                                           "line": 143,
@@ -17088,24 +16743,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "AccessNBody",
-                                  "loc": {
-                                    "start": {
-                                      "line": 157,
-                                      "column": 15,
-                                      "program": "AccessNBody.ets"
-                                    },
-                                    "end": {
-                                      "line": 157,
-                                      "column": 26,
-                                      "program": "AccessNBody.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "AccessNBody",
                                 "loc": {
                                   "start": {
                                     "line": 157,

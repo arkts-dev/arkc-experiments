@@ -667,24 +667,9 @@
                             "name": "o",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 12,
-                                      "program": "functionTypeToObject.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 18,
-                                      "program": "functionTypeToObject.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 22,

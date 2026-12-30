@@ -193,24 +193,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "C",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 15,
-                                      "program": "ambient_object_iterable.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 16,
-                                      "program": "ambient_object_iterable.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "C",
                                 "loc": {
                                   "start": {
                                     "line": 20,

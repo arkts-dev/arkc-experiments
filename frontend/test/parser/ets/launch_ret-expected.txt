@@ -328,60 +328,45 @@
                             "name": "p",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Promise",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 12,
-                                      "program": "launch_ret.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 19,
-                                      "program": "launch_ret.ets"
-                                    }
-                                  }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 23,
-                                          "column": 20,
-                                          "program": "launch_ret.ets"
-                                        },
-                                        "end": {
-                                          "line": 23,
-                                          "column": 23,
-                                          "program": "launch_ret.ets"
-                                        }
-                                      }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 19,
-                                      "program": "launch_ret.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 24,
-                                      "program": "launch_ret.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Promise",
                                 "loc": {
                                   "start": {
                                     "line": 23,
                                     "column": 12,
+                                    "program": "launch_ret.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 19,
+                                    "program": "launch_ret.ets"
+                                  }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 20,
+                                        "program": "launch_ret.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 23,
+                                        "program": "launch_ret.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 19,
                                     "program": "launch_ret.ets"
                                   },
                                   "end": {

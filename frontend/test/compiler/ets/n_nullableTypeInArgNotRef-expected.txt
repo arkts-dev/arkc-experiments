@@ -486,24 +486,9 @@
                   "types": [
                     {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Int",
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 32,
-                              "program": "n_nullableTypeInArgNotRef.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 35,
-                              "program": "n_nullableTypeInArgNotRef.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Int",
                         "loc": {
                           "start": {
                             "line": 21,

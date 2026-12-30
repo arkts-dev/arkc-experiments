@@ -138,56 +138,41 @@
                       },
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Array",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 32,
-                                "program": "rest_parameter_02.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 34,
-                                "program": "rest_parameter_02.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Array",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 32,
+                              "program": "rest_parameter_02.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 34,
+                              "program": "rest_parameter_02.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "PrimitiveType",
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 29,
-                                    "program": "rest_parameter_02.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 32,
-                                    "program": "rest_parameter_02.ets"
-                                  }
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "PrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 29,
+                                  "program": "rest_parameter_02.ets"
+                                },
+                                "end": {
+                                  "line": 16,
+                                  "column": 32,
+                                  "program": "rest_parameter_02.ets"
                                 }
                               }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 29,
-                                "program": "rest_parameter_02.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 34,
-                                "program": "rest_parameter_02.ets"
-                              }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 16,

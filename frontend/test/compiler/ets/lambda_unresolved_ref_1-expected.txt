@@ -782,60 +782,30 @@
                       "name": "arr",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Array",
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 25,
-                                "program": "lambda_unresolved_ref_1.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 27,
-                                "program": "lambda_unresolved_ref_1.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Array",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 25,
+                              "program": "lambda_unresolved_ref_1.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 27,
+                              "program": "lambda_unresolved_ref_1.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "loc": {
-                                      "start": {
-                                        "line": 23,
-                                        "column": 19,
-                                        "program": "lambda_unresolved_ref_1.ets"
-                                      },
-                                      "end": {
-                                        "line": 23,
-                                        "column": 25,
-                                        "program": "lambda_unresolved_ref_1.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 19,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 25,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    }
-                                  }
-                                },
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -848,21 +818,21 @@
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
                                 }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 19,
-                                "program": "lambda_unresolved_ref_1.ets"
                               },
-                              "end": {
-                                "line": 23,
-                                "column": 27,
-                                "program": "lambda_unresolved_ref_1.ets"
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 19,
+                                  "program": "lambda_unresolved_ref_1.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 25,
+                                  "program": "lambda_unresolved_ref_1.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 23,
@@ -1464,60 +1434,30 @@
                       "name": "arr",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Array",
-                            "loc": {
-                              "start": {
-                                "line": 30,
-                                "column": 26,
-                                "program": "lambda_unresolved_ref_1.ets"
-                              },
-                              "end": {
-                                "line": 30,
-                                "column": 28,
-                                "program": "lambda_unresolved_ref_1.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Array",
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 26,
+                              "program": "lambda_unresolved_ref_1.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 28,
+                              "program": "lambda_unresolved_ref_1.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "loc": {
-                                      "start": {
-                                        "line": 30,
-                                        "column": 20,
-                                        "program": "lambda_unresolved_ref_1.ets"
-                                      },
-                                      "end": {
-                                        "line": 30,
-                                        "column": 26,
-                                        "program": "lambda_unresolved_ref_1.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 20,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 26,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    }
-                                  }
-                                },
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 30,
@@ -1530,21 +1470,21 @@
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
                                 }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 30,
-                                "column": 20,
-                                "program": "lambda_unresolved_ref_1.ets"
                               },
-                              "end": {
-                                "line": 30,
-                                "column": 28,
-                                "program": "lambda_unresolved_ref_1.ets"
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 20,
+                                  "program": "lambda_unresolved_ref_1.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 26,
+                                  "program": "lambda_unresolved_ref_1.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 30,
@@ -2232,56 +2172,41 @@
                             "name": "arr",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 40,
-                                      "column": 16,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 40,
-                                      "column": 18,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 40,
+                                    "column": 16,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 40,
+                                    "column": 18,
+                                    "program": "lambda_unresolved_ref_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 40,
-                                          "column": 11,
-                                          "program": "lambda_unresolved_ref_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 40,
-                                          "column": 16,
-                                          "program": "lambda_unresolved_ref_1.ets"
-                                        }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 40,
+                                        "column": 11,
+                                        "program": "lambda_unresolved_ref_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 40,
+                                        "column": 16,
+                                        "program": "lambda_unresolved_ref_1.ets"
                                       }
                                     }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 40,
-                                      "column": 11,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 40,
-                                      "column": 18,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 40,
@@ -3220,56 +3145,41 @@
                             "name": "arr",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 51,
-                                      "column": 19,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 51,
-                                      "column": 21,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 51,
+                                    "column": 19,
+                                    "program": "lambda_unresolved_ref_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 51,
+                                    "column": 21,
+                                    "program": "lambda_unresolved_ref_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 51,
-                                          "column": 14,
-                                          "program": "lambda_unresolved_ref_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 51,
-                                          "column": 19,
-                                          "program": "lambda_unresolved_ref_1.ets"
-                                        }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 51,
+                                        "column": 14,
+                                        "program": "lambda_unresolved_ref_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 51,
+                                        "column": 19,
+                                        "program": "lambda_unresolved_ref_1.ets"
                                       }
                                     }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 51,
-                                      "column": 14,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 51,
-                                      "column": 21,
-                                      "program": "lambda_unresolved_ref_1.ets"
-                                    }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 51,

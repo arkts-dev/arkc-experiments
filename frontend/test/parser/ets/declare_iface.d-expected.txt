@@ -55,24 +55,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "string",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 9,
-                          "program": "declare_iface.d.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 15,
-                          "program": "declare_iface.d.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "string",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -180,24 +165,9 @@
                           "name": "f1",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "string",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 9,
-                                    "program": "declare_iface.d.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 15,
-                                    "program": "declare_iface.d.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "string",
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -359,24 +329,9 @@
                       "name": "p",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 12,
-                                "program": "declare_iface.d.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 18,
-                                "program": "declare_iface.d.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
                           "loc": {
                             "start": {
                               "line": 18,

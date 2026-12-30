@@ -249,60 +249,30 @@
                             "name": "xo",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "FixedArray",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 14,
-                                      "program": "assignNullableToNonNullableArray.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 24,
-                                      "program": "assignNullableToNonNullableArray.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "FixedArray",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 14,
+                                    "program": "assignNullableToNonNullableArray.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 24,
+                                    "program": "assignNullableToNonNullableArray.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Object",
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 25,
-                                              "program": "assignNullableToNonNullableArray.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 31,
-                                              "program": "assignNullableToNonNullableArray.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 19,
-                                            "column": 25,
-                                            "program": "assignNullableToNonNullableArray.ets"
-                                          },
-                                          "end": {
-                                            "line": 19,
-                                            "column": 31,
-                                            "program": "assignNullableToNonNullableArray.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Object",
                                       "loc": {
                                         "start": {
                                           "line": 19,
@@ -315,25 +285,25 @@
                                           "program": "assignNullableToNonNullableArray.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 24,
-                                      "program": "assignNullableToNonNullableArray.ets"
                                     },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 32,
-                                      "program": "assignNullableToNonNullableArray.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 25,
+                                        "program": "assignNullableToNonNullableArray.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 31,
+                                        "program": "assignNullableToNonNullableArray.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 19,
-                                    "column": 14,
+                                    "column": 24,
                                     "program": "assignNullableToNonNullableArray.ets"
                                   },
                                   "end": {
@@ -411,60 +381,30 @@
                               "types": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "FixedArray",
-                                      "loc": {
-                                        "start": {
-                                          "line": 20,
-                                          "column": 14,
-                                          "program": "assignNullableToNonNullableArray.ets"
-                                        },
-                                        "end": {
-                                          "line": 20,
-                                          "column": 24,
-                                          "program": "assignNullableToNonNullableArray.ets"
-                                        }
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "FixedArray",
+                                    "loc": {
+                                      "start": {
+                                        "line": 20,
+                                        "column": 14,
+                                        "program": "assignNullableToNonNullableArray.ets"
+                                      },
+                                      "end": {
+                                        "line": 20,
+                                        "column": 24,
+                                        "program": "assignNullableToNonNullableArray.ets"
                                       }
-                                    },
-                                    "typeParams": {
-                                      "type": "TSTypeParameterInstantiation",
-                                      "params": [
-                                        {
-                                          "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "A",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 20,
-                                                  "column": 25,
-                                                  "program": "assignNullableToNonNullableArray.ets"
-                                                },
-                                                "end": {
-                                                  "line": 20,
-                                                  "column": 26,
-                                                  "program": "assignNullableToNonNullableArray.ets"
-                                                }
-                                              }
-                                            },
-                                            "loc": {
-                                              "start": {
-                                                "line": 20,
-                                                "column": 25,
-                                                "program": "assignNullableToNonNullableArray.ets"
-                                              },
-                                              "end": {
-                                                "line": 20,
-                                                "column": 26,
-                                                "program": "assignNullableToNonNullableArray.ets"
-                                              }
-                                            }
-                                          },
+                                    }
+                                  },
+                                  "typeArguments": {
+                                    "type": "TSTypeParameterInstantiation",
+                                    "params": [
+                                      {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "A",
                                           "loc": {
                                             "start": {
                                               "line": 20,
@@ -477,25 +417,25 @@
                                               "program": "assignNullableToNonNullableArray.ets"
                                             }
                                           }
-                                        }
-                                      ],
-                                      "loc": {
-                                        "start": {
-                                          "line": 20,
-                                          "column": 24,
-                                          "program": "assignNullableToNonNullableArray.ets"
                                         },
-                                        "end": {
-                                          "line": 20,
-                                          "column": 27,
-                                          "program": "assignNullableToNonNullableArray.ets"
+                                        "loc": {
+                                          "start": {
+                                            "line": 20,
+                                            "column": 25,
+                                            "program": "assignNullableToNonNullableArray.ets"
+                                          },
+                                          "end": {
+                                            "line": 20,
+                                            "column": 26,
+                                            "program": "assignNullableToNonNullableArray.ets"
+                                          }
                                         }
                                       }
-                                    },
+                                    ],
                                     "loc": {
                                       "start": {
                                         "line": 20,
-                                        "column": 14,
+                                        "column": 24,
                                         "program": "assignNullableToNonNullableArray.ets"
                                       },
                                       "end": {
@@ -567,24 +507,9 @@
                                 "type": "NewClassInstanceExpression",
                                 "typeReference": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "A",
-                                      "loc": {
-                                        "start": {
-                                          "line": 20,
-                                          "column": 42,
-                                          "program": "assignNullableToNonNullableArray.ets"
-                                        },
-                                        "end": {
-                                          "line": 20,
-                                          "column": 43,
-                                          "program": "assignNullableToNonNullableArray.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "A",
                                     "loc": {
                                       "start": {
                                         "line": 20,
@@ -629,24 +554,9 @@
                                 "type": "NewClassInstanceExpression",
                                 "typeReference": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "A",
-                                      "loc": {
-                                        "start": {
-                                          "line": 20,
-                                          "column": 51,
-                                          "program": "assignNullableToNonNullableArray.ets"
-                                        },
-                                        "end": {
-                                          "line": 20,
-                                          "column": 52,
-                                          "program": "assignNullableToNonNullableArray.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "A",
                                     "loc": {
                                       "start": {
                                         "line": 20,

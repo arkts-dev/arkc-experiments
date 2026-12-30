@@ -106,24 +106,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "NotAliasInterface",
-                  "loc": {
-                    "start": {
-                      "line": 18,
-                      "column": 28,
-                      "program": "selective_import_with_alias_1.ets"
-                    },
-                    "end": {
-                      "line": 18,
-                      "column": 45,
-                      "program": "selective_import_with_alias_1.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "NotAliasInterface",
                 "loc": {
                   "start": {
                     "line": 18,

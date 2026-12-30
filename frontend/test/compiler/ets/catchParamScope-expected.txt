@@ -77,24 +77,9 @@
                       "name": "error",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Throwable",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 24,
-                                "program": "catchParamScope.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 33,
-                                "program": "catchParamScope.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Throwable",
                           "loc": {
                             "start": {
                               "line": 16,

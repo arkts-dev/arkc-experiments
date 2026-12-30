@@ -97,24 +97,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "T",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 11,
-                      "program": "tuple_types_14.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 12,
-                      "program": "tuple_types_14.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "T",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -209,24 +194,9 @@
                       "name": "a0",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 13,
-                                "program": "tuple_types_14.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 14,
-                                "program": "tuple_types_14.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 18,
@@ -400,24 +370,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "T",
-                      "loc": {
-                        "start": {
-                          "line": 19,
-                          "column": 12,
-                          "program": "tuple_types_14.ets"
-                        },
-                        "end": {
-                          "line": 19,
-                          "column": 13,
-                          "program": "tuple_types_14.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "T",
                     "loc": {
                       "start": {
                         "line": 19,
@@ -790,78 +745,48 @@
                             "name": "my_var",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 17,
-                                      "program": "tuple_types_14.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 18,
-                                      "program": "tuple_types_14.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 17,
+                                    "program": "tuple_types_14.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 18,
+                                    "program": "tuple_types_14.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "Tuple",
-                                      "types": [
-                                        {
-                                          "type": "PrimitiveType",
-                                          "loc": {
-                                            "start": {
-                                              "line": 25,
-                                              "column": 20,
-                                              "program": "tuple_types_14.ets"
-                                            },
-                                            "end": {
-                                              "line": 25,
-                                              "column": 23,
-                                              "program": "tuple_types_14.ets"
-                                            }
-                                          }
-                                        },
-                                        {
-                                          "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "String",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 25,
-                                                  "column": 25,
-                                                  "program": "tuple_types_14.ets"
-                                                },
-                                                "end": {
-                                                  "line": 25,
-                                                  "column": 31,
-                                                  "program": "tuple_types_14.ets"
-                                                }
-                                              }
-                                            },
-                                            "loc": {
-                                              "start": {
-                                                "line": 25,
-                                                "column": 25,
-                                                "program": "tuple_types_14.ets"
-                                              },
-                                              "end": {
-                                                "line": 25,
-                                                "column": 31,
-                                                "program": "tuple_types_14.ets"
-                                              }
-                                            }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "Tuple",
+                                    "types": [
+                                      {
+                                        "type": "PrimitiveType",
+                                        "loc": {
+                                          "start": {
+                                            "line": 25,
+                                            "column": 20,
+                                            "program": "tuple_types_14.ets"
                                           },
+                                          "end": {
+                                            "line": 25,
+                                            "column": 23,
+                                            "program": "tuple_types_14.ets"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "String",
                                           "loc": {
                                             "start": {
                                               "line": 25,
@@ -874,39 +799,39 @@
                                               "program": "tuple_types_14.ets"
                                             }
                                           }
-                                        }
-                                      ],
-                                      "loc": {
-                                        "start": {
-                                          "line": 25,
-                                          "column": 19,
-                                          "program": "tuple_types_14.ets"
                                         },
-                                        "end": {
-                                          "line": 25,
-                                          "column": 32,
-                                          "program": "tuple_types_14.ets"
+                                        "loc": {
+                                          "start": {
+                                            "line": 25,
+                                            "column": 25,
+                                            "program": "tuple_types_14.ets"
+                                          },
+                                          "end": {
+                                            "line": 25,
+                                            "column": 31,
+                                            "program": "tuple_types_14.ets"
+                                          }
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 18,
-                                      "program": "tuple_types_14.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 33,
-                                      "program": "tuple_types_14.ets"
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 19,
+                                        "program": "tuple_types_14.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 32,
+                                        "program": "tuple_types_14.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 25,
-                                    "column": 17,
+                                    "column": 18,
                                     "program": "tuple_types_14.ets"
                                   },
                                   "end": {
@@ -946,78 +871,48 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 40,
-                                      "program": "tuple_types_14.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 41,
-                                      "program": "tuple_types_14.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 40,
+                                    "program": "tuple_types_14.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 41,
+                                    "program": "tuple_types_14.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "Tuple",
-                                      "types": [
-                                        {
-                                          "type": "PrimitiveType",
-                                          "loc": {
-                                            "start": {
-                                              "line": 25,
-                                              "column": 43,
-                                              "program": "tuple_types_14.ets"
-                                            },
-                                            "end": {
-                                              "line": 25,
-                                              "column": 46,
-                                              "program": "tuple_types_14.ets"
-                                            }
-                                          }
-                                        },
-                                        {
-                                          "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "String",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 25,
-                                                  "column": 48,
-                                                  "program": "tuple_types_14.ets"
-                                                },
-                                                "end": {
-                                                  "line": 25,
-                                                  "column": 54,
-                                                  "program": "tuple_types_14.ets"
-                                                }
-                                              }
-                                            },
-                                            "loc": {
-                                              "start": {
-                                                "line": 25,
-                                                "column": 48,
-                                                "program": "tuple_types_14.ets"
-                                              },
-                                              "end": {
-                                                "line": 25,
-                                                "column": 54,
-                                                "program": "tuple_types_14.ets"
-                                              }
-                                            }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "Tuple",
+                                    "types": [
+                                      {
+                                        "type": "PrimitiveType",
+                                        "loc": {
+                                          "start": {
+                                            "line": 25,
+                                            "column": 43,
+                                            "program": "tuple_types_14.ets"
                                           },
+                                          "end": {
+                                            "line": 25,
+                                            "column": 46,
+                                            "program": "tuple_types_14.ets"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "String",
                                           "loc": {
                                             "start": {
                                               "line": 25,
@@ -1030,39 +925,39 @@
                                               "program": "tuple_types_14.ets"
                                             }
                                           }
-                                        }
-                                      ],
-                                      "loc": {
-                                        "start": {
-                                          "line": 25,
-                                          "column": 42,
-                                          "program": "tuple_types_14.ets"
                                         },
-                                        "end": {
-                                          "line": 25,
-                                          "column": 55,
-                                          "program": "tuple_types_14.ets"
+                                        "loc": {
+                                          "start": {
+                                            "line": 25,
+                                            "column": 48,
+                                            "program": "tuple_types_14.ets"
+                                          },
+                                          "end": {
+                                            "line": 25,
+                                            "column": 54,
+                                            "program": "tuple_types_14.ets"
+                                          }
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 41,
-                                      "program": "tuple_types_14.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 56,
-                                      "program": "tuple_types_14.ets"
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 42,
+                                        "program": "tuple_types_14.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 55,
+                                        "program": "tuple_types_14.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 25,
-                                    "column": 40,
+                                    "column": 41,
                                     "program": "tuple_types_14.ets"
                                   },
                                   "end": {
@@ -1284,24 +1179,9 @@
                                 },
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "String",
-                                      "loc": {
-                                        "start": {
-                                          "line": 27,
-                                          "column": 20,
-                                          "program": "tuple_types_14.ets"
-                                        },
-                                        "end": {
-                                          "line": 27,
-                                          "column": 26,
-                                          "program": "tuple_types_14.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "String",
                                     "loc": {
                                       "start": {
                                         "line": 27,
@@ -1540,78 +1420,48 @@
                             "name": "my_var_2",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 19,
-                                      "program": "tuple_types_14.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 20,
-                                      "program": "tuple_types_14.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 19,
+                                    "program": "tuple_types_14.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 20,
+                                    "program": "tuple_types_14.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "Tuple",
-                                      "types": [
-                                        {
-                                          "type": "PrimitiveType",
-                                          "loc": {
-                                            "start": {
-                                              "line": 30,
-                                              "column": 22,
-                                              "program": "tuple_types_14.ets"
-                                            },
-                                            "end": {
-                                              "line": 30,
-                                              "column": 25,
-                                              "program": "tuple_types_14.ets"
-                                            }
-                                          }
-                                        },
-                                        {
-                                          "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "String",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 30,
-                                                  "column": 27,
-                                                  "program": "tuple_types_14.ets"
-                                                },
-                                                "end": {
-                                                  "line": 30,
-                                                  "column": 33,
-                                                  "program": "tuple_types_14.ets"
-                                                }
-                                              }
-                                            },
-                                            "loc": {
-                                              "start": {
-                                                "line": 30,
-                                                "column": 27,
-                                                "program": "tuple_types_14.ets"
-                                              },
-                                              "end": {
-                                                "line": 30,
-                                                "column": 33,
-                                                "program": "tuple_types_14.ets"
-                                              }
-                                            }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "Tuple",
+                                    "types": [
+                                      {
+                                        "type": "PrimitiveType",
+                                        "loc": {
+                                          "start": {
+                                            "line": 30,
+                                            "column": 22,
+                                            "program": "tuple_types_14.ets"
                                           },
+                                          "end": {
+                                            "line": 30,
+                                            "column": 25,
+                                            "program": "tuple_types_14.ets"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "String",
                                           "loc": {
                                             "start": {
                                               "line": 30,
@@ -1624,39 +1474,39 @@
                                               "program": "tuple_types_14.ets"
                                             }
                                           }
-                                        }
-                                      ],
-                                      "loc": {
-                                        "start": {
-                                          "line": 30,
-                                          "column": 21,
-                                          "program": "tuple_types_14.ets"
                                         },
-                                        "end": {
-                                          "line": 30,
-                                          "column": 34,
-                                          "program": "tuple_types_14.ets"
+                                        "loc": {
+                                          "start": {
+                                            "line": 30,
+                                            "column": 27,
+                                            "program": "tuple_types_14.ets"
+                                          },
+                                          "end": {
+                                            "line": 30,
+                                            "column": 33,
+                                            "program": "tuple_types_14.ets"
+                                          }
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 20,
-                                      "program": "tuple_types_14.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 35,
-                                      "program": "tuple_types_14.ets"
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 30,
+                                        "column": 21,
+                                        "program": "tuple_types_14.ets"
+                                      },
+                                      "end": {
+                                        "line": 30,
+                                        "column": 34,
+                                        "program": "tuple_types_14.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 30,
-                                    "column": 19,
+                                    "column": 20,
                                     "program": "tuple_types_14.ets"
                                   },
                                   "end": {
@@ -1696,78 +1546,48 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 42,
-                                      "program": "tuple_types_14.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 43,
-                                      "program": "tuple_types_14.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 42,
+                                    "program": "tuple_types_14.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 43,
+                                    "program": "tuple_types_14.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "Tuple",
-                                      "types": [
-                                        {
-                                          "type": "PrimitiveType",
-                                          "loc": {
-                                            "start": {
-                                              "line": 30,
-                                              "column": 45,
-                                              "program": "tuple_types_14.ets"
-                                            },
-                                            "end": {
-                                              "line": 30,
-                                              "column": 48,
-                                              "program": "tuple_types_14.ets"
-                                            }
-                                          }
-                                        },
-                                        {
-                                          "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "String",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 30,
-                                                  "column": 50,
-                                                  "program": "tuple_types_14.ets"
-                                                },
-                                                "end": {
-                                                  "line": 30,
-                                                  "column": 56,
-                                                  "program": "tuple_types_14.ets"
-                                                }
-                                              }
-                                            },
-                                            "loc": {
-                                              "start": {
-                                                "line": 30,
-                                                "column": 50,
-                                                "program": "tuple_types_14.ets"
-                                              },
-                                              "end": {
-                                                "line": 30,
-                                                "column": 56,
-                                                "program": "tuple_types_14.ets"
-                                              }
-                                            }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "Tuple",
+                                    "types": [
+                                      {
+                                        "type": "PrimitiveType",
+                                        "loc": {
+                                          "start": {
+                                            "line": 30,
+                                            "column": 45,
+                                            "program": "tuple_types_14.ets"
                                           },
+                                          "end": {
+                                            "line": 30,
+                                            "column": 48,
+                                            "program": "tuple_types_14.ets"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "String",
                                           "loc": {
                                             "start": {
                                               "line": 30,
@@ -1780,39 +1600,39 @@
                                               "program": "tuple_types_14.ets"
                                             }
                                           }
-                                        }
-                                      ],
-                                      "loc": {
-                                        "start": {
-                                          "line": 30,
-                                          "column": 44,
-                                          "program": "tuple_types_14.ets"
                                         },
-                                        "end": {
-                                          "line": 30,
-                                          "column": 57,
-                                          "program": "tuple_types_14.ets"
+                                        "loc": {
+                                          "start": {
+                                            "line": 30,
+                                            "column": 50,
+                                            "program": "tuple_types_14.ets"
+                                          },
+                                          "end": {
+                                            "line": 30,
+                                            "column": 56,
+                                            "program": "tuple_types_14.ets"
+                                          }
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 43,
-                                      "program": "tuple_types_14.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 58,
-                                      "program": "tuple_types_14.ets"
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 30,
+                                        "column": 44,
+                                        "program": "tuple_types_14.ets"
+                                      },
+                                      "end": {
+                                        "line": 30,
+                                        "column": 57,
+                                        "program": "tuple_types_14.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 30,
-                                    "column": 42,
+                                    "column": 43,
                                     "program": "tuple_types_14.ets"
                                   },
                                   "end": {

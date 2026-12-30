@@ -231,24 +231,9 @@
                         "params": [],
                         "returnType": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "U",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 32,
-                                  "program": "generic_resolve.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 33,
-                                  "program": "generic_resolve.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "U",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -317,60 +302,30 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Foo",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 36,
-                          "program": "generic_resolve.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 39,
-                          "program": "generic_resolve.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Foo",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 36,
+                        "program": "generic_resolve.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 39,
+                        "program": "generic_resolve.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "U",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 40,
-                                  "program": "generic_resolve.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 41,
-                                  "program": "generic_resolve.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 40,
-                                "program": "generic_resolve.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 41,
-                                "program": "generic_resolve.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "U",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -383,25 +338,25 @@
                               "program": "generic_resolve.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 39,
-                          "program": "generic_resolve.ets"
                         },
-                        "end": {
-                          "line": 20,
-                          "column": 42,
-                          "program": "generic_resolve.ets"
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 40,
+                            "program": "generic_resolve.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 41,
+                            "program": "generic_resolve.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 20,
-                        "column": 36,
+                        "column": 39,
                         "program": "generic_resolve.ets"
                       },
                       "end": {
@@ -500,60 +455,30 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Foo",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 27,
-                                      "program": "generic_resolve.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 30,
-                                      "program": "generic_resolve.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Foo",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 27,
+                                    "program": "generic_resolve.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 30,
+                                    "program": "generic_resolve.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "U",
-                                          "loc": {
-                                            "start": {
-                                              "line": 21,
-                                              "column": 31,
-                                              "program": "generic_resolve.ets"
-                                            },
-                                            "end": {
-                                              "line": 21,
-                                              "column": 32,
-                                              "program": "generic_resolve.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 21,
-                                            "column": 31,
-                                            "program": "generic_resolve.ets"
-                                          },
-                                          "end": {
-                                            "line": 21,
-                                            "column": 32,
-                                            "program": "generic_resolve.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "U",
                                       "loc": {
                                         "start": {
                                           "line": 21,
@@ -566,25 +491,25 @@
                                           "program": "generic_resolve.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 30,
-                                      "program": "generic_resolve.ets"
                                     },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 33,
-                                      "program": "generic_resolve.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 31,
+                                        "program": "generic_resolve.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 32,
+                                        "program": "generic_resolve.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 21,
-                                    "column": 27,
+                                    "column": 30,
                                     "program": "generic_resolve.ets"
                                   },
                                   "end": {
@@ -738,24 +663,9 @@
                                           "name": "res",
                                           "typeAnnotation": {
                                             "type": "TypeReference",
-                                            "part": {
-                                              "type": "TypeReferencePart",
-                                              "name": {
-                                                "type": "Identifier",
-                                                "name": "U",
-                                                "loc": {
-                                                  "start": {
-                                                    "line": 23,
-                                                    "column": 22,
-                                                    "program": "generic_resolve.ets"
-                                                  },
-                                                  "end": {
-                                                    "line": 23,
-                                                    "column": 23,
-                                                    "program": "generic_resolve.ets"
-                                                  }
-                                                }
-                                              },
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "U",
                                               "loc": {
                                                 "start": {
                                                   "line": 23,
@@ -1161,24 +1071,9 @@
                       "name": "value",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 29,
-                                "column": 35,
-                                "program": "generic_resolve.ets"
-                              },
-                              "end": {
-                                "line": 29,
-                                "column": 36,
-                                "program": "generic_resolve.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 29,

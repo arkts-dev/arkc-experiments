@@ -97,24 +97,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "C",
-                  "loc": {
-                    "start": {
-                      "line": 18,
-                      "column": 8,
-                      "program": "objectLiteralInterface.ets"
-                    },
-                    "end": {
-                      "line": 18,
-                      "column": 9,
-                      "program": "objectLiteralInterface.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "C",
                 "loc": {
                   "start": {
                     "line": 18,

@@ -418,60 +418,30 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 17,
-                  "program": "override10.ets"
-                },
-                "end": {
-                  "line": 20,
-                  "column": 18,
-                  "program": "override10.ets"
-                }
+          "name": {
+            "type": "Identifier",
+            "name": "A",
+            "loc": {
+              "start": {
+                "line": 20,
+                "column": 17,
+                "program": "override10.ets"
+              },
+              "end": {
+                "line": 20,
+                "column": 18,
+                "program": "override10.ets"
               }
-            },
-            "typeParams": {
-              "type": "TSTypeParameterInstantiation",
-              "params": [
-                {
-                  "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 19,
-                          "program": "override10.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 25,
-                          "program": "override10.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 19,
-                        "program": "override10.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 25,
-                        "program": "override10.ets"
-                      }
-                    }
-                  },
+            }
+          },
+          "typeArguments": {
+            "type": "TSTypeParameterInstantiation",
+            "params": [
+              {
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Object",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -484,25 +454,25 @@
                       "program": "override10.ets"
                     }
                   }
-                }
-              ],
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 18,
-                  "program": "override10.ets"
                 },
-                "end": {
-                  "line": 20,
-                  "column": 26,
-                  "program": "override10.ets"
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 19,
+                    "program": "override10.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 25,
+                    "program": "override10.ets"
+                  }
                 }
               }
-            },
+            ],
             "loc": {
               "start": {
                 "line": 20,
-                "column": 17,
+                "column": 18,
                 "program": "override10.ets"
               },
               "end": {

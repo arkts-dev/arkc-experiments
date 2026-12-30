@@ -72,24 +72,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "A",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 21,
-                          "program": "methodOverrideCovariantReturnType.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 22,
-                          "program": "methodOverrideCovariantReturnType.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "A",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -457,24 +442,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 24,
-                  "column": 17,
-                  "program": "methodOverrideCovariantReturnType.ets"
-                },
-                "end": {
-                  "line": 24,
-                  "column": 18,
-                  "program": "methodOverrideCovariantReturnType.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 24,
@@ -506,24 +476,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "G",
-                  "loc": {
-                    "start": {
-                      "line": 24,
-                      "column": 30,
-                      "program": "methodOverrideCovariantReturnType.ets"
-                    },
-                    "end": {
-                      "line": 24,
-                      "column": 31,
-                      "program": "methodOverrideCovariantReturnType.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "G",
                 "loc": {
                   "start": {
                     "line": 24,
@@ -614,24 +569,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "D",
-                      "loc": {
-                        "start": {
-                          "line": 25,
-                          "column": 21,
-                          "program": "methodOverrideCovariantReturnType.ets"
-                        },
-                        "end": {
-                          "line": 25,
-                          "column": 22,
-                          "program": "methodOverrideCovariantReturnType.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "D",
                     "loc": {
                       "start": {
                         "line": 25,
@@ -1181,24 +1121,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 37,
-                  "column": 17,
-                  "program": "methodOverrideCovariantReturnType.ets"
-                },
-                "end": {
-                  "line": 37,
-                  "column": 18,
-                  "program": "methodOverrideCovariantReturnType.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 37,
@@ -1276,24 +1201,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "D",
-                      "loc": {
-                        "start": {
-                          "line": 38,
-                          "column": 21,
-                          "program": "methodOverrideCovariantReturnType.ets"
-                        },
-                        "end": {
-                          "line": 38,
-                          "column": 22,
-                          "program": "methodOverrideCovariantReturnType.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "D",
                     "loc": {
                       "start": {
                         "line": 38,
@@ -1333,24 +1243,9 @@
                             "name": "classD",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "D",
-                                  "loc": {
-                                    "start": {
-                                      "line": 39,
-                                      "column": 21,
-                                      "program": "methodOverrideCovariantReturnType.ets"
-                                    },
-                                    "end": {
-                                      "line": 39,
-                                      "column": 22,
-                                      "program": "methodOverrideCovariantReturnType.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "D",
                                 "loc": {
                                   "start": {
                                     "line": 39,
@@ -1394,24 +1289,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "D",
-                                  "loc": {
-                                    "start": {
-                                      "line": 39,
-                                      "column": 29,
-                                      "program": "methodOverrideCovariantReturnType.ets"
-                                    },
-                                    "end": {
-                                      "line": 39,
-                                      "column": 30,
-                                      "program": "methodOverrideCovariantReturnType.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "D",
                                 "loc": {
                                   "start": {
                                     "line": 39,
@@ -1648,24 +1528,9 @@
                     ],
                     "returnType": {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "C",
-                          "loc": {
-                            "start": {
-                              "line": 42,
-                              "column": 18,
-                              "program": "methodOverrideCovariantReturnType.ets"
-                            },
-                            "end": {
-                              "line": 42,
-                              "column": 19,
-                              "program": "methodOverrideCovariantReturnType.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "C",
                         "loc": {
                           "start": {
                             "line": 42,
@@ -1705,24 +1570,9 @@
                                 "name": "classC",
                                 "typeAnnotation": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "C",
-                                      "loc": {
-                                        "start": {
-                                          "line": 43,
-                                          "column": 21,
-                                          "program": "methodOverrideCovariantReturnType.ets"
-                                        },
-                                        "end": {
-                                          "line": 43,
-                                          "column": 22,
-                                          "program": "methodOverrideCovariantReturnType.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "C",
                                     "loc": {
                                       "start": {
                                         "line": 43,
@@ -1766,24 +1616,9 @@
                                 "type": "NewClassInstanceExpression",
                                 "typeReference": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "C",
-                                      "loc": {
-                                        "start": {
-                                          "line": 43,
-                                          "column": 29,
-                                          "program": "methodOverrideCovariantReturnType.ets"
-                                        },
-                                        "end": {
-                                          "line": 43,
-                                          "column": 30,
-                                          "program": "methodOverrideCovariantReturnType.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "C",
                                     "loc": {
                                       "start": {
                                         "line": 43,

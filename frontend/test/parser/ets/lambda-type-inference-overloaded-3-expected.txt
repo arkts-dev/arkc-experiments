@@ -401,24 +401,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "Base",
-              "loc": {
-                "start": {
-                  "line": 21,
-                  "column": 23,
-                  "program": "lambda-type-inference-overloaded-3.ets"
-                },
-                "end": {
-                  "line": 21,
-                  "column": 27,
-                  "program": "lambda-type-inference-overloaded-3.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "Base",
             "loc": {
               "start": {
                 "line": 21,

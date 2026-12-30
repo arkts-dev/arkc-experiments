@@ -72,63 +72,33 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 32,
-                          "program": "asyncfun_lambda_lib.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 39,
-                          "program": "asyncfun_lambda_lib.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 32,
+                        "program": "asyncfun_lambda_lib.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 39,
+                        "program": "asyncfun_lambda_lib.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "UnionType",
-                          "types": [
-                            {
-                              "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 16,
-                                      "column": 40,
-                                      "program": "asyncfun_lambda_lib.ets"
-                                    },
-                                    "end": {
-                                      "line": 16,
-                                      "column": 46,
-                                      "program": "asyncfun_lambda_lib.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 40,
-                                    "program": "asyncfun_lambda_lib.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 46,
-                                    "program": "asyncfun_lambda_lib.ets"
-                                  }
-                                }
-                              },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "UnionType",
+                        "types": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
                               "loc": {
                                 "start": {
                                   "line": 16,
@@ -142,53 +112,53 @@
                                 }
                               }
                             },
-                            {
-                              "type": "NullType",
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 47,
-                                  "program": "asyncfun_lambda_lib.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 51,
-                                  "program": "asyncfun_lambda_lib.ets"
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 40,
+                                "program": "asyncfun_lambda_lib.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 46,
+                                "program": "asyncfun_lambda_lib.ets"
                               }
                             }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 40,
-                              "program": "asyncfun_lambda_lib.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 51,
-                              "program": "asyncfun_lambda_lib.ets"
+                          },
+                          {
+                            "type": "NullType",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 47,
+                                "program": "asyncfun_lambda_lib.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 51,
+                                "program": "asyncfun_lambda_lib.ets"
+                              }
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 39,
-                          "program": "asyncfun_lambda_lib.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 52,
-                          "program": "asyncfun_lambda_lib.ets"
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 40,
+                            "program": "asyncfun_lambda_lib.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 51,
+                            "program": "asyncfun_lambda_lib.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 16,
-                        "column": 32,
+                        "column": 39,
                         "program": "asyncfun_lambda_lib.ets"
                       },
                       "end": {
@@ -502,24 +472,9 @@
                   "types": [
                     {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Object",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 26,
-                              "program": "asyncfun_lambda_lib.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 32,
-                              "program": "asyncfun_lambda_lib.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Object",
                         "loc": {
                           "start": {
                             "line": 17,

@@ -97,24 +97,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "T",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 19,
-                      "program": "generics_primitive_type_param_1.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 20,
-                      "program": "generics_primitive_type_param_1.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "T",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -615,60 +600,45 @@
                             "name": "a_int",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 16,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 17,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 24,
-                                          "column": 18,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 24,
-                                          "column": 21,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        }
-                                      }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 17,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 22,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 24,
                                     "column": 16,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 17,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 18,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 21,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 17,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
@@ -708,60 +678,45 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 29,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 30,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 24,
-                                          "column": 31,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 24,
-                                          "column": 34,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        }
-                                      }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 30,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 35,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 24,
                                     "column": 29,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 30,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 31,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 34,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 30,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
@@ -1482,60 +1437,45 @@
                             "name": "a_double",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 19,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 20,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 32,
-                                          "column": 21,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 32,
-                                          "column": 27,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        }
-                                      }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 20,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 28,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 32,
                                     "column": 19,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 20,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 32,
+                                        "column": 21,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 32,
+                                        "column": 27,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 20,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
@@ -1575,60 +1515,45 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 35,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 36,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 32,
-                                          "column": 37,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 32,
-                                          "column": 43,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        }
-                                      }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 36,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 44,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 32,
                                     "column": 35,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 36,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 32,
+                                        "column": 37,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 32,
+                                        "column": 43,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 36,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
@@ -1929,60 +1854,45 @@
                             "name": "a_boolean",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 36,
-                                      "column": 20,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 36,
-                                      "column": 21,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 36,
-                                          "column": 22,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 36,
-                                          "column": 29,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        }
-                                      }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 36,
-                                      "column": 21,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 36,
-                                      "column": 30,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 36,
                                     "column": 20,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 36,
+                                    "column": 21,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 36,
+                                        "column": 22,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 36,
+                                        "column": 29,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 36,
+                                    "column": 21,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
@@ -2022,60 +1932,45 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 36,
-                                      "column": 37,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 36,
-                                      "column": 38,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 36,
-                                          "column": 39,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 36,
-                                          "column": 46,
-                                          "program": "generics_primitive_type_param_1.ets"
-                                        }
-                                      }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 36,
-                                      "column": 38,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 36,
-                                      "column": 47,
-                                      "program": "generics_primitive_type_param_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 36,
                                     "column": 37,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 36,
+                                    "column": 38,
+                                    "program": "generics_primitive_type_param_1.ets"
+                                  }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 36,
+                                        "column": 39,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 36,
+                                        "column": 46,
+                                        "program": "generics_primitive_type_param_1.ets"
+                                      }
+                                    }
+                                  }
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 36,
+                                    "column": 38,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {

@@ -77,24 +77,9 @@
                       "name": "name",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 28,
-                                "program": "native_toplevel.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 34,
-                                "program": "native_toplevel.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -150,24 +135,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 37,
-                          "program": "native_toplevel.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 43,
-                          "program": "native_toplevel.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 16,

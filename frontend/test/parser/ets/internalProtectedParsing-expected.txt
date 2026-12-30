@@ -990,24 +990,9 @@
                             "name": "instance",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 33,
-                                      "column": 18,
-                                      "program": "internalProtectedParsing.ets"
-                                    },
-                                    "end": {
-                                      "line": 33,
-                                      "column": 19,
-                                      "program": "internalProtectedParsing.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 33,
@@ -1051,24 +1036,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 33,
-                                      "column": 26,
-                                      "program": "internalProtectedParsing.ets"
-                                    },
-                                    "end": {
-                                      "line": 33,
-                                      "column": 27,
-                                      "program": "internalProtectedParsing.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 33,

@@ -80,24 +80,9 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Boolean",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 16,
-                                    "program": "proxyVoidGeneration.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 23,
-                                    "program": "proxyVoidGeneration.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Boolean",
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -211,24 +196,9 @@
                               "types": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Boolean",
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 16,
-                                          "program": "proxyVoidGeneration.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 23,
-                                          "program": "proxyVoidGeneration.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Boolean",
                                     "loc": {
                                       "start": {
                                         "line": 17,
@@ -528,24 +498,9 @@
                       "name": "log_",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Boolean",
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 19,
-                                "program": "proxyVoidGeneration.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 26,
-                                "program": "proxyVoidGeneration.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Boolean",
                           "loc": {
                             "start": {
                               "line": 18,

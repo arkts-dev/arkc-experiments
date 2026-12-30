@@ -269,24 +269,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 17,
-                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                },
-                "end": {
-                  "line": 20,
-                  "column": 18,
-                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 20,
@@ -318,24 +303,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "I",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 30,
-                      "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 31,
-                      "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "I",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -379,24 +349,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "J",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 33,
-                      "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 34,
-                      "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "J",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -588,24 +543,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "B",
-              "loc": {
-                "start": {
-                  "line": 21,
-                  "column": 17,
-                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                },
-                "end": {
-                  "line": 21,
-                  "column": 18,
-                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "B",
             "loc": {
               "start": {
                 "line": 21,
@@ -839,24 +779,9 @@
                       "name": "x",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "I",
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 17,
-                                "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 18,
-                                "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "I",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -912,24 +837,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "string",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 21,
-                          "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 27,
-                          "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "string",
                     "loc": {
                       "start": {
                         "line": 23,
@@ -1085,24 +995,9 @@
                           "name": "x",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "J",
-                                "loc": {
-                                  "start": {
-                                    "line": 26,
-                                    "column": 17,
-                                    "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                  },
-                                  "end": {
-                                    "line": 26,
-                                    "column": 18,
-                                    "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "J",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -1158,24 +1053,9 @@
                     ],
                     "returnType": {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 26,
-                              "column": 21,
-                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                            },
-                            "end": {
-                              "line": 26,
-                              "column": 27,
-                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 26,
@@ -1344,24 +1224,9 @@
                           "name": "x",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "A",
-                                "loc": {
-                                  "start": {
-                                    "line": 29,
-                                    "column": 17,
-                                    "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                  },
-                                  "end": {
-                                    "line": 29,
-                                    "column": 18,
-                                    "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "A",
                               "loc": {
                                 "start": {
                                   "line": 29,
@@ -1417,24 +1282,9 @@
                     ],
                     "returnType": {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 29,
-                              "column": 21,
-                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                            },
-                            "end": {
-                              "line": 29,
-                              "column": 27,
-                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 29,
@@ -1603,24 +1453,9 @@
                           "name": "x",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "B",
-                                "loc": {
-                                  "start": {
-                                    "line": 32,
-                                    "column": 17,
-                                    "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                  },
-                                  "end": {
-                                    "line": 32,
-                                    "column": 18,
-                                    "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "B",
                               "loc": {
                                 "start": {
                                   "line": 32,
@@ -1676,24 +1511,9 @@
                     ],
                     "returnType": {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "string",
-                          "loc": {
-                            "start": {
-                              "line": 32,
-                              "column": 21,
-                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                            },
-                            "end": {
-                              "line": 32,
-                              "column": 27,
-                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 32,
@@ -1897,24 +1717,9 @@
                             "name": "b",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "string",
-                                  "loc": {
-                                    "start": {
-                                      "line": 37,
-                                      "column": 13,
-                                      "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                    },
-                                    "end": {
-                                      "line": 37,
-                                      "column": 19,
-                                      "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "string",
                                 "loc": {
                                   "start": {
                                     "line": 37,
@@ -1977,24 +1782,9 @@
                                 "type": "NewClassInstanceExpression",
                                 "typeReference": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "B",
-                                      "loc": {
-                                        "start": {
-                                          "line": 37,
-                                          "column": 30,
-                                          "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                        },
-                                        "end": {
-                                          "line": 37,
-                                          "column": 31,
-                                          "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "B",
                                     "loc": {
                                       "start": {
                                         "line": 37,

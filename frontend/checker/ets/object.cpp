@@ -50,7 +50,6 @@
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -157,12 +156,12 @@ static varbinder::Variable *GetDirectConstraintDependency(const ir::TypeNode *co
         return nullptr;
     }
 
-    auto *const referencePart = constraint->AsTypeReference()->Part();
-    if (referencePart->Previous() != nullptr || !referencePart->Name()->IsIdentifier()) {
+    auto *reference = constraint->AsTypeReference();
+    if (reference->IsQualified()) {
         return nullptr;
     }
 
-    auto *const variable = referencePart->Name()->AsIdentifier()->Variable();
+    auto *const variable = reference->BaseName()->Variable();
     if (variable == nullptr || localTypeParams.count(variable) == 0U) {
         return nullptr;
     }
@@ -503,10 +502,10 @@ static ir::AstNode *ResolveBaseTypeReference(ir::AstNode *node)
 {
     ES2PANDA_ASSERT(node->IsTypeReference());
     do {
-        auto *name = node->AsTypeReference()->Part()->GetIdent();
-
+        auto *reference = node->AsTypeReference();
+        auto *name = reference->TargetName();
         ES2PANDA_ASSERT(name->IsIdentifier());
-        if (varbinder::Binder::IsSpecialName(name->Name())) {
+        if (!reference->IsQualified() && varbinder::Binder::IsSpecialName(name->Name())) {
             return node;
         }
         auto *var = name->AsIdentifier()->Variable();
@@ -529,8 +528,8 @@ static bool CheckUtilityTypeInheritance(ir::ClassDefinition *classDef, Checker *
     }
 
     auto typeAnnotation = ResolveBaseTypeReference(classDef->Super());
-    if (typeAnnotation->IsTypeReference()) {
-        const std::string_view &utilityType = typeAnnotation->AsTypeReference()->Part()->GetIdent()->Name().Utf8();
+    if (typeAnnotation->IsTypeReference() && !typeAnnotation->AsTypeReference()->IsQualified()) {
+        const auto utilityType = typeAnnotation->AsTypeReference()->TargetName()->Name().Utf8();
         if (utilityType == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
             checker->LogError(diagnostic::NONEXTENSIBLE_BASE_TYPE, {classDef->Ident()->Name()},
                               classDef->Super()->Start());
@@ -781,21 +780,22 @@ static bool CheckDefaultTypeParameter(Checker *checker, const ir::TSTypeParamete
 
     std::function<void(ir::AstNode *)> checkDefault = [&typeParameterDecls, checker, &checkDefault,
                                                        &ok](ir::AstNode *node) -> void {
-        if (node->IsTypeReferencePart()) {
-            ir::TypeReferencePart *defaultTypePart = node->AsTypeReferencePart();
-            if (defaultTypePart->Name()->IsTSQualifiedName()) {
-                checker->Analyzer().CheckNode(defaultTypePart->Name());
+        if (node->IsTypeReference()) {
+            auto *reference = node->AsTypeReference();
+            if (reference->IsQualified() && checker->ResolveQualifiedTypeName(reference) == nullptr) {
+                reference->SetTsType(checker->GlobalTypeError());
+                ok = false;
             }
-            if (checker->IsFixedArray(defaultTypePart) || checker->IsValueArray(defaultTypePart)) {
-                checker->Analyzer().CheckNode(defaultTypePart);
+            if (checker->IsFixedArray(reference) || checker->IsValueArray(reference)) {
+                checker->Analyzer().CheckNode(reference);
             }
-            auto *const variable = defaultTypePart->GetIdent()->Variable();
-            auto defaultType = variable == nullptr ? defaultTypePart->TsType() : variable->TsType();
+            auto *const variable = reference->TargetName()->Variable();
+            auto defaultType = variable == nullptr ? reference->TsType() : variable->TsType();
             if (defaultType == nullptr && variable != nullptr &&
                 (variable->Flags() & varbinder::VariableFlags::TYPE_PARAMETER) != 0U &&
                 typeParameterDecls.count(variable) == 0U) {
-                checker->LogError(diagnostic::TYPE_PARAMETER_USED_BEFORE_DECLARATION,
-                                  {defaultTypePart->Name()->AsIdentifier()->Name().Utf8()}, node->Start());
+                checker->LogError(diagnostic::TYPE_PARAMETER_USED_BEFORE_DECLARATION, {reference->TargetName()->Name()},
+                                  node->Start());
                 variable->SetTsType(checker->GlobalTypeError());
                 ok = false;
             } else if (defaultType != nullptr && defaultType->IsTypeError()) {
@@ -812,7 +812,7 @@ static bool CheckDefaultTypeParameter(Checker *checker, const ir::TSTypeParamete
             return false;
         }
 
-        param->DefaultType()->Iterate(checkDefault);
+        checkDefault(param->DefaultType());
     }
 
     typeParameterDecls.emplace(typeParamVar);
@@ -842,8 +842,8 @@ static void SetUpDefaultTypeDependenciesIfNeeded(Checker *checker, ir::TSTypePar
                                                  ir::TypeNode *defaultType, varbinder::Scope *paramScope,
                                                  const TypeSet &localTypeParams)
 {
-    if (defaultType->IsTypeReference()) {
-        const auto typeName = defaultType->AsTypeReference()->Part()->GetIdent()->Name();
+    if (defaultType->IsTypeReference() && !defaultType->AsTypeReference()->IsQualified()) {
+        const auto typeName = defaultType->AsTypeReference()->BaseName()->Name();
         auto *found = paramScope->FindLocal(typeName, varbinder::ResolveBindingOptions::BINDINGS);
         if (found == nullptr) {
             SetUpReferencedTypeParameterConstraints(checker, param, defaultType, paramScope, localTypeParams);

@@ -21,24 +21,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "Number",
-            "loc": {
-              "start": {
-                "line": 16,
-                "column": 21,
-                "program": "type.ets"
-              },
-              "end": {
-                "line": 16,
-                "column": 27,
-                "program": "type.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "Number",
           "loc": {
             "start": {
               "line": 16,

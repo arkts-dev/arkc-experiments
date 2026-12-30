@@ -102,24 +102,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Int",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 8,
-                      "program": "boxingConversion7.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 11,
-                      "program": "boxingConversion7.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Int",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -186,24 +171,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Long",
-                  "loc": {
-                    "start": {
-                      "line": 18,
-                      "column": 8,
-                      "program": "boxingConversion7.ets"
-                    },
-                    "end": {
-                      "line": 18,
-                      "column": 12,
-                      "program": "boxingConversion7.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Long",
                 "loc": {
                   "start": {
                     "line": 18,
@@ -270,24 +240,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Float",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 8,
-                      "program": "boxingConversion7.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 13,
-                      "program": "boxingConversion7.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Float",
                 "loc": {
                   "start": {
                     "line": 19,
@@ -354,24 +309,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Double",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 8,
-                      "program": "boxingConversion7.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 14,
-                      "program": "boxingConversion7.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Double",
                 "loc": {
                   "start": {
                     "line": 20,

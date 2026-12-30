@@ -77,24 +77,9 @@
                       "name": "n",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 15,
-                                "program": "extended_conditional_expression_not.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 21,
-                                "program": "extended_conditional_expression_not.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "number",
                           "loc": {
                             "start": {
                               "line": 16,

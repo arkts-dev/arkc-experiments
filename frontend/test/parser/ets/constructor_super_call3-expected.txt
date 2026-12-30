@@ -174,24 +174,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 17,
-                  "program": "constructor_super_call3.ets"
-                },
-                "end": {
-                  "line": 20,
-                  "column": 18,
-                  "program": "constructor_super_call3.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 20,

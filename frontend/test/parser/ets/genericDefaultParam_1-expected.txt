@@ -210,24 +210,9 @@
             },
             "default": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "SomeType",
-                  "loc": {
-                    "start": {
-                      "line": 25,
-                      "column": 27,
-                      "program": "genericDefaultParam_1.ets"
-                    },
-                    "end": {
-                      "line": 25,
-                      "column": 35,
-                      "program": "genericDefaultParam_1.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "SomeType",
                 "loc": {
                   "start": {
                     "line": 25,
@@ -336,24 +321,9 @@
               },
               "default": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "SomeType",
-                    "loc": {
-                      "start": {
-                        "line": 26,
-                        "column": 18,
-                        "program": "genericDefaultParam_1.ets"
-                      },
-                      "end": {
-                        "line": 26,
-                        "column": 26,
-                        "program": "genericDefaultParam_1.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "SomeType",
                   "loc": {
                     "start": {
                       "line": 26,
@@ -560,24 +530,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "Base",
-              "loc": {
-                "start": {
-                  "line": 27,
-                  "column": 24,
-                  "program": "genericDefaultParam_1.ets"
-                },
-                "end": {
-                  "line": 27,
-                  "column": 28,
-                  "program": "genericDefaultParam_1.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "Base",
             "loc": {
               "start": {
                 "line": 27,
@@ -609,24 +564,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Interface",
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 40,
-                      "program": "genericDefaultParam_1.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 49,
-                      "program": "genericDefaultParam_1.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Interface",
                 "loc": {
                   "start": {
                     "line": 27,
@@ -818,60 +758,30 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "Base",
-              "loc": {
-                "start": {
-                  "line": 28,
-                  "column": 24,
-                  "program": "genericDefaultParam_1.ets"
-                },
-                "end": {
-                  "line": 28,
-                  "column": 28,
-                  "program": "genericDefaultParam_1.ets"
-                }
+          "name": {
+            "type": "Identifier",
+            "name": "Base",
+            "loc": {
+              "start": {
+                "line": 28,
+                "column": 24,
+                "program": "genericDefaultParam_1.ets"
+              },
+              "end": {
+                "line": 28,
+                "column": 28,
+                "program": "genericDefaultParam_1.ets"
               }
-            },
-            "typeParams": {
-              "type": "TSTypeParameterInstantiation",
-              "params": [
-                {
-                  "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "SomeType",
-                      "loc": {
-                        "start": {
-                          "line": 28,
-                          "column": 29,
-                          "program": "genericDefaultParam_1.ets"
-                        },
-                        "end": {
-                          "line": 28,
-                          "column": 37,
-                          "program": "genericDefaultParam_1.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 28,
-                        "column": 29,
-                        "program": "genericDefaultParam_1.ets"
-                      },
-                      "end": {
-                        "line": 28,
-                        "column": 37,
-                        "program": "genericDefaultParam_1.ets"
-                      }
-                    }
-                  },
+            }
+          },
+          "typeArguments": {
+            "type": "TSTypeParameterInstantiation",
+            "params": [
+              {
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "SomeType",
                   "loc": {
                     "start": {
                       "line": 28,
@@ -884,25 +794,25 @@
                       "program": "genericDefaultParam_1.ets"
                     }
                   }
-                }
-              ],
-              "loc": {
-                "start": {
-                  "line": 28,
-                  "column": 28,
-                  "program": "genericDefaultParam_1.ets"
                 },
-                "end": {
-                  "line": 28,
-                  "column": 38,
-                  "program": "genericDefaultParam_1.ets"
+                "loc": {
+                  "start": {
+                    "line": 28,
+                    "column": 29,
+                    "program": "genericDefaultParam_1.ets"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 37,
+                    "program": "genericDefaultParam_1.ets"
+                  }
                 }
               }
-            },
+            ],
             "loc": {
               "start": {
                 "line": 28,
-                "column": 24,
+                "column": 28,
                 "program": "genericDefaultParam_1.ets"
               },
               "end": {
@@ -930,60 +840,30 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Interface",
-                  "loc": {
-                    "start": {
-                      "line": 28,
-                      "column": 50,
-                      "program": "genericDefaultParam_1.ets"
-                    },
-                    "end": {
-                      "line": 28,
-                      "column": 59,
-                      "program": "genericDefaultParam_1.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Interface",
+                "loc": {
+                  "start": {
+                    "line": 28,
+                    "column": 50,
+                    "program": "genericDefaultParam_1.ets"
+                  },
+                  "end": {
+                    "line": 28,
+                    "column": 59,
+                    "program": "genericDefaultParam_1.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "SomeType",
-                          "loc": {
-                            "start": {
-                              "line": 28,
-                              "column": 60,
-                              "program": "genericDefaultParam_1.ets"
-                            },
-                            "end": {
-                              "line": 28,
-                              "column": 68,
-                              "program": "genericDefaultParam_1.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 28,
-                            "column": 60,
-                            "program": "genericDefaultParam_1.ets"
-                          },
-                          "end": {
-                            "line": 28,
-                            "column": 68,
-                            "program": "genericDefaultParam_1.ets"
-                          }
-                        }
-                      },
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "SomeType",
                       "loc": {
                         "start": {
                           "line": 28,
@@ -996,25 +876,25 @@
                           "program": "genericDefaultParam_1.ets"
                         }
                       }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 28,
-                      "column": 59,
-                      "program": "genericDefaultParam_1.ets"
                     },
-                    "end": {
-                      "line": 28,
-                      "column": 69,
-                      "program": "genericDefaultParam_1.ets"
+                    "loc": {
+                      "start": {
+                        "line": 28,
+                        "column": 60,
+                        "program": "genericDefaultParam_1.ets"
+                      },
+                      "end": {
+                        "line": 28,
+                        "column": 68,
+                        "program": "genericDefaultParam_1.ets"
+                      }
                     }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 28,
-                    "column": 50,
+                    "column": 59,
                     "program": "genericDefaultParam_1.ets"
                   },
                   "end": {
@@ -1254,24 +1134,9 @@
               },
               "default": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "number",
-                    "loc": {
-                      "start": {
-                        "line": 30,
-                        "column": 20,
-                        "program": "genericDefaultParam_1.ets"
-                      },
-                      "end": {
-                        "line": 30,
-                        "column": 26,
-                        "program": "genericDefaultParam_1.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "number",
                   "loc": {
                     "start": {
                       "line": 30,
@@ -1331,24 +1196,9 @@
               },
               "default": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "string",
-                    "loc": {
-                      "start": {
-                        "line": 30,
-                        "column": 33,
-                        "program": "genericDefaultParam_1.ets"
-                      },
-                      "end": {
-                        "line": 30,
-                        "column": 39,
-                        "program": "genericDefaultParam_1.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "string",
                   "loc": {
                     "start": {
                       "line": 30,
@@ -1610,24 +1460,9 @@
                       "name": "param",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 35,
-                                "program": "genericDefaultParam_1.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 36,
-                                "program": "genericDefaultParam_1.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -1683,24 +1518,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "T",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 39,
-                          "program": "genericDefaultParam_1.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 40,
-                          "program": "genericDefaultParam_1.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "T",
                     "loc": {
                       "start": {
                         "line": 16,
@@ -1750,24 +1570,9 @@
                       },
                       "default": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 19,
-                                "program": "genericDefaultParam_1.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 25,
-                                "program": "genericDefaultParam_1.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "number",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -1931,60 +1736,30 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "C2",
-                    "loc": {
-                      "start": {
-                        "line": 31,
-                        "column": 14,
-                        "program": "genericDefaultParam_1.ets"
-                      },
-                      "end": {
-                        "line": 31,
-                        "column": 16,
-                        "program": "genericDefaultParam_1.ets"
-                      }
+                "name": {
+                  "type": "Identifier",
+                  "name": "C2",
+                  "loc": {
+                    "start": {
+                      "line": 31,
+                      "column": 14,
+                      "program": "genericDefaultParam_1.ets"
+                    },
+                    "end": {
+                      "line": 31,
+                      "column": 16,
+                      "program": "genericDefaultParam_1.ets"
                     }
-                  },
-                  "typeParams": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "loc": {
-                              "start": {
-                                "line": 31,
-                                "column": 17,
-                                "program": "genericDefaultParam_1.ets"
-                              },
-                              "end": {
-                                "line": 31,
-                                "column": 23,
-                                "program": "genericDefaultParam_1.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 31,
-                              "column": 17,
-                              "program": "genericDefaultParam_1.ets"
-                            },
-                            "end": {
-                              "line": 31,
-                              "column": 23,
-                              "program": "genericDefaultParam_1.ets"
-                            }
-                          }
-                        },
+                  }
+                },
+                "typeArguments": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 31,
@@ -1997,25 +1772,25 @@
                             "program": "genericDefaultParam_1.ets"
                           }
                         }
-                      }
-                    ],
-                    "loc": {
-                      "start": {
-                        "line": 31,
-                        "column": 16,
-                        "program": "genericDefaultParam_1.ets"
                       },
-                      "end": {
-                        "line": 31,
-                        "column": 24,
-                        "program": "genericDefaultParam_1.ets"
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 17,
+                          "program": "genericDefaultParam_1.ets"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 23,
+                          "program": "genericDefaultParam_1.ets"
+                        }
                       }
                     }
-                  },
+                  ],
                   "loc": {
                     "start": {
                       "line": 31,
-                      "column": 14,
+                      "column": 16,
                       "program": "genericDefaultParam_1.ets"
                     },
                     "end": {
@@ -2094,60 +1869,30 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "C2",
-                    "loc": {
-                      "start": {
-                        "line": 32,
-                        "column": 14,
-                        "program": "genericDefaultParam_1.ets"
-                      },
-                      "end": {
-                        "line": 32,
-                        "column": 16,
-                        "program": "genericDefaultParam_1.ets"
-                      }
+                "name": {
+                  "type": "Identifier",
+                  "name": "C2",
+                  "loc": {
+                    "start": {
+                      "line": 32,
+                      "column": 14,
+                      "program": "genericDefaultParam_1.ets"
+                    },
+                    "end": {
+                      "line": 32,
+                      "column": 16,
+                      "program": "genericDefaultParam_1.ets"
                     }
-                  },
-                  "typeParams": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "loc": {
-                              "start": {
-                                "line": 32,
-                                "column": 17,
-                                "program": "genericDefaultParam_1.ets"
-                              },
-                              "end": {
-                                "line": 32,
-                                "column": 23,
-                                "program": "genericDefaultParam_1.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 32,
-                              "column": 17,
-                              "program": "genericDefaultParam_1.ets"
-                            },
-                            "end": {
-                              "line": 32,
-                              "column": 23,
-                              "program": "genericDefaultParam_1.ets"
-                            }
-                          }
-                        },
+                  }
+                },
+                "typeArguments": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 32,
@@ -2161,39 +1906,24 @@
                           }
                         }
                       },
-                      {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "loc": {
-                              "start": {
-                                "line": 32,
-                                "column": 25,
-                                "program": "genericDefaultParam_1.ets"
-                              },
-                              "end": {
-                                "line": 32,
-                                "column": 31,
-                                "program": "genericDefaultParam_1.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 32,
-                              "column": 25,
-                              "program": "genericDefaultParam_1.ets"
-                            },
-                            "end": {
-                              "line": 32,
-                              "column": 31,
-                              "program": "genericDefaultParam_1.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 17,
+                          "program": "genericDefaultParam_1.ets"
                         },
+                        "end": {
+                          "line": 32,
+                          "column": 23,
+                          "program": "genericDefaultParam_1.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "string",
                         "loc": {
                           "start": {
                             "line": 32,
@@ -2206,25 +1936,25 @@
                             "program": "genericDefaultParam_1.ets"
                           }
                         }
-                      }
-                    ],
-                    "loc": {
-                      "start": {
-                        "line": 32,
-                        "column": 16,
-                        "program": "genericDefaultParam_1.ets"
                       },
-                      "end": {
-                        "line": 32,
-                        "column": 32,
-                        "program": "genericDefaultParam_1.ets"
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 25,
+                          "program": "genericDefaultParam_1.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 31,
+                          "program": "genericDefaultParam_1.ets"
+                        }
                       }
                     }
-                  },
+                  ],
                   "loc": {
                     "start": {
                       "line": 32,
-                      "column": 14,
+                      "column": 16,
                       "program": "genericDefaultParam_1.ets"
                     },
                     "end": {
@@ -2303,60 +2033,30 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "C2",
-                    "loc": {
-                      "start": {
-                        "line": 33,
-                        "column": 14,
-                        "program": "genericDefaultParam_1.ets"
-                      },
-                      "end": {
-                        "line": 33,
-                        "column": 16,
-                        "program": "genericDefaultParam_1.ets"
-                      }
+                "name": {
+                  "type": "Identifier",
+                  "name": "C2",
+                  "loc": {
+                    "start": {
+                      "line": 33,
+                      "column": 14,
+                      "program": "genericDefaultParam_1.ets"
+                    },
+                    "end": {
+                      "line": 33,
+                      "column": 16,
+                      "program": "genericDefaultParam_1.ets"
                     }
-                  },
-                  "typeParams": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "loc": {
-                              "start": {
-                                "line": 33,
-                                "column": 17,
-                                "program": "genericDefaultParam_1.ets"
-                              },
-                              "end": {
-                                "line": 33,
-                                "column": 23,
-                                "program": "genericDefaultParam_1.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 33,
-                              "column": 17,
-                              "program": "genericDefaultParam_1.ets"
-                            },
-                            "end": {
-                              "line": 33,
-                              "column": 23,
-                              "program": "genericDefaultParam_1.ets"
-                            }
-                          }
-                        },
+                  }
+                },
+                "typeArguments": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 33,
@@ -2370,39 +2070,24 @@
                           }
                         }
                       },
-                      {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Object",
-                            "loc": {
-                              "start": {
-                                "line": 33,
-                                "column": 25,
-                                "program": "genericDefaultParam_1.ets"
-                              },
-                              "end": {
-                                "line": 33,
-                                "column": 31,
-                                "program": "genericDefaultParam_1.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 33,
-                              "column": 25,
-                              "program": "genericDefaultParam_1.ets"
-                            },
-                            "end": {
-                              "line": 33,
-                              "column": 31,
-                              "program": "genericDefaultParam_1.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 33,
+                          "column": 17,
+                          "program": "genericDefaultParam_1.ets"
                         },
+                        "end": {
+                          "line": 33,
+                          "column": 23,
+                          "program": "genericDefaultParam_1.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Object",
                         "loc": {
                           "start": {
                             "line": 33,
@@ -2416,39 +2101,24 @@
                           }
                         }
                       },
-                      {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "loc": {
-                              "start": {
-                                "line": 33,
-                                "column": 33,
-                                "program": "genericDefaultParam_1.ets"
-                              },
-                              "end": {
-                                "line": 33,
-                                "column": 39,
-                                "program": "genericDefaultParam_1.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 33,
-                              "column": 33,
-                              "program": "genericDefaultParam_1.ets"
-                            },
-                            "end": {
-                              "line": 33,
-                              "column": 39,
-                              "program": "genericDefaultParam_1.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 33,
+                          "column": 25,
+                          "program": "genericDefaultParam_1.ets"
                         },
+                        "end": {
+                          "line": 33,
+                          "column": 31,
+                          "program": "genericDefaultParam_1.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 33,
@@ -2461,25 +2131,25 @@
                             "program": "genericDefaultParam_1.ets"
                           }
                         }
-                      }
-                    ],
-                    "loc": {
-                      "start": {
-                        "line": 33,
-                        "column": 16,
-                        "program": "genericDefaultParam_1.ets"
                       },
-                      "end": {
-                        "line": 33,
-                        "column": 40,
-                        "program": "genericDefaultParam_1.ets"
+                      "loc": {
+                        "start": {
+                          "line": 33,
+                          "column": 33,
+                          "program": "genericDefaultParam_1.ets"
+                        },
+                        "end": {
+                          "line": 33,
+                          "column": 39,
+                          "program": "genericDefaultParam_1.ets"
+                        }
                       }
                     }
-                  },
+                  ],
                   "loc": {
                     "start": {
                       "line": 33,
-                      "column": 14,
+                      "column": 16,
                       "program": "genericDefaultParam_1.ets"
                     },
                     "end": {

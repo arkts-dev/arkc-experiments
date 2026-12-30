@@ -153,24 +153,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "TestInterface",
-                  "loc": {
-                    "start": {
-                      "line": 18,
-                      "column": 28,
-                      "program": "import_interface.ets"
-                    },
-                    "end": {
-                      "line": 18,
-                      "column": 41,
-                      "program": "import_interface.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "TestInterface",
                 "loc": {
                   "start": {
                     "line": 18,
@@ -366,24 +351,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "AliasInterface",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 31,
-                      "program": "import_interface.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 45,
-                      "program": "import_interface.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "AliasInterface",
                 "loc": {
                   "start": {
                     "line": 20,

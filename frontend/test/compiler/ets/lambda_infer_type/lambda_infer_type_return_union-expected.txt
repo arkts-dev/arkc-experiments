@@ -119,24 +119,9 @@
                                             "types": [
                                               {
                                                 "type": "TypeReference",
-                                                "part": {
-                                                  "type": "TypeReferencePart",
-                                                  "name": {
-                                                    "type": "Identifier",
-                                                    "name": "Int",
-                                                    "loc": {
-                                                      "start": {
-                                                        "line": 18,
-                                                        "column": 15,
-                                                        "program": "lambda_infer_type_return_union.ets"
-                                                      },
-                                                      "end": {
-                                                        "line": 18,
-                                                        "column": 18,
-                                                        "program": "lambda_infer_type_return_union.ets"
-                                                      }
-                                                    }
-                                                  },
+                                                "name": {
+                                                  "type": "Identifier",
+                                                  "name": "Int",
                                                   "loc": {
                                                     "start": {
                                                       "line": 18,
@@ -165,24 +150,9 @@
                                               },
                                               {
                                                 "type": "TypeReference",
-                                                "part": {
-                                                  "type": "TypeReferencePart",
-                                                  "name": {
-                                                    "type": "Identifier",
-                                                    "name": "Double",
-                                                    "loc": {
-                                                      "start": {
-                                                        "line": 18,
-                                                        "column": 21,
-                                                        "program": "lambda_infer_type_return_union.ets"
-                                                      },
-                                                      "end": {
-                                                        "line": 18,
-                                                        "column": 27,
-                                                        "program": "lambda_infer_type_return_union.ets"
-                                                      }
-                                                    }
-                                                  },
+                                                "name": {
+                                                  "type": "Identifier",
+                                                  "name": "Double",
                                                   "loc": {
                                                     "start": {
                                                       "line": 18,
@@ -395,24 +365,9 @@
                                 "types": [
                                   {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 21,
-                                            "column": 24,
-                                            "program": "lambda_infer_type_return_union.ets"
-                                          },
-                                          "end": {
-                                            "line": 21,
-                                            "column": 27,
-                                            "program": "lambda_infer_type_return_union.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Int",
                                       "loc": {
                                         "start": {
                                           "line": 21,
@@ -441,24 +396,9 @@
                                   },
                                   {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Double",
-                                        "loc": {
-                                          "start": {
-                                            "line": 21,
-                                            "column": 30,
-                                            "program": "lambda_infer_type_return_union.ets"
-                                          },
-                                          "end": {
-                                            "line": 21,
-                                            "column": 36,
-                                            "program": "lambda_infer_type_return_union.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Double",
                                       "loc": {
                                         "start": {
                                           "line": 21,

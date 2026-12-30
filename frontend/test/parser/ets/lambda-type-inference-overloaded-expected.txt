@@ -77,24 +77,9 @@
                       "name": "x",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Int",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 17,
-                                "program": "lambda-type-inference-overloaded.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 20,
-                                "program": "lambda-type-inference-overloaded.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Int",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -544,24 +529,9 @@
                                   "name": "y",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "String",
-                                        "loc": {
-                                          "start": {
-                                            "line": 23,
-                                            "column": 36,
-                                            "program": "lambda-type-inference-overloaded.ets"
-                                          },
-                                          "end": {
-                                            "line": 23,
-                                            "column": 42,
-                                            "program": "lambda-type-inference-overloaded.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "String",
                                       "loc": {
                                         "start": {
                                           "line": 23,

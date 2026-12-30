@@ -60,24 +60,9 @@
                       "name": "a",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Number",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 11,
-                                "program": "interfaceMethodWithOptional.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 17,
-                                "program": "interfaceMethodWithOptional.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Number",
                           "loc": {
                             "start": {
                               "line": 17,

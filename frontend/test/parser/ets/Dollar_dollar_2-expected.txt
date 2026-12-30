@@ -203,24 +203,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "string",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 15,
-                      "program": "Dollar_dollar_2.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 21,
-                      "program": "Dollar_dollar_2.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "string",
                 "loc": {
                   "start": {
                     "line": 19,
@@ -407,24 +392,9 @@
                       "name": "str",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 46,
-                                "program": "Dollar_dollar_2.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 52,
-                                "program": "Dollar_dollar_2.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
                           "loc": {
                             "start": {
                               "line": 20,

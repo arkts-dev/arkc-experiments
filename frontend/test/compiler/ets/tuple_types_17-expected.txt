@@ -27,24 +27,9 @@
             "types": [
               {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Int",
-                    "loc": {
-                      "start": {
-                        "line": 16,
-                        "column": 13,
-                        "program": "tuple_types_17.ets"
-                      },
-                      "end": {
-                        "line": 16,
-                        "column": 16,
-                        "program": "tuple_types_17.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Int",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -102,24 +87,9 @@
           },
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "string",
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 28,
-                    "program": "tuple_types_17.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 34,
-                    "program": "tuple_types_17.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "string",
               "loc": {
                 "start": {
                   "line": 16,
@@ -270,24 +240,9 @@
                             "name": "t",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Two",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 12,
-                                      "program": "tuple_types_17.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 15,
-                                      "program": "tuple_types_17.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Two",
                                 "loc": {
                                   "start": {
                                     "line": 18,

@@ -72,24 +72,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "string",
-                      "loc": {
-                        "start": {
-                          "line": 21,
-                          "column": 13,
-                          "program": "main_entry_point_7.ets"
-                        },
-                        "end": {
-                          "line": 21,
-                          "column": 19,
-                          "program": "main_entry_point_7.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "string",
                     "loc": {
                       "start": {
                         "line": 21,

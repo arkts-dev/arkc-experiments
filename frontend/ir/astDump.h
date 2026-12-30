@@ -51,7 +51,12 @@ public:
         explicit Optional(bool boolean) : value_(boolean) {}
 
         template <typename T>
-        explicit Optional(const ArenaVector<T> &array)
+        explicit Optional(const ArenaVector<T> &array) : Optional(Span<T const>(array))
+        {
+        }
+
+        template <typename T>
+        explicit Optional(Span<T> array)
         {
             std::vector<const AstNode *> nodes;
             nodes.reserve(array.size());

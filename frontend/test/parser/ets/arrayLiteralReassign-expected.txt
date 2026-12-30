@@ -83,60 +83,30 @@
                             "name": "arr",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 20,
-                                      "program": "arrayLiteralReassign.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 22,
-                                      "program": "arrayLiteralReassign.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 20,
+                                    "program": "arrayLiteralReassign.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 22,
+                                    "program": "arrayLiteralReassign.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "loc": {
-                                            "start": {
-                                              "line": 17,
-                                              "column": 14,
-                                              "program": "arrayLiteralReassign.ets"
-                                            },
-                                            "end": {
-                                              "line": 17,
-                                              "column": 20,
-                                              "program": "arrayLiteralReassign.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 17,
-                                            "column": 14,
-                                            "program": "arrayLiteralReassign.ets"
-                                          },
-                                          "end": {
-                                            "line": 17,
-                                            "column": 20,
-                                            "program": "arrayLiteralReassign.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
                                       "loc": {
                                         "start": {
                                           "line": 17,
@@ -149,21 +119,21 @@
                                           "program": "arrayLiteralReassign.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 14,
-                                      "program": "arrayLiteralReassign.ets"
                                     },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 22,
-                                      "program": "arrayLiteralReassign.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 14,
+                                        "program": "arrayLiteralReassign.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 20,
+                                        "program": "arrayLiteralReassign.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 17,

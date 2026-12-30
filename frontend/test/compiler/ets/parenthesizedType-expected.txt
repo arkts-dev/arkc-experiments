@@ -163,24 +163,9 @@
                             "name": "b",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 12,
-                                      "program": "parenthesizedType.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 18,
-                                      "program": "parenthesizedType.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -262,24 +247,9 @@
                               "types": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 19,
-                                          "column": 12,
-                                          "program": "parenthesizedType.ets"
-                                        },
-                                        "end": {
-                                          "line": 19,
-                                          "column": 18,
-                                          "program": "parenthesizedType.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 19,

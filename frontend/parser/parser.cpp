@@ -32,7 +32,6 @@
 #include "ir/ets/structDeclaration.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
@@ -65,6 +64,7 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "lexer/lexer.h"
+#include "libarkbase/utils/small_vector.h"
 #include "parser.h"
 #include "parser/parserStatusContext.h"
 #include "program/ImportCache.h"
@@ -254,7 +254,7 @@ void Parser::ParseModuleHeader()
     const auto start = Lexer()->GetToken().Start();
     if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_PACKAGE)) {
         LogError(diagnostic::UNSUPPORTED_PACKAGE_DECLARATION, {}, start);
-        ParseQualifiedName();
+        std::ignore = Lexer()->ScanModuleName();
         Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
         return;
     }
@@ -719,16 +719,31 @@ void Parser::ValidateRestParameter(ir::Expression *param)
     }
 }
 
-std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> Parser::ParseTypeReferencePart(
-    TypeAnnotationParsingOptions *options)
+ir::TypeReference *Parser::ParseTypeName(TypeAnnotationParsingOptions *options)
 {
-    ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS;
-
-    if (((*options) & TypeAnnotationParsingOptions::POTENTIAL_NEW_ARRAY) != 0) {
-        flags |= ExpressionParseFlags::POTENTIAL_NEW_ARRAY;
+    auto start = Lexer()->GetToken().Start();
+    auto component = [this](const char *kind) {
+        if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+            LogError(diagnostic::EXPECTED_NAME, {kind});
+            return AllocBrokenExpression(Lexer()->GetToken().Loc());
+        }
+        auto *id = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+        ES2PANDA_ASSERT(id != nullptr);
+        id->SetRange(Lexer()->GetToken().Loc());
+        Lexer()->NextToken();
+        return id;
+    };
+    SmallVector<ir::Identifier *, 4U> qualifiers;
+    auto *target = component("type");
+    while (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD)) {
+        qualifiers.push_back(target);
+        target = component("qualified");
+    }
+    if (qualifiers.empty() && (target->Name().Is("any") || target->Name().Is("unknown"))) {
+        LogError(diagnostic::UNSUPPORTED_ANY_OR_UNKNOWN, {}, start);
+        target = AllocBrokenExpression(target->Range());
     }
 
-    auto *typeName = ParseQualifiedName(flags);
     ir::TSTypeParameterInstantiation *typeParamInst = nullptr;
     // In a type alias or a heritage clause '<' cannot start a comparison.
     constexpr auto typeOnly =
@@ -744,52 +759,36 @@ std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> Parser::ParseTy
         *options &= ~(TypeAnnotationParsingOptions::ALLOW_WILDCARD);
         // A malformed argument list is not an omitted argument list.
         if (typeParamInst == nullptr && (*options & TypeAnnotationParsingOptions::REPORT_ERROR) != 0) {
-            return {nullptr, nullptr};
+            target = AllocBrokenExpression(start);
+            qualifiers.clear();
         }
     }
 
-    return {typeName, typeParamInst};
+    auto *reference =
+        AllocNode<ir::TypeReference>(target, typeParamInst, Allocator(), ir::TypeReference::QualifierList(qualifiers));
+    ES2PANDA_ASSERT(reference != nullptr);
+    reference->SetRange({start, typeParamInst == nullptr ? target->End() : typeParamInst->End()});
+    return reference;
 }
 
 ir::TypeNode *Parser::ParseTypeReference(TypeAnnotationParsingOptions *options)
 {
-    auto startPos = Lexer()->GetToken().Start();
-    ir::TypeReferencePart *typeRefPart = nullptr;
-
-    while (true) {
-        auto partPos = Lexer()->GetToken().Start();
-        auto [typeName, typeParams] = ParseTypeReferencePart(options);
-        if (typeName == nullptr) {
-            typeName = AllocBrokenExpression(partPos);
-        } else if (typeRefPart == nullptr && typeName->IsIdentifier()) {
-            auto const name = typeName->AsIdentifier()->Name();
-            if (name.Is("any") || name.Is("unknown")) {
-                LogError(diagnostic::UNSUPPORTED_ANY_OR_UNKNOWN, {}, partPos);
-                typeName = AllocBrokenExpression(typeName->Range());
-            }
-        }
-
-        typeRefPart = AllocNode<ir::TypeReferencePart>(typeName, typeParams, typeRefPart, Allocator());
-        ES2PANDA_ASSERT(typeRefPart != nullptr);
-        auto endPos = typeParams == nullptr ? typeName->End() : typeParams->End();
-        typeRefPart->SetRange({partPos, endPos});
-
-        if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD)) {
-            if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_IS) {
-                auto isPos = Lexer()->GetToken().Start();
-                Lexer()->NextToken();  // eat 'is'
-                Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
-                LogError(diagnostic::UNSUPPORTED_TYPE_PREDICATE, {}, isPos);
-                return AllocBrokenType({partPos, Lexer()->GetToken().End()});
-            }
-            break;
-        }
+    auto *reference = ParseTypeName(options);
+    // Arguments apply to the complete name. Consume an invalid suffix for
+    // recovery without binding it as a new lexical name.
+    while (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD)) {
+        auto suffix = Lexer()->GetToken().Start();
+        std::ignore = ParseTypeName(options);
+        LogError(diagnostic::INVALID_TYPE_REFERENCE, {}, suffix);
     }
-
-    auto *typeReference = AllocNode<ir::TypeReference>(typeRefPart, Allocator());
-    ES2PANDA_ASSERT(typeReference != nullptr);
-    typeReference->SetRange({startPos, typeRefPart->End()});
-    return typeReference;
+    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_IS) {
+        auto isPos = Lexer()->GetToken().Start();
+        Lexer()->NextToken();
+        Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
+        LogError(diagnostic::UNSUPPORTED_TYPE_PREDICATE, {}, isPos);
+        return AllocBrokenType({reference->Start(), Lexer()->GetToken().End()});
+    }
+    return reference;
 }
 
 ir::TypeNode *Parser::ParseLiteralIdent(TypeAnnotationParsingOptions *options)

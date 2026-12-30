@@ -291,24 +291,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "B",
-              "loc": {
-                "start": {
-                  "line": 27,
-                  "column": 17,
-                  "program": "identifierReference14.ets"
-                },
-                "end": {
-                  "line": 27,
-                  "column": 18,
-                  "program": "identifierReference14.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "B",
             "loc": {
               "start": {
                 "line": 27,

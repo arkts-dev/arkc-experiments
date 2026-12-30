@@ -98,24 +98,9 @@
                             "name": "x",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Boolean",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 10,
-                                      "program": "Boolean_bitwise.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 17,
-                                      "program": "Boolean_bitwise.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Boolean",
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -209,24 +194,9 @@
                             "name": "y",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Boolean",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 10,
-                                      "program": "Boolean_bitwise.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 17,
-                                      "program": "Boolean_bitwise.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Boolean",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -320,24 +290,9 @@
                             "name": "dest",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Boolean",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 13,
-                                      "program": "Boolean_bitwise.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 20,
-                                      "program": "Boolean_bitwise.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Boolean",
                                 "loc": {
                                   "start": {
                                     "line": 19,

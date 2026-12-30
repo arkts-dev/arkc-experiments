@@ -931,29 +931,6 @@ static Type *ValidateTypeArguments(Checker *checker, ObjectType *type, ir::TSTyp
     return nullptr;
 }
 
-template <typename Container>
-static Substitution CreateInstantiationSubstitution(Checker *checker, ObjectType *type, Container &typeArgTypes)
-{
-    auto const &typeParams = type->TypeArguments();
-
-    while (typeArgTypes.size() < typeParams.size()) {
-        typeArgTypes.push_back(typeParams.at(typeArgTypes.size()));
-    }
-
-    auto substitution = Substitution {};
-    for (size_t idx = 0; idx < typeParams.size(); idx++) {
-        if (!substitution.empty()) {
-            typeArgTypes[idx] = typeArgTypes[idx]->Substitute(checker->Relation(), &substitution);
-        }
-        if (!typeParams[idx]->IsTypeParameter()) {
-            continue;
-        }
-        checker->EmplaceSubstituted(&substitution, typeParams[idx]->AsTypeParameter(), typeArgTypes[idx]);
-    }
-
-    return substitution;
-}
-
 static Type *InstantiateWithSubstitution(Checker *checker, ObjectType *type, Substitution &&substitution,
                                          const lexer::SourcePosition &pos)
 {
@@ -965,48 +942,42 @@ static Type *InstantiateWithSubstitution(Checker *checker, ObjectType *type, Sub
     ctScope.TryCheckConstraints();
     return result;
 }
-// CC-OFFNXT(huge_depth[C++]) solid logic
+
 Type *InstantiateType(Checker *checker, ObjectType *type, ir::TSTypeParameterInstantiation *typeArgs,
                       const lexer::SourcePosition &pos)
 {
     if (auto *result = ValidateTypeArguments(checker, type, typeArgs, pos); result != nullptr) {
         return result;
     }
-    std::vector<Type *> typeArgTypes;
-    typeArgTypes.reserve(type->TypeArguments().size());
-
-    if (typeArgs != nullptr) {
-        for (auto *const it : typeArgs->Params()) {
-            auto *paramType = checker::TypeResolver(checker).Resolve(it);
-            ES2PANDA_ASSERT(paramType != nullptr);
-            if (paramType->IsTypeError()) {
-                return paramType;
+    auto const &parameters = type->TypeArguments();
+    size_t const explicitCount = typeArgs == nullptr ? 0U : typeArgs->Params().size();
+    Substitution substitution;
+    for (size_t i = 0; i < parameters.size(); ++i) {
+        if (!parameters[i]->IsTypeParameter()) {
+            continue;
+        }
+        auto *parameter = parameters[i]->AsTypeParameter();
+        Type *argument = nullptr;
+        if (i < explicitCount) {
+            argument = TypeResolver(checker).Resolve(typeArgs->Params()[i]);
+            ES2PANDA_ASSERT(argument != nullptr);
+            if (argument->IsTypeError()) {
+                return argument;
             }
-            ES2PANDA_ASSERT(!paramType->IsPrimitiveType());
-            typeArgTypes.push_back(paramType);
+            ES2PANDA_ASSERT(!argument->IsPrimitiveType());
+        } else {
+            auto *fallback = parameter->GetDefaultType();
+            if (fallback == nullptr || fallback->IsTypeError()) {
+                ES2PANDA_ASSERT(checker->IsAnyError());
+                return checker->GlobalTypeError();
+            }
+            argument = fallback->Substitute(checker->Relation(), &substitution);
         }
+        checker->EmplaceSubstituted(&substitution, parameter, argument);
     }
 
-    while (typeArgTypes.size() < type->TypeArguments().size()) {
-        Type *defaultType = nullptr;
-        if (type->TypeArguments().at(typeArgTypes.size())->IsTypeParameter()) {
-            defaultType = type->TypeArguments().at(typeArgTypes.size())->AsTypeParameter()->GetDefaultType();
-        } else {
-            defaultType = type->TypeArguments().at(typeArgTypes.size());
-        }
-
-        if (defaultType != nullptr && !defaultType->IsTypeError()) {
-            typeArgTypes.emplace_back(defaultType);
-        } else {
-            ES2PANDA_ASSERT(checker->IsAnyError());
-            typeArgTypes.emplace_back(checker->GlobalObjectType());
-        }
-    }
-
-    auto substitutionPos =
-        (typeArgs == nullptr) ? type->Variable()->Declaration()->Node()->Range().start : typeArgs->Range().start;
-    auto *result = InstantiateWithSubstitution(
-        checker, type, CreateInstantiationSubstitution(checker, type, typeArgTypes), substitutionPos);
+    auto substitutionPos = typeArgs == nullptr ? type->Variable()->Declaration()->Node()->Start() : typeArgs->Start();
+    auto *result = InstantiateWithSubstitution(checker, type, std::move(substitution), substitutionPos);
     ES2PANDA_ASSERT(result->IsObjectType());
     return result;
 }
@@ -1017,7 +988,15 @@ Type *InstantiateType(Checker *checker, ObjectType *type, ArenaVector<Type *> &&
     if (type->HasObjectFlag(ObjectFlags::ENUM)) {
         return nullptr;
     }
-    return InstantiateWithSubstitution(checker, type, CreateInstantiationSubstitution(checker, type, typeArgs), pos);
+    auto const &parameters = type->TypeArguments();
+    Substitution substitution;
+    for (size_t i = 0; i < parameters.size(); ++i) {
+        if (parameters[i]->IsTypeParameter()) {
+            auto *argument = i < typeArgs.size() ? typeArgs[i] : parameters[i];
+            checker->EmplaceSubstituted(&substitution, parameters[i]->AsTypeParameter(), argument);
+        }
+    }
+    return InstantiateWithSubstitution(checker, type, std::move(substitution), pos);
 }
 
 }  // namespace ark::es2panda::checker

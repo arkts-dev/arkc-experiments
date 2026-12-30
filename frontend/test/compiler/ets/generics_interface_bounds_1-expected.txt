@@ -60,24 +60,9 @@
                       "name": "a0",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 13,
-                                "program": "generics_interface_bounds_1.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 14,
-                                "program": "generics_interface_bounds_1.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -320,60 +305,30 @@
               },
               "constraint": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "A",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 19,
-                        "program": "generics_interface_bounds_1.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 20,
-                        "program": "generics_interface_bounds_1.ets"
-                      }
+                "name": {
+                  "type": "Identifier",
+                  "name": "A",
+                  "loc": {
+                    "start": {
+                      "line": 20,
+                      "column": 19,
+                      "program": "generics_interface_bounds_1.ets"
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 20,
+                      "program": "generics_interface_bounds_1.ets"
                     }
-                  },
-                  "typeParams": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Object",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 21,
-                                "program": "generics_interface_bounds_1.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 27,
-                                "program": "generics_interface_bounds_1.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 21,
-                              "program": "generics_interface_bounds_1.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 27,
-                              "program": "generics_interface_bounds_1.ets"
-                            }
-                          }
-                        },
+                  }
+                },
+                "typeArguments": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Object",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -386,25 +341,25 @@
                             "program": "generics_interface_bounds_1.ets"
                           }
                         }
-                      }
-                    ],
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 20,
-                        "program": "generics_interface_bounds_1.ets"
                       },
-                      "end": {
-                        "line": 20,
-                        "column": 29,
-                        "program": "generics_interface_bounds_1.ets"
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 21,
+                          "program": "generics_interface_bounds_1.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 27,
+                          "program": "generics_interface_bounds_1.ets"
+                        }
                       }
                     }
-                  },
+                  ],
                   "loc": {
                     "start": {
                       "line": 20,
-                      "column": 19,
+                      "column": 20,
                       "program": "generics_interface_bounds_1.ets"
                     },
                     "end": {
@@ -483,24 +438,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "U",
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 21,
-                      "program": "generics_interface_bounds_1.ets"
-                    },
-                    "end": {
-                      "line": 21,
-                      "column": 22,
-                      "program": "generics_interface_bounds_1.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "U",
                 "loc": {
                   "start": {
                     "line": 21,
@@ -595,24 +535,9 @@
                       "name": "my_var",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "U",
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 25,
-                                "program": "generics_interface_bounds_1.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 26,
-                                "program": "generics_interface_bounds_1.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "U",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -893,24 +818,9 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 28,
-                                      "column": 16,
-                                      "program": "generics_interface_bounds_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 28,
-                                      "column": 22,
-                                      "program": "generics_interface_bounds_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 28,

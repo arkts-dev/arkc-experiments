@@ -286,23 +286,10 @@
               },
               "superClass": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Base",
-                    "decorators": [],
-                    "loc": {
-                      "start": {
-                        "line": 6,
-                        "column": 27
-                      },
-                      "end": {
-                        "line": 6,
-                        "column": 31
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Base",
+                  "decorators": [],
                   "loc": {
                     "start": {
                       "line": 6,
@@ -310,7 +297,7 @@
                     },
                     "end": {
                       "line": 6,
-                      "column": 33
+                      "column": 31
                     }
                   }
                 },
@@ -397,23 +384,10 @@
                                   "name": "base",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Base",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 8,
-                                            "column": 23
-                                          },
-                                          "end": {
-                                            "line": 8,
-                                            "column": 27
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Base",
+                                      "decorators": [],
                                       "loc": {
                                         "start": {
                                           "line": 8,
@@ -421,7 +395,7 @@
                                         },
                                         "end": {
                                           "line": 8,
-                                          "column": 29
+                                          "column": 27
                                         }
                                       }
                                     },
@@ -452,23 +426,10 @@
                                   "type": "NewClassInstanceExpression",
                                   "typeReference": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Base",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 8,
-                                            "column": 34
-                                          },
-                                          "end": {
-                                            "line": 8,
-                                            "column": 38
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Base",
+                                      "decorators": [],
                                       "loc": {
                                         "start": {
                                           "line": 8,
@@ -476,7 +437,7 @@
                                         },
                                         "end": {
                                           "line": 8,
-                                          "column": 39
+                                          "column": 38
                                         }
                                       }
                                     },

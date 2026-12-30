@@ -77,24 +77,9 @@
                       "name": "name",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 21,
-                                "program": "function.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 27,
-                                "program": "function.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -150,24 +135,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 30,
-                          "program": "function.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 36,
-                          "program": "function.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -323,24 +293,9 @@
                           "name": "name",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "String",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 21,
-                                    "program": "function.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 27,
-                                    "program": "function.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "String",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -400,24 +355,9 @@
                           "name": "value",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "String",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 36,
-                                    "program": "function.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 42,
-                                    "program": "function.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "String",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -628,24 +568,9 @@
                           "name": "map",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Object",
-                                "loc": {
-                                  "start": {
-                                    "line": 25,
-                                    "column": 20,
-                                    "program": "function.ets"
-                                  },
-                                  "end": {
-                                    "line": 25,
-                                    "column": 26,
-                                    "program": "function.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
                               "loc": {
                                 "start": {
                                   "line": 25,
@@ -856,24 +781,9 @@
                           "name": "nameOrMap",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Object",
-                                "loc": {
-                                  "start": {
-                                    "line": 29,
-                                    "column": 26,
-                                    "program": "function.ets"
-                                  },
-                                  "end": {
-                                    "line": 29,
-                                    "column": 32,
-                                    "program": "function.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
                               "loc": {
                                 "start": {
                                   "line": 29,
@@ -933,24 +843,9 @@
                           "name": "value",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "String",
-                                "loc": {
-                                  "start": {
-                                    "line": 29,
-                                    "column": 41,
-                                    "program": "function.ets"
-                                  },
-                                  "end": {
-                                    "line": 29,
-                                    "column": 47,
-                                    "program": "function.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "String",
                               "loc": {
                                 "start": {
                                   "line": 29,
@@ -1006,24 +901,9 @@
                     ],
                     "returnType": {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Object",
-                          "loc": {
-                            "start": {
-                              "line": 29,
-                              "column": 50,
-                              "program": "function.ets"
-                            },
-                            "end": {
-                              "line": 29,
-                              "column": 56,
-                              "program": "function.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Object",
                         "loc": {
                           "start": {
                             "line": 29,
@@ -1059,24 +939,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 14,
-                                      "program": "function.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 20,
-                                      "program": "function.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 30,
@@ -1274,24 +1139,9 @@
               ],
               "returnType": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "String",
-                    "loc": {
-                      "start": {
-                        "line": 34,
-                        "column": 26,
-                        "program": "function.ets"
-                      },
-                      "end": {
-                        "line": 34,
-                        "column": 32,
-                        "program": "function.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "String",
                   "loc": {
                     "start": {
                       "line": 34,

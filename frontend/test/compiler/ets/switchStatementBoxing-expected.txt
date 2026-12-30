@@ -98,24 +98,9 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Int",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 16,
-                                      "program": "switchStatementBoxing.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 19,
-                                      "program": "switchStatementBoxing.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Int",
                                 "loc": {
                                   "start": {
                                     "line": 18,

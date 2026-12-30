@@ -341,24 +341,9 @@
                         "params": [],
                         "returnType": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 26,
-                                  "program": "generics_4.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 27,
-                                  "program": "generics_4.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "T",
                             "loc": {
                               "start": {
                                 "line": 16,
@@ -641,60 +626,30 @@
                               "params": [],
                               "returnType": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Tup",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 40,
-                                        "program": "generics_4.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 43,
-                                        "program": "generics_4.ets"
-                                      }
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Tup",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 40,
+                                      "program": "generics_4.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 43,
+                                      "program": "generics_4.ets"
                                     }
-                                  },
-                                  "typeParams": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "number",
-                                            "loc": {
-                                              "start": {
-                                                "line": 19,
-                                                "column": 44,
-                                                "program": "generics_4.ets"
-                                              },
-                                              "end": {
-                                                "line": 19,
-                                                "column": 50,
-                                                "program": "generics_4.ets"
-                                              }
-                                            }
-                                          },
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 44,
-                                              "program": "generics_4.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 50,
-                                              "program": "generics_4.ets"
-                                            }
-                                          }
-                                        },
+                                  }
+                                },
+                                "typeArguments": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "number",
                                         "loc": {
                                           "start": {
                                             "line": 19,
@@ -708,39 +663,24 @@
                                           }
                                         }
                                       },
-                                      {
-                                        "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "String",
-                                            "loc": {
-                                              "start": {
-                                                "line": 19,
-                                                "column": 52,
-                                                "program": "generics_4.ets"
-                                              },
-                                              "end": {
-                                                "line": 19,
-                                                "column": 58,
-                                                "program": "generics_4.ets"
-                                              }
-                                            }
-                                          },
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 52,
-                                              "program": "generics_4.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 58,
-                                              "program": "generics_4.ets"
-                                            }
-                                          }
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 44,
+                                          "program": "generics_4.ets"
                                         },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 50,
+                                          "program": "generics_4.ets"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "String",
                                         "loc": {
                                           "start": {
                                             "line": 19,
@@ -754,39 +694,24 @@
                                           }
                                         }
                                       },
-                                      {
-                                        "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Double",
-                                            "loc": {
-                                              "start": {
-                                                "line": 19,
-                                                "column": 60,
-                                                "program": "generics_4.ets"
-                                              },
-                                              "end": {
-                                                "line": 19,
-                                                "column": 66,
-                                                "program": "generics_4.ets"
-                                              }
-                                            }
-                                          },
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 60,
-                                              "program": "generics_4.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 66,
-                                              "program": "generics_4.ets"
-                                            }
-                                          }
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 52,
+                                          "program": "generics_4.ets"
                                         },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 58,
+                                          "program": "generics_4.ets"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Double",
                                         "loc": {
                                           "start": {
                                             "line": 19,
@@ -799,25 +724,25 @@
                                             "program": "generics_4.ets"
                                           }
                                         }
-                                      }
-                                    ],
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 43,
-                                        "program": "generics_4.ets"
                                       },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 67,
-                                        "program": "generics_4.ets"
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 60,
+                                          "program": "generics_4.ets"
+                                        },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 66,
+                                          "program": "generics_4.ets"
+                                        }
                                       }
                                     }
-                                  },
+                                  ],
                                   "loc": {
                                     "start": {
                                       "line": 19,
-                                      "column": 40,
+                                      "column": 43,
                                       "program": "generics_4.ets"
                                     },
                                     "end": {
@@ -849,24 +774,9 @@
                                       "type": "NewClassInstanceExpression",
                                       "typeReference": {
                                         "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Error",
-                                            "loc": {
-                                              "start": {
-                                                "line": 19,
-                                                "column": 83,
-                                                "program": "generics_4.ets"
-                                              },
-                                              "end": {
-                                                "line": 19,
-                                                "column": 88,
-                                                "program": "generics_4.ets"
-                                              }
-                                            }
-                                          },
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Error",
                                           "loc": {
                                             "start": {
                                               "line": 19,
@@ -967,60 +877,30 @@
                           "params": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Tup",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 7,
-                                      "program": "generics_4.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 10,
-                                      "program": "generics_4.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Tup",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 7,
+                                    "program": "generics_4.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 10,
+                                    "program": "generics_4.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 11,
-                                              "program": "generics_4.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 17,
-                                              "program": "generics_4.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 19,
-                                            "column": 11,
-                                            "program": "generics_4.ets"
-                                          },
-                                          "end": {
-                                            "line": 19,
-                                            "column": 17,
-                                            "program": "generics_4.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
                                       "loc": {
                                         "start": {
                                           "line": 19,
@@ -1034,39 +914,24 @@
                                         }
                                       }
                                     },
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "String",
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 19,
-                                              "program": "generics_4.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 25,
-                                              "program": "generics_4.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 19,
-                                            "column": 19,
-                                            "program": "generics_4.ets"
-                                          },
-                                          "end": {
-                                            "line": 19,
-                                            "column": 25,
-                                            "program": "generics_4.ets"
-                                          }
-                                        }
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 11,
+                                        "program": "generics_4.ets"
                                       },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 17,
+                                        "program": "generics_4.ets"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "String",
                                       "loc": {
                                         "start": {
                                           "line": 19,
@@ -1080,39 +945,24 @@
                                         }
                                       }
                                     },
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Double",
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 27,
-                                              "program": "generics_4.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 33,
-                                              "program": "generics_4.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 19,
-                                            "column": 27,
-                                            "program": "generics_4.ets"
-                                          },
-                                          "end": {
-                                            "line": 19,
-                                            "column": 33,
-                                            "program": "generics_4.ets"
-                                          }
-                                        }
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 19,
+                                        "program": "generics_4.ets"
                                       },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 25,
+                                        "program": "generics_4.ets"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Double",
                                       "loc": {
                                         "start": {
                                           "line": 19,
@@ -1125,25 +975,25 @@
                                           "program": "generics_4.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 10,
-                                      "program": "generics_4.ets"
                                     },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 35,
-                                      "program": "generics_4.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 27,
+                                        "program": "generics_4.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 33,
+                                        "program": "generics_4.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 19,
-                                    "column": 7,
+                                    "column": 10,
                                     "program": "generics_4.ets"
                                   },
                                   "end": {

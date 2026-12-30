@@ -633,42 +633,10 @@
                             "name": "test_var",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "TSQualifiedName",
-                                  "left": {
-                                    "type": "Identifier",
-                                    "name": "all",
-                                    "loc": {
-                                      "start": {
-                                        "line": 25,
-                                        "column": 19,
-                                        "program": "import_selective_exported.ets"
-                                      },
-                                      "end": {
-                                        "line": 25,
-                                        "column": 22,
-                                        "program": "import_selective_exported.ets"
-                                      }
-                                    }
-                                  },
-                                  "right": {
-                                    "type": "Identifier",
-                                    "name": "tc",
-                                    "loc": {
-                                      "start": {
-                                        "line": 25,
-                                        "column": 23,
-                                        "program": "import_selective_exported.ets"
-                                      },
-                                      "end": {
-                                        "line": 25,
-                                        "column": 25,
-                                        "program": "import_selective_exported.ets"
-                                      }
-                                    }
-                                  },
+                              "qualifiers": [
+                                {
+                                  "type": "Identifier",
+                                  "name": "all",
                                   "loc": {
                                     "start": {
                                       "line": 25,
@@ -677,15 +645,19 @@
                                     },
                                     "end": {
                                       "line": 25,
-                                      "column": 25,
+                                      "column": 22,
                                       "program": "import_selective_exported.ets"
                                     }
                                   }
-                                },
+                                }
+                              ],
+                              "name": {
+                                "type": "Identifier",
+                                "name": "tc",
                                 "loc": {
                                   "start": {
                                     "line": 25,
-                                    "column": 19,
+                                    "column": 23,
                                     "program": "import_selective_exported.ets"
                                   },
                                   "end": {
@@ -725,42 +697,10 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "TSQualifiedName",
-                                  "left": {
-                                    "type": "Identifier",
-                                    "name": "all",
-                                    "loc": {
-                                      "start": {
-                                        "line": 25,
-                                        "column": 32,
-                                        "program": "import_selective_exported.ets"
-                                      },
-                                      "end": {
-                                        "line": 25,
-                                        "column": 35,
-                                        "program": "import_selective_exported.ets"
-                                      }
-                                    }
-                                  },
-                                  "right": {
-                                    "type": "Identifier",
-                                    "name": "tc",
-                                    "loc": {
-                                      "start": {
-                                        "line": 25,
-                                        "column": 36,
-                                        "program": "import_selective_exported.ets"
-                                      },
-                                      "end": {
-                                        "line": 25,
-                                        "column": 38,
-                                        "program": "import_selective_exported.ets"
-                                      }
-                                    }
-                                  },
+                              "qualifiers": [
+                                {
+                                  "type": "Identifier",
+                                  "name": "all",
                                   "loc": {
                                     "start": {
                                       "line": 25,
@@ -769,15 +709,19 @@
                                     },
                                     "end": {
                                       "line": 25,
-                                      "column": 38,
+                                      "column": 35,
                                       "program": "import_selective_exported.ets"
                                     }
                                   }
-                                },
+                                }
+                              ],
+                              "name": {
+                                "type": "Identifier",
+                                "name": "tc",
                                 "loc": {
                                   "start": {
                                     "line": 25,
-                                    "column": 32,
+                                    "column": 36,
                                     "program": "import_selective_exported.ets"
                                   },
                                   "end": {
@@ -1079,42 +1023,10 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "TSQualifiedName",
-                                  "left": {
-                                    "type": "Identifier",
-                                    "name": "all",
-                                    "loc": {
-                                      "start": {
-                                        "line": 29,
-                                        "column": 25,
-                                        "program": "import_selective_exported.ets"
-                                      },
-                                      "end": {
-                                        "line": 29,
-                                        "column": 28,
-                                        "program": "import_selective_exported.ets"
-                                      }
-                                    }
-                                  },
-                                  "right": {
-                                    "type": "Identifier",
-                                    "name": "aliased",
-                                    "loc": {
-                                      "start": {
-                                        "line": 29,
-                                        "column": 29,
-                                        "program": "import_selective_exported.ets"
-                                      },
-                                      "end": {
-                                        "line": 29,
-                                        "column": 36,
-                                        "program": "import_selective_exported.ets"
-                                      }
-                                    }
-                                  },
+                              "qualifiers": [
+                                {
+                                  "type": "Identifier",
+                                  "name": "all",
                                   "loc": {
                                     "start": {
                                       "line": 29,
@@ -1123,15 +1035,19 @@
                                     },
                                     "end": {
                                       "line": 29,
-                                      "column": 36,
+                                      "column": 28,
                                       "program": "import_selective_exported.ets"
                                     }
                                   }
-                                },
+                                }
+                              ],
+                              "name": {
+                                "type": "Identifier",
+                                "name": "aliased",
                                 "loc": {
                                   "start": {
                                     "line": 29,
-                                    "column": 25,
+                                    "column": 29,
                                     "program": "import_selective_exported.ets"
                                   },
                                   "end": {

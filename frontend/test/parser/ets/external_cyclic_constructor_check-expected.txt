@@ -113,24 +113,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "ArrayBuffer",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 17,
-                                      "program": "external_cyclic_constructor_check.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 28,
-                                      "program": "external_cyclic_constructor_check.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "ArrayBuffer",
                                 "loc": {
                                   "start": {
                                     "line": 17,

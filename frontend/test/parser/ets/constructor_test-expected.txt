@@ -632,24 +632,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "constructor_test",
-              "loc": {
-                "start": {
-                  "line": 29,
-                  "column": 23,
-                  "program": "constructor_test.ets"
-                },
-                "end": {
-                  "line": 29,
-                  "column": 39,
-                  "program": "constructor_test.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "constructor_test",
             "loc": {
               "start": {
                 "line": 29,

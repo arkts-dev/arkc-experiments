@@ -291,24 +291,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "Base",
-              "loc": {
-                "start": {
-                  "line": 22,
-                  "column": 23,
-                  "program": "calling_superclass_methods.ets"
-                },
-                "end": {
-                  "line": 22,
-                  "column": 27,
-                  "program": "calling_superclass_methods.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "Base",
             "loc": {
               "start": {
                 "line": 22,

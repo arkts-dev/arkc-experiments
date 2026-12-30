@@ -85,42 +85,10 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "TSQualifiedName",
-            "left": {
-              "type": "Identifier",
-              "name": "lib",
-              "loc": {
-                "start": {
-                  "line": 17,
-                  "column": 17,
-                  "program": "lambda_import_alias_1-2.ets"
-                },
-                "end": {
-                  "line": 17,
-                  "column": 20,
-                  "program": "lambda_import_alias_1-2.ets"
-                }
-              }
-            },
-            "right": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 17,
-                  "column": 21,
-                  "program": "lambda_import_alias_1-2.ets"
-                },
-                "end": {
-                  "line": 17,
-                  "column": 22,
-                  "program": "lambda_import_alias_1-2.ets"
-                }
-              }
-            },
+        "qualifiers": [
+          {
+            "type": "Identifier",
+            "name": "lib",
             "loc": {
               "start": {
                 "line": 17,
@@ -129,15 +97,19 @@
               },
               "end": {
                 "line": 17,
-                "column": 22,
+                "column": 20,
                 "program": "lambda_import_alias_1-2.ets"
               }
             }
-          },
+          }
+        ],
+        "name": {
+          "type": "Identifier",
+          "name": "A",
           "loc": {
             "start": {
               "line": 17,
-              "column": 17,
+              "column": 21,
               "program": "lambda_import_alias_1-2.ets"
             },
             "end": {
@@ -224,24 +196,9 @@
               "params": [],
               "returnType": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "A",
-                    "loc": {
-                      "start": {
-                        "line": 18,
-                        "column": 27,
-                        "program": "lambda_import_alias_1-2.ets"
-                      },
-                      "end": {
-                        "line": 18,
-                        "column": 28,
-                        "program": "lambda_import_alias_1-2.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "A",
                   "loc": {
                     "start": {
                       "line": 18,

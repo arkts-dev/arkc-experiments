@@ -392,60 +392,45 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 24,
-                          "program": "asyncfunc_lambda_main.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 31,
-                          "program": "asyncfunc_lambda_main.ets"
-                        }
-                      }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "PrimitiveType",
-                          "loc": {
-                            "start": {
-                              "line": 22,
-                              "column": 32,
-                              "program": "asyncfunc_lambda_main.ets"
-                            },
-                            "end": {
-                              "line": 22,
-                              "column": 36,
-                              "program": "asyncfunc_lambda_main.ets"
-                            }
-                          }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 31,
-                          "program": "asyncfunc_lambda_main.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 37,
-                          "program": "asyncfunc_lambda_main.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
                     "loc": {
                       "start": {
                         "line": 22,
                         "column": 24,
+                        "program": "asyncfunc_lambda_main.ets"
+                      },
+                      "end": {
+                        "line": 22,
+                        "column": 31,
+                        "program": "asyncfunc_lambda_main.ets"
+                      }
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "PrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 32,
+                            "program": "asyncfunc_lambda_main.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 36,
+                            "program": "asyncfunc_lambda_main.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 22,
+                        "column": 31,
                         "program": "asyncfunc_lambda_main.ets"
                       },
                       "end": {
@@ -481,24 +466,9 @@
                             "name": "aClass",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "AC",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 17,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 19,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "AC",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -542,24 +512,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "AC",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 26,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 28,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "AC",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -734,24 +689,9 @@
                             "name": "bClass",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "BC",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 17,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 19,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "BC",
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -795,24 +735,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "BC",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 26,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 28,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "BC",
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -972,24 +897,9 @@
                             "name": "cClass",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "CC",
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 17,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 19,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "CC",
                                 "loc": {
                                   "start": {
                                     "line": 29,
@@ -1033,24 +943,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "CC",
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 26,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 28,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "CC",
                                 "loc": {
                                   "start": {
                                     "line": 29,
@@ -1277,24 +1172,9 @@
                             "name": "dClass",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "DC",
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 17,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 19,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "DC",
                                 "loc": {
                                   "start": {
                                     "line": 32,
@@ -1338,24 +1218,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "DC",
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 26,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 28,
-                                      "program": "asyncfunc_lambda_main.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "DC",
                                 "loc": {
                                   "start": {
                                     "line": 32,

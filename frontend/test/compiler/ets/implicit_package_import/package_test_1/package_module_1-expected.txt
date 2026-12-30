@@ -49,24 +49,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "loc": {
-                    "start": {
-                      "line": 18,
-                      "column": 13,
-                      "program": "package_module_1.ets"
-                    },
-                    "end": {
-                      "line": 18,
-                      "column": 19,
-                      "program": "package_module_1.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "number",
                 "loc": {
                   "start": {
                     "line": 18,
@@ -133,24 +118,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 13,
-                      "program": "package_module_1.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 19,
-                      "program": "package_module_1.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "number",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -251,24 +221,9 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "TestClass",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 21,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "TestClass",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -312,24 +267,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "TestClass",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 28,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 37,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "TestClass",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -408,24 +348,9 @@
                             "name": "b",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "number",
                                 "loc": {
                                   "start": {
                                     "line": 24,
@@ -519,24 +444,9 @@
                             "name": "c",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "number",
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -630,24 +540,9 @@
                             "name": "d",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "number",
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -741,24 +636,9 @@
                             "name": "e",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "number",
                                 "loc": {
                                   "start": {
                                     "line": 27,
@@ -852,24 +732,9 @@
                             "name": "f",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 28,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 28,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "number",
                                 "loc": {
                                   "start": {
                                     "line": 28,
@@ -980,24 +845,9 @@
                             "name": "g",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "string",
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "string",
                                 "loc": {
                                   "start": {
                                     "line": 29,

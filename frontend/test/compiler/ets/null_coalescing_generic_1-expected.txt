@@ -231,24 +231,9 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "C",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 11,
-                                    "program": "null_coalescing_generic_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 12,
-                                    "program": "null_coalescing_generic_1.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "C",
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -348,24 +333,9 @@
                                 "types": [
                                   {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "C",
-                                        "loc": {
-                                          "start": {
-                                            "line": 18,
-                                            "column": 21,
-                                            "program": "null_coalescing_generic_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 18,
-                                            "column": 22,
-                                            "program": "null_coalescing_generic_1.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "C",
                                       "loc": {
                                         "start": {
                                           "line": 18,
@@ -450,24 +420,9 @@
                         ],
                         "returnType": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "R",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 39,
-                                  "program": "null_coalescing_generic_1.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 40,
-                                  "program": "null_coalescing_generic_1.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "R",
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -536,24 +491,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "R",
-                      "loc": {
-                        "start": {
-                          "line": 19,
-                          "column": 4,
-                          "program": "null_coalescing_generic_1.ets"
-                        },
-                        "end": {
-                          "line": 19,
-                          "column": 5,
-                          "program": "null_coalescing_generic_1.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "R",
                     "loc": {
                       "start": {
                         "line": 19,
@@ -603,24 +543,9 @@
                       },
                       "constraint": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Uint8Array",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 24,
-                                "program": "null_coalescing_generic_1.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 34,
-                                "program": "null_coalescing_generic_1.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Uint8Array",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -913,24 +838,9 @@
                       "name": "data",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 24,
-                                "column": 35,
-                                "program": "null_coalescing_generic_1.ets"
-                              },
-                              "end": {
-                                "line": 24,
-                                "column": 36,
-                                "program": "null_coalescing_generic_1.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 24,
@@ -1022,24 +932,9 @@
                       },
                       "constraint": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Int",
-                            "loc": {
-                              "start": {
-                                "line": 24,
-                                "column": 24,
-                                "program": "null_coalescing_generic_1.ets"
-                              },
-                              "end": {
-                                "line": 24,
-                                "column": 27,
-                                "program": "null_coalescing_generic_1.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Int",
                           "loc": {
                             "start": {
                               "line": 24,
@@ -1106,24 +1001,9 @@
                             "name": "c_class",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "C",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 18,
-                                      "program": "null_coalescing_generic_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 19,
-                                      "program": "null_coalescing_generic_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "C",
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -1167,24 +1047,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "C",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 26,
-                                      "program": "null_coalescing_generic_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 27,
-                                      "program": "null_coalescing_generic_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "C",
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -1263,24 +1128,9 @@
                             "name": "myvar",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 16,
-                                      "program": "null_coalescing_generic_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 22,
-                                      "program": "null_coalescing_generic_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -1504,24 +1354,9 @@
                       "name": "a0",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 29,
-                                "column": 33,
-                                "program": "null_coalescing_generic_1.ets"
-                              },
-                              "end": {
-                                "line": 29,
-                                "column": 34,
-                                "program": "null_coalescing_generic_1.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 29,
@@ -1577,24 +1412,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Integral",
-                      "loc": {
-                        "start": {
-                          "line": 29,
-                          "column": 37,
-                          "program": "null_coalescing_generic_1.ets"
-                        },
-                        "end": {
-                          "line": 29,
-                          "column": 45,
-                          "program": "null_coalescing_generic_1.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Integral",
                     "loc": {
                       "start": {
                         "line": 29,
@@ -1644,24 +1464,9 @@
                       },
                       "constraint": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Int",
-                            "loc": {
-                              "start": {
-                                "line": 29,
-                                "column": 24,
-                                "program": "null_coalescing_generic_1.ets"
-                              },
-                              "end": {
-                                "line": 29,
-                                "column": 27,
-                                "program": "null_coalescing_generic_1.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Int",
                           "loc": {
                             "start": {
                               "line": 29,
@@ -1728,24 +1533,9 @@
                             "name": "myval",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Short",
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 16,
-                                      "program": "null_coalescing_generic_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 21,
-                                      "program": "null_coalescing_generic_1.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Short",
                                 "loc": {
                                   "start": {
                                     "line": 30,

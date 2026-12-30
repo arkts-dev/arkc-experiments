@@ -178,24 +178,9 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Demo",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 13,
-                                      "program": "extdef.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 17,
-                                      "program": "extdef.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Demo",
                                 "loc": {
                                   "start": {
                                     "line": 19,
@@ -239,24 +224,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Demo",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 24,
-                                      "program": "extdef.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 28,
-                                      "program": "extdef.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Demo",
                                 "loc": {
                                   "start": {
                                     "line": 19,

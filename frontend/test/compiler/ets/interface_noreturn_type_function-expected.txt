@@ -210,24 +210,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "I",
-                  "loc": {
-                    "start": {
-                      "line": 22,
-                      "column": 20,
-                      "program": "interface_noreturn_type_function.ets"
-                    },
-                    "end": {
-                      "line": 22,
-                      "column": 21,
-                      "program": "interface_noreturn_type_function.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "I",
                 "loc": {
                   "start": {
                     "line": 22,
@@ -510,24 +495,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "C",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 17,
-                                      "program": "interface_noreturn_type_function.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 18,
-                                      "program": "interface_noreturn_type_function.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "C",
                                 "loc": {
                                   "start": {
                                     "line": 25,

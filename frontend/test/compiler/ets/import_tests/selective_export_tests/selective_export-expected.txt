@@ -65,24 +65,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "string",
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 18,
-                      "program": "selective_export.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 24,
-                      "program": "selective_export.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "string",
                 "loc": {
                   "start": {
                     "line": 23,
@@ -758,24 +743,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "AliasClass",
-            "loc": {
-              "start": {
-                "line": 34,
-                "column": 16,
-                "program": "selective_export.ets"
-              },
-              "end": {
-                "line": 34,
-                "column": 26,
-                "program": "selective_export.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "AliasClass",
           "loc": {
             "start": {
               "line": 34,
@@ -1099,24 +1069,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "String",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 10,
-                      "program": "selective_export.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 16,
-                      "program": "selective_export.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "String",
                 "loc": {
                   "start": {
                     "line": 19,
@@ -1183,24 +1138,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "String",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 17,
-                      "program": "selective_export.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 23,
-                      "program": "selective_export.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "String",
                 "loc": {
                   "start": {
                     "line": 20,

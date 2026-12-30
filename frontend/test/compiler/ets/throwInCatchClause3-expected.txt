@@ -104,24 +104,9 @@
                                     "type": "NewClassInstanceExpression",
                                     "typeReference": {
                                       "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Error",
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 23,
-                                              "program": "throwInCatchClause3.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 28,
-                                              "program": "throwInCatchClause3.ets"
-                                            }
-                                          }
-                                        },
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Error",
                                         "loc": {
                                           "start": {
                                             "line": 19,
@@ -217,24 +202,9 @@
                                         },
                                         "typeAnnotation": {
                                           "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "Error",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 21,
-                                                  "column": 24,
-                                                  "program": "throwInCatchClause3.ets"
-                                                },
-                                                "end": {
-                                                  "line": 21,
-                                                  "column": 29,
-                                                  "program": "throwInCatchClause3.ets"
-                                                }
-                                              }
-                                            },
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "Error",
                                             "loc": {
                                               "start": {
                                                 "line": 21,

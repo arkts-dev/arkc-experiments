@@ -291,24 +291,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 17,
-                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                },
-                "end": {
-                  "line": 20,
-                  "column": 18,
-                  "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 20,
@@ -379,24 +364,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 7,
-                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                    },
-                    "end": {
-                      "line": 21,
-                      "column": 13,
-                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "number",
                 "loc": {
                   "start": {
                     "line": 21,
@@ -742,24 +712,9 @@
                           "type": "NewClassInstanceExpression",
                           "typeReference": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "B",
-                                "loc": {
-                                  "start": {
-                                    "line": 26,
-                                    "column": 9,
-                                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                                  },
-                                  "end": {
-                                    "line": 26,
-                                    "column": 10,
-                                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "B",
                               "loc": {
                                 "start": {
                                   "line": 26,

@@ -261,24 +261,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Object",
-                    "loc": {
-                      "start": {
-                        "line": 21,
-                        "column": 14,
-                        "program": "binary_op.ets"
-                      },
-                      "end": {
-                        "line": 21,
-                        "column": 20,
-                        "program": "binary_op.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Object",
                   "loc": {
                     "start": {
                       "line": 21,
@@ -368,24 +353,9 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 9,
-                          "program": "binary_op.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 15,
-                          "program": "binary_op.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 22,
@@ -2630,24 +2600,9 @@
               },
               "right": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Object",
-                    "loc": {
-                      "start": {
-                        "line": 53,
-                        "column": 25,
-                        "program": "binary_op.ets"
-                      },
-                      "end": {
-                        "line": 53,
-                        "column": 31,
-                        "program": "binary_op.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Object",
                   "loc": {
                     "start": {
                       "line": 53,

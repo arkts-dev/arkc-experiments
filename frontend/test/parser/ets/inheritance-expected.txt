@@ -269,24 +269,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "base_class",
-              "loc": {
-                "start": {
-                  "line": 25,
-                  "column": 28,
-                  "program": "inheritance.ets"
-                },
-                "end": {
-                  "line": 25,
-                  "column": 38,
-                  "program": "inheritance.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "base_class",
             "loc": {
               "start": {
                 "line": 25,
@@ -318,24 +303,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "interface_a",
-                  "loc": {
-                    "start": {
-                      "line": 25,
-                      "column": 50,
-                      "program": "inheritance.ets"
-                    },
-                    "end": {
-                      "line": 25,
-                      "column": 61,
-                      "program": "inheritance.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "interface_a",
                 "loc": {
                   "start": {
                     "line": 25,
@@ -379,24 +349,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "interface_b",
-                  "loc": {
-                    "start": {
-                      "line": 25,
-                      "column": 63,
-                      "program": "inheritance.ets"
-                    },
-                    "end": {
-                      "line": 25,
-                      "column": 74,
-                      "program": "inheritance.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "interface_b",
                 "loc": {
                   "start": {
                     "line": 25,
@@ -588,24 +543,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "base_class",
-              "loc": {
-                "start": {
-                  "line": 28,
-                  "column": 27,
-                  "program": "inheritance.ets"
-                },
-                "end": {
-                  "line": 28,
-                  "column": 37,
-                  "program": "inheritance.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "base_class",
             "loc": {
               "start": {
                 "line": 28,
@@ -784,24 +724,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "base_class",
-              "loc": {
-                "start": {
-                  "line": 31,
-                  "column": 39,
-                  "program": "inheritance.ets"
-                },
-                "end": {
-                  "line": 31,
-                  "column": 49,
-                  "program": "inheritance.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "base_class",
             "loc": {
               "start": {
                 "line": 31,
@@ -833,24 +758,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "interface_b",
-                  "loc": {
-                    "start": {
-                      "line": 31,
-                      "column": 61,
-                      "program": "inheritance.ets"
-                    },
-                    "end": {
-                      "line": 31,
-                      "column": 72,
-                      "program": "inheritance.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "interface_b",
                 "loc": {
                   "start": {
                     "line": 31,
@@ -1042,24 +952,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "base_class",
-              "loc": {
-                "start": {
-                  "line": 34,
-                  "column": 34,
-                  "program": "inheritance.ets"
-                },
-                "end": {
-                  "line": 34,
-                  "column": 44,
-                  "program": "inheritance.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "base_class",
             "loc": {
               "start": {
                 "line": 34,

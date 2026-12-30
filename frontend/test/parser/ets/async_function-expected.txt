@@ -72,63 +72,33 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 25,
-                          "program": "async_function.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 32,
-                          "program": "async_function.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 25,
+                        "program": "async_function.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 32,
+                        "program": "async_function.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "UnionType",
-                          "types": [
-                            {
-                              "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 33,
-                                      "program": "async_function.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 39,
-                                      "program": "async_function.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 33,
-                                    "program": "async_function.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 39,
-                                    "program": "async_function.ets"
-                                  }
-                                }
-                              },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "UnionType",
+                        "types": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -142,53 +112,53 @@
                                 }
                               }
                             },
-                            {
-                              "type": "NullType",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 42,
-                                  "program": "async_function.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 46,
-                                  "program": "async_function.ets"
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 33,
+                                "program": "async_function.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 39,
+                                "program": "async_function.ets"
                               }
                             }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 33,
-                              "program": "async_function.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 46,
-                              "program": "async_function.ets"
+                          },
+                          {
+                            "type": "NullType",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 42,
+                                "program": "async_function.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 46,
+                                "program": "async_function.ets"
+                              }
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 32,
-                          "program": "async_function.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 47,
-                          "program": "async_function.ets"
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 33,
+                            "program": "async_function.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 46,
+                            "program": "async_function.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 17,
-                        "column": 25,
+                        "column": 32,
                         "program": "async_function.ets"
                       },
                       "end": {
@@ -499,63 +469,33 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 23,
-                          "program": "async_function.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 30,
-                          "program": "async_function.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 23,
+                        "program": "async_function.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 30,
+                        "program": "async_function.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "UnionType",
-                          "types": [
-                            {
-                              "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 31,
-                                      "program": "async_function.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 37,
-                                      "program": "async_function.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 31,
-                                    "program": "async_function.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 37,
-                                    "program": "async_function.ets"
-                                  }
-                                }
-                              },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "UnionType",
+                        "types": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -569,53 +509,53 @@
                                 }
                               }
                             },
-                            {
-                              "type": "NullType",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 40,
-                                  "program": "async_function.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 44,
-                                  "program": "async_function.ets"
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 31,
+                                "program": "async_function.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 37,
+                                "program": "async_function.ets"
                               }
                             }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 31,
-                              "program": "async_function.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 44,
-                              "program": "async_function.ets"
+                          },
+                          {
+                            "type": "NullType",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 40,
+                                "program": "async_function.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 44,
+                                "program": "async_function.ets"
+                              }
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 30,
-                          "program": "async_function.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 45,
-                          "program": "async_function.ets"
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 31,
+                            "program": "async_function.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 44,
+                            "program": "async_function.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 20,
-                        "column": 23,
+                        "column": 30,
                         "program": "async_function.ets"
                       },
                       "end": {
@@ -755,63 +695,33 @@
               "params": [],
               "returnType": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Promise",
-                    "loc": {
-                      "start": {
-                        "line": 22,
-                        "column": 19,
-                        "program": "async_function.ets"
-                      },
-                      "end": {
-                        "line": 22,
-                        "column": 26,
-                        "program": "async_function.ets"
-                      }
+                "name": {
+                  "type": "Identifier",
+                  "name": "Promise",
+                  "loc": {
+                    "start": {
+                      "line": 22,
+                      "column": 19,
+                      "program": "async_function.ets"
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 26,
+                      "program": "async_function.ets"
                     }
-                  },
-                  "typeParams": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "UnionType",
-                        "types": [
-                          {
-                            "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Object",
-                                "loc": {
-                                  "start": {
-                                    "line": 22,
-                                    "column": 27,
-                                    "program": "async_function.ets"
-                                  },
-                                  "end": {
-                                    "line": 22,
-                                    "column": 33,
-                                    "program": "async_function.ets"
-                                  }
-                                }
-                              },
-                              "loc": {
-                                "start": {
-                                  "line": 22,
-                                  "column": 27,
-                                  "program": "async_function.ets"
-                                },
-                                "end": {
-                                  "line": 22,
-                                  "column": 33,
-                                  "program": "async_function.ets"
-                                }
-                              }
-                            },
+                  }
+                },
+                "typeArguments": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "UnionType",
+                      "types": [
+                        {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Object",
                             "loc": {
                               "start": {
                                 "line": 22,
@@ -825,53 +735,53 @@
                               }
                             }
                           },
-                          {
-                            "type": "NullType",
-                            "loc": {
-                              "start": {
-                                "line": 22,
-                                "column": 36,
-                                "program": "async_function.ets"
-                              },
-                              "end": {
-                                "line": 22,
-                                "column": 40,
-                                "program": "async_function.ets"
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 27,
+                              "program": "async_function.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 33,
+                              "program": "async_function.ets"
                             }
                           }
-                        ],
-                        "loc": {
-                          "start": {
-                            "line": 22,
-                            "column": 27,
-                            "program": "async_function.ets"
-                          },
-                          "end": {
-                            "line": 22,
-                            "column": 40,
-                            "program": "async_function.ets"
+                        },
+                        {
+                          "type": "NullType",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 36,
+                              "program": "async_function.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 40,
+                              "program": "async_function.ets"
+                            }
                           }
                         }
-                      }
-                    ],
-                    "loc": {
-                      "start": {
-                        "line": 22,
-                        "column": 26,
-                        "program": "async_function.ets"
-                      },
-                      "end": {
-                        "line": 22,
-                        "column": 41,
-                        "program": "async_function.ets"
+                      ],
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 27,
+                          "program": "async_function.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 40,
+                          "program": "async_function.ets"
+                        }
                       }
                     }
-                  },
+                  ],
                   "loc": {
                     "start": {
                       "line": 22,
-                      "column": 19,
+                      "column": 26,
                       "program": "async_function.ets"
                     },
                     "end": {

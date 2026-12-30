@@ -136,42 +136,10 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "TSQualifiedName",
-                      "left": {
-                        "type": "Identifier",
-                        "name": "all",
-                        "loc": {
-                          "start": {
-                            "line": 18,
-                            "column": 22,
-                            "program": "import_all_type_alias.ets"
-                          },
-                          "end": {
-                            "line": 18,
-                            "column": 25,
-                            "program": "import_all_type_alias.ets"
-                          }
-                        }
-                      },
-                      "right": {
-                        "type": "Identifier",
-                        "name": "int32",
-                        "loc": {
-                          "start": {
-                            "line": 18,
-                            "column": 26,
-                            "program": "import_all_type_alias.ets"
-                          },
-                          "end": {
-                            "line": 18,
-                            "column": 31,
-                            "program": "import_all_type_alias.ets"
-                          }
-                        }
-                      },
+                  "qualifiers": [
+                    {
+                      "type": "Identifier",
+                      "name": "all",
                       "loc": {
                         "start": {
                           "line": 18,
@@ -180,15 +148,19 @@
                         },
                         "end": {
                           "line": 18,
-                          "column": 31,
+                          "column": 25,
                           "program": "import_all_type_alias.ets"
                         }
                       }
-                    },
+                    }
+                  ],
+                  "name": {
+                    "type": "Identifier",
+                    "name": "int32",
                     "loc": {
                       "start": {
                         "line": 18,
-                        "column": 22,
+                        "column": 26,
                         "program": "import_all_type_alias.ets"
                       },
                       "end": {
@@ -321,42 +293,10 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "TSQualifiedName",
-                    "left": {
-                      "type": "Identifier",
-                      "name": "all",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 20,
-                          "program": "import_all_type_alias.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 23,
-                          "program": "import_all_type_alias.ets"
-                        }
-                      }
-                    },
-                    "right": {
-                      "type": "Identifier",
-                      "name": "test_class",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 24,
-                          "program": "import_all_type_alias.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 34,
-                          "program": "import_all_type_alias.ets"
-                        }
-                      }
-                    },
+                "qualifiers": [
+                  {
+                    "type": "Identifier",
+                    "name": "all",
                     "loc": {
                       "start": {
                         "line": 22,
@@ -365,15 +305,19 @@
                       },
                       "end": {
                         "line": 22,
-                        "column": 34,
+                        "column": 23,
                         "program": "import_all_type_alias.ets"
                       }
                     }
-                  },
+                  }
+                ],
+                "name": {
+                  "type": "Identifier",
+                  "name": "test_class",
                   "loc": {
                     "start": {
                       "line": 22,
-                      "column": 20,
+                      "column": 24,
                       "program": "import_all_type_alias.ets"
                     },
                     "end": {

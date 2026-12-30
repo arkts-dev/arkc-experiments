@@ -166,24 +166,9 @@
                               "types": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "String",
-                                      "loc": {
-                                        "start": {
-                                          "line": 19,
-                                          "column": 12,
-                                          "program": "infer_imported_function_return_type.ets"
-                                        },
-                                        "end": {
-                                          "line": 19,
-                                          "column": 18,
-                                          "program": "infer_imported_function_return_type.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "String",
                                     "loc": {
                                       "start": {
                                         "line": 19,

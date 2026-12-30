@@ -45,68 +45,38 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Array",
-                    "loc": {
-                      "start": {
-                        "line": 16,
-                        "column": 18,
-                        "program": "FunctionalTypeAsTypeArgument.ets"
-                      },
-                      "end": {
-                        "line": 16,
-                        "column": 23,
-                        "program": "FunctionalTypeAsTypeArgument.ets"
-                      }
+                "name": {
+                  "type": "Identifier",
+                  "name": "Array",
+                  "loc": {
+                    "start": {
+                      "line": 16,
+                      "column": 18,
+                      "program": "FunctionalTypeAsTypeArgument.ets"
+                    },
+                    "end": {
+                      "line": 16,
+                      "column": 23,
+                      "program": "FunctionalTypeAsTypeArgument.ets"
                     }
-                  },
-                  "typeParams": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "args",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "loc": {
-                                      "start": {
-                                        "line": 16,
-                                        "column": 31,
-                                        "program": "FunctionalTypeAsTypeArgument.ets"
-                                      },
-                                      "end": {
-                                        "line": 16,
-                                        "column": 37,
-                                        "program": "FunctionalTypeAsTypeArgument.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 16,
-                                      "column": 31,
-                                      "program": "FunctionalTypeAsTypeArgument.ets"
-                                    },
-                                    "end": {
-                                      "line": 16,
-                                      "column": 37,
-                                      "program": "FunctionalTypeAsTypeArgument.ets"
-                                    }
-                                  }
-                                },
+                  }
+                },
+                "typeArguments": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "args",
+                            "typeAnnotation": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 16,
@@ -123,7 +93,7 @@
                               "loc": {
                                 "start": {
                                   "line": 16,
-                                  "column": 25,
+                                  "column": 31,
                                   "program": "FunctionalTypeAsTypeArgument.ets"
                                 },
                                 "end": {
@@ -145,27 +115,27 @@
                                 "program": "FunctionalTypeAsTypeArgument.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "PrimitiveType",
+                          },
                           "loc": {
                             "start": {
                               "line": 16,
-                              "column": 42,
+                              "column": 25,
                               "program": "FunctionalTypeAsTypeArgument.ets"
                             },
                             "end": {
                               "line": 16,
-                              "column": 46,
+                              "column": 37,
                               "program": "FunctionalTypeAsTypeArgument.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "PrimitiveType",
                         "loc": {
                           "start": {
                             "line": 16,
-                            "column": 24,
+                            "column": 42,
                             "program": "FunctionalTypeAsTypeArgument.ets"
                           },
                           "end": {
@@ -174,25 +144,25 @@
                             "program": "FunctionalTypeAsTypeArgument.ets"
                           }
                         }
-                      }
-                    ],
-                    "loc": {
-                      "start": {
-                        "line": 16,
-                        "column": 23,
-                        "program": "FunctionalTypeAsTypeArgument.ets"
                       },
-                      "end": {
-                        "line": 16,
-                        "column": 47,
-                        "program": "FunctionalTypeAsTypeArgument.ets"
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 24,
+                          "program": "FunctionalTypeAsTypeArgument.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 46,
+                          "program": "FunctionalTypeAsTypeArgument.ets"
+                        }
                       }
                     }
-                  },
+                  ],
                   "loc": {
                     "start": {
                       "line": 16,
-                      "column": 18,
+                      "column": 23,
                       "program": "FunctionalTypeAsTypeArgument.ets"
                     },
                     "end": {

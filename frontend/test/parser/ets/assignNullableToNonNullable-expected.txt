@@ -249,24 +249,9 @@
                             "name": "x",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 13,
-                                      "program": "assignNullableToNonNullable.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 19,
-                                      "program": "assignNullableToNonNullable.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 19,
@@ -348,24 +333,9 @@
                               "types": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "A",
-                                      "loc": {
-                                        "start": {
-                                          "line": 20,
-                                          "column": 14,
-                                          "program": "assignNullableToNonNullable.ets"
-                                        },
-                                        "end": {
-                                          "line": 20,
-                                          "column": 15,
-                                          "program": "assignNullableToNonNullable.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "A",
                                     "loc": {
                                       "start": {
                                         "line": 20,
@@ -438,24 +408,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 29,
-                                      "program": "assignNullableToNonNullable.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 30,
-                                      "program": "assignNullableToNonNullable.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 20,

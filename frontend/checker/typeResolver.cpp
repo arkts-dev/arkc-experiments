@@ -38,7 +38,6 @@
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/ets/unionType.h"
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/identifier.h"
@@ -46,7 +45,6 @@
 #include "ir/statements/annotationUsage.h"
 #include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
-#include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsThisType.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
@@ -68,9 +66,9 @@ static bool CheckConstituentTypesValid(std::vector<checker::Type *> const &const
     return true;
 }
 
-static checker::Type *HandleArrayType(checker::Checker *checker, ir::TypeReferencePart *ref, bool isValueArray)
+static checker::Type *HandleArrayType(checker::Checker *checker, ir::TypeReference *ref, bool isValueArray)
 {
-    auto *elementType = checker::TypeResolver(checker).Resolve(ref->TypeParams()->Params()[0]);
+    auto *elementType = checker::TypeResolver(checker).Resolve(ref->TypeArguments()->Params()[0]);
     if (ContainsTypeError(elementType)) {
         return checker->GlobalTypeError();
     }
@@ -103,12 +101,12 @@ static Type *NonGenericBuiltin(Checker *checker, util::StringView name)
     return nullptr;
 }
 
-static Type *CheckPredefinedBuiltinTypes(Checker *checker, ir::TypeReferencePart *ref)
+static Type *CheckPredefinedBuiltinTypes(Checker *checker, ir::TypeReference *ref)
 {
-    auto const ident = ref->GetIdent();
+    auto *ident = ref->TargetName();
     auto const name = ident->Name();
     if (auto *type = NonGenericBuiltin(checker, name); type != nullptr) {
-        if (ref->TypeParams() != nullptr) {
+        if (ref->TypeArguments() != nullptr) {
             checker->LogError(diagnostic::NON_GENERIC_TYPE, {name}, ident->Start());
             return checker->GlobalTypeError();
         }
@@ -120,76 +118,28 @@ static Type *CheckPredefinedBuiltinTypes(Checker *checker, ir::TypeReferencePart
         name != compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
         return nullptr;
     }
-    if (ref->TypeParams() == nullptr || ref->TypeParams()->Params().size() != 1) {
+    if (ref->TypeArguments() == nullptr || ref->TypeArguments()->Params().size() != 1) {
         checker->LogError(diagnostic::BUILTIN_TYPE_ARGUMENT_COUNT, {name}, ident->Start());
         return checker->GlobalTypeError();
     }
     if (isArray) {
         return HandleArrayType(checker, ref, name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME);
     }
-    return checker->HandleUtilityTypeParameterNode(ref->TypeParams(), ident);
+    return checker->HandleUtilityTypeParameterNode(ref->TypeArguments(), ident);
 }
 
-[[maybe_unused]] static bool CheckTypeAliaLoop(ir::TypeReferencePart *ref, varbinder::Variable *variable)
+static bool IsOwnAliasConstraint(ir::TypeReference *ref, ir::TSTypeAliasDeclaration *typeAliasDecl)
 {
-    auto typeAliasDecl = variable->Declaration()->Node()->AsTSTypeAliasDeclaration();
-    auto typeDeclaration = typeAliasDecl->TypeParams();
-    if (typeDeclaration == nullptr) {
+    auto *parameters = typeAliasDecl->TypeParams();
+    if (parameters == nullptr) {
         return false;
     }
-
-    for (auto *param : typeDeclaration->Params()) {
-        auto constraint = param->Constraint();
-        if (constraint == nullptr || !constraint->IsTypeReference()) {
-            continue;
-        }
-
-        auto part = constraint->AsTypeReference()->Part();
-        if (part == ref) {
+    for (auto *parameter : parameters->Params()) {
+        if (parameter->Constraint() == ref) {
             return true;
         }
     }
-
     return false;
-}
-
-static Type *ResolveInternalType(Checker *checker, ir::TypeReferencePart *node)
-{
-    auto const name = node->Name();
-    ES2PANDA_ASSERT(name->IsIdentifier() || name->IsTSQualifiedName());
-
-    ir::Identifier *const ident = node->GetIdent();
-    varbinder::Variable *variable = nullptr;
-
-    if (name->IsIdentifier()) {
-        variable = ident->Variable();
-    } else {
-        if (name->AsTSQualifiedName()->Left()->Variable() != nullptr &&
-            name->AsTSQualifiedName()->Left()->Variable()->TsType() != nullptr &&
-            name->AsTSQualifiedName()->Left()->Variable()->TsType()->IsObjectType()) {
-            variable = name->AsTSQualifiedName()->Left()->Variable()->TsType()->AsObjectType()->GetProperty(
-                checker, ident->Name(), checker::PropertySearchFlags::SEARCH_DECL, ident);
-        }
-    }
-
-    if (variable != nullptr && variable->Declaration()->IsTypeAliasDecl()) {
-        if (CheckTypeAliaLoop(node, variable)) {
-            checker->LogError(diagnostic::CYCLIC_TYPE_ALIAS, {}, node->Start());
-            return checker->GlobalTypeError();
-        }
-        return checker->HandleTypeAlias(name, node->TypeParams(),
-                                        variable->Declaration()->AsTypeAliasDecl()->Node()->AsTSTypeAliasDeclaration());
-    }
-
-    if (auto res = CheckPredefinedBuiltinTypes(checker, node); res != nullptr) {
-        return res;
-    }
-
-    if (ident->IsErrorPlaceHolder()) {
-        return checker->GlobalTypeError();
-    }
-
-    return nullptr;
 }
 
 static checker::Type *HandleUnsafeVarianceModifier(checker::Checker *checker, checker::Type *baseType,
@@ -247,13 +197,8 @@ static Type *ResolveNode(Checker *checker, ir::FunctionType *node)
     return checker->Analyzer().CheckNode(node);
 }
 
-static bool IsInstanceofTarget(ir::TypeReferencePart const *part)
+static bool IsInstanceofTarget(const ir::AstNode *node)
 {
-    auto *node = part->Parent();
-    if (node == nullptr || !node->IsTypeReference()) {
-        return false;
-    }
-
     // Only the type syntax tested by instanceof allows omitted arguments.
     // Generic arguments and declarations reached during resolution keep their
     // own rules even if resolving this reference brought them into scope.
@@ -266,10 +211,18 @@ static bool IsInstanceofTarget(ir::TypeReferencePart const *part)
            parent->AsBinaryExpression()->OperatorType() == lexer::TokenType::KEYW_INSTANCEOF;
 }
 
-static Type *ResolveNode(Checker *checker, ir::TypeReferencePart *node)
+static Type *ResolveNamedType(Checker *checker, ir::TypeReference *reference)
 {
-    if (node->TypeParams() != nullptr) {
-        for (auto *param : node->TypeParams()->Params()) {
+    // Select the declaration before visiting its arguments. A recursive
+    // argument needs to know whether its owner is a class or a type alias.
+    auto *name = reference->TargetName();
+    if (name->IsErrorPlaceHolder() ||
+        (reference->IsQualified() && checker->ResolveQualifiedTypeName(reference) == nullptr)) {
+        return checker->GlobalTypeError();
+    }
+    auto *arguments = reference->TypeArguments();
+    if (arguments != nullptr) {
+        for (auto *param : arguments->Params()) {
             checker->CheckAnnotations(param);
             if (param->IsTypeReference()) {
                 checker->Analyzer().CheckNode(param);
@@ -277,38 +230,35 @@ static Type *ResolveNode(Checker *checker, ir::TypeReferencePart *node)
         }
     }
 
-    auto const name = node->Name();
-    if (node->Previous() != nullptr) {
-        checker::Type *baseType = TypeResolver(checker).Resolve(node->Previous());
-        return node->SetTsType(checker->GetReferencedTypeFromBase(baseType, name));
-    }
-
-    if (name->IsIdentifier() || name->IsTSQualifiedName()) {
-        node->SetTsType(ResolveInternalType(checker, node));
-    }
-
-    if (node->TsType() != nullptr) {
-        return node->TsType();
-    }
-
-    checker::Type *baseType = checker->GetReferencedTypeBase(name);
-    ES2PANDA_ASSERT(baseType != nullptr);
-
-    if (baseType->IsObjectType()) {
-        if (node->TypeParams() == nullptr && IsInstanceofTarget(node)) {
-            return node->SetTsType(
-                checker->RemoveUndefinedType(EffectiveTypeQuery(checker).GetInstanceofUpperBound(baseType)));
+    if (!reference->IsQualified()) {
+        if (auto *builtin = CheckPredefinedBuiltinTypes(checker, reference); builtin != nullptr) {
+            return builtin;
         }
-        return node->SetTsType(
-            checker::InstantiateType(checker, baseType->AsObjectType(), node->TypeParams(), node->Start()));
     }
 
-    if (node->TypeParams() != nullptr && !baseType->IsTypeError()) {
-        checker->LogError(diagnostic::NON_GENERIC_TYPE, {baseType}, node->Start());
-        return node->SetTsType(checker->GlobalTypeError());
+    auto *variable = name->Variable();
+    if (variable != nullptr && variable->Declaration()->IsTypeAliasDecl()) {
+        auto *alias = variable->Declaration()->Node()->AsTSTypeAliasDeclaration();
+        if (IsOwnAliasConstraint(reference, alias)) {
+            checker->LogError(diagnostic::CYCLIC_TYPE_ALIAS, {}, reference->Start());
+            return checker->GlobalTypeError();
+        }
+        return checker->HandleTypeAlias(name, arguments, alias);
     }
 
-    return node->SetTsType(baseType);
+    auto *base = checker->GetReferencedTypeBase(name);
+    ES2PANDA_ASSERT(base != nullptr);
+    if (base->IsObjectType()) {
+        if (arguments == nullptr && IsInstanceofTarget(reference)) {
+            return checker->RemoveUndefinedType(EffectiveTypeQuery(checker).GetInstanceofUpperBound(base));
+        }
+        return checker::InstantiateType(checker, base->AsObjectType(), arguments, reference->Start());
+    }
+    if (arguments != nullptr && !base->IsTypeError()) {
+        checker->LogError(diagnostic::NON_GENERIC_TYPE, {base}, reference->Start());
+        return checker->GlobalTypeError();
+    }
+    return base;
 }
 
 static Type *ResolveNode(Checker *checker, ir::PrimitiveType *node)
@@ -427,7 +377,7 @@ static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
     if (node->TsType() != nullptr) {
         return node->TsType();
     }
-    auto *type = TypeResolver(checker).Resolve(node->Part());
+    auto *type = ResolveNamedType(checker, node);
     if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)) {
         type = checker->GetReadonlyCollectionType(type);
     }
@@ -490,8 +440,6 @@ Type *TypeResolver::Resolve(ir::TypeNode *node)
             return ResolveNode(checker, node->AsUnionType());
         case ir::AstNodeType::FUNCTION_TYPE:
             return ResolveNode(checker, node->AsFunctionType());
-        case ir::AstNodeType::TYPE_REFERENCE_PART:
-            return ResolveNode(checker, node->AsTypeReferencePart());
         case ir::AstNodeType::PRIMITIVE_TYPE:
             return ResolveNode(checker, node->AsPrimitiveType());
         case ir::AstNodeType::UNDEFINED_TYPE:

@@ -201,62 +201,32 @@
                           },
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "decorators": [],
-                                "loc": {
-                                  "start": {
-                                    "line": 1,
-                                    "column": 1,
-                                    "program": "optional-chaining-array.ets"
-                                  },
-                                  "end": {
-                                    "line": 1,
-                                    "column": 3,
-                                    "program": "optional-chaining-array.ets"
-                                  }
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Array",
+                              "decorators": [],
+                              "loc": {
+                                "start": {
+                                  "line": 1,
+                                  "column": 1,
+                                  "program": "optional-chaining-array.ets"
+                                },
+                                "end": {
+                                  "line": 1,
+                                  "column": 3,
+                                  "program": "optional-chaining-array.ets"
                                 }
-                              },
-                              "typeParams": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Int",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 1,
-                                            "column": 3,
-                                            "program": "optional-chaining-array.ets"
-                                          },
-                                          "end": {
-                                            "line": 1,
-                                            "column": 3,
-                                            "program": "optional-chaining-array.ets"
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 1,
-                                          "column": 3,
-                                          "program": "optional-chaining-array.ets"
-                                        },
-                                        "end": {
-                                          "line": 1,
-                                          "column": 3,
-                                          "program": "optional-chaining-array.ets"
-                                        }
-                                      }
-                                    },
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Int",
+                                    "decorators": [],
                                     "loc": {
                                       "start": {
                                         "line": 1,
@@ -269,25 +239,25 @@
                                         "program": "optional-chaining-array.ets"
                                       }
                                     }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 1,
-                                    "column": 3,
-                                    "program": "optional-chaining-array.ets"
                                   },
-                                  "end": {
-                                    "line": 1,
-                                    "column": 3,
-                                    "program": "optional-chaining-array.ets"
+                                  "loc": {
+                                    "start": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "optional-chaining-array.ets"
+                                    },
+                                    "end": {
+                                      "line": 1,
+                                      "column": 3,
+                                      "program": "optional-chaining-array.ets"
+                                    }
                                   }
                                 }
-                              },
+                              ],
                               "loc": {
                                 "start": {
                                   "line": 1,
-                                  "column": 1,
+                                  "column": 3,
                                   "program": "optional-chaining-array.ets"
                                 },
                                 "end": {
@@ -1052,62 +1022,32 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Array",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 1,
-                          "column": 1,
-                          "program": "optional-chaining-array.ets"
-                        },
-                        "end": {
-                          "line": 1,
-                          "column": 3,
-                          "program": "optional-chaining-array.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Array",
+                    "decorators": [],
+                    "loc": {
+                      "start": {
+                        "line": 1,
+                        "column": 1,
+                        "program": "optional-chaining-array.ets"
+                      },
+                      "end": {
+                        "line": 1,
+                        "column": 3,
+                        "program": "optional-chaining-array.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Int",
-                              "decorators": [],
-                              "loc": {
-                                "start": {
-                                  "line": 1,
-                                  "column": 3,
-                                  "program": "optional-chaining-array.ets"
-                                },
-                                "end": {
-                                  "line": 1,
-                                  "column": 3,
-                                  "program": "optional-chaining-array.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 1,
-                                "column": 3,
-                                "program": "optional-chaining-array.ets"
-                              },
-                              "end": {
-                                "line": 1,
-                                "column": 3,
-                                "program": "optional-chaining-array.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Int",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 1,
@@ -1120,25 +1060,25 @@
                               "program": "optional-chaining-array.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 1,
-                          "column": 3,
-                          "program": "optional-chaining-array.ets"
                         },
-                        "end": {
-                          "line": 1,
-                          "column": 3,
-                          "program": "optional-chaining-array.ets"
+                        "loc": {
+                          "start": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "optional-chaining-array.ets"
+                          },
+                          "end": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "optional-chaining-array.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 1,
-                        "column": 1,
+                        "column": 3,
                         "program": "optional-chaining-array.ets"
                       },
                       "end": {
@@ -1536,62 +1476,32 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Array",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 1,
-                          "column": 1,
-                          "program": "optional-chaining-array.ets"
-                        },
-                        "end": {
-                          "line": 1,
-                          "column": 3,
-                          "program": "optional-chaining-array.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Array",
+                    "decorators": [],
+                    "loc": {
+                      "start": {
+                        "line": 1,
+                        "column": 1,
+                        "program": "optional-chaining-array.ets"
+                      },
+                      "end": {
+                        "line": 1,
+                        "column": 3,
+                        "program": "optional-chaining-array.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "String",
-                              "decorators": [],
-                              "loc": {
-                                "start": {
-                                  "line": 1,
-                                  "column": 3,
-                                  "program": "optional-chaining-array.ets"
-                                },
-                                "end": {
-                                  "line": 1,
-                                  "column": 3,
-                                  "program": "optional-chaining-array.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 1,
-                                "column": 3,
-                                "program": "optional-chaining-array.ets"
-                              },
-                              "end": {
-                                "line": 1,
-                                "column": 3,
-                                "program": "optional-chaining-array.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 1,
@@ -1604,25 +1514,25 @@
                               "program": "optional-chaining-array.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 1,
-                          "column": 3,
-                          "program": "optional-chaining-array.ets"
                         },
-                        "end": {
-                          "line": 1,
-                          "column": 3,
-                          "program": "optional-chaining-array.ets"
+                        "loc": {
+                          "start": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "optional-chaining-array.ets"
+                          },
+                          "end": {
+                            "line": 1,
+                            "column": 3,
+                            "program": "optional-chaining-array.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 1,
-                        "column": 1,
+                        "column": 3,
                         "program": "optional-chaining-array.ets"
                       },
                       "end": {

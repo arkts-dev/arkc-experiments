@@ -63,24 +63,9 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Object",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 24,
-                                    "program": "generic_function.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 30,
-                                    "program": "generic_function.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -341,24 +326,9 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "T",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 44,
-                                    "program": "generic_function.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 45,
-                                    "program": "generic_function.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -450,24 +420,9 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "T",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 55,
-                                    "program": "generic_function.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 56,
-                                    "program": "generic_function.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -588,24 +543,9 @@
                       },
                       "constraint": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Comparable2",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 28,
-                                "program": "generic_function.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 39,
-                                "program": "generic_function.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Comparable2",
                           "loc": {
                             "start": {
                               "line": 20,

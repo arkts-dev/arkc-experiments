@@ -258,24 +258,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "C",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 11,
-                                      "program": "import_diff_paths.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 12,
-                                      "program": "import_diff_paths.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "C",
                                 "loc": {
                                   "start": {
                                     "line": 20,

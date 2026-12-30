@@ -2328,24 +2328,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Bitops3BitBitsInByte",
-                                  "loc": {
-                                    "start": {
-                                      "line": 42,
-                                      "column": 15,
-                                      "program": "Bitops3BitBitsInByte.ets"
-                                    },
-                                    "end": {
-                                      "line": 42,
-                                      "column": 35,
-                                      "program": "Bitops3BitBitsInByte.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Bitops3BitBitsInByte",
                                 "loc": {
                                   "start": {
                                     "line": 42,

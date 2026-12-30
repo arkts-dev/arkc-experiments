@@ -139,24 +139,9 @@
                       "name": "c",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "myfun",
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 17,
-                                "program": "trailing_lambda_type_alias.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 22,
-                                "program": "trailing_lambda_type_alias.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "myfun",
                           "loc": {
                             "start": {
                               "line": 18,

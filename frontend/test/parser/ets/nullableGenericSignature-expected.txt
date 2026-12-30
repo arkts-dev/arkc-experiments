@@ -133,24 +133,9 @@
                               "name": "v",
                               "typeAnnotation": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "T",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 17,
-                                        "program": "nullableGenericSignature.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 18,
-                                        "program": "nullableGenericSignature.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "T",
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -411,63 +396,33 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Arr",
-                      "loc": {
-                        "start": {
-                          "line": 21,
-                          "column": 11,
-                          "program": "nullableGenericSignature.ets"
-                        },
-                        "end": {
-                          "line": 21,
-                          "column": 14,
-                          "program": "nullableGenericSignature.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Arr",
+                    "loc": {
+                      "start": {
+                        "line": 21,
+                        "column": 11,
+                        "program": "nullableGenericSignature.ets"
+                      },
+                      "end": {
+                        "line": 21,
+                        "column": 14,
+                        "program": "nullableGenericSignature.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "UnionType",
-                          "types": [
-                            {
-                              "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 15,
-                                      "program": "nullableGenericSignature.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 21,
-                                      "program": "nullableGenericSignature.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 15,
-                                    "program": "nullableGenericSignature.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 21,
-                                    "program": "nullableGenericSignature.ets"
-                                  }
-                                }
-                              },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "UnionType",
+                        "types": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -481,53 +436,53 @@
                                 }
                               }
                             },
-                            {
-                              "type": "NullType",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 24,
-                                  "program": "nullableGenericSignature.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 28,
-                                  "program": "nullableGenericSignature.ets"
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 15,
+                                "program": "nullableGenericSignature.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 21,
+                                "program": "nullableGenericSignature.ets"
                               }
                             }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 15,
-                              "program": "nullableGenericSignature.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 28,
-                              "program": "nullableGenericSignature.ets"
+                          },
+                          {
+                            "type": "NullType",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 24,
+                                "program": "nullableGenericSignature.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 28,
+                                "program": "nullableGenericSignature.ets"
+                              }
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 21,
-                          "column": 14,
-                          "program": "nullableGenericSignature.ets"
-                        },
-                        "end": {
-                          "line": 21,
-                          "column": 29,
-                          "program": "nullableGenericSignature.ets"
+                        ],
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 15,
+                            "program": "nullableGenericSignature.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 28,
+                            "program": "nullableGenericSignature.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 21,
-                        "column": 11,
+                        "column": 14,
                         "program": "nullableGenericSignature.ets"
                       },
                       "end": {
@@ -559,24 +514,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Error",
-                              "loc": {
-                                "start": {
-                                  "line": 22,
-                                  "column": 15,
-                                  "program": "nullableGenericSignature.ets"
-                                },
-                                "end": {
-                                  "line": 22,
-                                  "column": 20,
-                                  "program": "nullableGenericSignature.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Error",
                             "loc": {
                               "start": {
                                 "line": 22,
@@ -889,60 +829,30 @@
                       "name": "x",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Arr",
-                            "loc": {
-                              "start": {
-                                "line": 26,
-                                "column": 18,
-                                "program": "nullableGenericSignature.ets"
-                              },
-                              "end": {
-                                "line": 26,
-                                "column": 21,
-                                "program": "nullableGenericSignature.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Arr",
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 18,
+                              "program": "nullableGenericSignature.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 21,
+                              "program": "nullableGenericSignature.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "loc": {
-                                      "start": {
-                                        "line": 26,
-                                        "column": 22,
-                                        "program": "nullableGenericSignature.ets"
-                                      },
-                                      "end": {
-                                        "line": 26,
-                                        "column": 28,
-                                        "program": "nullableGenericSignature.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 22,
-                                      "program": "nullableGenericSignature.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 28,
-                                      "program": "nullableGenericSignature.ets"
-                                    }
-                                  }
-                                },
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -955,25 +865,25 @@
                                     "program": "nullableGenericSignature.ets"
                                   }
                                 }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 26,
-                                "column": 21,
-                                "program": "nullableGenericSignature.ets"
                               },
-                              "end": {
-                                "line": 26,
-                                "column": 29,
-                                "program": "nullableGenericSignature.ets"
+                              "loc": {
+                                "start": {
+                                  "line": 26,
+                                  "column": 22,
+                                  "program": "nullableGenericSignature.ets"
+                                },
+                                "end": {
+                                  "line": 26,
+                                  "column": 28,
+                                  "program": "nullableGenericSignature.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 26,
-                              "column": 18,
+                              "column": 21,
                               "program": "nullableGenericSignature.ets"
                             },
                             "end": {
@@ -1111,24 +1021,9 @@
                                     "name": "item",
                                     "typeAnnotation": {
                                       "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Object",
-                                          "loc": {
-                                            "start": {
-                                              "line": 27,
-                                              "column": 25,
-                                              "program": "nullableGenericSignature.ets"
-                                            },
-                                            "end": {
-                                              "line": 27,
-                                              "column": 31,
-                                              "program": "nullableGenericSignature.ets"
-                                            }
-                                          }
-                                        },
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Object",
                                         "loc": {
                                           "start": {
                                             "line": 27,

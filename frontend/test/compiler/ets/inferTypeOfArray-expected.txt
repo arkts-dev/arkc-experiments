@@ -394,24 +394,9 @@
                   "type": "NewClassInstanceExpression",
                   "typeReference": {
                     "type": "TypeReference",
-                    "part": {
-                      "type": "TypeReferencePart",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "Int",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 28,
-                            "program": "inferTypeOfArray.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 31,
-                            "program": "inferTypeOfArray.ets"
-                          }
-                        }
-                      },
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Int",
                       "loc": {
                         "start": {
                           "line": 20,

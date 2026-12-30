@@ -128,24 +128,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Byte",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 23,
-                                      "program": "conversions.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 27,
-                                      "program": "conversions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Byte",
                                 "loc": {
                                   "start": {
                                     "line": 17,

@@ -49,24 +49,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Date",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 27,
-                      "program": "global_const_vars3.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 31,
-                      "program": "global_const_vars3.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Date",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -214,24 +199,9 @@
                           "type": "NewClassInstanceExpression",
                           "typeReference": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Date",
-                                "loc": {
-                                  "start": {
-                                    "line": 23,
-                                    "column": 25,
-                                    "program": "global_const_vars3.ets"
-                                  },
-                                  "end": {
-                                    "line": 23,
-                                    "column": 29,
-                                    "program": "global_const_vars3.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Date",
                               "loc": {
                                 "start": {
                                   "line": 23,
@@ -610,24 +580,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Date",
-                    "loc": {
-                      "start": {
-                        "line": 17,
-                        "column": 23,
-                        "program": "global_const_vars3.ets"
-                      },
-                      "end": {
-                        "line": 17,
-                        "column": 27,
-                        "program": "global_const_vars3.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Date",
                   "loc": {
                     "start": {
                       "line": 17,
@@ -676,24 +631,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Date",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 12,
-                      "program": "global_const_vars3.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 16,
-                      "program": "global_const_vars3.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Date",
                 "loc": {
                   "start": {
                     "line": 17,

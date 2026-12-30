@@ -77,24 +77,9 @@
                       "name": "t",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 17,
-                                "program": "default_parameter_implicitly_typed_return_void.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 23,
-                                "program": "default_parameter_implicitly_typed_return_void.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -154,24 +139,9 @@
                       "name": "gensym%%_1",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 29,
-                                "program": "default_parameter_implicitly_typed_return_void.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 35,
-                                "program": "default_parameter_implicitly_typed_return_void.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -231,24 +201,9 @@
                       "name": "gensym%%_2",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 52,
-                                "program": "default_parameter_implicitly_typed_return_void.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 58,
-                                "program": "default_parameter_implicitly_typed_return_void.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -315,24 +270,9 @@
                             "name": "x",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "string",
-                                  "loc": {
-                                    "start": {
-                                      "line": 16,
-                                      "column": 29,
-                                      "program": "default_parameter_implicitly_typed_return_void.ets"
-                                    },
-                                    "end": {
-                                      "line": 16,
-                                      "column": 35,
-                                      "program": "default_parameter_implicitly_typed_return_void.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "string",
                                 "loc": {
                                   "start": {
                                     "line": 16,
@@ -505,24 +445,9 @@
                             "name": "y",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "string",
-                                  "loc": {
-                                    "start": {
-                                      "line": 16,
-                                      "column": 52,
-                                      "program": "default_parameter_implicitly_typed_return_void.ets"
-                                    },
-                                    "end": {
-                                      "line": 16,
-                                      "column": 58,
-                                      "program": "default_parameter_implicitly_typed_return_void.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "string",
                                 "loc": {
                                   "start": {
                                     "line": 16,

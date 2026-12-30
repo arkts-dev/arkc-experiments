@@ -279,24 +279,9 @@
                         "params": [],
                         "returnType": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 26,
-                                  "program": "generics_5.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 27,
-                                  "program": "generics_5.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "T",
                             "loc": {
                               "start": {
                                 "line": 16,
@@ -579,60 +564,30 @@
                               "params": [],
                               "returnType": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Tup",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 24,
-                                        "program": "generics_5.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 27,
-                                        "program": "generics_5.ets"
-                                      }
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Tup",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 24,
+                                      "program": "generics_5.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 27,
+                                      "program": "generics_5.ets"
                                     }
-                                  },
-                                  "typeParams": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "number",
-                                            "loc": {
-                                              "start": {
-                                                "line": 19,
-                                                "column": 28,
-                                                "program": "generics_5.ets"
-                                              },
-                                              "end": {
-                                                "line": 19,
-                                                "column": 34,
-                                                "program": "generics_5.ets"
-                                              }
-                                            }
-                                          },
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 28,
-                                              "program": "generics_5.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 34,
-                                              "program": "generics_5.ets"
-                                            }
-                                          }
-                                        },
+                                  }
+                                },
+                                "typeArguments": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "number",
                                         "loc": {
                                           "start": {
                                             "line": 19,
@@ -645,25 +600,25 @@
                                             "program": "generics_5.ets"
                                           }
                                         }
-                                      }
-                                    ],
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 27,
-                                        "program": "generics_5.ets"
                                       },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 35,
-                                        "program": "generics_5.ets"
+                                      "loc": {
+                                        "start": {
+                                          "line": 19,
+                                          "column": 28,
+                                          "program": "generics_5.ets"
+                                        },
+                                        "end": {
+                                          "line": 19,
+                                          "column": 34,
+                                          "program": "generics_5.ets"
+                                        }
                                       }
                                     }
-                                  },
+                                  ],
                                   "loc": {
                                     "start": {
                                       "line": 19,
-                                      "column": 24,
+                                      "column": 27,
                                       "program": "generics_5.ets"
                                     },
                                     "end": {
@@ -695,24 +650,9 @@
                                       "type": "NewClassInstanceExpression",
                                       "typeReference": {
                                         "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Error",
-                                            "loc": {
-                                              "start": {
-                                                "line": 19,
-                                                "column": 51,
-                                                "program": "generics_5.ets"
-                                              },
-                                              "end": {
-                                                "line": 19,
-                                                "column": 56,
-                                                "program": "generics_5.ets"
-                                              }
-                                            }
-                                          },
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Error",
                                           "loc": {
                                             "start": {
                                               "line": 19,
@@ -813,60 +753,30 @@
                           "params": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Tup",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 7,
-                                      "program": "generics_5.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 10,
-                                      "program": "generics_5.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Tup",
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 7,
+                                    "program": "generics_5.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 10,
+                                    "program": "generics_5.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 11,
-                                              "program": "generics_5.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 17,
-                                              "program": "generics_5.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 19,
-                                            "column": 11,
-                                            "program": "generics_5.ets"
-                                          },
-                                          "end": {
-                                            "line": 19,
-                                            "column": 17,
-                                            "program": "generics_5.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "number",
                                       "loc": {
                                         "start": {
                                           "line": 19,
@@ -879,25 +789,25 @@
                                           "program": "generics_5.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 10,
-                                      "program": "generics_5.ets"
                                     },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 19,
-                                      "program": "generics_5.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 11,
+                                        "program": "generics_5.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 17,
+                                        "program": "generics_5.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 19,
-                                    "column": 7,
+                                    "column": 10,
                                     "program": "generics_5.ets"
                                   },
                                   "end": {

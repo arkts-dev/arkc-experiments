@@ -291,24 +291,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "foo",
-              "loc": {
-                "start": {
-                  "line": 20,
-                  "column": 19,
-                  "program": "overrideStaticFunc.ets"
-                },
-                "end": {
-                  "line": 20,
-                  "column": 22,
-                  "program": "overrideStaticFunc.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "foo",
             "loc": {
               "start": {
                 "line": 20,

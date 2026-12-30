@@ -65,24 +65,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "string",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 13,
-                      "program": "union_lowering_common_property.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 19,
-                      "program": "union_lowering_common_property.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "string",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -316,24 +301,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "string",
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 13,
-                      "program": "union_lowering_common_property.ets"
-                    },
-                    "end": {
-                      "line": 21,
-                      "column": 19,
-                      "program": "union_lowering_common_property.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "string",
                 "loc": {
                   "start": {
                     "line": 21,
@@ -526,24 +496,9 @@
         "types": [
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "A",
-                "loc": {
-                  "start": {
-                    "line": 24,
-                    "column": 14,
-                    "program": "union_lowering_common_property.ets"
-                  },
-                  "end": {
-                    "line": 24,
-                    "column": 15,
-                    "program": "union_lowering_common_property.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "A",
               "loc": {
                 "start": {
                   "line": 24,
@@ -572,24 +527,9 @@
           },
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "B",
-                "loc": {
-                  "start": {
-                    "line": 24,
-                    "column": 18,
-                    "program": "union_lowering_common_property.ets"
-                  },
-                  "end": {
-                    "line": 24,
-                    "column": 19,
-                    "program": "union_lowering_common_property.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "B",
               "loc": {
                 "start": {
                   "line": 24,
@@ -767,24 +707,9 @@
                                     "name": "value",
                                     "typeAnnotation": {
                                       "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Union",
-                                          "loc": {
-                                            "start": {
-                                              "line": 27,
-                                              "column": 23,
-                                              "program": "union_lowering_common_property.ets"
-                                            },
-                                            "end": {
-                                              "line": 27,
-                                              "column": 28,
-                                              "program": "union_lowering_common_property.ets"
-                                            }
-                                          }
-                                        },
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Union",
                                         "loc": {
                                           "start": {
                                             "line": 27,
@@ -840,24 +765,9 @@
                               ],
                               "returnType": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "string",
-                                    "loc": {
-                                      "start": {
-                                        "line": 27,
-                                        "column": 32,
-                                        "program": "union_lowering_common_property.ets"
-                                      },
-                                      "end": {
-                                        "line": 27,
-                                        "column": 38,
-                                        "program": "union_lowering_common_property.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "string",
                                   "loc": {
                                     "start": {
                                       "line": 27,

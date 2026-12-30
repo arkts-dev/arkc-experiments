@@ -934,24 +934,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 26,
-                  "column": 17,
-                  "program": "default_parameter8.ets"
-                },
-                "end": {
-                  "line": 26,
-                  "column": 18,
-                  "program": "default_parameter8.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 26,
@@ -2485,24 +2470,9 @@
                             "name": "b",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "C",
-                                  "loc": {
-                                    "start": {
-                                      "line": 42,
-                                      "column": 12,
-                                      "program": "default_parameter8.ets"
-                                    },
-                                    "end": {
-                                      "line": 42,
-                                      "column": 13,
-                                      "program": "default_parameter8.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "C",
                                 "loc": {
                                   "start": {
                                     "line": 42,
@@ -2546,24 +2516,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "C",
-                                  "loc": {
-                                    "start": {
-                                      "line": 42,
-                                      "column": 20,
-                                      "program": "default_parameter8.ets"
-                                    },
-                                    "end": {
-                                      "line": 42,
-                                      "column": 21,
-                                      "program": "default_parameter8.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "C",
                                 "loc": {
                                   "start": {
                                     "line": 42,

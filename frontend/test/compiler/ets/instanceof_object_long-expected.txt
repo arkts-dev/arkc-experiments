@@ -78,24 +78,9 @@ After phase CheckerPhase:
                       "name": "o",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Object",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 16,
-                                "program": "instanceof_object_long.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 22,
-                                "program": "instanceof_object_long.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Object",
                           "loc": {
                             "start": {
                               "line": 20,

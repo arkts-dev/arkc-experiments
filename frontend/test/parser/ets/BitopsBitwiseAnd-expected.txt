@@ -1084,24 +1084,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "BitopsBitwiseAnd",
-                                  "loc": {
-                                    "start": {
-                                      "line": 31,
-                                      "column": 15,
-                                      "program": "BitopsBitwiseAnd.ets"
-                                    },
-                                    "end": {
-                                      "line": 31,
-                                      "column": 31,
-                                      "program": "BitopsBitwiseAnd.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "BitopsBitwiseAnd",
                                 "loc": {
                                   "start": {
                                     "line": 31,

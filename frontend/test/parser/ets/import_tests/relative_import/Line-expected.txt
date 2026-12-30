@@ -129,24 +129,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Point",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 12,
-                      "program": "Line.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 17,
-                      "program": "Line.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Point",
                 "loc": {
                   "start": {
                     "line": 19,
@@ -213,24 +198,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Point",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 10,
-                      "program": "Line.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 15,
-                      "program": "Line.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Point",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -325,24 +295,9 @@
                       "name": "start",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Point",
-                            "loc": {
-                              "start": {
-                                "line": 22,
-                                "column": 24,
-                                "program": "Line.ets"
-                              },
-                              "end": {
-                                "line": 22,
-                                "column": 29,
-                                "program": "Line.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Point",
                           "loc": {
                             "start": {
                               "line": 22,
@@ -402,24 +357,9 @@
                       "name": "end",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Point",
-                            "loc": {
-                              "start": {
-                                "line": 22,
-                                "column": 36,
-                                "program": "Line.ets"
-                              },
-                              "end": {
-                                "line": 22,
-                                "column": 41,
-                                "program": "Line.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Point",
                           "loc": {
                             "start": {
                               "line": 22,

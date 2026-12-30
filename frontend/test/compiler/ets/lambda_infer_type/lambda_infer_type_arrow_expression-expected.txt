@@ -112,24 +112,9 @@
                                       "type": "NewClassInstanceExpression",
                                       "typeReference": {
                                         "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "A",
-                                            "loc": {
-                                              "start": {
-                                                "line": 18,
-                                                "column": 27,
-                                                "program": "lambda_infer_type_arrow_expression.ets"
-                                              },
-                                              "end": {
-                                                "line": 18,
-                                                "column": 28,
-                                                "program": "lambda_infer_type_arrow_expression.ets"
-                                              }
-                                            }
-                                          },
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "A",
                                           "loc": {
                                             "start": {
                                               "line": 18,
@@ -264,24 +249,9 @@
                               "params": [],
                               "returnType": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 30,
-                                        "program": "lambda_infer_type_arrow_expression.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 31,
-                                        "program": "lambda_infer_type_arrow_expression.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
                                   "loc": {
                                     "start": {
                                       "line": 19,

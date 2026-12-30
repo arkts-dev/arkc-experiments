@@ -163,60 +163,30 @@
                             "name": "arr",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 18,
-                                      "program": "forofUnboxing.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 20,
-                                      "program": "forofUnboxing.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 18,
+                                    "program": "forofUnboxing.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 20,
+                                    "program": "forofUnboxing.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Long",
-                                          "loc": {
-                                            "start": {
-                                              "line": 18,
-                                              "column": 14,
-                                              "program": "forofUnboxing.ets"
-                                            },
-                                            "end": {
-                                              "line": 18,
-                                              "column": 18,
-                                              "program": "forofUnboxing.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 18,
-                                            "column": 14,
-                                            "program": "forofUnboxing.ets"
-                                          },
-                                          "end": {
-                                            "line": 18,
-                                            "column": 18,
-                                            "program": "forofUnboxing.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Long",
                                       "loc": {
                                         "start": {
                                           "line": 18,
@@ -229,21 +199,21 @@
                                           "program": "forofUnboxing.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 14,
-                                      "program": "forofUnboxing.ets"
                                     },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 20,
-                                      "program": "forofUnboxing.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 18,
+                                        "column": 14,
+                                        "program": "forofUnboxing.ets"
+                                      },
+                                      "end": {
+                                        "line": 18,
+                                        "column": 18,
+                                        "program": "forofUnboxing.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -290,24 +260,9 @@
                                 "type": "NewClassInstanceExpression",
                                 "typeReference": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Long",
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 28,
-                                          "program": "forofUnboxing.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 32,
-                                          "program": "forofUnboxing.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Long",
                                     "loc": {
                                       "start": {
                                         "line": 18,
@@ -399,24 +354,9 @@
                                 "type": "NewClassInstanceExpression",
                                 "typeReference": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Long",
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 50,
-                                          "program": "forofUnboxing.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 54,
-                                          "program": "forofUnboxing.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Long",
                                     "loc": {
                                       "start": {
                                         "line": 18,
@@ -508,24 +448,9 @@
                                 "type": "NewClassInstanceExpression",
                                 "typeReference": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Long",
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 72,
-                                          "program": "forofUnboxing.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 76,
-                                          "program": "forofUnboxing.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Long",
                                     "loc": {
                                       "start": {
                                         "line": 18,

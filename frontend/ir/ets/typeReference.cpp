@@ -13,91 +13,77 @@
  * limitations under the License.
  */
 
+#include "ir/ets/typeReference.h"
+
 #include "ir/astDump.h"
-#include "ir/astNode.h"
-#include "ir/ets/typeReferencePart.h"
-#include "ir/expression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/memberExpression.h"
 #include "ir/srcDump.h"
 #include "ir/statements/annotationUsage.h"
-#include "ir/ts/tsQualifiedName.h"
-#include "typeReference.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
+
+#include <algorithm>
 
 namespace ark::es2panda::ir {
 
-void TypeReference::SetPart(TypeReferencePart *part)
+static Span<Identifier *> *AllocateQualifiers(ArenaAllocator *allocator, size_t count)
 {
-    auto newNode = this->AsMutable<TypeReference>();
-    newNode->part_ = part;
+    auto *slots = allocator->New<Identifier *[]>(count);
+    return allocator->New<Span<Identifier *>>(slots, count);
+}
 
-    if (part != nullptr) {
-        part->SetParent(newNode);
+TypeReference::TypeReference(Identifier *target, TSTypeParameterInstantiation *arguments, ArenaAllocator *allocator,
+                             QualifierList qualifiers)
+    : TypeNode(AstNodeType::TYPE_REFERENCE, allocator), target_(target), arguments_(arguments)
+{
+    ES2PANDA_ASSERT(target != nullptr);
+    if (!qualifiers.empty()) {
+        qualifiers_ = AllocateQualifiers(allocator, qualifiers.size());
+        std::copy(qualifiers.begin(), qualifiers.end(), qualifiers_->begin());
     }
 }
 
 void TypeReference::TransformChildren(const NodeTransformer &cb)
 {
-    auto const part = Part();
-    if (auto *transformedNode = cb(part); part != transformedNode) {
-        part->SetTransformedNode(transformedNode);
-        SetPart(transformedNode->AsTypeReferencePart());
+    auto transform = [this, &cb](auto &slot) {
+        if (auto *replacement = cb(slot); replacement != slot) {
+            slot->SetTransformedNode(replacement);
+            ReplaceChild(slot, replacement->AsIdentifier());
+        }
+    };
+    if (IsQualified()) {
+        for (auto *&id : *qualifiers_) {
+            transform(id);
+        }
     }
-
+    transform(target_);
+    if (arguments_ != nullptr) {
+        if (auto *replacement = cb(arguments_); replacement != arguments_) {
+            arguments_->SetTransformedNode(replacement);
+            ReplaceChild(arguments_, replacement->AsTSTypeParameterInstantiation());
+        }
+    }
     TransformAnnotations(cb);
 }
 
 void TypeReference::Iterate(const NodeTraverser &cb) const
 {
-    auto const part = AsMutable<TypeReference>()->part_;
-    cb(part);
+    for (auto *id : Qualifiers()) {
+        cb(id);
+    }
+    cb(target_);
+    if (arguments_ != nullptr) {
+        cb(arguments_);
+    }
     IterateAnnotations(cb);
-}
-
-ir::Identifier *TypeReference::BaseName() const
-{
-    ir::TypeReferencePart *partIter = Part();
-
-    while (partIter->Previous() != nullptr) {
-        partIter = partIter->Previous();
-    }
-
-    ir::Expression *baseName = partIter->Name();
-
-    if (baseName->IsIdentifier()) {
-        return baseName->AsIdentifier();
-    }
-
-    if (baseName->IsTSQualifiedName()) {
-        ir::TSQualifiedName *iter = baseName->AsTSQualifiedName();
-
-        while (iter->Left()->IsTSQualifiedName()) {
-            iter = iter->Left()->AsTSQualifiedName();
-        }
-        return iter->Left()->AsIdentifier();
-    }
-
-    if (baseName->IsMemberExpression()) {
-        ir::MemberExpression *iter = baseName->AsMemberExpression();
-
-        while (iter->Property()->IsMemberExpression()) {
-            iter = iter->Property()->AsMemberExpression();
-        }
-        return iter->Property()->AsIdentifier();
-    }
-
-    if (baseName->IsLiteral()) {
-        ES2PANDA_ASSERT(baseName->OriginalNode() != nullptr && baseName->OriginalNode()->IsIdentifier());
-        return baseName->OriginalNode()->AsIdentifier();
-    }
-
-    ES2PANDA_UNREACHABLE();
-    return nullptr;
 }
 
 void TypeReference::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "TypeReference"}, {"part", Part()}, {"annotations", AstDumper::Optional(Annotations())}});
+    dumper->Add({{"type", "TypeReference"},
+                 {"qualifiers", AstDumper::Optional(Qualifiers())},
+                 {"name", TargetName()},
+                 {"typeArguments", AstDumper::Optional(TypeArguments())},
+                 {"annotations", AstDumper::Optional(Annotations())}});
 }
 
 void TypeReference::Dump(ir::SrcDumper *dumper) const
@@ -106,36 +92,40 @@ void TypeReference::Dump(ir::SrcDumper *dumper) const
         dumper->Add("readonly ");
     }
     DumpAnnotations(dumper);
-    ES2PANDA_ASSERT(Part() != nullptr);
-    Part()->Dump(dumper);
+    for (auto *id : Qualifiers()) {
+        id->Dump(dumper);
+        dumper->Add(".");
+    }
+    target_->Dump(dumper);
+    if (arguments_ != nullptr) {
+        arguments_->Dump(dumper);
+    }
 }
 
-TypeReference *TypeReference::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+TypeReference *TypeReference::Clone(ArenaAllocator *allocator, AstNode *parent)
 {
-    TypeReferencePart *partClone = nullptr;
-    if (Part() != nullptr) {
-        auto *const clone = Part()->Clone(allocator, nullptr);
-        ES2PANDA_ASSERT(clone != nullptr);
-        partClone = clone->AsTypeReferencePart();
-    }
-    auto *const clone = allocator->New<TypeReference>(partClone, allocator);
+    auto *name = target_->Clone(allocator, nullptr);
+    auto *arguments =
+        arguments_ != nullptr ? arguments_->Clone(allocator, nullptr)->AsTSTypeParameterInstantiation() : nullptr;
+    auto *clone = allocator->New<TypeReference>(name, arguments, allocator);
     ES2PANDA_ASSERT(clone != nullptr);
+    if (IsQualified()) {
+        auto qualifiers = Qualifiers();
+        clone->qualifiers_ = AllocateQualifiers(allocator, qualifiers.size());
+        for (size_t i = 0; i < qualifiers.size(); ++i) {
+            (*clone->qualifiers_)[i] = qualifiers[i]->Clone(allocator, clone);
+        }
+    }
+    name->SetParent(clone);
+    if (arguments != nullptr) {
+        arguments->SetParent(clone);
+    }
+    clone->SetParent(parent);
     clone->SetRange(Range());
-
-    if (partClone != nullptr) {
-        partClone->SetParent(clone);
-    }
-
     clone->AddModifiers(Modifiers());
-
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
     if (HasAnnotations()) {
         clone->SetAnnotations(Annotations());
     }
-
     return clone;
 }
 

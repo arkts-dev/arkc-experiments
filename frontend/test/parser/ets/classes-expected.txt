@@ -475,24 +475,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "C3",
-              "loc": {
-                "start": {
-                  "line": 25,
-                  "column": 18,
-                  "program": "classes.ets"
-                },
-                "end": {
-                  "line": 25,
-                  "column": 20,
-                  "program": "classes.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "C3",
             "loc": {
               "start": {
                 "line": 25,

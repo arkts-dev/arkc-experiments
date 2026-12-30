@@ -29,24 +29,9 @@
               "name": "value",
               "typeAnnotation": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "String",
-                    "loc": {
-                      "start": {
-                        "line": 16,
-                        "column": 22,
-                        "program": "tuple_types_16.ets"
-                      },
-                      "end": {
-                        "line": 16,
-                        "column": 28,
-                        "program": "tuple_types_16.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "String",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -226,24 +211,9 @@
         "types": [
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "Func1",
-                "loc": {
-                  "start": {
-                    "line": 18,
-                    "column": 20,
-                    "program": "tuple_types_16.ets"
-                  },
-                  "end": {
-                    "line": 18,
-                    "column": 25,
-                    "program": "tuple_types_16.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "Func1",
               "loc": {
                 "start": {
                   "line": 18,
@@ -272,24 +242,9 @@
           },
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "Func1",
-                "loc": {
-                  "start": {
-                    "line": 18,
-                    "column": 27,
-                    "program": "tuple_types_16.ets"
-                  },
-                  "end": {
-                    "line": 18,
-                    "column": 32,
-                    "program": "tuple_types_16.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "Func1",
               "loc": {
                 "start": {
                   "line": 18,
@@ -366,24 +321,9 @@
         "types": [
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "Func1",
-                "loc": {
-                  "start": {
-                    "line": 19,
-                    "column": 20,
-                    "program": "tuple_types_16.ets"
-                  },
-                  "end": {
-                    "line": 19,
-                    "column": 25,
-                    "program": "tuple_types_16.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "Func1",
               "loc": {
                 "start": {
                   "line": 19,
@@ -412,24 +352,9 @@
           },
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "Func1",
-                "loc": {
-                  "start": {
-                    "line": 19,
-                    "column": 27,
-                    "program": "tuple_types_16.ets"
-                  },
-                  "end": {
-                    "line": 19,
-                    "column": 32,
-                    "program": "tuple_types_16.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "Func1",
               "loc": {
                 "start": {
                   "line": 19,
@@ -458,24 +383,9 @@
           },
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "Func0",
-                "loc": {
-                  "start": {
-                    "line": 19,
-                    "column": 34,
-                    "program": "tuple_types_16.ets"
-                  },
-                  "end": {
-                    "line": 19,
-                    "column": 39,
-                    "program": "tuple_types_16.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "Func0",
               "loc": {
                 "start": {
                   "line": 19,
@@ -626,24 +536,9 @@
                             "name": "t2",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "FuncTuple2",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 11,
-                                      "program": "tuple_types_16.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 21,
-                                      "program": "tuple_types_16.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "FuncTuple2",
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -702,24 +597,9 @@
                                         "name": "value",
                                         "typeAnnotation": {
                                           "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "String",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 22,
-                                                  "column": 33,
-                                                  "program": "tuple_types_16.ets"
-                                                },
-                                                "end": {
-                                                  "line": 22,
-                                                  "column": 39,
-                                                  "program": "tuple_types_16.ets"
-                                                }
-                                              }
-                                            },
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "String",
                                             "loc": {
                                               "start": {
                                                 "line": 22,
@@ -831,24 +711,9 @@
                                         "name": "value",
                                         "typeAnnotation": {
                                           "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "String",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 22,
-                                                  "column": 56,
-                                                  "program": "tuple_types_16.ets"
-                                                },
-                                                "end": {
-                                                  "line": 22,
-                                                  "column": 62,
-                                                  "program": "tuple_types_16.ets"
-                                                }
-                                              }
-                                            },
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "String",
                                             "loc": {
                                               "start": {
                                                 "line": 22,
@@ -996,24 +861,9 @@
                             "name": "t3",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "FuncTuple3",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 11,
-                                      "program": "tuple_types_16.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 21,
-                                      "program": "tuple_types_16.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "FuncTuple3",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -1072,24 +922,9 @@
                                         "name": "value",
                                         "typeAnnotation": {
                                           "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "String",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 23,
-                                                  "column": 33,
-                                                  "program": "tuple_types_16.ets"
-                                                },
-                                                "end": {
-                                                  "line": 23,
-                                                  "column": 39,
-                                                  "program": "tuple_types_16.ets"
-                                                }
-                                              }
-                                            },
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "String",
                                             "loc": {
                                               "start": {
                                                 "line": 23,
@@ -1201,24 +1036,9 @@
                                         "name": "value",
                                         "typeAnnotation": {
                                           "type": "TypeReference",
-                                          "part": {
-                                            "type": "TypeReferencePart",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "String",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 23,
-                                                  "column": 56,
-                                                  "program": "tuple_types_16.ets"
-                                                },
-                                                "end": {
-                                                  "line": 23,
-                                                  "column": 62,
-                                                  "program": "tuple_types_16.ets"
-                                                }
-                                              }
-                                            },
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "String",
                                             "loc": {
                                               "start": {
                                                 "line": 23,

@@ -368,56 +368,41 @@
                           },
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 32,
-                                    "program": "rest_parameter_01.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 34,
-                                    "program": "rest_parameter_01.ets"
-                                  }
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Array",
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 32,
+                                  "program": "rest_parameter_01.ets"
+                                },
+                                "end": {
+                                  "line": 20,
+                                  "column": 34,
+                                  "program": "rest_parameter_01.ets"
                                 }
-                              },
-                              "typeParams": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "PrimitiveType",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 29,
-                                        "program": "rest_parameter_01.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 32,
-                                        "program": "rest_parameter_01.ets"
-                                      }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "PrimitiveType",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 29,
+                                      "program": "rest_parameter_01.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 32,
+                                      "program": "rest_parameter_01.ets"
                                     }
                                   }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 29,
-                                    "program": "rest_parameter_01.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 34,
-                                    "program": "rest_parameter_01.ets"
-                                  }
                                 }
-                              },
+                              ],
                               "loc": {
                                 "start": {
                                   "line": 20,

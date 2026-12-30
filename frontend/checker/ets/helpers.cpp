@@ -751,19 +751,8 @@ static bool CheckAliasArgumentCount(Checker *checker, const ir::TSTypeAliasDecla
     return false;
 }
 
-static ir::TypeNode *ResolveTypeNodeForTypeArg(const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                               const ir::TSTypeParameterInstantiation *typeParams, size_t idx)
-{
-    if (typeParams != nullptr && typeParams->Params().size() > idx) {
-        return typeParams->Params()[idx];
-    }
-
-    return typeAliasNode->TypeParams()->Params().at(idx)->DefaultType();
-}
-
-// CC-OFFNXT(huge_cyclomatic_complexity, huge_cca_cyclomatic_complexity[C++]) solid logic
-Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParameterInstantiation *const typeParams,
-                               ir::TSTypeAliasDeclaration *const typeAliasNode)
+Type *Checker::HandleTypeAlias(ir::Identifier *name, const ir::TSTypeParameterInstantiation *typeParams,
+                               ir::TSTypeAliasDeclaration *typeAliasNode)
 {
     if (typeParams == nullptr && typeAliasNode->TypeParams() != nullptr) {
         auto const &params = typeAliasNode->TypeParams()->Params();
@@ -800,25 +789,28 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
     auto *parameters = Allocator()->New<ArenaVector<Type *>>(Allocator()->Adapter());
     std::vector<lexer::SourcePosition> positions;
 
-    for (std::size_t idx = 0U; idx < typeAliasNode->TypeParams()->Params().size(); ++idx) {
-        auto *typeAliasTypeName = typeAliasNode->TypeParams()->Params().at(idx)->Name();
-        auto *typeAliasType = typeAliasTypeName->Variable()->TsType();
-        if (typeAliasType->IsTypeParameter()) {
-            ir::TypeNode *typeNode = ResolveTypeNodeForTypeArg(typeAliasNode, typeParams, idx);
-            checker::TypeStackElement tse(this, typeNode, {{diagnostic::CYCLIC_TYPE_PARAMETER_DEFAULT}},
-                                          typeNode->Start());
-            Type *paramType = nullptr;
-            if (tse.HasTypeError()) {
-                paramType = GlobalTypeError();
-            } else {
-                paramType = checker::TypeResolver(this).Resolve(typeNode);
-            }
-
-            EmplaceSubstituted(&substitution, typeAliasType->AsTypeParameter(), paramType);
-
-            parameters->push_back(typeAliasType);
-            positions.push_back(typeNode->Start());
+    auto const &formals = typeAliasNode->TypeParams()->Params();
+    size_t const explicitCount = typeParams == nullptr ? 0U : typeParams->Params().size();
+    for (size_t idx = 0; idx < formals.size(); ++idx) {
+        auto *parameter = formals[idx]->Name()->Variable()->TsType();
+        if (!parameter->IsTypeParameter()) {
+            continue;
         }
+        bool const useDefault = idx >= explicitCount;
+        auto *node = useDefault ? formals[idx]->DefaultType() : typeParams->Params()[idx];
+        if (node == nullptr) {
+            LogError(diagnostic::MISSING_ALIAS_TYPE_ARGUMENTS, {}, name->Start());
+            return GlobalTypeError();
+        }
+        TypeStackElement tse(this, node, {{diagnostic::CYCLIC_TYPE_PARAMETER_DEFAULT}}, node->Start());
+        auto *argument = tse.HasTypeError() ? GlobalTypeError() : TypeResolver(this).Resolve(node);
+        // Defaults belong to the declaration. Explicit arguments belong to the caller.
+        if (useDefault && !substitution.empty()) {
+            argument = argument->Substitute(Relation(), &substitution);
+        }
+        EmplaceSubstituted(&substitution, parameter->AsTypeParameter(), argument);
+        parameters->push_back(parameter);
+        positions.push_back(node->Start());
     }
 
     // Validate dependent bounds with the complete substitution, after construction.
@@ -829,37 +821,21 @@ Type *Checker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypeParam
     return result;
 }
 
-Type *Checker::GetReferencedTypeFromBase([[maybe_unused]] Type *baseType, [[maybe_unused]] ir::Expression *name)
+Type *Checker::GetReferencedTypeBase(ir::Identifier *name)
 {
-    return TypeError(name, diagnostic::INVALID_TYPE_REFERENCE, name->Start());
-}
-
-Type *Checker::GetReferencedTypeBase(ir::Expression *name)
-{
-    if (name->IsTSQualifiedName()) {
-        return Analyzer().CheckNode(name);
+    if (name->Variable() == nullptr) {
+        Binder()->LookupTypeReference(name);
     }
-
-    if (name->IsMemberExpression()) {
-        return Analyzer().CheckNode(name);
-    }
-
-    if (name->IsLiteral()) {
-        return Analyzer().CheckNode(name);
-    }
-
-    ES2PANDA_ASSERT(name->IsIdentifier());
-    if (name->AsIdentifier()->Variable() == nullptr) {
-        Binder()->LookupTypeReference(name->AsIdentifier());
-    }
-
-    auto *const var = name->AsIdentifier()->Variable();
+    auto *const var = name->Variable();
     ES2PANDA_ASSERT(var != nullptr);
 
     if (var->TsType() != nullptr && var->TsType()->IsTypeError()) {
         return name->SetTsType(GlobalTypeError());
     }
 
+    if (name->IsAnnotationUsage() && var->Declaration()->IsAnnotationDecl()) {
+        return name->SetTsType(GetTypeOfVariable(var));
+    }
     return name->SetTsType(ResolveReferencedType(this, var->AsLocalVariable(), name));
 }
 
@@ -869,6 +845,9 @@ static Type *ResolveReferencedType(Checker *checker, varbinder::LocalVariable *r
         case ir::AstNodeType::TS_INTERFACE_DECLARATION:
             return checker->GetTypeFromInterfaceReference(refVar);
         case ir::AstNodeType::TS_ENUM_DECLARATION:
+            return checker->GlobalTypeError();
+        case ir::AstNodeType::IMPORT_NAMESPACE_SPECIFIER:
+            checker->LogError(diagnostic::NAMESPACE_AS_TYPE, {refVar->Name()}, name->Start());
             return checker->GlobalTypeError();
         case ir::AstNodeType::CLASS_DECLARATION:
         case ir::AstNodeType::STRUCT_DECLARATION:

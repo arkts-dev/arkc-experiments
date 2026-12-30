@@ -1269,56 +1269,41 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Array",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 36,
-                      "program": "MathCordic.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 38,
-                      "program": "MathCordic.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Array",
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 36,
+                    "program": "MathCordic.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 38,
+                    "program": "MathCordic.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "PrimitiveType",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 30,
-                          "program": "MathCordic.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 36,
-                          "program": "MathCordic.ets"
-                        }
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "PrimitiveType",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 30,
+                        "program": "MathCordic.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 36,
+                        "program": "MathCordic.ets"
                       }
                     }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 30,
-                      "program": "MathCordic.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 38,
-                      "program": "MathCordic.ets"
-                    }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 20,
@@ -6072,24 +6057,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "MathCordic",
-                                  "loc": {
-                                    "start": {
-                                      "line": 79,
-                                      "column": 15,
-                                      "program": "MathCordic.ets"
-                                    },
-                                    "end": {
-                                      "line": 79,
-                                      "column": 25,
-                                      "program": "MathCordic.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "MathCordic",
                                 "loc": {
                                   "start": {
                                     "line": 79,

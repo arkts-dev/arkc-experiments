@@ -117,23 +117,10 @@
                       "name": "value",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 18
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 24
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 18,
@@ -141,7 +128,7 @@
                             },
                             "end": {
                               "line": 18,
-                              "column": 25
+                              "column": 24
                             }
                           }
                         },
@@ -182,23 +169,10 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "ArkComponent",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 27
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 39
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "ArkComponent",
+                    "decorators": [],
                     "loc": {
                       "start": {
                         "line": 18,
@@ -206,7 +180,7 @@
                       },
                       "end": {
                         "line": 18,
-                        "column": 41
+                        "column": 39
                       }
                     }
                   },
@@ -437,23 +411,10 @@
                       "name": "value",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 22,
-                                "column": 19
-                              },
-                              "end": {
-                                "line": 22,
-                                "column": 25
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 22,
@@ -461,7 +422,7 @@
                             },
                             "end": {
                               "line": 22,
-                              "column": 26
+                              "column": 25
                             }
                           }
                         },
@@ -502,23 +463,10 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "ArkComponent",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 28
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 40
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "ArkComponent",
+                    "decorators": [],
                     "loc": {
                       "start": {
                         "line": 22,
@@ -526,7 +474,7 @@
                       },
                       "end": {
                         "line": 22,
-                        "column": 42
+                        "column": 40
                       }
                     }
                   },
@@ -757,23 +705,10 @@
                       "name": "value",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "string",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 26,
-                                "column": 18
-                              },
-                              "end": {
-                                "line": 26,
-                                "column": 24
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "string",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 26,
@@ -781,7 +716,7 @@
                             },
                             "end": {
                               "line": 26,
-                              "column": 25
+                              "column": 24
                             }
                           }
                         },
@@ -822,23 +757,10 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "ArkComponent",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 26,
-                          "column": 27
-                        },
-                        "end": {
-                          "line": 26,
-                          "column": 39
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "ArkComponent",
+                    "decorators": [],
                     "loc": {
                       "start": {
                         "line": 26,
@@ -846,7 +768,7 @@
                       },
                       "end": {
                         "line": 26,
-                        "column": 41
+                        "column": 39
                       }
                     }
                   },
@@ -1161,23 +1083,10 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "ArkComponent",
-              "decorators": [],
-              "loc": {
-                "start": {
-                  "line": 36,
-                  "column": 38
-                },
-                "end": {
-                  "line": 36,
-                  "column": 50
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "ArkComponent",
+            "decorators": [],
             "loc": {
               "start": {
                 "line": 36,
@@ -1185,7 +1094,7 @@
               },
               "end": {
                 "line": 36,
-                "column": 61
+                "column": 50
               }
             }
           },
@@ -1205,23 +1114,10 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "CustomComponent",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 36,
-                      "column": 62
-                    },
-                    "end": {
-                      "line": 36,
-                      "column": 77
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "CustomComponent",
+                "decorators": [],
                 "loc": {
                   "start": {
                     "line": 36,
@@ -1229,7 +1125,7 @@
                   },
                   "end": {
                     "line": 36,
-                    "column": 79
+                    "column": 77
                   }
                 }
               },
@@ -1413,56 +1309,30 @@
               },
               "constraint": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "ArkCommonStruct0",
-                    "decorators": [],
-                    "loc": {
-                      "start": {
-                        "line": 38,
-                        "column": 50
-                      },
-                      "end": {
-                        "line": 38,
-                        "column": 66
-                      }
+                "name": {
+                  "type": "Identifier",
+                  "name": "ArkCommonStruct0",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 38,
+                      "column": 50
+                    },
+                    "end": {
+                      "line": 38,
+                      "column": 66
                     }
-                  },
-                  "typeParams": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 38,
-                                "column": 67
-                              },
-                              "end": {
-                                "line": 38,
-                                "column": 68
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 38,
-                              "column": 67
-                            },
-                            "end": {
-                              "line": 38,
-                              "column": 70
-                            }
-                          }
-                        },
+                  }
+                },
+                "typeArguments": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
+                        "decorators": [],
                         "loc": {
                           "start": {
                             "line": 38,
@@ -1470,26 +1340,26 @@
                           },
                           "end": {
                             "line": 38,
-                            "column": 70
+                            "column": 68
                           }
                         }
-                      }
-                    ],
-                    "loc": {
-                      "start": {
-                        "line": 38,
-                        "column": 66
                       },
-                      "end": {
-                        "line": 38,
-                        "column": 70
+                      "loc": {
+                        "start": {
+                          "line": 38,
+                          "column": 67
+                        },
+                        "end": {
+                          "line": 38,
+                          "column": 70
+                        }
                       }
                     }
-                  },
+                  ],
                   "loc": {
                     "start": {
                       "line": 38,
-                      "column": 50
+                      "column": 66
                     },
                     "end": {
                       "line": 38,
@@ -1533,23 +1403,10 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "ArkStructCommon",
-              "decorators": [],
-              "loc": {
-                "start": {
-                  "line": 38,
-                  "column": 79
-                },
-                "end": {
-                  "line": 38,
-                  "column": 94
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "ArkStructCommon",
+            "decorators": [],
             "loc": {
               "start": {
                 "line": 38,
@@ -1557,7 +1414,7 @@
               },
               "end": {
                 "line": 38,
-                "column": 96
+                "column": 94
               }
             }
           },
@@ -1637,23 +1494,10 @@
                                   "name": "instance",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "S",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 39,
-                                            "column": 77
-                                          },
-                                          "end": {
-                                            "line": 39,
-                                            "column": 78
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "S",
+                                      "decorators": [],
                                       "loc": {
                                         "start": {
                                           "line": 39,
@@ -1661,7 +1505,7 @@
                                         },
                                         "end": {
                                           "line": 39,
-                                          "column": 79
+                                          "column": 78
                                         }
                                       }
                                     },
@@ -1782,23 +1626,10 @@
                         "params": [],
                         "returnType": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "S",
-                              "decorators": [],
-                              "loc": {
-                                "start": {
-                                  "line": 39,
-                                  "column": 117
-                                },
-                                "end": {
-                                  "line": 39,
-                                  "column": 118
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "S",
+                            "decorators": [],
                             "loc": {
                               "start": {
                                 "line": 39,
@@ -1806,7 +1637,7 @@
                               },
                               "end": {
                                 "line": 39,
-                                "column": 119
+                                "column": 118
                               }
                             }
                           },
@@ -1865,79 +1696,10 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Partial",
-                                "decorators": [],
-                                "loc": {
-                                  "start": {
-                                    "line": 39,
-                                    "column": 135
-                                  },
-                                  "end": {
-                                    "line": 39,
-                                    "column": 142
-                                  }
-                                }
-                              },
-                              "typeParams": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "S",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 39,
-                                            "column": 143
-                                          },
-                                          "end": {
-                                            "line": 39,
-                                            "column": 144
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 39,
-                                          "column": 143
-                                        },
-                                        "end": {
-                                          "line": 39,
-                                          "column": 145
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 39,
-                                        "column": 143
-                                      },
-                                      "end": {
-                                        "line": 39,
-                                        "column": 145
-                                      }
-                                    }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 39,
-                                    "column": 142
-                                  },
-                                  "end": {
-                                    "line": 39,
-                                    "column": 145
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Partial",
+                              "decorators": [],
                               "loc": {
                                 "start": {
                                   "line": 39,
@@ -1945,7 +1707,50 @@
                                 },
                                 "end": {
                                   "line": 39,
-                                  "column": 146
+                                  "column": 142
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "S",
+                                    "decorators": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 39,
+                                        "column": 143
+                                      },
+                                      "end": {
+                                        "line": 39,
+                                        "column": 144
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 39,
+                                      "column": 143
+                                    },
+                                    "end": {
+                                      "line": 39,
+                                      "column": 145
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 39,
+                                  "column": 142
+                                },
+                                "end": {
+                                  "line": 39,
+                                  "column": 145
                                 }
                               }
                             },
@@ -2011,23 +1816,10 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "S",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 39,
-                          "column": 148
-                        },
-                        "end": {
-                          "line": 39,
-                          "column": 149
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "S",
+                    "decorators": [],
                     "loc": {
                       "start": {
                         "line": 39,
@@ -2035,7 +1827,7 @@
                       },
                       "end": {
                         "line": 39,
-                        "column": 151
+                        "column": 149
                       }
                     }
                   },
@@ -2072,56 +1864,30 @@
                       },
                       "constraint": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "ArkCommonStruct0",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 39,
-                                "column": 35
-                              },
-                              "end": {
-                                "line": 39,
-                                "column": 51
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "ArkCommonStruct0",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 39,
+                              "column": 35
+                            },
+                            "end": {
+                              "line": 39,
+                              "column": 51
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "S",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 39,
-                                        "column": 52
-                                      },
-                                      "end": {
-                                        "line": 39,
-                                        "column": 53
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 39,
-                                      "column": 52
-                                    },
-                                    "end": {
-                                      "line": 39,
-                                      "column": 55
-                                    }
-                                  }
-                                },
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "S",
+                                "decorators": [],
                                 "loc": {
                                   "start": {
                                     "line": 39,
@@ -2129,26 +1895,26 @@
                                   },
                                   "end": {
                                     "line": 39,
-                                    "column": 55
+                                    "column": 53
                                   }
                                 }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 39,
-                                "column": 51
                               },
-                              "end": {
-                                "line": 39,
-                                "column": 55
+                              "loc": {
+                                "start": {
+                                  "line": 39,
+                                  "column": 52
+                                },
+                                "end": {
+                                  "line": 39,
+                                  "column": 55
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 39,
-                              "column": 35
+                              "column": 51
                             },
                             "end": {
                               "line": 39,
@@ -2253,23 +2019,10 @@
                                               "name": "instance",
                                               "typeAnnotation": {
                                                 "type": "TypeReference",
-                                                "part": {
-                                                  "type": "TypeReferencePart",
-                                                  "name": {
-                                                    "type": "Identifier",
-                                                    "name": "S",
-                                                    "decorators": [],
-                                                    "loc": {
-                                                      "start": {
-                                                        "line": 41,
-                                                        "column": 29
-                                                      },
-                                                      "end": {
-                                                        "line": 41,
-                                                        "column": 30
-                                                      }
-                                                    }
-                                                  },
+                                                "name": {
+                                                  "type": "Identifier",
+                                                  "name": "S",
+                                                  "decorators": [],
                                                   "loc": {
                                                     "start": {
                                                       "line": 41,
@@ -2277,7 +2030,7 @@
                                                     },
                                                     "end": {
                                                       "line": 41,
-                                                      "column": 32
+                                                      "column": 30
                                                     }
                                                   }
                                                 },
@@ -2776,23 +2529,10 @@
                                       "name": "instance",
                                       "typeAnnotation": {
                                         "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "S",
-                                            "decorators": [],
-                                            "loc": {
-                                              "start": {
-                                                "line": 39,
-                                                "column": 77
-                                              },
-                                              "end": {
-                                                "line": 39,
-                                                "column": 78
-                                              }
-                                            }
-                                          },
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "S",
+                                          "decorators": [],
                                           "loc": {
                                             "start": {
                                               "line": 39,
@@ -2800,7 +2540,7 @@
                                             },
                                             "end": {
                                               "line": 39,
-                                              "column": 79
+                                              "column": 78
                                             }
                                           }
                                         },
@@ -2921,23 +2661,10 @@
                             "params": [],
                             "returnType": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "S",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 39,
-                                      "column": 117
-                                    },
-                                    "end": {
-                                      "line": 39,
-                                      "column": 118
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "S",
+                                "decorators": [],
                                 "loc": {
                                   "start": {
                                     "line": 39,
@@ -2945,7 +2672,7 @@
                                   },
                                   "end": {
                                     "line": 39,
-                                    "column": 119
+                                    "column": 118
                                   }
                                 }
                               },
@@ -2997,23 +2724,10 @@
                     ],
                     "returnType": {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "S",
-                          "decorators": [],
-                          "loc": {
-                            "start": {
-                              "line": 39,
-                              "column": 148
-                            },
-                            "end": {
-                              "line": 39,
-                              "column": 149
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "S",
+                        "decorators": [],
                         "loc": {
                           "start": {
                             "line": 39,
@@ -3021,7 +2735,7 @@
                           },
                           "end": {
                             "line": 39,
-                            "column": 151
+                            "column": 149
                           }
                         }
                       },
@@ -3058,56 +2772,30 @@
                           },
                           "constraint": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "ArkCommonStruct0",
-                                "decorators": [],
-                                "loc": {
-                                  "start": {
-                                    "line": 39,
-                                    "column": 35
-                                  },
-                                  "end": {
-                                    "line": 39,
-                                    "column": 51
-                                  }
+                            "name": {
+                              "type": "Identifier",
+                              "name": "ArkCommonStruct0",
+                              "decorators": [],
+                              "loc": {
+                                "start": {
+                                  "line": 39,
+                                  "column": 35
+                                },
+                                "end": {
+                                  "line": 39,
+                                  "column": 51
                                 }
-                              },
-                              "typeParams": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "S",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 39,
-                                            "column": 52
-                                          },
-                                          "end": {
-                                            "line": 39,
-                                            "column": 53
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 39,
-                                          "column": 52
-                                        },
-                                        "end": {
-                                          "line": 39,
-                                          "column": 55
-                                        }
-                                      }
-                                    },
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "S",
+                                    "decorators": [],
                                     "loc": {
                                       "start": {
                                         "line": 39,
@@ -3115,26 +2803,26 @@
                                       },
                                       "end": {
                                         "line": 39,
-                                        "column": 55
+                                        "column": 53
                                       }
                                     }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 39,
-                                    "column": 51
                                   },
-                                  "end": {
-                                    "line": 39,
-                                    "column": 55
+                                  "loc": {
+                                    "start": {
+                                      "line": 39,
+                                      "column": 52
+                                    },
+                                    "end": {
+                                      "line": 39,
+                                      "column": 55
+                                    }
                                   }
                                 }
-                              },
+                              ],
                               "loc": {
                                 "start": {
                                   "line": 39,
-                                  "column": 35
+                                  "column": 51
                                 },
                                 "end": {
                                   "line": 39,
@@ -3280,23 +2968,10 @@
                               "params": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "S",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 1,
-                                          "column": 1
-                                        },
-                                        "end": {
-                                          "line": 1,
-                                          "column": 1
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "S",
+                                    "decorators": [],
                                     "loc": {
                                       "start": {
                                         "line": 1,
@@ -3468,79 +3143,10 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Partial",
-                                "decorators": [],
-                                "loc": {
-                                  "start": {
-                                    "line": 49,
-                                    "column": 48
-                                  },
-                                  "end": {
-                                    "line": 49,
-                                    "column": 55
-                                  }
-                                }
-                              },
-                              "typeParams": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "T",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 49,
-                                            "column": 56
-                                          },
-                                          "end": {
-                                            "line": 49,
-                                            "column": 57
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 49,
-                                          "column": 56
-                                        },
-                                        "end": {
-                                          "line": 49,
-                                          "column": 58
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 49,
-                                        "column": 56
-                                      },
-                                      "end": {
-                                        "line": 49,
-                                        "column": 58
-                                      }
-                                    }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 49,
-                                    "column": 55
-                                  },
-                                  "end": {
-                                    "line": 49,
-                                    "column": 58
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Partial",
+                              "decorators": [],
                               "loc": {
                                 "start": {
                                   "line": 49,
@@ -3548,7 +3154,50 @@
                                 },
                                 "end": {
                                   "line": 49,
-                                  "column": 60
+                                  "column": 55
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "T",
+                                    "decorators": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 49,
+                                        "column": 56
+                                      },
+                                      "end": {
+                                        "line": 49,
+                                        "column": 57
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 49,
+                                      "column": 56
+                                    },
+                                    "end": {
+                                      "line": 49,
+                                      "column": 58
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 49,
+                                  "column": 55
+                                },
+                                "end": {
+                                  "line": 49,
+                                  "column": 58
                                 }
                               }
                             },
@@ -3729,79 +3378,10 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Partial",
-                                "decorators": [],
-                                "loc": {
-                                  "start": {
-                                    "line": 51,
-                                    "column": 44
-                                  },
-                                  "end": {
-                                    "line": 51,
-                                    "column": 51
-                                  }
-                                }
-                              },
-                              "typeParams": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "T",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 51,
-                                            "column": 52
-                                          },
-                                          "end": {
-                                            "line": 51,
-                                            "column": 53
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 51,
-                                          "column": 52
-                                        },
-                                        "end": {
-                                          "line": 51,
-                                          "column": 54
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 51,
-                                        "column": 52
-                                      },
-                                      "end": {
-                                        "line": 51,
-                                        "column": 54
-                                      }
-                                    }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 51,
-                                    "column": 51
-                                  },
-                                  "end": {
-                                    "line": 51,
-                                    "column": 54
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Partial",
+                              "decorators": [],
                               "loc": {
                                 "start": {
                                   "line": 51,
@@ -3809,7 +3389,50 @@
                                 },
                                 "end": {
                                   "line": 51,
-                                  "column": 56
+                                  "column": 51
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "T",
+                                    "decorators": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 51,
+                                        "column": 52
+                                      },
+                                      "end": {
+                                        "line": 51,
+                                        "column": 53
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 51,
+                                      "column": 52
+                                    },
+                                    "end": {
+                                      "line": 51,
+                                      "column": 54
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 51,
+                                  "column": 51
+                                },
+                                "end": {
+                                  "line": 51,
+                                  "column": 54
                                 }
                               }
                             },
@@ -3998,23 +3621,10 @@
                                   "name": "instance",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "T",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 53,
-                                            "column": 40
-                                          },
-                                          "end": {
-                                            "line": 53,
-                                            "column": 41
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "T",
+                                      "decorators": [],
                                       "loc": {
                                         "start": {
                                           "line": 53,
@@ -4022,7 +3632,7 @@
                                         },
                                         "end": {
                                           "line": 53,
-                                          "column": 42
+                                          "column": 41
                                         }
                                       }
                                     },
@@ -4143,79 +3753,10 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Partial",
-                                "decorators": [],
-                                "loc": {
-                                  "start": {
-                                    "line": 53,
-                                    "column": 79
-                                  },
-                                  "end": {
-                                    "line": 53,
-                                    "column": 86
-                                  }
-                                }
-                              },
-                              "typeParams": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "T",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 53,
-                                            "column": 87
-                                          },
-                                          "end": {
-                                            "line": 53,
-                                            "column": 88
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 53,
-                                          "column": 87
-                                        },
-                                        "end": {
-                                          "line": 53,
-                                          "column": 89
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 53,
-                                        "column": 87
-                                      },
-                                      "end": {
-                                        "line": 53,
-                                        "column": 89
-                                      }
-                                    }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 53,
-                                    "column": 86
-                                  },
-                                  "end": {
-                                    "line": 53,
-                                    "column": 89
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Partial",
+                              "decorators": [],
                               "loc": {
                                 "start": {
                                   "line": 53,
@@ -4223,7 +3764,50 @@
                                 },
                                 "end": {
                                   "line": 53,
-                                  "column": 91
+                                  "column": 86
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "T",
+                                    "decorators": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 53,
+                                        "column": 87
+                                      },
+                                      "end": {
+                                        "line": 53,
+                                        "column": 88
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 53,
+                                      "column": 87
+                                    },
+                                    "end": {
+                                      "line": 53,
+                                      "column": 89
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 53,
+                                  "column": 86
+                                },
+                                "end": {
+                                  "line": 53,
+                                  "column": 89
                                 }
                               }
                             },
@@ -4587,23 +4171,10 @@
                                   "name": "instance",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "T",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 58,
-                                            "column": 32
-                                          },
-                                          "end": {
-                                            "line": 58,
-                                            "column": 33
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "T",
+                                      "decorators": [],
                                       "loc": {
                                         "start": {
                                           "line": 58,
@@ -4611,7 +4182,7 @@
                                         },
                                         "end": {
                                           "line": 58,
-                                          "column": 34
+                                          "column": 33
                                         }
                                       }
                                     },
@@ -4921,79 +4492,10 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "ArkCommonStruct0",
-              "decorators": [],
-              "loc": {
-                "start": {
-                  "line": 61,
-                  "column": 22
-                },
-                "end": {
-                  "line": 61,
-                  "column": 38
-                }
-              }
-            },
-            "typeParams": {
-              "type": "TSTypeParameterInstantiation",
-              "params": [
-                {
-                  "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Column",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 61,
-                          "column": 39
-                        },
-                        "end": {
-                          "line": 61,
-                          "column": 45
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 61,
-                        "column": 39
-                      },
-                      "end": {
-                        "line": 61,
-                        "column": 46
-                      }
-                    }
-                  },
-                  "loc": {
-                    "start": {
-                      "line": 61,
-                      "column": 39
-                    },
-                    "end": {
-                      "line": 61,
-                      "column": 46
-                    }
-                  }
-                }
-              ],
-              "loc": {
-                "start": {
-                  "line": 61,
-                  "column": 38
-                },
-                "end": {
-                  "line": 61,
-                  "column": 46
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "ArkCommonStruct0",
+            "decorators": [],
             "loc": {
               "start": {
                 "line": 61,
@@ -5001,7 +4503,50 @@
               },
               "end": {
                 "line": 61,
-                "column": 48
+                "column": 38
+              }
+            }
+          },
+          "typeArguments": {
+            "type": "TSTypeParameterInstantiation",
+            "params": [
+              {
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Column",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 61,
+                      "column": 39
+                    },
+                    "end": {
+                      "line": 61,
+                      "column": 45
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 61,
+                    "column": 39
+                  },
+                  "end": {
+                    "line": 61,
+                    "column": 46
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 61,
+                "column": 38
+              },
+              "end": {
+                "line": 61,
+                "column": 46
               }
             }
           },
@@ -5248,79 +4793,10 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "ArkCommonStruct0",
-              "decorators": [],
-              "loc": {
-                "start": {
-                  "line": 65,
-                  "column": 36
-                },
-                "end": {
-                  "line": 65,
-                  "column": 52
-                }
-              }
-            },
-            "typeParams": {
-              "type": "TSTypeParameterInstantiation",
-              "params": [
-                {
-                  "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "ArkMyStructComponent",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 65,
-                          "column": 53
-                        },
-                        "end": {
-                          "line": 65,
-                          "column": 73
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 65,
-                        "column": 53
-                      },
-                      "end": {
-                        "line": 65,
-                        "column": 74
-                      }
-                    }
-                  },
-                  "loc": {
-                    "start": {
-                      "line": 65,
-                      "column": 53
-                    },
-                    "end": {
-                      "line": 65,
-                      "column": 74
-                    }
-                  }
-                }
-              ],
-              "loc": {
-                "start": {
-                  "line": 65,
-                  "column": 52
-                },
-                "end": {
-                  "line": 65,
-                  "column": 74
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "ArkCommonStruct0",
+            "decorators": [],
             "loc": {
               "start": {
                 "line": 65,
@@ -5328,7 +4804,50 @@
               },
               "end": {
                 "line": 65,
-                "column": 76
+                "column": 52
+              }
+            }
+          },
+          "typeArguments": {
+            "type": "TSTypeParameterInstantiation",
+            "params": [
+              {
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "ArkMyStructComponent",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 65,
+                      "column": 53
+                    },
+                    "end": {
+                      "line": 65,
+                      "column": 73
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 65,
+                    "column": 53
+                  },
+                  "end": {
+                    "line": 65,
+                    "column": 74
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 65,
+                "column": 52
+              },
+              "end": {
+                "line": 65,
+                "column": 74
               }
             }
           },
@@ -5400,79 +4919,10 @@
                         "types": [
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Partial",
-                                "decorators": [],
-                                "loc": {
-                                  "start": {
-                                    "line": 66,
-                                    "column": 38
-                                  },
-                                  "end": {
-                                    "line": 66,
-                                    "column": 45
-                                  }
-                                }
-                              },
-                              "typeParams": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "ArkMyStructComponent",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 66,
-                                            "column": 46
-                                          },
-                                          "end": {
-                                            "line": 66,
-                                            "column": 66
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 66,
-                                          "column": 46
-                                        },
-                                        "end": {
-                                          "line": 66,
-                                          "column": 67
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 66,
-                                        "column": 46
-                                      },
-                                      "end": {
-                                        "line": 66,
-                                        "column": 67
-                                      }
-                                    }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 66,
-                                    "column": 45
-                                  },
-                                  "end": {
-                                    "line": 66,
-                                    "column": 67
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Partial",
+                              "decorators": [],
                               "loc": {
                                 "start": {
                                   "line": 66,
@@ -5480,7 +4930,50 @@
                                 },
                                 "end": {
                                   "line": 66,
-                                  "column": 69
+                                  "column": 45
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "ArkMyStructComponent",
+                                    "decorators": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 66,
+                                        "column": 46
+                                      },
+                                      "end": {
+                                        "line": 66,
+                                        "column": 66
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 66,
+                                      "column": 46
+                                    },
+                                    "end": {
+                                      "line": 66,
+                                      "column": 67
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 66,
+                                  "column": 45
+                                },
+                                "end": {
+                                  "line": 66,
+                                  "column": 67
                                 }
                               }
                             },
@@ -5669,23 +5162,10 @@
                                   "name": "instance",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "ArkMyStructComponent",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 67,
-                                            "column": 32
-                                          },
-                                          "end": {
-                                            "line": 67,
-                                            "column": 52
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "ArkMyStructComponent",
+                                      "decorators": [],
                                       "loc": {
                                         "start": {
                                           "line": 67,
@@ -5693,7 +5173,7 @@
                                         },
                                         "end": {
                                           "line": 67,
-                                          "column": 53
+                                          "column": 52
                                         }
                                       }
                                     },
@@ -6010,56 +5490,30 @@
               },
               "constraint": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "A",
-                    "decorators": [],
-                    "loc": {
-                      "start": {
-                        "line": 70,
-                        "column": 19
-                      },
-                      "end": {
-                        "line": 70,
-                        "column": 20
-                      }
+                "name": {
+                  "type": "Identifier",
+                  "name": "A",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 70,
+                      "column": 19
+                    },
+                    "end": {
+                      "line": 70,
+                      "column": 20
                     }
-                  },
-                  "typeParams": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 70,
-                                "column": 21
-                              },
-                              "end": {
-                                "line": 70,
-                                "column": 22
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 70,
-                              "column": 21
-                            },
-                            "end": {
-                              "line": 70,
-                              "column": 24
-                            }
-                          }
-                        },
+                  }
+                },
+                "typeArguments": {
+                  "type": "TSTypeParameterInstantiation",
+                  "params": [
+                    {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
+                        "decorators": [],
                         "loc": {
                           "start": {
                             "line": 70,
@@ -6067,26 +5521,26 @@
                           },
                           "end": {
                             "line": 70,
-                            "column": 24
+                            "column": 22
                           }
                         }
-                      }
-                    ],
-                    "loc": {
-                      "start": {
-                        "line": 70,
-                        "column": 20
                       },
-                      "end": {
-                        "line": 70,
-                        "column": 24
+                      "loc": {
+                        "start": {
+                          "line": 70,
+                          "column": 21
+                        },
+                        "end": {
+                          "line": 70,
+                          "column": 24
+                        }
                       }
                     }
-                  },
+                  ],
                   "loc": {
                     "start": {
                       "line": 70,
-                      "column": 19
+                      "column": 20
                     },
                     "end": {
                       "line": 70,
@@ -6156,23 +5610,10 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "T",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 71,
-                      "column": 10
-                    },
-                    "end": {
-                      "line": 71,
-                      "column": 11
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "T",
+                "decorators": [],
                 "loc": {
                   "start": {
                     "line": 71,
@@ -6180,7 +5621,7 @@
                   },
                   "end": {
                     "line": 71,
-                    "column": 12
+                    "column": 11
                   }
                 }
               },
@@ -6260,23 +5701,10 @@
                       "name": "a0",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 72,
-                                "column": 21
-                              },
-                              "end": {
-                                "line": 72,
-                                "column": 22
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 72,
@@ -6284,7 +5712,7 @@
                             },
                             "end": {
                               "line": 72,
-                              "column": 23
+                              "column": 22
                             }
                           }
                         },
@@ -6510,23 +5938,10 @@
                       "name": "sVar",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "S",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 75,
-                                "column": 31
-                              },
-                              "end": {
-                                "line": 75,
-                                "column": 32
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "S",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 75,
@@ -6534,7 +5949,7 @@
                             },
                             "end": {
                               "line": 75,
-                              "column": 33
+                              "column": 32
                             }
                           }
                         },
@@ -6579,79 +5994,10 @@
                       "name": "initializers",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Partial",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 75,
-                                "column": 48
-                              },
-                              "end": {
-                                "line": 75,
-                                "column": 55
-                              }
-                            }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "S",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 75,
-                                        "column": 56
-                                      },
-                                      "end": {
-                                        "line": 75,
-                                        "column": 57
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 75,
-                                      "column": 56
-                                    },
-                                    "end": {
-                                      "line": 75,
-                                      "column": 58
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 75,
-                                    "column": 56
-                                  },
-                                  "end": {
-                                    "line": 75,
-                                    "column": 58
-                                  }
-                                }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 75,
-                                "column": 55
-                              },
-                              "end": {
-                                "line": 75,
-                                "column": 58
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Partial",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 75,
@@ -6659,7 +6005,50 @@
                             },
                             "end": {
                               "line": 75,
-                              "column": 59
+                              "column": 55
+                            }
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "S",
+                                "decorators": [],
+                                "loc": {
+                                  "start": {
+                                    "line": 75,
+                                    "column": 56
+                                  },
+                                  "end": {
+                                    "line": 75,
+                                    "column": 57
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 75,
+                                  "column": 56
+                                },
+                                "end": {
+                                  "line": 75,
+                                  "column": 58
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 75,
+                              "column": 55
+                            },
+                            "end": {
+                              "line": 75,
+                              "column": 58
                             }
                           }
                         },
@@ -6733,56 +6122,30 @@
                       },
                       "constraint": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "A",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 75,
-                                "column": 19
-                              },
-                              "end": {
-                                "line": 75,
-                                "column": 20
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "A",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 75,
+                              "column": 19
+                            },
+                            "end": {
+                              "line": 75,
+                              "column": 20
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "S",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 75,
-                                        "column": 21
-                                      },
-                                      "end": {
-                                        "line": 75,
-                                        "column": 22
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 75,
-                                      "column": 21
-                                    },
-                                    "end": {
-                                      "line": 75,
-                                      "column": 24
-                                    }
-                                  }
-                                },
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "S",
+                                "decorators": [],
                                 "loc": {
                                   "start": {
                                     "line": 75,
@@ -6790,26 +6153,26 @@
                                   },
                                   "end": {
                                     "line": 75,
-                                    "column": 24
+                                    "column": 22
                                   }
                                 }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 75,
-                                "column": 20
                               },
-                              "end": {
-                                "line": 75,
-                                "column": 24
+                              "loc": {
+                                "start": {
+                                  "line": 75,
+                                  "column": 21
+                                },
+                                "end": {
+                                  "line": 75,
+                                  "column": 24
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 75,
-                              "column": 19
+                              "column": 20
                             },
                             "end": {
                               "line": 75,
@@ -7129,79 +6492,10 @@
                       "name": "initializers",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Partial",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 79,
-                                "column": 23
-                              },
-                              "end": {
-                                "line": 79,
-                                "column": 30
-                              }
-                            }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "T",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 79,
-                                        "column": 31
-                                      },
-                                      "end": {
-                                        "line": 79,
-                                        "column": 32
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 79,
-                                      "column": 31
-                                    },
-                                    "end": {
-                                      "line": 79,
-                                      "column": 33
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 79,
-                                    "column": 31
-                                  },
-                                  "end": {
-                                    "line": 79,
-                                    "column": 33
-                                  }
-                                }
-                              }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 79,
-                                "column": 30
-                              },
-                              "end": {
-                                "line": 79,
-                                "column": 33
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Partial",
+                          "decorators": [],
                           "loc": {
                             "start": {
                               "line": 79,
@@ -7209,7 +6503,50 @@
                             },
                             "end": {
                               "line": 79,
-                              "column": 34
+                              "column": 30
+                            }
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "T",
+                                "decorators": [],
+                                "loc": {
+                                  "start": {
+                                    "line": 79,
+                                    "column": 31
+                                  },
+                                  "end": {
+                                    "line": 79,
+                                    "column": 32
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 79,
+                                  "column": 31
+                                },
+                                "end": {
+                                  "line": 79,
+                                  "column": 33
+                                }
+                              }
+                            }
+                          ],
+                          "loc": {
+                            "start": {
+                              "line": 79,
+                              "column": 30
+                            },
+                            "end": {
+                              "line": 79,
+                              "column": 33
                             }
                           }
                         },
@@ -7597,23 +6934,10 @@
                         "params": [],
                         "returnType": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Value",
-                              "decorators": [],
-                              "loc": {
-                                "start": {
-                                  "line": 32,
-                                  "column": 38
-                                },
-                                "end": {
-                                  "line": 32,
-                                  "column": 43
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Value",
+                            "decorators": [],
                             "loc": {
                               "start": {
                                 "line": 32,
@@ -7621,7 +6945,7 @@
                               },
                               "end": {
                                 "line": 32,
-                                "column": 44
+                                "column": 43
                               }
                             }
                           },
@@ -7673,23 +6997,10 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Value",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 32,
-                          "column": 46
-                        },
-                        "end": {
-                          "line": 32,
-                          "column": 51
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Value",
+                    "decorators": [],
                     "loc": {
                       "start": {
                         "line": 32,
@@ -7697,7 +7008,7 @@
                       },
                       "end": {
                         "line": 32,
-                        "column": 53
+                        "column": 51
                       }
                     }
                   },

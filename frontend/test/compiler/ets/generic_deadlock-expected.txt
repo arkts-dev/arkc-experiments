@@ -72,24 +72,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "T",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 31,
-                          "program": "generic_deadlock.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 32,
-                          "program": "generic_deadlock.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "T",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -227,24 +212,9 @@
                           "params": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 24,
-                                      "program": "generic_deadlock.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 25,
-                                      "program": "generic_deadlock.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "T",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -414,24 +384,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "T",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 31,
-                          "program": "generic_deadlock.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 32,
-                          "program": "generic_deadlock.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "T",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -569,24 +524,9 @@
                           "params": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 24,
-                                      "program": "generic_deadlock.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 25,
-                                      "program": "generic_deadlock.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "T",
                                 "loc": {
                                   "start": {
                                     "line": 21,
@@ -983,24 +923,9 @@
                           "params": [
                             {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Int",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 13,
-                                      "program": "generic_deadlock.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 16,
-                                      "program": "generic_deadlock.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Int",
                                 "loc": {
                                   "start": {
                                     "line": 26,

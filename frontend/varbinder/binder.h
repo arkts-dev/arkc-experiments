@@ -62,7 +62,6 @@ class AnnotationUsage;
 class StringLiteral;
 class ReExportDeclaration;
 class TSEnumDeclaration;
-class TSQualifiedName;
 class ClassElement;
 class ImportSpecifier;
 class NewClassInstanceExpression;
@@ -191,7 +190,6 @@ public:
     inline static constexpr std::string_view const LEXICAL_MANDATORY_PARAM_THIS = "!t";
 
     inline static constexpr std::string_view const MAIN = "main";
-    inline static constexpr std::string_view const STAR_IMPORT = "*";
 
     void ResolveReferenceDoWhileHelper(ir::AstNode *childNode);
     void ResolveReferenceWhileHelper(ir::AstNode *childNode);

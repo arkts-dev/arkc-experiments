@@ -25,7 +25,6 @@
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/callExpression.h"
@@ -283,7 +282,7 @@ public:
             auto *reference = node->AsTypeReference();
             auto *type = reference->TsType();
             if (!reference->Parent()->IsAnnotationUsage() && type != nullptr && type->IsObjectType()) {
-                auto *name = reference->Part()->GetIdent();
+                auto *name = reference->TargetName();
                 auto *decl = type->AsObjectType()->GetDeclNode();
                 auto *binding = name->Variable();
                 if (binding == nullptr || binding->Declaration()->Node() != decl) {

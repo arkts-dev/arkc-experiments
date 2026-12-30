@@ -72,24 +72,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "A",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 13,
-                          "program": "returnNullableFromMethod.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 14,
-                          "program": "returnNullableFromMethod.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "A",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -132,24 +117,9 @@
                               "types": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "A",
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 18,
-                                          "program": "returnNullableFromMethod.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 19,
-                                          "program": "returnNullableFromMethod.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "A",
                                     "loc": {
                                       "start": {
                                         "line": 18,
@@ -222,24 +192,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 33,
-                                      "program": "returnNullableFromMethod.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 34,
-                                      "program": "returnNullableFromMethod.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 18,

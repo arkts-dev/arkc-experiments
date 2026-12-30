@@ -200,24 +200,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "B",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 20,
-                      "program": "import_type.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 21,
-                      "program": "import_type.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "B",
                 "loc": {
                   "start": {
                     "line": 19,
@@ -432,24 +417,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "A",
-                    "loc": {
-                      "start": {
-                        "line": 18,
-                        "column": 13,
-                        "program": "import_type.ets"
-                      },
-                      "end": {
-                        "line": 18,
-                        "column": 14,
-                        "program": "import_type.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "A",
                   "loc": {
                     "start": {
                       "line": 18,
@@ -532,24 +502,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "C",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 13,
-                        "program": "import_type.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 14,
-                        "program": "import_type.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "C",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -632,24 +587,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "D",
-                    "loc": {
-                      "start": {
-                        "line": 21,
-                        "column": 13,
-                        "program": "import_type.ets"
-                      },
-                      "end": {
-                        "line": 21,
-                        "column": 14,
-                        "program": "import_type.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "D",
                   "loc": {
                     "start": {
                       "line": 21,

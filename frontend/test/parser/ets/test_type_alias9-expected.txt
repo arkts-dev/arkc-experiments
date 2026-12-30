@@ -67,66 +67,48 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "Array",
-            "loc": {
-              "start": {
-                "line": 17,
-                "column": 23,
-                "program": "test_type_alias9.ets"
-              },
-              "end": {
-                "line": 17,
-                "column": 25,
-                "program": "test_type_alias9.ets"
-              }
+        "name": {
+          "type": "Identifier",
+          "name": "Array",
+          "loc": {
+            "start": {
+              "line": 17,
+              "column": 23,
+              "program": "test_type_alias9.ets"
+            },
+            "end": {
+              "line": 17,
+              "column": 25,
+              "program": "test_type_alias9.ets"
             }
-          },
-          "typeParams": {
-            "type": "TSTypeParameterInstantiation",
-            "params": [
-              {
-                "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Array",
-                    "loc": {
-                      "start": {
-                        "line": 17,
-                        "column": 21,
-                        "program": "test_type_alias9.ets"
-                      },
-                      "end": {
-                        "line": 17,
-                        "column": 23,
-                        "program": "test_type_alias9.ets"
-                      }
-                    }
+          }
+        },
+        "typeArguments": {
+          "type": "TSTypeParameterInstantiation",
+          "params": [
+            {
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "Array",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 21,
+                    "program": "test_type_alias9.ets"
                   },
-                  "typeParams": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "PrimitiveType",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 15,
-                            "program": "test_type_alias9.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 21,
-                            "program": "test_type_alias9.ets"
-                          }
-                        }
-                      }
-                    ],
+                  "end": {
+                    "line": 17,
+                    "column": 23,
+                    "program": "test_type_alias9.ets"
+                  }
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "PrimitiveType",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -135,24 +117,12 @@
                       },
                       "end": {
                         "line": 17,
-                        "column": 23,
+                        "column": 21,
                         "program": "test_type_alias9.ets"
                       }
                     }
-                  },
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 15,
-                      "program": "test_type_alias9.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 23,
-                      "program": "test_type_alias9.ets"
-                    }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 17,
@@ -165,21 +135,21 @@
                     "program": "test_type_alias9.ets"
                   }
                 }
-              }
-            ],
-            "loc": {
-              "start": {
-                "line": 17,
-                "column": 15,
-                "program": "test_type_alias9.ets"
               },
-              "end": {
-                "line": 17,
-                "column": 25,
-                "program": "test_type_alias9.ets"
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 15,
+                  "program": "test_type_alias9.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 23,
+                  "program": "test_type_alias9.ets"
+                }
               }
             }
-          },
+          ],
           "loc": {
             "start": {
               "line": 17,
@@ -267,24 +237,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "x",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 10,
-                      "program": "test_type_alias9.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 11,
-                      "program": "test_type_alias9.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "x",
                 "loc": {
                   "start": {
                     "line": 19,
@@ -351,24 +306,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Matrix",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 8,
-                      "program": "test_type_alias9.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 14,
-                      "program": "test_type_alias9.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Matrix",
                 "loc": {
                   "start": {
                     "line": 20,

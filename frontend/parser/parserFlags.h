@@ -54,7 +54,6 @@ enum class ExpressionParseFlags : uint32_t {
     POTENTIALLY_IN_PATTERN = 1U << 7U,
     OBJECT_PATTERN = 1U << 8U,
     IN_REST = 1U << 9U,
-    IMPORT = 1U << 10U,
     IN_FOR = 1U << 12U,
     POTENTIAL_NEW_ARRAY = 1U << 14U
 };

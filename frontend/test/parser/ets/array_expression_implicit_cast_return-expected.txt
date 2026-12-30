@@ -72,60 +72,30 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Array",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 23,
-                          "program": "array_expression_implicit_cast_return.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 25,
-                          "program": "array_expression_implicit_cast_return.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Array",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 23,
+                        "program": "array_expression_implicit_cast_return.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 25,
+                        "program": "array_expression_implicit_cast_return.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Double",
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 17,
-                                  "program": "array_expression_implicit_cast_return.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 23,
-                                  "program": "array_expression_implicit_cast_return.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 17,
-                                "program": "array_expression_implicit_cast_return.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 23,
-                                "program": "array_expression_implicit_cast_return.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Double",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -138,21 +108,21 @@
                               "program": "array_expression_implicit_cast_return.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 17,
-                          "program": "array_expression_implicit_cast_return.ets"
                         },
-                        "end": {
-                          "line": 16,
-                          "column": 25,
-                          "program": "array_expression_implicit_cast_return.ets"
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 17,
+                            "program": "array_expression_implicit_cast_return.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 23,
+                            "program": "array_expression_implicit_cast_return.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 16,

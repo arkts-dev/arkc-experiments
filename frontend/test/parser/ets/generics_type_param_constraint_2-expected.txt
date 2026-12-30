@@ -59,60 +59,30 @@
             },
             "constraint": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Comparable",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 24,
-                      "program": "generics_type_param_constraint_2.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 34,
-                      "program": "generics_type_param_constraint_2.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Comparable",
+                "loc": {
+                  "start": {
+                    "line": 17,
+                    "column": 24,
+                    "program": "generics_type_param_constraint_2.ets"
+                  },
+                  "end": {
+                    "line": 17,
+                    "column": 34,
+                    "program": "generics_type_param_constraint_2.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "K",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 35,
-                              "program": "generics_type_param_constraint_2.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 36,
-                              "program": "generics_type_param_constraint_2.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 35,
-                            "program": "generics_type_param_constraint_2.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 36,
-                            "program": "generics_type_param_constraint_2.ets"
-                          }
-                        }
-                      },
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "K",
                       "loc": {
                         "start": {
                           "line": 17,
@@ -125,25 +95,25 @@
                           "program": "generics_type_param_constraint_2.ets"
                         }
                       }
-                    }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 34,
-                      "program": "generics_type_param_constraint_2.ets"
                     },
-                    "end": {
-                      "line": 17,
-                      "column": 38,
-                      "program": "generics_type_param_constraint_2.ets"
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 35,
+                        "program": "generics_type_param_constraint_2.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 36,
+                        "program": "generics_type_param_constraint_2.ets"
+                      }
                     }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 17,
-                    "column": 24,
+                    "column": 34,
                     "program": "generics_type_param_constraint_2.ets"
                   },
                   "end": {

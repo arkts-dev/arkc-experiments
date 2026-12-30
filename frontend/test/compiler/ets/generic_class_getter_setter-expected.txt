@@ -120,24 +120,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "number",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 17,
-                          "program": "generic_class_getter_setter.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 23,
-                          "program": "generic_class_getter_setter.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "number",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -293,24 +278,9 @@
                           "name": "a0",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "number",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 18,
-                                    "program": "generic_class_getter_setter.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 24,
-                                    "program": "generic_class_getter_setter.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -660,24 +630,9 @@
                             "name": "memb",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 15,
-                                      "program": "generic_class_getter_setter.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 21,
-                                      "program": "generic_class_getter_setter.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "number",
                                 "loc": {
                                   "start": {
                                     "line": 22,
@@ -723,60 +678,30 @@
                               "type": "NewClassInstanceExpression",
                               "typeReference": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A",
-                                    "loc": {
-                                      "start": {
-                                        "line": 22,
-                                        "column": 28,
-                                        "program": "generic_class_getter_setter.ets"
-                                      },
-                                      "end": {
-                                        "line": 22,
-                                        "column": 29,
-                                        "program": "generic_class_getter_setter.ets"
-                                      }
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 28,
+                                      "program": "generic_class_getter_setter.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 29,
+                                      "program": "generic_class_getter_setter.ets"
                                     }
-                                  },
-                                  "typeParams": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Object",
-                                            "loc": {
-                                              "start": {
-                                                "line": 22,
-                                                "column": 30,
-                                                "program": "generic_class_getter_setter.ets"
-                                              },
-                                              "end": {
-                                                "line": 22,
-                                                "column": 36,
-                                                "program": "generic_class_getter_setter.ets"
-                                              }
-                                            }
-                                          },
-                                          "loc": {
-                                            "start": {
-                                              "line": 22,
-                                              "column": 30,
-                                              "program": "generic_class_getter_setter.ets"
-                                            },
-                                            "end": {
-                                              "line": 22,
-                                              "column": 36,
-                                              "program": "generic_class_getter_setter.ets"
-                                            }
-                                          }
-                                        },
+                                  }
+                                },
+                                "typeArguments": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Object",
                                         "loc": {
                                           "start": {
                                             "line": 22,
@@ -789,25 +714,25 @@
                                             "program": "generic_class_getter_setter.ets"
                                           }
                                         }
-                                      }
-                                    ],
-                                    "loc": {
-                                      "start": {
-                                        "line": 22,
-                                        "column": 29,
-                                        "program": "generic_class_getter_setter.ets"
                                       },
-                                      "end": {
-                                        "line": 22,
-                                        "column": 37,
-                                        "program": "generic_class_getter_setter.ets"
+                                      "loc": {
+                                        "start": {
+                                          "line": 22,
+                                          "column": 30,
+                                          "program": "generic_class_getter_setter.ets"
+                                        },
+                                        "end": {
+                                          "line": 22,
+                                          "column": 36,
+                                          "program": "generic_class_getter_setter.ets"
+                                        }
                                       }
                                     }
-                                  },
+                                  ],
                                   "loc": {
                                     "start": {
                                       "line": 22,
-                                      "column": 28,
+                                      "column": 29,
                                       "program": "generic_class_getter_setter.ets"
                                     },
                                     "end": {

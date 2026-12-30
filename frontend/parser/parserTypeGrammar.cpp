@@ -41,7 +41,6 @@
 #include "ir/ts/tsInterfaceHeritage.h"
 #include "ir/ts/tsModuleBlock.h"
 #include "ir/ts/tsModuleDeclaration.h"
-#include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeAssertion.h"
 #include "ir/ts/tsTypeParameter.h"
@@ -513,69 +512,6 @@ bool Parser::CheckClassElementInterfaceBody(ir::AstNode *property, ArenaVector<i
     }
 
     return true;
-}
-
-ir::Expression *Parser::ParseQualifiedName(ExpressionParseFlags flags)
-{
-    ir::Expression *expr = nullptr;
-
-    switch (Lexer()->GetToken().Type()) {
-        case lexer::TokenType::LITERAL_IDENT:
-            expr = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-            ES2PANDA_ASSERT(expr != nullptr);
-            expr->SetRange(Lexer()->GetToken().Loc());
-            Lexer()->NextToken();
-            break;
-        default:
-            LogError(diagnostic::EXPECTED_NAME, {"type"});
-            return AllocBrokenExpression(Lexer()->GetToken().Loc());
-    }
-
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD) {
-        expr = ParseQualifiedReference(expr, flags);
-    }
-
-    return expr;
-}
-
-ir::Expression *Parser::ParseQualifiedReference(ir::Expression *typeName, ExpressionParseFlags flags)
-{
-    lexer::SourcePosition startLoc = typeName->Start();
-    lexer::SourcePosition endLoc = typeName->End();
-
-    do {
-        Lexer()->NextToken();  // eat '.'
-
-        ir::Identifier *propName {};
-        if ((flags & ExpressionParseFlags::IMPORT) != 0 &&
-            Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-            Lexer()->NextToken();  // eat '*'
-            propName = AllocNode<ir::Identifier>(varbinder::Binder::STAR_IMPORT, Allocator());
-        } else if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-            LogError(diagnostic::EXPECTED_NAME, {"qualified"});
-            propName = AllocBrokenExpression(Lexer()->GetToken().Loc());
-        } else {
-            propName = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-        }
-
-        if (propName == nullptr) {
-            return AllocBrokenExpression(Lexer()->GetToken().Loc());
-        }
-        propName->SetRange(Lexer()->GetToken().Loc());
-
-        typeName = AllocNode<ir::TSQualifiedName>(typeName, propName, Allocator());
-        ES2PANDA_ASSERT(typeName != nullptr);
-        endLoc = propName->End();
-        typeName->SetRange({typeName->AsTSQualifiedName()->Left()->Start(), endLoc});
-
-        if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-            Lexer()->NextToken();
-        }
-    } while (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD);
-
-    typeName->SetRange({startLoc, endLoc});
-
-    return typeName;
 }
 
 //  Auxiliary method to reduce the size of functions.

@@ -259,24 +259,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Callback",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 22,
-                      "program": "test-type-alias-call8.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 30,
-                      "program": "test-type-alias-call8.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Callback",
                 "loc": {
                   "start": {
                     "line": 19,

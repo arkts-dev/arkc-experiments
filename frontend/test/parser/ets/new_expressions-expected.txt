@@ -265,24 +265,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Base",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 15,
-                                      "program": "new_expressions.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 19,
-                                      "program": "new_expressions.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Base",
                                 "loc": {
                                   "start": {
                                     "line": 25,

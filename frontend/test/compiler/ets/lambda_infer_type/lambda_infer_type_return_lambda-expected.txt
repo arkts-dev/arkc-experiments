@@ -353,24 +353,9 @@
                                 "params": [],
                                 "returnType": {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 23,
-                                          "column": 32,
-                                          "program": "lambda_infer_type_return_lambda.ets"
-                                        },
-                                        "end": {
-                                          "line": 23,
-                                          "column": 35,
-                                          "program": "lambda_infer_type_return_lambda.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Int",
                                     "loc": {
                                       "start": {
                                         "line": 23,

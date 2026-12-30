@@ -99,24 +99,9 @@
                               "type": "NewClassInstanceExpression",
                               "typeReference": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Error",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 15,
-                                        "program": "throwInTryStatement.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 20,
-                                        "program": "throwInTryStatement.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Error",
                                   "loc": {
                                     "start": {
                                       "line": 18,

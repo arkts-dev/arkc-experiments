@@ -35,7 +35,6 @@
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/assignmentExpression.h"
@@ -92,8 +91,7 @@ namespace {
 [[nodiscard]] static ir::TypeReference *MakeTypeReference(public_lib::Context *ctx, const util::StringView &name)
 {
     auto *const ident = ctx->AllocNode<ir::Identifier>(name, ctx->Allocator());
-    auto *const referencePart = ctx->AllocNode<ir::TypeReferencePart>(ident, ctx->Allocator());
-    return ctx->AllocNode<ir::TypeReference>(referencePart, ctx->Allocator());
+    return ctx->AllocNode<ir::TypeReference>(ident, nullptr, ctx->Allocator());
 }
 
 static ir::MethodDefinition *MakeMethodDef(public_lib::Context *ctx, ir::ClassDefinition *enumClass,

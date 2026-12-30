@@ -167,24 +167,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "string",
-                  "loc": {
-                    "start": {
-                      "line": 18,
-                      "column": 10,
-                      "program": "selective_export_with_alias.ets"
-                    },
-                    "end": {
-                      "line": 18,
-                      "column": 16,
-                      "program": "selective_export_with_alias.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "string",
                 "loc": {
                   "start": {
                     "line": 18,

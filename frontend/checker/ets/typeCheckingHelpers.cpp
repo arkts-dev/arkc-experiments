@@ -46,7 +46,6 @@
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -60,7 +59,6 @@
 #include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/ts/tsEnumMember.h"
-#include "ir/ts/tsQualifiedName.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterDeclaration.h"
@@ -82,11 +80,6 @@
 #include <vector>
 
 namespace ark::es2panda::checker {
-
-static bool IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                        std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
-static bool CheckTypeReferencePartRecursion(ir::TypeReferencePart *part,
-                                            std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
 
 static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAnnotation);
 static bool CheckAmbientAnnotationFieldInitializerValue(Checker *checker, ir::Expression *init,
@@ -397,99 +390,67 @@ Type *Checker::GuaranteedTypeForUncheckedCallReturn(Signature const *sig)
     return GuaranteedTypeForUncheckedCast(baseSig->ReturnType(), sig->ReturnType());
 }
 
-static bool CheckTypeParamsRecursion(ir::TSTypeParameterInstantiation *typeParams,
-                                     std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
-{
-    bool allowed = true;
-    for (auto *typeParam : typeParams->Params()) {
-        if (typeParam->IsTypeReference()) {
-            allowed &= CheckTypeReferencePartRecursion(typeParam->AsTypeReference()->Part(), typeAliases);
+// Only an array or a nominal generic application breaks an alias cycle.
+// Follow transparent aliases when a second use reaches an alias still under
+// construction. At that point its qualified selectors have real bindings.
+class AliasCycleCheck final {
+public:
+    bool Allows(const ir::TSTypeAliasDeclaration *alias)
+    {
+        auto [it, inserted] = completed_.try_emplace(alias, false);
+        if (!inserted) {
+            return it->second;
         }
+        // References to entries survive a rehash during the recursive check.
+        bool &complete = it->second;
+        complete = Check(alias->TypeAnnotation());
+        return complete;
     }
-    return allowed;
-}
 
-static bool CheckTypeReferencePartRecursion(ir::TypeReferencePart *part,
-                                            std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
-{
-    if (!part->Name()->IsIdentifier() && !part->Name()->IsTSQualifiedName()) {
-        return false;
-    }
-    auto *var = part->Name()->IsIdentifier() ? part->Name()->Variable()
-                                             : part->Name()->AsTSQualifiedName()->Right()->Variable();
-    if (part->Name()->Variable() == nullptr) {
+private:
+    bool Check(const ir::TypeNode *node)
+    {
+        if (node == nullptr) {
+            return true;
+        }
+        if (node->IsTypeReference()) {
+            auto *reference = node->AsTypeReference();
+            auto *variable = reference->TargetName()->Variable();
+            if (variable == nullptr || !variable->Declaration()->IsTypeAliasDecl()) {
+                return true;
+            }
+            if (!Allows(variable->Declaration()->Node()->AsTSTypeAliasDeclaration())) {
+                return false;
+            }
+            auto *arguments = reference->TypeArguments();
+            return arguments == nullptr || CheckAll(arguments->Params());
+        }
+        if (node->IsUnionType()) {
+            return CheckAll(node->AsUnionType()->Types());
+        }
+        if (node->IsTuple()) {
+            return CheckAll(node->AsTuple()->GetTupleTypeAnnotationsList());
+        }
+        if (node->IsFunctionType()) {
+            auto *function = node->AsFunctionType();
+            for (auto *param : function->Params()) {
+                if (param->IsParameterExpression() && !Check(param->AsParameterExpression()->TypeAnnotation())) {
+                    return false;
+                }
+            }
+            return Check(function->ReturnType());
+        }
         return true;
     }
 
-    auto const *const decl = var->Declaration();
-    if (auto const *const node = decl->Node(); node != nullptr && node->IsTSTypeAliasDeclaration()) {
-        bool allowed = IsAllowedTypeAliasRecursion(node->AsTSTypeAliasDeclaration(), typeAliases);
-        if (allowed && part->TypeParams() != nullptr) {
-            allowed &= CheckTypeParamsRecursion(part->TypeParams(), typeAliases);
-        }
-
-        return allowed;
+    template <class Types>
+    bool CheckAll(const Types &types)
+    {
+        return std::all_of(types.begin(), types.end(), [this](const auto *type) { return Check(type); });
     }
 
-    return true;
-}
-
-static bool CheckTypeNodeRecursion(const ir::TypeNode *typeNode,
-                                   std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
-{
-    if (typeNode->IsTypeReference()) {
-        return CheckTypeReferencePartRecursion(const_cast<ir::TypeNode *>(typeNode)->AsTypeReference()->Part(),
-                                               typeAliases);
-    }
-
-    bool result = true;
-
-    if (typeNode->IsUnionType()) {
-        for (auto &type : const_cast<ir::TypeNode *>(typeNode)->AsUnionType()->Types()) {
-            result &= CheckTypeNodeRecursion(type, typeAliases);
-        }
-    }
-
-    if (result && typeNode->IsTuple()) {
-        for (auto &type : const_cast<ir::TypeNode *>(typeNode)->AsTuple()->GetTupleTypeAnnotationsList()) {
-            result &= CheckTypeNodeRecursion(type, typeAliases);
-        }
-    }
-
-    if (!result || !typeNode->IsFunctionType()) {
-        return result;
-    }
-    auto *funcType = const_cast<ir::TypeNode *>(typeNode)->AsFunctionType();
-    auto *returnType = funcType->ReturnType();
-    if (returnType != nullptr) {
-        result &= CheckTypeNodeRecursion(returnType, typeAliases);
-    }
-    if (result) {
-        for (auto *param : funcType->Params()) {
-            if (!param->IsParameterExpression()) {
-                continue;
-            }
-            auto *typeAnno = param->AsParameterExpression()->TypeAnnotation();
-            if (typeAnno == nullptr) {
-                continue;
-            }
-            result &= CheckTypeNodeRecursion(typeAnno, typeAliases);
-        }
-    }
-    return result;
-}
-
-static bool IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *typeAliasNode,
-                                        std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases)
-{
-    RecursionPreserver<const ir::TSTypeAliasDeclaration> recursionPreserver(typeAliases, typeAliasNode);
-
-    if (*recursionPreserver) {
-        return false;
-    }
-
-    return CheckTypeNodeRecursion(typeAliasNode->TypeAnnotation(), typeAliases);
-}
+    std::unordered_map<const ir::TSTypeAliasDeclaration *, bool> completed_;
+};
 
 Type *Checker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
 {
@@ -498,21 +459,19 @@ Type *Checker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
     }
 
     auto *const aliasTypeNode = var->Declaration()->Node()->AsTSTypeAliasDeclaration();
-    std::unordered_set<const ir::TSTypeAliasDeclaration *> typeAliases;
-    auto isAllowedRecursion = IsAllowedTypeAliasRecursion(aliasTypeNode, typeAliases);
-
-    TypeStackElement tse(this, aliasTypeNode, {{diagnostic::CYCLIC_TYPE_ALIAS}}, aliasTypeNode->Start(),
-                         isAllowedRecursion);
-
+    TypeStackElement tse(this, aliasTypeNode, {{diagnostic::CYCLIC_TYPE_ALIAS}}, aliasTypeNode->Start(), true);
     if (tse.HasTypeError()) {
         return var->SetTsType(GlobalTypeError());
     }
 
     auto *typeAliasType = tse.GetElementType();
-
     if (typeAliasType != nullptr) {
+        if (!AliasCycleCheck().Allows(aliasTypeNode)) {
+            LogError(diagnostic::CYCLIC_TYPE_ALIAS, {}, aliasTypeNode->Start());
+            return var->SetTsType(GlobalTypeError());
+        }
         typeAliasType->AsTypeAliasType()->MarkRecursive();
-        return var->SetTsType(typeAliasType);
+        return typeAliasType;
     }
 
     // GENERIC ALIASES MUST BE WELL-FORMED AT THEIR DECLARATION.
@@ -799,16 +758,14 @@ static bool CheckAndLogInvalidThisUsage(Checker *checker, const ir::TypeNode *ty
     return false;
 }
 
-bool Checker::IsFixedArray(ir::TypeReferencePart *part)
+bool Checker::IsFixedArray(const ir::TypeReference *reference)
 {
-    return part->Name()->IsIdentifier() &&
-           part->Name()->AsIdentifier()->Name().Mutf8() == compiler::Signatures::FIXED_ARRAY_TYPE_NAME;
+    return !reference->IsQualified() && reference->TargetName()->Name() == compiler::Signatures::FIXED_ARRAY_TYPE_NAME;
 }
 
-bool Checker::IsValueArray(ir::TypeReferencePart *part)
+bool Checker::IsValueArray(const ir::TypeReference *reference)
 {
-    return part->Name()->IsIdentifier() &&
-           part->Name()->AsIdentifier()->Name().Mutf8() == compiler::Signatures::VALUE_ARRAY_TYPE_NAME;
+    return !reference->IsQualified() && reference->TargetName()->Name() == compiler::Signatures::VALUE_ARRAY_TYPE_NAME;
 }
 
 static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAnnotation)
@@ -831,17 +788,17 @@ static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAn
         }
         return;
     }
-    if (returnTypeAnnotation->IsTypeReference() &&
-        (checker->IsFixedArray(returnTypeAnnotation->AsTypeReference()->Part()) ||
-         checker->IsValueArray(returnTypeAnnotation->AsTypeReference()->Part()))) {
-        if (returnTypeAnnotation->AsTypeReference()->Part()->TypeParams() != nullptr) {
-            auto elementType = returnTypeAnnotation->AsTypeReference()->Part()->TypeParams()->Params()[0];
-            if (CheckAndLogInvalidThisUsage(checker, elementType, diagnostic::THIS_AS_ARRAY_ELEMENT_TYPE)) {
-                return;
-            }
-            ValidateThisUsage(checker, elementType);
-        }
+    if (!returnTypeAnnotation->IsTypeReference()) {
         return;
+    }
+    auto *reference = returnTypeAnnotation->AsTypeReference();
+    auto *arguments = reference->TypeArguments();
+    if ((checker->IsFixedArray(reference) || checker->IsValueArray(reference)) && arguments != nullptr &&
+        arguments->Params().size() == 1) {
+        auto *element = arguments->Params()[0];
+        if (!CheckAndLogInvalidThisUsage(checker, element, diagnostic::THIS_AS_ARRAY_ELEMENT_TYPE)) {
+            ValidateThisUsage(checker, element);
+        }
     }
 }
 

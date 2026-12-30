@@ -1531,24 +1531,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Bar",
-                      "loc": {
-                        "start": {
-                          "line": 33,
-                          "column": 19,
-                          "program": "regression-target-type-context.ets"
-                        },
-                        "end": {
-                          "line": 33,
-                          "column": 22,
-                          "program": "regression-target-type-context.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Bar",
                     "loc": {
                       "start": {
                         "line": 33,
@@ -1584,24 +1569,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Bar",
-                              "loc": {
-                                "start": {
-                                  "line": 34,
-                                  "column": 14,
-                                  "program": "regression-target-type-context.ets"
-                                },
-                                "end": {
-                                  "line": 34,
-                                  "column": 17,
-                                  "program": "regression-target-type-context.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Bar",
                             "loc": {
                               "start": {
                                 "line": 34,
@@ -1977,24 +1947,9 @@
                             "name": "BarInstance",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Bar",
-                                  "loc": {
-                                    "start": {
-                                      "line": 39,
-                                      "column": 21,
-                                      "program": "regression-target-type-context.ets"
-                                    },
-                                    "end": {
-                                      "line": 39,
-                                      "column": 24,
-                                      "program": "regression-target-type-context.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Bar",
                                 "loc": {
                                   "start": {
                                     "line": 39,
@@ -2038,24 +1993,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Bar",
-                                  "loc": {
-                                    "start": {
-                                      "line": 39,
-                                      "column": 31,
-                                      "program": "regression-target-type-context.ets"
-                                    },
-                                    "end": {
-                                      "line": 39,
-                                      "column": 34,
-                                      "program": "regression-target-type-context.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Bar",
                                 "loc": {
                                   "start": {
                                     "line": 39,

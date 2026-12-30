@@ -206,24 +206,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "TestClass",
-                      "loc": {
-                        "start": {
-                          "line": 19,
-                          "column": 9,
-                          "program": "export_class_with_getters_setters.ets"
-                        },
-                        "end": {
-                          "line": 19,
-                          "column": 18,
-                          "program": "export_class_with_getters_setters.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "TestClass",
                     "loc": {
                       "start": {
                         "line": 19,
@@ -331,24 +316,9 @@
                           "name": "node",
                           "typeAnnotation": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "TestClass",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 9,
-                                    "program": "export_class_with_getters_setters.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 18,
-                                    "program": "export_class_with_getters_setters.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "TestClass",
                               "loc": {
                                 "start": {
                                   "line": 19,
@@ -525,24 +495,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "ManagedScope",
-                  "loc": {
-                    "start": {
-                      "line": 22,
-                      "column": 35,
-                      "program": "export_class_with_getters_setters.ets"
-                    },
-                    "end": {
-                      "line": 22,
-                      "column": 47,
-                      "program": "export_class_with_getters_setters.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "ManagedScope",
                 "loc": {
                   "start": {
                     "line": 22,
@@ -606,24 +561,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "TestClass",
-                    "loc": {
-                      "start": {
-                        "line": 23,
-                        "column": 25,
-                        "program": "export_class_with_getters_setters.ets"
-                      },
-                      "end": {
-                        "line": 23,
-                        "column": 34,
-                        "program": "export_class_with_getters_setters.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "TestClass",
                   "loc": {
                     "start": {
                       "line": 23,
@@ -672,24 +612,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "TestClass",
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 9,
-                      "program": "export_class_with_getters_setters.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 18,
-                      "program": "export_class_with_getters_setters.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "TestClass",
                 "loc": {
                   "start": {
                     "line": 23,

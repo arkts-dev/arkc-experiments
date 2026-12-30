@@ -49,24 +49,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Object",
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 18,
-                      "program": "declare_ambient_const_variable_api.d.ets"
-                    },
-                    "end": {
-                      "line": 16,
-                      "column": 24,
-                      "program": "declare_ambient_const_variable_api.d.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Object",
                 "loc": {
                   "start": {
                     "line": 16,

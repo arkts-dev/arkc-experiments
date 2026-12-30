@@ -123,24 +123,9 @@
                       "name": "y",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 35,
-                                "program": "ambient_declaration_api.d.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 41,
-                                "program": "ambient_declaration_api.d.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "number",
                           "loc": {
                             "start": {
                               "line": 16,

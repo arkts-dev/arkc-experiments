@@ -98,24 +98,9 @@
                             "name": "value",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "String",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 13,
-                                      "program": "switch.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 19,
-                                      "program": "switch.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "String",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -209,24 +194,9 @@
                             "name": "result",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "String",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 14,
-                                      "program": "switch.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 20,
-                                      "program": "switch.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "String",
                                 "loc": {
                                   "start": {
                                     "line": 19,

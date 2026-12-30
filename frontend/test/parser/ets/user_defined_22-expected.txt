@@ -65,24 +65,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 9,
-                      "program": "user_defined_22.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 15,
-                      "program": "user_defined_22.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "number",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -272,24 +257,9 @@
       },
       "typeAnnotation": {
         "type": "TypeReference",
-        "part": {
-          "type": "TypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "string",
-            "loc": {
-              "start": {
-                "line": 19,
-                "column": 10,
-                "program": "user_defined_22.ets"
-              },
-              "end": {
-                "line": 19,
-                "column": 16,
-                "program": "user_defined_22.ets"
-              }
-            }
-          },
+        "name": {
+          "type": "Identifier",
+          "name": "string",
           "loc": {
             "start": {
               "line": 19,
@@ -373,24 +343,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "A",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 13,
-                        "program": "user_defined_22.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 14,
-                        "program": "user_defined_22.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "A",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -477,24 +432,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "B",
-                  "loc": {
-                    "start": {
-                      "line": 22,
-                      "column": 8,
-                      "program": "user_defined_22.ets"
-                    },
-                    "end": {
-                      "line": 22,
-                      "column": 9,
-                      "program": "user_defined_22.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "B",
                 "loc": {
                   "start": {
                     "line": 22,

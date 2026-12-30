@@ -173,24 +173,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 17,
-                  "column": 17,
-                  "program": "generic_variance_1.ets"
-                },
-                "end": {
-                  "line": 17,
-                  "column": 18,
-                  "program": "generic_variance_1.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 17,
@@ -845,60 +830,30 @@
                             "name": "x1",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A1",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 13,
-                                      "program": "generic_variance_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 15,
-                                      "program": "generic_variance_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A1",
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 13,
+                                    "program": "generic_variance_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 15,
+                                    "program": "generic_variance_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "A",
-                                          "loc": {
-                                            "start": {
-                                              "line": 23,
-                                              "column": 16,
-                                              "program": "generic_variance_1.ets"
-                                            },
-                                            "end": {
-                                              "line": 23,
-                                              "column": 17,
-                                              "program": "generic_variance_1.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 23,
-                                            "column": 16,
-                                            "program": "generic_variance_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 23,
-                                            "column": 17,
-                                            "program": "generic_variance_1.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "A",
                                       "loc": {
                                         "start": {
                                           "line": 23,
@@ -911,25 +866,25 @@
                                           "program": "generic_variance_1.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 15,
-                                      "program": "generic_variance_1.ets"
                                     },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 18,
-                                      "program": "generic_variance_1.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 16,
+                                        "program": "generic_variance_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 17,
+                                        "program": "generic_variance_1.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 23,
-                                    "column": 13,
+                                    "column": 15,
                                     "program": "generic_variance_1.ets"
                                   },
                                   "end": {
@@ -969,60 +924,30 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A1",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 25,
-                                      "program": "generic_variance_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 27,
-                                      "program": "generic_variance_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A1",
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 25,
+                                    "program": "generic_variance_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 27,
+                                    "program": "generic_variance_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "A",
-                                          "loc": {
-                                            "start": {
-                                              "line": 23,
-                                              "column": 28,
-                                              "program": "generic_variance_1.ets"
-                                            },
-                                            "end": {
-                                              "line": 23,
-                                              "column": 29,
-                                              "program": "generic_variance_1.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 23,
-                                            "column": 28,
-                                            "program": "generic_variance_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 23,
-                                            "column": 29,
-                                            "program": "generic_variance_1.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "A",
                                       "loc": {
                                         "start": {
                                           "line": 23,
@@ -1035,25 +960,25 @@
                                           "program": "generic_variance_1.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 27,
-                                      "program": "generic_variance_1.ets"
                                     },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 30,
-                                      "program": "generic_variance_1.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 23,
+                                        "column": 28,
+                                        "program": "generic_variance_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 23,
+                                        "column": 29,
+                                        "program": "generic_variance_1.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 23,
-                                    "column": 25,
+                                    "column": 27,
                                     "program": "generic_variance_1.ets"
                                   },
                                   "end": {
@@ -1128,60 +1053,30 @@
                             "name": "x2",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A1",
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 13,
-                                      "program": "generic_variance_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 15,
-                                      "program": "generic_variance_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A1",
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 13,
+                                    "program": "generic_variance_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 15,
+                                    "program": "generic_variance_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "B",
-                                          "loc": {
-                                            "start": {
-                                              "line": 24,
-                                              "column": 16,
-                                              "program": "generic_variance_1.ets"
-                                            },
-                                            "end": {
-                                              "line": 24,
-                                              "column": 17,
-                                              "program": "generic_variance_1.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 24,
-                                            "column": 16,
-                                            "program": "generic_variance_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 24,
-                                            "column": 17,
-                                            "program": "generic_variance_1.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "B",
                                       "loc": {
                                         "start": {
                                           "line": 24,
@@ -1194,25 +1089,25 @@
                                           "program": "generic_variance_1.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 15,
-                                      "program": "generic_variance_1.ets"
                                     },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 18,
-                                      "program": "generic_variance_1.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 16,
+                                        "program": "generic_variance_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 17,
+                                        "program": "generic_variance_1.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 24,
-                                    "column": 13,
+                                    "column": 15,
                                     "program": "generic_variance_1.ets"
                                   },
                                   "end": {
@@ -1252,60 +1147,30 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A1",
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 25,
-                                      "program": "generic_variance_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 27,
-                                      "program": "generic_variance_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A1",
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 25,
+                                    "program": "generic_variance_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 27,
+                                    "program": "generic_variance_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "A",
-                                          "loc": {
-                                            "start": {
-                                              "line": 24,
-                                              "column": 28,
-                                              "program": "generic_variance_1.ets"
-                                            },
-                                            "end": {
-                                              "line": 24,
-                                              "column": 29,
-                                              "program": "generic_variance_1.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 24,
-                                            "column": 28,
-                                            "program": "generic_variance_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 24,
-                                            "column": 29,
-                                            "program": "generic_variance_1.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "A",
                                       "loc": {
                                         "start": {
                                           "line": 24,
@@ -1318,25 +1183,25 @@
                                           "program": "generic_variance_1.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 27,
-                                      "program": "generic_variance_1.ets"
                                     },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 30,
-                                      "program": "generic_variance_1.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 28,
+                                        "program": "generic_variance_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 29,
+                                        "program": "generic_variance_1.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 24,
-                                    "column": 25,
+                                    "column": 27,
                                     "program": "generic_variance_1.ets"
                                   },
                                   "end": {
@@ -1411,60 +1276,30 @@
                             "name": "x3",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A2",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 13,
-                                      "program": "generic_variance_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 15,
-                                      "program": "generic_variance_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A2",
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 13,
+                                    "program": "generic_variance_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 15,
+                                    "program": "generic_variance_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "A",
-                                          "loc": {
-                                            "start": {
-                                              "line": 26,
-                                              "column": 16,
-                                              "program": "generic_variance_1.ets"
-                                            },
-                                            "end": {
-                                              "line": 26,
-                                              "column": 17,
-                                              "program": "generic_variance_1.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 26,
-                                            "column": 16,
-                                            "program": "generic_variance_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 26,
-                                            "column": 17,
-                                            "program": "generic_variance_1.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "A",
                                       "loc": {
                                         "start": {
                                           "line": 26,
@@ -1477,25 +1312,25 @@
                                           "program": "generic_variance_1.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 15,
-                                      "program": "generic_variance_1.ets"
                                     },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 18,
-                                      "program": "generic_variance_1.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 16,
+                                        "program": "generic_variance_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 17,
+                                        "program": "generic_variance_1.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 26,
-                                    "column": 13,
+                                    "column": 15,
                                     "program": "generic_variance_1.ets"
                                   },
                                   "end": {
@@ -1535,60 +1370,30 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A2",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 25,
-                                      "program": "generic_variance_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 27,
-                                      "program": "generic_variance_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A2",
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 25,
+                                    "program": "generic_variance_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 27,
+                                    "program": "generic_variance_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "A",
-                                          "loc": {
-                                            "start": {
-                                              "line": 26,
-                                              "column": 28,
-                                              "program": "generic_variance_1.ets"
-                                            },
-                                            "end": {
-                                              "line": 26,
-                                              "column": 29,
-                                              "program": "generic_variance_1.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 26,
-                                            "column": 28,
-                                            "program": "generic_variance_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 26,
-                                            "column": 29,
-                                            "program": "generic_variance_1.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "A",
                                       "loc": {
                                         "start": {
                                           "line": 26,
@@ -1601,25 +1406,25 @@
                                           "program": "generic_variance_1.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 27,
-                                      "program": "generic_variance_1.ets"
                                     },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 30,
-                                      "program": "generic_variance_1.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 28,
+                                        "program": "generic_variance_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 29,
+                                        "program": "generic_variance_1.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 26,
-                                    "column": 25,
+                                    "column": 27,
                                     "program": "generic_variance_1.ets"
                                   },
                                   "end": {
@@ -1694,60 +1499,30 @@
                             "name": "x4",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A2",
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 13,
-                                      "program": "generic_variance_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 15,
-                                      "program": "generic_variance_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A2",
+                                "loc": {
+                                  "start": {
+                                    "line": 27,
+                                    "column": 13,
+                                    "program": "generic_variance_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 27,
+                                    "column": 15,
+                                    "program": "generic_variance_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "A",
-                                          "loc": {
-                                            "start": {
-                                              "line": 27,
-                                              "column": 16,
-                                              "program": "generic_variance_1.ets"
-                                            },
-                                            "end": {
-                                              "line": 27,
-                                              "column": 17,
-                                              "program": "generic_variance_1.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 27,
-                                            "column": 16,
-                                            "program": "generic_variance_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 27,
-                                            "column": 17,
-                                            "program": "generic_variance_1.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "A",
                                       "loc": {
                                         "start": {
                                           "line": 27,
@@ -1760,25 +1535,25 @@
                                           "program": "generic_variance_1.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 15,
-                                      "program": "generic_variance_1.ets"
                                     },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 18,
-                                      "program": "generic_variance_1.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 27,
+                                        "column": 16,
+                                        "program": "generic_variance_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 27,
+                                        "column": 17,
+                                        "program": "generic_variance_1.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 27,
-                                    "column": 13,
+                                    "column": 15,
                                     "program": "generic_variance_1.ets"
                                   },
                                   "end": {
@@ -1818,60 +1593,30 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A2",
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 25,
-                                      "program": "generic_variance_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 27,
-                                      "program": "generic_variance_1.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A2",
+                                "loc": {
+                                  "start": {
+                                    "line": 27,
+                                    "column": 25,
+                                    "program": "generic_variance_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 27,
+                                    "column": 27,
+                                    "program": "generic_variance_1.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "B",
-                                          "loc": {
-                                            "start": {
-                                              "line": 27,
-                                              "column": 28,
-                                              "program": "generic_variance_1.ets"
-                                            },
-                                            "end": {
-                                              "line": 27,
-                                              "column": 29,
-                                              "program": "generic_variance_1.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 27,
-                                            "column": 28,
-                                            "program": "generic_variance_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 27,
-                                            "column": 29,
-                                            "program": "generic_variance_1.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "B",
                                       "loc": {
                                         "start": {
                                           "line": 27,
@@ -1884,25 +1629,25 @@
                                           "program": "generic_variance_1.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 27,
-                                      "program": "generic_variance_1.ets"
                                     },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 30,
-                                      "program": "generic_variance_1.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 27,
+                                        "column": 28,
+                                        "program": "generic_variance_1.ets"
+                                      },
+                                      "end": {
+                                        "line": 27,
+                                        "column": 29,
+                                        "program": "generic_variance_1.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 27,
-                                    "column": 25,
+                                    "column": 27,
                                     "program": "generic_variance_1.ets"
                                   },
                                   "end": {

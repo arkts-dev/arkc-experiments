@@ -400,7 +400,6 @@ set(ES2PANDA_LIB_SRC
   ir/ets/module.cpp
   ir/ets/tuple.cpp
   ir/ets/typeReference.cpp
-  ir/ets/typeReferencePart.cpp
   ir/ets/unionType.cpp
   ir/ts/tsArrayType.cpp
   ir/ts/tsAsExpression.cpp
@@ -414,7 +413,6 @@ set(ES2PANDA_LIB_SRC
   ir/ts/tsModuleBlock.cpp
   ir/ts/tsModuleDeclaration.cpp
   ir/ts/tsNonNullExpression.cpp
-  ir/ts/tsQualifiedName.cpp
   ir/ts/tsThisType.cpp
   ir/ts/tsTypeAliasDeclaration.cpp
   ir/ts/tsTypeAssertion.cpp

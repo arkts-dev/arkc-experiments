@@ -98,60 +98,30 @@
                             "name": "x",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 19,
-                                      "program": "array_expression_implicit_cast_assignment.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 21,
-                                      "program": "array_expression_implicit_cast_assignment.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 19,
+                                    "program": "array_expression_implicit_cast_assignment.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 21,
+                                    "program": "array_expression_implicit_cast_assignment.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "part": {
-                                        "type": "TypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Double",
-                                          "loc": {
-                                            "start": {
-                                              "line": 17,
-                                              "column": 13,
-                                              "program": "array_expression_implicit_cast_assignment.ets"
-                                            },
-                                            "end": {
-                                              "line": 17,
-                                              "column": 19,
-                                              "program": "array_expression_implicit_cast_assignment.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 17,
-                                            "column": 13,
-                                            "program": "array_expression_implicit_cast_assignment.ets"
-                                          },
-                                          "end": {
-                                            "line": 17,
-                                            "column": 19,
-                                            "program": "array_expression_implicit_cast_assignment.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Double",
                                       "loc": {
                                         "start": {
                                           "line": 17,
@@ -164,21 +134,21 @@
                                           "program": "array_expression_implicit_cast_assignment.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 13,
-                                      "program": "array_expression_implicit_cast_assignment.ets"
                                     },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 21,
-                                      "program": "array_expression_implicit_cast_assignment.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 13,
+                                        "program": "array_expression_implicit_cast_assignment.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 19,
+                                        "program": "array_expression_implicit_cast_assignment.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 17,

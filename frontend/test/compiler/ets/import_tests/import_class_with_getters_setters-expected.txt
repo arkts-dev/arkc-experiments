@@ -240,24 +240,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "ScopeImpl",
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 15,
-                                      "program": "import_class_with_getters_setters.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 24,
-                                      "program": "import_class_with_getters_setters.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "ScopeImpl",
                                 "loc": {
                                   "start": {
                                     "line": 19,
@@ -336,24 +321,9 @@
                             "name": "b",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "TestClass",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 10,
-                                      "program": "import_class_with_getters_setters.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 19,
-                                      "program": "import_class_with_getters_setters.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "TestClass",
                                 "loc": {
                                   "start": {
                                     "line": 20,
@@ -397,24 +367,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "TestClass",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 26,
-                                      "program": "import_class_with_getters_setters.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 35,
-                                      "program": "import_class_with_getters_setters.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "TestClass",
                                 "loc": {
                                   "start": {
                                     "line": 20,

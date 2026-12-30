@@ -138,24 +138,9 @@
             },
             "constraint": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "V",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 26,
-                      "program": "generics_interface_bounds_2.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 27,
-                      "program": "generics_interface_bounds_2.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "V",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -215,24 +200,9 @@
             },
             "constraint": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Func",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 39,
-                      "program": "generics_interface_bounds_2.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 43,
-                      "program": "generics_interface_bounds_2.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Func",
                 "loc": {
                   "start": {
                     "line": 17,

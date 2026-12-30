@@ -55,24 +55,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "number",
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 19,
-                          "program": "getterOverride.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 25,
-                          "program": "getterOverride.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "number",
                     "loc": {
                       "start": {
                         "line": 18,
@@ -208,24 +193,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "inter",
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 20,
-                      "program": "getterOverride.ets"
-                    },
-                    "end": {
-                      "line": 21,
-                      "column": 25,
-                      "program": "getterOverride.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "inter",
                 "loc": {
                   "start": {
                     "line": 21,
@@ -316,24 +286,9 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "number",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 28,
-                          "program": "getterOverride.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 34,
-                          "program": "getterOverride.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "number",
                     "loc": {
                       "start": {
                         "line": 22,

@@ -272,56 +272,41 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Array",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 26,
-                      "program": "AccessNSieve.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 28,
-                      "program": "AccessNSieve.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Array",
+                "loc": {
+                  "start": {
+                    "line": 20,
+                    "column": 26,
+                    "program": "AccessNSieve.ets"
+                  },
+                  "end": {
+                    "line": 20,
+                    "column": 28,
+                    "program": "AccessNSieve.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "PrimitiveType",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 19,
-                          "program": "AccessNSieve.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 26,
-                          "program": "AccessNSieve.ets"
-                        }
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "PrimitiveType",
+                    "loc": {
+                      "start": {
+                        "line": 20,
+                        "column": 19,
+                        "program": "AccessNSieve.ets"
+                      },
+                      "end": {
+                        "line": 20,
+                        "column": 26,
+                        "program": "AccessNSieve.ets"
                       }
                     }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 19,
-                      "program": "AccessNSieve.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 28,
-                      "program": "AccessNSieve.ets"
-                    }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 20,
@@ -3594,24 +3579,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "AccessNSieve",
-                                  "loc": {
-                                    "start": {
-                                      "line": 60,
-                                      "column": 15,
-                                      "program": "AccessNSieve.ets"
-                                    },
-                                    "end": {
-                                      "line": 60,
-                                      "column": 27,
-                                      "program": "AccessNSieve.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "AccessNSieve",
                                 "loc": {
                                   "start": {
                                     "line": 60,

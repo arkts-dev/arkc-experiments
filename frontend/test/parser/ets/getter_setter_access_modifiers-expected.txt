@@ -753,24 +753,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "AbstractClass",
-              "loc": {
-                "start": {
-                  "line": 26,
-                  "column": 26,
-                  "program": "getter_setter_access_modifiers.ets"
-                },
-                "end": {
-                  "line": 26,
-                  "column": 39,
-                  "program": "getter_setter_access_modifiers.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "AbstractClass",
             "loc": {
               "start": {
                 "line": 26,

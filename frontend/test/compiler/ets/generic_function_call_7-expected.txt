@@ -77,24 +77,9 @@
                       "name": "a0",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "U",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 21,
-                                "program": "generic_function_call_7.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 22,
-                                "program": "generic_function_call_7.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "U",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -150,24 +135,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "U",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 25,
-                          "program": "generic_function_call_7.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 26,
-                          "program": "generic_function_call_7.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "U",
                     "loc": {
                       "start": {
                         "line": 16,

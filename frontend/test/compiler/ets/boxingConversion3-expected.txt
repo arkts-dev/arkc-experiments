@@ -284,24 +284,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Short",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 33,
-                          "program": "boxingConversion3.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 38,
-                          "program": "boxingConversion3.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Short",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -337,24 +322,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Short",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 16,
-                                  "program": "boxingConversion3.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 21,
-                                  "program": "boxingConversion3.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Short",
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -554,24 +524,9 @@
                             "name": "a",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Byte",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 12,
-                                      "program": "boxingConversion3.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 16,
-                                      "program": "boxingConversion3.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Byte",
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -665,24 +620,9 @@
                             "name": "b",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Short",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 12,
-                                      "program": "boxingConversion3.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 17,
-                                      "program": "boxingConversion3.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Short",
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -776,24 +716,9 @@
                             "name": "c",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Char",
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 12,
-                                      "program": "boxingConversion3.ets"
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 16,
-                                      "program": "boxingConversion3.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Char",
                                 "loc": {
                                   "start": {
                                     "line": 27,

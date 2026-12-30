@@ -65,24 +65,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 7,
-                      "program": "StaticFieldAndMethodSameName.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 13,
-                      "program": "StaticFieldAndMethodSameName.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "number",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -546,24 +531,9 @@
                           "type": "NewClassInstanceExpression",
                           "typeReference": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "C",
-                                "loc": {
-                                  "start": {
-                                    "line": 23,
-                                    "column": 9,
-                                    "program": "StaticFieldAndMethodSameName.ets"
-                                  },
-                                  "end": {
-                                    "line": 23,
-                                    "column": 10,
-                                    "program": "StaticFieldAndMethodSameName.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "C",
                               "loc": {
                                 "start": {
                                   "line": 23,

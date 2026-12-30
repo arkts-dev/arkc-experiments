@@ -77,56 +77,41 @@
                       "name": "isPrime",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Array",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 29,
-                                "program": "BitopsNSieveBits.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 31,
-                                "program": "BitopsNSieveBits.ets"
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Array",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 29,
+                              "program": "BitopsNSieveBits.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 31,
+                              "program": "BitopsNSieveBits.ets"
                             }
-                          },
-                          "typeParams": {
-                            "type": "TSTypeParameterInstantiation",
-                            "params": [
-                              {
-                                "type": "PrimitiveType",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 26,
-                                    "program": "BitopsNSieveBits.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 29,
-                                    "program": "BitopsNSieveBits.ets"
-                                  }
+                          }
+                        },
+                        "typeArguments": {
+                          "type": "TSTypeParameterInstantiation",
+                          "params": [
+                            {
+                              "type": "PrimitiveType",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 26,
+                                  "program": "BitopsNSieveBits.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 29,
+                                  "program": "BitopsNSieveBits.ets"
                                 }
                               }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 26,
-                                "program": "BitopsNSieveBits.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 31,
-                                "program": "BitopsNSieveBits.ets"
-                              }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 17,
@@ -1916,56 +1901,41 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Array",
-                      "loc": {
-                        "start": {
-                          "line": 35,
-                          "column": 46,
-                          "program": "BitopsNSieveBits.ets"
-                        },
-                        "end": {
-                          "line": 35,
-                          "column": 48,
-                          "program": "BitopsNSieveBits.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Array",
+                    "loc": {
+                      "start": {
+                        "line": 35,
+                        "column": 46,
+                        "program": "BitopsNSieveBits.ets"
+                      },
+                      "end": {
+                        "line": 35,
+                        "column": 48,
+                        "program": "BitopsNSieveBits.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "PrimitiveType",
-                          "loc": {
-                            "start": {
-                              "line": 35,
-                              "column": 43,
-                              "program": "BitopsNSieveBits.ets"
-                            },
-                            "end": {
-                              "line": 35,
-                              "column": 46,
-                              "program": "BitopsNSieveBits.ets"
-                            }
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "PrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 35,
+                            "column": 43,
+                            "program": "BitopsNSieveBits.ets"
+                          },
+                          "end": {
+                            "line": 35,
+                            "column": 46,
+                            "program": "BitopsNSieveBits.ets"
                           }
                         }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 35,
-                          "column": 43,
-                          "program": "BitopsNSieveBits.ets"
-                        },
-                        "end": {
-                          "line": 35,
-                          "column": 48,
-                          "program": "BitopsNSieveBits.ets"
-                        }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 35,
@@ -2005,56 +1975,41 @@
                             "name": "isPrime",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 37,
-                                      "column": 21,
-                                      "program": "BitopsNSieveBits.ets"
-                                    },
-                                    "end": {
-                                      "line": 37,
-                                      "column": 23,
-                                      "program": "BitopsNSieveBits.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 37,
+                                    "column": 21,
+                                    "program": "BitopsNSieveBits.ets"
+                                  },
+                                  "end": {
+                                    "line": 37,
+                                    "column": 23,
+                                    "program": "BitopsNSieveBits.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 37,
-                                          "column": 18,
-                                          "program": "BitopsNSieveBits.ets"
-                                        },
-                                        "end": {
-                                          "line": 37,
-                                          "column": 21,
-                                          "program": "BitopsNSieveBits.ets"
-                                        }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 37,
+                                        "column": 18,
+                                        "program": "BitopsNSieveBits.ets"
+                                      },
+                                      "end": {
+                                        "line": 37,
+                                        "column": 21,
+                                        "program": "BitopsNSieveBits.ets"
                                       }
                                     }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 37,
-                                      "column": 18,
-                                      "program": "BitopsNSieveBits.ets"
-                                    },
-                                    "end": {
-                                      "line": 37,
-                                      "column": 23,
-                                      "program": "BitopsNSieveBits.ets"
-                                    }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 37,
@@ -2846,56 +2801,41 @@
                             "name": "result",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 47,
-                                      "column": 20,
-                                      "program": "BitopsNSieveBits.ets"
-                                    },
-                                    "end": {
-                                      "line": 47,
-                                      "column": 22,
-                                      "program": "BitopsNSieveBits.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 47,
+                                    "column": 20,
+                                    "program": "BitopsNSieveBits.ets"
+                                  },
+                                  "end": {
+                                    "line": 47,
+                                    "column": 22,
+                                    "program": "BitopsNSieveBits.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 47,
-                                          "column": 17,
-                                          "program": "BitopsNSieveBits.ets"
-                                        },
-                                        "end": {
-                                          "line": 47,
-                                          "column": 20,
-                                          "program": "BitopsNSieveBits.ets"
-                                        }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 47,
+                                        "column": 17,
+                                        "program": "BitopsNSieveBits.ets"
+                                      },
+                                      "end": {
+                                        "line": 47,
+                                        "column": 20,
+                                        "program": "BitopsNSieveBits.ets"
                                       }
                                     }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 47,
-                                      "column": 17,
-                                      "program": "BitopsNSieveBits.ets"
-                                    },
-                                    "end": {
-                                      "line": 47,
-                                      "column": 22,
-                                      "program": "BitopsNSieveBits.ets"
-                                    }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 47,
@@ -3986,24 +3926,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "BitopsNSieveBits",
-                                  "loc": {
-                                    "start": {
-                                      "line": 58,
-                                      "column": 15,
-                                      "program": "BitopsNSieveBits.ets"
-                                    },
-                                    "end": {
-                                      "line": 58,
-                                      "column": 31,
-                                      "program": "BitopsNSieveBits.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "BitopsNSieveBits",
                                 "loc": {
                                   "start": {
                                     "line": 58,

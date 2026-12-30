@@ -141,24 +141,9 @@
                                       "name": "value",
                                       "typeAnnotation": {
                                         "type": "TypeReference",
-                                        "part": {
-                                          "type": "TypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "T",
-                                            "loc": {
-                                              "start": {
-                                                "line": 17,
-                                                "column": 45,
-                                                "program": "generic_function_call_5.ets"
-                                              },
-                                              "end": {
-                                                "line": 17,
-                                                "column": 46,
-                                                "program": "generic_function_call_5.ets"
-                                              }
-                                            }
-                                          },
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "T",
                                           "loc": {
                                             "start": {
                                               "line": 17,
@@ -400,24 +385,9 @@
               "type": "NewClassInstanceExpression",
               "typeReference": {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Object",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 31,
-                        "program": "generic_function_call_5.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 37,
-                        "program": "generic_function_call_5.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Object",
                   "loc": {
                     "start": {
                       "line": 20,
@@ -466,24 +436,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Object",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 18,
-                      "program": "generic_function_call_5.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 24,
-                      "program": "generic_function_call_5.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "Object",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -622,60 +577,30 @@
                 "params": [],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "P",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 17,
-                          "program": "generic_function_call_5.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 18,
-                          "program": "generic_function_call_5.ets"
-                        }
+                  "name": {
+                    "type": "Identifier",
+                    "name": "P",
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 17,
+                        "program": "generic_function_call_5.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 18,
+                        "program": "generic_function_call_5.ets"
                       }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Object",
-                              "loc": {
-                                "start": {
-                                  "line": 23,
-                                  "column": 19,
-                                  "program": "generic_function_call_5.ets"
-                                },
-                                "end": {
-                                  "line": 23,
-                                  "column": 25,
-                                  "program": "generic_function_call_5.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 19,
-                                "program": "generic_function_call_5.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 25,
-                                "program": "generic_function_call_5.ets"
-                              }
-                            }
-                          },
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Object",
                           "loc": {
                             "start": {
                               "line": 23,
@@ -688,25 +613,25 @@
                               "program": "generic_function_call_5.ets"
                             }
                           }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 18,
-                          "program": "generic_function_call_5.ets"
                         },
-                        "end": {
-                          "line": 23,
-                          "column": 26,
-                          "program": "generic_function_call_5.ets"
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 19,
+                            "program": "generic_function_call_5.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 25,
+                            "program": "generic_function_call_5.ets"
+                          }
                         }
                       }
-                    },
+                    ],
                     "loc": {
                       "start": {
                         "line": 23,
-                        "column": 17,
+                        "column": 18,
                         "program": "generic_function_call_5.ets"
                       },
                       "end": {
@@ -738,60 +663,30 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "P",
-                              "loc": {
-                                "start": {
-                                  "line": 24,
-                                  "column": 16,
-                                  "program": "generic_function_call_5.ets"
-                                },
-                                "end": {
-                                  "line": 24,
-                                  "column": 17,
-                                  "program": "generic_function_call_5.ets"
-                                }
+                          "name": {
+                            "type": "Identifier",
+                            "name": "P",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 16,
+                                "program": "generic_function_call_5.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 17,
+                                "program": "generic_function_call_5.ets"
                               }
-                            },
-                            "typeParams": {
-                              "type": "TSTypeParameterInstantiation",
-                              "params": [
-                                {
-                                  "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 24,
-                                          "column": 18,
-                                          "program": "generic_function_call_5.ets"
-                                        },
-                                        "end": {
-                                          "line": 24,
-                                          "column": 24,
-                                          "program": "generic_function_call_5.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 24,
-                                        "column": 18,
-                                        "program": "generic_function_call_5.ets"
-                                      },
-                                      "end": {
-                                        "line": 24,
-                                        "column": 24,
-                                        "program": "generic_function_call_5.ets"
-                                      }
-                                    }
-                                  },
+                            }
+                          },
+                          "typeArguments": {
+                            "type": "TSTypeParameterInstantiation",
+                            "params": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
                                   "loc": {
                                     "start": {
                                       "line": 24,
@@ -804,25 +699,25 @@
                                       "program": "generic_function_call_5.ets"
                                     }
                                   }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 24,
-                                  "column": 17,
-                                  "program": "generic_function_call_5.ets"
                                 },
-                                "end": {
-                                  "line": 24,
-                                  "column": 25,
-                                  "program": "generic_function_call_5.ets"
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 18,
+                                    "program": "generic_function_call_5.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 24,
+                                    "program": "generic_function_call_5.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 24,
-                                "column": 16,
+                                "column": 17,
                                 "program": "generic_function_call_5.ets"
                               },
                               "end": {
@@ -870,24 +765,9 @@
                                             "name": "obj",
                                             "typeAnnotation": {
                                               "type": "TypeReference",
-                                              "part": {
-                                                "type": "TypeReferencePart",
-                                                "name": {
-                                                  "type": "Identifier",
-                                                  "name": "Object",
-                                                  "loc": {
-                                                    "start": {
-                                                      "line": 24,
-                                                      "column": 42,
-                                                      "program": "generic_function_call_5.ets"
-                                                    },
-                                                    "end": {
-                                                      "line": 24,
-                                                      "column": 48,
-                                                      "program": "generic_function_call_5.ets"
-                                                    }
-                                                  }
-                                                },
+                                              "name": {
+                                                "type": "Identifier",
+                                                "name": "Object",
                                                 "loc": {
                                                   "start": {
                                                     "line": 24,

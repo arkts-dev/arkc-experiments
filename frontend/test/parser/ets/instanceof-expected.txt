@@ -77,24 +77,9 @@
                       "name": "v",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Object",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 15,
-                                "program": "instanceof.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 21,
-                                "program": "instanceof.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Object",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -189,24 +174,9 @@
                         },
                         "right": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "string",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 20,
-                                  "program": "instanceof.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 26,
-                                  "program": "instanceof.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "string",
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -317,24 +287,9 @@
                           },
                           "right": {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 27,
-                                    "program": "instanceof.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 32,
-                                    "program": "instanceof.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Array",
                               "loc": {
                                 "start": {
                                   "line": 19,

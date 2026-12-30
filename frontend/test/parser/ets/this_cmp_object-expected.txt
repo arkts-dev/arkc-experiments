@@ -98,24 +98,9 @@
                             "name": "cmpObject",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "foo",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 20,
-                                      "program": "this_cmp_object.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 23,
-                                      "program": "this_cmp_object.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "foo",
                                 "loc": {
                                   "start": {
                                     "line": 18,

@@ -32,7 +32,6 @@
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/module/importDeclaration.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
@@ -103,21 +102,14 @@ void Binder::IdentifierAnalysis()
 
 void Binder::LookupTypeArgumentReferences(ir::TypeReference *typeRef)
 {
-    auto *iter = typeRef->Part();
     if (typeRef->HasAnnotations()) {
         for (auto *anno : typeRef->Annotations()) {
             ResolveReference(anno);
         }
     }
 
-    while (iter != nullptr) {
-        if (iter->TypeParams() == nullptr) {
-            iter = iter->Previous();
-            continue;
-        }
-
-        ResolveReferences(iter->TypeParams());
-        iter = iter->Previous();
+    if (auto *arguments = typeRef->TypeArguments(); arguments != nullptr) {
+        ResolveReferences(arguments);
     }
 }
 
@@ -601,7 +593,7 @@ void Binder::BuildClassDefinitionImpl(ir::ClassDefinition *classDef)
 
     if (classDef->IsEnumTransformed()) {
         // A conflicting user declaration must never become the generated superclass.
-        auto *base = classDef->Super()->AsTypeReference()->Part()->GetIdent();
+        auto *base = classDef->Super()->AsTypeReference()->TargetName();
         auto *scope = Program()->GlobalScope();
         auto *builtin = scope->Prelude()->FindLocal(base->Name(), ResolveBindingOptions::ALL);
         if (builtin != nullptr) {

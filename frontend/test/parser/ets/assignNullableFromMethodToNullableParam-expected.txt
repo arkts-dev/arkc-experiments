@@ -75,24 +75,9 @@
                   "types": [
                     {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "A",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 13,
-                              "program": "assignNullableFromMethodToNullableParam.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 14,
-                              "program": "assignNullableFromMethodToNullableParam.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "A",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -157,24 +142,9 @@
                         "type": "NewClassInstanceExpression",
                         "typeReference": {
                           "type": "TypeReference",
-                          "part": {
-                            "type": "TypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "A",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 20,
-                                  "program": "assignNullableFromMethodToNullableParam.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 21,
-                                  "program": "assignNullableFromMethodToNullableParam.ets"
-                                }
-                              }
-                            },
+                          "name": {
+                            "type": "Identifier",
+                            "name": "A",
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -511,24 +481,9 @@
                               "types": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "A",
-                                      "loc": {
-                                        "start": {
-                                          "line": 23,
-                                          "column": 14,
-                                          "program": "assignNullableFromMethodToNullableParam.ets"
-                                        },
-                                        "end": {
-                                          "line": 23,
-                                          "column": 15,
-                                          "program": "assignNullableFromMethodToNullableParam.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "A",
                                     "loc": {
                                       "start": {
                                         "line": 23,
@@ -601,24 +556,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 29,
-                                      "program": "assignNullableFromMethodToNullableParam.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 30,
-                                      "program": "assignNullableFromMethodToNullableParam.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -697,24 +637,9 @@
                             "name": "x",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 13,
-                                      "program": "assignNullableFromMethodToNullableParam.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 19,
-                                      "program": "assignNullableFromMethodToNullableParam.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 24,

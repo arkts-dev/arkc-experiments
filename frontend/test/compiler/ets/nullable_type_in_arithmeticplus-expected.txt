@@ -86,24 +86,9 @@
                               "types": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 12,
-                                          "program": "nullable_type_in_arithmeticplus.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 15,
-                                          "program": "nullable_type_in_arithmeticplus.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Int",
                                     "loc": {
                                       "start": {
                                         "line": 17,
@@ -229,24 +214,9 @@
                               "types": [
                                 {
                                   "type": "TypeReference",
-                                  "part": {
-                                    "type": "TypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Double",
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 12,
-                                          "program": "nullable_type_in_arithmeticplus.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 18,
-                                          "program": "nullable_type_in_arithmeticplus.ets"
-                                        }
-                                      }
-                                    },
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Double",
                                     "loc": {
                                       "start": {
                                         "line": 18,

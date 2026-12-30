@@ -177,24 +177,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "A",
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 29,
-                      "program": "methodOverrideDifferentSignature.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 30,
-                      "program": "methodOverrideDifferentSignature.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "A",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -921,24 +906,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "B",
-              "loc": {
-                "start": {
-                  "line": 31,
-                  "column": 17,
-                  "program": "methodOverrideDifferentSignature.ets"
-                },
-                "end": {
-                  "line": 31,
-                  "column": 18,
-                  "program": "methodOverrideDifferentSignature.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "B",
             "loc": {
               "start": {
                 "line": 31,

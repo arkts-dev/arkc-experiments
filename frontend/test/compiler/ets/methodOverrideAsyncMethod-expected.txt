@@ -135,60 +135,45 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 39,
-                          "program": "methodOverrideAsyncMethod.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 46,
-                          "program": "methodOverrideAsyncMethod.ets"
-                        }
-                      }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "PrimitiveType",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 47,
-                              "program": "methodOverrideAsyncMethod.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 54,
-                              "program": "methodOverrideAsyncMethod.ets"
-                            }
-                          }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 46,
-                          "program": "methodOverrideAsyncMethod.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 55,
-                          "program": "methodOverrideAsyncMethod.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
                     "loc": {
                       "start": {
                         "line": 17,
                         "column": 39,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 46,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      }
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "PrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 47,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 54,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 46,
                         "program": "methodOverrideAsyncMethod.ets"
                       },
                       "end": {
@@ -661,60 +646,45 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Promise",
-                      "loc": {
-                        "start": {
-                          "line": 25,
-                          "column": 45,
-                          "program": "methodOverrideAsyncMethod.ets"
-                        },
-                        "end": {
-                          "line": 25,
-                          "column": 52,
-                          "program": "methodOverrideAsyncMethod.ets"
-                        }
-                      }
-                    },
-                    "typeParams": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "PrimitiveType",
-                          "loc": {
-                            "start": {
-                              "line": 25,
-                              "column": 53,
-                              "program": "methodOverrideAsyncMethod.ets"
-                            },
-                            "end": {
-                              "line": 25,
-                              "column": 60,
-                              "program": "methodOverrideAsyncMethod.ets"
-                            }
-                          }
-                        }
-                      ],
-                      "loc": {
-                        "start": {
-                          "line": 25,
-                          "column": 52,
-                          "program": "methodOverrideAsyncMethod.ets"
-                        },
-                        "end": {
-                          "line": 25,
-                          "column": 61,
-                          "program": "methodOverrideAsyncMethod.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Promise",
                     "loc": {
                       "start": {
                         "line": 25,
                         "column": 45,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      },
+                      "end": {
+                        "line": 25,
+                        "column": 52,
+                        "program": "methodOverrideAsyncMethod.ets"
+                      }
+                    }
+                  },
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "PrimitiveType",
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 53,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 60,
+                            "program": "methodOverrideAsyncMethod.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 25,
+                        "column": 52,
                         "program": "methodOverrideAsyncMethod.ets"
                       },
                       "end": {

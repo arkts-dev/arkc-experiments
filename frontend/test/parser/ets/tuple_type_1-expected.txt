@@ -24,24 +24,9 @@
         "types": [
           {
             "type": "TypeReference",
-            "part": {
-              "type": "TypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "Number",
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 17,
-                    "program": "tuple_type_1.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 23,
-                    "program": "tuple_type_1.ets"
-                  }
-                }
-              },
+            "name": {
+              "type": "Identifier",
+              "name": "Number",
               "loc": {
                 "start": {
                   "line": 16,
@@ -73,24 +58,9 @@
             "types": [
               {
                 "type": "TypeReference",
-                "part": {
-                  "type": "TypeReferencePart",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Number",
-                    "loc": {
-                      "start": {
-                        "line": 16,
-                        "column": 26,
-                        "program": "tuple_type_1.ets"
-                      },
-                      "end": {
-                        "line": 16,
-                        "column": 32,
-                        "program": "tuple_type_1.ets"
-                      }
-                    }
-                  },
+                "name": {
+                  "type": "Identifier",
+                  "name": "Number",
                   "loc": {
                     "start": {
                       "line": 16,
@@ -137,24 +107,9 @@
                   },
                   {
                     "type": "TypeReference",
-                    "part": {
-                      "type": "TypeReferencePart",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "Object",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 40,
-                            "program": "tuple_type_1.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 46,
-                            "program": "tuple_type_1.ets"
-                          }
-                        }
-                      },
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Object",
                       "loc": {
                         "start": {
                           "line": 16,
@@ -330,24 +285,9 @@
                           },
                           {
                             "type": "TypeReference",
-                            "part": {
-                              "type": "TypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "number",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 24,
-                                    "program": "tuple_type_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 30,
-                                    "program": "tuple_type_1.ets"
-                                  }
-                                }
-                              },
+                            "name": {
+                              "type": "Identifier",
+                              "name": "number",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -420,24 +360,9 @@
                   "types": [
                     {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "number",
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 35,
-                              "program": "tuple_type_1.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 41,
-                              "program": "tuple_type_1.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 18,
@@ -466,24 +391,9 @@
                     },
                     {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "number",
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 43,
-                              "program": "tuple_type_1.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 49,
-                              "program": "tuple_type_1.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 18,
@@ -674,24 +584,9 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "number",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 9,
-                          "program": "tuple_type_1.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 15,
-                          "program": "tuple_type_1.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "number",
                     "loc": {
                       "start": {
                         "line": 22,
@@ -720,24 +615,9 @@
                 },
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "number",
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 17,
-                          "program": "tuple_type_1.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 23,
-                          "program": "tuple_type_1.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "number",
                     "loc": {
                       "start": {
                         "line": 22,
@@ -821,24 +701,9 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 9,
-                          "program": "tuple_type_1.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 15,
-                          "program": "tuple_type_1.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 23,
@@ -867,24 +732,9 @@
                 },
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Number",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 17,
-                          "program": "tuple_type_1.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 23,
-                          "program": "tuple_type_1.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Number",
                     "loc": {
                       "start": {
                         "line": 23,

@@ -466,56 +466,41 @@
                             "name": "perm",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 22,
-                                      "program": "AccessFannkuch.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 24,
-                                      "program": "AccessFannkuch.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 22,
+                                    "program": "AccessFannkuch.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 24,
+                                    "program": "AccessFannkuch.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 26,
-                                          "column": 19,
-                                          "program": "AccessFannkuch.ets"
-                                        },
-                                        "end": {
-                                          "line": 26,
-                                          "column": 22,
-                                          "program": "AccessFannkuch.ets"
-                                        }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 19,
+                                        "program": "AccessFannkuch.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 22,
+                                        "program": "AccessFannkuch.ets"
                                       }
                                     }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 19,
-                                      "program": "AccessFannkuch.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 24,
-                                      "program": "AccessFannkuch.ets"
-                                    }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -756,56 +741,41 @@
                             "name": "perm1",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 28,
-                                      "column": 23,
-                                      "program": "AccessFannkuch.ets"
-                                    },
-                                    "end": {
-                                      "line": 28,
-                                      "column": 25,
-                                      "program": "AccessFannkuch.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 23,
+                                    "program": "AccessFannkuch.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 25,
+                                    "program": "AccessFannkuch.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 28,
-                                          "column": 20,
-                                          "program": "AccessFannkuch.ets"
-                                        },
-                                        "end": {
-                                          "line": 28,
-                                          "column": 23,
-                                          "program": "AccessFannkuch.ets"
-                                        }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 28,
+                                        "column": 20,
+                                        "program": "AccessFannkuch.ets"
+                                      },
+                                      "end": {
+                                        "line": 28,
+                                        "column": 23,
+                                        "program": "AccessFannkuch.ets"
                                       }
                                     }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 28,
-                                      "column": 20,
-                                      "program": "AccessFannkuch.ets"
-                                    },
-                                    "end": {
-                                      "line": 28,
-                                      "column": 25,
-                                      "program": "AccessFannkuch.ets"
-                                    }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 28,
@@ -1046,56 +1016,41 @@
                             "name": "count",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 23,
-                                      "program": "AccessFannkuch.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 25,
-                                      "program": "AccessFannkuch.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 23,
+                                    "program": "AccessFannkuch.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 25,
+                                    "program": "AccessFannkuch.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 30,
-                                          "column": 20,
-                                          "program": "AccessFannkuch.ets"
-                                        },
-                                        "end": {
-                                          "line": 30,
-                                          "column": 23,
-                                          "program": "AccessFannkuch.ets"
-                                        }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 30,
+                                        "column": 20,
+                                        "program": "AccessFannkuch.ets"
+                                      },
+                                      "end": {
+                                        "line": 30,
+                                        "column": 23,
+                                        "program": "AccessFannkuch.ets"
                                       }
                                     }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 20,
-                                      "program": "AccessFannkuch.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 25,
-                                      "program": "AccessFannkuch.ets"
-                                    }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 30,
@@ -1336,56 +1291,41 @@
                             "name": "maxPerm",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Array",
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 25,
-                                      "program": "AccessFannkuch.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 27,
-                                      "program": "AccessFannkuch.ets"
-                                    }
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Array",
+                                "loc": {
+                                  "start": {
+                                    "line": 32,
+                                    "column": 25,
+                                    "program": "AccessFannkuch.ets"
+                                  },
+                                  "end": {
+                                    "line": 32,
+                                    "column": 27,
+                                    "program": "AccessFannkuch.ets"
                                   }
-                                },
-                                "typeParams": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "PrimitiveType",
-                                      "loc": {
-                                        "start": {
-                                          "line": 32,
-                                          "column": 22,
-                                          "program": "AccessFannkuch.ets"
-                                        },
-                                        "end": {
-                                          "line": 32,
-                                          "column": 25,
-                                          "program": "AccessFannkuch.ets"
-                                        }
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "PrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 32,
+                                        "column": 22,
+                                        "program": "AccessFannkuch.ets"
+                                      },
+                                      "end": {
+                                        "line": 32,
+                                        "column": 25,
+                                        "program": "AccessFannkuch.ets"
                                       }
                                     }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 22,
-                                      "program": "AccessFannkuch.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 27,
-                                      "program": "AccessFannkuch.ets"
-                                    }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 32,
@@ -6446,24 +6386,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "AccessFannkuch",
-                                  "loc": {
-                                    "start": {
-                                      "line": 91,
-                                      "column": 17,
-                                      "program": "AccessFannkuch.ets"
-                                    },
-                                    "end": {
-                                      "line": 91,
-                                      "column": 31,
-                                      "program": "AccessFannkuch.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "AccessFannkuch",
                                 "loc": {
                                   "start": {
                                     "line": 91,

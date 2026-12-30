@@ -259,6 +259,94 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
             assert str(lib) in errors and str(other) in errors, errors
 
 
+# Resolve the complete path before applying generic arguments. A selected
+# suffix cannot claim the privileges of an unqualified intrinsic.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, library = root / "provider.ets", root / "provider.abc"
+    entry, app = root / "client.ets", root / "app.abc"
+    api, index = root / "api.d.ets", root / "provider.etsd"
+    cfg = root / "arktsconfig.json"
+    args = [compiler, "--extension=ets", "--thread=0"]
+    # Allocate more components than fit inline and keep their individual token
+    # ranges, including when whitespace separates a selector from its dot.
+    line = "type T = Outer. A . /* prefix */ B.C.D.E.Final<int>"
+    entry.write_text("module app\n" + line + "\n")
+    syntax = run(*args, f"--arktsconfig={base_config}", entry, "--parse-only", "--dump-ast")
+    tree, _ = json.JSONDecoder().raw_decode(syntax)
+    reference = tree["statements"][0]["typeAnnotation"]
+    assert reference["type"] == "TypeReference" and "typeArguments" in reference, reference
+    path = [*reference["qualifiers"], reference["name"]]
+    assert [part["name"] for part in path] == ["Outer", "A", "B", "C", "D", "E", "Final"], path
+    for part in path:
+        start, end = part["loc"]["start"], part["loc"]["end"]
+        assert start["line"] == end["line"] == 2, part
+        assert line[start["column"] - 1:end["column"] - 1] == part["name"], part
+
+    source.write_text("""module types.example
+export namespace N {
+    export type Id<T> = T
+    export type Seq<T> = T[]
+    export type Count = int
+    export type Choose<X, Y = X> = Y
+    export type ListOf<X, Y = X[]> = Y
+    export type Chained<X, Y = Id<X>, Z = Y[]> = Z
+    export class Pair<X, Y = X> {
+        first: X
+        second: Y
+        constructor(x: X, y: Y) { this.first = x; this.second = y }
+        flip(): Pair<Y, X> { return new Pair<Y, X>(this.second, this.first) }
+    }
+    export namespace Inner {
+        export type Pick<A, B> = B
+    }
+}
+""")
+    run(*args, f"--arktsconfig={base_config}", source, f"--output={library}", "--emit-declaration",
+        f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={api}")
+    consume = [*args, f"--arktsconfig={cfg}", entry, f"--output={app}"]
+    for files, options in [
+        ([source.name], {}),
+        ([api.name], {}),
+        ([], {"dependencies": {"types.example": {"path": str(library)}}}),
+        ([], {"dependencies": {"types": {"path": str(library), "declarations": str(index)}}})
+    ]:
+        cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, *files],
+                                   "compilerOptions": options}))
+        imports = "module app\nimport * as M from types.example\nimport { N as Alias } from types.example\n"
+        entry.write_text(imports + """function main(): void {
+    let v: M.N.Id<int> = 17
+    let a: M.N.Seq<int> = [v]
+    let b: M.N.Inner.Pick<string, int> = a[0]
+    let c: Alias.Id<int> = b
+    let d: Alias.Choose<int> = c
+    let e: M.N.ListOf<int> = [d]
+    let f: M.N.Chained<int> = e
+    let g: M.N.Choose<int, string> = "hi"
+    let pair: M.N.Pair<string, int> = new Alias.Pair<int, string>(f[0], g).flip()
+    let equal: M.N.Pair<int> = new Alias.Pair<int>(1, 2)
+    console.log(pair.first, pair.second, equal.second)
+}
+""")
+        run(*consume)
+        execute(app, library, expected="hi 17 2")
+
+        for use, reason in [
+            ('M.N.Id<int> = "wrong"', "ESE0318"),
+            ('M.N.Choose<int> = "wrong"', "ESE0318"),
+            ("M.N = 17", "ESE0158: Namespace 'N' cannot be used as a type."),
+            ("M.N.Id = 17", "ESE0155"),
+            ("M.N.Count<int> = 17", "ESE0156"),
+            ("M.Missing.Any = 17", "ESE0070: Type 'Missing' does not exist."),
+            ("M.Missing.FixedArray<int> = [17]", "ESE0070: Type 'Missing' does not exist."),
+            ("M.N.FixedArray<int> = [17]", "ESE0070: Type 'FixedArray' does not exist."),
+            ("M = 17", "ESE0158: Namespace 'M' cannot be used as a type.")
+        ]:
+            entry.write_text(imports + "function main(): void { let v: " + use + " }")
+            errors = run(*consume, error=reason)
+            assert errors.count("error E") == 1, errors
+
+
 # The parser records each spelling at its own position. An expression between
 # two local exports is evaluated once where it was written.
 with tempfile.TemporaryDirectory(dir=work) as directory:

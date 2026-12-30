@@ -97,24 +97,9 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "String",
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 39,
-                      "program": "StringBase64.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 45,
-                      "program": "StringBase64.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "String",
                 "loc": {
                   "start": {
                     "line": 17,
@@ -2315,56 +2300,41 @@
             "computed": false,
             "typeAnnotation": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Array",
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 42,
-                      "program": "StringBase64.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 44,
-                      "program": "StringBase64.ets"
-                    }
+              "name": {
+                "type": "Identifier",
+                "name": "Array",
+                "loc": {
+                  "start": {
+                    "line": 19,
+                    "column": 42,
+                    "program": "StringBase64.ets"
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 44,
+                    "program": "StringBase64.ets"
                   }
-                },
-                "typeParams": {
-                  "type": "TSTypeParameterInstantiation",
-                  "params": [
-                    {
-                      "type": "PrimitiveType",
-                      "loc": {
-                        "start": {
-                          "line": 19,
-                          "column": 39,
-                          "program": "StringBase64.ets"
-                        },
-                        "end": {
-                          "line": 19,
-                          "column": 42,
-                          "program": "StringBase64.ets"
-                        }
+                }
+              },
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "PrimitiveType",
+                    "loc": {
+                      "start": {
+                        "line": 19,
+                        "column": 39,
+                        "program": "StringBase64.ets"
+                      },
+                      "end": {
+                        "line": 19,
+                        "column": 42,
+                        "program": "StringBase64.ets"
                       }
                     }
-                  ],
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 39,
-                      "program": "StringBase64.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 44,
-                      "program": "StringBase64.ets"
-                    }
                   }
-                },
+                ],
                 "loc": {
                   "start": {
                     "line": 19,
@@ -2459,24 +2429,9 @@
                       "name": "data",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 22,
-                                "program": "StringBase64.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 28,
-                                "program": "StringBase64.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -2532,24 +2487,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 31,
-                          "program": "StringBase64.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 37,
-                          "program": "StringBase64.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 20,
@@ -2589,24 +2529,9 @@
                             "name": "result",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "StringBuilder",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 22,
-                                      "program": "StringBase64.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 35,
-                                      "program": "StringBase64.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "StringBuilder",
                                 "loc": {
                                   "start": {
                                     "line": 21,
@@ -2650,24 +2575,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "StringBuilder",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 42,
-                                      "program": "StringBase64.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 55,
-                                      "program": "StringBase64.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "StringBuilder",
                                 "loc": {
                                   "start": {
                                     "line": 21,
@@ -7794,24 +7704,9 @@
                       "name": "data",
                       "typeAnnotation": {
                         "type": "TypeReference",
-                        "part": {
-                          "type": "TypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "String",
-                            "loc": {
-                              "start": {
-                                "line": 46,
-                                "column": 28,
-                                "program": "StringBase64.ets"
-                              },
-                              "end": {
-                                "line": 46,
-                                "column": 34,
-                                "program": "StringBase64.ets"
-                              }
-                            }
-                          },
+                        "name": {
+                          "type": "Identifier",
+                          "name": "String",
                           "loc": {
                             "start": {
                               "line": 46,
@@ -7867,24 +7762,9 @@
                 ],
                 "returnType": {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "String",
-                      "loc": {
-                        "start": {
-                          "line": 46,
-                          "column": 37,
-                          "program": "StringBase64.ets"
-                        },
-                        "end": {
-                          "line": 46,
-                          "column": 43,
-                          "program": "StringBase64.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "String",
                     "loc": {
                       "start": {
                         "line": 46,
@@ -7924,24 +7804,9 @@
                             "name": "result",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "StringBuilder",
-                                  "loc": {
-                                    "start": {
-                                      "line": 47,
-                                      "column": 22,
-                                      "program": "StringBase64.ets"
-                                    },
-                                    "end": {
-                                      "line": 47,
-                                      "column": 35,
-                                      "program": "StringBase64.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "StringBuilder",
                                 "loc": {
                                   "start": {
                                     "line": 47,
@@ -7985,24 +7850,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "StringBuilder",
-                                  "loc": {
-                                    "start": {
-                                      "line": 47,
-                                      "column": 42,
-                                      "program": "StringBase64.ets"
-                                    },
-                                    "end": {
-                                      "line": 47,
-                                      "column": 55,
-                                      "program": "StringBase64.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "StringBuilder",
                                 "loc": {
                                   "start": {
                                     "line": 47,
@@ -10228,24 +10078,9 @@
                             "name": "str",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "String",
-                                  "loc": {
-                                    "start": {
-                                      "line": 73,
-                                      "column": 19,
-                                      "program": "StringBase64.ets"
-                                    },
-                                    "end": {
-                                      "line": 73,
-                                      "column": 25,
-                                      "program": "StringBase64.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "String",
                                 "loc": {
                                   "start": {
                                     "line": 73,
@@ -11053,24 +10888,9 @@
                                   "name": "base64",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "String",
-                                        "loc": {
-                                          "start": {
-                                            "line": 78,
-                                            "column": 26,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 78,
-                                            "column": 32,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "String",
                                       "loc": {
                                         "start": {
                                           "line": 78,
@@ -11230,24 +11050,9 @@
                                   "name": "encoded",
                                   "typeAnnotation": {
                                     "type": "TypeReference",
-                                    "part": {
-                                      "type": "TypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "String",
-                                        "loc": {
-                                          "start": {
-                                            "line": 79,
-                                            "column": 27,
-                                            "program": "StringBase64.ets"
-                                          },
-                                          "end": {
-                                            "line": 79,
-                                            "column": 33,
-                                            "program": "StringBase64.ets"
-                                          }
-                                        }
-                                      },
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "String",
                                       "loc": {
                                         "start": {
                                           "line": 79,
@@ -11914,24 +11719,9 @@
                             "type": "NewClassInstanceExpression",
                             "typeReference": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "StringBase64",
-                                  "loc": {
-                                    "start": {
-                                      "line": 89,
-                                      "column": 15,
-                                      "program": "StringBase64.ets"
-                                    },
-                                    "end": {
-                                      "line": 89,
-                                      "column": 27,
-                                      "program": "StringBase64.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "StringBase64",
                                 "loc": {
                                   "start": {
                                     "line": 89,

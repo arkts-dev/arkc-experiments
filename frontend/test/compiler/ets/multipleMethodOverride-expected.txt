@@ -291,24 +291,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "A",
-              "loc": {
-                "start": {
-                  "line": 22,
-                  "column": 17,
-                  "program": "multipleMethodOverride.ets"
-                },
-                "end": {
-                  "line": 22,
-                  "column": 18,
-                  "program": "multipleMethodOverride.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "A",
             "loc": {
               "start": {
                 "line": 22,
@@ -605,24 +590,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "B",
-              "loc": {
-                "start": {
-                  "line": 29,
-                  "column": 17,
-                  "program": "multipleMethodOverride.ets"
-                },
-                "end": {
-                  "line": 29,
-                  "column": 18,
-                  "program": "multipleMethodOverride.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "B",
             "loc": {
               "start": {
                 "line": 29,
@@ -801,24 +771,9 @@
         },
         "superClass": {
           "type": "TypeReference",
-          "part": {
-            "type": "TypeReferencePart",
-            "name": {
-              "type": "Identifier",
-              "name": "C",
-              "loc": {
-                "start": {
-                  "line": 33,
-                  "column": 17,
-                  "program": "multipleMethodOverride.ets"
-                },
-                "end": {
-                  "line": 33,
-                  "column": 18,
-                  "program": "multipleMethodOverride.ets"
-                }
-              }
-            },
+          "name": {
+            "type": "Identifier",
+            "name": "C",
             "loc": {
               "start": {
                 "line": 33,

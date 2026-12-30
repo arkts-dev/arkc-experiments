@@ -85,24 +85,9 @@
                               "name": "a",
                               "typeAnnotation": {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "string",
-                                    "loc": {
-                                      "start": {
-                                        "line": 16,
-                                        "column": 22,
-                                        "program": "trailing_lambda_overload_1.ets"
-                                      },
-                                      "end": {
-                                        "line": 16,
-                                        "column": 28,
-                                        "program": "trailing_lambda_overload_1.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "string",
                                   "loc": {
                                     "start": {
                                       "line": 16,

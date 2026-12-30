@@ -58,24 +58,9 @@
                   "types": [
                     {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Object",
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 13,
-                              "program": "optional_field_interface.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 19,
-                              "program": "optional_field_interface.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Object",
                         "loc": {
                           "start": {
                             "line": 18,
@@ -263,24 +248,9 @@
                             "types": [
                               {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 13,
-                                        "program": "optional_field_interface.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 19,
-                                        "program": "optional_field_interface.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
                                   "loc": {
                                     "start": {
                                       "line": 18,
@@ -550,24 +520,9 @@
             "type": "TSClassImplements",
             "expression": {
               "type": "TypeReference",
-              "part": {
-                "type": "TypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "I",
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 20,
-                      "program": "optional_field_interface.ets"
-                    },
-                    "end": {
-                      "line": 21,
-                      "column": 21,
-                      "program": "optional_field_interface.ets"
-                    }
-                  }
-                },
+              "name": {
+                "type": "Identifier",
+                "name": "I",
                 "loc": {
                   "start": {
                     "line": 21,
@@ -638,24 +593,9 @@
               "types": [
                 {
                   "type": "TypeReference",
-                  "part": {
-                    "type": "TypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 14,
-                          "program": "optional_field_interface.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 20,
-                          "program": "optional_field_interface.ets"
-                        }
-                      }
-                    },
+                  "name": {
+                    "type": "Identifier",
+                    "name": "Object",
                     "loc": {
                       "start": {
                         "line": 23,
@@ -777,24 +717,9 @@
                   "types": [
                     {
                       "type": "TypeReference",
-                      "part": {
-                        "type": "TypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Object",
-                          "loc": {
-                            "start": {
-                              "line": 25,
-                              "column": 18,
-                              "program": "optional_field_interface.ets"
-                            },
-                            "end": {
-                              "line": 25,
-                              "column": 24,
-                              "program": "optional_field_interface.ets"
-                            }
-                          }
-                        },
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Object",
                         "loc": {
                           "start": {
                             "line": 25,
@@ -1014,24 +939,9 @@
                             "types": [
                               {
                                 "type": "TypeReference",
-                                "part": {
-                                  "type": "TypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "loc": {
-                                      "start": {
-                                        "line": 29,
-                                        "column": 18,
-                                        "program": "optional_field_interface.ets"
-                                      },
-                                      "end": {
-                                        "line": 29,
-                                        "column": 24,
-                                        "program": "optional_field_interface.ets"
-                                      }
-                                    }
-                                  },
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
                                   "loc": {
                                     "start": {
                                       "line": 29,

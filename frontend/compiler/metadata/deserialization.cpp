@@ -36,7 +36,6 @@
 #include "ir/ets/primitiveType.h"
 #include "ir/ets/tuple.h"
 #include "ir/ets/typeReference.h"
-#include "ir/ets/typeReferencePart.h"
 #include "ir/ets/unionType.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
@@ -294,8 +293,7 @@ ir::TypeNode *MetadataDeserializationPhase::CreateBuiltinType(const Metadata::Bu
     auto *allocator = Context()->Allocator();
     if (kind == Metadata::BuiltinTypeKind_string_) {
         auto *id = Context()->AllocNode<ir::Identifier>("string", allocator);
-        return Context()->AllocNode<ir::TypeReference>(Context()->AllocNode<ir::TypeReferencePart>(id, allocator),
-                                                       allocator);
+        return Context()->AllocNode<ir::TypeReference>(id, nullptr, allocator);
     }
     auto it = BUILTIN_PRIMITIVE_TYPES.find(kind);
     if (it == BUILTIN_PRIMITIVE_TYPES.end()) {
@@ -334,9 +332,8 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadat
                 default:
                     return CreateBuiltinType(builtinTypeKind);
             }
-            return ctx->AllocNode<ir::TypeReference>(
-                ctx->AllocNode<ir::TypeReferencePart>(ctx->AllocNode<ir::Identifier>(name, allocator), allocator),
-                allocator);
+            auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
+            return ctx->AllocNode<ir::TypeReference>(id, nullptr, allocator);
         }
         case Metadata::Type_Ref: {
             auto *reference = static_cast<const Metadata::TypeRef *>(type);
@@ -355,10 +352,8 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadat
             }
             auto *parameters =
                 arguments.empty() ? nullptr : ctx->AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(arguments));
-            ir::TypeNode *result = ctx->AllocNode<ir::TypeReference>(
-                ctx->AllocNode<ir::TypeReferencePart>(ctx->AllocNode<ir::Identifier>(name, allocator), parameters,
-                                                      nullptr, allocator),
-                allocator);
+            auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
+            ir::TypeNode *result = ctx->AllocNode<ir::TypeReference>(id, parameters, allocator);
             if (reference->readonly_array()) {
                 result->AddModifiers(ir::ModifierFlags::READONLY_PARAMETER);
             }

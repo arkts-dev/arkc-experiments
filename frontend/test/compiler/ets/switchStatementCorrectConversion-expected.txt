@@ -456,24 +456,9 @@
                             "name": "b",
                             "typeAnnotation": {
                               "type": "TypeReference",
-                              "part": {
-                                "type": "TypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Int",
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 16,
-                                      "program": "switchStatementCorrectConversion.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 19,
-                                      "program": "switchStatementCorrectConversion.ets"
-                                    }
-                                  }
-                                },
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Int",
                                 "loc": {
                                   "start": {
                                     "line": 32,
