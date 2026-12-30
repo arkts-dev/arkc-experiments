@@ -242,6 +242,10 @@ syntax:
   id: 138
   message: "Expected a type."
 
+- name: EXPECTED_TYPE_EXPORT
+  id: 1024135
+  message: "Expected a type declaration or a list of names in braces after 'export type'."
+
 - name: EXPECTED_VARIABLE_DECLARATION
   id: 126
   message: "Expected a variable declaration."

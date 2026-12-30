@@ -279,7 +279,21 @@ The compiler accepts construction and static access through imported
 classes. An annotation requires a regular import. The rule applies
 equally to `import type { Marker }` and `import { type Marker }`.
 
-The [module specification](../../runtime/plugins/ets/doc/spec/13_modules.rst#export-type-directive)
-requires a type target for `export type`. The compiler currently accepts
-a value target, including a function. The existing conformance tests
-also accept constants. The general target restriction is still open.
+The binder checks each [type export](../../runtime/plugins/ets/doc/spec/13_modules.rst#export-type-directive)
+against its original declaration. Classes, interfaces, enums and type
+aliases qualify. A variable of class type is still a value. A module,
+namespace or annotation cannot be exported as a type. The same rules
+apply to renamed bindings, default exports and re-exports.
+
+```ets
+class Box {}
+const item: Box = new Box()
+export { type Box, item } // OK
+export type { item as Other } // Error ESE1024134
+```
+
+The compiler also accepts `export type class C {}` and the corresponding
+interface and enum forms as ordinary exported declarations. These are
+extensions to the top-level declaration grammar. A wildcard has no
+selected name, so `export type *` is a syntax error. A lone `export type;`
+exports a binding named `type`.

@@ -18,6 +18,6 @@
 export interface S1 {}
 export interface S2 {}
 export interface S3 extends S1, S2 {}
-export class CS3 implements S3 {}
+export class CS3 implements S3 { constructor(); }
 export interface I { foo(a: S3): string; }
-export class A { foo(a: S1): string; }
+export class A { constructor(); foo(a: S1): string; }

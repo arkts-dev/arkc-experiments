@@ -584,6 +584,7 @@ private:
                                lexer::LexerPosition savedPos);
     ir::TypeNode *ParseTypeAnnotationNoPreferParam(TypeAnnotationParsingOptions *options);
     ir::TypeNode *ParseTypeAnnotation(TypeAnnotationParsingOptions *options);
+    bool IsTypeAliasName();
     ir::TSTypeAliasDeclaration *ParseTypeAliasDeclaration();
     bool ValidateForInStatement();
     bool ValidAnnotationValue(ir::Expression *initializer);
@@ -710,6 +711,7 @@ private:
     bool ParsePotentialNonNullExpression(ir::Expression **expression, lexer::SourcePosition startLoc);
     void RejectDeclareModifier(bool member = false);
     ir::Statement *RejectOverloadList();
+    ir::ModifierFlags ParseExportModifiers();
     std::pair<ir::ModifierFlags, lexer::SourcePosition> ParseMemberModifiers();
     void SkipInvalidType() const;
 

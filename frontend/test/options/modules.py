@@ -340,6 +340,74 @@ export class Other {}
     run(*args)
 
 
+# An export marked with 'type' selects a declaration, not a value with
+# that type. Check the original binding through aliases and binary providers.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "library.ets", root / "entry.ets"
+    lib, app = root / "library.abc", root / "app.abc"
+    cfg, header, index = root / "config.json", root / "library.d.ets", root / "library.etsd"
+    args = [compiler, "--extension=ets", "--thread=0"]
+    consume = [*args, f"--arktsconfig={cfg}", entry, f"--output={app}"]
+    source.write_text("""module library
+class Box { n: int = 40 }
+interface Shape { }
+enum Step { NEXT = 2 }
+type Count = int
+const item: Box = new Box()
+namespace Parts { export class Part {} }
+export { type Box, item, type Shape, type Step, type Count, Parts }
+export default function make(): Box { return item }
+""")
+    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--generate-decl:enabled",
+        f"--generate-decl:path={header}", "--emit-declaration", f"--declaration-output={index}")
+    for inputs, options in [
+        ([source], {}),
+        ([header], {}),
+        ([], {"dependencies": {"library": {"path": str(lib)}}}),
+        ([], {"dependencies": {"library": {"path": str(lib), "declarations": str(index)}}}),
+    ]:
+        cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, *(p.name for p in inputs)],
+                                   "compilerOptions": options}))
+        entry.write_text("""module app
+import type { Box as B, Count } from library
+import { Step, item } from library
+export type { B as Container }
+export { type Shape, type Step as Advance, default as build } from library
+function main(): void {
+    let n: Count = new B().n
+    console.log(item.n, n + Step.NEXT.valueOf())
+}
+""")
+        run(*consume, "--ast-verifier:phases=each")
+        execute(app, lib, expected="40 42")
+        for clause, name in [
+            ("export type { item } from library", "item"),
+            ("export { Box, type item as B } from library", "item"),
+            ("export type { default as build } from library", "default"),
+            ("export { type Parts } from library", "Parts"),
+            ("import { item as B } from library\nexport type { B }", "B"),
+            ("import make from library\nexport { type make as default }", "make"),
+            ("import * as M from library\nexport type { M }", "M"),
+        ]:
+            entry.write_text(f"module app\n{clause}\n")
+            errors = run(*consume, error=f"ESE1024134: Cannot export '{name}' as a type.")
+            assert errors.count("error E") == 1, errors
+        # A bad declaration must fail even when the caller uses only a valid export.
+        bridge = root / "bridge.d.ets"
+        bridge.write_text("module bridge\nexport { type Box, type item as Bad } from library\n")
+        entry.write_text('module app\nimport { Box } from "./bridge"\nfunction main() { new Box() }\n')
+        errors = run(*consume, error="ESE1024134: Cannot export 'item' as a type.")
+        assert "bridge.d.ets:2:" in errors and errors.count("error E") == 1, errors
+        for path in inputs:
+            path.unlink()
+
+    for clause in ("export type * from library", "export type * as M from library"):
+        entry.write_text(f"module app\n{clause}\n")
+        errors = run(*consume, error="ESY1024135")
+        assert errors.count("error E") == 1, errors
+
+
 # Here type and from can each be a declaration, a binding or syntax.
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
@@ -383,6 +451,17 @@ function main() {}
 
     entry.write_text('module app\nimport type { type type } from from.source\n')
     run(*consume, error="ESY135857")
+
+    for suffix in (";", "", "\nfunction privateHelper() {}", "\nlet privateValue = 1"):
+        source.write_text("module from.source\nfunction type(): int { return 7 }\nexport type" + suffix + "\n")
+        header = root / "export.d.ets"
+        run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--generate-decl:enabled",
+            f"--generate-decl:path={header}")
+        text = header.read_text()
+        assert "export function type()" in text and "private" not in text, text
+        entry.write_text("module app\nimport { type } from from.source\nfunction main() { console.log(type()) }\n")
+        run(*consume)
+        execute(app, lib, expected="7")
 
 
 # A locator may select a provider by mapping, a directory index or the

@@ -20,5 +20,4 @@ tags: [not-a-test, compile-only]
 let a: int = 123
 let b: int = 321
 
-export type { a }
-export { b }
+export { a, b }

@@ -52,6 +52,8 @@ throw
 "abc"
 // there were more errors
 
+/* @@? 16:13 Error Syntax error ESY1024135: Expected a type declaration or a list of names in braces after 'export type'. */
+/* @@? 19:13 Error Syntax error ESY1024135: Expected a type declaration or a list of names in braces after 'export type'. */
 /* @@? 22:1 Error Syntax error ESY0038: A label must precede a loop. */
 /* @@? 22:5 Error Semantic error ESE0351: The name 'x' is already declared in this scope. */
 /* @@? 25:5 Error Syntax error ESY0227: Unexpected token 'let'. */
@@ -70,4 +72,4 @@ throw
 /* @@? 47:1 Error Syntax error ESY0040: Class declarations are not allowed here. */
 /* @@? 48:5 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@? 52:1 Error Syntax error ESY0172: A line break cannot follow 'throw'. */
-/* @@? 74:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
+/* @@? 76:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */

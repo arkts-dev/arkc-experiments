@@ -33,3 +33,9 @@ cases:
       - 'default type N = D'
       - 'default type S = D'
     expected_out: 'Semantic error ESE0374: A module can have only one default export.'
+  - description: '3. A constant cannot be exported as a type.'
+    data:
+      - 'const NUM: int = 11'
+    export_ex:
+      - 'type {NUM}'
+    expected_out: "Semantic error ESE1024134: Cannot export 'NUM' as a type."

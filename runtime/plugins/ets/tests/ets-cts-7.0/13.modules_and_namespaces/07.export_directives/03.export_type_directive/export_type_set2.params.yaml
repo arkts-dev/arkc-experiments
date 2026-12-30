@@ -37,23 +37,23 @@ cases:
     export_ex:
       - 'type S = D'
       - 'type A = D'
-  - description: '4. Duplicated export type. Constants. Expect warning.'
+  - description: '4. Export the same type alias in two directives.'
     data:
-      - 'const NUM: int = 11'
+      - 'type NUM = int'
     export_ex:
       - 'type {NUM}'
       - 'type {NUM}'
     expected_out: "Warning W0073: Duplicate export of 'NUM'."
-  - description: '5. Duplicated export type. Constants. Expect warning.'
+  - description: '5. Export the same type alias twice in one directive.'
     data:
-      - 'const NUM: int = 786'
+      - 'type NUM = int'
     export_ex:
       - 'type {NUM, NUM}'
     expected_out:
       - "Warning W0073: Duplicate export of 'NUM'."
-  - description: '6. Export a constant under its own name and an alias.'
+  - description: '6. Export a type alias under two distinct names.'
     data:
-      - 'const NUM: int = 445'
+      - 'type NUM = int'
     export_ex:
       - 'type {NUM, NUM as V}'
   - description: '7. Export a class under its own name and as the default.'

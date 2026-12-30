@@ -17,4 +17,6 @@ function f(): int {
     return 1;
 }
 
-export type {f}
+export type {/* @@ function */f}
+
+/* @@@ function Error Semantic error ESE1024134: Cannot export 'f' as a type. */

@@ -52,4 +52,5 @@ let a = 0;
 /* @@@ second Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
 /* @@@ third Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
 /* @@@ fourth Error Syntax error ESY135857: Use 'type' on the clause or on the individual specifier, but not both. */
+/* @@? 23:14 Error Semantic error ESE1024134: Cannot export 'a' as a type. */
 /* @@? 47:5 Error Semantic error ESE71336: Exported variable 'a' requires a type annotation. */

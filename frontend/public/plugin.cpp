@@ -687,11 +687,7 @@ Type Transforms::LookupType(Module module, std::string_view name) const
     varbinder::GlobalScopeContext global(checker->Binder(), program);
     checker::ScopeContext scope(checker, program->GlobalScope());
     auto *binding = checker->Binder()->FindNamedExport(program, name);
-    if (binding == nullptr) {
-        return {};
-    }
-    auto *decl = binding->Declaration();
-    if (!decl->IsTypeAliasDecl() && !decl->IsClassDecl() && !decl->IsInterfaceDecl() && !decl->IsEnumDecl()) {
+    if (binding == nullptr || !binding->IsTypeDeclaration()) {
         return {};
     }
     auto *type = checker->GetTypeOfVariable(binding);

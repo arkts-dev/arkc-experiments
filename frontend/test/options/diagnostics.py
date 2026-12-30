@@ -925,7 +925,7 @@ def check_distinct_diagnostics(root):
 def check_keyword_roles(root):
     words = "bigint boolean byte char double float int long never number object short string void"
     declarations = (
-        "class $ {}", "type $ = int", "class C<$> {}", "function f($: int) {}",
+        "class $ {}", "type $ = int", "export type $ = int", "class C<$> {}", "function f($: int) {}",
         "let $: int = 1", "class C { $: int = 42 }", "class C { $(): int { return 42 } }",
         "enum E { $ = 1 }",
     )
@@ -1480,6 +1480,16 @@ function g(a: A): void {
     compile_source(root / "enum_shadow.ets", "enum Enum { A = 1 }\nconst e: std.core.Enum = Enum.A", succeeds=True)
     output = compile_source(root / "enum_collision.ets", "enum Enum { A = 1 }\nclass Enum {}")
     assert codes(output) == ["ESE0369"], output
+    for declaration, name in [
+        ("const FOO: int = 42\nexport type {FOO}", "FOO"),
+        ("function f(): void {}\nexport {type f as alias}", "f"),
+        ("namespace N { const n: int = 42; export {type n} }", "n"),
+        ("@interface Marker {}\nexport type { Marker }", "Marker"),
+        ("export type { 1 as default }", "default"),
+    ]:
+        output = compile_source(root / "non_type_export.ets", declaration)
+        assert codes(output) == ["ESE1024134"] and f"Cannot export '{name}' as a type." in output, output
+
     compile_source(root / "local_enum.ets", "namespace N { export enum Enum { A = 1 } }", succeeds=True)
 
     output = compile_source(root / "dimensions.ets", """function test(): void {

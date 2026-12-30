@@ -117,6 +117,11 @@ public:
         return (flags_ & flag) != 0;
     }
 
+    [[nodiscard]] bool IsTypeDeclaration() const noexcept
+    {
+        return HasFlag(VariableFlags::CLASS_OR_INTERFACE_OR_ENUM | VariableFlags::TYPE_ALIAS);
+    }
+
     void RemoveFlag(VariableFlags flag) noexcept
     {
         flags_ &= ~flag;

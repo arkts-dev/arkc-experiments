@@ -14,14 +14,14 @@ limitations under the License.
 ---*/
 
 /*---
-desc: Export const variable type directive
+desc: Export a type alias and a constant in the same list
 files:
 - ./const_as_type.ets
 ---*/
 
-import { FOO } from './const_as_type'
+import { Count, FOO } from './const_as_type'
 
 function main() {
-    let i = FOO
+    let i: Count = FOO
     arktest.assertEQ(i, 42)
 }

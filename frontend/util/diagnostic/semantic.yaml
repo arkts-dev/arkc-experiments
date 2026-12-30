@@ -1202,6 +1202,10 @@ semantic:
   id: 1035737
   message: "The left operand of 'instanceof' cannot be a type."
 
+- name: TYPE_EXPORT_OF_NON_TYPE
+  id: 1024134
+  message: "Cannot export '{}' as a type."
+
 - name: TYPE_NAME_AS_ARGUMENT
   id: 122
   message: "Cannot pass a type name as an argument."

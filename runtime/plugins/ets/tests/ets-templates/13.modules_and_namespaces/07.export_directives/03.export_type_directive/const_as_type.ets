@@ -17,5 +17,6 @@ limitations under the License.
 tags: [not-a-test, compile-only]
 ---*/
 
-const FOO: int = 42
-export type {FOO}
+type Count = int
+const FOO: Count = 42
+export {type Count, FOO}

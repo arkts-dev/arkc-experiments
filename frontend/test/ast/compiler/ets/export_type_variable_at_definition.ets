@@ -13,4 +13,6 @@
  * limitations under the License.
  */
 
-export type let a: int = 5;
+export type /* @@ variable */let a: int = 5;
+
+/* @@@ variable Error Syntax error ESY1024135: Expected a type declaration or a list of names in braces after 'export type'. */

@@ -2332,12 +2332,13 @@ function make(): C { return item }
 export type { make }
 ```
 
-**Open.** The [module specification](runtime/plugins/ets/doc/spec/13_modules.rst)
-permits construction through the imported class and requires a type
-target for an export. The compiler accepts construction. It also accepts
-the last line and can emit an ordinary exported function for it.
+**Implemented for exports.** The [module specification](runtime/plugins/ets/doc/spec/13_modules.rst)
+permits construction through the imported class. The last line is an
+error because `make` names a function. To export it, write `export { make }`.
+The rule applies to each marked name, including aliases and re-exports.
 
-Should `type` require a type target on both imports and exports, or only
-on exports? This is independent of whether the consumer can call a
-constructor. Annotations currently require an ordinary import. Both
-clause and per-name modifiers carry that restriction.
+**Open for imports.** The specification imposes no general target check
+on `import type`. The compiler still accepts `import type { make }` when
+`make` is a function. Annotations require an ordinary import. Should we
+require a type declaration for every marked import as well? This would
+leave construction and static access through imported classes intact.

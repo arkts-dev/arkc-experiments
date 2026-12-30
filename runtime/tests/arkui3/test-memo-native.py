@@ -87,6 +87,12 @@ def main(build):
                           'import { memo } from arkui.incremental.runtime.annotations\n'
                           '@memo export function read(): int { return 42 }\n')
         compile_module('custom', [caller, facade], dependencies, context='./context')
+        # A namespace also lowers to a class, but cannot supply a context type.
+        facade.write_text('module custom.provider\n'
+                          'export namespace __memo_context_type { export class State {} }\n'
+                          'export type __memo_id_type = int\n')
+        compile_module('namespace', [caller, facade], dependencies, context='./context',
+                       errors={'EP0003': 1}, contains='Memo functions require')
         facade.write_text('module custom.provider\n'
                           'import { StateContext } from arkui.incremental.runtime.state\n'
                           'type __memo_context_type = StateContext\ntype __memo_id_type = int\n')

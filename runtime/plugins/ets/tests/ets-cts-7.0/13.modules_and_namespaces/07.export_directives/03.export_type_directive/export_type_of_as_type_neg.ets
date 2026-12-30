@@ -14,7 +14,7 @@ limitations under the License.
 ---*/
 
 /*---
-desc: Edit value of the exported const variable type
+desc: A constant exported alongside a type alias cannot be reassigned
 files:
 - ./const_as_type.ets
 tags: [compile-only, negative]

@@ -15,4 +15,6 @@
 
 let a: int = 5;
 
-export type {a}
+export type {/* @@ variable */a}
+
+/* @@@ variable Error Semantic error ESE1024134: Cannot export 'a' as a type. */

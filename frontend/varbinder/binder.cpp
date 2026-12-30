@@ -666,7 +666,7 @@ struct Binder::ExportLookup {
     }
 
     void Validate(const parser::ModuleExports::Named &named, const ClassScope *ns = nullptr);
-    void ValidateForwarded(ExportBindings &exported, ir::ImportDeclaration *edge);
+    void ValidateForwarded(ExportBindings &exported, const ir::ReExportDeclaration *clause);
 
     void InstallImports(GlobalScope *scope, parser::Program *program);
     Variable *PublicMember(LocalVariable *owner, util::StringView name);
@@ -1469,6 +1469,18 @@ static void RecordExport(Binder *binder, ExportBindings &exported, const ir::Ide
     }
 }
 
+static void CheckTypeExport(Binder *binder, const ir::Statement *clause, const ir::AstNode *spec,
+                            const ir::Identifier *source)
+{
+    if (!clause->HasAnyModifier(ir::ModifierFlags::TYPE_ONLY) && !spec->HasAnyModifier(ir::ModifierFlags::TYPE_ONLY)) {
+        return;
+    }
+    auto *target = source->Variable();
+    if (!target->IsTypeDeclaration() && !checker::IsTypeError(target->TsType())) {
+        binder->ThrowError(source->Start(), diagnostic::TYPE_EXPORT_OF_NON_TYPE, {ExportSpelling(source->Name())});
+    }
+}
+
 static void ValidateLocalExports(Binder *binder, ExportBindings &exported, const ir::ExportNamedDeclaration *clause,
                                  const ClassScope *ns = nullptr)
 {
@@ -1485,14 +1497,16 @@ static void ValidateLocalExports(Binder *binder, ExportBindings &exported, const
             continue;
         }
         source->SetVariable(var);
+        CheckTypeExport(binder, clause, spec, source);
         if (!spec->IsDefaultExport() && !ir::IsDefaultExported(clause)) {
             RecordExport(binder, exported, name, var);
         }
     }
 }
 
-void Binder::ExportLookup::ValidateForwarded(ExportBindings &exported, ir::ImportDeclaration *edge)
+void Binder::ExportLookup::ValidateForwarded(ExportBindings &exported, const ir::ReExportDeclaration *clause)
 {
+    auto *edge = clause->Import();
     for (auto *spec : edge->Specifiers()) {
         if (spec->IsImportNamespaceSpecifier()) {
             if (auto *name = spec->AsImportNamespaceSpecifier()->Local()) {
@@ -1517,6 +1531,7 @@ void Binder::ExportLookup::ValidateForwarded(ExportBindings &exported, ir::Impor
         }
         imported->SetVariable(var);
         name->SetVariable(var);
+        CheckTypeExport(binder, clause, spec, imported);
         RecordExport(binder, exported, name, var);
     }
 }
@@ -1535,7 +1550,7 @@ void Binder::ExportLookup::Validate(const parser::ModuleExports::Named &named, c
         if (clause->IsExportNamedDeclaration()) {
             ValidateLocalExports(binder, exported, clause->AsExportNamedDeclaration(), ns);
         } else {
-            ValidateForwarded(exported, clause->AsReExportDeclaration()->Import());
+            ValidateForwarded(exported, clause->AsReExportDeclaration());
         }
     }
 }

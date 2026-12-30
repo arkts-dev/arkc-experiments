@@ -646,6 +646,20 @@ ir::Statement *Parser::ParseTypeDeclaration(bool allowStatic)
     }
 }
 
+bool Parser::IsTypeAliasName()
+{
+    const auto &name = Lexer()->GetToken();
+    if (name.Type() == lexer::TokenType::LITERAL_IDENT) {
+        if (!name.NewLine()) {
+            return true;
+        }
+        const auto after = PeekToken().Type();
+        return after == lexer::TokenType::PUNCTUATOR_SUBSTITUTION || after == lexer::TokenType::PUNCTUATOR_LESS_THAN;
+    }
+    // Recover at the alias name so a reserved word gets just the identifier diagnostic.
+    return name.IsKeyword() && PeekToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION;
+}
+
 ir::TSTypeAliasDeclaration *Parser::ParseTypeAliasDeclaration()
 {
     ES2PANDA_ASSERT(Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_TYPE);
@@ -654,9 +668,7 @@ ir::TSTypeAliasDeclaration *Parser::ParseTypeAliasDeclaration()
     lexer::SourcePosition typeStart = Lexer()->GetToken().Start();
     Lexer()->NextToken();  // eat type keyword
 
-    const auto &name = Lexer()->GetToken();
-    if (name.Type() != lexer::TokenType::LITERAL_IDENT &&
-        !(name.IsKeyword() && PeekToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION)) {
+    if (!IsTypeAliasName()) {
         Lexer()->Rewind(start);
         return nullptr;
     }

@@ -13,4 +13,6 @@
  * limitations under the License.
  */
 
-export type @interface MyAnno {}
+export type /* @@ annotation */@interface MyAnno {}
+
+/* @@@ annotation Error Syntax error ESY1024135: Expected a type declaration or a list of names in braces after 'export type'. */

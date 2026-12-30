@@ -61,5 +61,6 @@ export default function TestFuncToo(): void {}
 /* @@? 46:14 Warning Warning W0073: Duplicate export of 'MyI'. */
 /* @@? 16:10 Error Semantic error ESE293854: Cannot export an unknown name 'foo'. */
 /* @@? 27:27 Error Semantic error ESE0362: Different declarations are exported as 'foo2'. */
+/* @@? 53:14 Error Semantic error ESE1024134: Cannot export 'f' as a type. */
 /* @@? 56:1 Error Semantic error ESE0374: A module can have only one default export. */
 /* @@? 57:1 Error Semantic error ESE0374: A module can have only one default export. */

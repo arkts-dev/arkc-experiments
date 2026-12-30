@@ -1271,27 +1271,47 @@ void Parser::RejectDeclareModifier(bool member)
     }
 }
 
+ir::ModifierFlags Parser::ParseExportModifiers()
+{
+    if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_DEFAULT)) {
+        return ir::ModifierFlags::DEFAULT_EXPORT;
+    }
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+        LogError(diagnostic::UNSUPPORTED_EXPORT_ASSIGNMENT);
+        return ir::ModifierFlags::NONE;
+    }
+
+    auto start = Lexer()->Save();
+    if (!Lexer()->TryEatContextualKeyword(lexer::TokenType::KEYW_TYPE)) {
+        return ir::ModifierFlags::EXPORT;
+    }
+    const auto &next = Lexer()->GetToken();
+    if (next.Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
+        return ir::ModifierFlags::EXPORT | ir::ModifierFlags::TYPE_ONLY;
+    }
+    // A type alias and an export of the name 'type' both need the original token.
+    if (IsTypeAliasName() || next.Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON ||
+        next.Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE || next.Type() == lexer::TokenType::EOS) {
+        Lexer()->Rewind(start);
+    } else if (next.Type() != lexer::TokenType::KEYW_CLASS && next.Type() != lexer::TokenType::KEYW_INTERFACE &&
+               next.Type() != lexer::TokenType::KEYW_ENUM && next.Type() != lexer::TokenType::KEYW_ABSTRACT &&
+               next.Type() != lexer::TokenType::KEYW_FINAL) {
+        if (next.NewLine()) {
+            Lexer()->Rewind(start);
+        } else {
+            LogError(diagnostic::EXPECTED_TYPE_EXPORT);
+        }
+    }
+    return ir::ModifierFlags::EXPORT;
+}
+
 std::pair<ir::ModifierFlags, lexer::SourcePosition> Parser::ParseMemberModifiers()
 {
     auto memberModifiers = ir::ModifierFlags::STATIC | ir::ModifierFlags::PUBLIC;
 
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
     if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_EXPORT)) {
-        const auto savedPos = Lexer()->Save();
-        if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_DEFAULT)) {
-            memberModifiers |= ir::ModifierFlags::DEFAULT_EXPORT;
-        } else if (Lexer()->TryEatContextualKeyword(lexer::TokenType::KEYW_TYPE)) {
-            memberModifiers |= ir::ModifierFlags::EXPORT;
-            if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-                Lexer()->Rewind(savedPos);
-            } else {
-                memberModifiers |= ir::ModifierFlags::TYPE_ONLY;
-            }
-        } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-            LogError(diagnostic::UNSUPPORTED_EXPORT_ASSIGNMENT);
-        } else {
-            memberModifiers |= ir::ModifierFlags::EXPORT;
-        }
+        memberModifiers |= ParseExportModifiers();
     }
 
     if (InAmbientContext()) {
