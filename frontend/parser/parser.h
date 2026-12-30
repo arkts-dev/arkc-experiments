@@ -90,6 +90,7 @@ enum class TypeAnnotationParsingOptions : uint32_t {
 struct ExportName final {
     ir::Identifier *name;
     ir::Identifier *alias;
+    std::optional<lexer::SourcePosition> typeStart;
 };
 
 struct DefaultExport final {
@@ -380,7 +381,7 @@ private:
     }
 
     bool IsImportTypeModifier();
-    void ParseSpecifierModifier(ir::ImportKinds kind);
+    std::optional<lexer::SourcePosition> ParseSpecifierModifier(bool typeOnly);
     bool ParseList(lexer::TokenType termToken, const std::function<bool()> &parseElement,
                    lexer::SourcePosition *sourceEnd = nullptr);
 
@@ -518,9 +519,9 @@ private:
     ir::ImportDeclaration *ParseImportRequest(ArenaVector<ir::AstNode *> &&specifiers, lexer::SourcePosition start,
                                               ir::ImportKinds kind);
     ArenaVector<ir::Statement *> ParseTopLevelDeclaration();
-    bool ParseDefaultExportAlias(ExportSpecifiers &result);
-    bool ParseExportSpecifier(ExportSpecifiers &result);
-    ExportSpecifiers ParseExportNamedSpecifiers(ir::ImportKinds exportKind, const lexer::SourcePosition &start);
+    bool ParseDefaultExportAlias(ExportSpecifiers &result, std::optional<lexer::SourcePosition> typeStart);
+    bool ParseExportSpecifier(ExportSpecifiers &result, std::optional<lexer::SourcePosition> typeStart);
+    ExportSpecifiers ParseExportNamedSpecifiers(bool typeOnly, const lexer::SourcePosition &start);
     ir::ExportNamedDeclaration *ParseSingleExport(ir::ModifierFlags modifiers);
     void ParseImportDeclarations(ArenaVector<ir::Statement *> &statements);
 

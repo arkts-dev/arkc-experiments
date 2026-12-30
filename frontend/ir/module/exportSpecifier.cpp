@@ -67,6 +67,7 @@ void ExportSpecifier::Iterate(const NodeTraverser &cb) const
 void ExportSpecifier::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", "ExportSpecifier"},
+                 {"typeOnly", AstDumper::Optional(HasAnyModifier(ModifierFlags::TYPE_ONLY))},
                  {"local", AstDumper::Optional(local_)},
                  {"exported", AstDumper::Optional(alias_)},
                  {"default", AstDumper::Optional(IsDefaultExport())},
@@ -75,6 +76,9 @@ void ExportSpecifier::Dump(ir::AstDumper *dumper) const
 
 void ExportSpecifier::Dump(ir::SrcDumper *dumper) const
 {
+    if (HasAnyModifier(ModifierFlags::TYPE_ONLY)) {
+        dumper->Add("type ");
+    }
     if (value_ != nullptr) {
         dumper->Add("(");
         value_->Dump(dumper);

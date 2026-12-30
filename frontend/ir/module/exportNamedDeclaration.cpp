@@ -39,17 +39,20 @@ void ExportNamedDeclaration::Iterate(const NodeTraverser &cb) const
 
 void ExportNamedDeclaration::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ExportNamedDeclaration"}, {"specifiers", specifiers_}});
+    dumper->Add({{"type", "ExportNamedDeclaration"},
+                 {"typeOnly", AstDumper::Optional(HasAnyModifier(ModifierFlags::TYPE_ONLY))},
+                 {"specifiers", specifiers_}});
 }
 
 void ExportNamedDeclaration::Dump(ir::SrcDumper *dumper) const
 {
+    const auto *prefix = HasAnyModifier(ModifierFlags::TYPE_ONLY) ? "export type { " : "export { ";
     bool first = true;
     for (const auto *spec : specifiers_) {
         if (spec->IsDefaultExport() && dumper->HasDefaultExport()) {
             continue;
         }
-        dumper->Add(first ? "export { " : ", ");
+        dumper->Add(first ? prefix : ", ");
         first = false;
         spec->Dump(dumper);
     }

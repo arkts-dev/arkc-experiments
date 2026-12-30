@@ -201,8 +201,12 @@ void SrcDumper::DumpExports(const parser::Program &program)
                     continue;
                 }
             }
-            ss_ << (first ? "\nexport { " : ", ");
-            first = false;
+            if (first) {
+                ss_ << (clause->HasAnyModifier(ModifierFlags::TYPE_ONLY) ? "\nexport type { " : "\nexport { ");
+                first = false;
+            } else {
+                ss_ << ", ";
+            }
             if (isDefault && !spec->IsDefaultExport()) {
                 spec->Local()->Dump(this);
                 ss_ << " as default";

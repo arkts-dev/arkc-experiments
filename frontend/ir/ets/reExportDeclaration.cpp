@@ -37,14 +37,16 @@ void ReExportDeclaration::Iterate(const NodeTraverser &cb) const
 
 void ReExportDeclaration::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ReExportDeclaration"}, {"ets_import_declarations", Import()}});
+    dumper->Add({{"type", "ReExportDeclaration"},
+                 {"typeOnly", AstDumper::Optional(HasAnyModifier(ModifierFlags::TYPE_ONLY))},
+                 {"ets_import_declarations", Import()}});
 }
 
 void ReExportDeclaration::Dump([[maybe_unused]] ir::SrcDumper *dumper) const
 {
     auto *importDeclaration = Import();
     const auto &specifiers = importDeclaration->Specifiers();
-    dumper->Add("export ");
+    dumper->Add(HasAnyModifier(ModifierFlags::TYPE_ONLY) ? "export type " : "export ");
     if (specifiers.size() == 1 &&
         (specifiers[0]->IsImportNamespaceSpecifier() || specifiers[0]->IsImportDefaultSpecifier())) {
         specifiers[0]->Dump(dumper);

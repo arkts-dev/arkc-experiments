@@ -36,7 +36,9 @@ void ImportDefaultSpecifier::Iterate(const NodeTraverser &cb) const
 
 void ImportDefaultSpecifier::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ImportDefaultSpecifier"}, {"local", local_}});
+    dumper->Add({{"type", "ImportDefaultSpecifier"},
+                 {"typeOnly", AstDumper::Optional(HasAnyModifier(ModifierFlags::TYPE_ONLY))},
+                 {"local", local_}});
 }
 
 void ImportDefaultSpecifier::Dump(ir::SrcDumper *dumper) const

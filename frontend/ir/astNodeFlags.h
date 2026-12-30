@@ -49,7 +49,7 @@ enum class ModifierFlags : uint32_t {
     GETTER = 1U << 21U,
     SETTER = 1U << 22U,
     DEFAULT_EXPORT = 1U << 23U,
-    EXPORT_TYPE = 1U << 24U,
+    TYPE_ONLY = 1U << 24U,
     SUPER_OWNER = 1U << 26U,
     ANNOTATION_DECLARATION = 1U << 27U,
     ANNOTATION_USAGE = 1U << 28U,
@@ -62,7 +62,7 @@ enum class ModifierFlags : uint32_t {
     INTERNAL_PROTECTED = INTERNAL | PROTECTED,
     ACCESSOR_MODIFIERS = ABSTRACT | FINAL,
     GETTER_SETTER = GETTER | SETTER,
-    EXPORTED = EXPORT | DEFAULT_EXPORT | EXPORT_TYPE
+    EXPORTED = EXPORT | DEFAULT_EXPORT
 };
 
 enum class ScriptFunctionFlags : uint32_t {

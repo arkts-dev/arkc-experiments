@@ -1281,11 +1281,12 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> Parser::ParseMemberModifiers
         if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_DEFAULT)) {
             memberModifiers |= ir::ModifierFlags::DEFAULT_EXPORT;
         } else if (Lexer()->TryEatContextualKeyword(lexer::TokenType::KEYW_TYPE)) {
+            memberModifiers |= ir::ModifierFlags::EXPORT;
             if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
                 Lexer()->Rewind(savedPos);
+            } else {
+                memberModifiers |= ir::ModifierFlags::TYPE_ONLY;
             }
-            memberModifiers |= ir::ModifierFlags::EXPORT;
-            memberModifiers |= ir::ModifierFlags::EXPORT_TYPE;
         } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
             LogError(diagnostic::UNSUPPORTED_EXPORT_ASSIGNMENT);
         } else {

@@ -88,6 +88,7 @@ void ImportDeclaration::Dump(ir::AstDumper *dumper) const
     dumper->Add({{"type", "ImportDeclaration"},
                  {"source", Source()},
                  {"module", AstDumper::Optional(IsModuleImport())},
+                 {"typeOnly", AstDumper::Optional(importKinds_ == ImportKinds::TYPES)},
                  {"specifiers", Specifiers()}});
 }
 
@@ -112,14 +113,18 @@ void ImportDeclaration::DumpImport(SrcDumper *dumper, Span<AstNode *const> speci
     if (specifiers.Empty()) {
         return;
     }
-    dumper->Add(IsTypeKind() ? "import type " : "import ");
-    if (specifiers.Size() > 1 && specifiers[0]->IsImportDefaultSpecifier() &&
-        !specifiers[1]->IsImportDefaultSpecifier()) {
+    dumper->Add(importKinds_ == ImportKinds::TYPES ? "import type " : "import ");
+    // A marked default inside braces cannot move ahead of the list. That would
+    // change 'type' from a modifier of one binding to a modifier of the clause.
+    const bool bareDefault =
+        specifiers[0]->IsImportDefaultSpecifier() && !specifiers[0]->HasAnyModifier(ModifierFlags::TYPE_ONLY);
+    if (specifiers.Size() > 1 && bareDefault && !specifiers[1]->IsImportDefaultSpecifier()) {
         specifiers[0]->Dump(dumper);
         dumper->Add(", ");
         specifiers = specifiers.SubSpan(1);
     }
-    if (specifiers.Size() == 1 && !specifiers[0]->IsImportSpecifier()) {
+    if (specifiers.Size() == 1 && !specifiers[0]->IsImportSpecifier() &&
+        !specifiers[0]->HasAnyModifier(ModifierFlags::TYPE_ONLY)) {
         specifiers[0]->Dump(dumper);
     } else {
         dumper->Add("{ ");
@@ -128,7 +133,8 @@ void ImportDeclaration::DumpImport(SrcDumper *dumper, Span<AstNode *const> speci
                 dumper->Add(", ");
             }
             if (specifiers[i]->IsImportDefaultSpecifier()) {
-                dumper->Add("default as ");
+                const bool typeOnly = specifiers[i]->HasAnyModifier(ModifierFlags::TYPE_ONLY);
+                dumper->Add(typeOnly ? "type default as " : "default as ");
             }
             specifiers[i]->Dump(dumper);
         }

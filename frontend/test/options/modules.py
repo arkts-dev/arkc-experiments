@@ -71,6 +71,13 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}"]
     cfg.write_text(json.dumps({"extends": str(base_config), "files": [api.name]}))
     api.write_text("""module items
+import * as Core from std.core
+export class Promise<T> { value: int = 35 }
+export class Awaited<T> { value: int = 11 }
+export class std {}
+export async function fetch(x: int = 7): Core.Promise<int> {
+    return await Core.Promise.resolve<int>(x)
+}
 export class Item {
     value: int = 17
 }
@@ -88,6 +95,7 @@ export function select(Item: Item = make(), get: () => int = (): int => base): I
     header = decl.read_text()
     assert "Item?: Item" in header and "get?:" in header, header
     assert "make()" not in header and "base" not in header, header
+    assert "fetch(x?: int): Core.Promise<int>" in header, header
 
     for mode in ("source", "plain", "embedded", "index"):
         project = {"extends": str(base_config), "files": [entry.name]}
@@ -115,6 +123,28 @@ function main(): void {
 """)
         run(*consume)
         execute(app, lib, expected="22 25 2 1")
+
+        # A generated async result keeps its standard type when source lookup
+        # hides both the short name and the root of the standard path.
+        entry.write_text("""module app
+import * as Core from std.core
+import { Promise, Awaited, std, fetch } from items
+async function inferred() { return 8 }
+async function main(): Core.Promise<void> {
+    let v: Promise<int> = new Promise<int>()
+    let a: Awaited<string> = new Awaited<string>()
+    let p: Core.Promise<int> = inferred()
+    console.log(v.value + await fetch(), a.value, await p)
+}
+""")
+        run(*consume)
+        execute(app, lib, expected="42 11 8")
+        entry.write_text("""module app
+import { Promise } from items
+async function f(): Promise<int> { return 7 }
+""")
+        errors = run(*consume, error="ESE0001: An async function must return a 'Promise'.")
+        assert errors.count("error E") == 1, errors
 
         for imp, name in (("import * as Q from items", "Q"), ("import module items", "items")):
             for statement in ("let x: NAME.Item", "let x = new NAME.Item()", "let f = () => new NAME.Item()"):
@@ -252,6 +282,49 @@ function main() {{ console.log(type().x) }}
     entry.write_text("module app\n" + exact + "\n")
     errors = run(*consume, error="ESE1024130")
     assert "graphics.geometry" in errors and "graphics.mismatch" in errors, errors
+
+
+# A modifier belongs to the clause or to exactly one specifier. In particular,
+# moving 'type default as D' out of braces would affect every other binding.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "source.ets", root / "entry.ets"
+    header, index = root / "api.d.ets", root / "api.etsd"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}", entry,
+            f"--output={root / 'entry.abc'}"]
+    source.write_text("""module library
+export @interface Marker {}
+export default class Entry {}
+export class Visible {}
+export class Other {}
+""")
+    clauses = (
+        'import { type default as D, type Visible as Point, Other } from "./source"',
+        'export { type Point, Other, type D }',
+        'export { type Visible as T, Other as Q } from "./source"',
+        'export type { Visible as Shape } from "./source"',
+        'export type { D as Named }',
+    )
+    entry.write_text("module app\n" + "\n".join(clauses) +
+                     "\nexport function f(a: Point, b: Other, c: D): Point { return a }\n")
+    syntax = run(*args, "--parse-only", "--dump-ast")
+    tree, _ = json.JSONDecoder().raw_decode(syntax)
+    imported, forwarded, whole = tree["statements"][:3]
+    assert [s.get("typeOnly", False) for s in imported["specifiers"]] == [True, True, False], imported
+    assert "typeOnly" not in forwarded and whole["typeOnly"], tree
+    assert forwarded["ets_import_declarations"]["specifiers"][0]["typeOnly"], forwarded
+    run(*args, "--ast-verifier:phases=each", "--generate-decl:enabled", f"--generate-decl:path={header}",
+        "--emit-declaration", f"--declaration-output={index}")
+    for clause in clauses:
+        assert clause in header.read_text(), header.read_text()
+        assert clause.encode() in index.read_bytes(), clause
+
+    for clause in ("type { Marker }", "{ type Marker, Other }", "{ Other, type Marker }"):
+        entry.write_text(f'module app\nimport {clause} from "./source"\n@Marker class A {{}}\n')
+        errors = run(*args, error="ESE626389")
+        assert errors.count("error E") == 1, errors
+    entry.write_text('module app\nimport { type Other, Marker } from "./source"\n@Marker class A {}\n')
+    run(*args)
 
 
 # Here type and from can each be a declaration, a binding or syntax.

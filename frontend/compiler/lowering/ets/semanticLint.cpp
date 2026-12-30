@@ -378,14 +378,13 @@ public:
             return;
         }
 
-        auto &imports = node->IsTypeKind() ? typeImports_ : imports_;
         for (auto *specifier : node->Specifiers()) {
             auto *local = ir::ImportBinding(specifier);
             if (local == nullptr || local->Variable() == nullptr || !IsSourceNode(local)) {
                 continue;
             }
 
-            // Files in one module share a scope, but each file can spell its own imports.
+            auto &imports = node->IsTypeOnly(specifier) ? typeImports_ : imports_;
             auto &previous = imports[local->Name()];
             if (previous != nullptr && previous->Variable() == local->Variable() &&
                 previous->Start().Program() == local->Start().Program()) {

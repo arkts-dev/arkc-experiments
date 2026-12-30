@@ -46,11 +46,17 @@ void ImportSpecifier::Iterate(const NodeTraverser &cb) const
 
 void ImportSpecifier::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ImportSpecifier"}, {"local", Local()}, {"imported", imported_}});
+    dumper->Add({{"type", "ImportSpecifier"},
+                 {"typeOnly", AstDumper::Optional(HasAnyModifier(ModifierFlags::TYPE_ONLY))},
+                 {"local", Local()},
+                 {"imported", imported_}});
 }
 
 void ImportSpecifier::Dump(ir::SrcDumper *dumper) const
 {
+    if (HasAnyModifier(ModifierFlags::TYPE_ONLY)) {
+        dumper->Add("type ");
+    }
     if (imported_->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY) {
         dumper->Add("default");
     } else {

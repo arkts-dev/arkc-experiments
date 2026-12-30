@@ -54,7 +54,6 @@ private:
 Identifier *ImportBinding(AstNode *specifier);
 
 enum class ImportKinds { ALL, TYPES, MODULE };
-using ExportKinds = ImportKinds;
 
 class ImportDeclaration final : public Statement {
 public:
@@ -108,9 +107,9 @@ public:
 
     util::StringView SimpleModuleName() const;
 
-    bool IsTypeKind() const
+    bool IsTypeOnly(const AstNode *specifier) const
     {
-        return importKinds_ == ImportKinds::TYPES;
+        return importKinds_ == ImportKinds::TYPES || specifier->HasAnyModifier(ModifierFlags::TYPE_ONLY);
     }
 
 private:

@@ -841,6 +841,15 @@ bool Parser::IsSelectiveExport()
     return isSelectiveExport;
 }
 
+static void SetSpecifierRange(ir::AstNode *spec, const lexer::SourceRange &range,
+                              const std::optional<lexer::SourcePosition> &typeStart)
+{
+    if (typeStart) {
+        spec->AddModifiers(ir::ModifierFlags::TYPE_ONLY);
+    }
+    spec->SetRange({typeStart.value_or(range.start), range.end});
+}
+
 ir::ExportNamedDeclaration *Parser::CreateExportNamedDeclaration(const ExportSpecifiers &specs,
                                                                  const ir::ModifierFlags &modifiers,
                                                                  const lexer::SourcePosition &startLoc)
@@ -853,9 +862,9 @@ ir::ExportNamedDeclaration *Parser::CreateExportNamedDeclaration(const ExportSpe
             ++defaults;
             exports.push_back(def->spec);
         } else {
-            auto [name, alias] = std::get<ExportName>(item);
+            const auto &[name, alias, typeStart] = std::get<ExportName>(item);
             auto *spec = AllocNode<ir::ExportSpecifier>(name, alias);
-            spec->SetRange({name->Start(), spec->Exported()->End()});
+            SetSpecifierRange(spec, {name->Start(), spec->Exported()->End()}, typeStart);
             exports.push_back(spec);
         }
     }
@@ -889,9 +898,8 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
         // export * as xxx from yyy, the xxx should have export flag to pass the following check.
         specifiers[0]->AddModifiers(ir::ModifierFlags::EXPORT);
     } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
-        ir::ExportKinds exportKind =
-            (modifiers & ir::ModifierFlags::EXPORT_TYPE) != 0U ? ir::ExportKinds::TYPES : ir::ExportKinds::ALL;
-        auto specs = ParseExportNamedSpecifiers(exportKind, startLoc);
+        const bool typeOnly = (modifiers & ir::ModifierFlags::TYPE_ONLY) != 0U;
+        auto specs = ParseExportNamedSpecifiers(typeOnly, startLoc);
 
         if (Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_FROM) {
             return CreateExportNamedDeclaration(specs, modifiers, startLoc);
@@ -902,9 +910,9 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
                 LogError(diagnostic::TOKEN_MISMATCH, {"identifier", "default"}, def->keyword);
                 continue;
             }
-            auto [name, alias] = std::get<ExportName>(item);
+            const auto &[name, alias, typeStart] = std::get<ExportName>(item);
             auto *spec = AllocNode<ir::ImportSpecifier>(name, alias);
-            spec->SetRange({name->Start(), spec->Local()->End()});
+            SetSpecifierRange(spec, {name->Start(), spec->Local()->End()}, typeStart);
             specifiers.push_back(spec);
         }
     } else {
@@ -1084,7 +1092,7 @@ ir::ExportNamedDeclaration *Parser::ParseSingleExport(ir::ModifierFlags modifier
     return result;
 }
 
-bool Parser::ParseDefaultExportAlias(ExportSpecifiers &result)
+bool Parser::ParseDefaultExportAlias(ExportSpecifiers &result, std::optional<lexer::SourcePosition> typeStart)
 {
     auto start = Lexer()->GetToken().Loc();
     Lexer()->NextToken();
@@ -1108,11 +1116,11 @@ bool Parser::ParseDefaultExportAlias(ExportSpecifiers &result)
         Lexer()->NextToken();
         return false;
     }
-    result.emplace_back(ExportName {imported, alias});
+    result.emplace_back(ExportName {imported, alias, typeStart});
     return true;
 }
 
-bool Parser::ParseExportSpecifier(ExportSpecifiers &result)
+bool Parser::ParseExportSpecifier(ExportSpecifiers &result, std::optional<lexer::SourcePosition> typeStart)
 {
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
         auto *expression = ParseUnaryOrPrefixUpdateExpression();
@@ -1129,7 +1137,7 @@ bool Parser::ParseExportSpecifier(ExportSpecifiers &result)
             return false;
         }
         auto *spec = AllocNode<ir::ExportSpecifier>(expression);
-        spec->SetRange({expression->Start(), Lexer()->GetToken().End()});
+        SetSpecifierRange(spec, {expression->Start(), Lexer()->GetToken().End()}, typeStart);
         result.emplace_back(DefaultExport {spec, Lexer()->GetToken().Start()});
         Lexer()->NextToken();
         return true;
@@ -1146,7 +1154,7 @@ bool Parser::ParseExportSpecifier(ExportSpecifiers &result)
         if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_DEFAULT) {
             auto *spec = AllocNode<ir::ExportSpecifier>(name);
             spec->AddModifiers(ir::ModifierFlags::DEFAULT_EXPORT);
-            spec->SetRange({name->Start(), Lexer()->GetToken().End()});
+            SetSpecifierRange(spec, {name->Start(), Lexer()->GetToken().End()}, typeStart);
             result.emplace_back(DefaultExport {spec, Lexer()->GetToken().Start()});
             Lexer()->NextToken();
             return true;
@@ -1158,25 +1166,27 @@ bool Parser::ParseExportSpecifier(ExportSpecifiers &result)
         alias = ParseModuleBinding(Lexer()->GetToken());
         Lexer()->NextToken();
     }
-    result.emplace_back(ExportName {name, alias});
+    result.emplace_back(ExportName {name, alias, typeStart});
     return true;
 }
 
-void Parser::ParseSpecifierModifier(ir::ImportKinds kind)
+std::optional<lexer::SourcePosition> Parser::ParseSpecifierModifier(bool typeOnly)
 {
     using TT = lexer::TokenType;
     if (Lexer()->GetToken().KeywordType() != TT::KEYW_TYPE) {
-        return;
+        return std::nullopt;
     }
     // '{ type }' and '{ type as T }' select a declaration called type.
     auto next = PeekToken().Type();
     if (next != TT::LITERAL_IDENT && next != TT::KEYW_DEFAULT) {
-        return;
+        return std::nullopt;
     }
-    if (kind == ir::ImportKinds::TYPES) {
+    if (typeOnly) {
         LogError(diagnostic::REDUNDANT_TYPE_KEYWORD);
     }
+    auto start = Lexer()->GetToken().Start();
     Lexer()->NextToken();
+    return start;
 }
 
 void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, ir::ImportKinds kind)
@@ -1188,7 +1198,7 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
     const bool valid = ParseList(
         lexer::TokenType::PUNCTUATOR_RIGHT_BRACE,
         [this, specifiers, kind]() {
-            ParseSpecifierModifier(kind);
+            auto typeStart = ParseSpecifierModifier(kind == ir::ImportKinds::TYPES);
             auto token = Lexer()->GetToken();
             if (token.Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
                 LogError(diagnostic::ASTERISK_IN_NAMED_IMPORT_OR_EXPORT);
@@ -1224,7 +1234,7 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
             }
             if (isDefault) {
                 auto *specifier = AllocNode<ir::ImportDefaultSpecifier>(local);
-                specifier->SetRange(local->Range());
+                SetSpecifierRange(specifier, {token.Start(), local->End()}, typeStart);
                 specifiers->push_back(specifier);
                 return true;
             }
@@ -1234,7 +1244,7 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
                 imported->SetRange(token.Loc());
             }
             auto *specifier = AllocNode<ir::ImportSpecifier>(imported, alias ? local : nullptr);
-            specifier->SetRange({imported->Start(), local->End()});
+            SetSpecifierRange(specifier, {imported->Start(), local->End()}, typeStart);
             specifiers->push_back(specifier);
             return true;
         },
@@ -1255,7 +1265,7 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
     }
 }
 
-ExportSpecifiers Parser::ParseExportNamedSpecifiers(const ir::ExportKinds exportKind, const lexer::SourcePosition &start)
+ExportSpecifiers Parser::ParseExportNamedSpecifiers(bool typeOnly, const lexer::SourcePosition &start)
 {
     if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_BRACE)) {
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_BRACE);
@@ -1267,19 +1277,17 @@ ExportSpecifiers Parser::ParseExportNamedSpecifiers(const ir::ExportKinds export
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
         LogError(diagnostic::EMPTY_EXPORT_SPECIFIER_LIST, {}, start);
     }
-    ParseList(
-        lexer::TokenType::PUNCTUATOR_RIGHT_BRACE,
-        [this, &result, exportKind]() {
-            ParseSpecifierModifier(exportKind);
-            if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-                LogError(diagnostic::ASTERISK_IN_NAMED_IMPORT_OR_EXPORT);
-            }
+    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, [this, &result, typeOnly]() {
+        auto typeStart = ParseSpecifierModifier(typeOnly);
+        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
+            LogError(diagnostic::ASTERISK_IN_NAMED_IMPORT_OR_EXPORT);
+        }
 
-            if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_DEFAULT) {
-                return ParseDefaultExportAlias(result);
-            }
-            return ParseExportSpecifier(result);
-        });
+        if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_DEFAULT) {
+            return ParseDefaultExportAlias(result, typeStart);
+        }
+        return ParseExportSpecifier(result, typeStart);
+    });
     return result;
 }
 

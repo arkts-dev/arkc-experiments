@@ -4843,26 +4843,15 @@ checker::Type *NodeChecker::Check(ir::StringLiteral *expr)
     return expr->TsType();
 }
 
-static bool HasRealSourceLocation(const lexer::SourceRange &range)
+static void ValidateImportTypeUsage(Checker *checker, const ir::ImportDeclaration *clause, ir::AstNode *spec)
 {
-    return range.start.line != 0 || range.start.index != 0 || range.end.line != 0 || range.end.index != 0;
-}
-
-static void ValidateImportTypeUsage(Checker *checker, ir::ImportDeclaration *st, ir::AstNode *spec)
-{
-    // to prevent auto-generated codes which has invalid sourcePosition (0:0)
-    if (!HasRealSourceLocation(spec->Range())) {
+    if (!clause->IsTypeOnly(spec)) {
         return;
     }
-
-    if (st->IsTypeKind() && spec->IsImportSpecifier()) {
-        auto importSpec = spec->AsImportSpecifier();
-        if (importSpec->Local()->IsIdentifier() && importSpec->Local()->AsIdentifier()->Variable() != nullptr) {
-            auto var = importSpec->Local()->AsIdentifier()->Variable();
-            if (var->Declaration() != nullptr && var->Declaration()->Node()->IsAnnotationDeclaration()) {
-                checker->LogError(diagnostic::TYPE_ONLY_ANNOTATION_IMPORT, {}, spec->Start());
-            }
-        }
+    const auto *local = ir::ImportBinding(spec);
+    const auto *variable = local != nullptr ? local->Variable() : nullptr;
+    if (variable != nullptr && variable->Declaration() != nullptr && variable->Declaration()->IsAnnotationDecl()) {
+        checker->LogError(diagnostic::TYPE_ONLY_ANNOTATION_IMPORT, {}, local->Start());
     }
 }
 

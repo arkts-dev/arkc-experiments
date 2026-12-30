@@ -90,8 +90,9 @@ declaration must name the same module. A lone binary entry, a package
 index or a file name cannot supply a missing declaration. Multiple paths
 to one binary agree. Competing binaries require a provider choice.
 
-A name and a locator selecting the same root share one program. A `type`
-import restricts how the local binding can be used.
+A name and a locator selecting the same root share one program.
+The [type modifier](#66-the-type-modifier) can mark a whole clause or an
+individual specifier.
 
 | Form | Local binding |
 |---|---|
@@ -103,7 +104,7 @@ import restricts how the local binding can be used.
 | `import module "./geometry"` | Its exports under the name in the module header |
 | `import P from "./geometry"` | The default export under `P` |
 | `import { default as P } from "./geometry"` | The same default export |
-| `import type { Point } from "./geometry"` | The type `Point` |
+| `import type { Point } from "./geometry"` | The exported `Point` with the `type` modifier |
 
 `ImportDeclaration` owns the source operand and its specifiers. It refers
 to the selected program without copying provider data. During binding,
@@ -229,44 +230,30 @@ binding used for export lookup. Code in that module can use `ns` if it
 imports or declares the name separately. A same-named local has no effect
 on what a consumer imports. See [question 87](../../OPEN_LANGUAGE_QUESTIONS.md#87-should-a-namespace-re-export-introduce-a-local-name).
 
-### 6.6. Type exports
+### 6.6. The `type` modifier
 
-In addition to export that is attached to some declaration, a programmer can use the export type directive in order to do
-the following:
+```ets
+import { type Point, draw } from graphics.geometry
+export { type Point as Vertex, draw }
+export type { Color } from graphics.paint
+```
 
-* Export as a type a particular class or interface already declared; or
-* Export an already declared type under a different name.
+The first two directives mark only `Point`. The last marks the whole
+list. In `{ type as T }`, the requested name is `type`. In
+`{ type type as T }`, the first word is the modifier. Repeating a
+modifier on both the clause and one of its specifiers is an error.
 
-   ```
-   class TestClass {}
+The parser keeps the modifier on the syntax that owns it. When a
+declaration file retains an import, the printer preserves the modifier
+on each surviving binding. For example, printing
+`import { type default as D, make }` as `import type D, { make }`
+would also mark `make`.
 
-   export type {TestClass}
-   ```
+The compiler accepts construction and static access through imported
+classes. An annotation requires a regular import. The rule applies
+equally to `import type { Marker }` and `import { type Marker }`.
 
-
-The export type directive supports renaming.
-
-   ```
-   export type {TestClass as tc}
-   ```
-
-
-Since the export type directive only support exporting types, a compile time error will be thrown if anything else is exported in such way:
-
-    ```
-    let msg = "hello"
-    function foo(): void {}
-
-    export type {msg} //a CTE will be thrown here, since msg is not a type but a variable
-    export type {foo}
-    ```
-
-A brief description about how it works currently:
-
-* The keyword *type* is parsed in the *Parser::ParseMemberModifiers* method
-* The export type directive uses the selective export syntax, which means it is parsed in the *Parser::ParseExport* method, which calls the *Parser::ParseNamedSpecifiers* method later to parse the specifiers
-* Just like the selective export, it uses the *ImportExportDecls* visitor to handle its logic:
-
-    * The checking of the exported types is handled in the *ImportExportDecls::VerifyTypeExports* and *ImportExportDecls::HandleSimpleType* methods
-    * Compile time errors are thrown if the program element to be exported is not a type
-    * Similarly, an error is thrown if something is being exported twice, for example once as a type and once as an export declaration
+The [module specification](../../runtime/plugins/ets/doc/spec/13_modules.rst#export-type-directive)
+requires a type target for `export type`. The compiler currently accepts
+a value target, including a function. The existing conformance tests
+also accept constants. The general target restriction is still open.

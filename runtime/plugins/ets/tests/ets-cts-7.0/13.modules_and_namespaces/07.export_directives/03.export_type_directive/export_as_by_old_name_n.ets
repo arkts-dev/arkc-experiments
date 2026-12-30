@@ -14,10 +14,12 @@ limitations under the License.
 ---*/
 
 /*---
-desc: Export type directive, ClassA is exported as ClassB and must have its own export directive
-tags: [compile-only, positive]
+desc: Exporting a type alias preserves the original class export.
+tags: [compile-only]
 files:
 - ./class_a_as_b.ets
 ---*/
 
-import { ClassA } from './class_a_as_b'
+import { ClassA, type ClassB } from './class_a_as_b'
+
+let value: ClassB = new ClassA(1)
