@@ -147,8 +147,34 @@ unexported namespace records. A project build also checks every module
 it will emit. An unused provider in a search path cannot conflict with
 a namespace in a single-file build. Distinct declaration roots for one
 module conflict even if they export disjoint names. Use a single root
-with ordered declaration parts. A standalone contract can accompany
-one source or binary provider.
+with ordered declaration parts.
+
+### A declaration and its implementation
+
+A client that loads only a standalone declaration sees exactly its API.
+When the same compilation also loads the source or binary of the module,
+the compiler checks the two public APIs. A mismatch is an error even if
+the second path is a private dependency or the caller uses only names
+common to both versions.
+
+For example, a declaration of `class Item { n: int }` allows a client
+to read `item.n` but provides no constructor. An implementation with a
+public constructor must publish it in the accompanying declaration.
+Loading a helper that uses the implementation cannot make `new Item()`
+legal for the client.
+
+The comparison uses resolved declarations. Both providers must expose
+the same named and default exports. For each export, the compiler checks
+its defining module, type parameters, bases, visible members, callable
+signatures in overload order, annotations and enum values. Callable
+descriptors must also agree. Private implementation details, parameter
+names and the order of unrelated members do not matter.
+
+For instance, two providers may use different local names for an
+imported class in a return type. They must still refer to the same class.
+Conversely, `"./model"` in two different directories can select different
+classes. Registering a dependency in the configuration does not load it.
+The check applies once the compilation selects both providers.
 
 ## 6. Exported declarations and export directives
 

@@ -99,6 +99,7 @@ libes2panda_sources = [
   "checker/loopFlow.cpp",
   "checker/objectHeaderConstruction.cpp",
   "checker/methodImplementations.cpp",
+  "checker/moduleDeclarations.cpp",
   "checker/objectMembers.cpp",
   "checker/ets/accessRestriction.cpp",
   "checker/ets/arithmetic.cpp",

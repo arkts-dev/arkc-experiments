@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import * as LocalImplementation from "@entry/implementation";
-
 export namespace test3 {
     export interface I1 {
         m(): string { return "I1" }

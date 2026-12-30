@@ -248,7 +248,7 @@ void ExternalDeclsImpl<KINDS...>::Add(Program *progToInsert)
     auto inserter = [progToInsert](auto &submap) {
         // CC-OFFNXT(G.NAM.03-CPP) project code style
         constexpr auto submapKind = GetModuleKindFromSubmapType<decltype(submap)>();
-        if (progToInsert->Is<submapKind>()) {
+        if (progToInsert->Is<submapKind>() && std::find(submap.begin(), submap.end(), progToInsert) == submap.end()) {
             submap.push_back(progToInsert->As<submapKind>());
         }
     };

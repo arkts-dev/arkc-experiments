@@ -234,6 +234,13 @@ public:
 
     void RegisterModule(parser::Program *program);
 
+    struct ModuleProviders final {
+        parser::Program *implementation {};
+        parser::Program *contract {};
+    };
+
+    const ArenaVector<ModuleProviders> &PairedDeclarations() const;
+
     void ClearParseList()
     {
         parseQueue_.clear();

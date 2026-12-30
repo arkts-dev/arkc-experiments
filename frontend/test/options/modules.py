@@ -1441,6 +1441,224 @@ console.log(N.n)
     execute(abc, expected="part\nbefore\ninit\n1")
 
 
+# Loading an implementation, even through a private import, must not
+# silently change the meaning of an earlier declaration.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, header = root / "impl.ets", root / "api.d.ets"
+    entry, library = root / "app.ets", root / "lib.abc"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}"]
+    consume = [*args, entry, f"--output={root / 'app.abc'}"]
+    source.write_text("""module library
+export class Item { n: int = 42; private x: int = 7 }
+export function value(): int { return 7 }
+""")
+    (root / "helper.ets").write_text("""module helper
+import { value } from "./impl"
+export function load(): int { return value() }
+""")
+    use = 'import { Item } from "./api"'
+    body = 'function read(): int { return new Item().n }'
+    plain = "module library\nexport class Item { n: int; constructor(); }\nexport function value(): int;"
+    run(*args, source, f"--output={library}", "--generate-decl:enabled", f"--generate-decl:path={header}")
+    generated = header.read_text()
+    narrow = plain.replace("constructor();", "")
+    wrong = plain.replace("n: int", "n: string")
+    entry.write_text(f"module app\n{use}\n{body}")
+    for text, error in ((narrow, "ESE0204"), (wrong, "ESE0091"), (plain, None)):
+        header.write_text(text)
+        run(*consume, error=error)
+
+    for other in ('import { value } from "./impl"', 'import { load } from "./helper"'):
+        for first, second in ((use, other), (other, use)):
+            entry.write_text(f"module app\n{first}\n{second}\n{body}")
+            for text in (generated, plain):
+                header.write_text(text)
+                run(*consume)
+            for text in (narrow, wrong, plain.replace("value", "other")):
+                header.write_text(text)
+                error = run(*consume, error="ESE1024133")
+                assert "library" in error and "api.d.ets" in error and "impl.ets" in error, error
+
+    # Compare resolved providers. Identical relative locators in two files
+    # can select different modules, and different locators can select one.
+    (root / "decl").mkdir()
+    header = root / "decl" / "api.d.ets"
+    (root / "model.ets").write_text("module model\nexport class X { n: int = 42 }")
+    (root / "decl" / "model.ets").write_text("module other\nexport class X { n: string = '' }")
+    for clause in ('import { X } from "./model"\nexport class Item { x: X = new X() }',
+                   'export { X as Item } from "./model"'):
+        source.write_text(f"module library\n{clause}\nexport function value(): int {{ return 7 }}")
+        run(*args, source, f"--output={library}", "--generate-decl:enabled", f"--generate-decl:path={header}")
+        entry.write_text('''module app
+import { Item } from "./decl/api"
+import { load } from "./helper"
+function read(item: Item): Item { return item }
+''')
+        run(*consume, error="ESE1024133")
+        header.write_text(header.read_text().replace("./model", "../model"))
+        run(*consume)
+
+    # A change in the order of callable signatures changes overload selection.
+    header = root / "api.d.ets"
+    source.write_text("""module library
+export function choose(x: Object): int { return 1 }
+export function choose(x: string): int { return 2 }
+""")
+    run(*args, source, f"--output={library}", "--generate-decl:enabled", f"--generate-decl:path={header}")
+    entry.write_text("""module app
+import { choose } from "./api"
+import { choose as other } from "./impl"
+function read(): int { return choose("s") + other("s") }
+""")
+    run(*consume)
+    header.write_text("""module library
+export function choose(x: string): int;
+export function choose(x: Object): int;
+""")
+    run(*consume, error="ESE1024133")
+
+
+# The plain declaration must match the selected binary, whether its
+# published API comes from the ABC or a separate declaration index.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, header = root / "impl.ets", root / "api.d.ets"
+    entry, library = root / "app.ets", root / "lib.abc"
+    cfg, index = root / "config.json", root / "lib.etsd"
+    app = root / "app.abc"
+    args = [compiler, "--extension=ets", "--thread=0"]
+    source.write_text("""module library
+export class Item { n: int = 42 }
+export function get(): Item { return new Item() }
+""")
+    run(*args, f"--arktsconfig={base_config}", source, f"--output={library}", "--emit-declaration",
+        f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={header}")
+    valid = header.read_text()
+    source.unlink()
+    consume = [*args, f"--arktsconfig={cfg}", entry, f"--output={app}"]
+    for dependency in ({"path": str(library)}, {"path": str(library), "declarations": str(index)}):
+        cfg.write_text(json.dumps({"extends": str(base_config), "files": ["app.ets", "api.d.ets"],
+                                   "compilerOptions": {"dependencies": {"library": dependency}}}))
+        # A configured dependency is not a second provider until a request selects it.
+        header.write_text("module library\nexport class Item { n: int; }")
+        entry.write_text('module app\nimport { Item } from "./api"\nfunction f(x: Item): int { return x.n }')
+        run(*consume)
+        entry.write_text('module app\nimport { Item } from "./api"\nfunction f(): Item { return new Item() }')
+        run(*consume, error="ESE0204")
+        entry.write_text('module app\nimport { Item } from library\nfunction f(): Item { return new Item() }')
+        run(*consume)
+
+        for impl, decl in (("library", "./api"), ("./api", "library")):
+            entry.write_text(f"""module app
+import {{ Item }} from "{decl}"
+import {{ get }} from "{impl}"
+function main(): void {{
+    let item: Item = get()
+    console.log(item.n)
+}}
+""")
+            header.write_text(valid)
+            run(*consume)
+            execute(app, library, expected="42")
+            header.write_text(valid.replace("n: int", "n: string"))
+            run(*consume, error="ESE1024133")
+
+
+# Names of parameters, private members, local import aliases and the order
+# of unrelated declarations do not participate in public API matching.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, header = root / "impl.ets", root / "api.d.ets"
+    entry, library = root / "app.ets", root / "lib.abc"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}"]
+    consume = [*args, entry, f"--output={root / 'app.abc'}"]
+    (root / "model.ets").write_text("module model\nexport class Data { n: int = 42 }")
+    source.write_text("""module library
+import { Data as D } from "./model"
+export @interface Info { n: int = 7 }
+export interface Readable { readonly n: int }
+export enum Index { FIRST = 1 + 2, NEXT = FIRST + 1 }
+export type Rows<T extends D> = T[]
+@Info({n: 9})
+export class Item<T> {
+    n: int = 0
+    next: Item<T> | null = null
+    private cached: int = 0
+    getValue(x: T): T { return x }
+    private choose(x: Object): int { return 1 }
+    choose(x: string): int { return 2 }
+}
+export function a(): int { return 1 }
+export function b(): int { return 2 }
+""")
+    entry.write_text("""module app
+import { a } from "./impl"
+import { b } from "./api"
+function main(): void { console.log(a() + b()) }
+""")
+    run(*args, source, f"--output={library}", "--generate-decl:enabled", f"--generate-decl:path={header}")
+    run(*consume)
+    equivalent = """module library
+import { Data as Record } from "./model"
+export function b(): int;
+export function a(): int;
+export @interface Info { n: int = 7 }
+export enum Index { FIRST = 3, NEXT = FIRST + 1 }
+export type Rows<U extends Record> = U[]
+export interface Readable { get n(): int; }
+@Info({n: 9})
+export class Item<V> {
+    constructor();
+    choose(s: String): int;
+    next: Item<V> | null;
+    getValue(y: V): V;
+    n: int;
+}
+"""
+    header.write_text(equivalent)
+    run(*consume)
+    for name, old, new in (
+        ("Item", "n: int;", "protected n: int;"),
+        ("Item", "next: Item<V> | null", "next: Item<V>"),
+        ("Item", "choose(s: String): int", "choose(s: String): string"),
+        ("Item", "getValue(y: V): V", "getValue(y: V): Object"),
+        ("Item", "@Info({n: 9})", ""),
+        ("Item", "@Info({n: 9})", "@Info({n: 10})"),
+        ("Index", "FIRST = 3", "FIRST = 4"),
+        ("Info", "n: int = 7", "n: int = 8"),
+        ("Readable", "get n(): int;", "get n(): string;"),
+        ("Rows", "extends Record", "extends Object"),
+    ):
+        assert equivalent.count(old) == 1, old
+        header.write_text(equivalent.replace(old, new))
+        output = run(*consume, error="ESE1024133")
+        assert f"export '{name}'" in output and output.count("error E") == 1, output
+
+
+# Re-exported modules keep their defining identity across local aliases.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, header = root / "impl.ets", root / "api.d.ets"
+    entry = root / "app.ets"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={base_config}"]
+    consume = [*args, entry, f"--output={root / 'app.abc'}"]
+    for part in ("geometry", "colors"):
+        (root / f"{part}.ets").write_text(f"module graphics.{part}\nexport class X {{}}")
+    common = 'module library\nimport * as {name} from "./{part}"\nexport {{ {name} as API }}\n'
+    entry.write_text("""module app
+import { API } from "./impl"
+import { API as Other } from "./api"
+function f(x: API.X): Other.X { return x }
+""")
+    source.write_text(common.format(name="Geometry", part="geometry"))
+    header.write_text(common.format(name="G", part="geometry"))
+    run(*consume)
+    header.write_text(common.format(name="G", part="colors"))
+    error = run(*consume, error="ESE1024133")
+    assert "export 'API'" in error, error
+
+
 # A consumer can discard the source tree. Public names, overload order
 # and the owning record must agree in all four forms of the library.
 with tempfile.TemporaryDirectory(dir=work) as directory:

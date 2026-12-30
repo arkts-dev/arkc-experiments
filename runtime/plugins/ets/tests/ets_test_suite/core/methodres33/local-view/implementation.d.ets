@@ -16,11 +16,7 @@
 // Compile-only API from before these method declarations were added.
 // The runtime loads the real modules; it never loads this declaration file.
 
-import * as Contracts from "@dep/contracts";
-import * as Implementation from "@dep/implementation";
 import * as LocalContracts from "@entry/contracts";
-import * as LocalSubclass from "@entry/subclass";
-import * as LocalSubclass2 from "@entry/subclass2";
 
 export namespace test4 {
     export class C1 implements LocalContracts.test4.I2, LocalContracts.test4.I3 { constructor(); }

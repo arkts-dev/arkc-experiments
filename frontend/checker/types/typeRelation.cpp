@@ -45,11 +45,20 @@
 
 namespace ark::es2panda::checker {
 static bool IsUnresolvedRecursiveAlias(Type const *type);
-static bool HasSameNominalConstructor(ObjectType const *first, ObjectType const *second)
+bool TypeRelation::SameOrigin(Type const *first, Type const *second) const
+{
+    if (first == second || origins_ == nullptr) {
+        return first == second;
+    }
+    auto it = origins_->find(first);
+    return it != origins_->end() && it->second == second;
+}
+
+bool TypeRelation::HasSameNominalConstructor(ObjectType const *first, ObjectType const *second) const
 {
     // Applications and qualifiers retain their declaration origin. An AST
     // address alone does not establish semantic identity.
-    return first->GetConstOriginalBaseType() == second->GetConstOriginalBaseType();
+    return SameOrigin(first->GetConstOriginalBaseType(), second->GetConstOriginalBaseType());
 }
 
 // LEGACY recursive declaration coinduction. A recurrence can close only across
@@ -58,7 +67,7 @@ static bool HasSameNominalConstructor(ObjectType const *first, ObjectType const 
 // are not independently publishable cache facts. A complete SCC proof/publication
 // algorithm is still needed; these guards must not be reused as Boolean overlap
 // or general recursive-type normalization rules.
-static bool IsStructuralGuard(Type const *first, Type const *second)
+bool TypeRelation::IsStructuralGuard(Type const *first, Type const *second) const
 {
     return (first->IsArrayType() && second->IsArrayType()) || (first->IsTupleType() && second->IsTupleType()) ||
            (first->IsArrowType() && second->IsArrowType()) ||
@@ -229,8 +238,9 @@ bool TypeRelation::CanRemoveUnionMember(Type const *member, Type const *other)
            CheckCompoundIdentityInclusion(member, other);
 }
 
-TypeRelation::TypeRelation(Checker *checker)
+TypeRelation::TypeRelation(Checker *checker, OriginMap const *origins)
     : checker_(checker),
+      origins_(origins),
       identicalResults_(checker->Allocator()->Adapter()),
       assignableResults_(checker->Allocator()->Adapter()),
       subtypeResults_(checker->Allocator()->Adapter()),
@@ -283,7 +293,7 @@ bool TypeRelation::IsIdenticalTo(Type const *first, Type const *second)
                std::any_of(std::find_if(identicalRelationStack_.begin(), identicalRelationStack_.end(),
                                         [&](auto const &pair) { return pair == key || pair == reversePair; }),
                            identicalRelationStack_.end(),
-                           [](auto const &pair) { return IsStructuralGuard(pair.first, pair.second); });
+                           [this](auto const &pair) { return IsStructuralGuard(pair.first, pair.second); });
     }
     if (auto cached = identicalResults_.find(key); cached != identicalResults_.end()) {
         return cached->second;
@@ -355,7 +365,7 @@ bool TypeRelation::IsSubtypeOf(Type const *sub, Type const *super)
         return !IsUnresolvedRecursiveAlias(sub) && !IsUnresolvedRecursiveAlias(super) &&
                std::any_of(std::find(subtypeRelationStack_.begin(), subtypeRelationStack_.end(), key),
                            subtypeRelationStack_.end(),
-                           [](auto const &pair) { return IsStructuralGuard(pair.first, pair.second); });
+                           [this](auto const &pair) { return IsStructuralGuard(pair.first, pair.second); });
     }
     subtypeRelationStack_.push_back(key);
     // Union elimination is exact: every source alternative must satisfy the
@@ -606,7 +616,7 @@ bool TypeRelation::CheckIdentity(Type const *first, Type const *second)
         return second->IsUndefinedType();
     if (first->IsTypeParameter()) {
         return second->IsTypeParameter() &&
-               first->AsTypeParameter()->GetOriginal() == second->AsTypeParameter()->GetOriginal();
+               SameOrigin(first->AsTypeParameter()->GetOriginal(), second->AsTypeParameter()->GetOriginal());
     }
     if (first->IsWildcardType()) {
         return second->IsWildcardType() &&

@@ -13,11 +13,7 @@
  * limitations under the License.
  */
 
-import * as Contracts from "@dep/contracts";
-import * as Implementation from "@dep/implementation";
-import * as Subclass from "@dep/subclass";
 import * as LocalContracts from "@entry/contracts";
-import * as LocalSubclass from "@entry/subclass";
 
 export namespace test6 {
     export class C1 implements LocalContracts.test6.I2, LocalContracts.test6.I3 { }

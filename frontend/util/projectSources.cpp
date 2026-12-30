@@ -81,7 +81,9 @@ bool ProjectSources::Collect(const ArkTsConfig &config, const std::vector<std::s
         }
         const auto &name = header->name;
         auto dependency = config.Dependencies().find(name);
-        if (dependency != config.Dependencies().end()) {
+        // A declaration can accompany a provider. Their public APIs are
+        // compared if the compilation actually loads both of them.
+        if (dependency != config.Dependencies().end() && !IsDeclaration(path)) {
             return config.Check(false, diagnostic::DUPLICATE_RUNTIME_FILE_NAME,
                                 {path, dependency->second.Path(), name});
         }

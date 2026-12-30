@@ -15,7 +15,7 @@
 
 namespace NS {
     export enum Color {
-        RED
+        RED = 1
     }
 }
 

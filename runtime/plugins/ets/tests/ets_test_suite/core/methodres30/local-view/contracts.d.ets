@@ -16,10 +16,6 @@
 // Compile-only API from before these method declarations were added.
 // The runtime loads the real modules; it never loads this declaration file.
 
-import * as Contracts from "@dep/contracts";
-import * as Implementation from "@dep/implementation";
-import * as LocalImplementation from "@entry/implementation";
-
 export namespace test4 {
     export class A1 {}
 

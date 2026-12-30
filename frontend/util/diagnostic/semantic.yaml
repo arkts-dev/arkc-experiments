@@ -817,6 +817,10 @@ semantic:
   id: 170
   message: "Generic type '{}' requires type arguments."
 
+- name: MODULE_DECLARATION_MISMATCH
+  id: 1024133
+  message: "Module '{}' has different declarations for export '{}' in '{}' and '{}'."
+
 - name: MULTIPLE_DEFAULT_EXPORTS
   id: 374
   message: "A module can have only one default export."

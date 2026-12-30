@@ -2101,6 +2101,15 @@ read from different files. A producer and its verified contract describe
 one target. Import order does not schedule user code. Explicit
 initialization is an executable operation.
 
+**Mixed builds.** A standalone declaration can expose a narrower API
+when it is the only provider. If a compilation also loads the source or
+binary of that module, both must expose the same public API. This holds
+for transitive dependencies as well as direct imports. Compare the
+providers of types in the API after resolving imports. For example, the
+same relative path in two directories can select different modules.
+A second import cannot grant a constructor omitted from the declaration
+or change the type of a field.
+
 **Publication.** An export supplies a public binding to its target.
 [Re-exports](#87-should-a-namespace-re-export-introduce-a-local-name)
 introduce no local name. Forwarding a declaration preserves its original

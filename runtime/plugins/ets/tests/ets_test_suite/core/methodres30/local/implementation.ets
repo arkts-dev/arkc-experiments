@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-import * as Contracts from "@dep/contracts";
-import * as Implementation from "@dep/implementation";
 import * as LocalContracts from "@entry/contracts";
 
 export namespace test4 {

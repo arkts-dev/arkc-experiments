@@ -14,6 +14,7 @@
  */
 
 #include "checker/checker.h"
+#include "checker/moduleDeclarations.h"
 #include "checkerPhase.h"
 #include "util/options.h"
 
@@ -31,7 +32,8 @@ bool CheckerPhase::Perform()
     }
 
     try {
-        return Context()->GetChecker()->StartChecker(Context()->parserProgram->Binder(), *Options());
+        return Context()->GetChecker()->StartChecker(Context()->parserProgram->Binder(), *Options()) &&
+               checker::CheckModuleDeclarations(Context());
     } catch (std::exception &) {
         return false;
     }

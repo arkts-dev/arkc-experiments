@@ -48,7 +48,11 @@ struct AssignmentConversion final {
 
 class TypeRelation final {
 public:
-    explicit TypeRelation(Checker *checker);
+    // A fresh relation can compare two separately bound declarations under
+    // a fixed pairing of their nominal and type parameter origins. Its query
+    // results never enter the compilation's ordinary relation caches.
+    using OriginMap = std::unordered_map<Type const *, Type const *>;
+    explicit TypeRelation(Checker *checker, OriginMap const *origins = nullptr);
     NO_COPY_SEMANTIC(TypeRelation);
     NO_MOVE_SEMANTIC(TypeRelation);
 
@@ -137,6 +141,9 @@ private:
     bool CanRemoveUnionMember(Type const *member, Type const *other);
     Type const *NormalizeRelationOperand(Type const *type);
     Type const *GetConversionBound(Type const *type, std::vector<Type const *> &active);
+    bool SameOrigin(Type const *first, Type const *second) const;
+    bool HasSameNominalConstructor(ObjectType const *first, ObjectType const *second) const;
+    bool IsStructuralGuard(Type const *first, Type const *second) const;
     bool CheckIdentity(Type const *first, Type const *second);
     bool CheckFunctionIdentity(Signature const *first, Signature const *second);
     bool CanExpandAlias(TypeAliasType const *alias) const;
@@ -163,6 +170,7 @@ private:
     std::unordered_map<Type const *, std::vector<ArrowType const *>> arrowTypes_;
     std::vector<UnionType const *> normalizingUnions_;
     Checker *const checker_;
+    OriginMap const *const origins_;
     Cache identicalResults_;
     AssignmentCache assignableResults_;
     Cache subtypeResults_;

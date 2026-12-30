@@ -428,7 +428,9 @@ const ProjectSources::Module *ImportPathManager::ModuleForFile(std::string_view 
 const ProjectSources::Module *ImportPathManager::FindModule(std::string_view name) const
 {
     if (const auto *module = Sources().Find(name)) {
-        return module;
+        // A configured provider owns the direct name. Its declaration
+        // can still be requested explicitly by file.
+        return ArkTSConfig().Dependencies().count(name) == 0 ? module : nullptr;
     }
     if (Helpers::IsStdLib(name)) {
         std::string declared(name);
@@ -734,18 +736,20 @@ public:
             return;
         }
 
-        // A source contract can be parsed before its implementation.
-        // Both keys must resolve to one set of declarations in either order.
-        progsByResolvedPath_.at(ArenaString {module.contract->GetImportInfo().Key()}) = module.implementation;
-        auto *externals = ipm_->GetGlobalProgram()->GetExternalDecls();
-        auto remove = [&module](auto &programs) {
-            programs.erase(std::remove(programs.begin(), programs.end(), module.contract), programs.end());
-        };
-        if (module.contract->Is<ModuleKind::SOURCE_DECL>()) {
-            remove(externals->Get<ModuleKind::SOURCE_DECL>());
-        } else {
-            remove(externals->Get<ModuleKind::CACHE_DECL>());
-        }
+        // Bind all importers to one set of declarations. Keep the separate
+        // contract in its own scope until both public interfaces can be checked.
+        const auto &contract = module.contract->GetImportInfo();
+        ES2PANDA_ASSERT(contract.Kind() == ModuleKind::SOURCE_DECL || contract.Kind() == ModuleKind::CACHE_DECL);
+        ES2PANDA_ASSERT(IsContract(module.contract) && !IsContract(module.implementation));
+        auto &target = progsByResolvedPath_.at(ArenaString {contract.Key()});
+        ES2PANDA_ASSERT(target == module.contract);
+        target = module.implementation;
+        paired_.push_back(module);
+    }
+
+    const ArenaVector<ModuleProviders> &PairedDeclarations() const
+    {
+        return paired_;
     }
 
     parser::Program *SearchResolved(const ImportInfo &importInfo) const
@@ -759,42 +763,8 @@ public:
 
     void MaybeAddToExternalSources(parser::Program *newProg, parser::Program::ExternalDecls *extDecls)
     {
-        auto *globalProgram = ipm_->GetGlobalProgram();
-        if (newProg == globalProgram) {
-            return;
-        }
-
-        if (auto pointedProgram = SearchResolved(newProg->GetImportInfo()); pointedProgram == newProg) {
-            auto alreadyInExternalSources = [newProg, extDecls]() -> bool {
-                switch (newProg->GetModuleKind()) {
-                    case ModuleKind::MODULE: {
-                        const auto &programs = extDecls->Get<ModuleKind::MODULE>();
-                        return std::find(programs.begin(), programs.end(), newProg) != programs.end();
-                    }
-                    case ModuleKind::SOURCE_DECL: {
-                        const auto &programs = extDecls->Get<ModuleKind::SOURCE_DECL>();
-                        return std::find(programs.begin(), programs.end(), newProg) != programs.end();
-                    }
-                    case ModuleKind::CACHE_DECL: {
-                        const auto &programs = extDecls->Get<ModuleKind::CACHE_DECL>();
-                        return std::find(programs.begin(), programs.end(), newProg) != programs.end();
-                    }
-                    case ModuleKind::METADATA_DECL: {
-                        const auto &programs = extDecls->Get<ModuleKind::METADATA_DECL>();
-                        return std::find(programs.begin(), programs.end(), newProg) != programs.end();
-                    }
-                    default:
-                        return false;
-                }
-            };
-            if (alreadyInExternalSources()) {
-                return;
-            }
+        if (newProg != ipm_->GetGlobalProgram()) {
             extDecls->Add(newProg);
-        } else {
-            [[maybe_unused]] const auto &imd = newProg->GetImportInfo();
-            ES2PANDA_ASSERT((imd.Kind() == ModuleKind::SOURCE_DECL) || (imd.Kind() == ModuleKind::CACHE_DECL));
-            ES2PANDA_ASSERT(IsContract(newProg) && !IsContract(pointedProgram));
         }
     }
 
@@ -807,11 +777,8 @@ private:
 
     ImportPathManager *ipm_ {};
     ArenaMap<ArenaString, parser::Program *, CompareByLength> progsByResolvedPath_;
-    struct Module final {
-        parser::Program *implementation {};
-        parser::Program *contract {};
-    };
-    ArenaMap<ArenaString, Module, CompareByLength> modules_;
+    ArenaMap<ArenaString, ModuleProviders, CompareByLength> modules_;
+    ArenaVector<ModuleProviders> paired_;
 };
 
 void ImportPathManager::InitParseQueueForSimult()
@@ -868,6 +835,11 @@ void ImportPathManager::RegisterProgram(parser::Program *program)
 void ImportPathManager::RegisterModule(parser::Program *program)
 {
     resolvedSources_.RegisterModule(program, DE());
+}
+
+const ArenaVector<ImportPathManager::ModuleProviders> &ImportPathManager::PairedDeclarations() const
+{
+    return resolvedSources_.PairedDeclarations();
 }
 
 parser::Program *ImportPathManager::SearchResolved(const ImportInfo &importInfo) const
