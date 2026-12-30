@@ -26,4 +26,4 @@ function main()
 
 
 
-/* @@@ label Error Semantic error ESE0371: Cannot find type 'a'. */
+/* @@@ label Error Semantic error ESE936923: 'a' names a value and cannot be used as a type. */

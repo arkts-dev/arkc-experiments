@@ -27,4 +27,4 @@ function fn(i: I) {
 /* @@? 19:5 Error Syntax error ESY0224: Expected an identifier, got 'new'. */
 /* @@? 19:10 Error Semantic error ESE0371: Cannot find type 's'. */
 /* @@? 19:11 Error Syntax error ESY0228: Expected ','. */
-/* @@? 23:16 Error Semantic error ESE0371: Cannot find type 'i'. */
+/* @@? 23:16 Error Semantic error ESE936923: 'i' names a value and cannot be used as a type. */

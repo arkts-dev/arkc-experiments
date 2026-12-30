@@ -22,4 +22,4 @@ function fn(ctor: SomeConstructor) {
 }
 
 /* @@? 18:7 Error Syntax error ESY103145: Constructor signatures are not supported in object types. */
-/* @@? 21:14 Error Semantic error ESE0371: Cannot find type 'ctor'. */
+/* @@? 21:14 Error Semantic error ESE936923: 'ctor' names a value and cannot be used as a type. */

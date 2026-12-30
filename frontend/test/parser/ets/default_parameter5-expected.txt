@@ -435,21 +435,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a2",
-                            "typeAnnotation": {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 40,
-                                  "program": "default_parameter5.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 43,
-                                  "program": "default_parameter5.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 21,

@@ -100,8 +100,7 @@ finallyClauseThrow.ets
 #31690 to review after merge
 namespace_tests/namespace_import_type_test/namespace_import.ets
 
-# Default parameter scope and async result inference.
-default_parameter_scope.ets
+# Async result inference.
 awaited_tests/inferred_async_generic_payload.ets
 
 # Closure storage and enum enumeration.

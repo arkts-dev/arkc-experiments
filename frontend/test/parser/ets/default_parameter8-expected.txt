@@ -181,21 +181,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "param",
-                            "typeAnnotation": {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 24,
-                                  "program": "default_parameter8.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 27,
-                                  "program": "default_parameter8.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -586,21 +571,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "param",
-                            "typeAnnotation": {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 24,
-                                  "program": "default_parameter8.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 27,
-                                  "program": "default_parameter8.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -1276,21 +1246,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "param",
-                            "typeAnnotation": {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 30,
-                                  "column": 24,
-                                  "program": "default_parameter8.ets"
-                                },
-                                "end": {
-                                  "line": 30,
-                                  "column": 27,
-                                  "program": "default_parameter8.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 30,
@@ -1910,21 +1865,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "param",
-                            "typeAnnotation": {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 36,
-                                  "column": 23,
-                                  "program": "default_parameter8.ets"
-                                },
-                                "end": {
-                                  "line": 36,
-                                  "column": 26,
-                                  "program": "default_parameter8.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 36,

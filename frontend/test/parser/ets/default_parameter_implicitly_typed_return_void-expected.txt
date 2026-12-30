@@ -268,37 +268,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "x",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "string",
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 29,
-                                    "program": "default_parameter_implicitly_typed_return_void.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 35,
-                                    "program": "default_parameter_implicitly_typed_return_void.ets"
-                                  }
-                                }
-                              },
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 29,
-                                  "program": "default_parameter_implicitly_typed_return_void.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 35,
-                                  "program": "default_parameter_implicitly_typed_return_void.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 16,
@@ -443,37 +412,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "y",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "string",
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 52,
-                                    "program": "default_parameter_implicitly_typed_return_void.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 58,
-                                    "program": "default_parameter_implicitly_typed_return_void.ets"
-                                  }
-                                }
-                              },
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 52,
-                                  "program": "default_parameter_implicitly_typed_return_void.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 58,
-                                  "program": "default_parameter_implicitly_typed_return_void.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 16,

@@ -77,30 +77,30 @@ function foo(){
 }
 
  
-/* @@? 17:16 Error Semantic error ESE0371: Cannot find type 'a'. */
+/* @@? 17:16 Error Semantic error ESE936923: 'a' names a value and cannot be used as a type. */
 /* @@? 19:5 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
-/* @@? 21:13 Error Semantic error ESE0371: Cannot find type 'a'. */
+/* @@? 21:13 Error Semantic error ESE936923: 'a' names a value and cannot be used as a type. */
 /* @@? 30:13 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
-/* @@? 31:23 Error Semantic error ESE0371: Cannot find type 'dsa'. */
-/* @@? 34:22 Error Semantic error ESE0371: Cannot find type 'asd'. */
+/* @@? 31:23 Error Semantic error ESE936923: 'dsa' names a value and cannot be used as a type. */
+/* @@? 34:22 Error Semantic error ESE936923: 'asd' names a value and cannot be used as a type. */
 /* @@? 37:13 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
-/* @@? 41:19 Error Semantic error ESE0371: Cannot find type 'asd'. */
+/* @@? 41:19 Error Semantic error ESE936923: 'asd' names a value and cannot be used as a type. */
 /* @@? 42:9 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
 /* @@? 43:9 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
-/* @@? 44:19 Error Semantic error ESE0371: Cannot find type 'dsa'. */
-/* @@? 48:19 Error Semantic error ESE0371: Cannot find type 'asd'. */
+/* @@? 44:19 Error Semantic error ESE936923: 'dsa' names a value and cannot be used as a type. */
+/* @@? 48:19 Error Semantic error ESE936923: 'asd' names a value and cannot be used as a type. */
 /* @@? 49:9 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
 /* @@? 50:9 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
-/* @@? 51:19 Error Semantic error ESE0371: Cannot find type 'dsa'. */
-/* @@? 56:19 Error Semantic error ESE0371: Cannot find type 'asd'. */
+/* @@? 51:19 Error Semantic error ESE936923: 'dsa' names a value and cannot be used as a type. */
+/* @@? 56:19 Error Semantic error ESE936923: 'asd' names a value and cannot be used as a type. */
 /* @@? 57:9 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
 /* @@? 59:9 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
-/* @@? 60:19 Error Semantic error ESE0371: Cannot find type 'dsa'. */
-/* @@? 64:19 Error Semantic error ESE0371: Cannot find type 'asd'. */
+/* @@? 60:19 Error Semantic error ESE936923: 'dsa' names a value and cannot be used as a type. */
+/* @@? 64:19 Error Semantic error ESE936923: 'asd' names a value and cannot be used as a type. */
 /* @@? 65:9 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
 /* @@? 67:9 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
-/* @@? 68:19 Error Semantic error ESE0371: Cannot find type 'dsa'. */
-/* @@? 70:19 Error Semantic error ESE0371: Cannot find type 'asd'. */
+/* @@? 68:19 Error Semantic error ESE936923: 'dsa' names a value and cannot be used as a type. */
+/* @@? 70:19 Error Semantic error ESE936923: 'asd' names a value and cannot be used as a type. */
 /* @@? 71:9 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
 /* @@? 73:9 Error Syntax error ESY0040: Type alias declarations are not allowed here. */
-/* @@? 74:19 Error Semantic error ESE0371: Cannot find type 'dsa'. */
+/* @@? 74:19 Error Semantic error ESE936923: 'dsa' names a value and cannot be used as a type. */

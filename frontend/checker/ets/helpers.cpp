@@ -419,18 +419,14 @@ static Type *GetIdentifierReadType(Checker *checker, ir::Identifier *ident, Type
     return checker->Relation()->IsIdenticalTo(declared, refined) ? declared : refined;
 }
 
-static constexpr auto VALUE_BINDINGS = varbinder::ResolveBindingOptions::ALL_VARIABLES |
-                                       varbinder::ResolveBindingOptions::ALL_METHOD |
-                                       varbinder::ResolveBindingOptions::ALL_DECLARATION;
-
-varbinder::Variable *FindLocalBinding(const ir::Identifier *use)
+varbinder::Variable *FindLexicalBinding(const ir::Identifier *use)
 {
     if (use->Variable() != nullptr) {
         return use->Variable();
     }
     // A signature query can reach a reference in a body skipped by the binder.
     auto *scope = ir::EnclosingScope(use);
-    return scope == nullptr ? nullptr : scope->FindInFunctionScope(use->Name(), VALUE_BINDINGS).variable;
+    return scope == nullptr ? nullptr : scope->FindLexical(use).variable;
 }
 
 Type *Checker::ResolveIdentifier(ir::Identifier *ident, Type *extracted)
@@ -438,18 +434,7 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident, Type *extracted)
     if (ident->IsErrorPlaceHolder()) {
         return ident->SetTsType(GlobalTypeError());
     }
-    auto *resolved = ident->Variable();
-    if (resolved != nullptr && !resolved->HasFlag(varbinder::VariableFlags::LOCAL)) {
-        return GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident, extracted));
-    }
-
-    resolved = FindLocalBinding(ident);
-    if (resolved == nullptr) {
-        if (auto *scope = ir::EnclosingScope(ident); scope != nullptr) {
-            resolved = scope->FindInGlobal(ident->Name(), VALUE_BINDINGS).variable;
-        }
-    }
-
+    auto *resolved = FindLexicalBinding(ident);
     if (resolved == nullptr) {
         ExtraCheckForResolvedError(this, ident);
         return ident->SetTsType(GlobalTypeError());
@@ -457,8 +442,11 @@ Type *Checker::ResolveIdentifier(ir::Identifier *ident, Type *extracted)
 
     ident->SetVariable(resolved);
     auto *type = GetIdentifierReadType(this, ident, GetIdentifierReferenceType(this, ident, extracted));
-    ValidateResolvedIdentifier(ident, type);
-    ValidatePropertyAccess(resolved, util::Helpers::GetContainingObjectType(ident), ident);
+    // Annotation names are validated by the annotation checker.
+    if (ident->IsReference() && !ident->IsAnnotationUsage()) {
+        ValidateResolvedIdentifier(ident, type);
+        ValidatePropertyAccess(resolved, util::Helpers::GetContainingObjectType(ident), ident);
+    }
     return type;
 }
 

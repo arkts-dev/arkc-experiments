@@ -99,9 +99,9 @@ public:
         return IsLetDecl() || IsConstDecl();
     }
 
-    bool PossibleTDZ() const
+    bool IsValueBinding() const
     {
-        return IsLetOrConstDecl() || IsParameterDecl();
+        return IsLetOrConstDecl() || IsReadonlyDecl() || IsVarDecl() || IsParameterDecl();
     }
 
 protected:

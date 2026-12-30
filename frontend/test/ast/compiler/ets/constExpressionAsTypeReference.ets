@@ -17,4 +17,4 @@ const constExpr = "123"
 let variable: constExpr = 42
 
 
-/* @@? 17:15 Error Semantic error ESE0371: Cannot find type 'constExpr'. */
+/* @@? 17:15 Error Semantic error ESE936923: 'constExpr' names a value and cannot be used as a type. */

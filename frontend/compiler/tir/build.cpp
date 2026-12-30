@@ -36,7 +36,6 @@
 #include "checker/unionDispatch.h"
 #include "compiler/base/memberAccess.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
-#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/util.h"
 #include "compiler/tir/build.h"
@@ -44,6 +43,7 @@
 #include "compiler/tir/transform.h"
 #include "compiler/tir/value.h"
 #include "generated/signatures.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -4252,15 +4252,17 @@ bool BodyBuilder::Statement(tir::Block &block, ir::Statement *statement) const
 static varbinder::LocalVariable *DeclareStorage(BodyBuilder const &body, varbinder::Scope *scope,
                                                 varbinder::LocalVariable *source)
 {
-    if (body.adaptation == nullptr) {
+    if (body.adaptation == nullptr && !source->GetScope()->IsFunctionParamScope()) {
         if (!body.calls.locals.shared.empty()) {
             body.calls.bindings[body.function].emplace(source, LocalBinding {source});
         }
         return source;
     }
-    // A lifted body stores its locals in the implementation's scope.
+    // Lifted locals and the initialized values of defaulted parameters
+    // need storage in the body, outside their original lexical scope.
     auto *slot = tir::NewLocal(body.ctx, scope, source->TsType());
-    body.adaptation->locals.emplace(source, LocalBinding {slot});
+    auto &locals = body.adaptation == nullptr ? body.calls.bindings[body.function] : body.adaptation->locals;
+    locals.emplace(source, LocalBinding {slot});
     return slot;
 }
 
@@ -4370,6 +4372,13 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
     if (!statement->IsVariableDeclaration()) {
         return false;
     }
+    auto *declarationScope = scope;
+    if (auto *parameters = ir::DefaultParameterScope(statement)) {
+        if (parameters != function->Scope()->ParamScope() || scope != root.scope) {
+            return false;
+        }
+        declarationScope = parameters;
+    }
     for (auto *decl : statement->AsVariableDeclaration()->Declarators()) {
         if (decl->Id()->IsDestructuring()) {
             if (!BuildDestructuringDeclaration(*this, steps, scope, decl)) {
@@ -4382,7 +4391,7 @@ bool BodyBuilder::Evaluate(ArenaVector<tir::Statement> &steps, varbinder::Scope 
         }
         auto *slot = decl->Id()->Variable();
         if (!decl->Id()->IsIdentifier() || slot == nullptr || !slot->IsLocalVariable() || slot->LexicalBound() ||
-            (adaptation == nullptr && slot->GetScope() != scope)) {
+            (adaptation == nullptr && slot->GetScope() != declarationScope)) {
             return false;
         }
         auto *init = decl->Init();
@@ -4702,7 +4711,7 @@ static bool InitializeParameter(BodyBuilder const &builder, ir::ParameterExpress
     if (written == nullptr || !written->IsIdentifier()) {
         return param->Initializer() == nullptr;
     }
-    if (statements.Empty() || ParameterForDefaultInitializer(statements[0]) != param) {
+    if (statements.Empty() || ir::ParameterForDefaultInitializer(statements[0]) != param) {
         return false;
     }
     auto const &decls = statements[0]->AsVariableDeclaration()->Declarators();

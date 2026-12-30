@@ -161,11 +161,18 @@ function main(): void {
 /* @@? 77:33 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 78:24 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 84:41 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
+/* @@? 85:64 Error Semantic error ESE0326: Cannot cast from 'Int' to 'Char'. */
 /* @@? 86:9 Error Semantic error ESE0173: Access static member 'makeCumulative' through class 'StringFasta'. */
-/* @@? 94:34 Error Semantic error ESE0173: Access static member 'Random' through class 'StringFasta'. */
+/* @@? 91:48 Error Semantic error ESE0326: Cannot cast from 'Int' to 'Char'. */
 /* @@? 95:34 Error Semantic error ESE0371: Cannot find type 'HashMap'. */
 /* @@? 103:20 Error Semantic error ESE0002: Type 'Int' has no call signatures. */
 /* @@? 112:16 Error Semantic error ESE0173: Access static member 'fastaRepeat' through class 'StringFasta'. */
+/* @@? 112:32 Error Semantic error ESE0145: Property 'count' must be accessed through 'this'. */
+/* @@? 112:48 Error Semantic error ESE0173: Access static member 'ALU' through class 'StringFasta'. */
 /* @@? 113:16 Error Semantic error ESE0173: Access static member 'fastaRandom' through class 'StringFasta'. */
+/* @@? 113:32 Error Semantic error ESE0145: Property 'count' must be accessed through 'this'. */
+/* @@? 113:46 Error Semantic error ESE0143: Cannot resolve name 'IUB'. */
 /* @@? 114:16 Error Semantic error ESE0173: Access static member 'fastaRandom' through class 'StringFasta'. */
+/* @@? 114:32 Error Semantic error ESE0145: Property 'count' must be accessed through 'this'. */
+/* @@? 114:46 Error Semantic error ESE0143: Cannot resolve name 'HomoSap'. */
 /* @@? 116:36 Error Semantic error ESE0207: 'expected' is a static member of 'StringFasta'. */

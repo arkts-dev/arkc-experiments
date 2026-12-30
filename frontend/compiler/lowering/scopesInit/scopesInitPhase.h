@@ -94,6 +94,7 @@ protected:
     void VisitForInStatement(ir::ForInStatement *forInStmt) override;
     void VisitForOfStatement(ir::ForOfStatement *forOfStmt) override;
     void VisitCatchClause(ir::CatchClause *catchClause) override;
+    void VisitVariableDeclaration(ir::VariableDeclaration *decl) override;
     void VisitVariableDeclarator(ir::VariableDeclarator *varDecl) override;
     void VisitSwitchStatement(ir::SwitchStatement *switchStmt) override;
     void VisitWhileStatement(ir::WhileStatement *whileStmt) override;

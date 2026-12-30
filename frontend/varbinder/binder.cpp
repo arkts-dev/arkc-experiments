@@ -27,8 +27,10 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
+#include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/module/importDeclaration.h"
 #include "ir/ets/typeReference.h"
@@ -128,7 +130,6 @@ bool Binder::IsSpecialName(const util::StringView &name)
            std::find(UTILITY_TYPES.begin(), UTILITY_TYPES.end(), name.Utf8()) != UTILITY_TYPES.end();
 }
 
-//  Auxiliary method extracted from LookupTypeReference(...) to avoid too large size
 static void CreateDummyVariable(Binder *varBinder, ir::Identifier *ident)
 {
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, varBinder->VarScope());
@@ -179,90 +180,42 @@ void Binder::LookupTypeReference(ir::Identifier *ident)
         return;
     }
 
-    constexpr auto OPTIONS = ResolveBindingOptions::ALL_DECLARATION | ResolveBindingOptions::TYPE_ALIASES;
-    for (auto *scope = GetScope(); scope != nullptr; scope = scope->Parent()) {
-        auto *variable = scope->FindLocal(name, OPTIONS);
-        if (variable == nullptr) {
-            continue;
-        }
-        if (variable->Declaration()->IsModuleNamespaceDecl()) {
-            ident->SetVariable(variable);
-            return;
-        }
-        switch (variable->Declaration()->Node()->Type()) {
-            case ir::AstNodeType::IMPORT_SPECIFIER:
-            case ir::AstNodeType::IMPORT_DEFAULT_SPECIFIER:
-                ES2PANDA_ASSERT(variable->TsType()->IsTypeError());
-                ident->SetVariable(variable);
-                ident->SetTsType(variable->TsType());
-                return;
-            case ir::AstNodeType::CLASS_DECLARATION:
-            case ir::AstNodeType::CLASS_DEFINITION:
-            case ir::AstNodeType::STRUCT_DECLARATION:
-            case ir::AstNodeType::TS_ENUM_DECLARATION:
-            case ir::AstNodeType::TS_INTERFACE_DECLARATION:
-            case ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION:
-            case ir::AstNodeType::ANNOTATION_DECLARATION: {
-                ident->SetVariable(variable);
-                return;
-            }
-            case ir::AstNodeType::TS_TYPE_PARAMETER: {
-                CheckAndSetVariableReference(this, ident, variable);
-                return;
-            }
-            default: {
-                break;
-            }
-        }
+    auto *variable = GetScope()->FindLexical(ident).variable;
+    if (variable == nullptr) {
+        ThrowUnresolvableType(ident->Start(), name);
+        CreateDummyVariable(this, ident);
+        return;
+    }
+    auto *decl = variable->Declaration();
+    if (decl->IsModuleNamespaceDecl()) {
+        ident->SetVariable(variable);
+        return;
     }
 
-    ThrowUnresolvableType(ident->Start(), name);
-    CreateDummyVariable(this, ident);
-}
-
-void Binder::ResolveReferencesForScope(ir::AstNode const *const parent, Scope *const scope)
-{
-    parent->Iterate([this, scope](auto *node) { ResolveReferenceForScope(node, scope); });
-}
-
-void Binder::ResolveReferenceForScope(ir::AstNode *const node, Scope *const scope)
-{
-    switch (node->Type()) {
-        case ir::AstNodeType::IDENTIFIER: {
-            auto *ident = node->AsIdentifier();
-            if (ident->Variable() != nullptr || ident->IsLabel()) {
-                break;
-            }
-            if (auto const res = scope->Find(ident->Name(), ResolveBindingOptions::ALL); res.variable != nullptr) {
-                ident->SetVariable(res.variable);
-            }
-            break;
-        }
-        case ir::AstNodeType::VARIABLE_DECLARATOR: {
-            auto scopeCtx = LexicalScope<Scope>::Enter(this, scope);
-            BuildVarDeclarator(node->AsVariableDeclarator());
-            break;
-        }
-        /* Maybe will be used
-        case ir::AstNodeType::BLOCK_STATEMENT: {
-            auto scope_ctx = LexicalScope<Scope>::Enter(this, node->AsBlockStatement()->Scope());
-            ResolveReferences(node);
-            break;
-        }
-        */
-        case ir::AstNodeType::BLOCK_EXPRESSION: {
-            auto scopeCtx = LexicalScope<Scope>::Enter(this, node->AsBlockExpression()->Scope());
-            ResolveReferences(node);
-            break;
-        }
-        case ir::AstNodeType::SCRIPT_FUNCTION: {
-            ResolveReferencesForScope(node, node->AsScriptFunction()->Scope());
-            break;
-        }
-        default: {
-            ResolveReferencesForScope(node, scope);
-            break;
-        }
+    switch (decl->Node()->Type()) {
+        case ir::AstNodeType::IMPORT_SPECIFIER:
+        case ir::AstNodeType::IMPORT_DEFAULT_SPECIFIER:
+            ES2PANDA_ASSERT(variable->TsType()->IsTypeError());
+            ident->SetVariable(variable);
+            ident->SetTsType(variable->TsType());
+            return;
+        case ir::AstNodeType::CLASS_DECLARATION:
+        case ir::AstNodeType::CLASS_DEFINITION:
+        case ir::AstNodeType::STRUCT_DECLARATION:
+        case ir::AstNodeType::TS_ENUM_DECLARATION:
+        case ir::AstNodeType::TS_INTERFACE_DECLARATION:
+        case ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION:
+        case ir::AstNodeType::ANNOTATION_DECLARATION:
+            ident->SetVariable(variable);
+            return;
+        case ir::AstNodeType::TS_TYPE_PARAMETER:
+            CheckAndSetVariableReference(this, ident, variable);
+            return;
+        default:
+            ThrowError(ident->Start(), ident->IsAnnotationUsage() ? diagnostic::NOT_AN_ANNOTATION
+                                                                   : diagnostic::VALUE_NAME_AS_TYPE,
+                       {name});
+            CreateDummyVariable(this, ident);
     }
 }
 
@@ -289,61 +242,36 @@ static void RecordCapturedWrite(Scope const *scope, ir::Identifier const *identi
     }
 }
 
-static bool IsOwnEnumMemberReference(const ir::Identifier *identifier, const Variable *variable)
-{
-    const auto *declaration = variable->Declaration()->Node();
-    if (!declaration->IsClassProperty() || declaration->AsClassProperty()->OriginEnumMember() == nullptr) {
-        return false;
-    }
-
-    // Enum initializer expressions can name another member of the same enum.
-    const auto *initializer = util::Helpers::FindAncestorGivenByType(identifier, ir::AstNodeType::CLASS_PROPERTY);
-    return initializer != nullptr && initializer->Parent() == declaration->Parent() &&
-           initializer->AsClassProperty()->OriginEnumMember() != nullptr;
-}
-
 void Binder::LookupIdentReference(ir::Identifier *ident)
 {
-    if (ident->IsErrorPlaceHolder() || ident->IsLabel()) {
+    if (ident->IsErrorPlaceHolder() || !ident->IsReference()) {
+        return;
+    }
+    if (ident->Variable() != nullptr) {
+        RecordCapturedWrite(GetScope(), ident);
         return;
     }
 
-    const auto &name = ident->Name();
-    auto res = GetScope()->Find(name, ResolveBindingOptions::ALL);
-    if (res.level != 0) {
-        ES2PANDA_ASSERT(res.variable != nullptr);
+    auto res = GetScope()->FindLexical(ident);
+    auto *variable = res.variable;
+    if (variable == nullptr) {
+        return;
+    }
 
-        ES2PANDA_ASSERT(GetScope()->EnclosingVariableScope() != nullptr);
-        auto *outerFunction = GetScope()->EnclosingVariableScope()->Node();
-
-        if ((!outerFunction->IsScriptFunction() || !outerFunction->AsScriptFunction()->IsArrow()) &&
-            !res.variable->IsGlobalVariable() && res.variable->HasFlag(VariableFlags::LOCAL) && res.level > 1) {
-            ThrowInvalidCapture(ident->Start(), name);
+    if (res.level > 1 && variable->HasFlag(VariableFlags::LOCAL) && !variable->IsGlobalVariable()) {
+        auto *owner = EnclosingCaptureScope(GetScope())->Node();
+        if (!owner->IsScriptFunction() || !owner->AsScriptFunction()->IsArrow()) {
+            ThrowInvalidCapture(ident->Start(), ident->Name());
         }
-    }
-
-    if (res.variable == nullptr) {
-        return;
     }
 
     // Module traversal order says nothing about when an imported value is initialized.
-    if (ident->IsReference() && res.variable->Declaration()->IsLetOrConstDecl() &&
-        !res.variable->HasFlag(VariableFlags::INITIALIZED) &&
-        !res.variable->HasFlag(VariableFlags::INIT_IN_STATIC_BLOCK) &&
-        res.variable->GetScope()->DeclaringProgram() == Program()) {
-        ThrowTDZ(ident->Start(), name);
+    if (variable->Declaration()->IsLetOrConstDecl() && !variable->HasFlag(VariableFlags::INITIALIZED) &&
+        !variable->HasFlag(VariableFlags::INIT_IN_STATIC_BLOCK) && variable->GetScope()->DeclaringProgram() == Program()) {
+        ThrowTDZ(ident->Start(), ident->Name());
     }
 
-    if (ident->IsReference() && ident->Variable() == nullptr) {
-        const auto options = ResolveBindingOptions::ALL_VARIABLES | ResolveBindingOptions::ALL_METHOD |
-                             ResolveBindingOptions::ALL_DECLARATION;
-        auto *local = GetScope()->FindInFunctionScope(name, options).variable;
-        if (local != nullptr && local->HasFlag(VariableFlags::LOCAL)) {
-            ident->SetVariable(local);
-        } else if (IsOwnEnumMemberReference(ident, res.variable)) {
-            ident->SetVariable(res.variable);
-        }
-    }
+    ident->SetVariable(variable);
     RecordCapturedWrite(GetScope(), ident);
 }
 
@@ -604,7 +532,7 @@ void Binder::BuildClassDefinitionImpl(ir::ClassDefinition *classDef)
             base->SetVariable(builtin);
         } else {
             // std.core itself declares Enum.
-            ResolveReferenceForScope(base, scope);
+            base->SetVariable(scope->FindLocal(base->Name(), ResolveBindingOptions::ALL));
         }
     } else if (classDef->Super() != nullptr) {
         ResolveReference(classDef->Super());
@@ -1190,8 +1118,27 @@ void Binder::HandleCustomNodes(ir::AstNode *childNode)
         case ir::AstNodeType::NEW_CLASS_INSTANCE_EXPRESSION: {
             return BuildNewClassInstanceExpression(childNode->AsNewClassInstanceExpression());
         }
+        case ir::AstNodeType::PARAMETER_EXPRESSION: {
+            auto *parameter = childNode->AsParameterExpression();
+            if (auto *annotation = parameter->TypeAnnotation()) {
+                ResolveReference(annotation);
+            }
+            if (parameter->HasAnnotations()) {
+                for (auto *annotation : parameter->Annotations()) {
+                    ResolveReference(annotation);
+                }
+            }
+            // Imported source can still contain an unlowered default.
+            if (auto *initializer = parameter->Initializer()) {
+                auto scopeCtx = LexicalScope<Scope>::Enter(this, parameter->Variable()->GetScope());
+                ResolveReference(initializer);
+            }
+            return;
+        }
         case ir::AstNodeType::FUNCTION_TYPE: {
-            return BuildSignatureDeclarationBaseParams(childNode);
+            auto *type = childNode->AsFunctionType();
+            auto signature = LexicalScope<Scope>::Enter(this, type->Scope()->Parent());
+            return ResolveReferences(type);
         }
         case ir::AstNodeType::OBJECT_EXPRESSION: {
             return BuildObjectExpression(childNode->AsObjectExpression());

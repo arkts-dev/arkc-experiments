@@ -138,7 +138,7 @@ void Checker::ForgetConstant(const ir::Expression *expr)
 // Follow only an earlier, immutable local. A field or a module read may trigger initialization.
 static const ir::Expression *LocalInitializer(const ir::Identifier *use)
 {
-    auto *var = FindLocalBinding(use);
+    auto *var = FindLexicalBinding(use);
     if (var == nullptr || var->Declaration() == nullptr || !var->Declaration()->IsConstDecl() ||
         var->GetScope() == nullptr) {
         return nullptr;

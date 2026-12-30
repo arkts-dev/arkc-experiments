@@ -290,7 +290,7 @@ bool Identifier::CheckDeclarationsPart1(const ir::AstNode *parent) const
         return true;
     }
 
-    if (parent->IsClassDeclaration()) {
+    if (parent->IsClassDeclaration() || parent->IsAnnotationDeclaration()) {
         return true;
     }
 

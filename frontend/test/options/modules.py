@@ -60,6 +60,78 @@ function main(): void {{ let item = new behind.scene.Item() }}
             assert errors.count("error E") == 1, errors
 
 
+# A qualified name starts with the nearest binding, even when an outer
+# namespace has the requested member. Signature annotations precede the
+# parameter scope, including annotations on nested function types.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    api, entry = root / "api.ets", root / "entry.ets"
+    lib, app = root / "api.abc", root / "app.abc"
+    cfg, decl, index = root / "config.json", root / "api.d.ets", root / "api.etsd"
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}"]
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": [api.name]}))
+    api.write_text("""module items
+export class Item {
+    value: int = 17
+}
+function make(): Item { return new Item() }
+let base: int = 5
+export function size(values: int[] = [1, 2], n: int = values.length): int { return n }
+export function select(Item: Item = make(), get: () => int = (): int => base): Item {
+    let base: int = 100
+    Item.value += get()
+    return Item
+}
+""")
+    run(*args, api, f"--output={lib}", "--emit-declaration", f"--declaration-output={index}",
+        "--generate-decl:enabled", f"--generate-decl:path={decl}")
+    header = decl.read_text()
+    assert "Item?: Item" in header and "get?:" in header, header
+    assert "make()" not in header and "base" not in header, header
+
+    for mode in ("source", "plain", "embedded", "index"):
+        project = {"extends": str(base_config), "files": [entry.name]}
+        if mode == "source":
+            project["files"].append(api.name)
+        elif mode == "plain":
+            api.unlink()
+            project["files"].append(decl.name)
+        else:
+            dependency = {"path": str(lib)}
+            if mode == "index":
+                dependency["declarations"] = str(index)
+            else:
+                decl.unlink()
+            project["compilerOptions"] = {"dependencies": {"items": dependency}}
+        cfg.write_text(json.dumps(project))
+        consume = [*args, entry, f"--output={app}"]
+        entry.write_text("""module app
+import * as Q from items
+function select(Q: Q.Item, f: (x: Q.Item) => Q.Item): Q.Item { return f(Q) }
+function main(): void {
+    let item = select(Q.select(), (x: Q.Item): Q.Item => x)
+    console.log(item.value, Q.select(undefined, (): int => 8).value, Q.size(), Q.size([1]))
+}
+""")
+        run(*consume)
+        execute(app, lib, expected="22 25 2 1")
+
+        for imp, name in (("import * as Q from items", "Q"), ("import module items", "items")):
+            for statement in ("let x: NAME.Item", "let x = new NAME.Item()", "let f = () => new NAME.Item()"):
+                entry.write_text(f"""module app
+{imp}
+function test(): void {{
+    let {name}: int = 1
+    {statement.replace("NAME", name)}
+}}
+""")
+                errors = run(*consume, error=f"ESE936923: '{name}' names a value and cannot be used as a type.")
+                assert errors.count("error E") == 1, errors
+            entry.write_text(f"module app\n{imp}\nfunction test({name}: int): void {{ {name}.select() }}\n")
+            errors = run(*consume, error="Property 'select' does not exist on type 'Int'.")
+            assert errors.count("error E") == 1, errors
+
+
 # Dotted operands select declared modules. They introduce only the requested
 # local bindings and never consult a lexical variable with the same spelling.
 with tempfile.TemporaryDirectory(dir=work) as directory:
@@ -2212,7 +2284,8 @@ export function size(values: int[] = [1, 2], n: int = values.length): int { retu
     run(*args, "--generate-decl:enabled", f"--generate-decl:path={declaration}", entry)
     text = declaration.read_text()
     assert text.count("export { x as old, y as fresh };") == 1, text
-    assert "export function size(values?: Array<int>, n?: int): int;" in text, text
+    # Brackets keep their intrinsic meaning even if a consumer can see a different Array.
+    assert "export function size(values?: int[], n?: int): int;" in text, text
 
 
 with tempfile.TemporaryDirectory(dir=work) as directory:

@@ -528,21 +528,6 @@
                               "id": {
                                 "type": "Identifier",
                                 "name": "z",
-                                "typeAnnotation": {
-                                  "type": "PrimitiveType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 34,
-                                      "program": "rest_parameter_02.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 37,
-                                      "program": "rest_parameter_02.ets"
-                                    }
-                                  }
-                                },
                                 "loc": {
                                   "start": {
                                     "line": 20,

@@ -130,29 +130,77 @@ ConstScopeFindResult Scope::FindInGlobal(const util::StringView &name, const Res
     return {name, scopeIter, 0, 0, resolved};
 }
 
-ConstScopeFindResult Scope::FindInFunctionScope(const util::StringView &name, const ResolveBindingOptions options) const
+template <typename ScopeT, typename Lookup>
+static ScopeFindResultT<ScopeT *> FindImpl(ScopeT *start, const util::StringView &name, Lookup lookup)
 {
-    const auto *scopeIter = this;
-    while (scopeIter != nullptr && !scopeIter->IsGlobalScope()) {
-        if (!scopeIter->IsClassScope()) {
-            if (auto *const resolved = scopeIter->FindLocal(name, options); resolved != nullptr) {
-                return ConstScopeFindResult(name, scopeIter, 0, 0, resolved);
+    uint32_t level = 0;
+    uint32_t lexLevel = 0;
+    for (auto *scope = start; scope != nullptr; scope = scope->Parent()) {
+        if (auto *variable = lookup(scope); variable != nullptr) {
+            return {name, scope, level, lexLevel, variable};
+        }
+
+        if (scope->IsVariableScope()) {
+            level++;
+            if (scope->AsVariableScope()->NeedLexEnv()) {
+                lexLevel++;
+            }
+        } else if (scope == start && scope->IsFunctionParamScope()) {
+            // A default expression starts outside the body's function scope.
+            level++;
+            auto *function = scope->AsFunctionParamScope()->GetFunctionScope();
+            if (function != nullptr && function->NeedLexEnv()) {
+                lexLevel++;
             }
         }
-        scopeIter = scopeIter->Parent();
     }
-
-    return ConstScopeFindResult(name, scopeIter, 0, 0, nullptr);
+    return {name, nullptr, 0, 0, nullptr};
 }
 
-ScopeFindResult Scope::Find(const util::StringView &name, const ResolveBindingOptions options)
+ScopeFindResult Scope::Find(const util::StringView &name, ResolveBindingOptions options)
 {
-    return FindImpl<ScopeFindResult>(this, name, options);
+    return FindImpl(this, name, [&](Scope *scope) { return scope->FindLocal(name, options); });
 }
 
-ConstScopeFindResult Scope::Find(const util::StringView &name, const ResolveBindingOptions options) const
+ConstScopeFindResult Scope::Find(const util::StringView &name, ResolveBindingOptions options) const
 {
-    return FindImpl<ConstScopeFindResult>(this, name, options);
+    return FindImpl(this, name, [&](const Scope *scope) { return scope->FindLocal(name, options); });
+}
+
+ConstScopeFindResult Scope::FindLexical(const ir::Identifier *use) const
+{
+    auto name = use->Name();
+    return FindImpl(this, name, [&](const Scope *scope) -> Variable * {
+        if (!scope->IsClassScope()) {
+            return scope->FindLocal(name, ResolveBindingOptions::ALL);
+        }
+
+        // Module and namespace bodies are lexical. Ordinary class members need a receiver.
+        auto *owner = scope->Node();
+        if (owner == nullptr || !owner->IsClassDefinition()) {
+            return nullptr;
+        }
+        if (owner->AsClassDefinition()->IsModule()) {
+            return scope->FindLocal(name, ResolveBindingOptions::ALL);
+        }
+        if (!owner->AsClassDefinition()->IsEnumTransformed()) {
+            // Recover nested declarations even when the class syntax was rejected.
+            return scope->FindLocal(name, ResolveBindingOptions::ALL_DECLARATION | ResolveBindingOptions::TYPE_ALIASES);
+        }
+
+        // An enum initializer may refer to another member of the same enum.
+        auto *field = scope->FindLocal(name, ResolveBindingOptions::STATIC_VARIABLES);
+        if (field == nullptr || !field->Declaration()->Node()->IsClassProperty() ||
+            field->Declaration()->Node()->AsClassProperty()->OriginEnumMember() == nullptr) {
+            return nullptr;
+        }
+        auto *property = util::Helpers::FindAncestorGivenByType(use, ir::AstNodeType::CLASS_PROPERTY);
+        if (property == nullptr || property->Parent() != owner) {
+            return nullptr;
+        }
+        auto *initializer = property->AsClassProperty()->EnumInitializer();
+        return initializer != nullptr && ir::IsInSubtree(use, initializer) ? field : nullptr;
+    });
 }
 
 std::tuple<Scope *, bool> Scope::IterateShadowedVariables(const util::StringView &name, const VariableVisitor &visitor)
@@ -394,10 +442,12 @@ void FunctionParamScope::BindName(ArenaAllocator *allocator, util::StringView na
     nameVar_ = functionScope_->InsertBinding(name, variable).second ? variable->AsLocalVariable() : nullptr;
 }
 
-Variable *FunctionParamScope::AddBinding([[maybe_unused]] ArenaAllocator *allocator,
-                                         [[maybe_unused]] Variable *currentVariable, [[maybe_unused]] Decl *newDecl)
+Variable *FunctionParamScope::AddBinding(ArenaAllocator *allocator, Variable *currentVariable, Decl *newDecl)
 {
-    ES2PANDA_UNREACHABLE();
+    // The local holding a defaulted parameter belongs to the parameter scope.
+    // Only the incoming ABI slot participates in Params().
+    ES2PANDA_ASSERT(newDecl->IsLetDecl());
+    return AddLocal(allocator, currentVariable, newDecl);
 }
 
 Variable *AnnotationParamScope::AddBinding([[maybe_unused]] ArenaAllocator *allocator,
@@ -688,7 +738,7 @@ Variable *ClassScope::AddBinding(ArenaAllocator *allocator, [[maybe_unused]] Var
     const auto *foundVar = FindLocal(newDecl->Name(), ResolveBindingOptions::ALL);
     if (foundVar != nullptr) {
         // Found potential conflict in the current scope
-        if (!newDecl->IsLetOrConstDecl() && !newDecl->Node()->IsStatement()) {
+        if (newDecl->IsTypeAliasDecl() || (!newDecl->IsLetOrConstDecl() && !newDecl->Node()->IsStatement())) {
             return nullptr;
         }
 

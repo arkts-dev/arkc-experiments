@@ -578,37 +578,6 @@
                               "id": {
                                 "type": "Identifier",
                                 "name": "c",
-                                "typeAnnotation": {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Int",
-                                    "loc": {
-                                      "start": {
-                                        "line": 21,
-                                        "column": 40,
-                                        "program": "default_parameter7.ets"
-                                      },
-                                      "end": {
-                                        "line": 21,
-                                        "column": 43,
-                                        "program": "default_parameter7.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 40,
-                                      "program": "default_parameter7.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 43,
-                                      "program": "default_parameter7.ets"
-                                    }
-                                  }
-                                },
                                 "loc": {
                                   "start": {
                                     "line": 21,

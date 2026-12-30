@@ -334,7 +334,6 @@ libes2panda_sources = [
   "util/plugin.cpp",
   "util/ustring.cpp",
   "varbinder/binder.cpp",
-  "varbinder/binderTypes.cpp",
   "varbinder/recordTable.cpp",
   "varbinder/scope.cpp",
   "varbinder/binderCore.cpp",

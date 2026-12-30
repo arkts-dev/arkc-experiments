@@ -241,9 +241,6 @@ private:
     VariableScope *varScope_ {};
     ArenaVector<FunctionScope *> functionScopes_;
 
-private:
-    void BuildSignatureDeclarationBaseParams(ir::AstNode *typeNode);
-
 public:
     explicit Binder(public_lib::Context *context);
 
@@ -299,9 +296,6 @@ public:
     void ThrowError(const lexer::SourcePosition &pos, const diagnostic::DiagnosticKind &kind,
                     const util::DiagnosticMessageParams &params) const;
     bool IsGlobalIdentifier(const util::StringView &str) const;
-
-    void ResolveReferenceForScope(ir::AstNode *node, Scope *scope);
-    void ResolveReferencesForScope(ir::AstNode const *parent, Scope *scope);
 
     void ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scope);
 

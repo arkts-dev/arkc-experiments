@@ -1620,7 +1620,7 @@
                     "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "name",
+                      "name": "#name",
                       "typeAnnotation": {
                         "type": "TypeReference",
                         "name": {
@@ -1722,7 +1722,7 @@
                             "type": "VariableDeclarator",
                             "id": {
                               "type": "Identifier",
-                              "name": "i",
+                              "name": "#index",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -1883,7 +1883,7 @@
                         "operator": ">=",
                         "left": {
                           "type": "Identifier",
-                          "name": "i",
+                          "name": "#index",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -1932,7 +1932,7 @@
                         "prefix": true,
                         "argument": {
                           "type": "Identifier",
-                          "name": "i",
+                          "name": "#index",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -2021,7 +2021,7 @@
                                 },
                                 "property": {
                                   "type": "Identifier",
-                                  "name": "i",
+                                  "name": "#index",
                                   "loc": {
                                     "start": {
                                       "line": 20,
@@ -2098,7 +2098,7 @@
                           },
                           "right": {
                             "type": "Identifier",
-                            "name": "name",
+                            "name": "#name",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -2180,7 +2180,7 @@
                             },
                             "property": {
                               "type": "Identifier",
-                              "name": "i",
+                              "name": "#index",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -2306,7 +2306,7 @@
                             },
                             "right": {
                               "type": "Identifier",
-                              "name": "name",
+                              "name": "#name",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -2465,7 +2465,7 @@
                     "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "value",
+                      "name": "#value",
                       "typeAnnotation": {
                         "type": "PrimitiveType",
                         "loc": {
@@ -2551,7 +2551,7 @@
                             "type": "VariableDeclarator",
                             "id": {
                               "type": "Identifier",
-                              "name": "i",
+                              "name": "#index",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -2712,7 +2712,7 @@
                         "operator": ">=",
                         "left": {
                           "type": "Identifier",
-                          "name": "i",
+                          "name": "#index",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -2761,7 +2761,7 @@
                         "prefix": true,
                         "argument": {
                           "type": "Identifier",
-                          "name": "i",
+                          "name": "#index",
                           "loc": {
                             "start": {
                               "line": 20,
@@ -2850,7 +2850,7 @@
                                 },
                                 "property": {
                                   "type": "Identifier",
-                                  "name": "i",
+                                  "name": "#index",
                                   "loc": {
                                     "start": {
                                       "line": 20,
@@ -2927,7 +2927,7 @@
                           },
                           "right": {
                             "type": "Identifier",
-                            "name": "value",
+                            "name": "#value",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -3009,7 +3009,7 @@
                             },
                             "property": {
                               "type": "Identifier",
-                              "name": "i",
+                              "name": "#index",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -3135,7 +3135,7 @@
                             },
                             "right": {
                               "type": "Identifier",
-                              "name": "value",
+                              "name": "#value",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -5546,7 +5546,7 @@
                     "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "name",
+                      "name": "#name",
                       "typeAnnotation": {
                         "type": "TypeReference",
                         "name": {
@@ -5648,7 +5648,7 @@
                             "type": "VariableDeclarator",
                             "id": {
                               "type": "Identifier",
-                              "name": "i",
+                              "name": "#index",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -5809,7 +5809,7 @@
                         "operator": ">=",
                         "left": {
                           "type": "Identifier",
-                          "name": "i",
+                          "name": "#index",
                           "loc": {
                             "start": {
                               "line": 26,
@@ -5858,7 +5858,7 @@
                         "prefix": true,
                         "argument": {
                           "type": "Identifier",
-                          "name": "i",
+                          "name": "#index",
                           "loc": {
                             "start": {
                               "line": 26,
@@ -5947,7 +5947,7 @@
                                 },
                                 "property": {
                                   "type": "Identifier",
-                                  "name": "i",
+                                  "name": "#index",
                                   "loc": {
                                     "start": {
                                       "line": 26,
@@ -6024,7 +6024,7 @@
                           },
                           "right": {
                             "type": "Identifier",
-                            "name": "name",
+                            "name": "#name",
                             "loc": {
                               "start": {
                                 "line": 26,
@@ -6106,7 +6106,7 @@
                             },
                             "property": {
                               "type": "Identifier",
-                              "name": "i",
+                              "name": "#index",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -6232,7 +6232,7 @@
                             },
                             "right": {
                               "type": "Identifier",
-                              "name": "name",
+                              "name": "#name",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -6391,7 +6391,7 @@
                     "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "value",
+                      "name": "#value",
                       "typeAnnotation": {
                         "type": "TypeReference",
                         "name": {
@@ -6493,7 +6493,7 @@
                             "type": "VariableDeclarator",
                             "id": {
                               "type": "Identifier",
-                              "name": "i",
+                              "name": "#index",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -6654,7 +6654,7 @@
                         "operator": ">=",
                         "left": {
                           "type": "Identifier",
-                          "name": "i",
+                          "name": "#index",
                           "loc": {
                             "start": {
                               "line": 26,
@@ -6703,7 +6703,7 @@
                         "prefix": true,
                         "argument": {
                           "type": "Identifier",
-                          "name": "i",
+                          "name": "#index",
                           "loc": {
                             "start": {
                               "line": 26,
@@ -6792,7 +6792,7 @@
                                 },
                                 "property": {
                                   "type": "Identifier",
-                                  "name": "i",
+                                  "name": "#index",
                                   "loc": {
                                     "start": {
                                       "line": 26,
@@ -6869,7 +6869,7 @@
                           },
                           "right": {
                             "type": "Identifier",
-                            "name": "value",
+                            "name": "#value",
                             "loc": {
                               "start": {
                                 "line": 26,
@@ -6951,7 +6951,7 @@
                             },
                             "property": {
                               "type": "Identifier",
-                              "name": "i",
+                              "name": "#index",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -7077,7 +7077,7 @@
                             },
                             "right": {
                               "type": "Identifier",
-                              "name": "value",
+                              "name": "#value",
                               "loc": {
                                 "start": {
                                   "line": 26,

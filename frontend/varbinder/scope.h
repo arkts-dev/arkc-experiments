@@ -241,8 +241,7 @@ public:
     ConstScopeFindResult FindInGlobal(const util::StringView &name,
                                       ResolveBindingOptions options = ResolveBindingOptions::BINDINGS) const;
 
-    ConstScopeFindResult FindInFunctionScope(const util::StringView &name,
-                                             ResolveBindingOptions options = ResolveBindingOptions::BINDINGS) const;
+    [[nodiscard]] ConstScopeFindResult FindLexical(const ir::Identifier *use) const;
 
 protected:
     explicit Scope(ArenaAllocator *allocator, Scope *parent)
@@ -275,57 +274,6 @@ protected:
     Variable *AddLocalClassVariable(ArenaAllocator *allocator, Decl *newDecl);
 
 private:
-    template <
-        typename ResultT, typename ScopeT,
-        std::enable_if_t<std::is_same_v<ResultT, ConstScopeFindResult> || std::is_same_v<ResultT, ScopeFindResult>,
-                         bool> = true,
-        std::enable_if_t<std::is_pointer_v<ScopeT> && std::is_base_of_v<Scope, std::remove_pointer_t<ScopeT>>, bool> =
-            true>
-    static ResultT FindImpl(ScopeT &&scope, const util::StringView &name, const ResolveBindingOptions options)
-    {
-        uint32_t level = 0;
-        uint32_t lexLevel = 0;
-        // iter will be the EXACT type of scope with cv-qualifiers
-        auto &&iter = scope;
-
-        if (iter->IsFunctionParamScope()) {
-            auto *const v = iter->FindLocal(name, options);
-
-            if (v != nullptr) {
-                return {name, iter, level, lexLevel, v};
-            }
-
-            level++;
-            const auto *const funcVariableScope = iter->AsFunctionParamScope()->GetFunctionScope();
-
-            if (funcVariableScope != nullptr && funcVariableScope->NeedLexEnv()) {
-                lexLevel++;
-            }
-
-            iter = iter->Parent();
-        }
-
-        while (iter != nullptr) {
-            auto *const v = iter->FindLocal(name, options);
-
-            if (v != nullptr) {
-                return {name, iter, level, lexLevel, v};
-            }
-
-            if (iter->IsVariableScope()) {
-                level++;
-
-                if (iter->AsVariableScope()->NeedLexEnv()) {
-                    lexLevel++;
-                }
-            }
-
-            iter = iter->Parent();
-        }
-
-        return {name, nullptr, 0, 0, nullptr};
-    }
-
     Scope *parent_ {};
     // Moving a block during lowering changes lexical lookup, never the
     // module that declared its symbols. The prelude has no owning module.

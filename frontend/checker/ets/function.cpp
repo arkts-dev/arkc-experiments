@@ -41,7 +41,6 @@
 #include "checker/types/typeRelation.h"
 #include "ir/astNode.h"
 #include "ir/astNodeFlags.h"
-#include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -1292,12 +1291,7 @@ static bool InferCheckedArguments(Checker *checker, Signature const *signature, 
 
 static bool IsInvalidArgumentAsIdentifier(ir::Identifier const *identifier)
 {
-    auto *variable = identifier->Variable();
-    if (variable == nullptr) {
-        if (auto *scope = ir::EnclosingScope(identifier); scope != nullptr) {
-            variable = scope->Find(identifier->Name()).variable;
-        }
-    }
+    auto *variable = FindLexicalBinding(identifier);
     return variable != nullptr && variable->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE_OR_ENUM |
                                                     varbinder::VariableFlags::TYPE_ALIAS);
 }

@@ -17,6 +17,7 @@
 #include "compiler/lowering/util.h"
 #include "generated/signatures.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/astNodeFlags.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
@@ -181,9 +182,9 @@ varbinder::FunctionParamScope *ScopesInitPhase::HandleFunctionSig(ir::TSTypePara
         CallNode(typeParams);
     }
 
+    CallNode(returnType);
     auto lexicalScope = varbinder::LexicalScope<varbinder::FunctionParamScope>(Binder());
     CallFuncParams(params);
-    CallNode(returnType);
 
     return lexicalScope.GetScope();
 }
@@ -310,6 +311,16 @@ void ScopesInitPhase::VisitCatchClause(ir::CatchClause *catchClause)
     HandleBlockStmt(body, catchScope);
 
     BindScopeNode(catchScope, catchClause);
+}
+
+void ScopesInitPhase::VisitVariableDeclaration(ir::VariableDeclaration *decl)
+{
+    if (auto *parameters = ir::DefaultParameterScope(decl)) {
+        auto scope = varbinder::LexicalScope<varbinder::Scope>::Enter(Binder(), parameters);
+        Iterate(decl);
+        return;
+    }
+    Iterate(decl);
 }
 
 void ScopesInitPhase::VisitVariableDeclarator(ir::VariableDeclarator *varDecl)
@@ -674,7 +685,7 @@ void ScopesInitPhase::DeclareClassMethod(ir::MethodDefinition *method)
         method->HasAnyModifier(ir::ModifierFlags::STATIC)
             ? varbinder::ResolveBindingOptions::STATIC_VARIABLES | varbinder::ResolveBindingOptions::STATIC_DECLARATION
             : varbinder::ResolveBindingOptions::VARIABLES | varbinder::ResolveBindingOptions::DECLARATION;
-    auto variable = clsScope->FindLocal(methodName->Name(), options);
+    auto variable = clsScope->FindLocal(methodName->Name(), options | varbinder::ResolveBindingOptions::TYPE_ALIASES);
     auto *previous = variable == nullptr ? nullptr : variable->Declaration()->Node();
     bool accessor = previous != nullptr && previous->IsMethodDefinition() &&
                     previous->AsMethodDefinition()->Function()->IsGetterOrSetter();
@@ -769,7 +780,13 @@ void ScopesInitPhase::VisitParameterExpression(ir::ParameterExpression *paramExp
     auto *const var = Binder()->AddParamDecl(paramExpr);
     paramExpr->SetVariable(var);
     var->AddFlag(varbinder::VariableFlags::INITIALIZED);
-    Iterate(paramExpr);
+
+    {
+        auto signature = varbinder::LexicalScope<varbinder::Scope>::Enter(Binder(), GetScope()->Parent());
+        CallNode(paramExpr->TypeAnnotation());
+        CallNodeAnnotations(paramExpr);
+    }
+    CallNode(paramExpr->Initializer());
 }
 
 void ScopesInitPhase::VisitTSEnumMember(ir::TSEnumMember *enumMember)
@@ -833,16 +850,10 @@ void ScopesInitPhase::VisitMethodDefinition(ir::MethodDefinition *method)
 
 void ScopesInitPhase::VisitFunctionType(ir::FunctionType *funcType)
 {
-    auto typeParamsCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(Binder(), funcType->TypeParams());
-
-    // Check for existing scope
-    // In some cases we can visit function again with scope that already exists
-    // Example: async lambda, we "move" original function to another place and visit it again
     if (funcType->Scope() == nullptr) {
-        varbinder::LexicalScope<varbinder::FunctionParamScope> lexicalScope(Binder());
-        auto *funcParamScope = lexicalScope.GetScope();
-        BindScopeNode(funcParamScope, funcType);
-        Iterate(funcType);
+        auto *parameters = HandleFunctionSig(funcType->TypeParams(), funcType->Params(), funcType->ReturnType());
+        BindScopeNode(parameters, funcType);
+        CallNodeAnnotations(funcType);
     }
 }
 

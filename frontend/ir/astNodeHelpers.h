@@ -40,6 +40,10 @@ inline bool IsInSubtree(AstNode const *node, AstNode const *root) noexcept
 // keys and default initializers are reads.
 AstNode const *BindingWrite(Identifier const *identifier) noexcept;
 
+// A lowered default retains the parameter's scope and its single written type.
+ParameterExpression *ParameterForDefaultInitializer(AstNode const *statement) noexcept;
+varbinder::Scope *DefaultParameterScope(AstNode const *statement) noexcept;
+
 Expression *GetExtensionReceiver(CallExpression *call);
 Expression const *GetExtensionReceiver(CallExpression const *call);
 
@@ -100,6 +104,11 @@ inline bool IsInAnnotation(const AstNode *node)
 inline varbinder::Scope *EnclosingScope(const AstNode *node) noexcept
 {
     while (node != nullptr && !node->IsScopeBearer()) {
+        if (node->IsVariableDeclaration() && node->OriginalNode() != nullptr) {
+            if (auto *parameters = DefaultParameterScope(node)) {
+                return parameters;
+            }
+        }
         node = node->Parent();
     }
     return node != nullptr ? node->Scope() : nullptr;

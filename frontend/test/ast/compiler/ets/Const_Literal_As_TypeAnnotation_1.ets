@@ -19,7 +19,7 @@ const e = 123
 
 
 
-/* @@? 18:7 Error Semantic error ESE0371: Cannot find type 'e'. */
+/* @@? 18:7 Error Semantic error ESE936923: 'e' names a value and cannot be used as a type. */
 /* @@? 18:16 Error Syntax error ESY15348: An element access requires an index. */
 /* @@? 18:29 Error Syntax error ESY0224: Expected an identifier, got ','. */
 /* @@? 18:30 Error Syntax error ESY0224: Expected an identifier, got '%'. */

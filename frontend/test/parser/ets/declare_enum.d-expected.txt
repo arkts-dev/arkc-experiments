@@ -656,7 +656,7 @@
                     "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "name",
+                      "name": "#name",
                       "typeAnnotation": {
                         "type": "TypeReference",
                         "name": {
@@ -838,7 +838,7 @@
                     "type": "ParameterExpression",
                     "name": {
                       "type": "Identifier",
-                      "name": "value",
+                      "name": "#value",
                       "typeAnnotation": {
                         "type": "PrimitiveType",
                         "loc": {

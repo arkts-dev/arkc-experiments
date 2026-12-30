@@ -16,14 +16,31 @@
 #include "ir/annotationAllowed.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/spreadElement.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
+#include "varbinder/variable.h"
 #include "parameterExpression.h"
 
 namespace ark::es2panda::ir {
+
+ParameterExpression *ParameterForDefaultInitializer(AstNode const *statement) noexcept
+{
+    if (statement == nullptr || !statement->IsVariableDeclaration()) {
+        return nullptr;
+    }
+    auto *origin = statement->OriginalNode();
+    return origin != nullptr && origin->IsParameterExpression() ? origin->AsParameterExpression() : nullptr;
+}
+
+varbinder::Scope *DefaultParameterScope(AstNode const *statement) noexcept
+{
+    auto *parameter = ParameterForDefaultInitializer(statement);
+    return parameter == nullptr || parameter->Variable() == nullptr ? nullptr : parameter->Variable()->GetScope();
+}
 
 void ParameterExpression::SetSpread(SpreadElement *spread)
 {
@@ -189,7 +206,7 @@ void ParameterExpression::Dump(ir::SrcDumper *const dumper) const
         }
         ident->Dump(dumper);
 
-        auto typeAnnotation = ident->AsAnnotatedExpression()->TypeAnnotation();
+        auto *typeAnnotation = TypeAnnotation();
         if (typeAnnotation != nullptr) {
             if (IsOptional() && !dumpDefault) {
                 dumper->Add("?");

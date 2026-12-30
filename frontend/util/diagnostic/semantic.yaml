@@ -1313,6 +1313,10 @@ semantic:
   id: 375
   message: "{} '{}' is used before being assigned."
 
+- name: VALUE_NAME_AS_TYPE
+  id: 936923
+  message: "'{}' names a value and cannot be used as a type."
+
 - name: VALUE_RETURNED_FROM_CONSTRUCTOR
   id: 33
   message: "A constructor cannot return a value."

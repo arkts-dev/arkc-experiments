@@ -148,25 +148,19 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
 static void ValidateAssignmentIdentifier(Checker *checker, ir::Identifier *const ident, Type *const type)
 {
     auto const resolved = ident->Variable();
-    auto const resovledType = resolved->TsType();
-    const auto *const assignmentExpr = ident->Parent()->AsAssignmentExpression();
-    if (assignmentExpr->Left() == ident && resovledType != nullptr &&
-        (resovledType->IsMethodType() && resovledType->AsMethodType()->HasGetter()) &&
-        !(resovledType->IsMethodType() && resovledType->AsMethodType()->HasSetter())) {
+    auto *declared = resolved->TsType();
+    auto *assignment = ident->Parent()->AsAssignmentExpression();
+    auto *method = declared != nullptr && declared->IsMethodType() ? declared->AsMethodType() : nullptr;
+    if (assignment->Left() == ident && method != nullptr && method->HasGetter() && !method->HasSetter()) {
         checker->LogError(diagnostic::ASSIGN_TO_READONLY_PROPERTY, {}, ident->Start());
         return;
     }
-    if (assignmentExpr->Left() == ident && (resolved != nullptr) && !resolved->Declaration()->PossibleTDZ() &&
-        resovledType != nullptr && !(resovledType->IsMethodType() && resovledType->AsMethodType()->IsAccessor())) {
-        checker->WrongContextErrorClassifyByType(ident);
+    if (declared == nullptr || resolved->Declaration()->IsValueBinding() ||
+        (method != nullptr && method->IsAccessor())) {
         return;
     }
-
-    if (assignmentExpr->Right() == ident && (resolved != nullptr) && !resolved->Declaration()->PossibleTDZ() &&
-        !type->IsMethodType() && resovledType != nullptr &&
-        !(resovledType->IsMethodType() && resovledType->AsMethodType()->IsAccessor())) {
+    if (assignment->Left() == ident || !type->IsMethodType()) {
         checker->WrongContextErrorClassifyByType(ident);
-        return;
     }
 }
 
@@ -191,7 +185,7 @@ static bool ValidateBinaryExpressionIdentifier(Checker *checker, ir::Identifier 
     if (binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING ||
         binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_OR ||
         binaryExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) {
-        if ((resolved != nullptr) && (!resolved->Declaration()->PossibleTDZ() && !type->IsMethodType())) {
+        if (!resolved->Declaration()->IsValueBinding() && !type->IsMethodType()) {
             checker->WrongContextErrorClassifyByType(ident);
         }
         isFinished = true;
@@ -213,7 +207,7 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type
 
     auto *const resolvedType = GetMemberLookupType(type);
     bool isValidResolved =
-        resolved != nullptr && !resolved->Declaration()->PossibleTDZ() && !IsVariableGetterSetter(resolved) &&
+        !resolved->Declaration()->IsValueBinding() && !IsVariableGetterSetter(resolved) &&
         !(resolvedType->IsMethodType() && !resolved->Declaration()->Node()->IsTSTypeAliasDeclaration());
     switch (ident->Parent()->Type()) {
         case ir::AstNodeType::CALL_EXPRESSION:
@@ -236,7 +230,7 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type
             auto *member = ident->Parent()->AsMemberExpression();
             // Code[value] indexes an enum by its type name. The index itself
             // must denote a value, including in an ordinary array access.
-            if (member->IsComputed() && !resolved->Declaration()->PossibleTDZ() &&
+            if (member->IsComputed() && !resolved->Declaration()->IsValueBinding() &&
                 !(member->Object() == ident && resolved->HasFlag(varbinder::VariableFlags::ENUM_LITERAL))) {
                 WrongContextErrorClassifyByType(ident);
             }
@@ -252,7 +246,7 @@ void Checker::ValidateResolvedIdentifier(ir::Identifier *const ident, Type *type
             break;
         case ir::AstNodeType::UPDATE_EXPRESSION:
         case ir::AstNodeType::UNARY_EXPRESSION:
-            if (resolved != nullptr && !resolved->Declaration()->PossibleTDZ()) {
+            if (!resolved->Declaration()->IsValueBinding()) {
                 WrongContextErrorClassifyByType(ident);
             }
             break;

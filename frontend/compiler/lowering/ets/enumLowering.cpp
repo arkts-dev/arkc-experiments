@@ -456,10 +456,11 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateEnumClass(ir::TSEnumDeclaration *
     }
 
     CreatePayloadMethod(enumDecl, enumClass, CreateType(TYPE, enumDecl, enumClass));
+    // Lookup bodies name their owner. Their private bindings must not shadow it.
     CreateLookupMethod(enumDecl, enumClass, items, checker::EnumType::VALUE_OF_METHOD_NAME,
-                       MakeFunctionParam(context_, PARAM_NAME, MakeTypeReference(context_, STRING_REFERENCE_TYPE)));
+                       MakeFunctionParam(context_, "#name", MakeTypeReference(context_, STRING_REFERENCE_TYPE)));
     CreateLookupMethod(enumDecl, enumClass, items, checker::EnumType::FROM_VALUE_METHOD_NAME,
-                       MakeFunctionParam(context_, PARAM_VALUE, CreateType(TYPE, enumDecl, enumClass)));
+                       MakeFunctionParam(context_, "#value", CreateType(TYPE, enumDecl, enumClass)));
     CreateEnumValuesMethod(enumDecl, enumClass);
     CreateEnumDollarGetMethod(enumDecl, enumClass);
 
@@ -788,7 +789,7 @@ static ir::ForUpdateStatement *CreateForLoop(public_lib::Context *ctx, ir::Class
                                              ir::Identifier *const itemsArrayIdent, std::string_view methodName,
                                              ir::ParameterExpression *inputIdent)
 {
-    auto *const forLoopIIdent = ctx->AllocNode<ir::Identifier>(EnumLoweringPhase::IDENTIFIER_I, ctx->Allocator());
+    auto *const forLoopIIdent = ctx->AllocNode<ir::Identifier>("#index", ctx->Allocator());
     auto *const forLoopInitVarDecl =
         CreateForLoopInitVariableDeclaration(ctx, enumClass->Ident(), itemsArrayIdent, forLoopIIdent);
     auto *const forLoopTest = CreateForLoopTest(ctx, forLoopIIdent);

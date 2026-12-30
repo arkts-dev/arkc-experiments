@@ -191,69 +191,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "log_",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Boolean",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 16,
-                                        "program": "proxyVoidGeneration.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 23,
-                                        "program": "proxyVoidGeneration.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 16,
-                                      "program": "proxyVoidGeneration.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 23,
-                                      "program": "proxyVoidGeneration.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 16,
-                                      "program": "proxyVoidGeneration.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 28,
-                                      "program": "proxyVoidGeneration.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 16,
-                                  "program": "proxyVoidGeneration.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 28,
-                                  "program": "proxyVoidGeneration.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,

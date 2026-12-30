@@ -20,11 +20,23 @@
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
+#include "ir/ets/newClassInstanceExpression.h"
 #include "ir/srcDump.h"
 #include "ir/typeNode.h"
 #include "varbinder/variable.h"
 
 namespace ark::es2panda::ir {
+
+const Expression *ClassProperty::EnumInitializer() const
+{
+    if (OriginEnumMember() == nullptr || Value() == nullptr) {
+        return nullptr;
+    }
+    // The generated constructor takes the ordinal, the written initializer and the name.
+    const auto &arguments = Value()->AsNewClassInstanceExpression()->GetArguments();
+    ES2PANDA_ASSERT(arguments.size() == 3U);
+    return arguments[1];
+}
 
 const ClassProperty *ClassProperty::Storage() const
 {

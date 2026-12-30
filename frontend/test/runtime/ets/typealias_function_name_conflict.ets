@@ -15,17 +15,12 @@
 
 type bar = () => number;
 
-function bar(): string {
-    return "This is the function's result";
-}
-
-function main(): int {
-    let result = bar();
-    let expected = "This is the function's result";
-    arktest.assertEQ(result.toString(), expected)
-
-    let result2: bar = () => 123;
-    let expected2 = 123;
-    arktest.assertEQ(result2(), expected2)
-    return 0;
+function main(): void {
+    let read: bar = () => 123;
+    {
+        let bar = (): string => "This is the function's result";
+        arktest.assertEQ(bar(), "This is the function's result");
+    }
+    let next: bar = read;
+    arktest.assertEQ(next(), 123);
 }

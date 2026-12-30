@@ -97,6 +97,7 @@ public:
     }
 
     const ClassProperty *Storage() const;
+    [[nodiscard]] const Expression *EnumInitializer() const;
 
     [[nodiscard]] PrivateFieldKind ToPrivateFieldKind(bool const isStatic) const override
     {

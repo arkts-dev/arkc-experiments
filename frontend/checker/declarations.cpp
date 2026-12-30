@@ -30,7 +30,6 @@
 #include "checker/types/ets/typeParameter.h"
 #include "checker/types/typeError.h"
 #include "checker/types/typeRelation.h"
-#include "compiler/lowering/ets/defaultParametersLowering.h"
 #include "generated/signatures.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -223,14 +222,11 @@ bool MatchesAnnotation(ArenaVector<ir::AnnotationUsage *> const &annotations, pl
 static bool QualifiesCallback(ir::AstNode const *node, plugin::AnnotationMatch match)
 {
     auto *parent = node->Parent();
-    while (parent != nullptr && (parent->IsIdentifier() || parent->IsUnionType() || parent->IsVariableDeclarator())) {
+    while (parent != nullptr && (parent->IsIdentifier() || parent->IsUnionType())) {
         parent = parent->Parent();
     }
     if (parent == nullptr) {
         return false;
-    }
-    if (auto *parameter = compiler::ParameterForDefaultInitializer(parent)) {
-        parent = parameter;
     }
     if (parent->IsParameterExpression()) {
         auto *owner = parent->Parent();

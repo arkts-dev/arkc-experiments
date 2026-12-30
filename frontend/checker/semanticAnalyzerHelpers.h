@@ -33,7 +33,7 @@ bool MayLosePrecision(const Type *source, const Type *target);
 Type *PrimitiveComparisonType(const Checker *checker, const Type *left, const Type *right);
 std::optional<lexer::Number> ConvertNumber(const Checker *checker, const lexer::Number &value, const Type *target);
 Type *PreferredNumberType(Checker *checker, const lexer::Number &number, Type *expected, lexer::SourcePosition pos);
-varbinder::Variable *FindLocalBinding(const ir::Identifier *use);
+varbinder::Variable *FindLexicalBinding(const ir::Identifier *use);
 Type *NumberLiteralType(Checker *checker, ir::NumberLiteral const *literal, Type *expected);
 Signature const *BindMethodResult(Signature const *signature, Type *receiver);
 Type *CheckObjectExpression(Checker *checker, ir::ObjectExpression *expr);

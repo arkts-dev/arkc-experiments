@@ -15,6 +15,7 @@
 
 #include "binder.h"
 #include "ir/astNode.h"
+#include "ir/astNodeHelpers.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -206,7 +207,9 @@ void Binder::BuildVarDeclaratorIdFromIdentifier(ir::Identifier *ident)
     auto *variable = scope_->FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);
     ES2PANDA_ASSERT(variable);
     ident->SetVariable(variable);
-    BuildSignatureDeclarationBaseParams(ident->TypeAnnotation());
+    if (auto *annotation = ident->TypeAnnotation()) {
+        ResolveReference(annotation);
+    }
     variable->AddFlag(VariableFlags::INITIALIZED);
 }
 
@@ -224,7 +227,9 @@ void Binder::BuildVarDeclaratorId(ir::AstNode *childNode)
                 BuildVarDeclaratorId(prop);
             }
 
-            BuildSignatureDeclarationBaseParams(objPattern->TypeAnnotation());
+            if (auto *annotation = objPattern->TypeAnnotation()) {
+                ResolveReference(annotation);
+            }
             break;
         }
         case ir::AstNodeType::ARRAY_PATTERN: {
@@ -234,7 +239,9 @@ void Binder::BuildVarDeclaratorId(ir::AstNode *childNode)
                 BuildVarDeclaratorId(element);
             }
 
-            BuildSignatureDeclarationBaseParams(arrayPattern->TypeAnnotation());
+            if (auto *annotation = arrayPattern->TypeAnnotation()) {
+                ResolveReference(annotation);
+            }
             break;
         }
         case ir::AstNodeType::DESTRUCTURING: {
@@ -358,16 +365,15 @@ void Binder::BuildTypeAliasDeclaration(ir::TSTypeAliasDeclaration *const typeAli
 void Binder::VisitScriptFunction(ir::ScriptFunction *func)
 {
     auto *funcScope = func->Scope();
-    {
-        if (funcScope == nullptr) {
-            ES2PANDA_ASSERT(GetContext()->diagnosticEngine->IsAnyError());
-            return;
-        }
-        auto paramScopeCtx = LexicalScope<FunctionParamScope>::Enter(this, funcScope->ParamScope());
+    if (funcScope == nullptr) {
+        ES2PANDA_ASSERT(GetContext()->diagnosticEngine->IsAnyError());
+        return;
+    }
 
-        for (auto *param : func->Params()) {
-            ResolveReference(param);
-        }
+    // Parameter types and the return type share the enclosing type parameters.
+    // The function's own value parameters are visible only to defaults and the body.
+    for (auto *param : func->Params()) {
+        ResolveReference(param);
     }
 
     if (func->ReturnTypeAnnotation() != nullptr) {
@@ -428,6 +434,13 @@ void Binder::ResolveReference(ir::AstNode *childNode)
             return ResolveReferences(childNode);
         case ir::AstNodeType::SCRIPT_FUNCTION: {
             return VisitScriptFunctionWithPotentialTypeParams(childNode->AsScriptFunction());
+        }
+        case ir::AstNodeType::VARIABLE_DECLARATION: {
+            if (auto *parameters = ir::DefaultParameterScope(childNode)) {
+                auto scopeCtx = LexicalScope<Scope>::Enter(this, parameters);
+                return ResolveReferences(childNode);
+            }
+            return ResolveReferences(childNode);
         }
         case ir::AstNodeType::VARIABLE_DECLARATOR:
             return BuildVarDeclarator(childNode->AsVariableDeclarator());

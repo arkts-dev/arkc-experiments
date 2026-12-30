@@ -251,7 +251,6 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/invariants/variableHasScope.cpp
   ast_verifier/invariants/variableNameIdentifierNameSame.cpp
   es2panda.cpp
-  varbinder/binderTypes.cpp
   varbinder/binder.cpp
   varbinder/binderCore.cpp
   varbinder/recordTable.cpp

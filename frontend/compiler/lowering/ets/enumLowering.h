@@ -27,7 +27,6 @@ public:
     static constexpr std::string_view STRING_REFERENCE_TYPE {"String"};
     static constexpr std::string_view STRING_TYPE {"string"};
     static constexpr std::string_view NUMBER_TYPE {"number"};
-    static constexpr std::string_view IDENTIFIER_I {"i"};
     static constexpr std::string_view PARAM_NAME {"name"};
     static constexpr std::string_view PARAM_VALUE {"value"};
     static constexpr std::string_view PARAM_ORDINAL {"ordinal"};

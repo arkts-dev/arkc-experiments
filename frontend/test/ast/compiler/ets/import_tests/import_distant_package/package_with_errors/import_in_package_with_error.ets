@@ -19,7 +19,7 @@ import { notInit, importantInfo } from "./inner_package_with_errors/distant_pack
 
 function bar(x: notInit) { (=_=) }
 
-/* @@? import_in_package_with_error.ets:20:17 Error Semantic error ESE0371: Cannot find type 'notInit'. */
+/* @@? import_in_package_with_error.ets:20:17 Error Semantic error ESE936923: 'notInit' names a value and cannot be used as a type. */
 /* @@? import_in_package_with_error.ets:20:29 Error Syntax error ESY0227: Unexpected token '='. */
 /* @@? import_in_package_with_error.ets:20:30 Error Syntax error ESY0228: Expected ')'. */
 /* @@? import_in_package_with_error.ets:20:32 Error Syntax error ESY0227: Unexpected token ')'. */

@@ -918,11 +918,10 @@ Type *CheckConstructorInvocation(Checker *checker, ir::NewClassInstanceExpressio
 {
     expr->SetTsType(calleeObj);
 
-    if (calleeObj->IsEnumType() && expr->Parent() != nullptr && expr->Parent()->IsClassProperty() &&
-        expr->Parent()->AsClassProperty()->OriginEnumMember() != nullptr) {
-        // The middle argument initializes the payload. Its declaration supplies the assignment context.
-        ES2PANDA_ASSERT(expr->GetArguments().size() == 3U);
-        checker->Expect(expr->GetArguments()[1], calleeObj->AsEnumType()->Underlying());
+    if (calleeObj->IsEnumType() && expr->Parent() != nullptr && expr->Parent()->IsClassProperty()) {
+        if (auto *initializer = expr->Parent()->AsClassProperty()->EnumInitializer()) {
+            checker->Expect(initializer, calleeObj->AsEnumType()->Underlying());
+        }
     }
 
     if (calleeObj->IsResizableArrayType() && expr->GetArguments().size() == 2U &&
@@ -5863,7 +5862,9 @@ checker::Type *NodeChecker::Check(ir::VariableDeclarator *st)
     }
 
     auto *init = st->Init();
-    auto *variableType = checker->CheckVariableDeclaration(ident, ident->TypeAnnotation(), init, flags);
+    auto *parameter = ir::ParameterForDefaultInitializer(st->Parent());
+    auto *annotation = parameter == nullptr ? ident->TypeAnnotation() : parameter->TypeAnnotation();
+    auto *variableType = checker->CheckVariableDeclaration(ident, annotation, init, flags);
     if (variableType != nullptr) {
         if (variableType->IsTypeError()) {
             return st->SetTsType(variableType);

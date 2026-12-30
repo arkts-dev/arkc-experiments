@@ -35,15 +35,6 @@
 
 namespace ark::es2panda::compiler {
 
-ir::ParameterExpression const *ParameterForDefaultInitializer(ir::AstNode const *statement)
-{
-    if (statement == nullptr || !statement->IsVariableDeclaration()) {
-        return nullptr;
-    }
-    auto *origin = statement->OriginalNode();
-    return origin != nullptr && origin->IsParameterExpression() ? origin->AsParameterExpression() : nullptr;
-}
-
 static ir::Statement *TransformInitializer(public_lib::Context *ctx, ir::ParameterExpression *param)
 {
     auto *allocator = ctx->Allocator();
@@ -56,16 +47,15 @@ static ir::Statement *TransformInitializer(public_lib::Context *ctx, ir::Paramet
     // but no copy of the initializer that moves into the prologue.
     incoming->SetOriginalNode(identifier);
     param->SetIdent(incoming);
+    identifier->SetTypeAnnotation(nullptr);
     incoming->SetTypeAnnotation(annotation);
     param->SetInitializer(nullptr);
     ES2PANDA_ASSERT(param->IsOptional());
 
-    identifier->SetTypeAnnotation(annotation->Clone(allocator, nullptr));
     auto *test = ctx->AllocNode<ir::BinaryExpression>(ctx->AllocNode<ir::Identifier>(incoming->Name(), allocator),
                                                       ctx->AllocNode<ir::UndefinedLiteral>(),
                                                       lexer::TokenType::PUNCTUATOR_NOT_STRICT_EQUAL);
     auto *providedValue = ctx->AllocNode<ir::Identifier>(incoming->Name(), allocator);
-    // The memo plugin recognizes the incoming parameter reference in the consequent.
     auto *value = ctx->AllocNode<ir::ConditionalExpression>(test, providedValue, initializer);
     ArenaVector<ir::VariableDeclarator *> declarators(allocator->Adapter());
     declarators.push_back(ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET, identifier, value));

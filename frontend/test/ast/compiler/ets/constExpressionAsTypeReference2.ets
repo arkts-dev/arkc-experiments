@@ -21,4 +21,4 @@ const constExpr = new A
 let variable: constExpr.constField = 42
 
 
-/* @@? 21:15 Error Semantic error ESE0371: Cannot find type 'constExpr'. */
+/* @@? 21:15 Error Semantic error ESE936923: 'constExpr' names a value and cannot be used as a type. */
