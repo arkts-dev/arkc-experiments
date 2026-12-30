@@ -50,7 +50,7 @@ using ENUMBITOPS_OPERATORS;
 }  // namespace ark::es2panda::util
 
 namespace ark::es2panda::ir {
-class StringLiteral;
+class AstNode;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::util {
@@ -239,7 +239,7 @@ public:
         parseQueue_.clear();
     }
 
-    parser::Program *GatherImportInfo(parser::Program *importer, ir::StringLiteral *importPath);
+    parser::Program *ResolveImport(parser::Program *importer, const ir::AstNode &source);
     std::string ResolveModulePart(const parser::Program &root, StringView locator,
                                   const lexer::SourcePosition &pos) const;
     parser::Program *LoadModulePart(std::string_view path);
@@ -290,7 +290,9 @@ private:
     void SetupGlobalProgram(public_lib::Context *ctx);
 
     ImportInfo ResolvePath(parser::Program *importer, std::string_view importPath) const;
-    ImportInfo ResolveNamedImport(std::string_view name) const;
+    ImportInfo ResolvePackage(std::string_view name) const;
+    ImportInfo ResolveModule(std::string_view name);
+    bool CheckDeclaredName(const ImportInfo &info, std::string_view name) const;
     ImportInfo ResolveBinaryParent(const ImportInfo &origin, std::string_view path) const;
     ImportInfo ResolveMappedImport(std::string_view name) const;
     std::string BinarySpecifier(std::string_view path, std::string_view importer = {}) const;
@@ -301,8 +303,8 @@ private:
     parser::Program *IntroduceProgram(const ImportInfo &importInfo);
 
     template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES = true>
-    parser::Program *LookupImportDataAndIntroduceProgram(ImportInfo *importInfo);
-    parser::Program *LoadAbcDeclaration(ImportInfo *importInfo);
+    parser::Program *LoadProgram(ImportInfo *info, std::string_view requiredName = {});
+    parser::Program *FindOrReadAbcDeclaration(ImportInfo *info);
     void LookupEtscacheFile(ImportInfo *importInfo);
 
     void LookupSourceFile(ImportInfo *importInfo);
@@ -329,6 +331,7 @@ private:
     mutable std::unordered_map<std::string, std::string> resolvedFiles_;
     std::map<std::string, std::string_view, CompareByLength> binaryRoots_;
     struct AbcFile;
+    AbcFile *OpenDependency(const ArkTsConfig::ExternalModuleData &dependency);
     std::unordered_map<std::string, std::unique_ptr<AbcFile>> abcFiles_;
 };
 

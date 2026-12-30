@@ -47,6 +47,7 @@
 #include "parser/parser.h"
 #include "parser/program/program.h"
 #include "public/public.h"
+#include "util/arktsconfig.h"
 #include "util/helpers.h"
 #include "util/importPathManager.h"
 #include "util/ustring.h"
@@ -671,12 +672,21 @@ checker::ObjectType const *Helpers::ContainingClass(const ir::AstNode *ast)
 
 bool Helpers::IsStdLib(const parser::Program *program)
 {
-    const auto path = program->GetImportInfo().ResolvedSource();
-    if (program->Is<ModuleKind::CACHE_DECL>() || program->Is<ModuleKind::METADATA_DECL>()) {
-        return IsStdLib(path);
-    }
     const auto *imports = program->Binder()->GetContext()->parser->GetImportPathManager();
-    return imports->IsStdLibSource(path);
+    const auto &info = program->GetImportInfo();
+    if (!info.ReferencesABC()) {
+        return imports->IsStdLibSource(info.ResolvedSource());
+    }
+    // A module may first be loaded by its dotted name or by a package alias.
+    // Only the configured standard library can provide a privileged declaration.
+    std::string package(info.ModuleName());
+    std::replace(package.begin(), package.end(), '.', '/');
+    if (!IsStdLib(package)) {
+        return false;
+    }
+    const auto &dependencies = imports->ArkTSConfig().Dependencies();
+    auto it = dependencies.find(package);
+    return it != dependencies.end() && it->second.Path() == info.AbcPath();
 }
 
 bool Helpers::IsStdLib(std::string_view path)

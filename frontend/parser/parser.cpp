@@ -915,41 +915,59 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
         SkipInvalidImport();
         return AllocBrokenStatement(startLoc);
     }
-    auto *source = ParseImportPathBuildImport(std::move(specifiers), true, startLoc, ir::ImportKinds::ALL);
+    auto *source = ParseImportFrom(std::move(specifiers), startLoc, ir::ImportKinds::ALL);
     auto *reExport = AllocNode<ir::ReExportDeclaration>(source);
     reExport->AddModifiers(modifiers);
     reExport->SetRange(source->Range());
     return reExport;
 }
 
-ir::ImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir::AstNode *> &&specifiers, bool requireFrom,
-                                                          lexer::SourcePosition startLoc, ir::ImportKinds importKind)
+ir::AstNode *Parser::ParseModuleRequest()
 {
-    bool const missingFrom = requireFrom && !Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_FROM);
-    if (missingFrom) {
+    const auto &token = Lexer()->GetToken();
+    if (token.Type() == lexer::TokenType::LITERAL_STRING) {
+        return ParseStringLiteral();
+    }
+    if (token.Type() != lexer::TokenType::LITERAL_IDENT) {
+        LogError(diagnostic::EXPECTED_MODULE_REQUEST);
+        return nullptr;
+    }
+
+    auto range = token.Loc();
+    auto name = Lexer()->ScanModuleName(&range.end);
+    if (name.empty()) {
+        return nullptr;
+    }
+    if (!token.NewLine() && token.Type() == lexer::TokenType::PUNCTUATOR_DIVIDE) {
+        LogError(diagnostic::UNQUOTED_IMPORT_PATH);
+        return nullptr;
+    }
+    auto *request = AllocNode<ir::ModuleName>(util::UString(name, Allocator()).View());
+    request->SetRange(range);
+    return request;
+}
+
+ir::ImportDeclaration *Parser::ParseImportFrom(ArenaVector<ir::AstNode *> &&specifiers, lexer::SourcePosition start,
+                                               ir::ImportKinds kind)
+{
+    const bool hasFrom = Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_FROM);
+    if (!hasFrom) {
         LogError(diagnostic::EXPECTED_TOKEN, {"from"});
     }
-    if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_STRING) {
-        if (!missingFrom) {
-            LogError(diagnostic::EXPECTED_STRING_LITERAL);
-        }
-        auto *source = AllocNode<ir::StringLiteral>(ERROR_LITERAL);
-        source->SetRange(Lexer()->GetToken().Loc());
-        auto *decl = AllocNode<ir::ImportDeclaration>(source, nullptr, std::move(specifiers), importKind);
-        decl->SetRange({startLoc, source->End()});
+    auto loc = Lexer()->GetToken().Loc();
+    auto *source = hasFrom ? ParseModuleRequest() : nullptr;
+    if (source == nullptr) {
+        auto *error = AllocNode<ir::StringLiteral>(ERROR_LITERAL);
+        error->SetRange(loc);
+        auto *decl = AllocNode<ir::ImportDeclaration>(error, nullptr, std::move(specifiers), kind);
+        decl->SetRange({start, loc.end});
         SkipInvalidImport();
         return decl;
     }
 
-    auto pathToResolve = Lexer()->GetToken().Ident();
-    auto *importPathStringLiteral = AllocNode<ir::StringLiteral>(pathToResolve);
-    ES2PANDA_ASSERT(importPathStringLiteral != nullptr);
-    importPathStringLiteral->SetRange(Lexer()->GetToken().Loc());
-    Lexer()->NextToken();
-    auto *importDeclaration =
-        BuildImportDeclaration(importKind, std::move(specifiers), importPathStringLiteral, GetProgram());
+    auto *importDeclaration = BuildImportDeclaration(kind, std::move(specifiers), source, GetProgram());
     ES2PANDA_ASSERT(importDeclaration != nullptr);
-    importDeclaration->SetRange({startLoc, importPathStringLiteral->End()});
+    importDeclaration->SetRange({start, source->End()});
     if (Lexer()->GetToken().Ident().Is("assert")) {
         LogError(diagnostic::UNSUPPORTED_IMPORT_ASSERTION);
         return importDeclaration;
@@ -960,9 +978,9 @@ ir::ImportDeclaration *Parser::ParseImportPathBuildImport(ArenaVector<ir::AstNod
 
 ir::ImportDeclaration *Parser::BuildImportDeclaration(ir::ImportKinds importKind,
                                                       ArenaVector<ir::AstNode *> &&specifiers,
-                                                      ir::StringLiteral *source, parser::Program *program)
+                                                      ir::AstNode *source, parser::Program *program)
 {
-    auto *target = GetImportPathManager()->GatherImportInfo(program, source);
+    auto *target = GetImportPathManager()->ResolveImport(program, *source);
     return AllocNode<ir::ImportDeclaration>(source, target, std::move(specifiers), importKind);
 }
 
@@ -975,7 +993,7 @@ void Parser::ParseImportDeclarations(ArenaVector<ir::Statement *> &statements)
         ArenaVector<ir::AstNode *> specifiers(Allocator()->Adapter());
         ParseImportSpecifiers(&specifiers, kind);
         if (!specifiers.empty()) {
-            statements.push_back(ParseImportPathBuildImport(std::move(specifiers), true, start, kind));
+            statements.push_back(ParseImportFrom(std::move(specifiers), start, kind));
         }
     }
 }
@@ -1740,17 +1758,11 @@ ir::Statement *Parser::ParseImportDeclaration([[maybe_unused]] StatementParsingF
 
     ArenaVector<ir::AstNode *> specifiers(Allocator()->Adapter());
 
-    ir::ImportDeclaration *importDeclaration {};
-    if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_STRING) {
-        ParseImportSpecifiers(&specifiers, ir::ImportKinds::ALL);
-        if (specifiers.empty()) {
-            return AllocBrokenStatement(startLoc);
-        }
-        importDeclaration = ParseImportPathBuildImport(std::move(specifiers), true, startLoc, ir::ImportKinds::ALL);
-    } else {
-        importDeclaration = ParseImportPathBuildImport(std::move(specifiers), false, startLoc, ir::ImportKinds::ALL);
+    ParseImportSpecifiers(&specifiers, ir::ImportKinds::ALL);
+    if (specifiers.empty()) {
+        return AllocBrokenStatement(startLoc);
     }
-
+    auto *importDeclaration = ParseImportFrom(std::move(specifiers), startLoc, ir::ImportKinds::ALL);
     return isError ? AllocBrokenStatement(startLoc) : importDeclaration;
 }
 

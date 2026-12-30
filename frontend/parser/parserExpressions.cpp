@@ -358,8 +358,7 @@ ir::Expression *Parser::ParsePropertyKey([[maybe_unused]] ExpressionParseFlags f
     }
 }
 
-// NOLINTNEXTLINE(google-default-arguments)
-ir::Expression *Parser::ParseDefaultPrimaryExpression(ExpressionParseFlags flags)
+ir::Expression *Parser::ParseDefaultPrimaryExpression()
 {
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS) {
         auto const start = Lexer()->GetToken().Start();
@@ -387,7 +386,7 @@ ir::Expression *Parser::ParseDefaultPrimaryExpression(ExpressionParseFlags flags
         if (pretendArrow) {
             return ParseArrowFunctionExpression();
         }
-        return ParsePrimaryExpressionIdent(flags);
+        return ParseIdentifierToken();
     }
 
     const auto tokenNow = Lexer()->GetToken();
@@ -396,7 +395,7 @@ ir::Expression *Parser::ParseDefaultPrimaryExpression(ExpressionParseFlags flags
     return AllocBrokenExpression(tokenNow.Loc());
 }
 
-ir::Expression *Parser::ParsePrimaryExpressionWithLiterals(ExpressionParseFlags flags)
+ir::Expression *Parser::ParsePrimaryExpressionWithLiterals()
 {
     switch (Lexer()->GetToken().Type()) {
         case lexer::TokenType::LITERAL_TRUE:
@@ -419,7 +418,7 @@ ir::Expression *Parser::ParsePrimaryExpressionWithLiterals(ExpressionParseFlags 
             return ParseCharLiteral();
         }
         default: {
-            return ParseDefaultPrimaryExpression(flags);
+            return ParseDefaultPrimaryExpression();
         }
     }
 }
@@ -469,7 +468,7 @@ ir::Expression *Parser::ParsePrimaryExpression(ExpressionParseFlags flags)
             return ParseUnaryOrPrefixUpdateExpression();
         }
         default: {
-            return ParsePrimaryExpressionWithLiterals(flags);
+            return ParsePrimaryExpressionWithLiterals();
         }
     }
 }
@@ -698,7 +697,6 @@ std::optional<ir::Expression *> Parser::GetPostPrimaryExpression(ir::Expression 
                                                                  bool ignoreCallExpression,
                                                                  [[maybe_unused]] bool *isChainExpression)
 {
-    auto periodPos = Lexer()->GetToken().End();
     switch (Lexer()->GetToken().Type()) {
         case lexer::TokenType::PUNCTUATOR_QUESTION_DOT: {
             if (*isChainExpression) {
@@ -715,12 +713,12 @@ std::optional<ir::Expression *> Parser::GetPostPrimaryExpression(ir::Expression 
                 return ParseCallExpression(returnExpression, true);
             }
 
-            return ParsePropertyAccess(returnExpression, periodPos, true);
+            return ParsePropertyAccess(returnExpression, true);
         }
         case lexer::TokenType::PUNCTUATOR_PERIOD: {
             Lexer()->NextToken();  // eat period
 
-            return ParsePropertyAccess(returnExpression, periodPos);
+            return ParsePropertyAccess(returnExpression);
         }
         case lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET:
             return ParseElementAccess(returnExpression);

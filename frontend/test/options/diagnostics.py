@@ -127,7 +127,7 @@ def check_imports(root):
         assert "Cannot resolve name 'other'." in output and "*ERROR_LITERAL*" not in output, output
     check('import m = require("mod")\nlet x = unknown', ["ESY0312", "ESE0143"])
     check('import A C, X as D} from "./left"\nlet x = unknown', ["ESY0228", "ESE0143"])
-    check('let f = () => { import { A } from\n}', ["ESY0226", "ESY0151"])
+    check('let f = () => { import { A } from\n}', ["ESY0226", "ESY1024127"])
     check('import D, {} from "./left"', ["ESY10292"])
     check('import type D, {type A} from "./left"', ["ESY135857"])
     for suffix in ("", "Alias", "Forward"):

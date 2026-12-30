@@ -21,7 +21,9 @@
 #include "ir/ets/module.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/stringLiteral.h"
+#include "ir/module/importDeclaration.h"
 #include "ir/statement.h"
+#include "lexer/lexer.h"
 #include "libarkbase/os/filesystem.h"
 #include "libarkbase/utils/logger.h"
 #include "libarkfile/class_data_accessor-inl.h"
@@ -95,25 +97,57 @@ parser::Program *ImportPathManager::GetGlobalProgram() const
     return ctx_.parserProgram;
 }
 
-parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, ir::StringLiteral *importPath)
+parser::Program *ImportPathManager::ResolveImport(parser::Program *importer, const ir::AstNode &source)
 {
-    srcPos_ = importPath->Start();
-
-    auto importInfo = ResolvePath(importer, *importPath);
-    if (!importInfo.IsValid()) {
+    srcPos_ = source.Start();
+    const auto *root = importer->ModuleRoot();
+    const auto name = source.IsModuleName() ? source.AsModuleName()->Name().Utf8() : std::string_view {};
+    if (!name.empty() && root->HasModuleDeclaration() && root->ModuleName() == name && !ctx_.options->IsGenStdlib()) {
+        DE()->LogDiagnostic(diagnostic::SELF_IMPORT, DiagnosticMessageParams {}, srcPos_);
+        return nullptr;
+    }
+    auto info = name.empty() ? ResolvePath(importer, *source.AsStringLiteral()) : ResolveModule(name);
+    if (!info.IsValid()) {
         ES2PANDA_ASSERT(DE()->IsAnyError());
         return nullptr;
     }
 
-    LOG(DEBUG, ES2PANDA) << "[" << importer->ModuleName() << "] " << "Import " << importPath->ToString()
-                         << " resolved to " << importInfo.ResolvedSource();
-    auto *importedProgram = LookupImportDataAndIntroduceProgram(&importInfo);
-    if (importedProgram != nullptr && !ctx_.options->IsGenStdlib() &&
-        importedProgram == SearchResolved(importer->ModuleRoot()->GetImportInfo())) {
+    auto *target = LoadProgram(&info, name);
+    if (target != nullptr && !ctx_.options->IsGenStdlib() && target == SearchResolved(root->GetImportInfo())) {
         DE()->LogDiagnostic(diagnostic::SELF_IMPORT, DiagnosticMessageParams {}, srcPos_);
         return nullptr;
     }
-    return importedProgram;
+    return target;
+}
+
+bool ImportPathManager::CheckDeclaredName(const ImportInfo &info, std::string_view name) const
+{
+    // Project discovery has already checked source headers. Other providers can
+    // have a provisional name derived from a path or a binary descriptor.
+    if (const auto *module = ModuleForFile(info.ResolvedSource()); module != nullptr && module->first == name) {
+        return true;
+    }
+    if (info.Kind() == ModuleKind::METADATA_DECL) {
+        DE()->LogDiagnostic(diagnostic::IMPORTED_MODULE_NOT_PROVIDED, DiagnosticMessageParams {info.AbcPath(), name},
+                            srcPos_);
+        return false;
+    }
+    const auto [header, part] = lexer::Lexer::ReadModuleHeader(info.Data().DataFor<parser::CacheType::SOURCES>());
+    if (part) {
+        DE()->LogDiagnostic(diagnostic::MODULE_PART_AS_ROOT, DiagnosticMessageParams {header}, srcPos_);
+        return false;
+    }
+    if (header == name) {
+        return true;
+    }
+    if (header.empty()) {
+        DE()->LogDiagnostic(diagnostic::IMPORTED_MODULE_NAME_REQUIRED, DiagnosticMessageParams {info.TextSource()},
+                            srcPos_);
+    } else {
+        DE()->LogDiagnostic(diagnostic::IMPORTED_DECLARATION_MISMATCH,
+                            DiagnosticMessageParams {name, info.TextSource(), header}, srcPos_);
+    }
+    return false;
 }
 
 static bool IsRelativePath(std::string_view path)
@@ -216,7 +250,7 @@ ImportInfo ImportPathManager::ResolveMappedImport(std::string_view name) const
             candidate += suffix;
             candidate = ark::os::NormalizePath(candidate);
             if (auto specifier = BinarySpecifier(candidate); !specifier.empty()) {
-                return ResolveNamedImport(specifier);
+                return ResolvePackage(specifier);
             }
             if (auto file = FindSourceFile(candidate); !file.empty()) {
                 return {*this, file};
@@ -227,7 +261,7 @@ ImportInfo ImportPathManager::ResolveMappedImport(std::string_view name) const
     return {};
 }
 
-ImportInfo ImportPathManager::ResolveNamedImport(std::string_view name) const
+ImportInfo ImportPathManager::ResolvePackage(std::string_view name) const
 {
     if (const auto *module = FindModule(name)) {
         return {*this, module->second};
@@ -303,7 +337,7 @@ ImportInfo ImportPathManager::ResolveBinaryParent(const ImportInfo &origin, std:
         candidate.append(path);
         candidate = ark::os::NormalizePath(candidate);
         if (auto target = BinarySpecifier(candidate); !target.empty()) {
-            return ResolveNamedImport(target);
+            return ResolvePackage(target);
         }
         // A platform package can import a mapped source-only common package.
         // Never substitute source for a missing member of a binary package.
@@ -351,7 +385,7 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
     } else if (importPath.front() == PATH_DELIMITER) {
         path = ArkTSConfig().BaseUrl();
     } else {
-        return ResolveNamedImport(importPath);
+        return ResolvePackage(importPath);
     }
     path += importPath;
     std::replace(path.begin(), path.end(), PATH_DELIMITER == '/' ? '\\' : '/', PATH_DELIMITER);
@@ -360,7 +394,7 @@ ImportInfo ImportPathManager::ResolvePath(parser::Program *importer, std::string
         return {*this, RemoveExtensionIfKnown(path), origin.extModuleData_};
     }
     if (auto specifier = BinarySpecifier(path, origin.ResolvedSource()); !specifier.empty()) {
-        return ResolveNamedImport(specifier);
+        return ResolvePackage(specifier);
     }
     if (auto file = FindSourceFile(path); !file.empty()) {
         return {*this, file};
@@ -541,11 +575,11 @@ bool ImportPathManager::LoadStandardLibrary()
         if (!building && !prelude) {
             continue;
         }
-        auto info = ResolveNamedImport(name);
+        auto info = ResolvePackage(name);
         if (!info.IsValid()) {
             return false;
         }
-        auto *program = LookupImportDataAndIntroduceProgram(&info);
+        auto *program = LoadProgram(&info);
         if (program == nullptr) {
             return false;
         }
@@ -835,7 +869,7 @@ template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>
 parser::Program *ImportPathManager::FindOrIntroduceProgram(std::string_view absolutePath)
 {
     ImportInfo importInfo {*this, absolutePath};
-    return LookupImportDataAndIntroduceProgram<ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>(&importInfo);
+    return LoadProgram<ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>(&importInfo);
 }
 
 std::string ImportPathManager::ResolveModulePart(const parser::Program &root, StringView locator,
@@ -881,25 +915,35 @@ parser::Program *ImportPathManager::LoadModulePart(std::string_view path)
 }
 
 template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>
-parser::Program *ImportPathManager::LookupImportDataAndIntroduceProgram(ImportInfo *importInfo)
+parser::Program *ImportPathManager::LoadProgram(ImportInfo *info, std::string_view requiredName)
 {
     ES2PANDA_ASSERT(SearchResolved(GetGlobalProgram()->GetImportInfo()) != nullptr);
-    auto *program = SearchResolved(*importInfo);
-    if (program == nullptr && importInfo->ReferencesABC()) {
-        program = LoadAbcDeclaration(importInfo);
+    auto *program = SearchResolved(*info);
+    if (program == nullptr && info->ReferencesABC()) {
+        // A package alias can resolve to an existing program. Otherwise read its declaration into info.
+        program = FindOrReadAbcDeclaration(info);
     } else if (program == nullptr) {
-        if (ModuleForFile(importInfo->ResolvedSource()) == nullptr) {
-            ctx_.Imports().Get<parser::CacheType::SOURCES>().GetFromCache(importInfo);
+        if (ModuleForFile(info->ResolvedSource()) == nullptr) {
+            ctx_.Imports().Get<parser::CacheType::SOURCES>().GetFromCache(info);
         }
-        if (importInfo->Kind() == ModuleKind::UNKNOWN && importInfo->ResolvedPathIsVirtual()) {
-            LookupEtscacheFile(importInfo);
+        if (info->Kind() == ModuleKind::UNKNOWN && info->ResolvedPathIsVirtual() && !info->HasSpecifiedDeclPath()) {
+            LookupEtscacheFile(info);
         }
-        if (importInfo->Kind() == ModuleKind::UNKNOWN) {
-            LookupSourceFile(importInfo);
+        if (info->Kind() == ModuleKind::UNKNOWN) {
+            LookupSourceFile(info);
         }
-        program = IntroduceProgram(*importInfo);
     }
 
+    // Reject a wrong provider before registering it or following its imports.
+    if (!requiredName.empty()) {
+        const auto &selected = program != nullptr ? program->GetImportInfo() : *info;
+        if (selected.Kind() == ModuleKind::UNKNOWN || !CheckDeclaredName(selected, requiredName)) {
+            return nullptr;
+        }
+    }
+    if (program == nullptr) {
+        program = IntroduceProgram(*info);
+    }
     if constexpr (ATTACH_TO_GLOBAL_EXTERNAL_SOURCES) {
         if (program != nullptr) {
             resolvedSources_.MaybeAddToExternalSources(program, GetGlobalProgram()->GetExternalDecls());
@@ -922,6 +966,11 @@ struct ImportPathManager::AbcFile {
         for (auto id : file->GetExported()) {
             modules.emplace(ExtractMnameFromPandafile(*file, panda_file::File::EntityId(id)), id);
         }
+    }
+
+    bool Contains(const std::string &name) const
+    {
+        return index != nullptr ? index->LookupByKey(name.c_str()) != nullptr : modules.count(name) != 0;
     }
 
     void ReadIndex()
@@ -979,22 +1028,21 @@ static std::string ReadDeclaration(const panda_file::File &file, uint32_t id)
     return text;
 }
 
-parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
+ImportPathManager::AbcFile *ImportPathManager::OpenDependency(const ArkTsConfig::ExternalModuleData &dependency)
 {
-    // One snapshot per binary and compilation. Neither the timestamp nor
-    // the module name of a shared declaration file identifies its producer.
-    auto const &path = info->AbcPath();
+    // One snapshot per binary and compilation, shared by quoted and exact requests.
+    const auto &path = dependency.Path();
+    const auto &declarations = dependency.Declarations();
     auto &abc = abcFiles_[path];
     if (abc == nullptr) {
-        abc = std::make_unique<AbcFile>(*info->extModuleData_);
+        abc = std::make_unique<AbcFile>(dependency);
         if (ctx_.outputs != nullptr) {
             ctx_.outputs->RegisterInput(path);
-            if (!info->extModuleData_->Declarations().empty()) {
-                ctx_.outputs->RegisterInput(info->extModuleData_->Declarations());
+            if (!declarations.empty()) {
+                ctx_.outputs->RegisterInput(declarations);
             }
         }
     }
-    const auto &declarations = info->extModuleData_->Declarations();
     if (declarations.empty() && abc->file == nullptr) {
         DE()->LogDiagnostic(diagnostic::FILE_OPEN_FAILED, DiagnosticMessageParams {path});
         return nullptr;
@@ -1004,10 +1052,81 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
                             DiagnosticMessageParams {declarations.empty() ? path : declarations}, srcPos_);
         return nullptr;
     }
-    if (declarations.empty() && abc->file->IsMetadataUsed()) {
+    return abc.get();
+}
+
+ImportInfo ImportPathManager::ResolveModule(std::string_view name)
+{
+    if (const auto *module = FindModule(name)) {
+        return {*this, module->second};
+    }
+    const auto &config = ArkTSConfig();
+    const auto &dependencies = config.Dependencies();
+    const std::string key(name);
+    if (auto it = dependencies.find(name); it != dependencies.end()) {
+        const auto &dependency = it->second;
+        if (Helpers::EndsWith(dependency.Path(), ABC_SUFFIX)) {
+            const auto *abc = OpenDependency(dependency);
+            if (abc == nullptr) {
+                return {};
+            }
+            if (!abc->Contains(key)) {
+                DE()->LogDiagnostic(diagnostic::IMPORTED_MODULE_NOT_PROVIDED,
+                                    DiagnosticMessageParams {dependency.Path(), name}, srcPos_);
+                return {};
+            }
+        }
+        return {*this, name, &dependency};
+    }
+    if (auto it = config.Paths().find(name); it != config.Paths().end()) {
+        for (const auto &path : it->second) {
+            if (BinarySpecifier(path).empty()) {
+                if (auto file = FindSourceFile(path); !file.empty()) {
+                    return {*this, file};
+                }
+            }
+        }
+    }
+
+    // Package keys need not spell the modules in a multi-module binary. Consult
+    // the configured producers, never the set of programs already parsed.
+    const ArkTsConfig::ExternalModuleData *provider = nullptr;
+    for (const auto &[alias, dependency] : dependencies) {
+        if (!Helpers::EndsWith(dependency.Path(), ABC_SUFFIX)) {
+            continue;
+        }
+        const auto *abc = OpenDependency(dependency);
+        if (abc == nullptr) {
+            return {};
+        }
+        if (!abc->Contains(key)) {
+            continue;
+        }
+        if (provider != nullptr && provider->Path() != dependency.Path()) {
+            DE()->LogDiagnostic(diagnostic::AMBIGUOUS_MODULE_PROVIDER,
+                                DiagnosticMessageParams {provider->Path(), dependency.Path(), name}, srcPos_);
+            return {};
+        }
+        provider = &dependency;
+    }
+    if (provider == nullptr) {
+        DE()->LogDiagnostic(diagnostic::IMPORTED_MODULE_NOT_FOUND, DiagnosticMessageParams {name}, srcPos_);
+        return {};
+    }
+    return {*this, name, provider};
+}
+
+parser::Program *ImportPathManager::FindOrReadAbcDeclaration(ImportInfo *info)
+{
+    const auto &path = info->AbcPath();
+    const auto *abc = OpenDependency(*info->extModuleData_);
+    if (abc == nullptr) {
+        return nullptr;
+    }
+    if (abc->declarationsPath.empty() && abc->file->IsMetadataUsed()) {
         auto bytes = abc->file->GetMetadata();
         info->SetData<ModuleKind::METADATA_DECL, false>(path, {bytes.begin(), bytes.end()});
-        return IntroduceProgram(*info);
+        return nullptr;
     }
 
     const flatbuffers::Vector<uint8_t> *declaration = nullptr;
@@ -1063,7 +1182,7 @@ parser::Program *ImportPathManager::LoadAbcDeclaration(ImportInfo *info)
     }
     auto source = FormEtscacheFilePath(std::string(info->ModuleName()), path);
     info->SetData<ModuleKind::CACHE_DECL, false>(std::move(source), std::move(text));
-    return IntroduceProgram(*info);
+    return nullptr;
 }
 
 void ImportPathManager::LookupEtscacheFile(ImportInfo *importInfo)
@@ -1207,7 +1326,7 @@ ImportInfo::ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSo
     if (ReferencesABC()) {
         SetKey(UString(AbcPath() + "/" + std::string(ModuleName()), ipm.Context()->Allocator()).View().Utf8());
     } else {
-        SetKey(resolvedSource_);
+        SetKey(HasSpecifiedDeclPath() ? DeclPath() : ResolvedSource());
     }
     CheckModuleName(ipm, *this);
 }
@@ -1228,7 +1347,7 @@ const ImportInfo &ImportInfo::operator=(const ImportInfo &other)
     extModuleData_ = other.extModuleData_;
 
     if (!ReferencesABC()) {
-        SetKey(resolvedSource_);
+        SetKey(HasSpecifiedDeclPath() ? DeclPath() : ResolvedSource());
     }
     return *this;
 }

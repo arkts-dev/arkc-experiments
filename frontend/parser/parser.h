@@ -283,8 +283,7 @@ private:
     ir::UndefinedLiteral *ParseUndefinedLiteral();
     ir::SuperExpression *ParseSuperExpression();
     ir::Expression *ParseElementAccess(ir::Expression *primaryExpr, bool isOptional = false);
-    ir::MemberExpression *ParsePropertyAccess(ir::Expression *primaryExpr, lexer::SourcePosition periodPos,
-                                              bool isOptional = false);
+    ir::MemberExpression *ParsePropertyAccess(ir::Expression *primaryExpr, bool isOptional = false);
 
     // StatementParser
     ArenaVector<ir::Statement *> ParseStatementList(StatementParsingFlags flags = StatementParsingFlags::ALLOW_LEXICAL);
@@ -345,7 +344,7 @@ private:
     ir::ArrowFunctionExpression *ParsePotentialArrowExpression(ir::Expression **returnExpression,
                                                                const lexer::SourcePosition &startLoc);
     bool IsNamedFunctionExpression();
-    ir::Identifier *ParsePrimaryExpressionIdent(ExpressionParseFlags flags);
+    ir::Identifier *ParseIdentifierToken();
     bool ValidateArrowFunctionRestParameter(ir::SpreadElement *restElement);
     ArenaVector<ir::Expression *> ParseFunctionParams();
     void ValidateClassSetter(ClassElementDescriptor *desc, const ArenaVector<ir::AstNode *> &properties,
@@ -511,7 +510,7 @@ public:
     [[nodiscard]] bool IsInitializerBlockStart() const;
 
     ir::ImportDeclaration *BuildImportDeclaration(ir::ImportKinds importKind, ArenaVector<ir::AstNode *> &&specifiers,
-                                                  ir::StringLiteral *source, parser::Program *program);
+                                                  ir::AstNode *source, parser::Program *program);
 
     void ParseSources();
     void ParseInSimultMode();
@@ -546,8 +545,9 @@ private:
 #ifdef USE_FTW
     static int NFTWCallBack(const char *fpath, const struct stat * /*unused*/, int tflag, struct FTW * /*unused*/);
 #endif
-    ir::ImportDeclaration *ParseImportPathBuildImport(ArenaVector<ir::AstNode *> &&specifiers, bool requireFrom,
-                                                      lexer::SourcePosition startLoc, ir::ImportKinds importKind);
+    ir::AstNode *ParseModuleRequest();
+    ir::ImportDeclaration *ParseImportFrom(ArenaVector<ir::AstNode *> &&specifiers, lexer::SourcePosition start,
+                                           ir::ImportKinds kind);
     ArenaVector<ir::Statement *> ParseTopLevelDeclaration();
     bool ParseDefaultExportAlias(ArenaVector<ir::ImportSpecifier *> *result);
     bool ParseExportSpecifier(ArenaVector<ir::ImportSpecifier *> *result,
@@ -672,11 +672,10 @@ private:
     // NOLINTNEXTLINE(google-default-arguments)
     ir::Expression *ParsePropertyDefinition(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     ir::Expression *ParsePropertyKey(ExpressionParseFlags flags);
-    // NOLINTNEXTLINE(google-default-arguments)
-    ir::Expression *ParseDefaultPrimaryExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
+    ir::Expression *ParseDefaultPrimaryExpression();
     // NOLINTNEXTLINE(google-default-arguments)
     ir::Expression *ParsePrimaryExpression(ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
-    ir::Expression *ParsePrimaryExpressionWithLiterals(ExpressionParseFlags flags);
+    ir::Expression *ParsePrimaryExpressionWithLiterals();
     ir::Expression *ParsePostPrimaryExpression(ir::Expression *primaryExpr, lexer::SourcePosition startLoc,
                                                bool ignoreCallExpression, bool *isChainExpression);
     ir::Expression *ParsePotentialAsExpression(ir::Expression *primaryExpr);

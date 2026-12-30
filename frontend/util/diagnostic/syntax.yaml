@@ -246,6 +246,10 @@ syntax:
   id: 224
   message: "Expected an identifier, got '{}'."
 
+- name: EXPECTED_MODULE_REQUEST
+  id: 1024127
+  message: "Expected a module name or a quoted path."
+
 - name: EXPECTED_NAME
   id: 122
   message: "Expected a {} name."
@@ -899,6 +903,10 @@ syntax:
 - name: UNPARENTHESIZED_NULLISH_COALESCING
   id: 59
   message: "Parenthesize expressions that mix '??' with '&&' or '||'."
+
+- name: UNQUOTED_IMPORT_PATH
+  id: 1024128
+  message: "Quote the import path or use a dotted module name."
 
 - name: UNSUPPORTED_ANY_OR_UNKNOWN
   id: 102460

@@ -18,4 +18,4 @@ let callbackc = (arrElem: Object) => {
 }
 
 /* @@? 17:5 Error Syntax error ESY0226: Imports must be at the top level, before other declarations, statements and directives. */
-/* @@? 18:1 Error Syntax error ESY0151: Expected a string literal. */
+/* @@? 18:1 Error Syntax error ESY1024127: Expected a module name or a quoted path. */

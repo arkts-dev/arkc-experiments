@@ -258,7 +258,7 @@ ir::Statement *Parser::ParseInitModuleStatement()
         return AllocBrokenStatement(call->Range());
     }
 
-    auto *target = GetImportPathManager()->GatherImportInfo(GetProgram(), args.front()->AsStringLiteral());
+    auto *target = GetImportPathManager()->ResolveImport(GetProgram(), *args.front());
     ES2PANDA_ASSERT(target != nullptr || DiagnosticEngine().IsAnyError());
     auto *statement = AllocNode<ir::ExpressionStatement>(call);
     statement->SetRange(call->Range());

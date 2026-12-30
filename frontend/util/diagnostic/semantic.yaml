@@ -57,6 +57,10 @@ semantic:
   id: 293852
   message: "Ambiguous implementation of member '{}' in '{}'."
 
+- name: AMBIGUOUS_MODULE_PROVIDER
+  id: 1024129
+  message: "Both '{}' and '{}' provide module '{}'."
+
 - name: AMBIGUOUS_NUMERIC_UNION_LITERAL
   id: 101680
   message: "The numeric literal '{}' fits more than one member of the union."
@@ -381,13 +385,25 @@ semantic:
   id: 545720
   message: "An enum member after a non-constant initializer requires an explicit initializer."
 
+- name: IMPORTED_DECLARATION_MISMATCH
+  id: 1024130
+  message: "Expected module '{}' in '{}', but the file declares module '{}'."
+
 - name: IMPORTED_ENTRY_MISSING
   id: 293856
   message: "The binary for '{}' has no matching entry for '{}'."
 
+- name: IMPORTED_MODULE_NAME_REQUIRED
+  id: 1024131
+  message: "File '{}' has no module declaration. Use a quoted path with an explicit binding."
+
 - name: IMPORTED_MODULE_NOT_FOUND
   id: 360
   message: "Cannot find imported module '{}'."
+
+- name: IMPORTED_MODULE_NOT_PROVIDED
+  id: 1024132
+  message: "Dependency '{}' does not provide module '{}'."
 
 - name: IMPORTED_NAME_NOT_FOUND
   id: 356

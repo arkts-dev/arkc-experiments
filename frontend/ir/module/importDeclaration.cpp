@@ -14,7 +14,6 @@
  */
 
 #include "ir/astNode.h"
-#include "ir/expressions/literals/stringLiteral.h"
 #include "importDeclaration.h"
 
 #include "ir/astDump.h"
@@ -24,6 +23,16 @@
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {
+
+void ModuleName::Dump(AstDumper *dumper) const
+{
+    dumper->Add({{"type", "ModuleName"}, {"name", name_}});
+}
+
+void ModuleName::Dump(SrcDumper *dumper) const
+{
+    dumper->Add(name_.Utf8());
+}
 
 Identifier *ImportBinding(AstNode *specifier)
 {
@@ -44,7 +53,8 @@ void ImportDeclaration::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *replacement = cb(source_); replacement != source_) {
         source_->SetTransformedNode(replacement);
-        source_ = replacement->AsStringLiteral();
+        ES2PANDA_ASSERT(replacement->IsModuleName() || replacement->IsStringLiteral());
+        source_ = replacement;
         source_->SetParent(this);
     }
     for (auto *&spec : specifiers_) {

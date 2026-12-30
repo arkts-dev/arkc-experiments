@@ -183,7 +183,7 @@ public:
     static ModuleHeader ReadModuleHeader(std::string_view source);
     ModuleHeader ScanModuleHeader();
     bool IsStaticDirective() const;
-    std::string ScanModuleName();
+    std::string ScanModuleName(SourcePosition *end = nullptr);
 
     std::optional<Token> TryEatTokenKeyword(lexer::TokenType type)
     {

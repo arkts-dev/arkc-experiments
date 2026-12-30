@@ -593,8 +593,9 @@ ir::Expression *Parser::ParseLeftHandSideExpression(ExpressionParseFlags flags)
     return ParseMemberExpression(false, flags);
 }
 
-ir::Identifier *Parser::ParsePrimaryExpressionIdent([[maybe_unused]] ExpressionParseFlags flags)
+ir::Identifier *Parser::ParseIdentifierToken()
 {
+    ES2PANDA_ASSERT(lexer_->GetToken().Type() == lexer::TokenType::LITERAL_IDENT);
     auto *identNode = AllocNode<ir::Identifier>(lexer_->GetToken().Ident(), Allocator());
     ES2PANDA_ASSERT(identNode != nullptr);
     identNode->SetRange(lexer_->GetToken().Loc());
@@ -1004,11 +1005,11 @@ ir::Expression *Parser::ParseElementAccess(ir::Expression *primaryExpr, bool isO
     return memberExpr;
 }
 
-ir::MemberExpression *Parser::ParsePropertyAccess(ir::Expression *primaryExpr, lexer::SourcePosition periodPos,
-                                                  bool isOptional)
+ir::MemberExpression *Parser::ParsePropertyAccess(ir::Expression *primaryExpr, bool isOptional)
 {
-    ir::Identifier *ident = ExpectIdentifier(true);
-    ident->SetRange({periodPos, ident->Range().end});
+    // A selector introduces no binding. It has the range of its own token.
+    auto *ident = Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT ? ParseIdentifierToken()
+                                                                               : ExpectIdentifier(true);
     auto *memberExpr = AllocNode<ir::MemberExpression>(primaryExpr, ident, ir::MemberExpressionKind::PROPERTY_ACCESS,
                                                        false, isOptional);
     ES2PANDA_ASSERT(memberExpr != nullptr);

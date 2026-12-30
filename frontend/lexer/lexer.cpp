@@ -70,7 +70,7 @@ ModuleHeader Lexer::ScanModuleHeader()
     return {std::move(name), part};
 }
 
-std::string Lexer::ScanModuleName()
+std::string Lexer::ScanModuleName(SourcePosition *end)
 {
     std::string name;
     do {
@@ -82,6 +82,9 @@ std::string Lexer::ScanModuleName()
             name += '.';
         }
         name += GetToken().Ident().Utf8();
+        if (end != nullptr) {
+            *end = GetToken().End();
+        }
         NextToken();
     } while (TryEatTokenType(TokenType::PUNCTUATOR_PERIOD));
     return name;

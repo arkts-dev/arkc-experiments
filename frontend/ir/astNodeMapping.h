@@ -177,7 +177,8 @@
     _(YIELD_EXPRESSION, YieldExpression)                                           \
     _(OPAQUE_TYPE_NODE, OpaqueTypeNode)                                            \
     _(BLOCK_EXPRESSION, BlockExpression)                                           \
-    _(BROKEN_TYPE_NODE, BrokenTypeNode)
+    _(BROKEN_TYPE_NODE, BrokenTypeNode)                                            \
+    _(MODULE_NAME, ModuleName)
 
 #define AST_NODE_REINTERPRET_MAPPING(_)                                                   \
     _(ARRAY_EXPRESSION, ARRAY_PATTERN, ArrayExpression, ArrayPattern)                     \

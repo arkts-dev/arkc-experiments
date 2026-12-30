@@ -16,6 +16,7 @@
 #include "ir/astNode.h"
 #include "nodeHasParent.h"
 
+#include "ir/module/importDeclaration.h"
 #include "ir/statements/blockStatement.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
@@ -29,8 +30,10 @@ CheckResult NodeHasParent::operator()(const ir::AstNode *ast)
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 
-    if (ast->IsProgram()) {
-        return {CheckDecision::CORRECT, CheckAction::CONTINUE};
+    if (ast->IsModuleName() &&
+        (!ast->Parent()->IsImportDeclaration() || ast->Parent()->AsImportDeclaration()->Source() != ast)) {
+        AddCheckMessage("A module name must be the source of an import or re-export.", *ast);
+        return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
 
     return {CheckDecision::CORRECT, CheckAction::CONTINUE};

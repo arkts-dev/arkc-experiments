@@ -17,7 +17,6 @@
 #include "ir/ets/reExportDeclaration.h"
 
 #include "ir/astDump.h"
-#include "ir/expressions/literals/stringLiteral.h"
 #include "ir/srcDump.h"
 
 namespace ark::es2panda::ir {

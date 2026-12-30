@@ -60,6 +60,205 @@ function main(): void {{ let item = new behind.scene.Item() }}
             assert errors.count("error E") == 1, errors
 
 
+# Dotted operands select declared modules. They introduce only the requested
+# local bindings and never consult a lexical variable with the same spelling.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, facade = root / "shapes.ets", root / "public.ets"
+    entry, app = root / "client.ets", root / "app.abc"
+    cfg = root / "arktsconfig.json"
+    lib, decl, index = root / "shapes.abc", root / "api.d.ets", root / "shapes.etsd"
+    args = [compiler, "--extension=ets", "--thread=0"]
+    consume = [*args, f"--arktsconfig={cfg}", entry, f"--output={app}"]
+    source.write_text('''module graphics.geometry
+console.log("init")
+export class Point { x: int = 37 }
+export default function make(): Point { return new Point() }
+''')
+    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
+        f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={decl}")
+    facade.write_text('''module api
+export * as Geo from graphics.geometry
+export { Point as Vertex } from graphics.geometry
+''')
+    project = {"extends": str(base_config), "files": [entry.name, facade.name, source.name]}
+    cfg.write_text(json.dumps(project))
+    entry.write_text('''module app
+import { Point } from graphics.geometry
+function main(): void { let p: graphics.geometry.Point = new Point() }
+''')
+    run(*consume, error="ESE0371: Cannot find type 'graphics'.")
+    entry.write_text('module app\nimport { Point } from graphics\n')
+    run(*consume, error="ESE0360: Cannot find imported module 'graphics'.")
+    entry.write_text('module app\nimport { Point } from graphics/geometry\n')
+    run(*consume, error="ESY1024128")
+    entry.write_text('module app\nimport { Point } from graphics.\n')
+    run(*consume, error="ESY0122: Expected a module name.")
+    entry.write_text('module app\nimport * as Self from app\n')
+    run(*consume, error="ESY175127")
+    run(*args, f"--arktsconfig={base_config}", entry, f"--output={app}", error="ESY175127")
+    entry.write_text('module app\nimport { Point } from graphics /*x*/ . geometry ;\n')
+    phase = "plugins-after-parse"
+    dump = run(*consume, "--exit-after-phase", phase, "--dump-after-phases", phase)
+    tree, _ = json.JSONDecoder().raw_decode(dump.split("\n", 1)[1])
+    operand = tree["statements"][0]["source"]
+    assert operand["type"] == "ModuleName" and operand["name"] == "graphics.geometry", operand
+    line = entry.read_text().splitlines()[1]
+    loc = operand["loc"]
+    assert line[loc["start"]["column"] - 1:loc["end"]["column"] - 1] == "graphics /*x*/ . geometry", loc
+    text = run(*consume, "--exit-after-phase", phase, "--dump-ets-src-after-phases", phase)
+    assert "from graphics.geometry;" in text, text
+    # A selector has the range of its name, independent of the preceding dot and comments.
+    for request in ('"std/core"', 'std.core'):
+        entry.write_text(f'''module app
+import * as C from {request}
+console.log(C. /* gap */ Int.toInt(4))
+function main(): void {{}}
+''')
+        dump = run(*consume, "--exit-after-phase", phase, "--dump-after-phases", phase)
+        tree, _ = json.JSONDecoder().raw_decode(dump.split("\n", 1)[1])
+        arg = tree["statements"][1]["expression"]["arguments"][0]
+        loc = arg["callee"]["object"]["property"]["loc"]
+        line = entry.read_text().splitlines()[2]
+        assert line[loc["start"]["column"] - 1:loc["end"]["column"] - 1] == "Int", loc
+        run(*consume)
+        execute(app, expected="4")
+
+    exact = "import make, { Point as P } from graphics.geometry"
+    # A previous locator lookup must never add a provider to the compilation inputs.
+    project["files"] = [entry.name]
+    cfg.write_text(json.dumps(project))
+    quoted = 'import * as Local from "./shapes"'
+    for first, second in [(exact, quoted), (quoted, exact)]:
+        entry.write_text(f"module app\n{first}\n{second}\n")
+        run(*consume, error="ESE0360: Cannot find imported module 'graphics.geometry'.")
+    for inputs, options, locator in [
+        ([source.name], {}, "./shapes"),
+        ([], {"paths": {"graphics.geometry": [str(decl)]}}, "./api.d.ets"),
+        ([], {"dependencies": {"graphics.geometry": {"path": str(decl)}}}, "./api.d.ets"),
+        ([decl.name], {}, "./api.d.ets"),
+        ([], {"dependencies": {"graphics.geometry": {"path": str(lib)}}}, "graphics.geometry"),
+        ([], {"dependencies": {"graphics": {"path": str(lib), "declarations": str(index)}}}, "graphics/geometry")
+    ]:
+        project["files"] = [entry.name, facade.name, *inputs]
+        project["compilerOptions"] = options
+        cfg.write_text(json.dumps(project))
+        quoted = f'import * as G from "{locator}"'
+        for first, second in [(exact, quoted), (quoted, exact)]:
+            entry.write_text(f'''module app
+{first}
+{second}
+import type {{ Point as T }} from graphics.geometry
+import {{ Geo, Vertex }} from api
+import * as Core from std.core
+const graphics: int = 5
+function main(): void {{
+    let a: T = make()
+    let b: P = new Geo.Point()
+    let c: Vertex = new G.Point()
+    console.log(a.x + graphics, b.x, c.x, Core.Int.toInt(4))
+}}
+''')
+            run(*consume, "--ast-verifier:phases=each")
+            execute(app, lib, expected="init\n42 37 37 4")
+        if inputs:
+            (root / inputs[0]).unlink()
+
+
+    # A correct index key cannot vouch for the header of its declaration.
+    content = index.read_bytes()
+    marker = b"module graphics.geometry"
+    assert content.count(marker) == 1
+    index.write_bytes(content.replace(marker, b"module graphics.mismatch"))
+    entry.write_text("module app\n" + exact + "\n")
+    errors = run(*consume, error="ESE1024130")
+    assert "graphics.geometry" in errors and "graphics.mismatch" in errors, errors
+
+
+# A locator may select a provider by mapping, a directory index or the
+# unique module in a binary. None of these can manufacture a declared name.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "physical.ets", root / "entry.ets"
+    cfg, app = root / "arktsconfig.json", root / "app.abc"
+    args = [compiler, "--extension=ets", "--thread=0"]
+    consume = [*args, f"--arktsconfig={cfg}", entry, f"--output={app}"]
+    project = {"extends": str(base_config), "files": [entry.name]}
+    quoted = 'import { answer } from "example.a"'
+    exact = 'import { answer as test } from example.a'
+    main = 'function main(): void { console.log(answer()) }'
+    body = 'export function answer(): int { return 7 }'
+
+    def reject_substitution(options, error, library):
+        project["compilerOptions"] = options
+        cfg.write_text(json.dumps(project))
+        entry.write_text(f"module app\n{quoted}\n{main}\n")
+        run(*consume)
+        execute(app, library, expected="7")
+        for first, second in [(quoted, exact), (exact, quoted)]:
+            entry.write_text(f"module app\n{first}\n{second}\n{main}\n")
+            errors = run(*consume, error=error)
+            line = 2 if first == exact else 3
+            assert f"[entry.ets:{line}:{exact.index('example.a') + 1}]" in errors, errors
+            assert errors.count("error E") == 1, errors
+
+    # A rejected source must not enter the parse queue or introduce its dependencies.
+    project["compilerOptions"] = {"paths": {"example.a": [str(source)]}}
+    cfg.write_text(json.dumps(project))
+    entry.write_text(f"module app\n{exact}\n")
+    for header, error in [("module example.a part", "ESY1024122"), ("module unrelated", "ESE1024130")]:
+        source.write_text(f'{header}\nimport {{ f }} from "./absent"\n')
+        errors = run(*consume, error=error)
+        assert "absent" not in errors and errors.count("error ") == 1, errors
+
+    for header, error in [("module entirely.different\n", "ESE1024130"), ("", "ESE1024131")]:
+        source.write_text(header + body)
+        lib = root / "physical.abc"
+        paths = {"paths": {"example.a": [str(source)]}}
+        cfg.write_text(json.dumps({"extends": str(base_config), "compilerOptions": paths, "files": [source.name]}))
+        index = root / "physical.etsd"
+        run(*args, f"--arktsconfig={cfg}", source, f"--output={lib}", "--emit-declaration",
+            f"--declaration-output={index}")
+        reject_substitution(paths, error, lib)
+        source.unlink()
+        if not header:
+            dep = {"path": str(lib)}
+            reject_substitution({"dependencies": {"example.a": dep}}, error, lib)
+            dep["declarations"] = str(index)
+            reject_substitution({"dependencies": {"example.a": dep}}, error, lib)
+
+    for name in ("wrong.provider", "example.a.index"):
+        source.write_text(f"module {name}\n{body}\n")
+        lib, index = root / "lib.abc", root / "lib.etsd"
+        run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
+            f"--declaration-output={index}")
+        source.unlink()
+        dep = {"path": str(lib)}
+        reject_substitution({"dependencies": {"example.a": dep}}, "ESE1024132", lib)
+        if name == "example.a.index":
+            dep["declarations"] = str(index)
+            reject_substitution({"dependencies": {"example.a": dep}}, "ESE1024132", lib)
+        entry.write_text(f"module app\nimport {{ answer }} from {name}\n{main}\n")
+        run(*consume)
+        execute(app, lib, expected="7")
+
+    # The same ABC under two package keys is one producer. Different
+    # producers compete even if they happen to have identical exports.
+    entry.write_text(f"module app\nimport {{ answer }} from example.a.index\n{main}\n")
+    other = root / "other.abc"
+    other.write_bytes(lib.read_bytes())
+    for second in (lib, other):
+        deps = {"left": {"path": str(lib)}, "right": {"path": str(second)}}
+        project["compilerOptions"] = {"dependencies": deps}
+        cfg.write_text(json.dumps(project))
+        if second == lib:
+            run(*consume)
+            execute(app, lib, expected="7")
+        else:
+            errors = run(*consume, error="ESE1024129")
+            assert str(lib) in errors and str(other) in errors, errors
+
+
 # The consumer sees the type of the default value, without its initializer.
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)

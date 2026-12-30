@@ -18,6 +18,7 @@
 
 #include "ir/statement.h"
 #include "libarkbase/utils/span.h"
+#include "util/ustring.h"
 
 namespace ark::es2panda::parser {
 class Program;
@@ -25,7 +26,30 @@ class Program;
 
 namespace ark::es2panda::ir {
 class Identifier;
-class StringLiteral;
+
+// A dotted module request selects a provider independently of lexical bindings.
+class ModuleName final : public AstNode {
+public:
+    explicit ModuleName(util::StringView name) : AstNode(AstNodeType::MODULE_NAME), name_(name) {}
+
+    util::StringView Name() const
+    {
+        return name_;
+    }
+
+    void TransformChildren(const NodeTransformer &) override {}
+    void Iterate(const NodeTraverser &) const override {}
+    void Dump(AstDumper *dumper) const override;
+    void Dump(SrcDumper *dumper) const override;
+
+    void Accept(ASTVisitorT *v) override
+    {
+        v->Accept(this);
+    }
+
+private:
+    util::StringView name_;
+};
 
 Identifier *ImportBinding(AstNode *specifier);
 
@@ -34,17 +58,17 @@ using ExportKinds = ImportKinds;
 
 class ImportDeclaration final : public Statement {
 public:
-    ImportDeclaration(StringLiteral *source, parser::Program *target, ArenaVector<AstNode *> &&specifiers,
-                      ImportKinds kind)
+    ImportDeclaration(AstNode *source, parser::Program *target, ArenaVector<AstNode *> &&specifiers, ImportKinds kind)
         : Statement(AstNodeType::IMPORT_DECLARATION),
           source_(source),
           target_(target),
           specifiers_(std::move(specifiers)),
           importKinds_(kind)
     {
+        ES2PANDA_ASSERT(source->IsModuleName() || source->IsStringLiteral());
     }
 
-    const StringLiteral *Source() const
+    const AstNode *Source() const
     {
         return source_;
     }
@@ -83,7 +107,7 @@ public:
     }
 
 private:
-    StringLiteral *source_;
+    AstNode *source_;
     parser::Program *target_;
     ArenaVector<AstNode *> specifiers_;
     ImportKinds importKinds_;

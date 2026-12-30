@@ -15,4 +15,4 @@
 
 import num from @^&
 
-/* @@? 16:17 Error Syntax error ESY0151: Expected a string literal. */
+/* @@? 16:17 Error Syntax error ESY1024127: Expected a module name or a quoted path. */

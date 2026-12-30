@@ -57,14 +57,34 @@ a different name without introducing a local variable.
 
 ## 5. Import directives
 
-The parser resolves a provider for each import. A quoted locator can refer to
-a declared module, a dependency alias or a file. A name and a path that
-select the same root share one program. A `type` import restricts how the
-local binding can be used.
+Imports and re-exports accept two forms of operand after `from`. This
+extends the [preview grammar](../../runtime/plugins/ets/doc/spec/13_modules.rst),
+where `importPath` accepts only a string literal.
+
+```text
+moduleRequest = StringLiteral | Identifier ('.' Identifier)*
+```
+
+A quoted locator can select a file, an alias, a package entry or a declared
+module. A dotted name requests exactly that declared module. The parser
+resolves it independently of lexical bindings. For example, a variable
+called `graphics` has no effect on `import { Point } from graphics.geometry`.
+That import introduces only `Point`. It needs no module called `graphics`.
+
+For an exact request the compiler checks the selected source roots, an
+explicit dependency or path mapping for the name, then the module indexes
+of configured binaries. A binary must list the requested entry. Its
+declaration must name the same module. A lone binary entry, a package
+index or a file name cannot supply a missing declaration. Multiple paths
+to one binary agree. Competing binaries require a provider choice.
+
+A name and a locator selecting the same root share one program. A `type`
+import restricts how the local binding can be used.
 
 | Form | Local binding |
 |---|---|
-| `import { Point } from "./geometry"` | The exported `Point` |
+| `import { Point } from graphics.geometry` | The exported `Point` |
+| `import { Point } from "./geometry"` | The same declaration if the file declares `graphics.geometry` |
 | `import { Point as P } from "./geometry"` | The same declaration under `P` |
 | `import * as Geo from "./geometry"` | The module's exports under `Geo` |
 | `import P from "./geometry"` | The default export under `P` |
