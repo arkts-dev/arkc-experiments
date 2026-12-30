@@ -42,6 +42,7 @@
 #include "ir/expressions/binaryExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
+#include "ir/statements/annotationDeclaration.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
@@ -81,33 +82,19 @@ static bool IsOwnAliasConstraint(ir::TypeReference *ref, ir::TSTypeAliasDeclarat
     return false;
 }
 
-static checker::Type *HandleUnsafeVarianceModifier(checker::Checker *checker, checker::Type *baseType,
-                                                   const ir::AnnotationUsage *annotation)
+static Type *ApplyVarianceAnnotation(Checker *checker, ir::TypeNode *node, Type *type)
 {
-    if (baseType->IsTypeParameter() &&
-        annotation->GetBaseName()->Name().Is(compiler::Signatures::ANNO_UNSAFE_VARIANCE)) {
-        auto *parameter = baseType->AsTypeParameter();
-        return parameter->AllowsUnsafeVariance()
-                   ? parameter
-                   : checker->Allocator()->New<TypeParameter>(checker->Types(), parameter, true);
+    if (!type->IsTypeParameter() || !node->HasAnnotations() || type->AsTypeParameter()->AllowsUnsafeVariance()) {
+        return type;
     }
-
-    return baseType;
-}
-
-static Type *ApplyTypeAnnotations(Checker *checker, ir::TypeNode *node, Type *originalType)
-{
-    if (!node->HasAnnotations()) {
-        return originalType;
+    for (auto *annotation : node->Annotations()) {
+        auto *decl = annotation->Declaration();
+        if (decl != nullptr && decl->InternalName().Is(compiler::Signatures::STD_ANNOTATIONS_SKIP_VARIANCE) &&
+            util::Helpers::IsStdLib(decl->Program())) {
+            return checker->Allocator()->New<TypeParameter>(checker->Types(), type->AsTypeParameter(), true);
+        }
     }
-
-    auto *annotatedType = originalType;
-
-    for (auto *anno : node->Annotations()) {
-        annotatedType = HandleUnsafeVarianceModifier(checker, originalType, anno);
-    }
-
-    return annotatedType;
+    return type;
 }
 
 static Type *ResolveNode(Checker *checker, ir::UnionType *node)
@@ -308,6 +295,7 @@ static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
     if (node->TsType() != nullptr) {
         return node->TsType();
     }
+    checker->CheckAnnotations(node);
     auto *type = ResolveNamedType(checker, node);
     if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER) && !type->IsTypeError()) {
         if (!type->IsResizableArrayType() && !type->IsTupleType()) {
@@ -317,7 +305,7 @@ static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
         type = checker->GetReadonlyCollectionType(type);
     }
 
-    type = ApplyTypeAnnotations(checker, node, type);
+    type = ApplyVarianceAnnotation(checker, node, type);
     if (type->IsArrowType() || type->IsUnionType()) {
         if (auto *kind = DeclaredCallableKind(checker, node)) {
             type = QualifyCallable(checker, type, kind);
@@ -339,7 +327,7 @@ static Type *ResolveNode(Checker *checker, ir::TSArrayType *node)
             return node->SetTsType(element);
         }
         auto *type = readonly ? checker->CreateReadonlyArrayType(element) : checker->CreateResizableArrayType(element);
-        return node->SetTsType(ApplyTypeAnnotations(checker, node, type));
+        return node->SetTsType(type);
     }
 
     // Annotation fields store primitive constants in value arrays. Reference slots admit undefined.

@@ -84,8 +84,6 @@ namespace ark::es2panda::checker {
 static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAnnotation);
 static bool CheckAmbientAnnotationFieldInitializerValue(Checker *checker, ir::Expression *init,
                                                         ir::Expression *expected);
-static void CheckAnnotationRetention(Checker *checker, ir::AnnotationUsage *anno);
-static void CheckAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno);
 
 void Checker::CheckTruthinessOfType(ir::Expression *expr)
 {
@@ -808,24 +806,6 @@ static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAn
     }
 }
 
-void Checker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotations)
-{
-    ES2PANDA_ASSERT(!annotations.empty());
-
-    std::unordered_set<util::StringView> seenAnnotations;
-    for (const auto &anno : annotations) {
-        Analyzer().CheckNode(anno);
-        CheckAnnotationRetention(this, anno);
-        CheckAnnotationTarget(this, anno);
-
-        auto annoName = anno->GetBaseName()->Name();
-        if (seenAnnotations.find(annoName) != seenAnnotations.end()) {
-            LogError(diagnostic::DUPLICATE_ANNOTATION, {annoName}, anno->Start());
-        }
-        seenAnnotations.insert(annoName);
-    }
-}
-
 static std::optional<ir::AnnotationTargets> GetFunctionTarget([[maybe_unused]] Checker *checker,
                                                               ir::ScriptFunction *func)
 {
@@ -979,22 +959,8 @@ static std::string FormatAnnotationTargets(const ArenaVector<ir::AnnotationTarge
     return result;
 }
 
-static void CheckAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno)
+static void CheckAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno, ir::AnnotationDeclaration *annoDecl)
 {
-    if (anno->GetBaseName()->Name().Utf8() == compiler::Signatures::BUILTIN_TARGET &&
-        !anno->Parent()->IsAnnotationDeclaration()) {
-        checker->LogError(diagnostic::MISPLACED_STANDARD_ANNOTATION, {compiler::Signatures::BUILTIN_TARGET},
-                          anno->Start());
-        return;
-    }
-    if (anno->GetBaseName()->Variable() == nullptr ||
-        !anno->GetBaseName()->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
-        return;
-    }
-    auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
-    checker->Analyzer().CheckNode(annoDecl);
-
-    // Check if annotation targets match the parent node type
     const auto &targets = annoDecl->Targets();
     if (targets.empty()) {
         // No target restriction, annotation can be used anywhere
@@ -1021,35 +987,14 @@ static void CheckAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno)
     }
 }
 
-static bool IsValidSourceRetentionUsage(ir::AnnotationUsage *anno, ir::AnnotationDeclaration *annoDecl)
+static bool RequiresSourceRetention(const ir::AstNode *parent)
 {
-    bool isTransformedClassProperty = anno->Parent()->IsClassProperty() &&
-                                      anno->Parent()->Parent()->IsClassDefinition() &&
-                                      anno->Parent()->Parent()->AsClassDefinition()->IsModule();
-    return (!anno->Parent()->IsClassDefinition() && !anno->Parent()->IsScriptFunction() &&
-            !anno->Parent()->IsModule() && !anno->Parent()->IsTSInterfaceDeclaration() &&
-            !anno->Parent()->IsParameterExpression() && !anno->Parent()->IsClassProperty() &&
-            !annoDecl->IsSourceRetention()) ||
-           (isTransformedClassProperty && !annoDecl->IsSourceRetention());
-}
-
-static void CheckAnnotationRetention(Checker *checker, ir::AnnotationUsage *anno)
-{
-    if (anno->GetBaseName()->Name().Mutf8() == compiler::Signatures::BUILTIN_RETENTION &&
-        !anno->Parent()->IsAnnotationDeclaration()) {
-        checker->LogError(diagnostic::MISPLACED_STANDARD_ANNOTATION, {compiler::Signatures::BUILTIN_RETENTION},
-                          anno->Start());
-        return;
+    if (parent->IsClassProperty()) {
+        auto *owner = parent->Parent();
+        return owner->IsClassDefinition() && owner->AsClassDefinition()->IsModule();
     }
-    if (anno->GetBaseName()->Variable() == nullptr ||
-        !anno->GetBaseName()->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
-        return;
-    }
-    auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
-    checker->Analyzer().CheckNode(annoDecl);
-    if (IsValidSourceRetentionUsage(anno, annoDecl)) {
-        checker->LogError(diagnostic::INVALID_ANNOTATION_RETENTION, {}, anno->Start());
-    }
+    return !parent->IsClassDefinition() && !parent->IsScriptFunction() && !parent->IsModule() &&
+           !parent->IsTSInterfaceDeclaration() && !parent->IsParameterExpression();
 }
 
 static void HandleAnnotationRetention(Checker *checker, ir::AnnotationUsage *anno, ir::AnnotationDeclaration *annoDecl)
@@ -1122,22 +1067,48 @@ static void HandleAnnotationTarget(Checker *checker, ir::AnnotationUsage *anno, 
     }
 }
 
-void Checker::CheckStandardAnnotation(ir::AnnotationUsage *anno)
+static void ApplyMetaAnnotation(Checker *checker, ir::AnnotationUsage *anno, const ir::AnnotationDeclaration *decl)
 {
-    if (anno->GetBaseName()->Variable() == nullptr || IsTypeError(anno->GetBaseName()->TsType())) {
+    if (!util::Helpers::IsStdLib(decl->Program())) {
+        checker->LogError(diagnostic::NONSTANDARD_ANNOTATION_ON_ANNOTATION, {}, anno->Start());
         return;
     }
-    ES2PANDA_ASSERT(anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration() != nullptr);
-    auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
-    auto annoName = annoDecl->InternalName().Mutf8();
-    if (annoName.rfind(compiler::Signatures::STD_ANNOTATIONS) != 0 &&
-        annoName != "arkruntime.annotation.AccessRestriction") {  // #34625
-        LogError(diagnostic::NONSTANDARD_ANNOTATION_ON_ANNOTATION, {}, anno->Start());
+    auto *owner = anno->Parent()->AsAnnotationDeclaration();
+    if (decl->InternalName().Is(compiler::Signatures::STD_ANNOTATIONS_RETENTION)) {
+        HandleAnnotationRetention(checker, anno, owner);
+    } else if (decl->InternalName().Is(compiler::Signatures::STD_ANNOTATIONS_TARGET)) {
+        HandleAnnotationTarget(checker, anno, owner);
     }
-    if (annoName == compiler::Signatures::STD_ANNOTATIONS_RETENTION) {
-        HandleAnnotationRetention(this, anno, anno->Parent()->AsAnnotationDeclaration());
-    } else if (annoName == compiler::Signatures::STD_ANNOTATIONS_TARGET) {
-        HandleAnnotationTarget(this, anno, anno->Parent()->AsAnnotationDeclaration());
+}
+
+void Checker::CheckAnnotations(const ArenaVector<ir::AnnotationUsage *> &annotations)
+{
+    std::unordered_set<const ir::AnnotationDeclaration *> seen;
+    for (auto *anno : annotations) {
+        Analyzer().CheckNode(anno);
+        auto *decl = anno->Declaration();
+        if (decl == nullptr) {
+            continue;
+        }
+        if (annotations.size() > 1 && !seen.insert(decl).second) {
+            LogError(diagnostic::DUPLICATE_ANNOTATION, {decl->GetBaseName()->Name()}, anno->Start());
+            continue;
+        }
+
+        if (anno->Parent()->IsAnnotationDeclaration()) {
+            ApplyMetaAnnotation(this, anno, decl);
+            continue;
+        }
+        auto name = decl->InternalName().Utf8();
+        if ((name == compiler::Signatures::STD_ANNOTATIONS_RETENTION ||
+             name == compiler::Signatures::STD_ANNOTATIONS_TARGET) && util::Helpers::IsStdLib(decl->Program())) {
+            LogError(diagnostic::MISPLACED_STANDARD_ANNOTATION, {decl->GetBaseName()->Name()}, anno->Start());
+            continue;
+        }
+        if (!decl->IsSourceRetention() && RequiresSourceRetention(anno->Parent())) {
+            LogError(diagnostic::INVALID_ANNOTATION_RETENTION, {}, anno->Start());
+        }
+        CheckAnnotationTarget(this, anno, decl);
     }
 }
 

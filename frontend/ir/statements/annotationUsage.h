@@ -97,6 +97,7 @@ public:
     }
 
     Identifier *GetBaseName() const;
+    [[nodiscard]] AnnotationDeclaration *Declaration() const;
 
     void SetHasParameterParen(bool v)
     {

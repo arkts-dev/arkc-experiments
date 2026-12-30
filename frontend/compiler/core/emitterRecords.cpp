@@ -897,7 +897,8 @@ pandasm::AnnotationElement Emitter::GenCustomAnnotationElement(const ir::ClassPr
 
 pandasm::AnnotationData Emitter::GenCustomAnnotation(detail::EmitterDependencies *dependencies, ir::AnnotationUsage *anno, std::string &baseName)
 {
-    auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
+    auto *annoDecl = anno->Declaration();
+    ES2PANDA_ASSERT(annoDecl != nullptr);
     pandasm::AnnotationData annotation(AddDependence(dependencies, ToAssemblerType(annoDecl)));
     if (annoDecl->IsImportDeclaration()) {
         auto annoRecord = pandasm::Record(ToAssemblerType(annoDecl), Program()->lang);
@@ -933,7 +934,8 @@ std::vector<pandasm::AnnotationData> Emitter::GenCustomAnnotations(detail::Emitt
 {
     std::vector<pandasm::AnnotationData> annotations;
     for (auto *anno : annotationUsages) {
-        auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
+        auto *annoDecl = anno->Declaration();
+        ES2PANDA_ASSERT(annoDecl != nullptr);
         if (!annoDecl->IsSourceRetention()) {
             std::string newBaseName = util::NameMangler::CreateMangledNameForAnnotation(
                 baseName, anno->GetBaseName()->Name().Mutf8());

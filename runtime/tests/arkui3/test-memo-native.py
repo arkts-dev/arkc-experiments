@@ -44,7 +44,8 @@ def main(build):
             return abc
 
         sources = [FIXTURES / f'{name}.ets' for name in (
-            'annotations', 'state', 'runtime', 'callback', 'internals', 'node', 'testing', 'dispatch')]
+            'annotations', 'builder', 'sdk-annotation', 'state', 'runtime', 'callback', 'internals', 'node',
+            'testing', 'dispatch')]
         sources.extend(HERE / 'memo-binary' / f'{name}.ets' for name in (
             'cached-provider', 'cached-declaration', 'entries', 'owned-declaration',
             'producer', 'omitted-provider', 'callable-provider', 'computed-provider', 'computed-declaration',
@@ -70,7 +71,7 @@ def main(build):
         modules = (line.split()[1] for path in sources for line in path.read_text().splitlines()
                    if line.startswith('module '))
         dependencies = {module: {'path': str(provider)} for module in modules}
-        clients = [FIXTURES / 'app.ets']
+        clients = [FIXTURES / 'app.ets', FIXTURES / 'shadow.ets']
         clients.extend(HERE / 'memo-binary' / f'{name}.ets' for name in (
             'callable-client', 'contextual-callback', 'entry-client', 'plain', 'consumer', 'mixed', 'repeat',
             'inferred-reexport', 'inherited-reference', 'lazy'))
@@ -82,10 +83,11 @@ def main(build):
                        cwd=root, env=env, check=True)
         for files in ([source], [f'--panda-files={provider}', client], [linked]):
             for module in ('app', 'memo_callable_client', 'memo_contextual_callback', 'memo_entry_client',
-                           'memo_callbacks_consumer', 'memo_mixed', 'memo_repeat'):
+                           'memo_callbacks_consumer', 'memo_mixed', 'memo_repeat', 'arkui.shadow'):
                 subprocess.run([*runtime, *files, f'{module}::main'], cwd=root, env=env, check=True)
         compile_module('negative', [FIXTURES / 'negative.ets'], dependencies,
-                       errors={'ESE0046': 2, 'ESE0091': 1, 'ESE0131': 1, 'ESE0136': 1, 'ESE0244': 1}, contains='@memo')
+                       errors={'ESE0046': 3, 'ESE0068': 1, 'ESE0091': 1, 'ESE0131': 1, 'ESE0136': 1, 'ESE0244': 1},
+                       contains='@memo')
         compile_module('invalid-entries', [FIXTURES / 'invalid-entries.ets'], dependencies,
                        errors={'EP0003': 3,
                                "A memo entry requires a parameter '__memo_context' of type '__memo_context_type' "

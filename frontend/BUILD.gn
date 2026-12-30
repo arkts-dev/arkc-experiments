@@ -153,7 +153,6 @@ libes2panda_sources = [
   "compiler/tir/transform.cpp",
   "compiler/tir/value.cpp",
   "compiler/lowering/checkerPhase.cpp",
-  "compiler/lowering/ets/annotationCopyLowering.cpp",
   "compiler/lowering/ets/asyncMethodLowering.cpp",
   "compiler/lowering/ets/boxingForLocals.cpp",
   "compiler/lowering/ets/declGenPhase.cpp",

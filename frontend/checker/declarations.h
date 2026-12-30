@@ -65,6 +65,7 @@ private:
 Signature const *ComposeSignature(Checker *checker, ir::ScriptFunction *func, SignatureInfo *signatureInfo, Type *returnType,
                                   varbinder::Variable *nameVar, bool implicitReceiver = false);
 Type *ComposeReturnType(Checker *checker, ir::TypeNode *typeAnnotation, bool isAsync);
+const ir::AnnotationDeclaration *ResolveAnnotationDeclaration(Checker *checker, ir::AnnotationUsage *annotation);
 bool MatchesAnnotation(ArenaVector<ir::AnnotationUsage *> const &annotations, plugin::AnnotationMatch match);
 plugin::CallableKind const *DeclaredCallableKind(Checker *checker, ir::AstNode const *node);
 SignatureInfo *ComposeSignatureInfo(Checker *checker, ir::AstNode const *node,

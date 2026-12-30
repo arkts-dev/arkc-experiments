@@ -2248,6 +2248,13 @@ must use `byte`, `short`, `int`, `long`, `float`, `double`, `number` or
 `string`. A named type such as `String` or `String.Item` cannot select
 the enum representation by spelling.
 
+A standard annotation is declared in the standard library. The checker
+resolves its name before it applies target, retention or variance rules.
+Two spellings of the same declaration count as the same annotation.
+Two declarations named `Tag` in different namespaces are distinct.
+For example, `@a.Tag @b.Tag` is legal if each annotation is allowed
+there and they denote different declarations.
+
 Written references follow source lookup. Language operations and
 compiler-generated references retain their designated declarations
 under shadowing, including [bracket syntax](#89-can-a-declaration-named-array-change-bracket-syntax).

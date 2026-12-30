@@ -26,7 +26,8 @@ struct QualifiedName {
     std::string_view name;
 };
 
-// An annotation is identified by its resolved declaration, even through an alias.
+// An annotation's name is relative to the defining module. It retains
+// enclosing namespaces even if the use site imports a shorter name.
 using AnnotationMatch = bool (*)(QualifiedName);
 
 // One descriptor per kind, with static lifetime. Only the name is serialized.

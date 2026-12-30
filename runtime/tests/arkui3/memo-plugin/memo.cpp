@@ -44,7 +44,8 @@ constexpr std::string_view STATE_MODULE = "arkui.incremental.runtime.state";
 
 bool Matches(QualifiedName annotation, std::string_view source, std::string_view sdk)
 {
-    return (annotation.module == "arkui.incremental.runtime.annotations" || annotation.module == "@koalaui.runtime") &&
+    return (annotation.module == "arkui.incremental.runtime.annotations" ||
+            annotation.module == "arkui.incremental.annotation" || annotation.module == "@koalaui.runtime") &&
            (annotation.name == source || annotation.name == sdk);
 }
 
@@ -56,7 +57,7 @@ bool IsIntrinsic(QualifiedName annotation)
 bool IsMemo(QualifiedName annotation)
 {
     return Matches(annotation, "memo", "Memo") || IsIntrinsic(annotation) ||
-           (annotation.name == "Builder" && annotation.module.find("arkui.") == 0);
+           (annotation.module == "arkui.component.builder" && annotation.name == "Builder");
 }
 
 bool IsEntry(QualifiedName annotation)

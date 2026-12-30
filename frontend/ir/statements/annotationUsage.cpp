@@ -19,7 +19,8 @@
 #include "ir/astNode.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
-#include "annotationUsage.h"
+#include "ir/statements/annotationDeclaration.h"
+#include "ir/statements/annotationUsage.h"
 
 namespace ark::es2panda::ir {
 void AnnotationUsage::TransformChildren(const NodeTransformer &cb)
@@ -104,5 +105,12 @@ Identifier *AnnotationUsage::GetBaseName() const
         return expr_->AsIdentifier();
     }
     return expr_->AsTypeReference()->TargetName();
+}
+
+AnnotationDeclaration *AnnotationUsage::Declaration() const
+{
+    auto *binding = GetBaseName()->Variable();
+    auto *decl = binding != nullptr ? binding->Declaration() : nullptr;
+    return decl != nullptr && decl->IsAnnotationDecl() ? decl->Node()->AsAnnotationDeclaration() : nullptr;
 }
 }  // namespace ark::es2panda::ir

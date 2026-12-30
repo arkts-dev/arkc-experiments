@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,19 +13,7 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_ANNOTATION_COPY_LOWERING_H
-#define ES2PANDA_COMPILER_LOWERING_ANNOTATION_COPY_LOWERING_H
+module arkui.component.builder
 
-#include "compiler/lowering/phase.h"
-
-namespace ark::es2panda::compiler {
-
-class AnnotationCopyLowering final : public PhaseForProgramsToBeEmitted {
-public:
-    std::string_view Name() const override;
-    bool PerformForProgram(parser::Program *program) override;
-};
-
-}  // namespace ark::es2panda::compiler
-
-#endif  // ES2PANDA_COMPILER_LOWERING_ANNOTATION_COPY_LOWERING_H
+@Retention("SOURCE")
+export @interface Builder {}

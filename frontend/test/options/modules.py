@@ -1418,6 +1418,53 @@ function main(): void { console.log(new Item().read(), choose("x")) }
             fragment.unlink()
 
 
+# Annotation arguments get their types from the provider. A local ValueArray,
+# a module alias or a standard annotation's short name must not change them.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, entry = root / "lib.ets", root / "app.ets"
+    cfg, app = root / "arktsconfig.json", root / "app.abc"
+    lib, decl, index = root / "lib.abc", root / "lib.d.ets", root / "lib.etsd"
+    args = [compiler, "--extension=ets", "--thread=0"]
+    consume = [*args, f"--arktsconfig={cfg}", entry, f"--output={app}"]
+    source.write_text('''module tags
+export @interface Target { longs: ValueArray<long> }
+export @interface Retention {}
+''')
+    run(*args, f"--arktsconfig={base_config}", source, f"--output={lib}", "--emit-declaration",
+        f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={decl}")
+    for inputs, options in [
+        ([source.name], {}),
+        ([decl.name], {}),
+        ([], {"dependencies": {"tags": {"path": str(lib)}}}),
+        ([], {"dependencies": {"tags": {"path": str(lib), "declarations": str(index)}}}),
+    ]:
+        cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, *inputs],
+                                   "compilerOptions": options}))
+        entry.write_text('''module app
+import * as T from tags
+import { Retention } from tags
+class ValueArray {}
+@T.Target({longs: [4294967297, -4294967297]})
+@Retention
+class Box { value: int = 42 }
+function main() { console.log(new Box().value) }
+''')
+        run(*consume, "--ast-verifier:phases=each")
+        execute(app, lib, expected="42")
+        listing = app.with_suffix(".pa")
+        run(runtime.with_name("ark_disasm"), app, listing)
+        text = listing.read_text()
+        assert "i64 4294967297" in text and "i64 -4294967297" in text, text
+
+        entry.write_text('''module app
+import * as T from tags
+import { Retention } from tags
+@T.Retention @Retention class Box {}
+''')
+        run(*consume, error="ESE0041")
+
+
 def check_component_owner(abc, external):
     listing = abc.with_suffix(".pa")
     run(runtime.with_name("ark_disasm"), abc, listing)

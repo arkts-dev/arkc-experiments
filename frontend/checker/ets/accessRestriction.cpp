@@ -14,7 +14,7 @@
  */
 
 #include "checker/checker.h"
-#include "checker/typeResolver.h"
+#include "checker/declarations.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/signature.h"
 #include "generated/signatures.h"
@@ -84,21 +84,6 @@ static const ArenaVector<ir::AnnotationUsage *> *GetAnnotations(ir::AstNode cons
         return &declNode->AsScriptFunction()->Annotations();
     }
     return nullptr;
-}
-
-static const ir::AnnotationDeclaration *ResolveAnnotationDeclaration(Checker *checker, ir::AnnotationUsage *annotation)
-{
-    auto *name = annotation->GetBaseName();
-    // A dependency may have bound only the first component of a qualified
-    // annotation name. Resolve it in the same way as other type references.
-    if (name->Variable() == nullptr && annotation->Expr()->IsTypeReference()) {
-        TypeResolver(checker).Resolve(annotation->Expr()->AsTypeReference());
-    }
-    auto *variable = name->Variable();
-    if (variable == nullptr || variable->Declaration() == nullptr || !variable->Declaration()->IsAnnotationDecl()) {
-        return nullptr;
-    }
-    return variable->Declaration()->Node()->AsAnnotationDeclaration();
 }
 
 static bool IsAccessRestrictionAnnotation(ir::AnnotationDeclaration const *annoDecl)

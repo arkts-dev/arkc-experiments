@@ -25,3 +25,8 @@ export @interface memo_intrinsic {}
 export @interface memo_skip {}
 @Retention("SOURCE")
 export @interface memo_wrap {}
+
+export namespace custom {
+    @Retention("SOURCE")
+    export @interface memo {}
+}

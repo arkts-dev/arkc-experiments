@@ -15,7 +15,6 @@
 
 #include "checker/checker.h"
 #include "compiler/lowering/checkerPhase.h"
-#include "compiler/lowering/ets/annotationCopyLowering.h"
 #include "compiler/lowering/ets/asyncMethodLowering.h"
 #include "compiler/lowering/ets/boxingForLocals.h"
 #include "compiler/lowering/ets/declGenPhase.h"
@@ -106,7 +105,6 @@ std::vector<Phase *> GetPhaseList()
         new PrepareModuleDeclarations,
         new ResolveIdentifiers,
         new SetJumpTargetPhase,
-        new AnnotationCopyLowering,
         new CheckerPhase,
         new FieldAccessorPhase,
         new SemanticLint,

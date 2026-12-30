@@ -105,24 +105,18 @@ defines:
     ref: BYTECODE_POLICY
   - name: 'RUNTIME'
     ref: RUNTIME_POLICY
-  - name: 'std.annotations.'
-    ref: STD_ANNOTATIONS
   - name: 'std.annotations.Retention'
     ref: STD_ANNOTATIONS_RETENTION
-  - name: Retention
-    ref: BUILTIN_RETENTION
   - name: 'std.annotations.Target'
     ref: STD_ANNOTATIONS_TARGET
-  - name: Target
-    ref: BUILTIN_TARGET
   - name: 'Symbol'
     ref: SYMBOL
   - name: 'std.core.ReadonlyArray'
     ref: STD_CORE_READONLYARRAY
   - name: 'from'
     ref: FROM
-  - name: 'SkipVarianceCheckDontUseItWillBeRemoved'
-    ref: ANNO_UNSAFE_VARIANCE
+  - name: 'std.annotations.types.SkipVarianceCheckDontUseItWillBeRemoved'
+    ref: STD_ANNOTATIONS_SKIP_VARIANCE
   - name: 'gensym%%_default_anonymous'
     ref: REEXPORT_DEFAULT_ANONYMOUSLY
   - name: 'toBoolean'

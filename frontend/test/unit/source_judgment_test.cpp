@@ -832,10 +832,16 @@ TEST_F(GlobalObjectTypeTest, CallClonesRetainCheckedInvocationMetadata)
                           EXPECT_EQ(copy->ArrowView(), original->ArrowView());
                           EXPECT_EQ(copy->Signature(), original->Signature());
                           EXPECT_EQ(copy->UncheckedType(), original->UncheckedType());
-                          EXPECT_TRUE(copy->HasTrailingComma());
+                          auto source = [](const ir::CallExpression *call) {
+                              auto start = call->Start().index;
+                              return call->Program()->SourceCode().substr(start, call->End().index - start);
+                          };
+                          ASSERT_EQ(copy->Program(), Program());
+                          EXPECT_EQ(source(copy), R"(value("input",))");
                           compiler::ClearTypesVariablesAndScopes(copy);
                           EXPECT_EQ(copy->Callee()->Variable(), nullptr);
-                          EXPECT_TRUE(copy->HasTrailingComma());
+                          ASSERT_EQ(copy->Program(), Program());
+                          EXPECT_EQ(source(copy), R"(value("input",))");
                           EXPECT_NE(original->Callee()->Variable(), nullptr);
                           EXPECT_EQ(copy->ArrowView(), nullptr);
                           EXPECT_EQ(copy->Signature(), nullptr);

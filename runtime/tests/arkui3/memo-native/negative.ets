@@ -15,6 +15,13 @@
 
 module conversions
 import { memo } from 'arkui.incremental.runtime.annotations';
+import * as A from arkui.incremental.runtime.annotations;
+
+@A.memo(42)
+function badAnnotation(): int { return 0; }
+
+function wantsQualified(@A.memo cb: (v: int) => int): void {}
+
 @memo
 function special(x: int): int { return x; }
 function ordinary(x: int): int { return x; }
@@ -24,6 +31,7 @@ function check(): void {
     const plain = ordinary;
     const decorated = special;
     wantsMemo(plain);
+    wantsQualified(plain);
     wantsPlain(decorated);
 }
 

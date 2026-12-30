@@ -15,7 +15,7 @@ In a simultaneous build the synthetic root coordinates those inputs.
 | --- | --- |
 | Source modules and handwritten declarations | Parse syntax, process requested imports and prepare declarations. Imported source can still produce syntax and declaration diagnostics. |
 | Prepared programs, including loaded binary declarations | Construct scopes where required, lower enums and resolve names. A binary declaration can supply a signature without an initializer or body. |
-| Compilation inputs | Prepare default arguments, run declaration lint, set jump targets, copy annotation types, analyze source bodies, check access restrictions and run semantic lint. |
+| Compilation inputs | Prepare default arguments, run declaration lint, set jump targets, analyze source bodies, check access restrictions and run semantic lint. |
 | Dependencies during checking | Check exported signatures and required constant expressions. Resolve declarations needed by the input. A reference inside an unused source body can remain unbound. |
 | Programs selected for emission | Generate requested declaration output, prepare call targets and typed bodies, generate bridges and assign physical representations. |
 
@@ -94,9 +94,9 @@ lookup can be reused within the import pass. See [re-exports](import_export.md#6
 
 ## Checked facts and diagnostics
 
-`SetJumpTargetPhase` and `AnnotationCopyLowering` prepare jump targets
-and annotation argument types. `CheckerPhase` records selected declarations,
-signatures, conversions and control flow on the original occurrences.
+`SetJumpTargetPhase` resolves jump targets. `CheckerPhase` records selected
+declarations, signatures, conversions and control flow on the original
+occurrences. Annotation arguments use the types of their declared fields.
 Resolution of an interface field uses the substituted accessor type.
 `FieldAccessorPhase` constructs and checks any required methods before
 semantic lint and declaration output. A field that implements an interface

@@ -1037,9 +1037,7 @@ checker::Type *NodeChecker::Check(ir::StructDeclaration *node)
 
 checker::Type *NodeChecker::Check(ir::TypeReference *node)
 {
-    Checker *checker = GetChecker();
-    checker->CheckAnnotations(node);
-    return checker::TypeResolver(checker).Resolve(node);
+    return checker::TypeResolver(GetChecker()).Resolve(node);
 }
 
 checker::Type *NodeChecker::Check([[maybe_unused]] ir::NullType *node)
@@ -4982,12 +4980,7 @@ checker::Type *NodeChecker::Check(ir::AnnotationDeclaration *st)
     Checker *checker = GetChecker();
     checker->Analyzer().CheckNode(st->Expr());
 
-    if (st->HasAnnotations()) {
-        for (auto *anno : st->Annotations()) {
-            checker->CheckStandardAnnotation(anno);
-            checker->Analyzer().CheckNode(anno);
-        }
-    }
+    checker->CheckAnnotations(st);
 
     ScopeContext scopeCtx(checker, st->Scope());
     for (auto *it : st->Properties()) {
@@ -5032,16 +5025,17 @@ checker::Type *NodeChecker::Check(ir::AnnotationUsage *st)
     if (binding == nullptr || baseName->IsErrorPlaceHolder()) {
         return nullptr;
     }
-    if (!binding->Declaration()->Node()->IsAnnotationDeclaration()) {
+    auto *annoDecl = st->Declaration();
+    if (annoDecl == nullptr) {
         checker->LogError(diagnostic::NOT_AN_ANNOTATION, {baseName->Name()}, baseName->Start());
         return nullptr;
     }
 
-    if (baseName->Name().Is(compiler::Signatures::ANNO_UNSAFE_VARIANCE) && !util::Helpers::IsStdLib(st->Program())) {
+    if (annoDecl->InternalName().Is(compiler::Signatures::STD_ANNOTATIONS_SKIP_VARIANCE) &&
+        util::Helpers::IsStdLib(annoDecl->Program()) && !util::Helpers::IsStdLib(st->Program())) {
         checker->LogError(diagnostic::UNSAFE_VARIANCE_OUTSIDE_STDLIB, {}, st->Start());
     }
 
-    auto *annoDecl = binding->Declaration()->Node()->AsAnnotationDeclaration();
     checker->Analyzer().CheckNode(annoDecl);
 
     ArenaUnorderedMap<util::StringView, ir::ClassProperty *> fieldMap {checker->Allocator()->Adapter()};
