@@ -475,7 +475,7 @@ ir::AstNode *Parser::ParseInnerConstructorDeclaration(ir::ModifierFlags memberMo
 
     ir::Identifier *memberName = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-        memberName = ExpectIdentifier(false, true);
+        memberName = ExpectIdentifier();
     } else {
         memberName = AllocNode<ir::Identifier>(constructorToken.Ident(), Allocator());
         memberName->SetRange(constructorToken.Loc());
@@ -536,7 +536,7 @@ ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties
         }
     }
 
-    auto *memberName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::NO_OPTS);  // don't report error
+    auto *memberName = TryParseIdentifier();
     if (memberName == nullptr) {
         auto tokenType = Lexer()->GetToken().Type();
         if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_NEW) ||
@@ -1456,12 +1456,6 @@ void Parser::SkipInvalidType() const
     }
 }
 
-bool Parser::IsFixedArrayTypeNode(ir::AstNode *node)
-{
-    return node->IsTypeReference() &&
-           node->AsTypeReference()->BaseName()->Name() == compiler::Signatures::FIXED_ARRAY_TYPE_NAME;
-}
-
 ir::ThisExpression *Parser::ParseThisExpression()
 {
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::KEYW_THIS);
@@ -1914,7 +1908,7 @@ ir::TSTypeParameter *Parser::ParseTypeParameter([[maybe_unused]] TypeAnnotationP
         }
     }
     auto saveLoc = Lexer()->GetToken().Start();
-    auto *paramIdent = ExpectIdentifier(false, false, *options | TypeAnnotationParsingOptions::REPORT_ERROR);
+    auto *paramIdent = ExpectIdentifier();
 
     ir::TypeNode *constraint = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_EXTENDS) {
@@ -1946,13 +1940,7 @@ ir::Identifier *Parser::ParseDeclaredTypeName(bool isAlias)
         LogError(diagnostic::EXPECTED_NAME, {"type"});
         return AllocBrokenExpression(Lexer()->GetToken().Start());
     }
-    auto *id = ExpectIdentifier(false, !isAlias);
-    auto const name = id->Name();
-    if (name == compiler::Signatures::FIXED_ARRAY_TYPE_NAME || name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME) {
-        LogError(diagnostic::RESERVED_TYPE_OR_VARIABLE_NAME, {name}, id->Start());
-        return AllocBrokenExpression(id->Range());
-    }
-    return id;
+    return ExpectIdentifier();
 }
 
 ir::FunctionDeclaration *Parser::ParseFunctionDeclaration(bool canBeAnonymous, ir::ModifierFlags modifiers)

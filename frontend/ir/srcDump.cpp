@@ -399,7 +399,7 @@ static bool NamesDeclaration(const varbinder::Variable *binding, const AstNode *
     if (node == decl) {
         return true;
     }
-    if (!node->IsTSTypeAliasDeclaration()) {
+    if (node == nullptr || !node->IsTSTypeAliasDeclaration()) {
         return false;
     }
 
@@ -423,11 +423,11 @@ static std::string ExportedName(varbinder::Binder *binder, parser::Program *modu
     return {};
 }
 
-static bool HasModulePath(const varbinder::Scope *scope, const parser::Program *target)
+static bool HasModulePath(const varbinder::Scope *scope, const AstNode *site, const parser::Program *target)
 {
     auto path = target->ModuleName();
     auto end = path.find('.');
-    auto *binding = scope->Find(path.substr(0, end), varbinder::ResolveBindingOptions::ALL).variable;
+    auto *binding = scope->FindLexical(path.substr(0, end), site).variable;
     while (binding != nullptr && binding->Declaration()->IsModuleNamespaceDecl()) {
         auto *view = binding->Declaration()->AsModuleNamespaceDecl();
         if (end == std::string_view::npos) {
@@ -488,14 +488,21 @@ static const char *BuiltinSpelling(const checker::GlobalTypesHolder *globals, co
 
 std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstNode *decl, std::string_view name)
 {
+    auto *scope = compiler::NearestScope(site);
+    auto lookup = [scope, site](util::StringView spelling) {
+        return scope->FindLexical(spelling, site).variable;
+    };
+    if (decl == nullptr) {
+        auto *binding = lookup(name);
+        if (binding == nullptr || !binding->Declaration()->IsIntrinsicTypeDecl()) {
+            ctx_->GetChecker()->LogError(diagnostic::UNNAMEABLE_EXPORT_TYPE, {name}, site->Start());
+        }
+        return std::string(name);
+    }
     if (decl->IsTSTypeParameter()) {
         return std::string(name);
     }
-    auto *scope = compiler::NearestScope(site);
     auto *binder = ctx_->GetChecker()->Binder();
-    auto lookup = [scope](util::StringView spelling) {
-        return scope->Find(spelling, varbinder::ResolveBindingOptions::ALL).variable;
-    };
 
     std::string suffix;
     for (auto *part = decl; part != nullptr; part = EnclosingNamespace(part)) {
@@ -538,7 +545,7 @@ std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstN
     if (auto *program = decl->Program()) {
         auto *root = program->ModuleRoot();
         auto path = root->ModuleName();
-        if (ir::IsExported(decl) && HasModulePath(scope, root)) {
+        if (ir::IsExported(decl) && HasModulePath(scope, site, root)) {
             return std::string(path) + suffix;
         }
     }

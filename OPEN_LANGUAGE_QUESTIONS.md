@@ -2211,6 +2211,17 @@ class `std.core.never` under its existing binary name.
 
 Library declarations such as `String`, `Number`, `Int`, `Array` and
 `Object` follow ordinary lookup, including in type parameter lists.
+The compiler supplies six more type bindings in the implicit standard
+scope. These are `Any`, `FixedArray`, `ValueArray`, `Awaited`, `ReturnType`
+and `NonNullable`. Their special semantics apply only when lookup selects
+that binding. For example, `class Box<Any> { item: Any }` uses its type
+parameter, and `box.Any()` calls a method. If a local value hides the
+standard type, using that value as a type is an error.
+
+A base type must resolve to an extensible class. If `C` is such a class,
+`extends ReturnType<() => C>` and an alias for that type have the same
+meaning as `extends C`. The usual access and cycle checks apply.
+
 This differs from the inherited [lexical specification](runtime/plugins/ets/doc/spec/2_lexical.rst).
 `any`, `unknown`, `eval` and `arguments` are ordinary identifiers.
 Contextual keywords act as syntax only where the grammar calls for it.

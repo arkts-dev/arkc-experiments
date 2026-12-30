@@ -87,6 +87,8 @@ defines:
     ref: AWAITED_TYPE_NAME
   - name: 'ReturnType'
     ref: RETURN_TYPE_TYPE_NAME
+  - name: 'NonNullable'
+    ref: NON_NULLABLE_TYPE_NAME
   - name: 'FixedArray'
     ref: FIXED_ARRAY_TYPE_NAME
   - name: 'ValueArray'

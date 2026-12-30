@@ -332,19 +332,15 @@ ir::TypeNode *MetadataDeserializationPhase::CreateType(const void *type, Metadat
                 return ctx->AllocNode<ir::UndefinedType>(allocator);
             }
 
-            util::StringView name;
-            switch (builtinTypeKind) {
-                case Metadata::BuiltinTypeKind_any:
-                    name = Signatures::ANY_TYPE_NAME;
-                    break;
-                case Metadata::BuiltinTypeKind_null:
-                    name = Signatures::NULL_LITERAL;
-                    break;
-                default:
-                    return CreateBuiltinType(builtinTypeKind);
+            if (builtinTypeKind == Metadata::BuiltinTypeKind_null) {
+                return ctx->AllocNode<ir::NullType>(allocator);
             }
-            auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
-            return ctx->AllocNode<ir::TypeReference>(id, nullptr, allocator);
+            if (builtinTypeKind == Metadata::BuiltinTypeKind_any) {
+                auto *id = ctx->AllocNode<ir::Identifier>(Signatures::ANY_TYPE_NAME, allocator,
+                                                          ir::Identifier::Lookup::PRELUDE);
+                return ctx->AllocNode<ir::TypeReference>(id, nullptr, allocator);
+            }
+            return CreateBuiltinType(builtinTypeKind);
         }
         case Metadata::Type_Ref: {
             auto *reference = static_cast<const Metadata::TypeRef *>(type);

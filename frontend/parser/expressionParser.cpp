@@ -1005,7 +1005,7 @@ ir::MemberExpression *Parser::ParsePropertyAccess(ir::Expression *primaryExpr, b
 {
     // A selector introduces no binding. It has the range of its own token.
     auto *ident = Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT ? ParseIdentifierToken()
-                                                                               : ExpectIdentifier(true);
+                                                                               : ExpectIdentifier();
     auto *memberExpr = AllocNode<ir::MemberExpression>(primaryExpr, ident, ir::MemberExpressionKind::PROPERTY_ACCESS,
                                                        isOptional);
     ES2PANDA_ASSERT(memberExpr != nullptr);
@@ -1520,7 +1520,7 @@ ir::FunctionExpression *Parser::ParseFunctionExpression(ParserStatus newStatus)
         }
 
         if (IsNamedFunctionExpression()) {
-            ident = ExpectIdentifier(false, true);
+            ident = ExpectIdentifier();
         }
 
         context_.Status() = savedStatus;

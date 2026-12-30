@@ -515,43 +515,29 @@ void Parser::RejectBracketedMember(const lexer::SourcePosition &start)
     }
 }
 
-static bool IsUtilityType(const lexer::Token &token)
+ir::Identifier *Parser::ExpectIdentifier()
 {
-    return token.Ident().Is(compiler::Signatures::AWAITED_TYPE_NAME) ||
-           token.Ident().Is(compiler::Signatures::RETURN_TYPE_TYPE_NAME);
+    if (auto *ident = TryParseIdentifier()) {
+        return ident;
+    }
+    const auto &token = lexer_->GetToken();
+    auto start = token.Start();
+    auto const &kind = !token.IsLiteral() && token.IsKeyword() ? diagnostic::KEYWORD_AS_IDENTIFIER
+                                                               : diagnostic::EXPECTED_IDENTIFIER_GOT_TOKEN;
+    LogError(kind, {token.ToString()}, start);
+    lexer_->NextToken();
+    return AllocBrokenExpression(start);
 }
 
-ir::Identifier *Parser::ValidateIdentifierAndReportErrors(const lexer::Token &token, bool isUserDefinedType,
-                                                          TypeAnnotationParsingOptions options,
-                                                          const lexer::SourcePosition &tokenStart)
-{
-    bool allowTypeParam = (options & TypeAnnotationParsingOptions::ADD_TYPE_PARAMETER_BINDING) != 0;
-    if (lexer::Token::IsBuiltinType(token.Type()) ||
-        (!allowTypeParam && token.KeywordType() == lexer::TokenType::KEYW_BUILTIN_ANY)) {
-        LogError(diagnostic::PREDEFINED_TYPE_AS_IDENTIFIER, {token.Ident()}, tokenStart);
-        lexer_->NextToken();
-        return AllocBrokenExpression(tokenStart);
-    }
-    if (!allowTypeParam && IsUtilityType(token)) {
-        LogError(diagnostic::RESERVED_TYPE_OR_VARIABLE_NAME, {token.Ident()}, tokenStart);
-        lexer_->NextToken();
-        return AllocBrokenExpression(tokenStart);
-    }
-    if (isUserDefinedType && token.KeywordType() == lexer::TokenType::KEYW_NON_NULLABLE) {
-        LogError(diagnostic::INVALID_USER_DEFINED_TYPE_NAME);
-    }
-    return nullptr;
-}
-
-ir::Identifier *Parser::ExpectIdentifier([[maybe_unused]] bool isReference, bool isUserDefinedType,
-                                         TypeAnnotationParsingOptions options)
+ir::Identifier *Parser::TryParseIdentifier()
 {
     auto const &token = lexer_->GetToken();
     auto const tokenType = token.Type();
     auto const tokenStart = token.Start();
-    if (auto *errorIdent = ValidateIdentifierAndReportErrors(token, isUserDefinedType, options, tokenStart);
-        errorIdent != nullptr) {
-        return errorIdent;
+    if (lexer::Token::IsBuiltinType(tokenType)) {
+        LogError(diagnostic::PREDEFINED_TYPE_AS_IDENTIFIER, {token.Ident()}, tokenStart);
+        lexer_->NextToken();
+        return AllocBrokenExpression(tokenStart);
     }
 
     util::StringView tokenName {};
@@ -568,14 +554,7 @@ ir::Identifier *Parser::ExpectIdentifier([[maybe_unused]] bool isReference, bool
     }
 
     if (tokenName.Empty()) {
-        if ((options & TypeAnnotationParsingOptions::REPORT_ERROR) == 0) {
-            return nullptr;
-        }
-        auto const &kind = !token.IsLiteral() && token.IsKeyword() ? diagnostic::KEYWORD_AS_IDENTIFIER
-                                                                   : diagnostic::EXPECTED_IDENTIFIER_GOT_TOKEN;
-        LogError(kind, {token.ToString()}, tokenStart);
-        lexer_->NextToken();
-        return AllocBrokenExpression(tokenStart);
+        return nullptr;
     }
 
     auto *ident = AllocNode<ir::Identifier>(tokenName, Allocator());

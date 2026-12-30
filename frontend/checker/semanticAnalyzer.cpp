@@ -72,7 +72,6 @@
 #include "ir/ets/intrinsicNode.h"
 #include "ir/ets/module.h"
 #include "ir/ets/newClassInstanceExpression.h"
-#include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/parameterExpression.h"
 #include "ir/ets/builtinType.h"
@@ -1044,15 +1043,6 @@ checker::Type *NodeChecker::Check(ir::TypeReference *node)
     return checker::TypeResolver(checker).Resolve(node);
 }
 
-checker::Type *NodeChecker::Check(ir::NonNullishTypeNode *node)
-{
-    if (node->TsType() != nullptr) {
-        return node->TsType();
-    }
-    Checker *checker = GetChecker();
-    return node->SetTsType(checker->GetNonNullishType(checker->Analyzer().CheckNode(node->GetTypeNode())));
-}
-
 checker::Type *NodeChecker::Check([[maybe_unused]] ir::NullType *node)
 {
     Checker *checker = GetChecker();
@@ -1945,6 +1935,24 @@ static bool IsUsedAsCall(const ir::Expression *expr)
     return p != nullptr && p->IsCallExpression() && expr == p->AsCallExpression()->Callee();
 }
 
+static varbinder::Variable *FindExtensionCandidate(const ir::MemberExpression *use)
+{
+    auto name = use->Property()->AsIdentifier()->Name();
+    for (auto *scope = ir::EnclosingScope(use); scope != nullptr; scope = scope->Parent()) {
+        auto *owner = scope->Node();
+        if (!scope->IsGlobalScope() &&
+            !(owner != nullptr && owner->IsClassDefinition() && owner->AsClassDefinition()->IsModule())) {
+            continue;
+        }
+        // Only a method in a module or namespace can supply an extension.
+        auto *binding = scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL);
+        if (binding != nullptr) {
+            return binding->HasFlag(varbinder::VariableFlags::METHOD) ? binding : nullptr;
+        }
+    }
+    return nullptr;
+}
+
 static varbinder::Variable *ResolveInstanceExtension(Checker *checker, ir::MemberExpression const *memberExpr,
                                                      varbinder::LocalVariable const *member)
 {
@@ -1952,13 +1960,7 @@ static varbinder::Variable *ResolveInstanceExtension(Checker *checker, ir::Membe
     if (member != nullptr && !member->HasFlag(varbinder::VariableFlags::METHOD)) {
         return nullptr;
     }
-    auto propertyName = memberExpr->Property()->AsIdentifier()->Name();
-    auto *scope = ir::EnclosingScope(memberExpr);
-    if (scope == nullptr) {
-        return nullptr;
-    }
-    auto *globalFunctionVar =
-        scope->FindInGlobal(propertyName, varbinder::ResolveBindingOptions::STATIC_METHODS).variable;
+    auto *globalFunctionVar = FindExtensionCandidate(memberExpr);
     if (globalFunctionVar == nullptr) {
         return nullptr;
     }
@@ -6173,6 +6175,10 @@ varbinder::Variable *Checker::ResolveQualifiedTypeName(ir::TypeReference *refere
     auto *first = reference->BaseName();
     if (first->Variable() == nullptr) {
         LogError(diagnostic::UNKNOWN_TYPE, {first->Name()}, first->Start());
+        return nullptr;
+    }
+    if (first->Variable()->Declaration()->IsIntrinsicTypeDecl()) {
+        LogError(diagnostic::UNKNOWN_TYPE, {target->Name()}, target->Start());
         return nullptr;
     }
     Type *base = first->SetTsType(GetTypeOfVariable(first->Variable()));

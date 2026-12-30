@@ -262,7 +262,6 @@ public:
     // should visit the body. Lifted lambdas already have bound bodies.
     bool RegisterFunction(ir::ScriptFunction *function);
 
-    static bool IsSpecialName(const util::StringView &name);
     void LookupTypeReference(ir::Identifier *ident);
     void LookupTypeArgumentReferences(ir::TypeReference *typeRef);
     void BuildInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);

@@ -771,6 +771,9 @@ def check_diagnostic_wording(root):
     compile_source(root / "provider.ets", "export default 1", succeeds=True, module="provider")
     reject("consumer.ets", 'import { default as local } from "./provider"\nfunction f() { local = 2 }',
            "ESE4001", "Cannot assign to constant 'local'.")
+    for index, aliases in enumerate(("type A = A", "type A = B\ntype B = A")):
+        reject(f"cyclic_base{index}.ets", aliases + "\nclass Derived extends A {}",
+               "ESE0311", "A type alias cannot depend on itself.")
     reject("alias.ets", "type A<T> = T[]\nlet a: A<int, string> = []",
            "ESE0274", "Expected 1 type argument for this type alias, got 2.")
     reject("defaults.ets", "type B<T, U = int> = [T, U]\nlet b: B<int, int, int> = [1, 2]",
@@ -887,6 +890,18 @@ def check_keyword_roles(root):
         output = compile_source(root / "escaped.ets", f"class {escaped} {{}}")
         assert codes(output) == ["ESY0271"], (word, output)
 
+    for word in ("Any", "FixedArray", "ValueArray", "Awaited", "ReturnType", "NonNullable"):
+        reference = word if word == "Any" else f"{word}<int>"
+        cases = (
+            (f"function f() {{ let x = {word} }}", "ESE134683"),
+            (f"function f({word}: int) {{ let x: {reference} = 1 }}", "ESE936923"),
+            (f"@{word} class C {{}}", "ESE0067"),
+            (f"type X = {word}<int, int>", "ESE0169" if word == "Any" else "ESE0223"),
+        )
+        for source, code in cases:
+            output = compile_source(root / "intrinsic.ets", source)
+            assert codes(output) == [code], (source, output)
+
 
 def check_parser_recovery(root):
     # The next declaration must still be checked, even if the invalid syntax is nested.
@@ -913,7 +928,7 @@ def check_parser_recovery(root):
         ("class C { static constructor() {} }", "ESY0201"),
         ("let x = 's' as const", "ESY0311"),
         ("type Bad = Awaited<1 ? number : string>", "ESY0138"),
-        ("type FixedArray = number", "ESY0242"),
+        ("type FixedArray = string<int>", "ESE0169"),
         ("class {}", "ESY0122"),
         ("interface {}", "ESY0122"),
         ("enum { x }", "ESY0122"),

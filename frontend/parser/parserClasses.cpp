@@ -280,7 +280,7 @@ ir::AstNode *Parser::HandleAmbientDeclaration(ir::ModifierFlags &memberModifiers
         Lexer()->NextToken();
         if (Lexer()->GetToken().Ident().Is(compiler::Signatures::SYMBOL)) {
             Lexer()->Rewind(savePos);
-            auto *memberName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::NO_OPTS);
+            auto *memberName = TryParseIdentifier();
             if (memberName == nullptr) {
                 LogUnexpectedToken(Lexer()->GetToken());
                 const auto &rangeToken = Lexer()->GetToken().Loc();

@@ -192,7 +192,7 @@ function main(): void {
 /* @@? 51:37 Error Syntax error ESY0227: Unexpected token '...'. */
 /* @@? 51:40 Error Syntax error ESY0227: Unexpected token 'p'. */
 /* @@? 51:43 Error Syntax error ESY0038: A label must precede a loop. */
-/* @@? 51:43 Error Semantic error ESE0143: Cannot resolve name 'FixedArray'. */
+/* @@? 51:43 Error Semantic error ESE134683: 'FixedArray' names a type and cannot be used as a value. */
 /* @@? 51:58 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 51:59 Error Syntax error ESY0227: Unexpected token ':'. */
 /* @@? 51:61 Error Syntax error ESY0227: Unexpected token 'int'. */

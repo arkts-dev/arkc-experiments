@@ -16,6 +16,7 @@
 #include "checker/checker.h"
 #include "checker/queryCacheScope.h"
 #include "checker/typeCreation.h"
+#include "checker/types/ets/arrayType.h"
 #include "checker/types/ets/arrowType.h"
 #include "checker/types/ets/awaitedType.h"
 #include "checker/types/ets/objectType.h"
@@ -25,9 +26,11 @@
 #include "checker/types/ets/unionType.h"
 #include "checker/types/typeRelation.h"
 #include "generated/signatures.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expressions/identifier.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
+#include "varbinder/variable.h"
 
 #include <algorithm>
 #include <vector>
@@ -53,33 +56,52 @@ static bool HasUnresolvedRecursiveAlias(const Type *type)
     return hasUnresolvedRecursiveAlias;
 }
 
-Type *Checker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantiation *const typeParams,
-                                              const ir::Identifier *const ident)
+Type *Checker::ResolveIntrinsicType(ir::TypeReference *reference)
 {
-    ES2PANDA_ASSERT(typeParams != nullptr && typeParams->Params().size() == 1);
-    auto const utilityType = ident->Name().Utf8();
-    Type *baseType = Analyzer().CheckNode(typeParams->Params()[0]);
-    if (baseType->IsTypeError()) {
-        return baseType;
+    using Names = compiler::Signatures;
+    auto *ident = reference->TargetName();
+    auto name = ident->Variable()->Name();
+    auto *args = reference->TypeArguments();
+    if (name == Names::ANY_TYPE_NAME) {
+        if (args != nullptr) {
+            LogError(diagnostic::NON_GENERIC_TYPE, {name}, ident->Start());
+            return GlobalTypeError();
+        }
+        return GlobalAnyType();
     }
-
-    if (utilityType == compiler::Signatures::AWAITED_TYPE_NAME && HasUnresolvedRecursiveAlias(baseType)) {
-        LogError(diagnostic::CYCLIC_TYPE_ALIAS, {}, typeParams->Start());
+    if (args == nullptr || args->Params().size() != 1) {
+        LogError(diagnostic::BUILTIN_TYPE_ARGUMENT_COUNT, {name}, ident->Start());
         return GlobalTypeError();
     }
 
-    if (utilityType == compiler::Signatures::AWAITED_TYPE_NAME) {
-        return HandleAwaitedUtilityType(baseType);
+    Type *argument = Analyzer().CheckNode(args->Params()[0]);
+    if (ContainsTypeError(argument)) {
+        return GlobalTypeError();
     }
-
-    if (utilityType == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
-        auto *returnType = HandleReturnTypeUtilityType(baseType);
-        ValidateReturnTypeUtilityType(this, returnType, baseType, typeParams);
-        return returnType;
+    if (name == Names::FIXED_ARRAY_TYPE_NAME) {
+        return CreateArrayType(MaybeBoxType(argument), false);
     }
-
-    LogError(diagnostic::UNSUPPORTED_UTILITY_TYPE, {}, typeParams->Start());
-    return baseType;
+    if (name == Names::VALUE_ARRAY_TYPE_NAME) {
+        if (!MaybeUnboxType(argument)->IsPrimitiveType()) {
+            LogError(diagnostic::INVALID_VALUE_ARRAY_ELEMENT_TYPE, {}, reference->Start());
+            return GlobalTypeError();
+        }
+        return CreateArrayType(argument, true);
+    }
+    if (name == Names::NON_NULLABLE_TYPE_NAME) {
+        return GetNonNullishType(argument);
+    }
+    if (name == Names::AWAITED_TYPE_NAME) {
+        if (HasUnresolvedRecursiveAlias(argument)) {
+            LogError(diagnostic::CYCLIC_TYPE_ALIAS, {}, args->Start());
+            return GlobalTypeError();
+        }
+        return HandleAwaitedUtilityType(argument);
+    }
+    ES2PANDA_ASSERT(name == Names::RETURN_TYPE_TYPE_NAME);
+    auto *result = HandleReturnTypeUtilityType(argument);
+    ValidateReturnTypeUtilityType(this, result, argument, args);
+    return result;
 }
 
 // +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

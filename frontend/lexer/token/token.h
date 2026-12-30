@@ -51,7 +51,6 @@ public:
     ~Token() = default;
 
     friend class Lexer;
-    friend class Lexer;
 
     TokenType Type() const
     {

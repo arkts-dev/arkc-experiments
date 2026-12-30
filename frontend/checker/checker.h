@@ -390,8 +390,7 @@ public:
     void CheckFunctionSignatureAnnotations(const ArenaVector<ir::Expression *> &params,
                                            ir::TSTypeParameterDeclaration *typeParams,
                                            ir::TypeNode *returnTypeAnnotation);
-    bool IsFixedArray(const ir::TypeReference *reference);
-    bool IsValueArray(const ir::TypeReference *reference);
+    static bool IsIntrinsicArray(const ir::TypeReference *reference);
 
     template <typename T>
     void CheckAnnotations(ir::AnnotationAllowed<T> *node)
@@ -454,9 +453,7 @@ public:
     void ModifyPreferredType(ir::ArrayExpression *arrayExpr, Type *newPreferredType);
     Type *GetBitwiseOperandType(Type *type) const;
 
-    // Utility type handler functions
-    Type *HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantiation *typeParams,
-                                         const ir::Identifier *const ident);
+    Type *ResolveIntrinsicType(ir::TypeReference *reference);
     bool SetPreferredTypeForExpression(ir::Expression *expr, ir::Expression *init, checker::Type *annotationType);
     Type *GetReadonlyCollectionType(Type *type);
     // Awaited<T>

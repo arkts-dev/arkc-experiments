@@ -497,47 +497,6 @@ static bool CheckObjectTypeAndSuperType(Checker *checker, ObjectType *type)
     return false;
 }
 
-static ir::AstNode *ResolveBaseTypeReference(ir::AstNode *node)
-{
-    ES2PANDA_ASSERT(node->IsTypeReference());
-    do {
-        auto *reference = node->AsTypeReference();
-        auto *name = reference->TargetName();
-        ES2PANDA_ASSERT(name->IsIdentifier());
-        if (!reference->IsQualified() && varbinder::Binder::IsSpecialName(name->Name())) {
-            return node;
-        }
-        auto *var = name->AsIdentifier()->Variable();
-        if (var == nullptr) {
-            return node;
-        }
-        auto *declNode = var->Declaration()->Node();
-        if (!declNode->IsTSTypeAliasDeclaration()) {
-            return declNode;
-        }
-        node = declNode->AsTSTypeAliasDeclaration()->TypeAnnotation();
-    } while (node->IsTypeReference());
-    return node;
-}
-
-static bool CheckUtilityTypeInheritance(ir::ClassDefinition *classDef, Checker *checker)
-{
-    if (!classDef->Super()->IsTypeReference()) {
-        return true;
-    }
-
-    auto typeAnnotation = ResolveBaseTypeReference(classDef->Super());
-    if (typeAnnotation->IsTypeReference() && !typeAnnotation->AsTypeReference()->IsQualified()) {
-        const auto utilityType = typeAnnotation->AsTypeReference()->TargetName()->Name().Utf8();
-        if (utilityType == compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
-            checker->LogError(diagnostic::NONEXTENSIBLE_BASE_TYPE, {classDef->Ident()->Name()},
-                              classDef->Super()->Start());
-            return false;
-        }
-    }
-    return true;
-}
-
 static bool ComputeSuperType(Checker *checker, ObjectType *type)
 {
     if (CheckObjectTypeAndSuperType(checker, type)) {
@@ -548,10 +507,6 @@ static bool ComputeSuperType(Checker *checker, ObjectType *type)
     TypeStackElement tse(checker, type, {{diagnostic::CYCLIC_INHERITANCE, {type->Name()}}}, classDef->Ident()->Start());
     if (tse.HasTypeError()) {
         type->MarkHeaderResolved(ObjectFlags::RESOLVED_SUPER);
-        return false;
-    }
-
-    if (!CheckUtilityTypeInheritance(classDef, checker)) {
         return false;
     }
 
@@ -785,7 +740,7 @@ static bool CheckDefaultTypeParameter(Checker *checker, const ir::TSTypeParamete
                 reference->SetTsType(checker->GlobalTypeError());
                 ok = false;
             }
-            if (checker->IsFixedArray(reference) || checker->IsValueArray(reference)) {
+            if (Checker::IsIntrinsicArray(reference)) {
                 checker->Analyzer().CheckNode(reference);
             }
             auto *const variable = reference->TargetName()->Variable();

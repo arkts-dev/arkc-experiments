@@ -116,20 +116,6 @@ void Binder::LookupTypeArgumentReferences(ir::TypeReference *typeRef)
     }
 }
 
-bool Binder::IsSpecialName(const util::StringView &name)
-{
-    constexpr std::array SPECIAL_KEYWORDS = {compiler::Signatures::ANY_TYPE_NAME,
-                                             compiler::Signatures::UNDEFINED, compiler::Signatures::NULL_LITERAL};
-
-    constexpr std::array UTILITY_TYPES = {
-        compiler::Signatures::FIXED_ARRAY_TYPE_NAME,
-        compiler::Signatures::VALUE_ARRAY_TYPE_NAME, compiler::Signatures::AWAITED_TYPE_NAME,
-        compiler::Signatures::RETURN_TYPE_TYPE_NAME};
-
-    return std::find(SPECIAL_KEYWORDS.begin(), SPECIAL_KEYWORDS.end(), name.Utf8()) != SPECIAL_KEYWORDS.end() ||
-           std::find(UTILITY_TYPES.begin(), UTILITY_TYPES.end(), name.Utf8()) != UTILITY_TYPES.end();
-}
-
 static void CreateDummyVariable(Binder *varBinder, ir::Identifier *ident)
 {
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, varBinder->VarScope());
@@ -171,10 +157,6 @@ void Binder::LookupTypeReference(ir::Identifier *ident)
     }
 
     auto const &name = ident->Name();
-    if (IsSpecialName(name)) {
-        return;
-    }
-
     if (ident->IsErrorPlaceHolder()) {
         CreateDummyVariable(this, ident);
         return;
@@ -187,7 +169,12 @@ void Binder::LookupTypeReference(ir::Identifier *ident)
         return;
     }
     auto *decl = variable->Declaration();
-    if (decl->IsModuleNamespaceDecl()) {
+    if (decl->IsIntrinsicTypeDecl() && ident->IsAnnotationName()) {
+        ThrowError(ident->Start(), diagnostic::NOT_AN_ANNOTATION, {name});
+        CreateDummyVariable(this, ident);
+        return;
+    }
+    if (decl->IsModuleNamespaceDecl() || decl->IsIntrinsicTypeDecl()) {
         ident->SetVariable(variable);
         return;
     }
@@ -255,6 +242,12 @@ void Binder::LookupIdentReference(ir::Identifier *ident)
     auto res = GetScope()->FindLexical(ident);
     auto *variable = res.variable;
     if (variable == nullptr) {
+        return;
+    }
+
+    if (variable->Declaration()->IsIntrinsicTypeDecl()) {
+        ThrowError(ident->Start(), diagnostic::TYPE_NAME_AS_VALUE, {ident->Name()});
+        CreateDummyVariable(this, ident);
         return;
     }
 
@@ -1296,6 +1289,15 @@ GlobalScope *Binder::BuildPrelude()
         }
     }
     ExportLookup(this).InstallImports(scope, nullptr);
+
+    using Names = compiler::Signatures;
+    for (auto name : {Names::ANY_TYPE_NAME, Names::FIXED_ARRAY_TYPE_NAME, Names::VALUE_ARRAY_TYPE_NAME,
+                      Names::AWAITED_TYPE_NAME, Names::RETURN_TYPE_TYPE_NAME, Names::NON_NULLABLE_TYPE_NAME}) {
+        auto *decl = Allocator()->New<IntrinsicTypeDecl>(util::StringView(name));
+        auto *var = Allocator()->New<GlobalVariable>(decl, VariableFlags::TYPE);
+        var->SetScope(scope);
+        scope->InsertBinding(decl->Name(), var);
+    }
     return scope;
 }
 

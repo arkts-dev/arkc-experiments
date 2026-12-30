@@ -806,9 +806,6 @@ Type *Checker::HandleTypeAlias(ir::Identifier *name, const ir::TSTypeParameterIn
 
 Type *Checker::GetReferencedTypeBase(ir::Identifier *name)
 {
-    if (name->Variable() == nullptr) {
-        Binder()->LookupTypeReference(name);
-    }
     auto *const var = name->Variable();
     ES2PANDA_ASSERT(var != nullptr);
 

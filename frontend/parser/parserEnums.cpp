@@ -62,7 +62,7 @@ ir::Statement *Parser::ParseEnumDeclaration()
             }
             return false;
         }
-        auto *name = ExpectIdentifier(false, true);
+        auto *name = ExpectIdentifier();
         auto *init =
             Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SUBSTITUTION) ? ParseEnumExpression() : nullptr;
         if (name->IsErrorPlaceHolder()) {

@@ -1301,10 +1301,6 @@ semantic:
   id: 769229
   message: "An enum requires a numeric or string base type."
 
-- name: UNSUPPORTED_UTILITY_TYPE
-  id: 225
-  message: "ArkTS does not support this utility type."
-
 - name: UNTRANSFORMED_STRUCT
   id: 364
   message: "A 'struct' declaration requires a UI compiler plugin."

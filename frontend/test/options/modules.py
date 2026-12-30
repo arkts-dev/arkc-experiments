@@ -959,6 +959,8 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     source.write_text("""module shapes.model
 export class Item { n: int = 42 }
 export function make(): Item { return new Item() }
+export function makeFixed(): FixedArray<int> { return [42] }
+export function makeAny(): Any { return "item" }
 export type Alias = Item
 export class Bin<T> { value: T; constructor(v: T) { this.value = v } }
 export namespace Inner { export class Item { n: int = 38 } }
@@ -980,6 +982,13 @@ export namespace Inner { export class Item { n: int = 38 } }
         ("import { Item as I, Bin as B } from shapes.model", "new B<I>(new I())", "M.Bin<M.Item>", "v.value.n", 42),
         ("import module shapes.model", "new shapes.model.Inner.Item()", "M.Inner.Item", "v.n", 38),
         ("import * as S from shapes.model", "new S.Inner.Item()", "M.Inner.Item", "v.n", 38),
+        ("import { Item as Any, Bin as FixedArray } from shapes.model",
+         "new FixedArray<Any>(new Any())", "M.Bin<M.Item>", "v.value.n", 42),
+        ("import { Item as Awaited, Bin as ReturnType } from shapes.model",
+         "new ReturnType<Awaited>(new Awaited())", "M.Bin<M.Item>", "v.value.n", 42),
+        ("import { Item as NonNullable, Bin as ValueArray } from shapes.model",
+         "new ValueArray<NonNullable>(new NonNullable())", "M.Bin<M.Item>", "v.value.n", 42),
+        ("import { makeFixed } from shapes.model", "makeFixed()", "FixedArray<int>", "v[0]", 42),
         ("import { Item as any, Bin as unknown } from shapes.model",
          "new unknown<any>(new any())", "M.Bin<M.Item>", "v.value.n", 42),
         ("import { make as eval, Bin as arguments, Item as I } from shapes.model",
@@ -1023,6 +1032,16 @@ function main(): void {{
             run(*args, f"--arktsconfig={cfg}", entry, f"--output={app}")
             execute(app, library, model, expected=str(value))
 
+
+    # A homonym must never capture an inferred compiler type in the declaration.
+    for name, make in [("FixedArray", "makeFixed"), ("Any", "makeAny")]:
+        provider.write_text(f"""module shapes.provider
+import {{ {make} }} from shapes.model
+export class {name} {{}}
+export default ({make}())
+""")
+        configure([provider.name], model_dep)
+        run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration", error="ESE936925")
 
     # The return type of make is visible to the checker but has no spelling here.
     provider.write_text("""module shapes.provider

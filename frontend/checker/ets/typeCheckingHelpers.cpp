@@ -765,14 +765,14 @@ static bool CheckAndLogInvalidThisUsage(Checker *checker, const ir::TypeNode *ty
     return false;
 }
 
-bool Checker::IsFixedArray(const ir::TypeReference *reference)
+bool Checker::IsIntrinsicArray(const ir::TypeReference *reference)
 {
-    return !reference->IsQualified() && reference->TargetName()->Name() == compiler::Signatures::FIXED_ARRAY_TYPE_NAME;
-}
-
-bool Checker::IsValueArray(const ir::TypeReference *reference)
-{
-    return !reference->IsQualified() && reference->TargetName()->Name() == compiler::Signatures::VALUE_ARRAY_TYPE_NAME;
+    auto *variable = reference->TargetName()->Variable();
+    if (variable == nullptr || !variable->Declaration()->IsIntrinsicTypeDecl()) {
+        return false;
+    }
+    return variable->Name() == compiler::Signatures::FIXED_ARRAY_TYPE_NAME ||
+           variable->Name() == compiler::Signatures::VALUE_ARRAY_TYPE_NAME;
 }
 
 static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAnnotation)
@@ -800,8 +800,7 @@ static void ValidateThisUsage(Checker *checker, const ir::TypeNode *returnTypeAn
     }
     auto *reference = returnTypeAnnotation->AsTypeReference();
     auto *arguments = reference->TypeArguments();
-    if ((checker->IsFixedArray(reference) || checker->IsValueArray(reference)) && arguments != nullptr &&
-        arguments->Params().size() == 1) {
+    if (Checker::IsIntrinsicArray(reference) && arguments != nullptr && arguments->Params().size() == 1) {
         auto *element = arguments->Params()[0];
         if (!CheckAndLogInvalidThisUsage(checker, element, diagnostic::THIS_AS_ARRAY_ELEMENT_TYPE)) {
             ValidateThisUsage(checker, element);

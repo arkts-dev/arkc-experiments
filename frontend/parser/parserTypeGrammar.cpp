@@ -338,7 +338,7 @@ ir::TSTypeParameterDeclaration *Parser::ParseTypeParameterDeclarationImpl(TypeAn
     size_t requiredParams = 0U;
 
     while (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_GREATER_THAN) {
-        auto newOptions = *options | TypeAnnotationParsingOptions::ADD_TYPE_PARAMETER_BINDING;
+        auto newOptions = *options;
         ir::TSTypeParameter *currentParam = ParseTypeParameter(&newOptions);
 
         if (currentParam == nullptr) {

@@ -34,7 +34,6 @@
 #include "ir/base/classDefinition.h"
 #include "ir/brokenTypeNode.h"
 #include "ir/ets/functionType.h"
-#include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/builtinType.h"
 #include "ir/ets/tuple.h"
@@ -52,6 +51,7 @@
 #include "ir/ts/tsTypeParameterDeclaration.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "util/helpers.h"
+#include "varbinder/binder.h"
 
 #include <vector>
 
@@ -65,65 +65,6 @@ static bool CheckConstituentTypesValid(std::vector<checker::Type *> const &const
         }
     }
     return true;
-}
-
-static checker::Type *HandleArrayType(checker::Checker *checker, ir::TypeReference *ref, bool isValueArray)
-{
-    auto *elementType = checker::TypeResolver(checker).Resolve(ref->TypeArguments()->Params()[0]);
-    if (ContainsTypeError(elementType)) {
-        return checker->GlobalTypeError();
-    }
-    if (!isValueArray) {
-        elementType = checker->MaybeBoxType(elementType);
-    }
-
-    if (isValueArray && !checker->MaybeUnboxType(elementType)->IsPrimitiveType()) {
-        checker->LogError(diagnostic::INVALID_VALUE_ARRAY_ELEMENT_TYPE, {}, ref->Start());
-        return checker->GlobalTypeError();
-    }
-
-    return checker->CreateArrayType(elementType, isValueArray);
-}
-
-static Type *NonGenericBuiltin(Checker *checker, util::StringView name)
-{
-    if (name == compiler::Signatures::ANY_TYPE_NAME) {
-        return checker->GlobalAnyType();
-    }
-    if (name == compiler::Signatures::UNDEFINED) {
-        return checker->GlobalUndefinedType();
-    }
-    if (name == compiler::Signatures::NULL_LITERAL) {
-        return checker->GlobalNullType();
-    }
-    return nullptr;
-}
-
-static Type *CheckPredefinedBuiltinTypes(Checker *checker, ir::TypeReference *ref)
-{
-    auto *ident = ref->TargetName();
-    auto const name = ident->Name();
-    if (auto *type = NonGenericBuiltin(checker, name); type != nullptr) {
-        if (ref->TypeArguments() != nullptr) {
-            checker->LogError(diagnostic::NON_GENERIC_TYPE, {name}, ident->Start());
-            return checker->GlobalTypeError();
-        }
-        return type;
-    }
-    bool const isArray = name == compiler::Signatures::FIXED_ARRAY_TYPE_NAME ||
-                         name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME;
-    if (!isArray && name != compiler::Signatures::AWAITED_TYPE_NAME &&
-        name != compiler::Signatures::RETURN_TYPE_TYPE_NAME) {
-        return nullptr;
-    }
-    if (ref->TypeArguments() == nullptr || ref->TypeArguments()->Params().size() != 1) {
-        checker->LogError(diagnostic::BUILTIN_TYPE_ARGUMENT_COUNT, {name}, ident->Start());
-        return checker->GlobalTypeError();
-    }
-    if (isArray) {
-        return HandleArrayType(checker, ref, name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME);
-    }
-    return checker->HandleUtilityTypeParameterNode(ref->TypeArguments(), ident);
 }
 
 static bool IsOwnAliasConstraint(ir::TypeReference *ref, ir::TSTypeAliasDeclaration *typeAliasDecl)
@@ -218,6 +159,11 @@ static Type *ResolveNamedType(Checker *checker, ir::TypeReference *reference)
         (reference->IsQualified() && checker->ResolveQualifiedTypeName(reference) == nullptr)) {
         return checker->GlobalTypeError();
     }
+    if (name->Variable() == nullptr) {
+        checker->Binder()->LookupTypeReference(name);
+    }
+    auto *variable = name->Variable();
+    ES2PANDA_ASSERT(variable != nullptr);
     auto *arguments = reference->TypeArguments();
     if (arguments != nullptr) {
         for (auto *param : arguments->Params()) {
@@ -228,14 +174,10 @@ static Type *ResolveNamedType(Checker *checker, ir::TypeReference *reference)
         }
     }
 
-    if (!reference->IsQualified()) {
-        if (auto *builtin = CheckPredefinedBuiltinTypes(checker, reference); builtin != nullptr) {
-            return builtin;
-        }
+    if (variable->Declaration()->IsIntrinsicTypeDecl()) {
+        return checker->ResolveIntrinsicType(reference);
     }
-
-    auto *variable = name->Variable();
-    if (variable != nullptr && variable->Declaration()->IsTypeAliasDecl()) {
+    if (variable->Declaration()->IsTypeAliasDecl()) {
         auto *alias = variable->Declaration()->Node()->AsTSTypeAliasDeclaration();
         if (IsOwnAliasConstraint(reference, alias)) {
             checker->LogError(diagnostic::CYCLIC_TYPE_ALIAS, {}, reference->Start());
@@ -408,11 +350,6 @@ static Type *ResolveNode(Checker *checker, ir::TSArrayType *node)
     return node->SetTsType(checker->CreateArrayType(element, valueArray, readonly));
 }
 
-static Type *ResolveNode(Checker *checker, ir::NonNullishTypeNode *node)
-{
-    return node->TsType() != nullptr ? node->TsType() : checker->Analyzer().CheckNode(node);
-}
-
 static Type *ResolveNode(Checker *checker, ir::TSThisType *node)
 {
     auto *containingClass = util::Helpers::GetContainingObjectType(node);
@@ -452,8 +389,6 @@ Type *TypeResolver::Resolve(ir::TypeNode *node)
             return ResolveNode(checker, node->AsTypeReference());
         case ir::AstNodeType::TS_ARRAY_TYPE:
             return ResolveNode(checker, node->AsTSArrayType());
-        case ir::AstNodeType::NON_NULLISH_TYPE:
-            return ResolveNode(checker, node->AsNonNullishTypeNode());
         case ir::AstNodeType::TS_THIS_TYPE:
             return ResolveNode(checker, node->AsTSThisType());
         case ir::AstNodeType::BROKEN_TYPE_NODE:

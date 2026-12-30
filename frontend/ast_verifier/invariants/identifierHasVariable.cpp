@@ -16,11 +16,9 @@
 #include "ast_verifier/invariants/identifierHasVariable.h"
 #include "ast_verifier/helpers.h"
 #include "checker/types/type.h"
-#include "generated/signatures.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/ets/typeReference.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
@@ -32,12 +30,6 @@ static bool HasImplicitBinding(const ir::Identifier *id)
     auto const *parent = id->Parent();
     if (parent == nullptr) {
         return false;
-    }
-    if (parent->IsTypeReference() && parent->AsTypeReference()->BaseName() == id) {
-        auto name = id->Name();
-        return name.Is(Signatures::FIXED_ARRAY_TYPE_NAME) || name.Is(Signatures::VALUE_ARRAY_TYPE_NAME) ||
-               name.Is(Signatures::ANY_TYPE_NAME) || name.Is(Signatures::ANY) ||
-               name.Is(Signatures::AWAITED_TYPE_NAME) || name.Is(Signatures::RETURN_TYPE_TYPE_NAME);
     }
     if (!parent->IsMemberExpression() || id->Role() != ir::IdentifierRole::SELECTOR) {
         return false;

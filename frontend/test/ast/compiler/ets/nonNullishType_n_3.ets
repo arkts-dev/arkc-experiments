@@ -21,6 +21,6 @@ function main(){
 }
 
 
-/* @@? 19:22 Error Syntax error ESY0230: Expected '<', got 'identifier'. */
-/* @@? 19:31 Error Syntax error ESY0230: Expected '>', got ';'. */
-/* @@? 20:7 Error Semantic error ESE0318: Type 'null' is not assignable to type 'Object'. */
+/* @@? 19:10 Error Semantic error ESE0223: Type 'NonNullable' requires exactly one type argument. */
+/* @@? 19:22 Error Syntax error ESY0227: Unexpected token 'unionType'. */
+/* @@? 19:22 Error Semantic error ESE0144: Type 'unionType' cannot be used here. */

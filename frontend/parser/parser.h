@@ -74,7 +74,6 @@ enum class TypeAnnotationParsingOptions : uint32_t {
     BREAK_AT_NEW_LINE = 1U << 6U,
     RETURN_TYPE = 1U << 7U,
     ALLOW_INTERSECTION = 1U << 9U,
-    ADD_TYPE_PARAMETER_BINDING = 1U << 10U,
     ALLOW_WILDCARD = 1U << 12U,
     IGNORE_FUNCTION_TYPE = 1U << 13U,
     ALLOW_DECLARATION_SITE_VARIANCE = 1U << 14U,
@@ -251,11 +250,8 @@ private:
 
     bool ParsePunctuatorGreaterThan(bool throwError = true);
     util::StringView ParseSymbolIteratorIdentifier() const noexcept;
-    ir::Identifier *ValidateIdentifierAndReportErrors(const lexer::Token &token, bool isUserDefinedType,
-                                                      TypeAnnotationParsingOptions options,
-                                                      const lexer::SourcePosition &tokenStart);
-    ir::Identifier *ExpectIdentifier(bool isReference = false, bool isUserDefinedType = false,
-                                     TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR);
+    ir::Identifier *TryParseIdentifier();
+    ir::Identifier *ExpectIdentifier();
     void ExpectToken(lexer::TokenType tokenType, bool consumeToken = true);
 
     // ExpressionParser.cpp
@@ -613,7 +609,6 @@ private:
     ir::ArrowFunctionExpression *ParseArrowFunctionExpression();
     void ReportIfVarDeclaration(VariableParsingFlags flags);
     ir::TypeNode *ParsePotentialFunctionalType(TypeAnnotationParsingOptions *options);
-    std::pair<ir::TypeNode *, bool> ParseNonNullableType(TypeAnnotationParsingOptions *options);
     void SkipInvalidTypeTail();
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromToken(TypeAnnotationParsingOptions *options);
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromParentheses(TypeAnnotationParsingOptions *options);
@@ -647,7 +642,6 @@ private:
     ir::AstNode *ParseAnnotationsInInterfaceBody();
     void ParseNamespaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, bool isReExport = false);
     void CheckModuleAsModifier();
-    bool IsFixedArrayTypeNode(ir::AstNode *node);
     ir::Expression *ParseFunctionParameterExpression(ir::AnnotatedExpression *paramIdent, bool isOptional);
     std::pair<ir::Expression *, std::string> TypeAnnotationValue(ir::TypeNode *typeAnnotation);
     ir::ParameterExpression *ParseFunctionParameterTail(ir::AnnotatedExpression *paramIdent, bool defaultUndefined);

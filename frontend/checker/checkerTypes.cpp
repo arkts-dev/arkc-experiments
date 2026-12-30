@@ -76,6 +76,9 @@ void Checker::InitializeBuiltins(varbinder::Binder *varbinder)
         return;
     }
     for (const auto &[name, var] : prelude->Bindings()) {
+        if (var->Declaration()->IsIntrinsicTypeDecl()) {
+            continue;
+        }
         auto *decl = var->Declaration()->Node();
         if (!(decl->IsClassDefinition() && decl->AsClassDefinition()->IsFromExternal()) &&
             !(decl->IsTSInterfaceDeclaration() && decl->AsTSInterfaceDeclaration()->IsFromExternal())) {

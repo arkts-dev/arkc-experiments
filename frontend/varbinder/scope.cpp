@@ -109,27 +109,6 @@ Scope::VariableMap::size_type Scope::EraseBinding(const util::StringView &name)
     return bindings_.erase(name);
 }
 
-ConstScopeFindResult Scope::FindInGlobal(const util::StringView &name, const ResolveBindingOptions options) const
-{
-    const auto *scopeIter = this;
-    Variable *resolved = nullptr;
-    while (scopeIter != nullptr && !scopeIter->IsGlobalScope()) {
-        bool isModule = scopeIter->Node() != nullptr && scopeIter->Node()->IsClassDefinition() &&
-                        scopeIter->Node()->AsClassDefinition()->IsModule();
-        if (isModule) {
-            resolved = scopeIter->FindLocal(name, options);
-            if (resolved != nullptr) {
-                break;
-            }
-        }
-        scopeIter = scopeIter->Parent();
-    }
-    if (resolved == nullptr && scopeIter != nullptr && scopeIter->IsGlobalScope()) {
-        resolved = scopeIter->FindLocal(name, options);
-    }
-    return {name, scopeIter, 0, 0, resolved};
-}
-
 template <typename ScopeT, typename Lookup>
 static ScopeFindResultT<ScopeT *> FindImpl(ScopeT *start, const util::StringView &name, Lookup lookup)
 {
@@ -178,6 +157,11 @@ ConstScopeFindResult Scope::FindLexical(const ir::Identifier *use) const
         auto *prelude = scope->AsGlobalScope()->Prelude();
         return {name, prelude, 0, 0, prelude->FindLocal(name, ResolveBindingOptions::ALL)};
     }
+    return FindLexical(name, use);
+}
+
+ConstScopeFindResult Scope::FindLexical(util::StringView name, const ir::AstNode *use) const
+{
     return FindImpl(this, name, [&](const Scope *scope) -> Variable * {
         if (!scope->IsClassScope()) {
             return scope->FindLocal(name, ResolveBindingOptions::ALL);

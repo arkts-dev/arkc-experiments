@@ -443,10 +443,6 @@ syntax:
   id: 53
   message: "Invalid target for '++' or '--'."
 
-- name: INVALID_USER_DEFINED_TYPE_NAME
-  id: 145
-  message: "This name is reserved and cannot be used for a user-defined type."
-
 - name: ITERATOR_METHOD_WITH_PARAMETERS
   id: 223
   message: "Method '{}' cannot have parameters."
@@ -771,10 +767,6 @@ syntax:
 - name: RESERVED_AWAIT_IN_MODULE
   id: 213
   message: "'await' is reserved in modules."
-
-- name: RESERVED_TYPE_OR_VARIABLE_NAME
-  id: 242
-  message: "'{}' is reserved and cannot be used as a variable or type name."
 
 - name: REST_ELEMENT_NOT_LAST
   id: 67

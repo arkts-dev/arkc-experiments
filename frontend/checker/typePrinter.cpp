@@ -50,22 +50,26 @@ std::string TypePrinter::Render(Signature const *signature, bool printAsMethod)
 
 void TypePrinter::PrintName(std::string_view name, ir::AstNode const *decl, std::stringstream &ss)
 {
-    if (resolve_ != nullptr && *resolve_ && decl != nullptr) {
+    if (resolve_ != nullptr && *resolve_) {
         ss << (*resolve_)(name, decl);
         return;
     }
-    if (names_ == nullptr || decl == nullptr) {
+    if (names_ == nullptr) {
         ss << name;
         return;
     }
-    auto [it, inserted] = names_->declarations.try_emplace(name, decl);
-    if (inserted || it->second == decl) {
+    auto [it, inserted] = names_->declarations.try_emplace(name, Names::Origin {decl});
+    auto &origin = it->second;
+    if (inserted || (!origin.ambiguous && origin.declaration == decl)) {
         ss << name;
         return;
     }
-    // A null entry marks this spelling as ambiguous for every occurrence.
-    it->second = nullptr;
+    origin.ambiguous = true;
     names_->ambiguous = true;
+    if (decl == nullptr) {
+        ss << name << " (built-in)";
+        return;
+    }
     if (decl->IsTSTypeParameter()) {
         auto pos = decl->AsTSTypeParameter()->Name()->Start();
         ss << name;
@@ -181,7 +185,7 @@ void TypePrinter::PrintImpl(Type const *type, std::stringstream &ss)
             return;
         }
         if (type->IsAnyType()) {
-            ss << compiler::Signatures::ANY_TYPE_NAME;
+            PrintName(compiler::Signatures::ANY_TYPE_NAME, nullptr, ss);
             return;
         }
         if (type->IsBooleanType()) {
@@ -246,7 +250,10 @@ void TypePrinter::PrintArrayType(ArrayType const *type, std::stringstream &ss)
     if (type->HasTypeFlag(TypeFlag::READONLY)) {
         ss << "readonly ";
     }
-    ss << (type->IsValueArray() ? "ValueArray<" : "FixedArray<");
+    PrintName(type->IsValueArray() ? compiler::Signatures::VALUE_ARRAY_TYPE_NAME
+                                   : compiler::Signatures::FIXED_ARRAY_TYPE_NAME,
+              nullptr, ss);
+    ss << "<";
     bool needParens = (type->ElementType()->IsUnionType() || type->ElementType()->IsArrowType());
     if (needParens) {
         ss << "(";
@@ -259,7 +266,8 @@ void TypePrinter::PrintArrayType(ArrayType const *type, std::stringstream &ss)
 }
 void TypePrinter::PrintAwaitedType(AwaitedType const *type, std::stringstream &ss)
 {
-    ss << "Awaited<";
+    PrintName(compiler::Signatures::AWAITED_TYPE_NAME, nullptr, ss);
+    ss << "<";
     PrintImpl(type->GetUnderlying(), ss);
     ss << ">";
 }
@@ -278,7 +286,8 @@ void TypePrinter::PrintDifferenceType(DifferenceType const *type, std::stringstr
                      (excluded->AsUnionType()->ConstituentTypes()[1]->IsNullType() &&
                       excluded->AsUnionType()->ConstituentTypes()[0]->IsUndefinedType()));
     if (nilUnion) {
-        ss << "NonNullable<";
+        PrintName(compiler::Signatures::NON_NULLABLE_TYPE_NAME, nullptr, ss);
+        ss << "<";
         PrintImpl(type->Minuend(), ss);
         ss << ">";
     } else {
@@ -330,7 +339,8 @@ void TypePrinter::PrintResizableArrayType(ResizableArrayType const *type, std::s
 }
 void TypePrinter::PrintReturnTypeUtilityType(ReturnTypeUtilityType const *type, std::stringstream &ss)
 {
-    ss << "ReturnType<";
+    PrintName(compiler::Signatures::RETURN_TYPE_TYPE_NAME, nullptr, ss);
+    ss << "<";
     PrintImpl(type->GetUnderlying(), ss);
     ss << ">";
 }

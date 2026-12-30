@@ -98,7 +98,8 @@ static ir::TypeReference *EnumArrayType(public_lib::Context *ctx, const ir::Clas
     // Both the private lookup table and the public values() signature use FixedArray<E>.
     ir::TypeNode *element = EnumReference(ctx, owner);
     auto *args = ctx->AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(&element, 1U));
-    auto *name = ctx->AllocNode<ir::Identifier>(Signatures::FIXED_ARRAY_TYPE_NAME, ctx->Allocator());
+    auto *name = ctx->AllocNode<ir::Identifier>(Signatures::FIXED_ARRAY_TYPE_NAME, ctx->Allocator(),
+                                                 ir::Identifier::Lookup::PRELUDE);
     return ctx->AllocNode<ir::TypeReference>(name, args, ctx->Allocator());
 }
 

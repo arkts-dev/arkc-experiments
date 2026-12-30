@@ -197,6 +197,17 @@ public:
     }
 };
 
+// A type supplied by the compiler has a binding but no source declaration.
+class IntrinsicTypeDecl final : public Decl {
+public:
+    explicit IntrinsicTypeDecl(util::StringView name) : Decl(name) {}
+
+    DeclType Type() const override
+    {
+        return DeclType::INTRINSIC_TYPE;
+    }
+};
+
 class TypeAliasDecl final : public Decl {
 public:
     explicit TypeAliasDecl(util::StringView name) : Decl(name) {}

@@ -33,7 +33,7 @@ namespace ark::es2panda::varbinder {
     _(IMPORT, ImportDecl)                    \
     _(ANNOTATIONDECL, AnnotationDecl)        \
     _(ANNOTATIONUSAGE, AnnotationUsage)      \
-    /* TS */                                 \
+    _(INTRINSIC_TYPE, IntrinsicTypeDecl)      \
     _(TYPE_ALIAS, TypeAliasDecl)             \
     _(NAMESPACE, ModuleNamespaceDecl)        \
     _(INTERFACE, InterfaceDecl)              \

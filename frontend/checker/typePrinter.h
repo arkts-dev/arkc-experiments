@@ -43,6 +43,7 @@ class UnionType;
 // Source and diagnostic rendering; never an identity or backend representation key.
 class TypePrinter final {
 public:
+    // A compiler-supplied type has no source declaration.
     using NameResolver = std::function<std::string(std::string_view, ir::AstNode const *)>;
 
     static std::string ToString(Type const *type, const NameResolver &resolve = {})
@@ -71,7 +72,11 @@ public:
 
 private:
     struct Names {
-        std::unordered_map<std::string_view, ir::AstNode const *> declarations;
+        struct Origin {
+            ir::AstNode const *declaration;
+            bool ambiguous {};
+        };
+        std::unordered_map<std::string_view, Origin> declarations;
         bool ambiguous {};
     };
 

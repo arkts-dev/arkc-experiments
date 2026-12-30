@@ -86,7 +86,6 @@
     _(SCRIPT_FUNCTION, ScriptFunction)                                             \
     _(SEQUENCE_EXPRESSION, SequenceExpression)                                     \
     _(STRING_LITERAL, StringLiteral)                                               \
-    _(NON_NULLISH_TYPE, NonNullishTypeNode)                                        \
     _(NULL_TYPE, NullType)                                                         \
     _(UNDEFINED_TYPE, UndefinedType)                                               \
     RETIRED(NEVER_TYPE, NeverType)                                                 \

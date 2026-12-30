@@ -238,10 +238,8 @@ public:
 
     ScopeFindResult Find(const util::StringView &name, ResolveBindingOptions options = ResolveBindingOptions::BINDINGS);
 
-    ConstScopeFindResult FindInGlobal(const util::StringView &name,
-                                      ResolveBindingOptions options = ResolveBindingOptions::BINDINGS) const;
-
     [[nodiscard]] ConstScopeFindResult FindLexical(const ir::Identifier *use) const;
+    [[nodiscard]] ConstScopeFindResult FindLexical(util::StringView name, const ir::AstNode *site) const;
 
 protected:
     explicit Scope(ArenaAllocator *allocator, Scope *parent)

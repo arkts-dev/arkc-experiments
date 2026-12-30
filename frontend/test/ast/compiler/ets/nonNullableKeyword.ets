@@ -24,7 +24,8 @@ class B{
 
 B.NonNullable<Object>(new Object())
 
-class NonNullable{}
+class NonNullable {}
 
+function test(value: /* @@ user_type */NonNullable<Object>): void {}
 
-/* @@? 27:7 Error Syntax error ESY0145: This name is reserved and cannot be used for a user-defined type. */
+/* @@@ user_type Error Semantic error ESE0169: Type 'NonNullable' is not generic. */

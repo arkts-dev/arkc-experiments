@@ -25,7 +25,6 @@
 #include "ir/base/spreadElement.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
-#include "ir/ets/nonNullishTypeNode.h"
 #include "ir/ets/nullishTypes.h"
 #include "ir/ets/reExportDeclaration.h"
 #include "ir/ets/structDeclaration.h"
@@ -252,29 +251,10 @@ ir::TypeNode *Parser::ParsePotentialFunctionalType(TypeAnnotationParsingOptions 
     return nullptr;
 }
 
-std::pair<ir::TypeNode *, bool> Parser::ParseNonNullableType(TypeAnnotationParsingOptions *options)
-{
-    ES2PANDA_ASSERT(Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_NON_NULLABLE);
-    const auto start = Lexer()->GetToken().Start();
-    Lexer()->NextToken();  // eat NonNullable
-
-    ExpectToken(lexer::TokenType::PUNCTUATOR_LESS_THAN, true);
-    auto *const typeAnnotation = ParseTypeAnnotation(options);
-    const auto end = Lexer()->GetToken().End();
-    ParsePunctuatorGreaterThan();
-    auto *node = AllocNode<ir::NonNullishTypeNode>(typeAnnotation, Allocator());
-    node->SetRange({start, end});
-    return std::make_pair(node, true);
-}
-
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 // Just to reduce the size of ParseTypeAnnotation(...) method
 std::pair<ir::TypeNode *, bool> Parser::GetTypeAnnotationFromToken(TypeAnnotationParsingOptions *options)
 {
-    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_NON_NULLABLE) {
-        return ParseNonNullableType(options);
-    }
-
     const auto &token = Lexer()->GetToken();
     if (lexer::Token::IsBuiltinType(token.KeywordType()) || token.Type() == lexer::TokenType::LITERAL_IDENT) {
         return {ParseTypeReference(options), true};

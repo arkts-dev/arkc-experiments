@@ -81,8 +81,6 @@ keywords:
 
 # The lexer returns an identifier. A grammar production can recognize the tag.
 contextual:
-  - { name: 'Any', token: KEYW_BUILTIN_ANY }
-  - { name: 'NonNullable', token: KEYW_NON_NULLABLE }
   - { name: 'catch', token: KEYW_CATCH }
   - { name: 'declare', token: KEYW_DECLARE }
   - { name: 'finally', token: KEYW_FINALLY }

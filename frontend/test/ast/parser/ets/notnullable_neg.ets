@@ -18,21 +18,8 @@ function main() {
 }
 
 
-/* @@? 17:15 Error Syntax error ESY178094: Use 'value as T' instead of '<T>value'. */
-/* @@? 17:20 Error Syntax error ESY0228: Expected ')'. */
-/* @@? 17:22 Error Syntax error ESY0227: Unexpected token 'T'. */
-/* @@? 17:22 Error Semantic error ESE0143: Cannot resolve name 'T'. */
-/* @@? 17:23 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 17:24 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 17:26 Error Syntax error ESY0227: Unexpected token 'NonNullable'. */
-/* @@? 17:26 Error Semantic error ESE0143: Cannot resolve name 'NonNullable'. */
-/* @@? 17:39 Error Syntax error ESY0227: Unexpected token '<<'. */
-/* @@? 17:43 Error Syntax error ESY0227: Unexpected token '<<'. */
-/* @@? 17:47 Error Syntax error ESY0227: Unexpected token '<<'. */
-/* @@? 17:51 Error Syntax error ESY0227: Unexpected token '<<'. */
-/* @@? 17:55 Error Syntax error ESY0227: Unexpected token '<<'. */
-/* @@? 17:59 Error Syntax error ESY0227: Unexpected token '<<'. */
-/* @@? 17:63 Error Syntax error ESY178094: Use 'value as T' instead of '<T>value'. */
+/* @@? 17:15 Error Syntax error ESY12842: ArkTS does not support generic lambdas. */
+/* @@? 17:38 Error Syntax error ESY0138: Expected a type. */
 /* @@? 17:67 Error Syntax error ESY0227: Unexpected token '=>'. */
 /* @@? 17:69 Error Syntax error ESY0227: Unexpected token 'p'. */
 /* @@? 17:69 Error Semantic error ESE0143: Cannot resolve name 'p'. */
