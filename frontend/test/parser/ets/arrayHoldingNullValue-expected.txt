@@ -418,70 +418,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "c",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TSArrayType",
-                                  "elementType": {
-                                    "type": "BuiltinType",
-                                    "name": "float",
-                                    "loc": {
-                                      "start": {
-                                        "line": 21,
-                                        "column": 14,
-                                        "program": "arrayHoldingNullValue.ets"
-                                      },
-                                      "end": {
-                                        "line": 21,
-                                        "column": 19,
-                                        "program": "arrayHoldingNullValue.ets"
-                                      }
-                                    }
-                                  },
-                                  "annotations": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 14,
-                                      "program": "arrayHoldingNullValue.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 21,
-                                      "program": "arrayHoldingNullValue.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 24,
-                                      "program": "arrayHoldingNullValue.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 28,
-                                      "program": "arrayHoldingNullValue.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 14,
-                                  "program": "arrayHoldingNullValue.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 28,
-                                  "program": "arrayHoldingNullValue.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -491,6 +427,70 @@
                               "end": {
                                 "line": 21,
                                 "column": 12,
+                                "program": "arrayHoldingNullValue.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TSArrayType",
+                                "elementType": {
+                                  "type": "BuiltinType",
+                                  "name": "float",
+                                  "loc": {
+                                    "start": {
+                                      "line": 21,
+                                      "column": 14,
+                                      "program": "arrayHoldingNullValue.ets"
+                                    },
+                                    "end": {
+                                      "line": 21,
+                                      "column": 19,
+                                      "program": "arrayHoldingNullValue.ets"
+                                    }
+                                  }
+                                },
+                                "annotations": [],
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 14,
+                                    "program": "arrayHoldingNullValue.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 21,
+                                    "program": "arrayHoldingNullValue.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 24,
+                                    "program": "arrayHoldingNullValue.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 28,
+                                    "program": "arrayHoldingNullValue.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 14,
+                                "program": "arrayHoldingNullValue.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 28,
                                 "program": "arrayHoldingNullValue.ets"
                               }
                             }
@@ -547,70 +547,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "d",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TSArrayType",
-                                  "elementType": {
-                                    "type": "BuiltinType",
-                                    "name": "char",
-                                    "loc": {
-                                      "start": {
-                                        "line": 22,
-                                        "column": 12,
-                                        "program": "arrayHoldingNullValue.ets"
-                                      },
-                                      "end": {
-                                        "line": 22,
-                                        "column": 16,
-                                        "program": "arrayHoldingNullValue.ets"
-                                      }
-                                    }
-                                  },
-                                  "annotations": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 12,
-                                      "program": "arrayHoldingNullValue.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 18,
-                                      "program": "arrayHoldingNullValue.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 22,
-                                      "column": 21,
-                                      "program": "arrayHoldingNullValue.ets"
-                                    },
-                                    "end": {
-                                      "line": 22,
-                                      "column": 25,
-                                      "program": "arrayHoldingNullValue.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 22,
-                                  "column": 12,
-                                  "program": "arrayHoldingNullValue.ets"
-                                },
-                                "end": {
-                                  "line": 22,
-                                  "column": 25,
-                                  "program": "arrayHoldingNullValue.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 22,
@@ -620,6 +556,70 @@
                               "end": {
                                 "line": 22,
                                 "column": 10,
+                                "program": "arrayHoldingNullValue.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TSArrayType",
+                                "elementType": {
+                                  "type": "BuiltinType",
+                                  "name": "char",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 12,
+                                      "program": "arrayHoldingNullValue.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 16,
+                                      "program": "arrayHoldingNullValue.ets"
+                                    }
+                                  }
+                                },
+                                "annotations": [],
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 12,
+                                    "program": "arrayHoldingNullValue.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 18,
+                                    "program": "arrayHoldingNullValue.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 21,
+                                    "program": "arrayHoldingNullValue.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 25,
+                                    "program": "arrayHoldingNullValue.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 12,
+                                "program": "arrayHoldingNullValue.ets"
+                              },
+                              "end": {
+                                "line": 22,
+                                "column": 25,
                                 "program": "arrayHoldingNullValue.ets"
                               }
                             }
@@ -730,7 +730,7 @@
             "program": "arrayHoldingNullValue.ets"
           },
           "end": {
-            "line": 1,
+            "line": 24,
             "column": 1,
             "program": "arrayHoldingNullValue.ets"
           }
@@ -743,7 +743,7 @@
           "program": "arrayHoldingNullValue.ets"
         },
         "end": {
-          "line": 1,
+          "line": 24,
           "column": 1,
           "program": "arrayHoldingNullValue.ets"
         }

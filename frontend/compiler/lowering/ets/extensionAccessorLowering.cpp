@@ -43,9 +43,10 @@ void MaterializeArrowParameters(public_lib::Context *context, ir::ScriptFunction
         auto name = i == 0 && signature->IsExtensionFunction() ? varbinder::Binder::MANDATORY_PARAM_THIS
                                                                : GenName(context).View();
         auto *annotation = context->AllocNode<ir::OpaqueTypeNode>(type, allocator);
-        auto *id = util::NodeAllocator::ForceSetParent<ir::Identifier>(allocator, name, annotation, allocator);
-        auto *param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(
-            allocator, id, i >= signature->MinArgCount(), allocator);
+        auto *id = context->AllocNode<ir::Identifier>(name, allocator);
+        using Kind = ir::ParameterExpression::Kind;
+        auto kind = i < signature->MinArgCount() ? Kind::REQUIRED : Kind::OPTIONAL;
+        auto *param = context->AllocNode<ir::ParameterExpression>(id, annotation, kind, allocator);
         param->SetParent(function);
         param->SetRange(function->Range());
         auto *variable = binder->AddParamDecl(param);

@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include "ir/typeNode.h"
 #include "ir/expressions/identifier.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/astDump.h"
@@ -58,10 +57,6 @@ void CatchClause::Dump(ir::SrcDumper *dumper) const
     dumper->Add("(");
     if (param_ != nullptr) {
         param_->Dump(dumper);
-        if (param_->IsIdentifier() && param_->AsIdentifier()->TypeAnnotation() != nullptr) {
-            dumper->Add(": ");
-            param_->AsIdentifier()->TypeAnnotation()->Dump(dumper);
-        }
     }
     dumper->Add(") {");
     dumper->IncrIndent();
@@ -70,11 +65,6 @@ void CatchClause::Dump(ir::SrcDumper *dumper) const
     dumper->DecrIndent();
     dumper->Endl();
     dumper->Add("}");
-}
-
-bool CatchClause::IsDefaultCatchClause() const
-{
-    return param_ != nullptr && param_->AsIdentifier()->TypeAnnotation() == nullptr;
 }
 
 CatchClause::CatchClause(CatchClause const &other, ArenaAllocator *allocator) : TypedStatement(other)

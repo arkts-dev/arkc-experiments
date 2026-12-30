@@ -868,7 +868,7 @@ ir::ClassDefinition *Parser::ParseClassDefinition(ir::ClassDefinitionModifiers m
                                        ctor, superClass, std::move(properties), modifiers, flags);
     ES2PANDA_ASSERT(classDefinition != nullptr);
 
-    classDefinition->SetRange(bodyRange);
+    classDefinition->SetRange({identNode->Start(), bodyRange.end});
 
     GetContext().Status() &= ~ParserStatus::ALLOW_SUPER;
 

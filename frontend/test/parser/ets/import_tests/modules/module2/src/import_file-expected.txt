@@ -110,7 +110,7 @@
             "program": "import_file.ets"
           },
           "end": {
-            "line": 1,
+            "line": 17,
             "column": 1,
             "program": "import_file.ets"
           }
@@ -123,7 +123,7 @@
           "program": "import_file.ets"
         },
         "end": {
-          "line": 1,
+          "line": 17,
           "column": 1,
           "program": "import_file.ets"
         }

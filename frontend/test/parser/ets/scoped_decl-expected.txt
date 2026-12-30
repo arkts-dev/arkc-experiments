@@ -362,8 +362,8 @@
             "program": "scoped_decl.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 21,
+            "column": 2,
             "program": "scoped_decl.ets"
           }
         }
@@ -375,8 +375,8 @@
           "program": "scoped_decl.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 21,
+          "column": 2,
           "program": "scoped_decl.ets"
         }
       }

@@ -671,7 +671,7 @@
             "program": "enum_import.ets"
           },
           "end": {
-            "line": 1,
+            "line": 22,
             "column": 1,
             "program": "enum_import.ets"
           }
@@ -684,7 +684,7 @@
           "program": "enum_import.ets"
         },
         "end": {
-          "line": 1,
+          "line": 22,
           "column": 1,
           "program": "enum_import.ets"
         }

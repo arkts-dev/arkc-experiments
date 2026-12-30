@@ -360,7 +360,7 @@
             "program": "float_pont_format_7.ets"
           },
           "end": {
-            "line": 1,
+            "line": 19,
             "column": 1,
             "program": "float_pont_format_7.ets"
           }
@@ -373,7 +373,7 @@
           "program": "float_pont_format_7.ets"
         },
         "end": {
-          "line": 1,
+          "line": 19,
           "column": 1,
           "program": "float_pont_format_7.ets"
         }

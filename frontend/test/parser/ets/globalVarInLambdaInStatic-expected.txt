@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "n",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "number",
-                        "loc": {
-                          "start": {
-                            "line": 22,
-                            "column": 23,
-                            "program": "globalVarInLambdaInStatic.ets"
-                          },
-                          "end": {
-                            "line": 22,
-                            "column": 29,
-                            "program": "globalVarInLambdaInStatic.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 22,
                           "column": 20,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 21,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "number",
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 23,
                           "program": "globalVarInLambdaInStatic.ets"
                         },
                         "end": {
@@ -281,14 +281,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 21,
+                "column": 21,
+                "program": "globalVarInLambdaInStatic.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 21,
+                "column": 21,
+                "program": "globalVarInLambdaInStatic.ets"
               }
             }
           }
@@ -296,7 +296,7 @@
         "loc": {
           "start": {
             "line": 21,
-            "column": 20,
+            "column": 7,
             "program": "globalVarInLambdaInStatic.ets"
           },
           "end": {
@@ -426,26 +426,26 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "len",
-                                    "typeAnnotation": {
-                                      "type": "BuiltinType",
-                                      "name": "number",
-                                      "loc": {
-                                        "start": {
-                                          "line": 31,
-                                          "column": 30,
-                                          "program": "globalVarInLambdaInStatic.ets"
-                                        },
-                                        "end": {
-                                          "line": 31,
-                                          "column": 36,
-                                          "program": "globalVarInLambdaInStatic.ets"
-                                        }
-                                      }
-                                    },
                                     "loc": {
                                       "start": {
                                         "line": 31,
                                         "column": 25,
+                                        "program": "globalVarInLambdaInStatic.ets"
+                                      },
+                                      "end": {
+                                        "line": 31,
+                                        "column": 28,
+                                        "program": "globalVarInLambdaInStatic.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "BuiltinType",
+                                    "name": "number",
+                                    "loc": {
+                                      "start": {
+                                        "line": 31,
+                                        "column": 30,
                                         "program": "globalVarInLambdaInStatic.ets"
                                       },
                                       "end": {
@@ -816,14 +816,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 29,
+                "column": 21,
+                "program": "globalVarInLambdaInStatic.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 29,
+                "column": 21,
+                "program": "globalVarInLambdaInStatic.ets"
               }
             }
           }
@@ -831,7 +831,7 @@
         "loc": {
           "start": {
             "line": 29,
-            "column": 20,
+            "column": 7,
             "program": "globalVarInLambdaInStatic.ets"
           },
           "end": {
@@ -928,43 +928,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "exec",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "len",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "number",
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 37,
-                                    "program": "globalVarInLambdaInStatic.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 43,
-                                    "program": "globalVarInLambdaInStatic.ets"
-                                  }
-                                }
-                              },
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 32,
-                                  "program": "globalVarInLambdaInStatic.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 43,
-                                  "program": "globalVarInLambdaInStatic.ets"
-                                }
-                              }
-                            },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 25,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 29,
+                          "program": "globalVarInLambdaInStatic.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "len",
                             "loc": {
                               "start": {
                                 "line": 16,
@@ -973,32 +957,48 @@
                               },
                               "end": {
                                 "line": 16,
+                                "column": 35,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "number",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 37,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              },
+                              "end": {
+                                "line": 16,
                                 "column": 43,
                                 "program": "globalVarInLambdaInStatic.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "void",
+                          },
                           "loc": {
                             "start": {
                               "line": 16,
-                              "column": 47,
+                              "column": 32,
                               "program": "globalVarInLambdaInStatic.ets"
                             },
                             "end": {
                               "line": 16,
-                              "column": 51,
+                              "column": 43,
                               "program": "globalVarInLambdaInStatic.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 16,
-                            "column": 31,
+                            "column": 47,
                             "program": "globalVarInLambdaInStatic.ets"
                           },
                           "end": {
@@ -1011,7 +1011,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 25,
+                          "column": 31,
                           "program": "globalVarInLambdaInStatic.ets"
                         },
                         "end": {
@@ -1046,22 +1046,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "length",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "number",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 17,
-                                  "program": "globalVarInLambdaInStatic.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 23,
-                                  "program": "globalVarInLambdaInStatic.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -1071,6 +1055,22 @@
                               "end": {
                                 "line": 17,
                                 "column": 15,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "number",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 17,
+                                "program": "globalVarInLambdaInStatic.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 23,
                                 "program": "globalVarInLambdaInStatic.ets"
                               }
                             }
@@ -1443,7 +1443,7 @@
             "program": "globalVarInLambdaInStatic.ets"
           },
           "end": {
-            "line": 1,
+            "line": 36,
             "column": 1,
             "program": "globalVarInLambdaInStatic.ets"
           }
@@ -1456,7 +1456,7 @@
           "program": "globalVarInLambdaInStatic.ets"
         },
         "end": {
-          "line": 1,
+          "line": 36,
           "column": 1,
           "program": "globalVarInLambdaInStatic.ets"
         }

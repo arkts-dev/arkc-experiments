@@ -22,4 +22,4 @@ class NameProviderImpl implements INameProvider {
 }
 
 /* @@? 16:1 Error Semantic error ESE0215: Class 'NameProviderImpl' cannot implement 'INameProvider' because field 'name' has an incompatible type. */
-/* @@? 20:49 Error Semantic error ESE0190: 'NameProviderImpl' must implement abstract method 'name(): String' from 'INameProvider'. */
+/* @@? 20:7 Error Semantic error ESE0190: 'NameProviderImpl' must implement abstract method 'name(): String' from 'INameProvider'. */

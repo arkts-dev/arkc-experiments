@@ -412,7 +412,7 @@
             "program": "array_type_from_literal.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "array_type_from_literal.ets"
           }
@@ -425,7 +425,7 @@
           "program": "array_type_from_literal.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "array_type_from_literal.ets"
         }

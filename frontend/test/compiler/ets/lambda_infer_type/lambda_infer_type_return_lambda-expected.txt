@@ -345,30 +345,30 @@
                           "id": {
                             "type": "Identifier",
                             "name": "expected",
-                            "typeAnnotation": {
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "lambda_infer_type_return_lambda.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 17,
+                                "program": "lambda_infer_type_return_lambda.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [],
+                            "returnType": {
                               "type": "FunctionType",
                               "params": [],
                               "returnType": {
-                                "type": "FunctionType",
-                                "params": [],
-                                "returnType": {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Int",
-                                    "loc": {
-                                      "start": {
-                                        "line": 23,
-                                        "column": 32,
-                                        "program": "lambda_infer_type_return_lambda.ets"
-                                      },
-                                      "end": {
-                                        "line": 23,
-                                        "column": 35,
-                                        "program": "lambda_infer_type_return_lambda.ets"
-                                      }
-                                    }
-                                  },
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Int",
                                   "loc": {
                                     "start": {
                                       "line": 23,
@@ -385,7 +385,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 23,
-                                    "column": 26,
+                                    "column": 32,
                                     "program": "lambda_infer_type_return_lambda.ets"
                                   },
                                   "end": {
@@ -398,7 +398,7 @@
                               "loc": {
                                 "start": {
                                   "line": 23,
-                                  "column": 20,
+                                  "column": 26,
                                   "program": "lambda_infer_type_return_lambda.ets"
                                 },
                                 "end": {
@@ -411,12 +411,12 @@
                             "loc": {
                               "start": {
                                 "line": 23,
-                                "column": 9,
+                                "column": 20,
                                 "program": "lambda_infer_type_return_lambda.ets"
                               },
                               "end": {
                                 "line": 23,
-                                "column": 17,
+                                "column": 35,
                                 "program": "lambda_infer_type_return_lambda.ets"
                               }
                             }
@@ -558,7 +558,7 @@
             "program": "lambda_infer_type_return_lambda.ets"
           },
           "end": {
-            "line": 1,
+            "line": 26,
             "column": 1,
             "program": "lambda_infer_type_return_lambda.ets"
           }
@@ -571,7 +571,7 @@
           "program": "lambda_infer_type_return_lambda.ets"
         },
         "end": {
-          "line": 1,
+          "line": 26,
           "column": 1,
           "program": "lambda_infer_type_return_lambda.ets"
         }

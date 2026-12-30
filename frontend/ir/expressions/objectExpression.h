@@ -24,7 +24,7 @@ class Signature;
 }
 
 namespace ark::es2panda::ir {
-class ObjectExpression final : public AnnotatedExpression {
+class ObjectExpression final : public Expression {
 private:
     struct Tag final {};
 
@@ -37,7 +37,7 @@ public:
 
     explicit ObjectExpression(AstNodeType nodeType, [[maybe_unused]] ArenaAllocator *allocator,
                               ArenaVector<Expression *> &&properties, bool trailingComma)
-        : AnnotatedExpression(nodeType), properties_(std::move(properties)), trailingComma_(trailingComma)
+        : Expression(nodeType), properties_(std::move(properties)), trailingComma_(trailingComma)
     {
     }
     explicit ObjectExpression(Tag tag, ObjectExpression const &other, ArenaAllocator *allocator);
@@ -91,18 +91,12 @@ public:
         return isDeclaration_;
     }
 
-    [[nodiscard]] bool IsOptional() const noexcept
-    {
-        return optional_;
-    }
-
     [[nodiscard]] bool HasMethodDefinition() const noexcept;
 
     [[nodiscard]] ObjectExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     [[nodiscard]] bool ConvertibleToObjectPattern();
     void SetDeclaration();
-    void SetOptional(bool optional);
     void TransformChildren(const NodeTransformer &cb) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
@@ -126,7 +120,6 @@ private:
     MapInitialization const *mapEntries_ {};
     bool isDeclaration_ {};
     bool trailingComma_ {};
-    bool optional_ {};
 };
 }  // namespace ark::es2panda::ir
 

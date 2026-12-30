@@ -93,24 +93,25 @@ void GlobalClassHandler::TransformBrokenNamespace(ir::AstNode *node)
         });
 }
 
-static std::pair<lexer::SourcePosition, lexer::SourcePosition> GetBoundInBody(parser::Program *program,
-                                                                              ir::BlockStatement *body)
+static lexer::SourceRange InitializerRange(const ir::ClassDefinition *owner, const ir::BlockStatement *body)
 {
-    auto minBound = lexer::SourcePosition(program);
-    auto maxBound = lexer::SourcePosition(program);
+    auto start = owner->Start();
+    auto end = start;
+    bool empty = true;
     // A range has one physical source. Never combine offsets from different parts.
     for (const auto *stmt : body->Statements()) {
-        if (stmt->Program() != program) {
+        if (stmt->Program() != owner->Program()) {
             continue;
         }
-        if (maxBound.index == 0 || stmt->Start().index < minBound.index) {
-            minBound = stmt->Start();
+        if (empty || stmt->Start().index < start.index) {
+            start = stmt->Start();
         }
-        if (stmt->End().index > maxBound.index) {
-            maxBound = stmt->End();
+        if (empty || stmt->End().index > end.index) {
+            end = stmt->End();
         }
+        empty = false;
     }
-    return std::make_pair(minBound, maxBound);
+    return {start, end};
 }
 
 void GlobalClassHandler::SetupGlobalClass()
@@ -163,11 +164,12 @@ void GlobalClassHandler::LowerMembers(ir::Module *module, ir::ClassDeclaration *
         blockBody->AddStatement(stmt);
     }
 
-    auto [minBound, maxBound] = GetBoundInBody(program_, blockBody);
-    blockBody->SetRange({minBound, maxBound});
-    staticBlock->Function()->SetRange({minBound, maxBound});
-    staticBlock->Value()->SetRange({minBound, maxBound});
-    staticBlock->SetRange({minBound, maxBound});
+    const auto range = InitializerRange(classDef, blockBody);
+    blockBody->SetRange(range);
+    staticBlock->Function()->SetRange(range);
+    staticBlock->Function()->Id()->SetRange({range.start, range.start});
+    staticBlock->Value()->SetRange(range);
+    staticBlock->SetRange(range);
 
     classDef->SetInitInCctor();
 }
@@ -219,18 +221,17 @@ ir::ClassStaticBlock *GlobalClassHandler::AddStaticBlock(ir::ClassDefinition *cl
 
 ir::ClassDeclaration *GlobalClassHandler::CreateGlobalClass()
 {
-    const auto rangeToStartOfFile =
-        lexer::SourceRange(lexer::SourcePosition(program_), lexer::SourcePosition(program_));
+    const auto range = program_->Ast()->Range();
     auto *ident = NodeAllocator::Alloc<ir::Identifier>(allocator_, compiler::Signatures::GLOBAL_CLASS, allocator_);
     ES2PANDA_ASSERT(ident != nullptr);
-    ident->SetRange(rangeToStartOfFile);
+    ident->SetRange({range.start, range.start});
     auto *classDef = NodeAllocator::Alloc<ir::ClassDefinition>(
         allocator_, allocator_, ident, ir::ClassDefinitionModifiers::GLOBAL, ir::ModifierFlags::ABSTRACT);
     ES2PANDA_ASSERT(classDef != nullptr);
-    classDef->SetRange(rangeToStartOfFile);
+    classDef->SetRange(range);
     auto *classDecl = NodeAllocator::Alloc<ir::ClassDeclaration>(allocator_, classDef, allocator_);
     ES2PANDA_ASSERT(classDecl != nullptr);
-    classDecl->SetRange(rangeToStartOfFile);
+    classDecl->SetRange(range);
 
     return classDecl;
 }

@@ -224,24 +224,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "t",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Two",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 12,
-                                    "program": "tuple_types_17.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 15,
-                                    "program": "tuple_types_17.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "tuple_types_17.ets"
                               },
+                              "end": {
+                                "line": 18,
+                                "column": 10,
+                                "program": "tuple_types_17.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Two",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -258,12 +258,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 9,
+                                "column": 12,
                                 "program": "tuple_types_17.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 10,
+                                "column": 15,
                                 "program": "tuple_types_17.ets"
                               }
                             }
@@ -407,7 +407,7 @@
             "program": "tuple_types_17.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "tuple_types_17.ets"
           }
@@ -420,7 +420,7 @@
           "program": "tuple_types_17.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "tuple_types_17.ets"
         }

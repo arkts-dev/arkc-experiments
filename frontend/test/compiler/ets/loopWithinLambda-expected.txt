@@ -27,26 +27,26 @@
             "name": {
               "type": "Identifier",
               "name": "i",
-              "typeAnnotation": {
-                "type": "BuiltinType",
-                "name": "int",
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 16,
-                    "program": "loopWithinLambda.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 19,
-                    "program": "loopWithinLambda.ets"
-                  }
-                }
-              },
               "loc": {
                 "start": {
                   "line": 16,
                   "column": 13,
+                  "program": "loopWithinLambda.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 14,
+                  "program": "loopWithinLambda.ets"
+                }
+              }
+            },
+            "typeAnnotation": {
+              "type": "BuiltinType",
+              "name": "int",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 16,
                   "program": "loopWithinLambda.ets"
                 },
                 "end": {
@@ -138,43 +138,27 @@
             "name": {
               "type": "Identifier",
               "name": "lambda",
-              "typeAnnotation": {
-                "type": "FunctionType",
-                "params": [
-                  {
-                    "type": "ParameterExpression",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "arg",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 26,
-                            "program": "loopWithinLambda.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 29,
-                            "program": "loopWithinLambda.ets"
-                          }
-                        }
-                      },
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 21,
-                          "program": "loopWithinLambda.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 29,
-                          "program": "loopWithinLambda.ets"
-                        }
-                      }
-                    },
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 12,
+                  "program": "loopWithinLambda.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 18,
+                  "program": "loopWithinLambda.ets"
+                }
+              }
+            },
+            "typeAnnotation": {
+              "type": "FunctionType",
+              "params": [
+                {
+                  "type": "ParameterExpression",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "arg",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -183,32 +167,48 @@
                       },
                       "end": {
                         "line": 17,
+                        "column": 24,
+                        "program": "loopWithinLambda.ets"
+                      }
+                    }
+                  },
+                  "typeAnnotation": {
+                    "type": "BuiltinType",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 26,
+                        "program": "loopWithinLambda.ets"
+                      },
+                      "end": {
+                        "line": 17,
                         "column": 29,
                         "program": "loopWithinLambda.ets"
                       }
                     }
-                  }
-                ],
-                "returnType": {
-                  "type": "BuiltinType",
-                  "name": "int",
+                  },
                   "loc": {
                     "start": {
                       "line": 17,
-                      "column": 34,
+                      "column": 21,
                       "program": "loopWithinLambda.ets"
                     },
                     "end": {
                       "line": 17,
-                      "column": 37,
+                      "column": 29,
                       "program": "loopWithinLambda.ets"
                     }
                   }
-                },
+                }
+              ],
+              "returnType": {
+                "type": "BuiltinType",
+                "name": "int",
                 "loc": {
                   "start": {
                     "line": 17,
-                    "column": 20,
+                    "column": 34,
                     "program": "loopWithinLambda.ets"
                   },
                   "end": {
@@ -221,7 +221,7 @@
               "loc": {
                 "start": {
                   "line": 17,
-                  "column": 12,
+                  "column": 20,
                   "program": "loopWithinLambda.ets"
                 },
                 "end": {
@@ -249,26 +249,26 @@
             "name": {
               "type": "Identifier",
               "name": "arg",
-              "typeAnnotation": {
-                "type": "BuiltinType",
-                "name": "int",
-                "loc": {
-                  "start": {
-                    "line": 17,
-                    "column": 44,
-                    "program": "loopWithinLambda.ets"
-                  },
-                  "end": {
-                    "line": 17,
-                    "column": 47,
-                    "program": "loopWithinLambda.ets"
-                  }
-                }
-              },
               "loc": {
                 "start": {
                   "line": 17,
                   "column": 39,
+                  "program": "loopWithinLambda.ets"
+                },
+                "end": {
+                  "line": 17,
+                  "column": 42,
+                  "program": "loopWithinLambda.ets"
+                }
+              }
+            },
+            "typeAnnotation": {
+              "type": "BuiltinType",
+              "name": "int",
+              "loc": {
+                "start": {
+                  "line": 17,
+                  "column": 44,
                   "program": "loopWithinLambda.ets"
                 },
                 "end": {
@@ -360,26 +360,26 @@
             "name": {
               "type": "Identifier",
               "name": "c",
-              "typeAnnotation": {
-                "type": "BuiltinType",
-                "name": "int",
-                "loc": {
-                  "start": {
-                    "line": 18,
-                    "column": 15,
-                    "program": "loopWithinLambda.ets"
-                  },
-                  "end": {
-                    "line": 18,
-                    "column": 18,
-                    "program": "loopWithinLambda.ets"
-                  }
-                }
-              },
               "loc": {
                 "start": {
                   "line": 18,
                   "column": 12,
+                  "program": "loopWithinLambda.ets"
+                },
+                "end": {
+                  "line": 18,
+                  "column": 13,
+                  "program": "loopWithinLambda.ets"
+                }
+              }
+            },
+            "typeAnnotation": {
+              "type": "BuiltinType",
+              "name": "int",
+              "loc": {
+                "start": {
+                  "line": 18,
+                  "column": 15,
                   "program": "loopWithinLambda.ets"
                 },
                 "end": {
@@ -499,26 +499,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "counter",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 27,
-                            "program": "loopWithinLambda.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 30,
-                            "program": "loopWithinLambda.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 18,
+                          "program": "loopWithinLambda.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 25,
+                          "program": "loopWithinLambda.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 27,
                           "program": "loopWithinLambda.ets"
                         },
                         "end": {
@@ -553,24 +553,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "funcWithLambda",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "T1",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 25,
-                                    "program": "loopWithinLambda.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 27,
-                                    "program": "loopWithinLambda.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "loopWithinLambda.ets"
                               },
+                              "end": {
+                                "line": 21,
+                                "column": 23,
+                                "program": "loopWithinLambda.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "T1",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -587,12 +587,12 @@
                             "loc": {
                               "start": {
                                 "line": 21,
-                                "column": 9,
+                                "column": 25,
                                 "program": "loopWithinLambda.ets"
                               },
                               "end": {
                                 "line": 21,
-                                "column": 23,
+                                "column": 27,
                                 "program": "loopWithinLambda.ets"
                               }
                             }
@@ -611,43 +611,27 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "lambda",
-                                    "typeAnnotation": {
-                                      "type": "FunctionType",
-                                      "params": [
-                                        {
-                                          "type": "ParameterExpression",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "arg",
-                                            "typeAnnotation": {
-                                              "type": "BuiltinType",
-                                              "name": "int",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 21,
-                                                  "column": 45,
-                                                  "program": "loopWithinLambda.ets"
-                                                },
-                                                "end": {
-                                                  "line": 21,
-                                                  "column": 48,
-                                                  "program": "loopWithinLambda.ets"
-                                                }
-                                              }
-                                            },
-                                            "loc": {
-                                              "start": {
-                                                "line": 21,
-                                                "column": 40,
-                                                "program": "loopWithinLambda.ets"
-                                              },
-                                              "end": {
-                                                "line": 21,
-                                                "column": 48,
-                                                "program": "loopWithinLambda.ets"
-                                              }
-                                            }
-                                          },
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 31,
+                                        "program": "loopWithinLambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 37,
+                                        "program": "loopWithinLambda.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "FunctionType",
+                                    "params": [
+                                      {
+                                        "type": "ParameterExpression",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "arg",
                                           "loc": {
                                             "start": {
                                               "line": 21,
@@ -656,32 +640,48 @@
                                             },
                                             "end": {
                                               "line": 21,
+                                              "column": 43,
+                                              "program": "loopWithinLambda.ets"
+                                            }
+                                          }
+                                        },
+                                        "typeAnnotation": {
+                                          "type": "BuiltinType",
+                                          "name": "int",
+                                          "loc": {
+                                            "start": {
+                                              "line": 21,
+                                              "column": 45,
+                                              "program": "loopWithinLambda.ets"
+                                            },
+                                            "end": {
+                                              "line": 21,
                                               "column": 48,
                                               "program": "loopWithinLambda.ets"
                                             }
                                           }
-                                        }
-                                      ],
-                                      "returnType": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
+                                        },
                                         "loc": {
                                           "start": {
                                             "line": 21,
-                                            "column": 53,
+                                            "column": 40,
                                             "program": "loopWithinLambda.ets"
                                           },
                                           "end": {
                                             "line": 21,
-                                            "column": 56,
+                                            "column": 48,
                                             "program": "loopWithinLambda.ets"
                                           }
                                         }
-                                      },
+                                      }
+                                    ],
+                                    "returnType": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
                                       "loc": {
                                         "start": {
                                           "line": 21,
-                                          "column": 39,
+                                          "column": 53,
                                           "program": "loopWithinLambda.ets"
                                         },
                                         "end": {
@@ -694,7 +694,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 21,
-                                        "column": 31,
+                                        "column": 39,
                                         "program": "loopWithinLambda.ets"
                                       },
                                       "end": {
@@ -722,26 +722,26 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "arg",
-                                    "typeAnnotation": {
-                                      "type": "BuiltinType",
-                                      "name": "int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 21,
-                                          "column": 63,
-                                          "program": "loopWithinLambda.ets"
-                                        },
-                                        "end": {
-                                          "line": 21,
-                                          "column": 66,
-                                          "program": "loopWithinLambda.ets"
-                                        }
-                                      }
-                                    },
                                     "loc": {
                                       "start": {
                                         "line": 21,
                                         "column": 58,
+                                        "program": "loopWithinLambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 21,
+                                        "column": 61,
+                                        "program": "loopWithinLambda.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "BuiltinType",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 21,
+                                        "column": 63,
                                         "program": "loopWithinLambda.ets"
                                       },
                                       "end": {
@@ -909,24 +909,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "it",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "T2",
-                                "loc": {
-                                  "start": {
-                                    "line": 22,
-                                    "column": 13,
-                                    "program": "loopWithinLambda.ets"
-                                  },
-                                  "end": {
-                                    "line": 22,
-                                    "column": 15,
-                                    "program": "loopWithinLambda.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 9,
+                                "program": "loopWithinLambda.ets"
                               },
+                              "end": {
+                                "line": 22,
+                                "column": 11,
+                                "program": "loopWithinLambda.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "T2",
                               "loc": {
                                 "start": {
                                   "line": 22,
@@ -943,12 +943,12 @@
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 9,
+                                "column": 13,
                                 "program": "loopWithinLambda.ets"
                               },
                               "end": {
                                 "line": 22,
-                                "column": 11,
+                                "column": 15,
                                 "program": "loopWithinLambda.ets"
                               }
                             }
@@ -967,26 +967,26 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "c",
-                                    "typeAnnotation": {
-                                      "type": "BuiltinType",
-                                      "name": "int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 22,
-                                          "column": 22,
-                                          "program": "loopWithinLambda.ets"
-                                        },
-                                        "end": {
-                                          "line": 22,
-                                          "column": 25,
-                                          "program": "loopWithinLambda.ets"
-                                        }
-                                      }
-                                    },
                                     "loc": {
                                       "start": {
                                         "line": 22,
                                         "column": 19,
+                                        "program": "loopWithinLambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 22,
+                                        "column": 20,
+                                        "program": "loopWithinLambda.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "BuiltinType",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 22,
+                                        "column": 22,
                                         "program": "loopWithinLambda.ets"
                                       },
                                       "end": {
@@ -1635,7 +1635,7 @@
             "program": "loopWithinLambda.ets"
           },
           "end": {
-            "line": 1,
+            "line": 30,
             "column": 1,
             "program": "loopWithinLambda.ets"
           }
@@ -1648,7 +1648,7 @@
           "program": "loopWithinLambda.ets"
         },
         "end": {
-          "line": 1,
+          "line": 30,
           "column": 1,
           "program": "loopWithinLambda.ets"
         }

@@ -313,7 +313,7 @@
             "program": "class_instance_import_alias.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "class_instance_import_alias.ets"
           }
@@ -326,7 +326,7 @@
           "program": "class_instance_import_alias.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "class_instance_import_alias.ets"
         }

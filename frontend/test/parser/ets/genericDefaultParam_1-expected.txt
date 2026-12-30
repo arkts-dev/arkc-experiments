@@ -114,14 +114,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 24,
+                "column": 17,
+                "program": "genericDefaultParam_1.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 24,
+                "column": 17,
+                "program": "genericDefaultParam_1.ets"
               }
             }
           }
@@ -129,7 +129,7 @@
         "loc": {
           "start": {
             "line": 24,
-            "column": 16,
+            "column": 7,
             "program": "genericDefaultParam_1.ets"
           },
           "end": {
@@ -471,14 +471,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 26,
+                "column": 29,
+                "program": "genericDefaultParam_1.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 26,
+                "column": 29,
+                "program": "genericDefaultParam_1.ets"
               }
             }
           }
@@ -486,7 +486,7 @@
         "loc": {
           "start": {
             "line": 26,
-            "column": 28,
+            "column": 7,
             "program": "genericDefaultParam_1.ets"
           },
           "end": {
@@ -699,14 +699,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 27,
+                "column": 51,
+                "program": "genericDefaultParam_1.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 27,
+                "column": 51,
+                "program": "genericDefaultParam_1.ets"
               }
             }
           }
@@ -714,7 +714,7 @@
         "loc": {
           "start": {
             "line": 27,
-            "column": 50,
+            "column": 7,
             "program": "genericDefaultParam_1.ets"
           },
           "end": {
@@ -1023,14 +1023,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 28,
+                "column": 71,
+                "program": "genericDefaultParam_1.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 28,
+                "column": 71,
+                "program": "genericDefaultParam_1.ets"
               }
             }
           }
@@ -1038,7 +1038,7 @@
         "loc": {
           "start": {
             "line": 28,
-            "column": 70,
+            "column": 7,
             "program": "genericDefaultParam_1.ets"
           },
           "end": {
@@ -1316,14 +1316,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 30,
+                "column": 42,
+                "program": "genericDefaultParam_1.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 30,
+                "column": 42,
+                "program": "genericDefaultParam_1.ets"
               }
             }
           }
@@ -1331,7 +1331,7 @@
         "loc": {
           "start": {
             "line": 30,
-            "column": 41,
+            "column": 7,
             "program": "genericDefaultParam_1.ets"
           },
           "end": {
@@ -1428,24 +1428,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "param",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 35,
-                              "program": "genericDefaultParam_1.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 36,
-                              "program": "genericDefaultParam_1.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 27,
+                          "program": "genericDefaultParam_1.ets"
                         },
+                        "end": {
+                          "line": 16,
+                          "column": 32,
+                          "program": "genericDefaultParam_1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -1462,7 +1462,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 27,
+                          "column": 35,
                           "program": "genericDefaultParam_1.ets"
                         },
                         "end": {
@@ -2094,7 +2094,7 @@
             "program": "genericDefaultParam_1.ets"
           },
           "end": {
-            "line": 1,
+            "line": 34,
             "column": 1,
             "program": "genericDefaultParam_1.ets"
           }
@@ -2107,7 +2107,7 @@
           "program": "genericDefaultParam_1.ets"
         },
         "end": {
-          "line": 1,
+          "line": 34,
           "column": 1,
           "program": "genericDefaultParam_1.ets"
         }

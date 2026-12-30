@@ -114,14 +114,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 29,
+                "column": 11,
+                "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 29,
+                "column": 11,
+                "program": "union_types_merging.ets"
               }
             }
           }
@@ -129,7 +129,7 @@
         "loc": {
           "start": {
             "line": 29,
-            "column": 10,
+            "column": 7,
             "program": "union_types_merging.ets"
           },
           "end": {
@@ -295,14 +295,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 30,
+                "column": 22,
+                "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 30,
+                "column": 22,
+                "program": "union_types_merging.ets"
               }
             }
           }
@@ -310,7 +310,7 @@
         "loc": {
           "start": {
             "line": 30,
-            "column": 21,
+            "column": 7,
             "program": "union_types_merging.ets"
           },
           "end": {
@@ -476,14 +476,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 31,
+                "column": 22,
+                "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 31,
+                "column": 22,
+                "program": "union_types_merging.ets"
               }
             }
           }
@@ -491,7 +491,7 @@
         "loc": {
           "start": {
             "line": 31,
-            "column": 21,
+            "column": 7,
             "program": "union_types_merging.ets"
           },
           "end": {
@@ -657,14 +657,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 32,
+                "column": 22,
+                "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 32,
+                "column": 22,
+                "program": "union_types_merging.ets"
               }
             }
           }
@@ -672,7 +672,7 @@
         "loc": {
           "start": {
             "line": 32,
-            "column": 21,
+            "column": 7,
             "program": "union_types_merging.ets"
           },
           "end": {
@@ -838,14 +838,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 33,
+                "column": 22,
+                "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 33,
+                "column": 22,
+                "program": "union_types_merging.ets"
               }
             }
           }
@@ -853,7 +853,7 @@
         "loc": {
           "start": {
             "line": 33,
-            "column": 21,
+            "column": 7,
             "program": "union_types_merging.ets"
           },
           "end": {
@@ -989,14 +989,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 35,
+                "column": 11,
+                "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 35,
+                "column": 11,
+                "program": "union_types_merging.ets"
               }
             }
           }
@@ -1004,7 +1004,7 @@
         "loc": {
           "start": {
             "line": 35,
-            "column": 10,
+            "column": 7,
             "program": "union_types_merging.ets"
           },
           "end": {
@@ -1170,14 +1170,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 36,
+                "column": 22,
+                "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 36,
+                "column": 22,
+                "program": "union_types_merging.ets"
               }
             }
           }
@@ -1185,7 +1185,7 @@
         "loc": {
           "start": {
             "line": 36,
-            "column": 21,
+            "column": 7,
             "program": "union_types_merging.ets"
           },
           "end": {
@@ -1351,14 +1351,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 37,
+                "column": 22,
+                "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 37,
+                "column": 22,
+                "program": "union_types_merging.ets"
               }
             }
           }
@@ -1366,7 +1366,7 @@
         "loc": {
           "start": {
             "line": 37,
-            "column": 21,
+            "column": 7,
             "program": "union_types_merging.ets"
           },
           "end": {
@@ -1532,14 +1532,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 38,
+                "column": 22,
+                "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 38,
+                "column": 22,
+                "program": "union_types_merging.ets"
               }
             }
           }
@@ -1547,7 +1547,7 @@
         "loc": {
           "start": {
             "line": 38,
-            "column": 21,
+            "column": 7,
             "program": "union_types_merging.ets"
           },
           "end": {
@@ -1713,14 +1713,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 39,
+                "column": 22,
+                "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 39,
+                "column": 22,
+                "program": "union_types_merging.ets"
               }
             }
           }
@@ -1728,7 +1728,7 @@
         "loc": {
           "start": {
             "line": 39,
-            "column": 21,
+            "column": 7,
             "program": "union_types_merging.ets"
           },
           "end": {
@@ -1847,178 +1847,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "union1",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A1",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 16,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 18,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 16,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 18,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A2",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 21,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 23,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 21,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 23,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A3",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 26,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 28,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 26,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 28,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A4",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 31,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 33,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 31,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 33,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A5",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 36,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 38,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 36,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 38,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 15,
-                                  "program": "union_types_merging.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 38,
-                                  "program": "union_types_merging.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -2032,6 +1860,178 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A1",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 16,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 18,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 16,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 18,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A2",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 21,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 23,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 21,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 23,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A3",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 26,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 28,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 26,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 28,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A4",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 31,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 33,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 31,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 33,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A5",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 36,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 38,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 36,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 38,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 15,
+                                "program": "union_types_merging.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 38,
+                                "program": "union_types_merging.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -2041,7 +2041,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 13,
+                              "column": 38,
                               "program": "union_types_merging.ets"
                             }
                           }
@@ -2069,178 +2069,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "union2",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B5",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 16,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 18,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 16,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 18,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B4",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 21,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 23,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 21,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 23,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B3",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 26,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 28,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 26,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 28,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B2",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 31,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 33,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 31,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 33,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B1",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 36,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 38,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 36,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 38,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 15,
-                                  "program": "union_types_merging.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 38,
-                                  "program": "union_types_merging.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -2254,6 +2082,178 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B5",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 16,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 18,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 16,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 18,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B4",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 21,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 23,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 21,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 23,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B3",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 26,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 28,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 26,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 28,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B2",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 31,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 33,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 31,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 33,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B1",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 36,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 38,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 36,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 38,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 15,
+                                "program": "union_types_merging.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 38,
+                                "program": "union_types_merging.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -2263,7 +2263,7 @@
                             },
                             "end": {
                               "line": 18,
-                              "column": 13,
+                              "column": 38,
                               "program": "union_types_merging.ets"
                             }
                           }
@@ -2291,333 +2291,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "union3",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A1",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 16,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 18,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 16,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 18,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B5",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 21,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 23,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 21,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 23,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A2",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 26,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 28,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 26,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 28,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B4",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 31,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 33,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 31,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 33,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A3",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 36,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 38,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 36,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 38,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B3",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 41,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 43,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 41,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 43,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A4",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 46,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 48,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 46,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 48,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B2",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 51,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 53,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 51,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 53,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A5",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 56,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 58,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 56,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 58,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B1",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 61,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 63,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 19,
-                                      "column": 61,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 19,
-                                      "column": 63,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 15,
-                                  "program": "union_types_merging.ets"
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 63,
-                                  "program": "union_types_merging.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -2631,6 +2304,333 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A1",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 16,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 18,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 16,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 18,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B5",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 21,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 23,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 21,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 23,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A2",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 26,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 28,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 26,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 28,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B4",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 31,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 33,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 31,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 33,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A3",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 36,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 38,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 36,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 38,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B3",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 41,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 43,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 41,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 43,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A4",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 46,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 48,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 46,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 48,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B2",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 51,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 53,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 51,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 53,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A5",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 56,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 58,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 56,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 58,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B1",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 61,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 63,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 61,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 63,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 15,
+                                "program": "union_types_merging.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 63,
+                                "program": "union_types_merging.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -2640,7 +2640,7 @@
                             },
                             "end": {
                               "line": 19,
-                              "column": 13,
+                              "column": 63,
                               "program": "union_types_merging.ets"
                             }
                           }
@@ -2668,349 +2668,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "union4",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A1",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 16,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 18,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 16,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 18,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B5",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 21,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 23,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 21,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 23,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A2",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 26,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 28,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 26,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 28,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B4",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 31,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 33,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 31,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 33,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A3",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 36,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 38,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 36,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 38,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 41,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 47,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B3",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 50,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 52,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 50,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 52,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A4",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 55,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 57,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 55,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 57,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B2",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 60,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 62,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 60,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 62,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A5",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 65,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 67,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 65,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 67,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B1",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 70,
-                                        "program": "union_types_merging.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 72,
-                                        "program": "union_types_merging.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 70,
-                                      "program": "union_types_merging.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 72,
-                                      "program": "union_types_merging.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 15,
-                                  "program": "union_types_merging.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 72,
-                                  "program": "union_types_merging.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -3024,6 +2681,349 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A1",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 16,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 18,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 16,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 18,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B5",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 21,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 23,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 21,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 23,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A2",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 26,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 28,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 26,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 28,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B4",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 31,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 33,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 31,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 33,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A3",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 36,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 38,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 36,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 38,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "BuiltinType",
+                                "name": "object",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 41,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 47,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B3",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 50,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 52,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 50,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 52,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A4",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 55,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 57,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 55,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 57,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B2",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 60,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 62,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 60,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 62,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A5",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 65,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 67,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 65,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 67,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B1",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 70,
+                                      "program": "union_types_merging.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 72,
+                                      "program": "union_types_merging.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 70,
+                                    "program": "union_types_merging.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 72,
+                                    "program": "union_types_merging.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 15,
+                                "program": "union_types_merging.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 72,
+                                "program": "union_types_merging.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -3033,7 +3033,7 @@
                             },
                             "end": {
                               "line": 20,
-                              "column": 13,
+                              "column": 72,
                               "program": "union_types_merging.ets"
                             }
                           }
@@ -3585,8 +3585,8 @@
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 39,
+            "column": 23,
             "program": "union_types_merging.ets"
           }
         }
@@ -3598,8 +3598,8 @@
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 39,
+          "column": 23,
           "program": "union_types_merging.ets"
         }
       }

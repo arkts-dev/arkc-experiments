@@ -16,7 +16,7 @@
 interface IBase { foo () {} }
 interface I1 extends IBase { foo () {}}
 interface I2 extends IBase {}
-class C implements I1,I2 /* @@ label */{}
+class /* @@ label */C implements I1,I2 {}
 
 function main() {
     let c = new C;

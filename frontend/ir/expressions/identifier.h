@@ -30,10 +30,10 @@ namespace ark::es2panda::ir {
 // participates in expression evaluation, data flow and closure capture.
 enum class IdentifierRole : uint8_t { BINDING, VALUE, TYPE_NAME, ANNOTATION_NAME, SELECTOR, IMPORT_EXPORT, LABEL };
 
-class Identifier final : public AnnotatedExpression {
+class Identifier final : public Expression {
 private:
     struct Tag final {};
-    using LookupField = TypeField::NextField<uint64_t, 1U>;
+    using LookupField = ConditionField::NextField<uint64_t, 1U>;
 
 public:
     NO_COPY_SEMANTIC(Identifier);
@@ -44,8 +44,7 @@ public:
 
     explicit Identifier(ArenaAllocator *const allocator);
     explicit Identifier(util::StringView name, ArenaAllocator *allocator, Lookup lookup = Lookup::LEXICAL);
-    explicit Identifier(util::StringView const name, TypeNode *const typeAnnotation, ArenaAllocator *const allocator);
-    explicit Identifier(Tag tag, Identifier const &other, ArenaAllocator *allocator);
+    explicit Identifier(Tag tag, Identifier const &other);
 
     [[nodiscard]] Lookup LookupOrigin() const noexcept
     {
@@ -88,8 +87,8 @@ public:
 
     [[nodiscard]] Identifier *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
-    void TransformChildren(const NodeTransformer &cb) override;
-    void Iterate(const NodeTraverser &cb) const override;
+    void TransformChildren(const NodeTransformer &) override {}
+    void Iterate(const NodeTraverser &) const override {}
     void Dump(ir::AstDumper *dumper) const override;
     void Dump(ir::SrcDumper *dumper) const override;
 

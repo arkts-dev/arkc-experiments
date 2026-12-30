@@ -156,7 +156,6 @@ private:
 
     void LogIfPrivateIdent(ClassElementDescriptor *desc, const diagnostic::DiagnosticKind &diagnostic,
                            const util::DiagnosticMessageParams &diagnosticParams = {});
-    ir::VariableDeclaratorFlag GetFlag(VariableParsingFlags flags);
 
     void ValidateAccessor(ExpressionParseFlags flags);
     ir::Property *ParseShorthandProperty(const lexer::LexerPosition *startPos);
@@ -184,8 +183,6 @@ private:
     // StatementParser.Cpp
 
     void CheckLabelledFunction(const ir::Statement *node);
-    bool ParseDirective(ArenaVector<ir::Statement *> *statements);
-    void ParseDirectivePrologue(ArenaVector<ir::Statement *> *statements);
     ir::BlockStatement *ParseFunctionBody();
     std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> ParseIsForInOf(
         ir::Expression *leftNode, ExpressionParseFlags exprFlags);
@@ -424,7 +421,7 @@ private:
     bool StartsNamedDeclaration(lexer::TokenType introducer);
     bool ConsumeReadonlyTypeModifier(TypeAnnotationParsingOptions options);
 
-    ParserStatus ValidateArrowParameter(ir::Expression *expr);
+    void ValidateArrowParameter(ir::Expression *expr);
 
     std::tuple<ir::Expression *, ir::TSTypeParameterInstantiation *> ParseSuperClass();
     bool ParseHeritageSeparator(lexer::SourcePosition const &elementStart);
@@ -460,9 +457,6 @@ private:
     }
 
 private:
-    ParserStatus ValidateArrowParameterAssignment(ir::AssignmentExpression *assignmentExpr);
-    ParserStatus ValidateArrowParameterArray(ir::ArrayExpression *arrayPattern);
-    ParserStatus ValidateArrowParameterObject(ir::ObjectExpression *objectPattern);
 
 public:
     Program *GetGlobalProgram() const;
@@ -558,7 +552,6 @@ private:
     std::tuple<bool, ir::BlockStatement *, lexer::SourcePosition, bool> ParseFunctionBody(
         const ArenaVector<ir::Expression *> &params, ParserStatus newStatus, ParserStatus contextStatus);
     ir::TypeNode *ParseFunctionReturnType(ParserStatus status);
-    ir::Expression *CreateParameterThis(ir::TypeNode *typeAnnotation);
     ir::TypeNode *ConvertToOptionalUnionType(ir::TypeNode *typeAnno);
     void ValidateFieldModifiers(ir::ModifierFlags modifiers, bool optionalField, ir::Expression *initializer,
                                 lexer::SourcePosition pos);
@@ -607,22 +600,17 @@ private:
     ir::Expression *ParseVariableDeclaratorKey(VariableParsingFlags flags);
     ir::Statement *ParseAnnotationsInStatement(StatementParsingFlags flags);
     ir::Statement *FinishInitModuleStatement(ir::ExpressionStatement *statement);
-    ir::VariableDeclarator *ParseVariableDeclarator(ir::Expression *init, lexer::SourcePosition startLoc,
-                                                    VariableParsingFlags flags);
-    ir::VariableDeclarator *ParseVariableDeclaratorInitializer(ir::Expression *init, VariableParsingFlags flags,
-                                                               const lexer::SourcePosition &startLoc);
+    void CheckVariableWithoutInitializer(const ir::Expression *binding, const ir::TypeNode *type,
+                                         VariableParsingFlags flags);
     void LookForOptionalMethod(char32_t &nextCp);
     ir::AstNode *ParseTypeLiteralOrInterfaceMember();
     ir::AstNode *ParseAnnotationsInInterfaceBody();
     void ParseNamespaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, bool isReExport = false);
-    ir::Expression *ParseFunctionParameterExpression(ir::AnnotatedExpression *paramIdent, bool isOptional);
-    std::pair<ir::Expression *, std::string> TypeAnnotationValue(ir::TypeNode *typeAnnotation);
-    ir::ParameterExpression *ParseFunctionParameterTail(ir::AnnotatedExpression *paramIdent, bool defaultUndefined);
+    ir::Expression *ParseParameterInitializer();
     ir::Expression *ParseFunctionParameterAnnotations();
     ir::Expression *ParseFunctionParameter();
     ir::ThisExpression *ParseThisExpression();
     ir::Expression *ParseFunctionReceiver();
-    ir::AnnotatedExpression *ParseParameterName();
     ir::Expression *ResolveArgumentUnaryExpr(ExpressionParseFlags flags);
     ir::Expression *CreateUnaryExpressionFromArgument(ir::Expression *argument, lexer::TokenType operatorType,
                                                       char32_t beginningChar);

@@ -181,29 +181,29 @@
                           "id": {
                             "type": "Identifier",
                             "name": "expected",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [],
-                              "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 26,
-                                    "program": "lambda_infer_type.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 30,
-                                    "program": "lambda_infer_type.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "lambda_infer_type.ets"
                               },
+                              "end": {
+                                "line": 18,
+                                "column": 17,
+                                "program": "lambda_infer_type.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [],
+                            "returnType": {
+                              "type": "BuiltinType",
+                              "name": "void",
                               "loc": {
                                 "start": {
                                   "line": 18,
-                                  "column": 20,
+                                  "column": 26,
                                   "program": "lambda_infer_type.ets"
                                 },
                                 "end": {
@@ -216,12 +216,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 9,
+                                "column": 20,
                                 "program": "lambda_infer_type.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 17,
+                                "column": 30,
                                 "program": "lambda_infer_type.ets"
                               }
                             }
@@ -332,7 +332,7 @@
             "program": "lambda_infer_type.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "lambda_infer_type.ets"
           }
@@ -345,7 +345,7 @@
           "program": "lambda_infer_type.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "lambda_infer_type.ets"
         }

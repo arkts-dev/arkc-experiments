@@ -23,5 +23,5 @@ class extendA extends A{
 
 }
 
-/* @@? 19:22 Error Semantic error ESE0188: 'A' must implement the getter for property 'X' from 'AA'. */
-/* @@? 22:24 Error Semantic error ESE0188: 'extendA' must implement the getter for property 'X' from 'AA'. */
+/* @@? 19:7 Error Semantic error ESE0188: 'A' must implement the getter for property 'X' from 'AA'. */
+/* @@? 22:7 Error Semantic error ESE0188: 'extendA' must implement the getter for property 'X' from 'AA'. */

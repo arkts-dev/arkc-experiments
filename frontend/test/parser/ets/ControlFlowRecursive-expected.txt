@@ -285,26 +285,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "m",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 21,
-                            "column": 25,
-                            "program": "ControlFlowRecursive.ets"
-                          },
-                          "end": {
-                            "line": 21,
-                            "column": 28,
-                            "program": "ControlFlowRecursive.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 21,
                           "column": 22,
+                          "program": "ControlFlowRecursive.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 23,
+                          "program": "ControlFlowRecursive.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 25,
                           "program": "ControlFlowRecursive.ets"
                         },
                         "end": {
@@ -332,26 +332,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "n",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 21,
-                            "column": 33,
-                            "program": "ControlFlowRecursive.ets"
-                          },
-                          "end": {
-                            "line": 21,
-                            "column": 36,
-                            "program": "ControlFlowRecursive.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 21,
                           "column": 30,
+                          "program": "ControlFlowRecursive.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 31,
+                          "program": "ControlFlowRecursive.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 33,
                           "program": "ControlFlowRecursive.ets"
                         },
                         "end": {
@@ -1132,26 +1132,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "n",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 31,
-                            "column": 25,
-                            "program": "ControlFlowRecursive.ets"
-                          },
-                          "end": {
-                            "line": 31,
-                            "column": 28,
-                            "program": "ControlFlowRecursive.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 31,
                           "column": 22,
+                          "program": "ControlFlowRecursive.ets"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 23,
+                          "program": "ControlFlowRecursive.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 25,
                           "program": "ControlFlowRecursive.ets"
                         },
                         "end": {
@@ -1673,26 +1673,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 38,
-                            "column": 25,
-                            "program": "ControlFlowRecursive.ets"
-                          },
-                          "end": {
-                            "line": 38,
-                            "column": 28,
-                            "program": "ControlFlowRecursive.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 38,
                           "column": 22,
+                          "program": "ControlFlowRecursive.ets"
+                        },
+                        "end": {
+                          "line": 38,
+                          "column": 23,
+                          "program": "ControlFlowRecursive.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 38,
+                          "column": 25,
                           "program": "ControlFlowRecursive.ets"
                         },
                         "end": {
@@ -1720,26 +1720,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "y",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 38,
-                            "column": 33,
-                            "program": "ControlFlowRecursive.ets"
-                          },
-                          "end": {
-                            "line": 38,
-                            "column": 36,
-                            "program": "ControlFlowRecursive.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 38,
                           "column": 30,
+                          "program": "ControlFlowRecursive.ets"
+                        },
+                        "end": {
+                          "line": 38,
+                          "column": 31,
+                          "program": "ControlFlowRecursive.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 38,
+                          "column": 33,
                           "program": "ControlFlowRecursive.ets"
                         },
                         "end": {
@@ -1767,26 +1767,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "z",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 38,
-                            "column": 41,
-                            "program": "ControlFlowRecursive.ets"
-                          },
-                          "end": {
-                            "line": 38,
-                            "column": 44,
-                            "program": "ControlFlowRecursive.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 38,
                           "column": 38,
+                          "program": "ControlFlowRecursive.ets"
+                        },
+                        "end": {
+                          "line": 38,
+                          "column": 39,
+                          "program": "ControlFlowRecursive.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 38,
+                          "column": 41,
                           "program": "ControlFlowRecursive.ets"
                         },
                         "end": {
@@ -2592,22 +2592,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "result",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 46,
-                                  "column": 17,
-                                  "program": "ControlFlowRecursive.ets"
-                                },
-                                "end": {
-                                  "line": 46,
-                                  "column": 20,
-                                  "program": "ControlFlowRecursive.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 46,
@@ -2617,6 +2601,22 @@
                               "end": {
                                 "line": 46,
                                 "column": 15,
+                                "program": "ControlFlowRecursive.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 46,
+                                "column": 17,
+                                "program": "ControlFlowRecursive.ets"
+                              },
+                              "end": {
+                                "line": 46,
+                                "column": 20,
                                 "program": "ControlFlowRecursive.ets"
                               }
                             }
@@ -2675,22 +2675,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "j",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 47,
-                                    "column": 17,
-                                    "program": "ControlFlowRecursive.ets"
-                                  },
-                                  "end": {
-                                    "line": 47,
-                                    "column": 20,
-                                    "program": "ControlFlowRecursive.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 47,
@@ -2700,6 +2684,22 @@
                                 "end": {
                                   "line": 47,
                                   "column": 15,
+                                  "program": "ControlFlowRecursive.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 47,
+                                  "column": 17,
+                                  "program": "ControlFlowRecursive.ets"
+                                },
+                                "end": {
+                                  "line": 47,
+                                  "column": 20,
                                   "program": "ControlFlowRecursive.ets"
                                 }
                               }
@@ -3863,14 +3863,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 36,
+                "program": "ControlFlowRecursive.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 36,
+                "program": "ControlFlowRecursive.ets"
               }
             }
           }
@@ -3878,7 +3878,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 35,
+            "column": 14,
             "program": "ControlFlowRecursive.ets"
           },
           "end": {
@@ -4132,7 +4132,7 @@
             "program": "ControlFlowRecursive.ets"
           },
           "end": {
-            "line": 1,
+            "line": 60,
             "column": 1,
             "program": "ControlFlowRecursive.ets"
           }
@@ -4145,7 +4145,7 @@
           "program": "ControlFlowRecursive.ets"
         },
         "end": {
-          "line": 1,
+          "line": 60,
           "column": 1,
           "program": "ControlFlowRecursive.ets"
         }

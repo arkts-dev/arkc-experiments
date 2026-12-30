@@ -75,29 +75,29 @@
                     "name": {
                       "type": "Identifier",
                       "name": "fn",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "int",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 30,
-                              "program": "FunctionInSwitch.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 33,
-                              "program": "FunctionInSwitch.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 20,
+                          "program": "FunctionInSwitch.ets"
                         },
+                        "end": {
+                          "line": 16,
+                          "column": 22,
+                          "program": "FunctionInSwitch.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 16,
-                            "column": 24,
+                            "column": 30,
                             "program": "FunctionInSwitch.ets"
                           },
                           "end": {
@@ -110,7 +110,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 20,
+                          "column": 24,
                           "program": "FunctionInSwitch.ets"
                         },
                         "end": {
@@ -307,29 +307,29 @@
                     "name": {
                       "type": "Identifier",
                       "name": "fn",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "void",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 31,
-                              "program": "FunctionInSwitch.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 35,
-                              "program": "FunctionInSwitch.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 21,
+                          "program": "FunctionInSwitch.ets"
                         },
+                        "end": {
+                          "line": 20,
+                          "column": 23,
+                          "program": "FunctionInSwitch.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 20,
-                            "column": 25,
+                            "column": 31,
                             "program": "FunctionInSwitch.ets"
                           },
                           "end": {
@@ -342,7 +342,7 @@
                       "loc": {
                         "start": {
                           "line": 20,
-                          "column": 21,
+                          "column": 25,
                           "program": "FunctionInSwitch.ets"
                         },
                         "end": {
@@ -1143,7 +1143,7 @@
             "program": "FunctionInSwitch.ets"
           },
           "end": {
-            "line": 1,
+            "line": 36,
             "column": 1,
             "program": "FunctionInSwitch.ets"
           }
@@ -1156,7 +1156,7 @@
           "program": "FunctionInSwitch.ets"
         },
         "end": {
-          "line": 1,
+          "line": 36,
           "column": 1,
           "program": "FunctionInSwitch.ets"
         }

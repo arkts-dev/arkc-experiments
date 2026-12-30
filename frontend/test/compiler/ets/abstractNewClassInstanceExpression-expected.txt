@@ -217,14 +217,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 19,
+                "program": "abstractNewClassInstanceExpression.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 19,
+                "program": "abstractNewClassInstanceExpression.ets"
               }
             }
           }
@@ -232,7 +232,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 18,
+            "column": 16,
             "program": "abstractNewClassInstanceExpression.ets"
           },
           "end": {
@@ -368,14 +368,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 10,
+                "program": "abstractNewClassInstanceExpression.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 10,
+                "program": "abstractNewClassInstanceExpression.ets"
               }
             }
           }
@@ -383,7 +383,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 9,
+            "column": 7,
             "program": "abstractNewClassInstanceExpression.ets"
           },
           "end": {
@@ -754,14 +754,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 24,
+                "column": 10,
+                "program": "abstractNewClassInstanceExpression.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 24,
+                "column": 10,
+                "program": "abstractNewClassInstanceExpression.ets"
               }
             }
           }
@@ -769,7 +769,7 @@
         "loc": {
           "start": {
             "line": 24,
-            "column": 9,
+            "column": 7,
             "program": "abstractNewClassInstanceExpression.ets"
           },
           "end": {
@@ -836,7 +836,7 @@
             "program": "abstractNewClassInstanceExpression.ets"
           },
           "end": {
-            "line": 1,
+            "line": 36,
             "column": 1,
             "program": "abstractNewClassInstanceExpression.ets"
           }
@@ -849,7 +849,7 @@
           "program": "abstractNewClassInstanceExpression.ets"
         },
         "end": {
-          "line": 1,
+          "line": 36,
           "column": 1,
           "program": "abstractNewClassInstanceExpression.ets"
         }

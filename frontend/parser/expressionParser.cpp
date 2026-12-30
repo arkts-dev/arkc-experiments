@@ -140,15 +140,6 @@ static bool ValidateLiteral(Parser *parser, ir::Expression *expr)
     if (!expr->IsObjectExpression() && !expr->IsArrayExpression()) {
         return true;
     }
-    auto *literal = expr->AsAnnotatedExpression();
-    if (expr->IsObjectExpression() ? expr->AsObjectExpression()->IsOptional() : expr->AsArrayExpression()->IsOptional()) {
-        parser->LogError(diagnostic::UNEXPECTED_QUESTION_MARK, {}, expr->Start());
-        return false;
-    }
-    if (literal->TypeAnnotation() != nullptr) {
-        parser->LogError(diagnostic::UNEXPECTED_TOKEN, {}, literal->TypeAnnotation()->Start());
-        return false;
-    }
     return expr->IsObjectExpression() ? ValidateObject(parser, expr->AsObjectExpression())
                                       : ValidateArray(parser, expr->AsArrayExpression());
 }
@@ -236,8 +227,6 @@ ir::ArrowFunctionExpression *Parser::ParseArrowFunctionExpressionBody(ArrowFunct
                                                                       ir::TSTypeParameterDeclaration *typeParamDecl,
                                                                       ir::TypeNode *returnTypeAnnotation)
 {
-    context_.Status() |= desc->newStatus;
-
     ir::ScriptFunction *funcNode {};
 
     ir::AstNode *body = nullptr;
@@ -280,11 +269,10 @@ ir::ArrowFunctionExpression *Parser::ParseArrowFunctionExpressionBody(ArrowFunct
 
 ArrowFunctionDescriptor Parser::ConvertToArrowParameter(ir::Expression *expr)
 {
-    auto arrowStatus = ParserStatus::NO_OPTS;
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
 
     if (expr == nullptr) {
-        return ArrowFunctionDescriptor {std::move(params), lexer_->GetToken().Start(), arrowStatus};
+        return ArrowFunctionDescriptor {std::move(params), lexer_->GetToken().Start()};
     }
 
     switch (expr->Type()) {
@@ -293,7 +281,7 @@ ArrowFunctionDescriptor Parser::ConvertToArrowParameter(ir::Expression *expr)
         case ir::AstNodeType::OBJECT_EXPRESSION:
         case ir::AstNodeType::ASSIGNMENT_EXPRESSION:
         case ir::AstNodeType::ARRAY_EXPRESSION: {
-            arrowStatus |= ValidateArrowParameter(expr);
+            ValidateArrowParameter(expr);
 
             params.push_back(expr);
             break;
@@ -302,7 +290,7 @@ ArrowFunctionDescriptor Parser::ConvertToArrowParameter(ir::Expression *expr)
             auto &sequence = expr->AsSequenceExpression()->Sequence();
 
             for (auto *it : sequence) {
-                arrowStatus |= ValidateArrowParameter(it);
+                ValidateArrowParameter(it);
             }
 
             params.swap(sequence);
@@ -313,7 +301,7 @@ ArrowFunctionDescriptor Parser::ConvertToArrowParameter(ir::Expression *expr)
         }
     }
 
-    return ArrowFunctionDescriptor {std::move(params), expr->Start(), arrowStatus};
+    return ArrowFunctionDescriptor {std::move(params), expr->Start()};
 }
 
 ir::ArrowFunctionExpression *Parser::ParseArrowFunctionExpression(ir::Expression *expr)
@@ -362,13 +350,7 @@ void Parser::ValidateGroupedExpression(ir::Expression *lhsExpression)
 void Parser::ValidateParenthesizedExpression(ir::Expression *lhsExpression)
 {
     switch (lhsExpression->Type()) {
-        case ir::AstNodeType::IDENTIFIER: {
-            auto *ident = lhsExpression->AsIdentifier();
-            if (ident->TypeAnnotation() != nullptr) {
-                LogError(diagnostic::UNEXPECTED_TOKEN, {}, ident->TypeAnnotation()->Start());
-            }
-            break;
-        }
+        case ir::AstNodeType::IDENTIFIER:
         case ir::AstNodeType::MEMBER_EXPRESSION:
             break;
         case ir::AstNodeType::ARRAY_EXPRESSION:
@@ -841,8 +823,8 @@ ir::CallExpression *Parser::ParseCallExpression(ir::Expression *callee, bool isO
             LogError(diagnostic::AMBIGUOUS_TRAILING_BLOCK);
         } else {
             ArrowFunctionContext context(this, false);
-            ArrowFunctionDescriptor descriptor {
-                ArenaVector<ir::Expression *>(Allocator()->Adapter()), lexer_->GetToken().Start(), ParserStatus::NO_OPTS};
+            ArrowFunctionDescriptor descriptor {ArenaVector<ir::Expression *>(Allocator()->Adapter()),
+                                                lexer_->GetToken().Start()};
             auto *lambda = ParseArrowFunctionExpressionBody(&context, &descriptor, nullptr, nullptr);
             callExpr->SetTrailingLambda(lambda);
             callExpr->SetEnd(lambda->End());

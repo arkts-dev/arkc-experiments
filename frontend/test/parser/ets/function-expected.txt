@@ -75,24 +75,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "name",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "String",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 21,
-                              "program": "function.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 27,
-                              "program": "function.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 15,
+                          "program": "function.ets"
                         },
+                        "end": {
+                          "line": 17,
+                          "column": 19,
+                          "program": "function.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "String",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -109,7 +109,7 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 15,
+                          "column": 21,
                           "program": "function.ets"
                         },
                         "end": {
@@ -291,24 +291,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "name",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "String",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 21,
-                                  "program": "function.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 27,
-                                  "program": "function.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 15,
+                              "program": "function.ets"
                             },
+                            "end": {
+                              "line": 21,
+                              "column": 19,
+                              "program": "function.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "String",
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -325,7 +325,7 @@
                           "loc": {
                             "start": {
                               "line": 21,
-                              "column": 15,
+                              "column": 21,
                               "program": "function.ets"
                             },
                             "end": {
@@ -353,24 +353,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "value",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "String",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 36,
-                                  "program": "function.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 42,
-                                  "program": "function.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 29,
+                              "program": "function.ets"
                             },
+                            "end": {
+                              "line": 21,
+                              "column": 34,
+                              "program": "function.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "String",
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -387,7 +387,7 @@
                           "loc": {
                             "start": {
                               "line": 21,
-                              "column": 29,
+                              "column": 36,
                               "program": "function.ets"
                             },
                             "end": {
@@ -567,24 +567,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "map",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Object",
-                              "loc": {
-                                "start": {
-                                  "line": 25,
-                                  "column": 20,
-                                  "program": "function.ets"
-                                },
-                                "end": {
-                                  "line": 25,
-                                  "column": 26,
-                                  "program": "function.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 15,
+                              "program": "function.ets"
                             },
+                            "end": {
+                              "line": 25,
+                              "column": 18,
+                              "program": "function.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Object",
                             "loc": {
                               "start": {
                                 "line": 25,
@@ -601,7 +601,7 @@
                           "loc": {
                             "start": {
                               "line": 25,
-                              "column": 15,
+                              "column": 20,
                               "program": "function.ets"
                             },
                             "end": {
@@ -781,24 +781,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "nameOrMap",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Object",
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 26,
-                                  "program": "function.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 32,
-                                  "program": "function.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 15,
+                              "program": "function.ets"
                             },
+                            "end": {
+                              "line": 29,
+                              "column": 24,
+                              "program": "function.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Object",
                             "loc": {
                               "start": {
                                 "line": 29,
@@ -815,7 +815,7 @@
                           "loc": {
                             "start": {
                               "line": 29,
-                              "column": 15,
+                              "column": 26,
                               "program": "function.ets"
                             },
                             "end": {
@@ -843,24 +843,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "value",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "String",
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 41,
-                                  "program": "function.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 47,
-                                  "program": "function.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 34,
+                              "program": "function.ets"
                             },
+                            "end": {
+                              "line": 29,
+                              "column": 39,
+                              "program": "function.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "String",
                             "loc": {
                               "start": {
                                 "line": 29,
@@ -877,7 +877,7 @@
                           "loc": {
                             "start": {
                               "line": 29,
-                              "column": 34,
+                              "column": 41,
                               "program": "function.ets"
                             },
                             "end": {
@@ -1097,26 +1097,26 @@
                   "name": {
                     "type": "Identifier",
                     "name": "i",
-                    "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
-                      "loc": {
-                        "start": {
-                          "line": 34,
-                          "column": 18,
-                          "program": "function.ets"
-                        },
-                        "end": {
-                          "line": 34,
-                          "column": 21,
-                          "program": "function.ets"
-                        }
-                      }
-                    },
                     "loc": {
                       "start": {
                         "line": 34,
                         "column": 15,
+                        "program": "function.ets"
+                      },
+                      "end": {
+                        "line": 34,
+                        "column": 16,
+                        "program": "function.ets"
+                      }
+                    }
+                  },
+                  "typeAnnotation": {
+                    "type": "BuiltinType",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 34,
+                        "column": 18,
                         "program": "function.ets"
                       },
                       "end": {
@@ -1206,7 +1206,7 @@
             "program": "function.ets"
           },
           "end": {
-            "line": 1,
+            "line": 37,
             "column": 1,
             "program": "function.ets"
           }
@@ -1219,7 +1219,7 @@
           "program": "function.ets"
         },
         "end": {
-          "line": 1,
+          "line": 37,
           "column": 1,
           "program": "function.ets"
         }

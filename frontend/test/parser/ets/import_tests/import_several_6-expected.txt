@@ -450,7 +450,7 @@
             "program": "import_several_6.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "import_several_6.ets"
           }
@@ -463,7 +463,7 @@
           "program": "import_several_6.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "import_several_6.ets"
         }

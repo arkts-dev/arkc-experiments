@@ -1368,26 +1368,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 22,
-                            "column": 24,
-                            "program": "MathCordic.ets"
-                          },
-                          "end": {
-                            "line": 22,
-                            "column": 30,
-                            "program": "MathCordic.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 22,
                           "column": 20,
+                          "program": "MathCordic.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 21,
+                          "program": "MathCordic.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 24,
                           "program": "MathCordic.ets"
                         },
                         "end": {
@@ -1599,26 +1599,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 26,
-                            "column": 24,
-                            "program": "MathCordic.ets"
-                          },
-                          "end": {
-                            "line": 26,
-                            "column": 30,
-                            "program": "MathCordic.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 26,
                           "column": 20,
+                          "program": "MathCordic.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 21,
+                          "program": "MathCordic.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 24,
                           "program": "MathCordic.ets"
                         },
                         "end": {
@@ -1830,26 +1830,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 30,
-                            "column": 27,
-                            "program": "MathCordic.ets"
-                          },
-                          "end": {
-                            "line": 30,
-                            "column": 33,
-                            "program": "MathCordic.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 30,
                           "column": 23,
+                          "program": "MathCordic.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 24,
+                          "program": "MathCordic.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 27,
                           "program": "MathCordic.ets"
                         },
                         "end": {
@@ -2061,26 +2061,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "target",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 34,
-                            "column": 34,
-                            "program": "MathCordic.ets"
-                          },
-                          "end": {
-                            "line": 34,
-                            "column": 40,
-                            "program": "MathCordic.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 34,
                           "column": 25,
+                          "program": "MathCordic.ets"
+                        },
+                        "end": {
+                          "line": 34,
+                          "column": 31,
+                          "program": "MathCordic.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 34,
+                          "column": 34,
                           "program": "MathCordic.ets"
                         },
                         "end": {
@@ -2131,22 +2131,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "x",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 35,
-                                  "column": 17,
-                                  "program": "MathCordic.ets"
-                                },
-                                "end": {
-                                  "line": 35,
-                                  "column": 23,
-                                  "program": "MathCordic.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 35,
@@ -2160,6 +2144,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 17,
+                                "program": "MathCordic.ets"
+                              },
+                              "end": {
+                                "line": 35,
+                                "column": 23,
+                                "program": "MathCordic.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -2169,7 +2169,7 @@
                             },
                             "end": {
                               "line": 35,
-                              "column": 14,
+                              "column": 23,
                               "program": "MathCordic.ets"
                             }
                           }
@@ -2197,22 +2197,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "y",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 36,
-                                  "column": 17,
-                                  "program": "MathCordic.ets"
-                                },
-                                "end": {
-                                  "line": 36,
-                                  "column": 23,
-                                  "program": "MathCordic.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 36,
@@ -2226,6 +2210,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 36,
+                                "column": 17,
+                                "program": "MathCordic.ets"
+                              },
+                              "end": {
+                                "line": 36,
+                                "column": 23,
+                                "program": "MathCordic.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -2235,7 +2235,7 @@
                             },
                             "end": {
                               "line": 36,
-                              "column": 14,
+                              "column": 23,
                               "program": "MathCordic.ets"
                             }
                           }
@@ -2263,22 +2263,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "targetAngle",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 37,
-                                  "column": 27,
-                                  "program": "MathCordic.ets"
-                                },
-                                "end": {
-                                  "line": 37,
-                                  "column": 33,
-                                  "program": "MathCordic.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 37,
@@ -2288,6 +2272,22 @@
                               "end": {
                                 "line": 37,
                                 "column": 24,
+                                "program": "MathCordic.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 37,
+                                "column": 27,
+                                "program": "MathCordic.ets"
+                              },
+                              "end": {
+                                "line": 37,
+                                "column": 33,
                                 "program": "MathCordic.ets"
                               }
                             }
@@ -2411,22 +2411,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "currAngle",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 38,
-                                  "column": 25,
-                                  "program": "MathCordic.ets"
-                                },
-                                "end": {
-                                  "line": 38,
-                                  "column": 31,
-                                  "program": "MathCordic.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 38,
@@ -2436,6 +2420,22 @@
                               "end": {
                                 "line": 38,
                                 "column": 22,
+                                "program": "MathCordic.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 38,
+                                "column": 25,
+                                "program": "MathCordic.ets"
+                              },
+                              "end": {
+                                "line": 38,
+                                "column": 31,
                                 "program": "MathCordic.ets"
                               }
                             }
@@ -2492,22 +2492,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "step",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 39,
-                                  "column": 20,
-                                  "program": "MathCordic.ets"
-                                },
-                                "end": {
-                                  "line": 39,
-                                  "column": 23,
-                                  "program": "MathCordic.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 39,
@@ -2521,6 +2505,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 20,
+                                "program": "MathCordic.ets"
+                              },
+                              "end": {
+                                "line": 39,
+                                "column": 23,
+                                "program": "MathCordic.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -2530,7 +2530,7 @@
                             },
                             "end": {
                               "line": 39,
-                              "column": 17,
+                              "column": 23,
                               "program": "MathCordic.ets"
                             }
                           }
@@ -3018,22 +3018,6 @@
                                 "id": {
                                   "type": "Identifier",
                                   "name": "newX",
-                                  "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "double",
-                                    "loc": {
-                                      "start": {
-                                        "line": 43,
-                                        "column": 24,
-                                        "program": "MathCordic.ets"
-                                      },
-                                      "end": {
-                                        "line": 43,
-                                        "column": 30,
-                                        "program": "MathCordic.ets"
-                                      }
-                                    }
-                                  },
                                   "loc": {
                                     "start": {
                                       "line": 43,
@@ -3047,6 +3031,22 @@
                                     }
                                   }
                                 },
+                                "typeAnnotation": {
+                                  "type": "BuiltinType",
+                                  "name": "double",
+                                  "loc": {
+                                    "start": {
+                                      "line": 43,
+                                      "column": 24,
+                                      "program": "MathCordic.ets"
+                                    },
+                                    "end": {
+                                      "line": 43,
+                                      "column": 30,
+                                      "program": "MathCordic.ets"
+                                    }
+                                  }
+                                },
                                 "init": null,
                                 "loc": {
                                   "start": {
@@ -3056,7 +3056,7 @@
                                   },
                                   "end": {
                                     "line": 43,
-                                    "column": 21,
+                                    "column": 30,
                                     "program": "MathCordic.ets"
                                   }
                                 }
@@ -4612,26 +4612,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "runs",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 60,
-                            "column": 26,
-                            "program": "MathCordic.ets"
-                          },
-                          "end": {
-                            "line": 60,
-                            "column": 29,
-                            "program": "MathCordic.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 60,
                           "column": 19,
+                          "program": "MathCordic.ets"
+                        },
+                        "end": {
+                          "line": 60,
+                          "column": 23,
+                          "program": "MathCordic.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 60,
+                          "column": 26,
                           "program": "MathCordic.ets"
                         },
                         "end": {
@@ -4682,22 +4682,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "total",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 61,
-                                  "column": 21,
-                                  "program": "MathCordic.ets"
-                                },
-                                "end": {
-                                  "line": 61,
-                                  "column": 27,
-                                  "program": "MathCordic.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 61,
@@ -4707,6 +4691,22 @@
                               "end": {
                                 "line": 61,
                                 "column": 18,
+                                "program": "MathCordic.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 61,
+                                "column": 21,
+                                "program": "MathCordic.ets"
+                              },
+                              "end": {
+                                "line": 61,
+                                "column": 27,
                                 "program": "MathCordic.ets"
                               }
                             }
@@ -4765,22 +4765,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "i",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 62,
-                                    "column": 22,
-                                    "program": "MathCordic.ets"
-                                  },
-                                  "end": {
-                                    "line": 62,
-                                    "column": 25,
-                                    "program": "MathCordic.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 62,
@@ -4790,6 +4774,22 @@
                                 "end": {
                                   "line": 62,
                                   "column": 19,
+                                  "program": "MathCordic.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 62,
+                                  "column": 22,
+                                  "program": "MathCordic.ets"
+                                },
+                                "end": {
+                                  "line": 62,
+                                  "column": 25,
                                   "program": "MathCordic.ets"
                                 }
                               }
@@ -5420,22 +5420,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "total",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 72,
-                                  "column": 21,
-                                  "program": "MathCordic.ets"
-                                },
-                                "end": {
-                                  "line": 72,
-                                  "column": 27,
-                                  "program": "MathCordic.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 72,
@@ -5445,6 +5429,22 @@
                               "end": {
                                 "line": 72,
                                 "column": 18,
+                                "program": "MathCordic.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 72,
+                                "column": 21,
+                                "program": "MathCordic.ets"
+                              },
+                              "end": {
+                                "line": 72,
+                                "column": 27,
                                 "program": "MathCordic.ets"
                               }
                             }
@@ -5900,14 +5900,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 27,
+                "program": "MathCordic.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 27,
+                "program": "MathCordic.ets"
               }
             }
           }
@@ -5915,7 +5915,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 26,
+            "column": 14,
             "program": "MathCordic.ets"
           },
           "end": {
@@ -6265,7 +6265,7 @@
             "program": "MathCordic.ets"
           },
           "end": {
-            "line": 1,
+            "line": 82,
             "column": 1,
             "program": "MathCordic.ets"
           }
@@ -6278,7 +6278,7 @@
           "program": "MathCordic.ets"
         },
         "end": {
-          "line": 1,
+          "line": 82,
           "column": 1,
           "program": "MathCordic.ets"
         }

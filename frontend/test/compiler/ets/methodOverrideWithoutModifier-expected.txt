@@ -233,14 +233,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "methodOverrideWithoutModifier.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "methodOverrideWithoutModifier.ets"
               }
             }
           }
@@ -248,7 +248,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "methodOverrideWithoutModifier.ets"
           },
           "end": {
@@ -533,14 +533,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 20,
+                "program": "methodOverrideWithoutModifier.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 20,
+                "program": "methodOverrideWithoutModifier.ets"
               }
             }
           }
@@ -548,7 +548,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 19,
+            "column": 7,
             "program": "methodOverrideWithoutModifier.ets"
           },
           "end": {
@@ -600,7 +600,7 @@
             "program": "methodOverrideWithoutModifier.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "methodOverrideWithoutModifier.ets"
           }
@@ -613,7 +613,7 @@
           "program": "methodOverrideWithoutModifier.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "methodOverrideWithoutModifier.ets"
         }

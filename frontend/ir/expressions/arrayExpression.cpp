@@ -21,18 +21,16 @@
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/srcDump.h"
-#include "ir/typeNode.h"
 
 #include <cstddef>
 
 namespace ark::es2panda::ir {
 ArrayExpression::ArrayExpression([[maybe_unused]] Tag const tag, ArrayExpression const &other,
                                  ArenaAllocator *const allocator)
-    : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator), elements_(allocator->Adapter())
+    : Expression(other), elements_(allocator->Adapter())
 {
     isDeclaration_ = other.isDeclaration_;
     trailingComma_ = other.trailingComma_;
-    optional_ = other.optional_;
 
     elements_.reserve(other.elements_.size());
     for (auto *element : other.elements_) {
@@ -107,9 +105,6 @@ void ArrayExpression::TransformChildren(const NodeTransformer &cb)
     for (auto *&element : VectorIterationGuard(elements_)) {
         element = cb(element)->AsExpression();
     }
-    if (auto *annotation = TypeAnnotation()) {
-        SetTsTypeAnnotation(cb(annotation)->AsExpression()->AsTypeNode());
-    }
 }
 
 void ArrayExpression::Iterate(const NodeTraverser &cb) const
@@ -117,18 +112,12 @@ void ArrayExpression::Iterate(const NodeTraverser &cb) const
     for (auto *it : VectorIterationGuard(elements_)) {
         cb(it);
     }
-
-    if (TypeAnnotation() != nullptr) {
-        cb(TypeAnnotation());
-    }
 }
 
 void ArrayExpression::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", Type() == AstNodeType::ARRAY_EXPRESSION ? "ArrayExpression" : "ArrayPattern"},
-                 {"elements", elements_},
-                 {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
-                 {"optional", AstDumper::Optional(optional_)}});
+                 {"elements", elements_}});
 }
 
 void ArrayExpression::Dump(ir::SrcDumper *dumper) const

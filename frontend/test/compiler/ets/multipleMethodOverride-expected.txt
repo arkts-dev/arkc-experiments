@@ -233,14 +233,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "multipleMethodOverride.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "multipleMethodOverride.ets"
               }
             }
           }
@@ -248,7 +248,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "multipleMethodOverride.ets"
           },
           "end": {
@@ -533,14 +533,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 19,
+                "program": "multipleMethodOverride.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 19,
+                "program": "multipleMethodOverride.ets"
               }
             }
           }
@@ -548,7 +548,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 18,
+            "column": 7,
             "program": "multipleMethodOverride.ets"
           },
           "end": {
@@ -714,14 +714,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 29,
+                "column": 19,
+                "program": "multipleMethodOverride.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 29,
+                "column": 19,
+                "program": "multipleMethodOverride.ets"
               }
             }
           }
@@ -729,7 +729,7 @@
         "loc": {
           "start": {
             "line": 29,
-            "column": 18,
+            "column": 7,
             "program": "multipleMethodOverride.ets"
           },
           "end": {
@@ -1014,14 +1014,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 33,
+                "column": 20,
+                "program": "multipleMethodOverride.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 33,
+                "column": 20,
+                "program": "multipleMethodOverride.ets"
               }
             }
           }
@@ -1029,7 +1029,7 @@
         "loc": {
           "start": {
             "line": 33,
-            "column": 19,
+            "column": 7,
             "program": "multipleMethodOverride.ets"
           },
           "end": {
@@ -1081,7 +1081,7 @@
             "program": "multipleMethodOverride.ets"
           },
           "end": {
-            "line": 1,
+            "line": 38,
             "column": 1,
             "program": "multipleMethodOverride.ets"
           }
@@ -1094,7 +1094,7 @@
           "program": "multipleMethodOverride.ets"
         },
         "end": {
-          "line": 1,
+          "line": 38,
           "column": 1,
           "program": "multipleMethodOverride.ets"
         }

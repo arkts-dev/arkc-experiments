@@ -114,9 +114,10 @@ void VariableDeclaration::Dump(ir::SrcDumper *dumper) const
     DumpAnnotations(dumper);
     if (Declarators().size() == 1 && Declarators().front()->Id()->IsIdentifier()) {
         auto *id = Declarators().front()->Id()->AsIdentifier();
-        if (id->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY && id->TypeAnnotation() != nullptr) {
+        auto *type = Declarators().front()->TypeAnnotation();
+        if (id->Name() == compiler::Signatures::REEXPORT_DEFAULT_ANONYMOUSLY && type != nullptr) {
             dumper->Add("export default const: ");
-            id->TypeAnnotation()->Dump(dumper);
+            type->Dump(dumper);
             dumper->Add(";");
             return;
         }

@@ -97,22 +97,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "s",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "byte",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 12,
-                                  "program": "conversions.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 16,
-                                  "program": "conversions.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -122,6 +106,22 @@
                               "end": {
                                 "line": 17,
                                 "column": 10,
+                                "program": "conversions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "byte",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 12,
+                                "program": "conversions.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 16,
                                 "program": "conversions.ets"
                               }
                             }
@@ -226,22 +226,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "d",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "char",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 12,
-                                  "program": "conversions.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 16,
-                                  "program": "conversions.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -251,6 +235,22 @@
                               "end": {
                                 "line": 18,
                                 "column": 10,
+                                "program": "conversions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "char",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 12,
+                                "program": "conversions.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 16,
                                 "program": "conversions.ets"
                               }
                             }
@@ -554,7 +554,7 @@
             "program": "conversions.ets"
           },
           "end": {
-            "line": 1,
+            "line": 24,
             "column": 1,
             "program": "conversions.ets"
           }
@@ -567,7 +567,7 @@
           "program": "conversions.ets"
         },
         "end": {
-          "line": 1,
+          "line": 24,
           "column": 1,
           "program": "conversions.ets"
         }

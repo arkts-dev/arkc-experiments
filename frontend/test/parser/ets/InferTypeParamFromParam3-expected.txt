@@ -699,14 +699,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 49,
+                "program": "InferTypeParamFromParam3.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 49,
+                "program": "InferTypeParamFromParam3.ets"
               }
             }
           }
@@ -714,7 +714,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 48,
+            "column": 13,
             "program": "InferTypeParamFromParam3.ets"
           },
           "end": {
@@ -1016,45 +1016,45 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "AInterface",
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 54,
-                              "program": "InferTypeParamFromParam3.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 64,
-                              "program": "InferTypeParamFromParam3.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 49,
+                          "program": "InferTypeParamFromParam3.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "T",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 65,
-                                    "program": "InferTypeParamFromParam3.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 66,
-                                    "program": "InferTypeParamFromParam3.ets"
-                                  }
-                                }
-                              },
+                        "end": {
+                          "line": 21,
+                          "column": 52,
+                          "program": "InferTypeParamFromParam3.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "AInterface",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 54,
+                            "program": "InferTypeParamFromParam3.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 64,
+                            "program": "InferTypeParamFromParam3.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -1068,24 +1068,24 @@
                                 }
                               }
                             },
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "U",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 68,
-                                    "program": "InferTypeParamFromParam3.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 69,
-                                    "program": "InferTypeParamFromParam3.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 65,
+                                "program": "InferTypeParamFromParam3.ets"
                               },
+                              "end": {
+                                "line": 21,
+                                "column": 66,
+                                "program": "InferTypeParamFromParam3.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "U",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -1098,25 +1098,25 @@
                                   "program": "InferTypeParamFromParam3.ets"
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 64,
-                              "program": "InferTypeParamFromParam3.ets"
                             },
-                            "end": {
-                              "line": 21,
-                              "column": 70,
-                              "program": "InferTypeParamFromParam3.ets"
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 68,
+                                "program": "InferTypeParamFromParam3.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 69,
+                                "program": "InferTypeParamFromParam3.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 21,
-                            "column": 54,
+                            "column": 64,
                             "program": "InferTypeParamFromParam3.ets"
                           },
                           "end": {
@@ -1129,7 +1129,7 @@
                       "loc": {
                         "start": {
                           "line": 21,
-                          "column": 49,
+                          "column": 54,
                           "program": "InferTypeParamFromParam3.ets"
                         },
                         "end": {
@@ -1647,14 +1647,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 59,
+                "program": "InferTypeParamFromParam3.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 59,
+                "program": "InferTypeParamFromParam3.ets"
               }
             }
           }
@@ -1662,7 +1662,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 58,
+            "column": 13,
             "program": "InferTypeParamFromParam3.ets"
           },
           "end": {
@@ -1759,45 +1759,45 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "B",
-                          "loc": {
-                            "start": {
-                              "line": 26,
-                              "column": 21,
-                              "program": "InferTypeParamFromParam3.ets"
-                            },
-                            "end": {
-                              "line": 26,
-                              "column": 22,
-                              "program": "InferTypeParamFromParam3.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 16,
+                          "program": "InferTypeParamFromParam3.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "String",
-                                "loc": {
-                                  "start": {
-                                    "line": 26,
-                                    "column": 23,
-                                    "program": "InferTypeParamFromParam3.ets"
-                                  },
-                                  "end": {
-                                    "line": 26,
-                                    "column": 29,
-                                    "program": "InferTypeParamFromParam3.ets"
-                                  }
-                                }
-                              },
+                        "end": {
+                          "line": 26,
+                          "column": 19,
+                          "program": "InferTypeParamFromParam3.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "B",
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 21,
+                            "program": "InferTypeParamFromParam3.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 22,
+                            "program": "InferTypeParamFromParam3.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "String",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -1811,24 +1811,24 @@
                                 }
                               }
                             },
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Number",
-                                "loc": {
-                                  "start": {
-                                    "line": 26,
-                                    "column": 31,
-                                    "program": "InferTypeParamFromParam3.ets"
-                                  },
-                                  "end": {
-                                    "line": 26,
-                                    "column": 37,
-                                    "program": "InferTypeParamFromParam3.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 23,
+                                "program": "InferTypeParamFromParam3.ets"
                               },
+                              "end": {
+                                "line": 26,
+                                "column": 29,
+                                "program": "InferTypeParamFromParam3.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Number",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -1841,25 +1841,25 @@
                                   "program": "InferTypeParamFromParam3.ets"
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 26,
-                              "column": 22,
-                              "program": "InferTypeParamFromParam3.ets"
                             },
-                            "end": {
-                              "line": 26,
-                              "column": 38,
-                              "program": "InferTypeParamFromParam3.ets"
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 31,
+                                "program": "InferTypeParamFromParam3.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 37,
+                                "program": "InferTypeParamFromParam3.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 26,
-                            "column": 21,
+                            "column": 22,
                             "program": "InferTypeParamFromParam3.ets"
                           },
                           "end": {
@@ -1872,7 +1872,7 @@
                       "loc": {
                         "start": {
                           "line": 26,
-                          "column": 16,
+                          "column": 21,
                           "program": "InferTypeParamFromParam3.ets"
                         },
                         "end": {
@@ -2372,7 +2372,7 @@
             "program": "InferTypeParamFromParam3.ets"
           },
           "end": {
-            "line": 1,
+            "line": 33,
             "column": 1,
             "program": "InferTypeParamFromParam3.ets"
           }
@@ -2385,7 +2385,7 @@
           "program": "InferTypeParamFromParam3.ets"
         },
         "end": {
-          "line": 1,
+          "line": 33,
           "column": 1,
           "program": "InferTypeParamFromParam3.ets"
         }

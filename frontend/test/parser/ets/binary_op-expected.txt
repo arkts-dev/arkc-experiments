@@ -5102,7 +5102,7 @@
             "program": "binary_op.ets"
           },
           "end": {
-            "line": 1,
+            "line": 78,
             "column": 1,
             "program": "binary_op.ets"
           }
@@ -5115,7 +5115,7 @@
           "program": "binary_op.ets"
         },
         "end": {
-          "line": 1,
+          "line": 78,
           "column": 1,
           "program": "binary_op.ets"
         }

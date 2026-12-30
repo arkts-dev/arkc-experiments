@@ -22,19 +22,17 @@
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/srcDump.h"
-#include "ir/typeNode.h"
 #include "objectExpression.h"
 
 namespace ark::es2panda::ir {
 ObjectExpression::ObjectExpression([[maybe_unused]] Tag const tag, ObjectExpression const &other,
                                    ArenaAllocator *const allocator)
-    : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator), properties_(allocator->Adapter())
+    : Expression(other), properties_(allocator->Adapter())
 {
     constructor_ = other.constructor_;
     mapEntries_ = other.mapEntries_;
     isDeclaration_ = other.isDeclaration_;
     trailingComma_ = other.trailingComma_;
-    optional_ = other.optional_;
 
     for (auto *property : other.properties_) {
         properties_.emplace_back(property->Clone(allocator, this)->AsExpression());
@@ -111,11 +109,6 @@ void ObjectExpression::SetDeclaration()
     isDeclaration_ = true;
 }
 
-void ObjectExpression::SetOptional(bool optional)
-{
-    optional_ = optional;
-}
-
 bool ObjectExpression::HasMethodDefinition() const noexcept
 {
     return std::any_of(properties_.cbegin(), properties_.cend(), [](Expression *expr) -> bool {
@@ -131,13 +124,6 @@ void ObjectExpression::TransformChildren(const NodeTransformer &cb)
             it = transformedNode->AsExpression();
         }
     }
-
-    if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformedNode);
-            SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
-        }
-    }
 }
 
 void ObjectExpression::Iterate(const NodeTraverser &cb) const
@@ -145,18 +131,12 @@ void ObjectExpression::Iterate(const NodeTraverser &cb) const
     for (auto *it : VectorIterationGuard(properties_)) {
         cb(it);
     }
-
-    if (TypeAnnotation() != nullptr) {
-        cb(TypeAnnotation());
-    }
 }
 
 void ObjectExpression::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", (Type() == AstNodeType::OBJECT_EXPRESSION) ? "ObjectExpression" : "ObjectPattern"},
-                 {"properties", properties_},
-                 {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
-                 {"optional", AstDumper::Optional(optional_)}});
+                 {"properties", properties_}});
 }
 
 void ObjectExpression::Dump(ir::SrcDumper *dumper) const

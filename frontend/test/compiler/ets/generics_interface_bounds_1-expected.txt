@@ -58,24 +58,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a0",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 13,
-                              "program": "generics_interface_bounds_1.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 14,
-                              "program": "generics_interface_bounds_1.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 9,
+                          "program": "generics_interface_bounds_1.ets"
                         },
+                        "end": {
+                          "line": 17,
+                          "column": 11,
+                          "program": "generics_interface_bounds_1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -92,7 +92,7 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 9,
+                          "column": 13,
                           "program": "generics_interface_bounds_1.ets"
                         },
                         "end": {
@@ -534,24 +534,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "my_var",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "U",
-                          "loc": {
-                            "start": {
-                              "line": 23,
-                              "column": 25,
-                              "program": "generics_interface_bounds_1.ets"
-                            },
-                            "end": {
-                              "line": 23,
-                              "column": 26,
-                              "program": "generics_interface_bounds_1.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 17,
+                          "program": "generics_interface_bounds_1.ets"
                         },
+                        "end": {
+                          "line": 23,
+                          "column": 23,
+                          "program": "generics_interface_bounds_1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "U",
                         "loc": {
                           "start": {
                             "line": 23,
@@ -568,7 +568,7 @@
                       "loc": {
                         "start": {
                           "line": 23,
-                          "column": 17,
+                          "column": 25,
                           "program": "generics_interface_bounds_1.ets"
                         },
                         "end": {
@@ -818,24 +818,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Object",
-                                "loc": {
-                                  "start": {
-                                    "line": 28,
-                                    "column": 16,
-                                    "program": "generics_interface_bounds_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 28,
-                                    "column": 22,
-                                    "program": "generics_interface_bounds_1.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 13,
+                                "program": "generics_interface_bounds_1.ets"
                               },
+                              "end": {
+                                "line": 28,
+                                "column": 14,
+                                "program": "generics_interface_bounds_1.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
                               "loc": {
                                 "start": {
                                   "line": 28,
@@ -852,12 +852,12 @@
                             "loc": {
                               "start": {
                                 "line": 28,
-                                "column": 13,
+                                "column": 16,
                                 "program": "generics_interface_bounds_1.ets"
                               },
                               "end": {
                                 "line": 28,
-                                "column": 14,
+                                "column": 22,
                                 "program": "generics_interface_bounds_1.ets"
                               }
                             }
@@ -996,7 +996,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 29,
+            "column": 7,
             "program": "generics_interface_bounds_1.ets"
           },
           "end": {
@@ -1048,7 +1048,7 @@
             "program": "generics_interface_bounds_1.ets"
           },
           "end": {
-            "line": 1,
+            "line": 31,
             "column": 1,
             "program": "generics_interface_bounds_1.ets"
           }
@@ -1061,7 +1061,7 @@
           "program": "generics_interface_bounds_1.ets"
         },
         "end": {
-          "line": 1,
+          "line": 31,
           "column": 1,
           "program": "generics_interface_bounds_1.ets"
         }

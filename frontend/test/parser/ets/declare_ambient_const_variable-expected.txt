@@ -262,8 +262,8 @@
             "program": "declare_ambient_const_variable.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 20,
+            "column": 2,
             "program": "declare_ambient_const_variable.ets"
           }
         }
@@ -275,8 +275,8 @@
           "program": "declare_ambient_const_variable.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 20,
+          "column": 2,
           "program": "declare_ambient_const_variable.ets"
         }
       }

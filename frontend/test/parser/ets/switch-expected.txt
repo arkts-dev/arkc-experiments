@@ -97,24 +97,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "value",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "String",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 13,
-                                    "program": "switch.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 19,
-                                    "program": "switch.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 6,
+                                "program": "switch.ets"
                               },
+                              "end": {
+                                "line": 18,
+                                "column": 11,
+                                "program": "switch.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "String",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -131,12 +131,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 6,
+                                "column": 13,
                                 "program": "switch.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 11,
+                                "column": 19,
                                 "program": "switch.ets"
                               }
                             }
@@ -193,24 +193,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "result",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "String",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 14,
-                                    "program": "switch.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 20,
-                                    "program": "switch.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 6,
+                                "program": "switch.ets"
                               },
+                              "end": {
+                                "line": 19,
+                                "column": 12,
+                                "program": "switch.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "String",
                               "loc": {
                                 "start": {
                                   "line": 19,
@@ -227,12 +227,12 @@
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 6,
+                                "column": 14,
                                 "program": "switch.ets"
                               },
                               "end": {
                                 "line": 19,
-                                "column": 12,
+                                "column": 20,
                                 "program": "switch.ets"
                               }
                             }
@@ -246,7 +246,7 @@
                             },
                             "end": {
                               "line": 19,
-                              "column": 12,
+                              "column": 20,
                               "program": "switch.ets"
                             }
                           }
@@ -698,7 +698,7 @@
             "program": "switch.ets"
           },
           "end": {
-            "line": 1,
+            "line": 32,
             "column": 1,
             "program": "switch.ets"
           }
@@ -711,7 +711,7 @@
           "program": "switch.ets"
         },
         "end": {
-          "line": 1,
+          "line": 32,
           "column": 1,
           "program": "switch.ets"
         }

@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "n",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 21,
-                            "column": 17,
-                            "program": "func-ref-private.ets"
-                          },
-                          "end": {
-                            "line": 21,
-                            "column": 20,
-                            "program": "func-ref-private.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 21,
                           "column": 14,
+                          "program": "func-ref-private.ets"
+                        },
+                        "end": {
+                          "line": 21,
+                          "column": 15,
+                          "program": "func-ref-private.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 17,
                           "program": "func-ref-private.ets"
                         },
                         "end": {
@@ -466,14 +466,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 10,
+                "program": "func-ref-private.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 10,
+                "program": "func-ref-private.ets"
               }
             }
           }
@@ -481,7 +481,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 9,
+            "column": 7,
             "program": "func-ref-private.ets"
           },
           "end": {
@@ -578,43 +578,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "fp",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "n",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 24,
-                                    "program": "func-ref-private.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 27,
-                                    "program": "func-ref-private.ets"
-                                  }
-                                }
-                              },
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 21,
-                                  "program": "func-ref-private.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 27,
-                                  "program": "func-ref-private.ets"
-                                }
-                              }
-                            },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 16,
+                          "program": "func-ref-private.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 18,
+                          "program": "func-ref-private.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "n",
                             "loc": {
                               "start": {
                                 "line": 16,
@@ -623,32 +607,48 @@
                               },
                               "end": {
                                 "line": 16,
+                                "column": 22,
+                                "program": "func-ref-private.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 24,
+                                "program": "func-ref-private.ets"
+                              },
+                              "end": {
+                                "line": 16,
                                 "column": 27,
                                 "program": "func-ref-private.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "void",
+                          },
                           "loc": {
                             "start": {
                               "line": 16,
-                              "column": 32,
+                              "column": 21,
                               "program": "func-ref-private.ets"
                             },
                             "end": {
                               "line": 16,
-                              "column": 36,
+                              "column": 27,
                               "program": "func-ref-private.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 16,
-                            "column": 20,
+                            "column": 32,
                             "program": "func-ref-private.ets"
                           },
                           "end": {
@@ -661,7 +661,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 16,
+                          "column": 20,
                           "program": "func-ref-private.ets"
                         },
                         "end": {
@@ -815,7 +815,7 @@
             "program": "func-ref-private.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "func-ref-private.ets"
           }
@@ -828,7 +828,7 @@
           "program": "func-ref-private.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "func-ref-private.ets"
         }

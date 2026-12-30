@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "i",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 18,
-                            "program": "async_overload.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 21,
-                            "program": "async_overload.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 15,
+                          "program": "async_overload.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 16,
+                          "program": "async_overload.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 18,
                           "program": "async_overload.ets"
                         },
                         "end": {
@@ -356,27 +356,27 @@
                         "name": {
                           "type": "Identifier",
                           "name": "o",
-                          "typeAnnotation": {
-                            "type": "UnionType",
-                            "types": [
-                              {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 18,
-                                      "program": "async_overload.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 24,
-                                      "program": "async_overload.ets"
-                                    }
-                                  }
-                                },
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 15,
+                              "program": "async_overload.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 16,
+                              "program": "async_overload.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "UnionType",
+                          "types": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 21,
@@ -390,39 +390,39 @@
                                   }
                                 }
                               },
-                              {
-                                "type": "NullType",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 27,
-                                    "program": "async_overload.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 31,
-                                    "program": "async_overload.ets"
-                                  }
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 18,
+                                  "program": "async_overload.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 24,
+                                  "program": "async_overload.ets"
                                 }
                               }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 18,
-                                "program": "async_overload.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 31,
-                                "program": "async_overload.ets"
+                            },
+                            {
+                              "type": "NullType",
+                              "loc": {
+                                "start": {
+                                  "line": 21,
+                                  "column": 27,
+                                  "program": "async_overload.ets"
+                                },
+                                "end": {
+                                  "line": 21,
+                                  "column": 31,
+                                  "program": "async_overload.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 21,
-                              "column": 15,
+                              "column": 18,
                               "program": "async_overload.ets"
                             },
                             "end": {
@@ -450,26 +450,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "i",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 36,
-                                "program": "async_overload.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 39,
-                                "program": "async_overload.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 21,
                               "column": 33,
+                              "program": "async_overload.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 34,
+                              "program": "async_overload.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 36,
                               "program": "async_overload.ets"
                             },
                             "end": {
@@ -797,14 +797,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 12,
+                "program": "async_overload.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 12,
+                "program": "async_overload.ets"
               }
             }
           }
@@ -812,7 +812,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 11,
+            "column": 7,
             "program": "async_overload.ets"
           },
           "end": {
@@ -909,26 +909,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "i",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 26,
-                            "column": 23,
-                            "program": "async_overload.ets"
-                          },
-                          "end": {
-                            "line": 26,
-                            "column": 26,
-                            "program": "async_overload.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 26,
                           "column": 20,
+                          "program": "async_overload.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 21,
+                          "program": "async_overload.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 23,
                           "program": "async_overload.ets"
                         },
                         "end": {
@@ -1190,27 +1190,27 @@
                         "name": {
                           "type": "Identifier",
                           "name": "o",
-                          "typeAnnotation": {
-                            "type": "UnionType",
-                            "types": [
-                              {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 23,
-                                      "program": "async_overload.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 29,
-                                      "program": "async_overload.ets"
-                                    }
-                                  }
-                                },
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 20,
+                              "program": "async_overload.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 21,
+                              "program": "async_overload.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "UnionType",
+                          "types": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 30,
@@ -1224,39 +1224,39 @@
                                   }
                                 }
                               },
-                              {
-                                "type": "NullType",
-                                "loc": {
-                                  "start": {
-                                    "line": 30,
-                                    "column": 32,
-                                    "program": "async_overload.ets"
-                                  },
-                                  "end": {
-                                    "line": 30,
-                                    "column": 36,
-                                    "program": "async_overload.ets"
-                                  }
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 23,
+                                  "program": "async_overload.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 29,
+                                  "program": "async_overload.ets"
                                 }
                               }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 30,
-                                "column": 23,
-                                "program": "async_overload.ets"
-                              },
-                              "end": {
-                                "line": 30,
-                                "column": 36,
-                                "program": "async_overload.ets"
+                            },
+                            {
+                              "type": "NullType",
+                              "loc": {
+                                "start": {
+                                  "line": 30,
+                                  "column": 32,
+                                  "program": "async_overload.ets"
+                                },
+                                "end": {
+                                  "line": 30,
+                                  "column": 36,
+                                  "program": "async_overload.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 30,
-                              "column": 20,
+                              "column": 23,
                               "program": "async_overload.ets"
                             },
                             "end": {
@@ -1284,26 +1284,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "i",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 30,
-                                "column": 41,
-                                "program": "async_overload.ets"
-                              },
-                              "end": {
-                                "line": 30,
-                                "column": 44,
-                                "program": "async_overload.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 30,
                               "column": 38,
+                              "program": "async_overload.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 39,
+                              "program": "async_overload.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 41,
                               "program": "async_overload.ets"
                             },
                             "end": {
@@ -2122,7 +2122,7 @@
             "program": "async_overload.ets"
           },
           "end": {
-            "line": 1,
+            "line": 41,
             "column": 1,
             "program": "async_overload.ets"
           }
@@ -2135,7 +2135,7 @@
           "program": "async_overload.ets"
         },
         "end": {
-          "line": 1,
+          "line": 41,
           "column": 1,
           "program": "async_overload.ets"
         }

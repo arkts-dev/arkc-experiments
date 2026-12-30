@@ -897,14 +897,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 35,
+                "program": "returnTypeGenericArray.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 35,
+                "program": "returnTypeGenericArray.ets"
               }
             }
           }
@@ -912,7 +912,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 34,
+            "column": 7,
             "program": "returnTypeGenericArray.ets"
           },
           "end": {
@@ -964,7 +964,7 @@
             "program": "returnTypeGenericArray.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "returnTypeGenericArray.ets"
           }
@@ -977,7 +977,7 @@
           "program": "returnTypeGenericArray.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "returnTypeGenericArray.ets"
         }

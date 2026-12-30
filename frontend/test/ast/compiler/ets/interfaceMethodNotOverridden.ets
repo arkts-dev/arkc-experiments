@@ -17,7 +17,7 @@ interface A {
     foo(): void;
 }
 
-class B implements A /* @@ label */{
+class /* @@ label */B implements A {
     public foo(a: int): void {
 
     }

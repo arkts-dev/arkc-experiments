@@ -417,7 +417,7 @@
             "program": "import_several_3.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "import_several_3.ets"
           }
@@ -430,7 +430,7 @@
           "program": "import_several_3.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "import_several_3.ets"
         }

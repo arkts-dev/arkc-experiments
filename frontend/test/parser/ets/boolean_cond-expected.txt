@@ -279,8 +279,8 @@
             "program": "boolean_cond.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 23,
+            "column": 2,
             "program": "boolean_cond.ets"
           }
         }
@@ -292,8 +292,8 @@
           "program": "boolean_cond.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 23,
+          "column": 2,
           "program": "boolean_cond.ets"
         }
       }

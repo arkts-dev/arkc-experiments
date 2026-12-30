@@ -345,14 +345,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 23,
+                "program": "interface_noreturn_type_function.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 23,
+                "program": "interface_noreturn_type_function.ets"
               }
             }
           }
@@ -360,7 +360,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 22,
+            "column": 7,
             "program": "interface_noreturn_type_function.ets"
           },
           "end": {
@@ -575,22 +575,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "n",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 26,
-                                  "column": 12,
-                                  "program": "interface_noreturn_type_function.ets"
-                                },
-                                "end": {
-                                  "line": 26,
-                                  "column": 15,
-                                  "program": "interface_noreturn_type_function.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 26,
@@ -600,6 +584,22 @@
                               "end": {
                                 "line": 26,
                                 "column": 10,
+                                "program": "interface_noreturn_type_function.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 12,
+                                "program": "interface_noreturn_type_function.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 15,
                                 "program": "interface_noreturn_type_function.ets"
                               }
                             }
@@ -760,7 +760,7 @@
             "program": "interface_noreturn_type_function.ets"
           },
           "end": {
-            "line": 1,
+            "line": 28,
             "column": 1,
             "program": "interface_noreturn_type_function.ets"
           }
@@ -773,7 +773,7 @@
           "program": "interface_noreturn_type_function.ets"
         },
         "end": {
-          "line": 1,
+          "line": 28,
           "column": 1,
           "program": "interface_noreturn_type_function.ets"
         }

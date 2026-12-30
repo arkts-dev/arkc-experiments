@@ -123,70 +123,70 @@
                     "name": {
                       "type": "Identifier",
                       "name": "callback",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "resolve",
-                              "typeAnnotation": {
-                                "type": "FunctionType",
-                                "params": [
-                                  {
-                                    "type": "ParameterExpression",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "value",
-                                      "typeAnnotation": {
-                                        "type": "TypeReference",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "T",
-                                          "loc": {
-                                            "start": {
-                                              "line": 17,
-                                              "column": 45,
-                                              "program": "generic_function_call_5.ets"
-                                            },
-                                            "end": {
-                                              "line": 17,
-                                              "column": 46,
-                                              "program": "generic_function_call_5.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 17,
-                                            "column": 45,
-                                            "program": "generic_function_call_5.ets"
-                                          },
-                                          "end": {
-                                            "line": 17,
-                                            "column": 46,
-                                            "program": "generic_function_call_5.ets"
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 38,
-                                          "program": "generic_function_call_5.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 46,
-                                          "program": "generic_function_call_5.ets"
-                                        }
-                                      }
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 17,
+                          "program": "generic_function_call_5.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 25,
+                          "program": "generic_function_call_5.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "resolve",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 28,
+                                "program": "generic_function_call_5.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 35,
+                                "program": "generic_function_call_5.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [
+                              {
+                                "type": "ParameterExpression",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "value",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 38,
+                                      "program": "generic_function_call_5.ets"
                                     },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 43,
+                                      "program": "generic_function_call_5.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "T",
                                     "loc": {
                                       "start": {
                                         "line": 17,
-                                        "column": 38,
+                                        "column": 45,
                                         "program": "generic_function_call_5.ets"
                                       },
                                       "end": {
@@ -195,20 +195,16 @@
                                         "program": "generic_function_call_5.ets"
                                       }
                                     }
-                                  }
-                                ],
-                                "returnType": {
-                                  "type": "BuiltinType",
-                                  "name": "void",
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 17,
-                                      "column": 51,
+                                      "column": 45,
                                       "program": "generic_function_call_5.ets"
                                     },
                                     "end": {
                                       "line": 17,
-                                      "column": 55,
+                                      "column": 46,
                                       "program": "generic_function_call_5.ets"
                                     }
                                   }
@@ -216,20 +212,24 @@
                                 "loc": {
                                   "start": {
                                     "line": 17,
-                                    "column": 37,
+                                    "column": 38,
                                     "program": "generic_function_call_5.ets"
                                   },
                                   "end": {
                                     "line": 17,
-                                    "column": 55,
+                                    "column": 46,
                                     "program": "generic_function_call_5.ets"
                                   }
                                 }
-                              },
+                              }
+                            ],
+                            "returnType": {
+                              "type": "BuiltinType",
+                              "name": "void",
                               "loc": {
                                 "start": {
                                   "line": 17,
-                                  "column": 28,
+                                  "column": 51,
                                   "program": "generic_function_call_5.ets"
                                 },
                                 "end": {
@@ -242,7 +242,7 @@
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 28,
+                                "column": 37,
                                 "program": "generic_function_call_5.ets"
                               },
                               "end": {
@@ -251,28 +251,28 @@
                                 "program": "generic_function_call_5.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "void",
+                          },
                           "loc": {
                             "start": {
                               "line": 17,
-                              "column": 60,
+                              "column": 28,
                               "program": "generic_function_call_5.ets"
                             },
                             "end": {
                               "line": 17,
-                              "column": 64,
+                              "column": 55,
                               "program": "generic_function_call_5.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 17,
-                            "column": 27,
+                            "column": 60,
                             "program": "generic_function_call_5.ets"
                           },
                           "end": {
@@ -285,7 +285,7 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 17,
+                          "column": 27,
                           "program": "generic_function_call_5.ets"
                         },
                         "end": {
@@ -485,7 +485,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 12,
+            "column": 7,
             "program": "generic_function_call_5.ets"
           },
           "end": {
@@ -757,49 +757,49 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "resolve",
-                                    "typeAnnotation": {
-                                      "type": "FunctionType",
-                                      "params": [
-                                        {
-                                          "type": "ParameterExpression",
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 27,
+                                        "program": "generic_function_call_5.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 34,
+                                        "program": "generic_function_call_5.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "FunctionType",
+                                    "params": [
+                                      {
+                                        "type": "ParameterExpression",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "obj",
+                                          "loc": {
+                                            "start": {
+                                              "line": 24,
+                                              "column": 37,
+                                              "program": "generic_function_call_5.ets"
+                                            },
+                                            "end": {
+                                              "line": 24,
+                                              "column": 40,
+                                              "program": "generic_function_call_5.ets"
+                                            }
+                                          }
+                                        },
+                                        "typeAnnotation": {
+                                          "type": "TypeReference",
                                           "name": {
                                             "type": "Identifier",
-                                            "name": "obj",
-                                            "typeAnnotation": {
-                                              "type": "TypeReference",
-                                              "name": {
-                                                "type": "Identifier",
-                                                "name": "Object",
-                                                "loc": {
-                                                  "start": {
-                                                    "line": 24,
-                                                    "column": 42,
-                                                    "program": "generic_function_call_5.ets"
-                                                  },
-                                                  "end": {
-                                                    "line": 24,
-                                                    "column": 48,
-                                                    "program": "generic_function_call_5.ets"
-                                                  }
-                                                }
-                                              },
-                                              "loc": {
-                                                "start": {
-                                                  "line": 24,
-                                                  "column": 42,
-                                                  "program": "generic_function_call_5.ets"
-                                                },
-                                                "end": {
-                                                  "line": 24,
-                                                  "column": 48,
-                                                  "program": "generic_function_call_5.ets"
-                                                }
-                                              }
-                                            },
+                                            "name": "Object",
                                             "loc": {
                                               "start": {
                                                 "line": 24,
-                                                "column": 37,
+                                                "column": 42,
                                                 "program": "generic_function_call_5.ets"
                                               },
                                               "end": {
@@ -812,7 +812,7 @@
                                           "loc": {
                                             "start": {
                                               "line": 24,
-                                              "column": 37,
+                                              "column": 42,
                                               "program": "generic_function_call_5.ets"
                                             },
                                             "end": {
@@ -821,28 +821,28 @@
                                               "program": "generic_function_call_5.ets"
                                             }
                                           }
-                                        }
-                                      ],
-                                      "returnType": {
-                                        "type": "BuiltinType",
-                                        "name": "void",
+                                        },
                                         "loc": {
                                           "start": {
                                             "line": 24,
-                                            "column": 53,
+                                            "column": 37,
                                             "program": "generic_function_call_5.ets"
                                           },
                                           "end": {
                                             "line": 24,
-                                            "column": 57,
+                                            "column": 48,
                                             "program": "generic_function_call_5.ets"
                                           }
                                         }
-                                      },
+                                      }
+                                    ],
+                                    "returnType": {
+                                      "type": "BuiltinType",
+                                      "name": "void",
                                       "loc": {
                                         "start": {
                                           "line": 24,
-                                          "column": 36,
+                                          "column": 53,
                                           "program": "generic_function_call_5.ets"
                                         },
                                         "end": {
@@ -855,7 +855,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 24,
-                                        "column": 27,
+                                        "column": 36,
                                         "program": "generic_function_call_5.ets"
                                       },
                                       "end": {
@@ -1092,7 +1092,7 @@
             "program": "generic_function_call_5.ets"
           },
           "end": {
-            "line": 1,
+            "line": 28,
             "column": 1,
             "program": "generic_function_call_5.ets"
           }
@@ -1105,7 +1105,7 @@
           "program": "generic_function_call_5.ets"
         },
         "end": {
-          "line": 1,
+          "line": 28,
           "column": 1,
           "program": "generic_function_call_5.ets"
         }

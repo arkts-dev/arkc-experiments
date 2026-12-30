@@ -26,7 +26,7 @@ export default class HashMap<K, V> implements ReadonlyHashMap<K, V> {
 }
 
 
-/* @@? 20:69 Error Semantic error ESE0190: 'HashMap' must implement abstract method 'forEach(callbackFn: ((p1: V, p2: K, p3: ReadonlyHashMap<K,V>) => undefined)): undefined' from 'ReadonlyHashMap'. */
+/* @@? 20:22 Error Semantic error ESE0190: 'HashMap' must implement abstract method 'forEach(callbackFn: ((p1: V, p2: K, p3: ReadonlyHashMap<K,V>) => undefined)): undefined' from 'ReadonlyHashMap'. */
 /* @@? 21:12 Error Semantic error ESE0017: A concrete function or method requires a body. */
 /* @@? 21:17 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 21:17 Error Syntax error ESY0099: The 'this' parameter requires an explicit type. */

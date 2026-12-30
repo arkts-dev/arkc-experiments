@@ -110,24 +110,24 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "a",
-                                      "typeAnnotation": {
-                                        "type": "TypeReference",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Int",
-                                          "loc": {
-                                            "start": {
-                                              "line": 17,
-                                              "column": 18,
-                                              "program": "lambda_cast_type_has_pramas.ets"
-                                            },
-                                            "end": {
-                                              "line": 17,
-                                              "column": 21,
-                                              "program": "lambda_cast_type_has_pramas.ets"
-                                            }
-                                          }
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 14,
+                                          "program": "lambda_cast_type_has_pramas.ets"
                                         },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 15,
+                                          "program": "lambda_cast_type_has_pramas.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Int",
                                         "loc": {
                                           "start": {
                                             "line": 17,
@@ -144,7 +144,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 17,
-                                          "column": 14,
+                                          "column": 18,
                                           "program": "lambda_cast_type_has_pramas.ets"
                                         },
                                         "end": {
@@ -250,24 +250,24 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "a",
-                                    "typeAnnotation": {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 17,
-                                            "column": 48,
-                                            "program": "lambda_cast_type_has_pramas.ets"
-                                          },
-                                          "end": {
-                                            "line": 17,
-                                            "column": 51,
-                                            "program": "lambda_cast_type_has_pramas.ets"
-                                          }
-                                        }
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 44,
+                                        "program": "lambda_cast_type_has_pramas.ets"
                                       },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 45,
+                                        "program": "lambda_cast_type_has_pramas.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Int",
                                       "loc": {
                                         "start": {
                                           "line": 17,
@@ -284,7 +284,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 17,
-                                        "column": 44,
+                                        "column": 48,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       },
                                       "end": {
@@ -401,49 +401,49 @@
                           "id": {
                             "type": "Identifier",
                             "name": "expected",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [
-                                {
-                                  "type": "ParameterExpression",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "lambda_cast_type_has_pramas.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 17,
+                                "program": "lambda_cast_type_has_pramas.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [
+                              {
+                                "type": "ParameterExpression",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "a",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 21,
+                                      "program": "lambda_cast_type_has_pramas.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 22,
+                                      "program": "lambda_cast_type_has_pramas.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "TypeReference",
                                   "name": {
                                     "type": "Identifier",
-                                    "name": "a",
-                                    "typeAnnotation": {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 18,
-                                            "column": 25,
-                                            "program": "lambda_cast_type_has_pramas.ets"
-                                          },
-                                          "end": {
-                                            "line": 18,
-                                            "column": 28,
-                                            "program": "lambda_cast_type_has_pramas.ets"
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 25,
-                                          "program": "lambda_cast_type_has_pramas.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 28,
-                                          "program": "lambda_cast_type_has_pramas.ets"
-                                        }
-                                      }
-                                    },
+                                    "name": "Int",
                                     "loc": {
                                       "start": {
                                         "line": 18,
-                                        "column": 21,
+                                        "column": 25,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       },
                                       "end": {
@@ -456,7 +456,7 @@
                                   "loc": {
                                     "start": {
                                       "line": 18,
-                                      "column": 21,
+                                      "column": 25,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     },
                                     "end": {
@@ -465,26 +465,26 @@
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     }
                                   }
-                                }
-                              ],
-                              "returnType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Int",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 33,
-                                      "program": "lambda_cast_type_has_pramas.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 36,
-                                      "program": "lambda_cast_type_has_pramas.ets"
-                                    }
-                                  }
                                 },
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 21,
+                                    "program": "lambda_cast_type_has_pramas.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 28,
+                                    "program": "lambda_cast_type_has_pramas.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "returnType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Int",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -501,7 +501,7 @@
                               "loc": {
                                 "start": {
                                   "line": 18,
-                                  "column": 20,
+                                  "column": 33,
                                   "program": "lambda_cast_type_has_pramas.ets"
                                 },
                                 "end": {
@@ -514,12 +514,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 9,
+                                "column": 20,
                                 "program": "lambda_cast_type_has_pramas.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 17,
+                                "column": 36,
                                 "program": "lambda_cast_type_has_pramas.ets"
                               }
                             }
@@ -630,7 +630,7 @@
             "program": "lambda_cast_type_has_pramas.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "lambda_cast_type_has_pramas.ets"
           }
@@ -643,7 +643,7 @@
           "program": "lambda_cast_type_has_pramas.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "lambda_cast_type_has_pramas.ets"
         }

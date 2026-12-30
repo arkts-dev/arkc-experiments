@@ -52,7 +52,6 @@ public:
         return finalizer_ != nullptr;
     }
 
-    bool HasDefaultCatchClause() const;
 
     const ArenaVector<CatchClause *> &CatchClauses() const
     {

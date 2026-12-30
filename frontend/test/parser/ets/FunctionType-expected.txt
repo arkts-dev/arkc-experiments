@@ -55,26 +55,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 24,
-                            "column": 38,
-                            "program": "FunctionType.ets"
-                          },
-                          "end": {
-                            "line": 24,
-                            "column": 41,
-                            "program": "FunctionType.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 24,
                           "column": 35,
+                          "program": "FunctionType.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 36,
+                          "program": "FunctionType.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 38,
                           "program": "FunctionType.ets"
                         },
                         "end": {
@@ -102,26 +102,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "b",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "byte",
-                        "loc": {
-                          "start": {
-                            "line": 24,
-                            "column": 46,
-                            "program": "FunctionType.ets"
-                          },
-                          "end": {
-                            "line": 24,
-                            "column": 50,
-                            "program": "FunctionType.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 24,
                           "column": 43,
+                          "program": "FunctionType.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 44,
+                          "program": "FunctionType.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "byte",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 46,
                           "program": "FunctionType.ets"
                         },
                         "end": {
@@ -218,26 +218,26 @@
                   "name": {
                     "type": "Identifier",
                     "name": "a",
-                    "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
-                      "loc": {
-                        "start": {
-                          "line": 24,
-                          "column": 10,
-                          "program": "FunctionType.ets"
-                        },
-                        "end": {
-                          "line": 24,
-                          "column": 13,
-                          "program": "FunctionType.ets"
-                        }
-                      }
-                    },
                     "loc": {
                       "start": {
                         "line": 24,
                         "column": 7,
+                        "program": "FunctionType.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 8,
+                        "program": "FunctionType.ets"
+                      }
+                    }
+                  },
+                  "typeAnnotation": {
+                    "type": "BuiltinType",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 10,
                         "program": "FunctionType.ets"
                       },
                       "end": {
@@ -265,26 +265,26 @@
                   "name": {
                     "type": "Identifier",
                     "name": "b",
-                    "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "byte",
-                      "loc": {
-                        "start": {
-                          "line": 24,
-                          "column": 18,
-                          "program": "FunctionType.ets"
-                        },
-                        "end": {
-                          "line": 24,
-                          "column": 22,
-                          "program": "FunctionType.ets"
-                        }
-                      }
-                    },
                     "loc": {
                       "start": {
                         "line": 24,
                         "column": 15,
+                        "program": "FunctionType.ets"
+                      },
+                      "end": {
+                        "line": 24,
+                        "column": 16,
+                        "program": "FunctionType.ets"
+                      }
+                    }
+                  },
+                  "typeAnnotation": {
+                    "type": "BuiltinType",
+                    "name": "byte",
+                    "loc": {
+                      "start": {
+                        "line": 24,
+                        "column": 18,
                         "program": "FunctionType.ets"
                       },
                       "end": {
@@ -442,14 +442,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 23,
+                "column": 14,
+                "program": "FunctionType.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 23,
+                "column": 14,
+                "program": "FunctionType.ets"
               }
             }
           }
@@ -457,7 +457,7 @@
         "loc": {
           "start": {
             "line": 23,
-            "column": 13,
+            "column": 7,
             "program": "FunctionType.ets"
           },
           "end": {
@@ -534,26 +534,26 @@
                   "name": {
                     "type": "Identifier",
                     "name": "a",
-                    "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 12,
-                          "program": "FunctionType.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 15,
-                          "program": "FunctionType.ets"
-                        }
-                      }
-                    },
                     "loc": {
                       "start": {
                         "line": 16,
                         "column": 9,
+                        "program": "FunctionType.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 10,
+                        "program": "FunctionType.ets"
+                      }
+                    }
+                  },
+                  "typeAnnotation": {
+                    "type": "BuiltinType",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 12,
                         "program": "FunctionType.ets"
                       },
                       "end": {
@@ -581,26 +581,26 @@
                   "name": {
                     "type": "Identifier",
                     "name": "b",
-                    "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 20,
-                          "program": "FunctionType.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 23,
-                          "program": "FunctionType.ets"
-                        }
-                      }
-                    },
                     "loc": {
                       "start": {
                         "line": 16,
                         "column": 17,
+                        "program": "FunctionType.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 18,
+                        "program": "FunctionType.ets"
+                      }
+                    }
+                  },
+                  "typeAnnotation": {
+                    "type": "BuiltinType",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 20,
                         "program": "FunctionType.ets"
                       },
                       "end": {
@@ -662,7 +662,7 @@
               },
               "end": {
                 "line": 16,
-                "column": 6,
+                "column": 32,
                 "program": "FunctionType.ets"
               }
             }
@@ -699,26 +699,26 @@
                   "name": {
                     "type": "Identifier",
                     "name": "k",
-                    "typeAnnotation": {
-                      "type": "BuiltinType",
-                      "name": "int",
-                      "loc": {
-                        "start": {
-                          "line": 17,
-                          "column": 12,
-                          "program": "FunctionType.ets"
-                        },
-                        "end": {
-                          "line": 17,
-                          "column": 15,
-                          "program": "FunctionType.ets"
-                        }
-                      }
-                    },
                     "loc": {
                       "start": {
                         "line": 17,
                         "column": 9,
+                        "program": "FunctionType.ets"
+                      },
+                      "end": {
+                        "line": 17,
+                        "column": 10,
+                        "program": "FunctionType.ets"
+                      }
+                    }
+                  },
+                  "typeAnnotation": {
+                    "type": "BuiltinType",
+                    "name": "int",
+                    "loc": {
+                      "start": {
+                        "line": 17,
+                        "column": 12,
                         "program": "FunctionType.ets"
                       },
                       "end": {
@@ -780,7 +780,7 @@
               },
               "end": {
                 "line": 17,
-                "column": 6,
+                "column": 26,
                 "program": "FunctionType.ets"
               }
             }
@@ -837,29 +837,29 @@
                     "name": {
                       "type": "Identifier",
                       "name": "k",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "void",
-                          "loc": {
-                            "start": {
-                              "line": 19,
-                              "column": 24,
-                              "program": "FunctionType.ets"
-                            },
-                            "end": {
-                              "line": 19,
-                              "column": 28,
-                              "program": "FunctionType.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 15,
+                          "program": "FunctionType.ets"
                         },
+                        "end": {
+                          "line": 19,
+                          "column": 16,
+                          "program": "FunctionType.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 19,
-                            "column": 18,
+                            "column": 24,
                             "program": "FunctionType.ets"
                           },
                           "end": {
@@ -872,7 +872,7 @@
                       "loc": {
                         "start": {
                           "line": 19,
-                          "column": 15,
+                          "column": 18,
                           "program": "FunctionType.ets"
                         },
                         "end": {
@@ -1008,7 +1008,7 @@
             "program": "FunctionType.ets"
           },
           "end": {
-            "line": 1,
+            "line": 26,
             "column": 1,
             "program": "FunctionType.ets"
           }
@@ -1021,7 +1021,7 @@
           "program": "FunctionType.ets"
         },
         "end": {
-          "line": 1,
+          "line": 26,
           "column": 1,
           "program": "FunctionType.ets"
         }

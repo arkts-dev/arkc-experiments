@@ -279,7 +279,7 @@
             "program": "import_ts_file.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "import_ts_file.ets"
           }
@@ -292,7 +292,7 @@
           "program": "import_ts_file.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "import_ts_file.ets"
         }

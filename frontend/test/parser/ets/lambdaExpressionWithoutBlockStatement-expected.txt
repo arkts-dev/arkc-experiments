@@ -97,22 +97,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "x",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 12,
-                                  "program": "lambdaExpressionWithoutBlockStatement.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 15,
-                                  "program": "lambdaExpressionWithoutBlockStatement.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -122,6 +106,22 @@
                               "end": {
                                 "line": 17,
                                 "column": 10,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 12,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 15,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               }
                             }
@@ -178,29 +178,29 @@
                           "id": {
                             "type": "Identifier",
                             "name": "y",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [],
-                              "returnType": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 18,
-                                    "program": "lambdaExpressionWithoutBlockStatement.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 21,
-                                    "program": "lambdaExpressionWithoutBlockStatement.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
                               },
+                              "end": {
+                                "line": 18,
+                                "column": 10,
+                                "program": "lambdaExpressionWithoutBlockStatement.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [],
+                            "returnType": {
+                              "type": "BuiltinType",
+                              "name": "int",
                               "loc": {
                                 "start": {
                                   "line": 18,
-                                  "column": 12,
+                                  "column": 18,
                                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                                 },
                                 "end": {
@@ -213,12 +213,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 9,
+                                "column": 12,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 10,
+                                "column": 21,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               }
                             }
@@ -527,7 +527,7 @@
             "program": "lambdaExpressionWithoutBlockStatement.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "lambdaExpressionWithoutBlockStatement.ets"
           }
@@ -540,7 +540,7 @@
           "program": "lambdaExpressionWithoutBlockStatement.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "lambdaExpressionWithoutBlockStatement.ets"
         }

@@ -241,14 +241,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 17,
+                "column": 36,
+                "program": "generics_type_param_constraint_7.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 17,
+                "column": 36,
+                "program": "generics_type_param_constraint_7.ets"
               }
             }
           }
@@ -256,7 +256,7 @@
         "loc": {
           "start": {
             "line": 17,
-            "column": 35,
+            "column": 7,
             "program": "generics_type_param_constraint_7.ets"
           },
           "end": {
@@ -557,7 +557,7 @@
             "program": "generics_type_param_constraint_7.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "generics_type_param_constraint_7.ets"
           }
@@ -570,7 +570,7 @@
           "program": "generics_type_param_constraint_7.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "generics_type_param_constraint_7.ets"
         }

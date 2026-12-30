@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "param",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 28,
-                            "program": "infer_imported_function_return_type_lib.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 31,
-                            "program": "infer_imported_function_return_type_lib.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 16,
                           "column": 21,
+                          "program": "infer_imported_function_return_type_lib.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 26,
+                          "program": "infer_imported_function_return_type_lib.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 28,
                           "program": "infer_imported_function_return_type_lib.ets"
                         },
                         "end": {
@@ -438,7 +438,7 @@
             "program": "infer_imported_function_return_type_lib.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "infer_imported_function_return_type_lib.ets"
           }
@@ -451,7 +451,7 @@
           "program": "infer_imported_function_return_type_lib.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "infer_imported_function_return_type_lib.ets"
         }

@@ -32,8 +32,6 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
-#include "ir/base/spreadElement.h"
-#include "ir/ets/parameterExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/opaqueTypeNode.h"
@@ -72,19 +70,7 @@ static ir::MethodDefinition *BuildAdapterHeader(public_lib::Context *context, ir
     auto *requiredFunction = required->Function();
     auto implementation = plan.implementation;
     auto *header = HeaderAnnotations(context->GetChecker(), requiredFunction->Signature());
-    ArenaVector<ir::Expression *> parameterNodes(allocator->Adapter());
-    for (size_t index = 0; index < header->ArgCount(); ++index) {
-        auto *identifier = Gensym(context);
-        identifier->SetTypeAnnotation(
-            context->AllocNode<ir::OpaqueTypeNode>(header->Params()[index]->TsType(), allocator));
-        parameterNodes.push_back(
-            context->AllocNode<ir::ParameterExpression>(identifier, index >= header->MinArgCount(), allocator));
-    }
-    if (header->HasRestParameter()) {
-        auto *rest = context->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, Gensym(context));
-        rest->SetTypeAnnotation(context->AllocNode<ir::OpaqueTypeNode>(header->RestVar()->TsType(), allocator));
-        parameterNodes.push_back(context->AllocNode<ir::ParameterExpression>(rest, false, allocator));
-    }
+    auto parameterNodes = CreateSignatureParameters(context, header);
 
     auto *name = context->AllocNode<ir::Identifier>(requiredFunction->Id()->Name(), allocator);
     auto kind = ir::MethodDefinitionKind::METHOD;

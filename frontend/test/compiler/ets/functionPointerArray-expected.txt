@@ -257,24 +257,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "func_type",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 25,
-                              "program": "functionPointerArray.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 34,
-                              "program": "functionPointerArray.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 22,
+                          "program": "functionPointerArray.ets"
                         },
+                        "end": {
+                          "line": 20,
+                          "column": 23,
+                          "program": "functionPointerArray.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "func_type",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -291,7 +291,7 @@
                       "loc": {
                         "start": {
                           "line": 20,
-                          "column": 22,
+                          "column": 25,
                           "program": "functionPointerArray.ets"
                         },
                         "end": {
@@ -541,26 +541,26 @@
                           "id": {
                             "type": "Identifier",
                             "name": "arr",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "func_type",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 12,
-                                      "program": "functionPointerArray.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 21,
-                                      "program": "functionPointerArray.ets"
-                                    }
-                                  }
-                                },
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 7,
+                                "program": "functionPointerArray.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 10,
+                                "program": "functionPointerArray.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "func_type",
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -574,7 +574,6 @@
                                   }
                                 }
                               },
-                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 25,
@@ -583,20 +582,21 @@
                                 },
                                 "end": {
                                   "line": 25,
-                                  "column": 23,
+                                  "column": 21,
                                   "program": "functionPointerArray.ets"
                                 }
                               }
                             },
+                            "annotations": [],
                             "loc": {
                               "start": {
                                 "line": 25,
-                                "column": 7,
+                                "column": 12,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
                                 "line": 25,
-                                "column": 10,
+                                "column": 23,
                                 "program": "functionPointerArray.ets"
                               }
                             }
@@ -670,24 +670,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "func_type",
-                                "loc": {
-                                  "start": {
-                                    "line": 27,
-                                    "column": 10,
-                                    "program": "functionPointerArray.ets"
-                                  },
-                                  "end": {
-                                    "line": 27,
-                                    "column": 19,
-                                    "program": "functionPointerArray.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 7,
+                                "program": "functionPointerArray.ets"
                               },
+                              "end": {
+                                "line": 27,
+                                "column": 8,
+                                "program": "functionPointerArray.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "func_type",
                               "loc": {
                                 "start": {
                                   "line": 27,
@@ -704,12 +704,12 @@
                             "loc": {
                               "start": {
                                 "line": 27,
-                                "column": 7,
+                                "column": 10,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
                                 "line": 27,
-                                "column": 8,
+                                "column": 19,
                                 "program": "functionPointerArray.ets"
                               }
                             }
@@ -766,26 +766,26 @@
                           "id": {
                             "type": "Identifier",
                             "name": "array",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "func_type",
-                                  "loc": {
-                                    "start": {
-                                      "line": 28,
-                                      "column": 14,
-                                      "program": "functionPointerArray.ets"
-                                    },
-                                    "end": {
-                                      "line": 28,
-                                      "column": 23,
-                                      "program": "functionPointerArray.ets"
-                                    }
-                                  }
-                                },
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 7,
+                                "program": "functionPointerArray.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 12,
+                                "program": "functionPointerArray.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "func_type",
                                 "loc": {
                                   "start": {
                                     "line": 28,
@@ -799,7 +799,6 @@
                                   }
                                 }
                               },
-                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 28,
@@ -808,20 +807,21 @@
                                 },
                                 "end": {
                                   "line": 28,
-                                  "column": 25,
+                                  "column": 23,
                                   "program": "functionPointerArray.ets"
                                 }
                               }
                             },
+                            "annotations": [],
                             "loc": {
                               "start": {
                                 "line": 28,
-                                "column": 7,
+                                "column": 14,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
                                 "line": 28,
-                                "column": 12,
+                                "column": 25,
                                 "program": "functionPointerArray.ets"
                               }
                             }
@@ -1048,7 +1048,7 @@
             "program": "functionPointerArray.ets"
           },
           "end": {
-            "line": 1,
+            "line": 32,
             "column": 1,
             "program": "functionPointerArray.ets"
           }
@@ -1061,7 +1061,7 @@
           "program": "functionPointerArray.ets"
         },
         "end": {
-          "line": 1,
+          "line": 32,
           "column": 1,
           "program": "functionPointerArray.ets"
         }

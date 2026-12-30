@@ -152,26 +152,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 12,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 15,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 9,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 10,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 12,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -306,26 +306,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "a",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "byte",
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 12,
-                                "program": "abstractMethodDeclaredInParentClass.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 16,
-                                "program": "abstractMethodDeclaredInParentClass.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 21,
                               "column": 9,
+                              "program": "abstractMethodDeclaredInParentClass.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 10,
+                              "program": "abstractMethodDeclaredInParentClass.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "byte",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 12,
                               "program": "abstractMethodDeclaredInParentClass.ets"
                             },
                             "end": {
@@ -519,26 +519,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "b",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "boolean",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 21,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 28,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 18,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 19,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "boolean",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 21,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -670,26 +670,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 24,
-                            "column": 22,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 24,
-                            "column": 25,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 24,
                           "column": 19,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 20,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 22,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -876,14 +876,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 41,
+                "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 41,
+                "program": "abstractMethodDeclaredInParentClass.ets"
               }
             }
           }
@@ -891,7 +891,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 40,
+            "column": 16,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
@@ -971,26 +971,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "byte",
-                        "loc": {
-                          "start": {
-                            "line": 30,
-                            "column": 12,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 30,
-                            "column": 16,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 30,
                           "column": 9,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 10,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "byte",
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 12,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -1171,26 +1171,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 34,
-                            "column": 15,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 34,
-                            "column": 18,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 34,
                           "column": 12,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 34,
+                          "column": 13,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 34,
+                          "column": 15,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -1218,26 +1218,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "b",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 34,
-                            "column": 23,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 34,
-                            "column": 26,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 34,
                           "column": 20,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 34,
+                          "column": 21,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 34,
+                          "column": 23,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -1435,26 +1435,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 38,
-                            "column": 22,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 38,
-                            "column": 25,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 38,
                           "column": 19,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 38,
+                          "column": 20,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 38,
+                          "column": 22,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -1586,26 +1586,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 39,
-                            "column": 13,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 39,
-                            "column": 16,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 39,
                           "column": 10,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 39,
+                          "column": 11,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 39,
+                          "column": 13,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -1792,14 +1792,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 37,
+                "column": 19,
+                "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 37,
+                "column": 19,
+                "program": "abstractMethodDeclaredInParentClass.ets"
               }
             }
           }
@@ -1807,7 +1807,7 @@
         "loc": {
           "start": {
             "line": 37,
-            "column": 18,
+            "column": 16,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
@@ -1934,26 +1934,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 45,
-                            "column": 15,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 45,
-                            "column": 18,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 45,
                           "column": 12,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 45,
+                          "column": 13,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 45,
+                          "column": 15,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -1981,26 +1981,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "b",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 45,
-                            "column": 23,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 45,
-                            "column": 26,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 45,
                           "column": 20,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 45,
+                          "column": 21,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 45,
+                          "column": 23,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -2187,14 +2187,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 44,
+                "column": 29,
+                "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 44,
+                "column": 29,
+                "program": "abstractMethodDeclaredInParentClass.ets"
               }
             }
           }
@@ -2202,7 +2202,7 @@
         "loc": {
           "start": {
             "line": 44,
-            "column": 28,
+            "column": 16,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
@@ -2282,26 +2282,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 51,
-                            "column": 13,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 51,
-                            "column": 16,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 51,
                           "column": 10,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 51,
+                          "column": 11,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 51,
+                          "column": 13,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -2622,26 +2622,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "boolean",
-                        "loc": {
-                          "start": {
-                            "line": 55,
-                            "column": 21,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          },
-                          "end": {
-                            "line": 55,
-                            "column": 28,
-                            "program": "abstractMethodDeclaredInParentClass.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 55,
                           "column": 18,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        },
+                        "end": {
+                          "line": 55,
+                          "column": 19,
+                          "program": "abstractMethodDeclaredInParentClass.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "boolean",
+                      "loc": {
+                        "start": {
+                          "line": 55,
+                          "column": 21,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
@@ -2828,14 +2828,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 54,
+                "column": 36,
+                "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 54,
+                "column": 36,
+                "program": "abstractMethodDeclaredInParentClass.ets"
               }
             }
           }
@@ -2843,7 +2843,7 @@
         "loc": {
           "start": {
             "line": 54,
-            "column": 35,
+            "column": 7,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
@@ -2895,7 +2895,7 @@
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 1,
+            "line": 59,
             "column": 1,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -2908,7 +2908,7 @@
           "program": "abstractMethodDeclaredInParentClass.ets"
         },
         "end": {
-          "line": 1,
+          "line": 59,
           "column": 1,
           "program": "abstractMethodDeclaredInParentClass.ets"
         }

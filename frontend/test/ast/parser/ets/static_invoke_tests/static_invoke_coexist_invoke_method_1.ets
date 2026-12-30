@@ -19,7 +19,7 @@ class A {
     }
 }
 
-class B extends A /* @@ label */{
+class /* @@ label */B extends A {
     static $_instantiate<T extends A>(factory: ()=>T): T {
         return factory();
     }

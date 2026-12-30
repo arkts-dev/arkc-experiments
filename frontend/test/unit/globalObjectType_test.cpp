@@ -425,6 +425,81 @@ TEST_F(GlobalObjectTypeTest, ReferenceAssertionsDoNotPredictPossibleSuccess)
     EXPECT_FALSE(checker->IsAnyError());
 }
 
+TEST_F(GlobalObjectTypeTest, IdentifierLookupSurvivesConditionChanges)
+{
+    InitializeChecker("lookup.ets", "");
+    using Lookup = ir::Identifier::Lookup;
+    for (auto lookup : {Lookup::LEXICAL, Lookup::PRELUDE}) {
+        auto *id = Allocator()->New<ir::Identifier>("Boolean", Allocator(), lookup);
+        auto *type = Checker()->GlobalBooleanBuiltinType();
+        id->SetTsType(type);
+        EXPECT_FALSE(id->ConditionValue().has_value());
+        for (bool value : {true, false}) {
+            id->SetConditionValue(value);
+            EXPECT_EQ(id->ConditionValue(), value);
+            EXPECT_EQ(id->LookupOrigin(), lookup);
+            auto *clone = id->Clone(Allocator(), nullptr);
+            EXPECT_EQ(clone->TsType(), type);
+            EXPECT_EQ(clone->LookupOrigin(), lookup);
+            EXPECT_FALSE(clone->ConditionValue().has_value());
+        }
+        id->SetTsType(nullptr);
+        id->SetTsType(type);
+        EXPECT_FALSE(id->ConditionValue().has_value());
+        EXPECT_EQ(id->LookupOrigin(), lookup);
+    }
+}
+
+TEST_F(GlobalObjectTypeTest, BindingOwnsTheTypeAndIdentifierIsALeaf)
+{
+    const auto source = R"(
+        class Box {}
+        function read(this: Box, value: int = 1): int { return value }
+        function first(...values: int[]): int {
+            let item: int = values[0]
+            return item
+        }
+    )";
+    InitializeChecker("bindings.ets", source, [&](public_lib::Context *context) {
+        auto *root = context->parserProgram->Ast();
+        ExpectValidParents(root);
+        size_t parameters = 0;
+        bool local = false;
+        root->IterateRecursively([&](ir::AstNode *node) {
+            if (node->IsIdentifier()) {
+                node->Iterate([](ir::AstNode *) { ADD_FAILURE() << "Identifier has a child"; });
+            } else if (node->IsParameterExpression()) {
+                auto *parameter = node->AsParameterExpression();
+                ASSERT_NE(parameter->TypeAnnotation(), nullptr);
+                EXPECT_EQ(parameter->TypeAnnotation()->Parent(), parameter);
+                auto *id = parameter->Ident();
+                EXPECT_EQ(id->Parent(), parameter);
+                EXPECT_LT(id->End().index, parameter->TypeAnnotation()->Start().index);
+                if (parameter->IsRestParameter()) {
+                    EXPECT_TRUE(id->Name().Is("values"));
+                    EXPECT_LT(parameter->Start().index, id->Start().index);
+                } else if (parameter->IsOptional()) {
+                    ASSERT_NE(id->OriginalNode(), nullptr);
+                    EXPECT_TRUE(id->OriginalNode()->AsIdentifier()->Name().Is("value"));
+                } else {
+                    EXPECT_TRUE(id->IsReceiver());
+                }
+                ++parameters;
+            } else if (node->IsVariableDeclarator()) {
+                auto *declarator = node->AsVariableDeclarator();
+                if (declarator->Id()->AsIdentifier()->Name().Is("item")) {
+                    ASSERT_NE(declarator->TypeAnnotation(), nullptr);
+                    EXPECT_EQ(declarator->TypeAnnotation()->Parent(), declarator);
+                    local = true;
+                }
+            }
+        });
+        EXPECT_EQ(parameters, 3U);
+        EXPECT_TRUE(local);
+    });
+    EXPECT_FALSE(Checker()->IsAnyError());
+}
+
 TEST_F(GlobalObjectTypeTest, TypedBodyKeepsSourceArrowShapeConsistent)
 {
     bool checked = false;
@@ -446,7 +521,7 @@ TEST_F(GlobalObjectTypeTest, TypedBodyKeepsSourceArrowShapeConsistent)
         ASSERT_EQ(context->bodies.count(function), 1U);
         ExpectValidParents(context->parserProgram->Ast());
         EXPECT_EQ(function->Signature(), signature);
-        EXPECT_EQ(function->Params()[0]->AsParameterExpression()->Ident()->TypeAnnotation()->TsType(),
+        EXPECT_EQ(function->Params()[0]->AsParameterExpression()->TypeAnnotation()->TsType(),
                   signature->Params()[0]->TsType());
         EXPECT_EQ(function->Params()[0]->AsParameterExpression()->Ident()->Variable()->TsType(),
                   signature->Params()[0]->TsType());

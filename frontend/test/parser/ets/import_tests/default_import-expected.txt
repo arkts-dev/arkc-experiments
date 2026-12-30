@@ -263,7 +263,7 @@
             "program": "default_import.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "default_import.ets"
           }
@@ -276,7 +276,7 @@
           "program": "default_import.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "default_import.ets"
         }

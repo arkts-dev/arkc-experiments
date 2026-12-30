@@ -40,4 +40,4 @@ const factory = new GenericObjectFactory();
 const obj = g(factory);
 obj.give({});
 
-/* @@? 19:58 Error Semantic error ESE0228: Type argument 'Interface_2' does not satisfy constraint 'Interface_1'. */
+/* @@? 19:7 Error Semantic error ESE0228: Type argument 'Interface_2' does not satisfy constraint 'Interface_1'. */

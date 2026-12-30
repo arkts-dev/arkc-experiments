@@ -295,7 +295,7 @@
             "program": "tryCatchErrorMissingParamType.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "tryCatchErrorMissingParamType.ets"
           }
@@ -308,7 +308,7 @@
           "program": "tryCatchErrorMissingParamType.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "tryCatchErrorMissingParamType.ets"
         }

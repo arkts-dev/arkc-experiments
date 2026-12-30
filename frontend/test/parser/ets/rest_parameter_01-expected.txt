@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 18,
-                            "program": "rest_parameter_01.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 21,
-                            "program": "rest_parameter_01.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 16,
                           "column": 15,
+                          "program": "rest_parameter_01.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 16,
+                          "program": "rest_parameter_01.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 18,
                           "program": "rest_parameter_01.ets"
                         },
                         "end": {
@@ -122,26 +122,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "y",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 26,
-                            "program": "rest_parameter_01.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 29,
-                            "program": "rest_parameter_01.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 16,
                           "column": 23,
+                          "program": "rest_parameter_01.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 24,
+                          "program": "rest_parameter_01.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 26,
                           "program": "rest_parameter_01.ets"
                         },
                         "end": {
@@ -308,26 +308,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "x",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 18,
-                                "program": "rest_parameter_01.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 21,
-                                "program": "rest_parameter_01.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 20,
                               "column": 15,
+                              "program": "rest_parameter_01.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 16,
+                              "program": "rest_parameter_01.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 18,
                               "program": "rest_parameter_01.ets"
                             },
                             "end": {
@@ -352,43 +352,28 @@
                       },
                       {
                         "type": "ParameterExpression",
-                        "rest parameter": {
-                          "type": "RestElement",
-                          "argument": {
-                            "type": "Identifier",
-                            "name": "r",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 26,
-                                "program": "rest_parameter_01.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 27,
-                                "program": "rest_parameter_01.ets"
-                              }
-                            }
-                          },
-                          "typeAnnotation": {
-                            "type": "TSArrayType",
-                            "elementType": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 29,
-                                  "program": "rest_parameter_01.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 32,
-                                  "program": "rest_parameter_01.ets"
-                                }
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "r",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 26,
+                              "program": "rest_parameter_01.ets"
                             },
-                            "annotations": [],
+                            "end": {
+                              "line": 20,
+                              "column": 27,
+                              "program": "rest_parameter_01.ets"
+                            }
+                          }
+                        },
+                        "rest": true,
+                        "typeAnnotation": {
+                          "type": "TSArrayType",
+                          "elementType": {
+                            "type": "BuiltinType",
+                            "name": "int",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -397,15 +382,16 @@
                               },
                               "end": {
                                 "line": 20,
-                                "column": 34,
+                                "column": 32,
                                 "program": "rest_parameter_01.ets"
                               }
                             }
                           },
+                          "annotations": [],
                           "loc": {
                             "start": {
                               "line": 20,
-                              "column": 23,
+                              "column": 29,
                               "program": "rest_parameter_01.ets"
                             },
                             "end": {
@@ -555,7 +541,7 @@
             "program": "rest_parameter_01.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "rest_parameter_01.ets"
           }
@@ -568,7 +554,7 @@
           "program": "rest_parameter_01.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "rest_parameter_01.ets"
         }

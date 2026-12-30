@@ -136,26 +136,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "n",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 19,
-                            "column": 37,
-                            "program": "test-type-alias-call8.ets"
-                          },
-                          "end": {
-                            "line": 19,
-                            "column": 40,
-                            "program": "test-type-alias-call8.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 19,
                           "column": 34,
+                          "program": "test-type-alias-call8.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 35,
+                          "program": "test-type-alias-call8.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 37,
                           "program": "test-type-alias-call8.ets"
                         },
                         "end": {
@@ -596,14 +596,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 10,
+                "program": "test-type-alias-call8.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 10,
+                "program": "test-type-alias-call8.ets"
               }
             }
           }
@@ -611,7 +611,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 9,
+            "column": 7,
             "program": "test-type-alias-call8.ets"
           },
           "end": {
@@ -663,7 +663,7 @@
             "program": "test-type-alias-call8.ets"
           },
           "end": {
-            "line": 1,
+            "line": 24,
             "column": 1,
             "program": "test-type-alias-call8.ets"
           }
@@ -676,7 +676,7 @@
           "program": "test-type-alias-call8.ets"
         },
         "end": {
-          "line": 1,
+          "line": 24,
           "column": 1,
           "program": "test-type-alias-call8.ets"
         }

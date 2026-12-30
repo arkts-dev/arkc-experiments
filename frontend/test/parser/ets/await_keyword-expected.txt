@@ -192,51 +192,51 @@
                           "id": {
                             "type": "Identifier",
                             "name": "promise",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Promise",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 18,
-                                        "program": "await_keyword.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 25,
-                                        "program": "await_keyword.ets"
-                                      }
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "await_keyword.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 16,
+                                "program": "await_keyword.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Promise",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 18,
+                                      "program": "await_keyword.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 25,
+                                      "program": "await_keyword.ets"
                                     }
-                                  },
-                                  "typeArguments": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "UnionType",
-                                        "types": [
-                                          {
-                                            "type": "TypeReference",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "String",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 17,
-                                                  "column": 26,
-                                                  "program": "await_keyword.ets"
-                                                },
-                                                "end": {
-                                                  "line": 17,
-                                                  "column": 32,
-                                                  "program": "await_keyword.ets"
-                                                }
-                                              }
-                                            },
+                                  }
+                                },
+                                "typeArguments": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "UnionType",
+                                      "types": [
+                                        {
+                                          "type": "TypeReference",
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "String",
                                             "loc": {
                                               "start": {
                                                 "line": 17,
@@ -250,53 +250,53 @@
                                               }
                                             }
                                           },
-                                          {
-                                            "type": "NullType",
-                                            "loc": {
-                                              "start": {
-                                                "line": 17,
-                                                "column": 35,
-                                                "program": "await_keyword.ets"
-                                              },
-                                              "end": {
-                                                "line": 17,
-                                                "column": 39,
-                                                "program": "await_keyword.ets"
-                                              }
+                                          "loc": {
+                                            "start": {
+                                              "line": 17,
+                                              "column": 26,
+                                              "program": "await_keyword.ets"
+                                            },
+                                            "end": {
+                                              "line": 17,
+                                              "column": 32,
+                                              "program": "await_keyword.ets"
                                             }
                                           }
-                                        ],
-                                        "loc": {
-                                          "start": {
-                                            "line": 17,
-                                            "column": 26,
-                                            "program": "await_keyword.ets"
-                                          },
-                                          "end": {
-                                            "line": 17,
-                                            "column": 39,
-                                            "program": "await_keyword.ets"
+                                        },
+                                        {
+                                          "type": "NullType",
+                                          "loc": {
+                                            "start": {
+                                              "line": 17,
+                                              "column": 35,
+                                              "program": "await_keyword.ets"
+                                            },
+                                            "end": {
+                                              "line": 17,
+                                              "column": 39,
+                                              "program": "await_keyword.ets"
+                                            }
                                           }
                                         }
-                                      }
-                                    ],
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 25,
-                                        "program": "await_keyword.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 40,
-                                        "program": "await_keyword.ets"
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 17,
+                                          "column": 26,
+                                          "program": "await_keyword.ets"
+                                        },
+                                        "end": {
+                                          "line": 17,
+                                          "column": 39,
+                                          "program": "await_keyword.ets"
+                                        }
                                       }
                                     }
-                                  },
+                                  ],
                                   "loc": {
                                     "start": {
                                       "line": 17,
-                                      "column": 18,
+                                      "column": 25,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
@@ -306,44 +306,44 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 43,
-                                      "program": "await_keyword.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 47,
-                                      "program": "await_keyword.ets"
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 18,
+                                    "program": "await_keyword.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 40,
+                                    "program": "await_keyword.ets"
                                   }
                                 }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 18,
-                                  "program": "await_keyword.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 47,
-                                  "program": "await_keyword.ets"
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 43,
+                                    "program": "await_keyword.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 47,
+                                    "program": "await_keyword.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 9,
+                                "column": 18,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
                                 "line": 17,
-                                "column": 16,
+                                "column": 47,
                                 "program": "await_keyword.ets"
                               }
                             }
@@ -627,27 +627,27 @@
                           "id": {
                             "type": "Identifier",
                             "name": "obj",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "String",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 14,
-                                        "program": "await_keyword.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 20,
-                                        "program": "await_keyword.ets"
-                                      }
-                                    }
-                                  },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "await_keyword.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 12,
+                                "program": "await_keyword.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "String",
                                   "loc": {
                                     "start": {
                                       "line": 18,
@@ -661,44 +661,44 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 23,
-                                      "program": "await_keyword.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 27,
-                                      "program": "await_keyword.ets"
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 14,
+                                    "program": "await_keyword.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 20,
+                                    "program": "await_keyword.ets"
                                   }
                                 }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 14,
-                                  "program": "await_keyword.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 27,
-                                  "program": "await_keyword.ets"
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 23,
+                                    "program": "await_keyword.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 27,
+                                    "program": "await_keyword.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 9,
+                                "column": 14,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 12,
+                                "column": 27,
                                 "program": "await_keyword.ets"
                               }
                             }
@@ -1149,51 +1149,51 @@
                           "id": {
                             "type": "Identifier",
                             "name": "promise",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Promise",
-                                    "loc": {
-                                      "start": {
-                                        "line": 29,
-                                        "column": 18,
-                                        "program": "await_keyword.ets"
-                                      },
-                                      "end": {
-                                        "line": 29,
-                                        "column": 25,
-                                        "program": "await_keyword.ets"
-                                      }
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 9,
+                                "program": "await_keyword.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 16,
+                                "program": "await_keyword.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Promise",
+                                  "loc": {
+                                    "start": {
+                                      "line": 29,
+                                      "column": 18,
+                                      "program": "await_keyword.ets"
+                                    },
+                                    "end": {
+                                      "line": 29,
+                                      "column": 25,
+                                      "program": "await_keyword.ets"
                                     }
-                                  },
-                                  "typeArguments": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "UnionType",
-                                        "types": [
-                                          {
-                                            "type": "TypeReference",
-                                            "name": {
-                                              "type": "Identifier",
-                                              "name": "String",
-                                              "loc": {
-                                                "start": {
-                                                  "line": 29,
-                                                  "column": 26,
-                                                  "program": "await_keyword.ets"
-                                                },
-                                                "end": {
-                                                  "line": 29,
-                                                  "column": 32,
-                                                  "program": "await_keyword.ets"
-                                                }
-                                              }
-                                            },
+                                  }
+                                },
+                                "typeArguments": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "UnionType",
+                                      "types": [
+                                        {
+                                          "type": "TypeReference",
+                                          "name": {
+                                            "type": "Identifier",
+                                            "name": "String",
                                             "loc": {
                                               "start": {
                                                 "line": 29,
@@ -1207,53 +1207,53 @@
                                               }
                                             }
                                           },
-                                          {
-                                            "type": "NullType",
-                                            "loc": {
-                                              "start": {
-                                                "line": 29,
-                                                "column": 35,
-                                                "program": "await_keyword.ets"
-                                              },
-                                              "end": {
-                                                "line": 29,
-                                                "column": 39,
-                                                "program": "await_keyword.ets"
-                                              }
+                                          "loc": {
+                                            "start": {
+                                              "line": 29,
+                                              "column": 26,
+                                              "program": "await_keyword.ets"
+                                            },
+                                            "end": {
+                                              "line": 29,
+                                              "column": 32,
+                                              "program": "await_keyword.ets"
                                             }
                                           }
-                                        ],
-                                        "loc": {
-                                          "start": {
-                                            "line": 29,
-                                            "column": 26,
-                                            "program": "await_keyword.ets"
-                                          },
-                                          "end": {
-                                            "line": 29,
-                                            "column": 39,
-                                            "program": "await_keyword.ets"
+                                        },
+                                        {
+                                          "type": "NullType",
+                                          "loc": {
+                                            "start": {
+                                              "line": 29,
+                                              "column": 35,
+                                              "program": "await_keyword.ets"
+                                            },
+                                            "end": {
+                                              "line": 29,
+                                              "column": 39,
+                                              "program": "await_keyword.ets"
+                                            }
                                           }
                                         }
-                                      }
-                                    ],
-                                    "loc": {
-                                      "start": {
-                                        "line": 29,
-                                        "column": 25,
-                                        "program": "await_keyword.ets"
-                                      },
-                                      "end": {
-                                        "line": 29,
-                                        "column": 40,
-                                        "program": "await_keyword.ets"
+                                      ],
+                                      "loc": {
+                                        "start": {
+                                          "line": 29,
+                                          "column": 26,
+                                          "program": "await_keyword.ets"
+                                        },
+                                        "end": {
+                                          "line": 29,
+                                          "column": 39,
+                                          "program": "await_keyword.ets"
+                                        }
                                       }
                                     }
-                                  },
+                                  ],
                                   "loc": {
                                     "start": {
                                       "line": 29,
-                                      "column": 18,
+                                      "column": 25,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
@@ -1263,44 +1263,44 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 43,
-                                      "program": "await_keyword.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 47,
-                                      "program": "await_keyword.ets"
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 18,
+                                    "program": "await_keyword.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 40,
+                                    "program": "await_keyword.ets"
                                   }
                                 }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 18,
-                                  "program": "await_keyword.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 47,
-                                  "program": "await_keyword.ets"
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 43,
+                                    "program": "await_keyword.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 47,
+                                    "program": "await_keyword.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 29,
-                                "column": 9,
+                                "column": 18,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
                                 "line": 29,
-                                "column": 16,
+                                "column": 47,
                                 "program": "await_keyword.ets"
                               }
                             }
@@ -1584,27 +1584,27 @@
                           "id": {
                             "type": "Identifier",
                             "name": "obj",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "String",
-                                    "loc": {
-                                      "start": {
-                                        "line": 30,
-                                        "column": 14,
-                                        "program": "await_keyword.ets"
-                                      },
-                                      "end": {
-                                        "line": 30,
-                                        "column": 20,
-                                        "program": "await_keyword.ets"
-                                      }
-                                    }
-                                  },
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 9,
+                                "program": "await_keyword.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 12,
+                                "program": "await_keyword.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "String",
                                   "loc": {
                                     "start": {
                                       "line": 30,
@@ -1618,44 +1618,44 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 23,
-                                      "program": "await_keyword.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 27,
-                                      "program": "await_keyword.ets"
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 14,
+                                    "program": "await_keyword.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 20,
+                                    "program": "await_keyword.ets"
                                   }
                                 }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 30,
-                                  "column": 14,
-                                  "program": "await_keyword.ets"
-                                },
-                                "end": {
-                                  "line": 30,
-                                  "column": 27,
-                                  "program": "await_keyword.ets"
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 30,
+                                    "column": 23,
+                                    "program": "await_keyword.ets"
+                                  },
+                                  "end": {
+                                    "line": 30,
+                                    "column": 27,
+                                    "program": "await_keyword.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 30,
-                                "column": 9,
+                                "column": 14,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
                                 "line": 30,
-                                "column": 12,
+                                "column": 27,
                                 "program": "await_keyword.ets"
                               }
                             }
@@ -2183,7 +2183,7 @@
               },
               "end": {
                 "line": 39,
-                "column": 8,
+                "column": 23,
                 "program": "await_keyword.ets"
               }
             }
@@ -2314,7 +2314,7 @@
             "program": "await_keyword.ets"
           },
           "end": {
-            "line": 1,
+            "line": 43,
             "column": 1,
             "program": "await_keyword.ets"
           }
@@ -2327,7 +2327,7 @@
           "program": "await_keyword.ets"
         },
         "end": {
-          "line": 1,
+          "line": 43,
           "column": 1,
           "program": "await_keyword.ets"
         }

@@ -58,24 +58,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "e",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 18,
-                              "program": "generic_arrayaslist.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 19,
-                              "program": "generic_arrayaslist.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 15,
+                          "program": "generic_arrayaslist.ets"
                         },
+                        "end": {
+                          "line": 20,
+                          "column": 16,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -92,7 +92,7 @@
                       "loc": {
                         "start": {
                           "line": 20,
-                          "column": 15,
+                          "column": 18,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -342,24 +342,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "e",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 22,
-                              "column": 17,
-                              "program": "generic_arrayaslist.ets"
-                            },
-                            "end": {
-                              "line": 22,
-                              "column": 18,
-                              "program": "generic_arrayaslist.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 14,
+                          "program": "generic_arrayaslist.ets"
                         },
+                        "end": {
+                          "line": 22,
+                          "column": 15,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 22,
@@ -376,7 +376,7 @@
                       "loc": {
                         "start": {
                           "line": 22,
-                          "column": 14,
+                          "column": 17,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -729,26 +729,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "index",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 26,
-                            "column": 15,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 26,
-                            "column": 18,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 26,
                           "column": 8,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 13,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 15,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -895,24 +895,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "e",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 27,
-                              "column": 12,
-                              "program": "generic_arrayaslist.ets"
-                            },
-                            "end": {
-                              "line": 27,
-                              "column": 13,
-                              "program": "generic_arrayaslist.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 9,
+                          "program": "generic_arrayaslist.ets"
                         },
+                        "end": {
+                          "line": 27,
+                          "column": 10,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 27,
@@ -929,7 +929,7 @@
                       "loc": {
                         "start": {
                           "line": 27,
-                          "column": 9,
+                          "column": 12,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -1061,49 +1061,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "fn",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 13,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 15,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "e",
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 18,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 19,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "e",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 21,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 22,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 29,
-                                    "column": 21,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 29,
-                                    "column": 22,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 29,
-                                  "column": 18,
+                                  "column": 21,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -1116,7 +1116,7 @@
                             "loc": {
                               "start": {
                                 "line": 29,
-                                "column": 18,
+                                "column": 21,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -1125,26 +1125,26 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 29,
-                                "column": 27,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 29,
-                                "column": 28,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
                           },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 18,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 22,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 29,
@@ -1161,7 +1161,7 @@
                         "loc": {
                           "start": {
                             "line": 29,
-                            "column": 17,
+                            "column": 27,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -1174,7 +1174,7 @@
                       "loc": {
                         "start": {
                           "line": 29,
-                          "column": 13,
+                          "column": 17,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -1401,49 +1401,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "fn",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 30,
+                          "column": 12,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 30,
+                          "column": 14,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "e",
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 17,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 30,
+                                "column": 18,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "e",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 30,
-                                      "column": 20,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 30,
-                                      "column": 21,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 30,
-                                    "column": 20,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 30,
-                                    "column": 21,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 30,
-                                  "column": 17,
+                                  "column": 20,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -1456,7 +1456,7 @@
                             "loc": {
                               "start": {
                                 "line": 30,
-                                "column": 17,
+                                "column": 20,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -1465,26 +1465,26 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "U",
-                            "loc": {
-                              "start": {
-                                "line": 30,
-                                "column": 26,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 30,
-                                "column": 27,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
                           },
+                          "loc": {
+                            "start": {
+                              "line": 30,
+                              "column": 17,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 21,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "U",
                           "loc": {
                             "start": {
                               "line": 30,
@@ -1501,7 +1501,7 @@
                         "loc": {
                           "start": {
                             "line": 30,
-                            "column": 16,
+                            "column": 26,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -1514,7 +1514,7 @@
                       "loc": {
                         "start": {
                           "line": 30,
-                          "column": 12,
+                          "column": 16,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -1757,49 +1757,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "combine",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 10,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 17,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "lhs",
+                            "loc": {
+                              "start": {
+                                "line": 31,
+                                "column": 20,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 31,
+                                "column": 23,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "lhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 31,
-                                      "column": 25,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 31,
-                                      "column": 26,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 31,
-                                    "column": 25,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 31,
-                                    "column": 26,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 31,
-                                  "column": 20,
+                                  "column": 25,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -1812,7 +1812,7 @@
                             "loc": {
                               "start": {
                                 "line": 31,
-                                "column": 20,
+                                "column": 25,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -1822,46 +1822,46 @@
                               }
                             }
                           },
-                          {
-                            "type": "ParameterExpression",
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 20,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 26,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "rhs",
+                            "loc": {
+                              "start": {
+                                "line": 31,
+                                "column": 28,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 31,
+                                "column": 31,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "rhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 31,
-                                      "column": 33,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 31,
-                                      "column": 34,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 31,
-                                    "column": 33,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 31,
-                                    "column": 34,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 31,
-                                  "column": 28,
+                                  "column": 33,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -1874,7 +1874,7 @@
                             "loc": {
                               "start": {
                                 "line": 31,
-                                "column": 28,
+                                "column": 33,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -1883,26 +1883,26 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 31,
-                                "column": 39,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 31,
-                                "column": 40,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
                           },
+                          "loc": {
+                            "start": {
+                              "line": 31,
+                              "column": 28,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 31,
+                              "column": 34,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 31,
@@ -1919,7 +1919,7 @@
                         "loc": {
                           "start": {
                             "line": 31,
-                            "column": 19,
+                            "column": 39,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -1932,7 +1932,7 @@
                       "loc": {
                         "start": {
                           "line": 31,
-                          "column": 10,
+                          "column": 19,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -2111,49 +2111,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "combine",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 17,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 24,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "lhs",
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 27,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 30,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "lhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "U",
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 32,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 33,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 32,
-                                    "column": 32,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 32,
-                                    "column": 33,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "U",
                               "loc": {
                                 "start": {
                                   "line": 32,
-                                  "column": 27,
+                                  "column": 32,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -2166,7 +2166,7 @@
                             "loc": {
                               "start": {
                                 "line": 32,
-                                "column": 27,
+                                "column": 32,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -2176,46 +2176,46 @@
                               }
                             }
                           },
-                          {
-                            "type": "ParameterExpression",
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 27,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 33,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "rhs",
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 35,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 38,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "rhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 32,
-                                      "column": 40,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 32,
-                                      "column": 41,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 32,
-                                    "column": 40,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 32,
-                                    "column": 41,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 32,
-                                  "column": 35,
+                                  "column": 40,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -2228,7 +2228,7 @@
                             "loc": {
                               "start": {
                                 "line": 32,
-                                "column": 35,
+                                "column": 40,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -2237,26 +2237,26 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "U",
-                            "loc": {
-                              "start": {
-                                "line": 32,
-                                "column": 46,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 32,
-                                "column": 47,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
                           },
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 35,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 32,
+                              "column": 41,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "U",
                           "loc": {
                             "start": {
                               "line": 32,
@@ -2273,7 +2273,7 @@
                         "loc": {
                           "start": {
                             "line": 32,
-                            "column": 26,
+                            "column": 46,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -2286,7 +2286,7 @@
                       "loc": {
                         "start": {
                           "line": 32,
-                          "column": 17,
+                          "column": 26,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -2314,24 +2314,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "initVal",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "U",
-                          "loc": {
-                            "start": {
-                              "line": 32,
-                              "column": 58,
-                              "program": "generic_arrayaslist.ets"
-                            },
-                            "end": {
-                              "line": 32,
-                              "column": 59,
-                              "program": "generic_arrayaslist.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 32,
+                          "column": 49,
+                          "program": "generic_arrayaslist.ets"
                         },
+                        "end": {
+                          "line": 32,
+                          "column": 56,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "U",
                         "loc": {
                           "start": {
                             "line": 32,
@@ -2348,7 +2348,7 @@
                       "loc": {
                         "start": {
                           "line": 32,
-                          "column": 49,
+                          "column": 58,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -2543,49 +2543,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "filterCond",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 33,
+                          "column": 12,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 33,
+                          "column": 22,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "e",
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 25,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 26,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "e",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 33,
-                                      "column": 28,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 33,
-                                      "column": 29,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 33,
-                                    "column": 28,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 33,
-                                    "column": 29,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 33,
-                                  "column": 25,
+                                  "column": 28,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -2598,7 +2598,7 @@
                             "loc": {
                               "start": {
                                 "line": 33,
-                                "column": 25,
+                                "column": 28,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -2607,28 +2607,28 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "boolean",
+                          },
                           "loc": {
                             "start": {
                               "line": 33,
-                              "column": 34,
+                              "column": 25,
                               "program": "generic_arrayaslist.ets"
                             },
                             "end": {
                               "line": 33,
-                              "column": 41,
+                              "column": 29,
                               "program": "generic_arrayaslist.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 33,
-                            "column": 24,
+                            "column": 34,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -2641,7 +2641,7 @@
                       "loc": {
                         "start": {
                           "line": 33,
-                          "column": 12,
+                          "column": 24,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -2868,49 +2868,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "comparator",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 34,
+                          "column": 10,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 34,
+                          "column": 20,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "lhs",
+                            "loc": {
+                              "start": {
+                                "line": 34,
+                                "column": 23,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 34,
+                                "column": 26,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "lhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 34,
-                                      "column": 28,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 34,
-                                      "column": 29,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 34,
-                                    "column": 28,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 34,
-                                    "column": 29,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 34,
-                                  "column": 23,
+                                  "column": 28,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -2923,7 +2923,7 @@
                             "loc": {
                               "start": {
                                 "line": 34,
-                                "column": 23,
+                                "column": 28,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -2933,46 +2933,46 @@
                               }
                             }
                           },
-                          {
-                            "type": "ParameterExpression",
+                          "loc": {
+                            "start": {
+                              "line": 34,
+                              "column": 23,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 34,
+                              "column": 29,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "rhs",
+                            "loc": {
+                              "start": {
+                                "line": 34,
+                                "column": 31,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 34,
+                                "column": 34,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "rhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 34,
-                                      "column": 36,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 34,
-                                      "column": 37,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 34,
-                                    "column": 36,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 34,
-                                    "column": 37,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 34,
-                                  "column": 31,
+                                  "column": 36,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -2985,7 +2985,7 @@
                             "loc": {
                               "start": {
                                 "line": 34,
-                                "column": 31,
+                                "column": 36,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -2994,28 +2994,28 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "boolean",
+                          },
                           "loc": {
                             "start": {
                               "line": 34,
-                              "column": 42,
+                              "column": 31,
                               "program": "generic_arrayaslist.ets"
                             },
                             "end": {
                               "line": 34,
-                              "column": 49,
+                              "column": 37,
                               "program": "generic_arrayaslist.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 34,
-                            "column": 22,
+                            "column": 42,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -3028,7 +3028,7 @@
                       "loc": {
                         "start": {
                           "line": 34,
-                          "column": 10,
+                          "column": 22,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -3512,26 +3512,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "capacity",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 39,
-                            "column": 28,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 39,
-                            "column": 31,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 39,
                           "column": 18,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 39,
+                          "column": 26,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 39,
+                          "column": 28,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -3559,27 +3559,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "val",
-                      "typeAnnotation": {
-                        "type": "UnionType",
-                        "types": [
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 39,
-                                  "column": 38,
-                                  "program": "generic_arrayaslist.ets"
-                                },
-                                "end": {
-                                  "line": 39,
-                                  "column": 39,
-                                  "program": "generic_arrayaslist.ets"
-                                }
-                              }
-                            },
+                      "loc": {
+                        "start": {
+                          "line": 39,
+                          "column": 33,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 39,
+                          "column": 36,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "UnionType",
+                      "types": [
+                        {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "T",
                             "loc": {
                               "start": {
                                 "line": 39,
@@ -3593,39 +3593,39 @@
                               }
                             }
                           },
-                          {
-                            "type": "NullType",
-                            "loc": {
-                              "start": {
-                                "line": 39,
-                                "column": 42,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 39,
-                                "column": 46,
-                                "program": "generic_arrayaslist.ets"
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 39,
+                              "column": 38,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 39,
+                              "column": 39,
+                              "program": "generic_arrayaslist.ets"
                             }
                           }
-                        ],
-                        "loc": {
-                          "start": {
-                            "line": 39,
-                            "column": 38,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 39,
-                            "column": 46,
-                            "program": "generic_arrayaslist.ets"
+                        },
+                        {
+                          "type": "NullType",
+                          "loc": {
+                            "start": {
+                              "line": 39,
+                              "column": 42,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 39,
+                              "column": 46,
+                              "program": "generic_arrayaslist.ets"
+                            }
                           }
                         }
-                      },
+                      ],
                       "loc": {
                         "start": {
                           "line": 39,
-                          "column": 33,
+                          "column": 38,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -4369,26 +4369,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "capacity",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 46,
-                            "column": 27,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 46,
-                            "column": 30,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 46,
                           "column": 17,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 46,
+                          "column": 25,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 46,
+                          "column": 27,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -4416,24 +4416,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "val",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 46,
-                              "column": 37,
-                              "program": "generic_arrayaslist.ets"
-                            },
-                            "end": {
-                              "line": 46,
-                              "column": 38,
-                              "program": "generic_arrayaslist.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 46,
+                          "column": 32,
+                          "program": "generic_arrayaslist.ets"
                         },
+                        "end": {
+                          "line": 46,
+                          "column": 35,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 46,
@@ -4450,7 +4450,7 @@
                       "loc": {
                         "start": {
                           "line": 46,
-                          "column": 32,
+                          "column": 37,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -4900,26 +4900,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "capacity",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 54,
-                                "column": 27,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 54,
-                                "column": 30,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 54,
                               "column": 17,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 54,
+                              "column": 25,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 54,
+                              "column": 27,
                               "program": "generic_arrayaslist.ets"
                             },
                             "end": {
@@ -5179,26 +5179,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "capacity",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 58,
-                            "column": 30,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 58,
-                            "column": 33,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 58,
                           "column": 20,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 58,
+                          "column": 28,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 58,
+                          "column": 30,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -6187,26 +6187,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "currentCapacity",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 68,
-                            "column": 45,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 68,
-                            "column": 48,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 68,
                           "column": 28,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 68,
+                          "column": 43,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 68,
+                          "column": 45,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -6772,24 +6772,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "e",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 79,
-                              "column": 34,
-                              "program": "generic_arrayaslist.ets"
-                            },
-                            "end": {
-                              "line": 79,
-                              "column": 35,
-                              "program": "generic_arrayaslist.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 79,
+                          "column": 31,
+                          "program": "generic_arrayaslist.ets"
                         },
+                        "end": {
+                          "line": 79,
+                          "column": 32,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 79,
@@ -6806,7 +6806,7 @@
                       "loc": {
                         "start": {
                           "line": 79,
-                          "column": 31,
+                          "column": 34,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -8542,24 +8542,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "res",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "T",
-                                "loc": {
-                                  "start": {
-                                    "line": 94,
-                                    "column": 18,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 94,
-                                    "column": 19,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 94,
+                                "column": 13,
+                                "program": "generic_arrayaslist.ets"
                               },
+                              "end": {
+                                "line": 94,
+                                "column": 16,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 94,
@@ -8576,12 +8576,12 @@
                             "loc": {
                               "start": {
                                 "line": 94,
-                                "column": 13,
+                                "column": 18,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
                                 "line": 94,
-                                "column": 16,
+                                "column": 19,
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
@@ -9393,24 +9393,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "e",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 102,
-                              "column": 33,
-                              "program": "generic_arrayaslist.ets"
-                            },
-                            "end": {
-                              "line": 102,
-                              "column": 34,
-                              "program": "generic_arrayaslist.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 102,
+                          "column": 30,
+                          "program": "generic_arrayaslist.ets"
                         },
+                        "end": {
+                          "line": 102,
+                          "column": 31,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 102,
@@ -9427,7 +9427,7 @@
                       "loc": {
                         "start": {
                           "line": 102,
-                          "column": 30,
+                          "column": 33,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -11603,26 +11603,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "index",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 124,
-                            "column": 31,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 124,
-                            "column": 34,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 124,
                           "column": 24,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 124,
+                          "column": 29,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 124,
+                          "column": 31,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -11928,24 +11928,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "e",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 128,
-                              "column": 28,
-                              "program": "generic_arrayaslist.ets"
-                            },
-                            "end": {
-                              "line": 128,
-                              "column": 29,
-                              "program": "generic_arrayaslist.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 128,
+                          "column": 25,
+                          "program": "generic_arrayaslist.ets"
                         },
+                        "end": {
+                          "line": 128,
+                          "column": 26,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 128,
@@ -11962,7 +11962,7 @@
                       "loc": {
                         "start": {
                           "line": 128,
-                          "column": 25,
+                          "column": 28,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -12627,49 +12627,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "fn",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 141,
+                          "column": 29,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 141,
+                          "column": 31,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "e",
+                            "loc": {
+                              "start": {
+                                "line": 141,
+                                "column": 34,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 141,
+                                "column": 35,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "e",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 141,
-                                      "column": 37,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 141,
-                                      "column": 38,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 141,
-                                    "column": 37,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 141,
-                                    "column": 38,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 141,
-                                  "column": 34,
+                                  "column": 37,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -12682,7 +12682,7 @@
                             "loc": {
                               "start": {
                                 "line": 141,
-                                "column": 34,
+                                "column": 37,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -12691,26 +12691,26 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 141,
-                                "column": 43,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 141,
-                                "column": 44,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
                           },
+                          "loc": {
+                            "start": {
+                              "line": 141,
+                              "column": 34,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 141,
+                              "column": 38,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 141,
@@ -12727,7 +12727,7 @@
                         "loc": {
                           "start": {
                             "line": 141,
-                            "column": 33,
+                            "column": 43,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -12740,7 +12740,7 @@
                       "loc": {
                         "start": {
                           "line": 141,
-                          "column": 29,
+                          "column": 33,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -13498,49 +13498,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "fn",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 148,
+                          "column": 28,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 148,
+                          "column": 30,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "e",
+                            "loc": {
+                              "start": {
+                                "line": 148,
+                                "column": 33,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 148,
+                                "column": 34,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "e",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 148,
-                                      "column": 36,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 148,
-                                      "column": 37,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 148,
-                                    "column": 36,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 148,
-                                    "column": 37,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 148,
-                                  "column": 33,
+                                  "column": 36,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -13553,7 +13553,7 @@
                             "loc": {
                               "start": {
                                 "line": 148,
-                                "column": 33,
+                                "column": 36,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -13562,26 +13562,26 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "U",
-                            "loc": {
-                              "start": {
-                                "line": 148,
-                                "column": 42,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 148,
-                                "column": 43,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
                           },
+                          "loc": {
+                            "start": {
+                              "line": 148,
+                              "column": 33,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 148,
+                              "column": 37,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "U",
                           "loc": {
                             "start": {
                               "line": 148,
@@ -13598,7 +13598,7 @@
                         "loc": {
                           "start": {
                             "line": 148,
-                            "column": 32,
+                            "column": 42,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -13611,7 +13611,7 @@
                       "loc": {
                         "start": {
                           "line": 148,
-                          "column": 28,
+                          "column": 32,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -14499,49 +14499,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "combine",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 156,
+                          "column": 26,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 156,
+                          "column": 33,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "lhs",
+                            "loc": {
+                              "start": {
+                                "line": 156,
+                                "column": 36,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 156,
+                                "column": 39,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "lhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 156,
-                                      "column": 41,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 156,
-                                      "column": 42,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 156,
-                                    "column": 41,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 156,
-                                    "column": 42,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 156,
-                                  "column": 36,
+                                  "column": 41,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -14554,7 +14554,7 @@
                             "loc": {
                               "start": {
                                 "line": 156,
-                                "column": 36,
+                                "column": 41,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -14564,46 +14564,46 @@
                               }
                             }
                           },
-                          {
-                            "type": "ParameterExpression",
+                          "loc": {
+                            "start": {
+                              "line": 156,
+                              "column": 36,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 156,
+                              "column": 42,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "rhs",
+                            "loc": {
+                              "start": {
+                                "line": 156,
+                                "column": 44,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 156,
+                                "column": 47,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "rhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 156,
-                                      "column": 49,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 156,
-                                      "column": 50,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 156,
-                                    "column": 49,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 156,
-                                    "column": 50,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 156,
-                                  "column": 44,
+                                  "column": 49,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -14616,7 +14616,7 @@
                             "loc": {
                               "start": {
                                 "line": 156,
-                                "column": 44,
+                                "column": 49,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -14625,26 +14625,26 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 156,
-                                "column": 55,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 156,
-                                "column": 56,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
                           },
+                          "loc": {
+                            "start": {
+                              "line": 156,
+                              "column": 44,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 156,
+                              "column": 50,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 156,
@@ -14661,7 +14661,7 @@
                         "loc": {
                           "start": {
                             "line": 156,
-                            "column": 35,
+                            "column": 55,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -14674,7 +14674,7 @@
                       "loc": {
                         "start": {
                           "line": 156,
-                          "column": 26,
+                          "column": 35,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -15799,49 +15799,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "combine",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 170,
+                          "column": 33,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 170,
+                          "column": 40,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "lhs",
+                            "loc": {
+                              "start": {
+                                "line": 170,
+                                "column": 43,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 170,
+                                "column": 46,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "lhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "U",
-                                  "loc": {
-                                    "start": {
-                                      "line": 170,
-                                      "column": 48,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 170,
-                                      "column": 49,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 170,
-                                    "column": 48,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 170,
-                                    "column": 49,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "U",
                               "loc": {
                                 "start": {
                                   "line": 170,
-                                  "column": 43,
+                                  "column": 48,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -15854,7 +15854,7 @@
                             "loc": {
                               "start": {
                                 "line": 170,
-                                "column": 43,
+                                "column": 48,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -15864,46 +15864,46 @@
                               }
                             }
                           },
-                          {
-                            "type": "ParameterExpression",
+                          "loc": {
+                            "start": {
+                              "line": 170,
+                              "column": 43,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 170,
+                              "column": 49,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "rhs",
+                            "loc": {
+                              "start": {
+                                "line": 170,
+                                "column": 51,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 170,
+                                "column": 54,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "rhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 170,
-                                      "column": 56,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 170,
-                                      "column": 57,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 170,
-                                    "column": 56,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 170,
-                                    "column": 57,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 170,
-                                  "column": 51,
+                                  "column": 56,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -15916,7 +15916,7 @@
                             "loc": {
                               "start": {
                                 "line": 170,
-                                "column": 51,
+                                "column": 56,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -15925,26 +15925,26 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "U",
-                            "loc": {
-                              "start": {
-                                "line": 170,
-                                "column": 62,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 170,
-                                "column": 63,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
                           },
+                          "loc": {
+                            "start": {
+                              "line": 170,
+                              "column": 51,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 170,
+                              "column": 57,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        }
+                      ],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "U",
                           "loc": {
                             "start": {
                               "line": 170,
@@ -15961,7 +15961,7 @@
                         "loc": {
                           "start": {
                             "line": 170,
-                            "column": 42,
+                            "column": 62,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -15974,7 +15974,7 @@
                       "loc": {
                         "start": {
                           "line": 170,
-                          "column": 33,
+                          "column": 42,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -16002,24 +16002,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "initVal",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "U",
-                          "loc": {
-                            "start": {
-                              "line": 170,
-                              "column": 74,
-                              "program": "generic_arrayaslist.ets"
-                            },
-                            "end": {
-                              "line": 170,
-                              "column": 75,
-                              "program": "generic_arrayaslist.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 170,
+                          "column": 65,
+                          "program": "generic_arrayaslist.ets"
                         },
+                        "end": {
+                          "line": 170,
+                          "column": 72,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "U",
                         "loc": {
                           "start": {
                             "line": 170,
@@ -16036,7 +16036,7 @@
                       "loc": {
                         "start": {
                           "line": 170,
-                          "column": 65,
+                          "column": 74,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -16778,49 +16778,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "filterCond",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 178,
+                          "column": 28,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 178,
+                          "column": 38,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "e",
+                            "loc": {
+                              "start": {
+                                "line": 178,
+                                "column": 41,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 178,
+                                "column": 42,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "e",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 178,
-                                      "column": 44,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 178,
-                                      "column": 45,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 178,
-                                    "column": 44,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 178,
-                                    "column": 45,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 178,
-                                  "column": 41,
+                                  "column": 44,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -16833,7 +16833,7 @@
                             "loc": {
                               "start": {
                                 "line": 178,
-                                "column": 41,
+                                "column": 44,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -16842,28 +16842,28 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "boolean",
+                          },
                           "loc": {
                             "start": {
                               "line": 178,
-                              "column": 50,
+                              "column": 41,
                               "program": "generic_arrayaslist.ets"
                             },
                             "end": {
                               "line": 178,
-                              "column": 57,
+                              "column": 45,
                               "program": "generic_arrayaslist.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 178,
-                            "column": 40,
+                            "column": 50,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -16876,7 +16876,7 @@
                       "loc": {
                         "start": {
                           "line": 178,
-                          "column": 28,
+                          "column": 40,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -18914,49 +18914,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "comparator",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 198,
+                          "column": 26,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 198,
+                          "column": 36,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "lhs",
+                            "loc": {
+                              "start": {
+                                "line": 198,
+                                "column": 39,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 198,
+                                "column": 42,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "lhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 198,
-                                      "column": 44,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 198,
-                                      "column": 45,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 198,
-                                    "column": 44,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 198,
-                                    "column": 45,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 198,
-                                  "column": 39,
+                                  "column": 44,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -18969,7 +18969,7 @@
                             "loc": {
                               "start": {
                                 "line": 198,
-                                "column": 39,
+                                "column": 44,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -18979,46 +18979,46 @@
                               }
                             }
                           },
-                          {
-                            "type": "ParameterExpression",
+                          "loc": {
+                            "start": {
+                              "line": 198,
+                              "column": 39,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 198,
+                              "column": 45,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "rhs",
+                            "loc": {
+                              "start": {
+                                "line": 198,
+                                "column": 47,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 198,
+                                "column": 50,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "rhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 198,
-                                      "column": 52,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 198,
-                                      "column": 53,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 198,
-                                    "column": 52,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 198,
-                                    "column": 53,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 198,
-                                  "column": 47,
+                                  "column": 52,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -19031,7 +19031,7 @@
                             "loc": {
                               "start": {
                                 "line": 198,
-                                "column": 47,
+                                "column": 52,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -19040,28 +19040,28 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "boolean",
+                          },
                           "loc": {
                             "start": {
                               "line": 198,
-                              "column": 58,
+                              "column": 47,
                               "program": "generic_arrayaslist.ets"
                             },
                             "end": {
                               "line": 198,
-                              "column": 65,
+                              "column": 53,
                               "program": "generic_arrayaslist.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 198,
-                            "column": 38,
+                            "column": 58,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -19074,7 +19074,7 @@
                       "loc": {
                         "start": {
                           "line": 198,
-                          "column": 26,
+                          "column": 38,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -19558,29 +19558,29 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arr",
-                      "typeAnnotation": {
-                        "type": "TSArrayType",
-                        "elementType": {
-                          "type": "UnionType",
-                          "types": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "T",
-                                "loc": {
-                                  "start": {
-                                    "line": 203,
-                                    "column": 28,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 203,
-                                    "column": 29,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                      "loc": {
+                        "start": {
+                          "line": 203,
+                          "column": 22,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 203,
+                          "column": 25,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TSArrayType",
+                      "elementType": {
+                        "type": "UnionType",
+                        "types": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 203,
@@ -19594,36 +19594,35 @@
                                 }
                               }
                             },
-                            {
-                              "type": "UndefinedType",
-                              "loc": {
-                                "start": {
-                                  "line": 203,
-                                  "column": 32,
-                                  "program": "generic_arrayaslist.ets"
-                                },
-                                "end": {
-                                  "line": 203,
-                                  "column": 41,
-                                  "program": "generic_arrayaslist.ets"
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 203,
+                                "column": 28,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 203,
+                                "column": 29,
+                                "program": "generic_arrayaslist.ets"
                               }
                             }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 203,
-                              "column": 27,
-                              "program": "generic_arrayaslist.ets"
-                            },
-                            "end": {
-                              "line": 203,
-                              "column": 41,
-                              "program": "generic_arrayaslist.ets"
+                          },
+                          {
+                            "type": "UndefinedType",
+                            "loc": {
+                              "start": {
+                                "line": 203,
+                                "column": 32,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 203,
+                                "column": 41,
+                                "program": "generic_arrayaslist.ets"
+                              }
                             }
                           }
-                        },
-                        "annotations": [],
+                        ],
                         "loc": {
                           "start": {
                             "line": 203,
@@ -19632,15 +19631,16 @@
                           },
                           "end": {
                             "line": 203,
-                            "column": 44,
+                            "column": 41,
                             "program": "generic_arrayaslist.ets"
                           }
                         }
                       },
+                      "annotations": [],
                       "loc": {
                         "start": {
                           "line": 203,
-                          "column": 22,
+                          "column": 27,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -19668,26 +19668,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "l",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 203,
-                            "column": 49,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 203,
-                            "column": 52,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 203,
                           "column": 46,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 203,
+                          "column": 47,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 203,
+                          "column": 49,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -19715,26 +19715,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "r",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 203,
-                            "column": 57,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 203,
-                            "column": 60,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 203,
                           "column": 54,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 203,
+                          "column": 55,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 203,
+                          "column": 57,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -19762,49 +19762,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "comparator",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 203,
+                          "column": 62,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 203,
+                          "column": 72,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "lhs",
+                            "loc": {
+                              "start": {
+                                "line": 203,
+                                "column": 75,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 203,
+                                "column": 78,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "lhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 203,
-                                      "column": 80,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 203,
-                                      "column": 81,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 203,
-                                    "column": 80,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 203,
-                                    "column": 81,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 203,
-                                  "column": 75,
+                                  "column": 80,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -19817,7 +19817,7 @@
                             "loc": {
                               "start": {
                                 "line": 203,
-                                "column": 75,
+                                "column": 80,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -19827,46 +19827,46 @@
                               }
                             }
                           },
-                          {
-                            "type": "ParameterExpression",
+                          "loc": {
+                            "start": {
+                              "line": 203,
+                              "column": 75,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 203,
+                              "column": 81,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "rhs",
+                            "loc": {
+                              "start": {
+                                "line": 203,
+                                "column": 83,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 203,
+                                "column": 86,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "rhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 203,
-                                      "column": 88,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 203,
-                                      "column": 89,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 203,
-                                    "column": 88,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 203,
-                                    "column": 89,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 203,
-                                  "column": 83,
+                                  "column": 88,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -19879,7 +19879,7 @@
                             "loc": {
                               "start": {
                                 "line": 203,
-                                "column": 83,
+                                "column": 88,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -19888,28 +19888,28 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "boolean",
+                          },
                           "loc": {
                             "start": {
                               "line": 203,
-                              "column": 94,
+                              "column": 83,
                               "program": "generic_arrayaslist.ets"
                             },
                             "end": {
                               "line": 203,
-                              "column": 101,
+                              "column": 89,
                               "program": "generic_arrayaslist.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 203,
-                            "column": 74,
+                            "column": 94,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -19922,7 +19922,7 @@
                       "loc": {
                         "start": {
                           "line": 203,
-                          "column": 62,
+                          "column": 74,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -20070,26 +20070,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arr",
-                      "typeAnnotation": {
-                        "type": "TSArrayType",
-                        "elementType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 207,
-                                "column": 38,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 207,
-                                "column": 39,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
-                          },
+                      "loc": {
+                        "start": {
+                          "line": 207,
+                          "column": 33,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 207,
+                          "column": 36,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TSArrayType",
+                      "elementType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 207,
@@ -20103,7 +20103,6 @@
                             }
                           }
                         },
-                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 207,
@@ -20112,15 +20111,16 @@
                           },
                           "end": {
                             "line": 207,
-                            "column": 41,
+                            "column": 39,
                             "program": "generic_arrayaslist.ets"
                           }
                         }
                       },
+                      "annotations": [],
                       "loc": {
                         "start": {
                           "line": 207,
-                          "column": 33,
+                          "column": 38,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -20148,26 +20148,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "l",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 207,
-                            "column": 46,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 207,
-                            "column": 49,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 207,
                           "column": 43,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 207,
+                          "column": 44,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 207,
+                          "column": 46,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -20195,26 +20195,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "r",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 207,
-                            "column": 54,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 207,
-                            "column": 57,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 207,
                           "column": 51,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 207,
+                          "column": 52,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 207,
+                          "column": 54,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -20242,49 +20242,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "comparator",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 207,
+                          "column": 59,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 207,
+                          "column": 69,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "lhs",
+                            "loc": {
+                              "start": {
+                                "line": 207,
+                                "column": 72,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 207,
+                                "column": 75,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "lhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 207,
-                                      "column": 77,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 207,
-                                      "column": 78,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 207,
-                                    "column": 77,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 207,
-                                    "column": 78,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 207,
-                                  "column": 72,
+                                  "column": 77,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -20297,7 +20297,7 @@
                             "loc": {
                               "start": {
                                 "line": 207,
-                                "column": 72,
+                                "column": 77,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -20307,46 +20307,46 @@
                               }
                             }
                           },
-                          {
-                            "type": "ParameterExpression",
+                          "loc": {
+                            "start": {
+                              "line": 207,
+                              "column": 72,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 207,
+                              "column": 78,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "rhs",
+                            "loc": {
+                              "start": {
+                                "line": 207,
+                                "column": 80,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 207,
+                                "column": 83,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "rhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 207,
-                                      "column": 85,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 207,
-                                      "column": 86,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 207,
-                                    "column": 85,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 207,
-                                    "column": 86,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 207,
-                                  "column": 80,
+                                  "column": 85,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -20359,7 +20359,7 @@
                             "loc": {
                               "start": {
                                 "line": 207,
-                                "column": 80,
+                                "column": 85,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -20368,28 +20368,28 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "boolean",
+                          },
                           "loc": {
                             "start": {
                               "line": 207,
-                              "column": 91,
+                              "column": 80,
                               "program": "generic_arrayaslist.ets"
                             },
                             "end": {
                               "line": 207,
-                              "column": 98,
+                              "column": 86,
                               "program": "generic_arrayaslist.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 207,
-                            "column": 71,
+                            "column": 91,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -20402,7 +20402,7 @@
                       "loc": {
                         "start": {
                           "line": 207,
-                          "column": 59,
+                          "column": 71,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -22022,26 +22022,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arr",
-                      "typeAnnotation": {
-                        "type": "TSArrayType",
-                        "elementType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 225,
-                                "column": 39,
-                                "program": "generic_arrayaslist.ets"
-                              },
-                              "end": {
-                                "line": 225,
-                                "column": 40,
-                                "program": "generic_arrayaslist.ets"
-                              }
-                            }
-                          },
+                      "loc": {
+                        "start": {
+                          "line": 225,
+                          "column": 34,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 225,
+                          "column": 37,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TSArrayType",
+                      "elementType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 225,
@@ -22055,7 +22055,6 @@
                             }
                           }
                         },
-                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 225,
@@ -22064,15 +22063,16 @@
                           },
                           "end": {
                             "line": 225,
-                            "column": 42,
+                            "column": 40,
                             "program": "generic_arrayaslist.ets"
                           }
                         }
                       },
+                      "annotations": [],
                       "loc": {
                         "start": {
                           "line": 225,
-                          "column": 34,
+                          "column": 39,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -22100,26 +22100,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "l",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 225,
-                            "column": 47,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 225,
-                            "column": 50,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 225,
                           "column": 44,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 225,
+                          "column": 45,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 225,
+                          "column": 47,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -22147,26 +22147,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "r",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 225,
-                            "column": 55,
-                            "program": "generic_arrayaslist.ets"
-                          },
-                          "end": {
-                            "line": 225,
-                            "column": 58,
-                            "program": "generic_arrayaslist.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 225,
                           "column": 52,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 225,
+                          "column": 53,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 225,
+                          "column": 55,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -22194,49 +22194,49 @@
                     "name": {
                       "type": "Identifier",
                       "name": "comparator",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
+                      "loc": {
+                        "start": {
+                          "line": 225,
+                          "column": 60,
+                          "program": "generic_arrayaslist.ets"
+                        },
+                        "end": {
+                          "line": 225,
+                          "column": 70,
+                          "program": "generic_arrayaslist.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "lhs",
+                            "loc": {
+                              "start": {
+                                "line": 225,
+                                "column": 73,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 225,
+                                "column": 76,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "lhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 225,
-                                      "column": 78,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 225,
-                                      "column": 79,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 225,
-                                    "column": 78,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 225,
-                                    "column": 79,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 225,
-                                  "column": 73,
+                                  "column": 78,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -22249,7 +22249,7 @@
                             "loc": {
                               "start": {
                                 "line": 225,
-                                "column": 73,
+                                "column": 78,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -22259,46 +22259,46 @@
                               }
                             }
                           },
-                          {
-                            "type": "ParameterExpression",
+                          "loc": {
+                            "start": {
+                              "line": 225,
+                              "column": 73,
+                              "program": "generic_arrayaslist.ets"
+                            },
+                            "end": {
+                              "line": 225,
+                              "column": 79,
+                              "program": "generic_arrayaslist.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "rhs",
+                            "loc": {
+                              "start": {
+                                "line": 225,
+                                "column": 81,
+                                "program": "generic_arrayaslist.ets"
+                              },
+                              "end": {
+                                "line": 225,
+                                "column": 84,
+                                "program": "generic_arrayaslist.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "rhs",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "T",
-                                  "loc": {
-                                    "start": {
-                                      "line": 225,
-                                      "column": 86,
-                                      "program": "generic_arrayaslist.ets"
-                                    },
-                                    "end": {
-                                      "line": 225,
-                                      "column": 87,
-                                      "program": "generic_arrayaslist.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 225,
-                                    "column": 86,
-                                    "program": "generic_arrayaslist.ets"
-                                  },
-                                  "end": {
-                                    "line": 225,
-                                    "column": 87,
-                                    "program": "generic_arrayaslist.ets"
-                                  }
-                                }
-                              },
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 225,
-                                  "column": 81,
+                                  "column": 86,
                                   "program": "generic_arrayaslist.ets"
                                 },
                                 "end": {
@@ -22311,7 +22311,7 @@
                             "loc": {
                               "start": {
                                 "line": 225,
-                                "column": 81,
+                                "column": 86,
                                 "program": "generic_arrayaslist.ets"
                               },
                               "end": {
@@ -22320,28 +22320,28 @@
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "boolean",
+                          },
                           "loc": {
                             "start": {
                               "line": 225,
-                              "column": 92,
+                              "column": 81,
                               "program": "generic_arrayaslist.ets"
                             },
                             "end": {
                               "line": 225,
-                              "column": 99,
+                              "column": 87,
                               "program": "generic_arrayaslist.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 225,
-                            "column": 72,
+                            "column": 92,
                             "program": "generic_arrayaslist.ets"
                           },
                           "end": {
@@ -22354,7 +22354,7 @@
                       "loc": {
                         "start": {
                           "line": 225,
-                          "column": 60,
+                          "column": 72,
                           "program": "generic_arrayaslist.ets"
                         },
                         "end": {
@@ -23662,7 +23662,7 @@
         "loc": {
           "start": {
             "line": 37,
-            "column": 43,
+            "column": 7,
             "program": "generic_arrayaslist.ets"
           },
           "end": {
@@ -23714,7 +23714,7 @@
             "program": "generic_arrayaslist.ets"
           },
           "end": {
-            "line": 1,
+            "line": 241,
             "column": 1,
             "program": "generic_arrayaslist.ets"
           }
@@ -23727,7 +23727,7 @@
           "program": "generic_arrayaslist.ets"
         },
         "end": {
-          "line": 1,
+          "line": 241,
           "column": 1,
           "program": "generic_arrayaslist.ets"
         }

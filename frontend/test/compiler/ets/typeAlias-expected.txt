@@ -152,7 +152,7 @@
             "program": "typeAlias.ets"
           },
           "end": {
-            "line": 1,
+            "line": 18,
             "column": 1,
             "program": "typeAlias.ets"
           }
@@ -165,7 +165,7 @@
           "program": "typeAlias.ets"
         },
         "end": {
-          "line": 1,
+          "line": 18,
           "column": 1,
           "program": "typeAlias.ets"
         }

@@ -97,45 +97,45 @@
                           "id": {
                             "type": "Identifier",
                             "name": "ints",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "FixedArray",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 13,
-                                    "program": "cast_expressions4.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 23,
-                                    "program": "cast_expressions4.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 7,
+                                "program": "cast_expressions4.ets"
                               },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 24,
-                                          "program": "cast_expressions4.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 27,
-                                          "program": "cast_expressions4.ets"
-                                        }
-                                      }
-                                    },
+                              "end": {
+                                "line": 17,
+                                "column": 11,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "FixedArray",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 13,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 23,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Int",
                                     "loc": {
                                       "start": {
                                         "line": 17,
@@ -148,25 +148,25 @@
                                         "program": "cast_expressions4.ets"
                                       }
                                     }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 23,
-                                    "program": "cast_expressions4.ets"
                                   },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 28,
-                                    "program": "cast_expressions4.ets"
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 24,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 27,
+                                      "program": "cast_expressions4.ets"
+                                    }
                                   }
                                 }
-                              },
+                              ],
                               "loc": {
                                 "start": {
                                   "line": 17,
-                                  "column": 13,
+                                  "column": 23,
                                   "program": "cast_expressions4.ets"
                                 },
                                 "end": {
@@ -179,12 +179,12 @@
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 7,
+                                "column": 13,
                                 "program": "cast_expressions4.ets"
                               },
                               "end": {
                                 "line": 17,
-                                "column": 11,
+                                "column": 28,
                                 "program": "cast_expressions4.ets"
                               }
                             }
@@ -289,45 +289,45 @@
                           "id": {
                             "type": "Identifier",
                             "name": "objects",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "FixedArray",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 16,
-                                    "program": "cast_expressions4.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 26,
-                                    "program": "cast_expressions4.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 7,
+                                "program": "cast_expressions4.ets"
                               },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 27,
-                                          "program": "cast_expressions4.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 33,
-                                          "program": "cast_expressions4.ets"
-                                        }
-                                      }
-                                    },
+                              "end": {
+                                "line": 18,
+                                "column": 14,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "FixedArray",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 16,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 26,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 18,
@@ -340,25 +340,25 @@
                                         "program": "cast_expressions4.ets"
                                       }
                                     }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 26,
-                                    "program": "cast_expressions4.ets"
                                   },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 34,
-                                    "program": "cast_expressions4.ets"
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 27,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 33,
+                                      "program": "cast_expressions4.ets"
+                                    }
                                   }
                                 }
-                              },
+                              ],
                               "loc": {
                                 "start": {
                                   "line": 18,
-                                  "column": 16,
+                                  "column": 26,
                                   "program": "cast_expressions4.ets"
                                 },
                                 "end": {
@@ -371,12 +371,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 7,
+                                "column": 16,
                                 "program": "cast_expressions4.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 14,
+                                "column": 34,
                                 "program": "cast_expressions4.ets"
                               }
                             }
@@ -527,45 +527,45 @@
                           "id": {
                             "type": "Identifier",
                             "name": "ints2",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "FixedArray",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 14,
-                                    "program": "cast_expressions4.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 24,
-                                    "program": "cast_expressions4.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 7,
+                                "program": "cast_expressions4.ets"
                               },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 19,
-                                          "column": 25,
-                                          "program": "cast_expressions4.ets"
-                                        },
-                                        "end": {
-                                          "line": 19,
-                                          "column": 28,
-                                          "program": "cast_expressions4.ets"
-                                        }
-                                      }
-                                    },
+                              "end": {
+                                "line": 19,
+                                "column": 12,
+                                "program": "cast_expressions4.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "FixedArray",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 14,
+                                  "program": "cast_expressions4.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 24,
+                                  "program": "cast_expressions4.ets"
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Int",
                                     "loc": {
                                       "start": {
                                         "line": 19,
@@ -578,25 +578,25 @@
                                         "program": "cast_expressions4.ets"
                                       }
                                     }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 24,
-                                    "program": "cast_expressions4.ets"
                                   },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 29,
-                                    "program": "cast_expressions4.ets"
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 25,
+                                      "program": "cast_expressions4.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
+                                      "column": 28,
+                                      "program": "cast_expressions4.ets"
+                                    }
                                   }
                                 }
-                              },
+                              ],
                               "loc": {
                                 "start": {
                                   "line": 19,
-                                  "column": 14,
+                                  "column": 24,
                                   "program": "cast_expressions4.ets"
                                 },
                                 "end": {
@@ -609,12 +609,12 @@
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 7,
+                                "column": 14,
                                 "program": "cast_expressions4.ets"
                               },
                               "end": {
                                 "line": 19,
-                                "column": 12,
+                                "column": 29,
                                 "program": "cast_expressions4.ets"
                               }
                             }
@@ -930,7 +930,7 @@
             "program": "cast_expressions4.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "cast_expressions4.ets"
           }
@@ -943,7 +943,7 @@
           "program": "cast_expressions4.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "cast_expressions4.ets"
         }

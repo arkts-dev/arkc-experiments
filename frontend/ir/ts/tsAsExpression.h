@@ -20,7 +20,7 @@
 #include "ir/srcDump.h"
 #include "ir/expression.h"
 namespace ark::es2panda::ir {
-class TSAsExpression final : public AnnotatedExpression {
+class TSAsExpression final : public Annotated<Expression> {
 public:
     TSAsExpression() = delete;
     ~TSAsExpression() override = default;
@@ -29,7 +29,9 @@ public:
     NO_MOVE_SEMANTIC(TSAsExpression);
 
     explicit TSAsExpression(Expression *expression, TypeNode *typeAnnotation, bool isConst)
-        : AnnotatedExpression(AstNodeType::TS_AS_EXPRESSION, typeAnnotation), expression_(expression), isConst_(isConst)
+        : Annotated<Expression>(AstNodeType::TS_AS_EXPRESSION, typeAnnotation),
+          expression_(expression),
+          isConst_(isConst)
     {
     }
     [[nodiscard]] const Expression *Expr() const noexcept

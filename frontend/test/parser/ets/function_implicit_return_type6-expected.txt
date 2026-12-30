@@ -216,22 +216,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 10,
-                                  "program": "function_implicit_return_type6.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 13,
-                                  "program": "function_implicit_return_type6.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -241,6 +225,22 @@
                               "end": {
                                 "line": 20,
                                 "column": 8,
+                                "program": "function_implicit_return_type6.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 10,
+                                "program": "function_implicit_return_type6.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 13,
                                 "program": "function_implicit_return_type6.ets"
                               }
                             }
@@ -368,7 +368,7 @@
             "program": "function_implicit_return_type6.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "function_implicit_return_type6.ets"
           }
@@ -381,7 +381,7 @@
           "program": "function_implicit_return_type6.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "function_implicit_return_type6.ets"
         }

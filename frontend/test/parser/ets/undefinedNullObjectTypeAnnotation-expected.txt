@@ -81,84 +81,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "mix",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "UndefinedType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 15,
-                                      "program": "undefinedNullObjectTypeAnnotation.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 24,
-                                      "program": "undefinedNullObjectTypeAnnotation.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 27,
-                                      "program": "undefinedNullObjectTypeAnnotation.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 31,
-                                      "program": "undefinedNullObjectTypeAnnotation.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Object",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 34,
-                                        "program": "undefinedNullObjectTypeAnnotation.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 40,
-                                        "program": "undefinedNullObjectTypeAnnotation.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 34,
-                                      "program": "undefinedNullObjectTypeAnnotation.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 40,
-                                      "program": "undefinedNullObjectTypeAnnotation.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 15,
-                                  "program": "undefinedNullObjectTypeAnnotation.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 40,
-                                  "program": "undefinedNullObjectTypeAnnotation.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -172,6 +94,84 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "UndefinedType",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 15,
+                                    "program": "undefinedNullObjectTypeAnnotation.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 24,
+                                    "program": "undefinedNullObjectTypeAnnotation.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 27,
+                                    "program": "undefinedNullObjectTypeAnnotation.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 31,
+                                    "program": "undefinedNullObjectTypeAnnotation.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Object",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 34,
+                                      "program": "undefinedNullObjectTypeAnnotation.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 40,
+                                      "program": "undefinedNullObjectTypeAnnotation.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 34,
+                                    "program": "undefinedNullObjectTypeAnnotation.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 40,
+                                    "program": "undefinedNullObjectTypeAnnotation.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 15,
+                                "program": "undefinedNullObjectTypeAnnotation.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 40,
+                                "program": "undefinedNullObjectTypeAnnotation.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -181,7 +181,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 12,
+                              "column": 40,
                               "program": "undefinedNullObjectTypeAnnotation.ets"
                             }
                           }
@@ -483,7 +483,7 @@
             "program": "undefinedNullObjectTypeAnnotation.ets"
           },
           "end": {
-            "line": 1,
+            "line": 22,
             "column": 1,
             "program": "undefinedNullObjectTypeAnnotation.ets"
           }
@@ -496,7 +496,7 @@
           "program": "undefinedNullObjectTypeAnnotation.ets"
         },
         "end": {
-          "line": 1,
+          "line": 22,
           "column": 1,
           "program": "undefinedNullObjectTypeAnnotation.ets"
         }

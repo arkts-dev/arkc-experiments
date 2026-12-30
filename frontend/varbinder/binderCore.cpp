@@ -20,16 +20,10 @@
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
-#include "ir/base/spreadElement.h"
-#include "ir/ets/destructuring.h"
 #include "ir/expression.h"
-#include "ir/expressions/arrayExpression.h"
-#include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/blockExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/objectExpression.h"
 #include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/doWhileStatement.h"
@@ -168,80 +162,6 @@ util::StringView Binder::BuildFunctionName(util::StringView name, uint32_t idx)
     return internalName.View();
 }
 
-void Binder::BuildVarDeclaratorIdFromIdentifier(ir::Identifier *ident)
-{
-    const auto &name = ident->Name();
-
-    if (IsGlobalIdentifier(name) || name.Is(ERROR_LITERAL)) {
-        return;
-    }
-
-    auto *variable = scope_->FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);
-    ES2PANDA_ASSERT(variable);
-    ident->SetVariable(variable);
-    if (auto *annotation = ident->TypeAnnotation()) {
-        ResolveReference(annotation);
-    }
-    variable->AddFlag(VariableFlags::INITIALIZED);
-}
-
-void Binder::BuildVarDeclaratorId(ir::AstNode *childNode)
-{
-    switch (childNode->Type()) {
-        case ir::AstNodeType::IDENTIFIER: {
-            BuildVarDeclaratorIdFromIdentifier(childNode->AsIdentifier());
-            break;
-        }
-        case ir::AstNodeType::OBJECT_PATTERN: {
-            auto *objPattern = childNode->AsObjectPattern();
-
-            for (auto *prop : objPattern->Properties()) {
-                BuildVarDeclaratorId(prop);
-            }
-
-            if (auto *annotation = objPattern->TypeAnnotation()) {
-                ResolveReference(annotation);
-            }
-            break;
-        }
-        case ir::AstNodeType::ARRAY_PATTERN: {
-            auto *arrayPattern = childNode->AsArrayPattern();
-
-            for (auto *element : childNode->AsArrayPattern()->Elements()) {
-                BuildVarDeclaratorId(element);
-            }
-
-            if (auto *annotation = arrayPattern->TypeAnnotation()) {
-                ResolveReference(annotation);
-            }
-            break;
-        }
-        case ir::AstNodeType::DESTRUCTURING: {
-            auto dstr = childNode->AsDestructuring();
-            for (auto *element : dstr->Elements()) {
-                BuildVarDeclaratorId(element);
-            }
-            break;
-        }
-        case ir::AstNodeType::ASSIGNMENT_PATTERN: {
-            ResolveReference(childNode->AsAssignmentPattern()->Right());
-            BuildVarDeclaratorId(childNode->AsAssignmentPattern()->Left());
-            break;
-        }
-        case ir::AstNodeType::PROPERTY: {
-            ResolveReference(childNode->AsProperty()->Key());
-            BuildVarDeclaratorId(childNode->AsProperty()->Value());
-            break;
-        }
-        case ir::AstNodeType::REST_ELEMENT: {
-            BuildVarDeclaratorId(childNode->AsRestElement()->Argument());
-            break;
-        }
-        default:
-            break;
-    }
-}
-
 void Binder::BuildVarDeclarator(ir::VariableDeclarator *varDecl)
 {
     if (varDecl->Parent()->AsVariableDeclaration()->Kind() == ir::VariableDeclaration::VariableDeclarationKind::VAR) {
@@ -253,7 +173,18 @@ void Binder::BuildVarDeclarator(ir::VariableDeclarator *varDecl)
         ResolveReference(varDecl->Init());
     }
 
-    BuildVarDeclaratorId(varDecl->Id());
+    if (auto *type = varDecl->TypeAnnotation()) {
+        ResolveReference(type);
+    }
+    varDecl->ForEachBinding([this](ir::Identifier *ident) {
+        if (ident->Name().Is(ERROR_LITERAL)) {
+            return;
+        }
+        auto *variable = scope_->FindLocal(ident->Name(), varbinder::ResolveBindingOptions::BINDINGS);
+        ES2PANDA_ASSERT(variable);
+        ident->SetVariable(variable);
+        variable->AddFlag(VariableFlags::INITIALIZED);
+    });
 }
 
 void Binder::InitializeClassBinding(ir::ClassDefinition *classDef)

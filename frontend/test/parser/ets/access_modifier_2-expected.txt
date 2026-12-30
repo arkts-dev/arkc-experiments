@@ -233,14 +233,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "access_modifier_2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "access_modifier_2.ets"
               }
             }
           }
@@ -248,7 +248,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "access_modifier_2.ets"
           },
           "end": {
@@ -300,7 +300,7 @@
             "program": "access_modifier_2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 19,
             "column": 1,
             "program": "access_modifier_2.ets"
           }
@@ -313,7 +313,7 @@
           "program": "access_modifier_2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 19,
           "column": 1,
           "program": "access_modifier_2.ets"
         }

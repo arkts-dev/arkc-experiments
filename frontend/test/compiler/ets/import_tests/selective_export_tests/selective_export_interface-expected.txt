@@ -126,7 +126,7 @@
             "program": "selective_export_interface.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "selective_export_interface.ets"
           }
@@ -139,7 +139,7 @@
           "program": "selective_export_interface.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "selective_export_interface.ets"
         }

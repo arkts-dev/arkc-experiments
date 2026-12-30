@@ -58,24 +58,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "i",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "I",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 13,
-                              "program": "callInterfaceMethodWithNullableParam.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 14,
-                              "program": "callInterfaceMethodWithNullableParam.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 9,
+                          "program": "callInterfaceMethodWithNullableParam.ets"
                         },
+                        "end": {
+                          "line": 17,
+                          "column": 10,
+                          "program": "callInterfaceMethodWithNullableParam.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "I",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -92,7 +92,7 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 9,
+                          "column": 13,
                           "program": "callInterfaceMethodWithNullableParam.ets"
                         },
                         "end": {
@@ -337,24 +337,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "i",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "I",
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 13,
-                              "program": "callInterfaceMethodWithNullableParam.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 14,
-                              "program": "callInterfaceMethodWithNullableParam.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 9,
+                          "program": "callInterfaceMethodWithNullableParam.ets"
                         },
+                        "end": {
+                          "line": 21,
+                          "column": 10,
+                          "program": "callInterfaceMethodWithNullableParam.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "I",
                         "loc": {
                           "start": {
                             "line": 21,
@@ -371,7 +371,7 @@
                       "loc": {
                         "start": {
                           "line": 21,
-                          "column": 9,
+                          "column": 13,
                           "program": "callInterfaceMethodWithNullableParam.ets"
                         },
                         "end": {
@@ -558,14 +558,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 23,
+                "program": "callInterfaceMethodWithNullableParam.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 23,
+                "program": "callInterfaceMethodWithNullableParam.ets"
               }
             }
           }
@@ -573,7 +573,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 22,
+            "column": 7,
             "program": "callInterfaceMethodWithNullableParam.ets"
           },
           "end": {
@@ -692,27 +692,27 @@
                           "id": {
                             "type": "Identifier",
                             "name": "an",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "I",
-                                    "loc": {
-                                      "start": {
-                                        "line": 25,
-                                        "column": 14,
-                                        "program": "callInterfaceMethodWithNullableParam.ets"
-                                      },
-                                      "end": {
-                                        "line": 25,
-                                        "column": 15,
-                                        "program": "callInterfaceMethodWithNullableParam.ets"
-                                      }
-                                    }
-                                  },
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "callInterfaceMethodWithNullableParam.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 11,
+                                "program": "callInterfaceMethodWithNullableParam.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "I",
                                   "loc": {
                                     "start": {
                                       "line": 25,
@@ -726,44 +726,44 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 18,
-                                      "program": "callInterfaceMethodWithNullableParam.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 22,
-                                      "program": "callInterfaceMethodWithNullableParam.ets"
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 14,
+                                    "program": "callInterfaceMethodWithNullableParam.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 15,
+                                    "program": "callInterfaceMethodWithNullableParam.ets"
                                   }
                                 }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 25,
-                                  "column": 14,
-                                  "program": "callInterfaceMethodWithNullableParam.ets"
-                                },
-                                "end": {
-                                  "line": 25,
-                                  "column": 22,
-                                  "program": "callInterfaceMethodWithNullableParam.ets"
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 18,
+                                    "program": "callInterfaceMethodWithNullableParam.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 22,
+                                    "program": "callInterfaceMethodWithNullableParam.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 25,
-                                "column": 9,
+                                "column": 14,
                                 "program": "callInterfaceMethodWithNullableParam.ets"
                               },
                               "end": {
                                 "line": 25,
-                                "column": 11,
+                                "column": 22,
                                 "program": "callInterfaceMethodWithNullableParam.ets"
                               }
                             }
@@ -1034,7 +1034,7 @@
             "program": "callInterfaceMethodWithNullableParam.ets"
           },
           "end": {
-            "line": 1,
+            "line": 29,
             "column": 1,
             "program": "callInterfaceMethodWithNullableParam.ets"
           }
@@ -1047,7 +1047,7 @@
           "program": "callInterfaceMethodWithNullableParam.ets"
         },
         "end": {
-          "line": 1,
+          "line": 29,
           "column": 1,
           "program": "callInterfaceMethodWithNullableParam.ets"
         }

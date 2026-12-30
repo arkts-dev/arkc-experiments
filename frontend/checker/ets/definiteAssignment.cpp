@@ -853,8 +853,7 @@ bool AssignmentAnalysis::Trackable(const ir::AstNode *node) const
         case ir::AstNodeType::VARIABLE_DECLARATOR:
             return true;
         case ir::AstNodeType::IDENTIFIER: {
-            auto *variable = GetBoundVariable(node);
-            return variable != nullptr && variable->Declaration()->Node()->IsDestructuring();
+            return node->Variable() != nullptr && node->Parent()->IsDestructuring();
         }
         default:
             return false;

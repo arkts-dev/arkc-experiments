@@ -150,27 +150,27 @@
                           "id": {
                             "type": "Identifier",
                             "name": "c",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Float",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 15,
-                                        "program": "cast_const_union.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 20,
-                                        "program": "cast_const_union.ets"
-                                      }
-                                    }
-                                  },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 11,
+                                "program": "cast_const_union.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 12,
+                                "program": "cast_const_union.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Float",
                                   "loc": {
                                     "start": {
                                       "line": 19,
@@ -184,24 +184,24 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Double",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 23,
-                                        "program": "cast_const_union.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 29,
-                                        "program": "cast_const_union.ets"
-                                      }
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 15,
+                                    "program": "cast_const_union.ets"
                                   },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 20,
+                                    "program": "cast_const_union.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Double",
                                   "loc": {
                                     "start": {
                                       "line": 19,
@@ -215,24 +215,24 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Number",
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 32,
-                                        "program": "cast_const_union.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 38,
-                                        "program": "cast_const_union.ets"
-                                      }
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 23,
+                                    "program": "cast_const_union.ets"
                                   },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 29,
+                                    "program": "cast_const_union.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Number",
                                   "loc": {
                                     "start": {
                                       "line": 19,
@@ -245,30 +245,30 @@
                                       "program": "cast_const_union.ets"
                                     }
                                   }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 15,
-                                  "program": "cast_const_union.ets"
                                 },
-                                "end": {
-                                  "line": 19,
-                                  "column": 38,
-                                  "program": "cast_const_union.ets"
+                                "loc": {
+                                  "start": {
+                                    "line": 19,
+                                    "column": 32,
+                                    "program": "cast_const_union.ets"
+                                  },
+                                  "end": {
+                                    "line": 19,
+                                    "column": 38,
+                                    "program": "cast_const_union.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 11,
+                                "column": 15,
                                 "program": "cast_const_union.ets"
                               },
                               "end": {
                                 "line": 19,
-                                "column": 12,
+                                "column": 38,
                                 "program": "cast_const_union.ets"
                               }
                             }
@@ -539,8 +539,8 @@
             "program": "cast_const_union.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 21,
+            "column": 2,
             "program": "cast_const_union.ets"
           }
         }
@@ -552,8 +552,8 @@
           "program": "cast_const_union.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 21,
+          "column": 2,
           "program": "cast_const_union.ets"
         }
       }

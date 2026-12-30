@@ -146,10 +146,6 @@ syntax:
   id: 244
   message: "A re-export cannot use 'export default'."
 
-- name: DEFAULT_PARAMETER_REQUIRES_IDENTIFIER
-  id: 131
-  message: "A parameter with a default value must be an identifier."
-
 - name: DUPLICATE_DEFAULT_CLAUSE
   id: 171
   message: "A switch cannot have more than one default clause."
@@ -660,10 +656,6 @@ syntax:
   id: 167720
   message: "An array literal cannot contain omitted elements."
 
-- name: OPTIONAL_BINDING_PATTERN_PARAMETER
-  id: 217
-  message: "A destructured parameter cannot be optional in a function implementation."
-
 - name: OPTIONAL_FOR_OF_VARIABLE
   id: 96
   message: "A 'for...of' loop variable cannot be optional."
@@ -799,10 +791,6 @@ syntax:
 - name: TYPE_ON_EXISTING_LOOP_VARIABLE
   id: 212
   message: "A loop using an existing variable cannot add a type annotation."
-
-- name: UNEXPECTED_QUESTION_MARK
-  id: 172384
-  message: "Unexpected token '?'."
 
 - name: UNEXPECTED_SUPER
   id: 61
@@ -979,10 +967,6 @@ syntax:
 - name: UNTERMINATED_STRING
   id: 253
   message: "Unterminated string literal."
-
-- name: USE_STRICT_WITH_NON_SIMPLE_PARAMETERS
-  id: 199
-  message: "A function with a non-simple parameter list cannot contain a 'use strict' directive."
 
 - name: VARIANCE_NOT_ALLOWED
   id: 98

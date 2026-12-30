@@ -58,58 +58,18 @@ class FunctionContext;
 
 using namespace std::literals::string_literals;
 
-ir::Expression *Parser::ParseFunctionParameterExpression(ir::AnnotatedExpression *const paramIdent, bool isOptional)
+ir::Expression *Parser::ParseParameterInitializer()
 {
-    ir::ParameterExpression *paramExpression;
-    ES2PANDA_ASSERT(paramIdent != nullptr);
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
-        Lexer()->NextToken();  // eat '='
-
-        if (paramIdent->IsRestElement()) {
-            LogError(diagnostic::OPTIONAL_OR_DEFAULTED_REST_PARAMETER);
-        }
-
-        if ((GetContext().Status() & ParserStatus::IN_FUNCTION_TYPE) != 0) {
-            LogError(diagnostic::DEFAULT_IN_FUNCTION_TYPE);
-        }
-
-        if (isOptional) {
-            LogError(diagnostic::OPTIONAL_PARAMETER_WITH_INITIALIZER, {}, paramIdent->Start());
-        }
-        ir::Expression *defaultValue;
-        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS ||
-            Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
-            LogError(diagnostic::MISSING_PARAMETER_INITIALIZER);
-            defaultValue = AllocBrokenExpression(Lexer()->GetToken().Loc());
-        } else {
-            defaultValue = ParseExpression();
-        }
-        if (!paramIdent->IsIdentifier()) {
-            if (!paramIdent->IsRestElement()) {
-                LogError(diagnostic::DEFAULT_PARAMETER_REQUIRES_IDENTIFIER);
-            }
-            return AllocBrokenExpression(Lexer()->GetToken().Loc());
-        }
-
-        paramExpression = AllocNode<ir::ParameterExpression>(paramIdent->AsIdentifier(), defaultValue, Allocator());
-        ES2PANDA_ASSERT(paramExpression != nullptr);
-
-        paramExpression->SetRange({paramIdent->Start(), paramExpression->Initializer()->End()});
-
-        if (paramIdent->TypeAnnotation() == nullptr && defaultValue != nullptr) {
-            LogError(diagnostic::MISSING_PARAMETER_TYPE, util::DiagnosticMessageParams {}, paramIdent->Start());
-            paramExpression->SetInitializer(nullptr);
-        }
-    } else if (paramIdent->IsIdentifier()) {
-        paramExpression = AllocNode<ir::ParameterExpression>(paramIdent->AsIdentifier(), isOptional, Allocator());
-        ES2PANDA_ASSERT(paramExpression != nullptr);
-        paramExpression->SetRange({paramIdent->Start(), paramIdent->End()});
-    } else {
-        paramExpression = AllocNode<ir::ParameterExpression>(paramIdent->AsRestElement(), false, Allocator());
-        ES2PANDA_ASSERT(paramExpression != nullptr);
-        paramExpression->SetRange({paramIdent->Start(), paramIdent->End()});
+    if ((GetContext().Status() & ParserStatus::IN_FUNCTION_TYPE) != 0) {
+        LogError(diagnostic::DEFAULT_IN_FUNCTION_TYPE);
     }
-    return paramExpression;
+    const auto &token = Lexer()->GetToken();
+    if (token.Type() == lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS ||
+        token.Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
+        LogError(diagnostic::MISSING_PARAMETER_INITIALIZER);
+        return AllocBrokenExpression(token.Loc());
+    }
+    return ParseExpression();
 }
 
 ir::Expression *Parser::ResolveArgumentUnaryExpr(ExpressionParseFlags flags)

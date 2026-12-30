@@ -205,7 +205,7 @@
             "program": "generics_type_param_constraint_2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 18,
             "column": 1,
             "program": "generics_type_param_constraint_2.ets"
           }
@@ -218,7 +218,7 @@
           "program": "generics_type_param_constraint_2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 18,
           "column": 1,
           "program": "generics_type_param_constraint_2.ets"
         }

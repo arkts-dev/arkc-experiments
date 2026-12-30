@@ -112,11 +112,6 @@ void TryStatement::Dump(ir::SrcDumper *dumper) const
     }
 }
 
-bool TryStatement::HasDefaultCatchClause() const
-{
-    return (!catchClauses_.empty() && catchClauses_.back()->IsDefaultCatchClause());
-}
-
 TryStatement::TryStatement(TryStatement const &other, ArenaAllocator *allocator)
     : Statement(other), catchClauses_(allocator->Adapter())
 {

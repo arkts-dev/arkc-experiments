@@ -165,7 +165,7 @@
             "program": "test3.ets"
           },
           "end": {
-            "line": 1,
+            "line": 19,
             "column": 1,
             "program": "test3.ets"
           }
@@ -178,7 +178,7 @@
           "program": "test3.ets"
         },
         "end": {
-          "line": 1,
+          "line": 19,
           "column": 1,
           "program": "test3.ets"
         }

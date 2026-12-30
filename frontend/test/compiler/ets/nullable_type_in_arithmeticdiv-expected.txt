@@ -81,27 +81,27 @@
                           "id": {
                             "type": "Identifier",
                             "name": "b",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Int",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 12,
-                                        "program": "nullable_type_in_arithmeticdiv.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 15,
-                                        "program": "nullable_type_in_arithmeticdiv.ets"
-                                      }
-                                    }
-                                  },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "nullable_type_in_arithmeticdiv.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 10,
+                                "program": "nullable_type_in_arithmeticdiv.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Int",
                                   "loc": {
                                     "start": {
                                       "line": 17,
@@ -115,44 +115,44 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 16,
-                                      "program": "nullable_type_in_arithmeticdiv.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 20,
-                                      "program": "nullable_type_in_arithmeticdiv.ets"
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 12,
+                                    "program": "nullable_type_in_arithmeticdiv.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 15,
+                                    "program": "nullable_type_in_arithmeticdiv.ets"
                                   }
                                 }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 12,
-                                  "program": "nullable_type_in_arithmeticdiv.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 20,
-                                  "program": "nullable_type_in_arithmeticdiv.ets"
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 16,
+                                    "program": "nullable_type_in_arithmeticdiv.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 20,
+                                    "program": "nullable_type_in_arithmeticdiv.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 9,
+                                "column": 12,
                                 "program": "nullable_type_in_arithmeticdiv.ets"
                               },
                               "end": {
                                 "line": 17,
-                                "column": 10,
+                                "column": 20,
                                 "program": "nullable_type_in_arithmeticdiv.ets"
                               }
                             }
@@ -209,27 +209,27 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Double",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 12,
-                                        "program": "nullable_type_in_arithmeticdiv.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 18,
-                                        "program": "nullable_type_in_arithmeticdiv.ets"
-                                      }
-                                    }
-                                  },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "nullable_type_in_arithmeticdiv.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 10,
+                                "program": "nullable_type_in_arithmeticdiv.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Double",
                                   "loc": {
                                     "start": {
                                       "line": 18,
@@ -243,44 +243,44 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 19,
-                                      "program": "nullable_type_in_arithmeticdiv.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 23,
-                                      "program": "nullable_type_in_arithmeticdiv.ets"
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 12,
+                                    "program": "nullable_type_in_arithmeticdiv.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 18,
+                                    "program": "nullable_type_in_arithmeticdiv.ets"
                                   }
                                 }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 12,
-                                  "program": "nullable_type_in_arithmeticdiv.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 23,
-                                  "program": "nullable_type_in_arithmeticdiv.ets"
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 19,
+                                    "program": "nullable_type_in_arithmeticdiv.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 23,
+                                    "program": "nullable_type_in_arithmeticdiv.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 9,
+                                "column": 12,
                                 "program": "nullable_type_in_arithmeticdiv.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 10,
+                                "column": 23,
                                 "program": "nullable_type_in_arithmeticdiv.ets"
                               }
                             }
@@ -488,7 +488,7 @@
             "program": "nullable_type_in_arithmeticdiv.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "nullable_type_in_arithmeticdiv.ets"
           }
@@ -501,7 +501,7 @@
           "program": "nullable_type_in_arithmeticdiv.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "nullable_type_in_arithmeticdiv.ets"
         }

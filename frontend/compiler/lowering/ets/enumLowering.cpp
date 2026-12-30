@@ -71,11 +71,10 @@ namespace {
 [[nodiscard]] static ir::ParameterExpression *MakeFunctionParam(public_lib::Context *ctx, const util::StringView &name,
                                                                 ir::TypeNode *const typeAnnotation)
 {
-    auto *const paramIdent = ctx->AllocNode<ir::Identifier>(name, typeAnnotation, ctx->Allocator());
+    auto *const paramIdent = ctx->AllocNode<ir::Identifier>(name, ctx->Allocator());
     paramIdent->SetRange(typeAnnotation->Range());
-    auto *const param = ctx->AllocNode<ir::ParameterExpression>(paramIdent, false, ctx->Allocator());
-
-    return param;
+    return ctx->AllocNode<ir::ParameterExpression>(paramIdent, typeAnnotation, ir::ParameterExpression::Kind::REQUIRED,
+                                                   ctx->Allocator());
 }
 
 [[nodiscard]] static ir::Identifier *MakeParamRefIdent(public_lib::Context *ctx, ir::ParameterExpression *paramExpr)
@@ -731,7 +730,7 @@ static ir::VariableDeclaration *CreateForLoopInitVariableDeclaration(public_lib:
     auto *const oneLiteral = ctx->AllocNode<ir::NumberLiteral>(lexer::Number((int32_t)1));
     auto *const init =
         ctx->AllocNode<ir::BinaryExpression>(arrayLengthExpr, oneLiteral, lexer::TokenType::PUNCTUATOR_MINUS);
-    auto *const decl = ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET, loopIdentifier, init);
+    auto *const decl = ctx->AllocNode<ir::VariableDeclarator>(loopIdentifier, init);
 
     ES2PANDA_ASSERT(loopIdentifier);
     loopIdentifier->SetParent(decl);

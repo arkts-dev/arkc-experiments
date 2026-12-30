@@ -97,22 +97,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "b",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "byte",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 11,
-                                  "program": "as_expression_unary_expression.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 15,
-                                  "program": "as_expression_unary_expression.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -122,6 +106,22 @@
                               "end": {
                                 "line": 17,
                                 "column": 8,
+                                "program": "as_expression_unary_expression.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "byte",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 11,
+                                "program": "as_expression_unary_expression.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 15,
                                 "program": "as_expression_unary_expression.ets"
                               }
                             }
@@ -294,7 +294,7 @@
             "program": "as_expression_unary_expression.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "as_expression_unary_expression.ets"
           }
@@ -307,7 +307,7 @@
           "program": "as_expression_unary_expression.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "as_expression_unary_expression.ets"
         }

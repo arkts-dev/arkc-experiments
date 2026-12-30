@@ -320,24 +320,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "b",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "TestClass",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 10,
-                                    "program": "import_class_with_getters_setters.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 19,
-                                    "program": "import_class_with_getters_setters.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 7,
+                                "program": "import_class_with_getters_setters.ets"
                               },
+                              "end": {
+                                "line": 20,
+                                "column": 8,
+                                "program": "import_class_with_getters_setters.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "TestClass",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -354,12 +354,12 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 7,
+                                "column": 10,
                                 "program": "import_class_with_getters_setters.ets"
                               },
                               "end": {
                                 "line": 20,
-                                "column": 8,
+                                "column": 19,
                                 "program": "import_class_with_getters_setters.ets"
                               }
                             }
@@ -693,7 +693,7 @@
             "program": "import_class_with_getters_setters.ets"
           },
           "end": {
-            "line": 1,
+            "line": 24,
             "column": 1,
             "program": "import_class_with_getters_setters.ets"
           }
@@ -706,7 +706,7 @@
           "program": "import_class_with_getters_setters.ets"
         },
         "end": {
-          "line": 1,
+          "line": 24,
           "column": 1,
           "program": "import_class_with_getters_setters.ets"
         }

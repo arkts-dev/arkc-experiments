@@ -417,14 +417,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 10,
+                "program": "override2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 10,
+                "program": "override2.ets"
               }
             }
           }
@@ -432,7 +432,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 9,
+            "column": 7,
             "program": "override2.ets"
           },
           "end": {
@@ -645,14 +645,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 24,
+                "column": 42,
+                "program": "override2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 24,
+                "column": 42,
+                "program": "override2.ets"
               }
             }
           }
@@ -660,7 +660,7 @@
         "loc": {
           "start": {
             "line": 24,
-            "column": 41,
+            "column": 16,
             "program": "override2.ets"
           },
           "end": {
@@ -712,7 +712,7 @@
             "program": "override2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "override2.ets"
           }
@@ -725,7 +725,7 @@
           "program": "override2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "override2.ets"
         }

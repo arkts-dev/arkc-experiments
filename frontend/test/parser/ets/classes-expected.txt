@@ -114,14 +114,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 11,
+                "program": "classes.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 11,
+                "program": "classes.ets"
               }
             }
           }
@@ -129,7 +129,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 10,
+            "column": 7,
             "program": "classes.ets"
           },
           "end": {
@@ -265,14 +265,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 19,
+                "column": 20,
+                "program": "classes.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 19,
+                "column": 20,
+                "program": "classes.ets"
               }
             }
           }
@@ -280,7 +280,7 @@
         "loc": {
           "start": {
             "line": 19,
-            "column": 19,
+            "column": 16,
             "program": "classes.ets"
           },
           "end": {
@@ -416,14 +416,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 11,
+                "program": "classes.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 11,
+                "program": "classes.ets"
               }
             }
           }
@@ -431,7 +431,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 10,
+            "column": 7,
             "program": "classes.ets"
           },
           "end": {
@@ -597,14 +597,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 25,
+                "column": 22,
+                "program": "classes.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 25,
+                "column": 22,
+                "program": "classes.ets"
               }
             }
           }
@@ -612,7 +612,7 @@
         "loc": {
           "start": {
             "line": 25,
-            "column": 21,
+            "column": 7,
             "program": "classes.ets"
           },
           "end": {
@@ -664,7 +664,7 @@
             "program": "classes.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "classes.ets"
           }
@@ -677,7 +677,7 @@
           "program": "classes.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "classes.ets"
         }

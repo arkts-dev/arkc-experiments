@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 17,
-                            "program": "function_implicit_return_type8.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 20,
-                            "program": "function_implicit_return_type8.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 14,
+                          "program": "function_implicit_return_type8.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 15,
+                          "program": "function_implicit_return_type8.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 17,
                           "program": "function_implicit_return_type8.ets"
                         },
                         "end": {
@@ -194,22 +194,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "y",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 10,
-                                  "program": "function_implicit_return_type8.ets"
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 16,
-                                  "program": "function_implicit_return_type8.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -219,6 +203,22 @@
                               "end": {
                                 "line": 19,
                                 "column": 8,
+                                "program": "function_implicit_return_type8.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 10,
+                                "program": "function_implicit_return_type8.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 16,
                                 "program": "function_implicit_return_type8.ets"
                               }
                             }
@@ -1586,7 +1586,7 @@
             "program": "function_implicit_return_type8.ets"
           },
           "end": {
-            "line": 1,
+            "line": 43,
             "column": 1,
             "program": "function_implicit_return_type8.ets"
           }
@@ -1599,7 +1599,7 @@
           "program": "function_implicit_return_type8.ets"
         },
         "end": {
-          "line": 1,
+          "line": 43,
           "column": 1,
           "program": "function_implicit_return_type8.ets"
         }

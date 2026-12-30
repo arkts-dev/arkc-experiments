@@ -300,10 +300,6 @@ void Binder::BuildObjectExpression(ir::ObjectExpression *obj)
             ResolveReference(prop->Value());
         }
     }
-
-    if (obj->TypeAnnotation() != nullptr) {
-        ResolveReference(obj->TypeAnnotation());
-    }
 }
 
 void Binder::InitializeInterfaceIdent(ir::TSInterfaceDeclaration *decl)
@@ -1580,11 +1576,6 @@ void Binder::ThrowError(const lexer::SourcePosition &pos, const diagnostic::Diag
                         const util::DiagnosticMessageParams &params) const
 {
     GetContext()->diagnosticEngine->LogDiagnostic(kind, params, pos);
-}
-
-bool Binder::IsGlobalIdentifier([[maybe_unused]] const util::StringView &str) const
-{
-    return false;
 }
 
 }  // namespace ark::es2panda::varbinder

@@ -495,8 +495,9 @@ static void DiscardArrowSignature(ir::ScriptFunction *function)
         if (!param->IsParameterExpression()) {
             continue;
         }
-        auto *ident = param->AsParameterExpression()->Ident();
-        if (ident->TypeAnnotation() == nullptr && ident->Variable() != nullptr) {
+        auto *parameter = param->AsParameterExpression();
+        auto *ident = parameter->Ident();
+        if (parameter->TypeAnnotation() == nullptr && ident->Variable() != nullptr) {
             ident->Variable()->SetTsType(nullptr);
             ident->SetTsType(nullptr);
         }

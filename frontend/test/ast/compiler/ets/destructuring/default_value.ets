@@ -30,5 +30,5 @@ function main() {
 }
 
 /* @@? 18:10 Error Syntax error ESY125256: ArkTS does not support default values in destructuring. */
-/* @@? 18:20 Error Semantic error ESE1181350: The tuple has 2 elements. The pattern requires 3. */
+/* @@? 18:20 Error Semantic error ESE1181350: A tuple of length 2 cannot fill a pattern of length 3. */
 /* @@? 24:4 Error Syntax error ESY125256: ArkTS does not support default values in destructuring. */

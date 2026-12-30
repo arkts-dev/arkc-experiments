@@ -233,14 +233,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 18,
+                "program": "alias2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 18,
+                "program": "alias2.ets"
               }
             }
           }
@@ -248,7 +248,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 17,
+            "column": 14,
             "program": "alias2.ets"
           },
           "end": {
@@ -474,7 +474,7 @@
             "program": "alias2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "alias2.ets"
           }
@@ -487,7 +487,7 @@
           "program": "alias2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "alias2.ets"
         }

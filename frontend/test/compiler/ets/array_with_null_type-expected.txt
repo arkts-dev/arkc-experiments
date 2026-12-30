@@ -97,37 +97,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "foo",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "NullType",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 14,
-                                    "program": "array_with_null_type.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 18,
-                                    "program": "array_with_null_type.ets"
-                                  }
-                                }
-                              },
-                              "annotations": [],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 14,
-                                  "program": "array_with_null_type.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 20,
-                                  "program": "array_with_null_type.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -137,6 +106,37 @@
                               "end": {
                                 "line": 17,
                                 "column": 12,
+                                "program": "array_with_null_type.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "NullType",
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 14,
+                                  "program": "array_with_null_type.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 18,
+                                  "program": "array_with_null_type.ets"
+                                }
+                              }
+                            },
+                            "annotations": [],
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 14,
+                                "program": "array_with_null_type.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 20,
                                 "program": "array_with_null_type.ets"
                               }
                             }
@@ -492,7 +492,7 @@
             "program": "array_with_null_type.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "array_with_null_type.ets"
           }
@@ -505,7 +505,7 @@
           "program": "array_with_null_type.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "array_with_null_type.ets"
         }

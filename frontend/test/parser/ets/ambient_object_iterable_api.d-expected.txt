@@ -278,24 +278,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "base",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "C",
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 22,
-                              "program": "ambient_object_iterable_api.d.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 23,
-                              "program": "ambient_object_iterable_api.d.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 16,
+                          "program": "ambient_object_iterable_api.d.ets"
                         },
+                        "end": {
+                          "line": 21,
+                          "column": 20,
+                          "program": "ambient_object_iterable_api.d.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "C",
                         "loc": {
                           "start": {
                             "line": 21,
@@ -312,7 +312,7 @@
                       "loc": {
                         "start": {
                           "line": 21,
-                          "column": 16,
+                          "column": 22,
                           "program": "ambient_object_iterable_api.d.ets"
                         },
                         "end": {
@@ -533,7 +533,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 52,
+            "column": 14,
             "program": "ambient_object_iterable_api.d.ets"
           },
           "end": {
@@ -859,7 +859,7 @@
         "loc": {
           "start": {
             "line": 26,
-            "column": 16,
+            "column": 14,
             "program": "ambient_object_iterable_api.d.ets"
           },
           "end": {
@@ -911,7 +911,7 @@
             "program": "ambient_object_iterable_api.d.ets"
           },
           "end": {
-            "line": 1,
+            "line": 32,
             "column": 1,
             "program": "ambient_object_iterable_api.d.ets"
           }
@@ -924,7 +924,7 @@
           "program": "ambient_object_iterable_api.d.ets"
         },
         "end": {
-          "line": 1,
+          "line": 32,
           "column": 1,
           "program": "ambient_object_iterable_api.d.ets"
         }

@@ -27,7 +27,6 @@
 #include "ir/base/classProperty.h"
 #include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
-#include "ir/base/spreadElement.h"
 #include "ir/brokenTypeNode.h"
 #include "ir/ets/functionType.h"
 #include "ir/ets/module.h"
@@ -153,12 +152,11 @@ ValueParamsInfo MetadataDeserializationPhase::CreateValueParams(
     valueParams.reserve(fbValueParams->size());
     for (const auto &fbValueParam : *fbValueParams) {
         auto id = ctx->AllocNode<ir::Identifier>(fbValueParam->name()->string_view(), allocator);
-        ir::AnnotatedExpression *parameter = id;
-        if (fbValueParam->rest()) {
-            parameter = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, id);
-        }
-        auto *valueParam = ctx->AllocNode<ir::ParameterExpression>(parameter, fbValueParam->optional(), allocator);
-        valueParam->SetTypeAnnotation(CreateType(fbValueParam->type(), fbValueParam->type_type(), paramScope));
+        using Kind = ir::ParameterExpression::Kind;
+        auto kind = fbValueParam->optional() ? Kind::OPTIONAL : Kind::REQUIRED;
+        auto *type = CreateType(fbValueParam->type(), fbValueParam->type_type(), paramScope);
+        auto *valueParam =
+            ctx->AllocNode<ir::ParameterExpression>(id, type, fbValueParam->rest() ? Kind::REST : kind, allocator);
         auto [variable, unused] = paramScope->AddParamDecl(allocator, checker->Binder(), valueParam);
         valueParam->SetVariable(variable);
         valueParams.emplace_back(valueParam);

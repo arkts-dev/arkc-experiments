@@ -19,4 +19,4 @@ function main() {
     [n,s] = tuple;
 }
 
-/* @@? 19:13 Error Semantic error ESE1181350: The tuple has 1 elements. The pattern requires 2. */
+/* @@? 19:13 Error Semantic error ESE1181350: A tuple of length 1 cannot fill a pattern of length 2. */

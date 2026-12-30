@@ -131,33 +131,6 @@ bool CodeGen::IsDebug() const noexcept
     return context_->options->IsDebugInfo();
 }
 
-std::uint32_t CodeGen::ParamCount() const noexcept
-{
-    if (rootNode_->IsProgram()) {
-        return 0U;
-    }
-
-    return rootNode_->AsScriptFunction()->Params().size();
-}
-
-std::uint32_t CodeGen::FormalParametersCount() const noexcept
-{
-    if (rootNode_->IsProgram()) {
-        return 0U;
-    }
-
-    ES2PANDA_ASSERT(rootNode_->IsScriptFunction());
-
-    return rootNode_->AsScriptFunction()->FormalParamsLength();
-}
-
-std::uint32_t CodeGen::InternalParamCount() const noexcept
-{
-    // CC-OFFNXT(G.NAM.03-CPP) project code style
-    constexpr std::uint32_t HIDDEN_PARAMS = 3U;
-    return ParamCount() + HIDDEN_PARAMS;
-}
-
 const util::StringView &CodeGen::InternalName() const noexcept
 {
     return topScope_->InternalName();

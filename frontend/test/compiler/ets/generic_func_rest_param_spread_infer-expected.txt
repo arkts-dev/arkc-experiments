@@ -909,7 +909,7 @@
             "program": "generic_func_rest_param_spread_infer.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "generic_func_rest_param_spread_infer.ets"
           }
@@ -922,7 +922,7 @@
           "program": "generic_func_rest_param_spread_infer.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "generic_func_rest_param_spread_infer.ets"
         }

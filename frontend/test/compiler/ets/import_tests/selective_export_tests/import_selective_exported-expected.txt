@@ -632,46 +632,46 @@
                           "id": {
                             "type": "Identifier",
                             "name": "test_var",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "qualifiers": [
-                                {
-                                  "type": "Identifier",
-                                  "name": "all",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 19,
-                                      "program": "import_selective_exported.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 22,
-                                      "program": "import_selective_exported.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "name": {
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "import_selective_exported.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 17,
+                                "program": "import_selective_exported.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "qualifiers": [
+                              {
                                 "type": "Identifier",
-                                "name": "tc",
+                                "name": "all",
                                 "loc": {
                                   "start": {
                                     "line": 25,
-                                    "column": 23,
+                                    "column": 19,
                                     "program": "import_selective_exported.ets"
                                   },
                                   "end": {
                                     "line": 25,
-                                    "column": 25,
+                                    "column": 22,
                                     "program": "import_selective_exported.ets"
                                   }
                                 }
-                              },
+                              }
+                            ],
+                            "name": {
+                              "type": "Identifier",
+                              "name": "tc",
                               "loc": {
                                 "start": {
                                   "line": 25,
-                                  "column": 19,
+                                  "column": 23,
                                   "program": "import_selective_exported.ets"
                                 },
                                 "end": {
@@ -684,12 +684,12 @@
                             "loc": {
                               "start": {
                                 "line": 25,
-                                "column": 9,
+                                "column": 19,
                                 "program": "import_selective_exported.ets"
                               },
                               "end": {
                                 "line": 25,
-                                "column": 17,
+                                "column": 25,
                                 "program": "import_selective_exported.ets"
                               }
                             }
@@ -1256,7 +1256,7 @@
             "program": "import_selective_exported.ets"
           },
           "end": {
-            "line": 1,
+            "line": 32,
             "column": 1,
             "program": "import_selective_exported.ets"
           }
@@ -1269,7 +1269,7 @@
           "program": "import_selective_exported.ets"
         },
         "end": {
-          "line": 1,
+          "line": 32,
           "column": 1,
           "program": "import_selective_exported.ets"
         }

@@ -151,21 +151,6 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
     SetEnd(end);
 }
 
-std::size_t ScriptFunction::FormalParamsLength() const noexcept
-{
-    std::size_t length = 0U;
-
-    for (const auto *param : Params()) {
-        if (param->IsRestElement() || param->IsAssignmentPattern()) {
-            break;
-        }
-
-        ++length;
-    }
-
-    return length;
-}
-
 void ScriptFunction::SetIdent(Identifier *id) noexcept
 {
     auto newNode = this->AsMutable<ScriptFunction>();

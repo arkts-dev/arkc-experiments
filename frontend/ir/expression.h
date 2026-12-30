@@ -23,8 +23,6 @@
 namespace ark::es2panda::ir {
 class Literal;
 class TypeNode;
-class AnnotatedExpression;
-
 class Expression : public TypedAstNode {
 public:
     Expression() = delete;
@@ -36,19 +34,27 @@ public:
     checker::Type *SetTsType(checker::Type *type) noexcept
     {
         if (type == nullptr) {
-            conditionValue_.reset();
+            SetConditionValue(std::nullopt);
         }
         return TypedAstNode::SetTsType(type);
     }
 
     [[nodiscard]] std::optional<bool> ConditionValue() const noexcept
     {
-        return TsType() == nullptr ? std::nullopt : conditionValue_;
+        auto condition = ConditionField::Decode(bitFields_);
+        if (TsType() == nullptr || condition == Condition::UNKNOWN) {
+            return std::nullopt;
+        }
+        return condition == Condition::TRUE_VALUE;
     }
 
     void SetConditionValue(std::optional<bool> value) noexcept
     {
-        conditionValue_ = value;
+        auto condition = Condition::UNKNOWN;
+        if (value.has_value()) {
+            condition = *value ? Condition::TRUE_VALUE : Condition::FALSE_VALUE;
+        }
+        ConditionField::Set(condition, &bitFields_);
     }
 
     [[nodiscard]] const Literal *AsLiteral() const
@@ -73,11 +79,6 @@ public:
         return false;
     }
 
-    [[nodiscard]] virtual bool IsAnnotatedExpression() const noexcept
-    {
-        return false;
-    }
-
     [[nodiscard]] bool IsExpression() const noexcept override
     {
         return true;
@@ -95,18 +96,6 @@ public:
         return reinterpret_cast<const TypeNode *>(AsMutable<Expression>());
     }
 
-    [[nodiscard]] AnnotatedExpression *AsAnnotatedExpression()
-    {
-        ES2PANDA_ASSERT(IsAnnotatedExpression());
-        return reinterpret_cast<AnnotatedExpression *>(AsMutable<Expression>());
-    }
-
-    [[nodiscard]] const AnnotatedExpression *AsAnnotatedExpression() const
-    {
-        ES2PANDA_ASSERT(IsAnnotatedExpression());
-        return reinterpret_cast<const AnnotatedExpression *>(AsMutable<Expression>());
-    }
-
     bool IsBrokenExpression() const noexcept;
 
     [[nodiscard]] virtual std::string ToString() const;
@@ -115,37 +104,14 @@ protected:
     explicit Expression(AstNodeType const type) : TypedAstNode(type) {}
     explicit Expression(AstNodeType const type, ModifierFlags const flags) : TypedAstNode(type, flags) {}
 
-    Expression(Expression const &other) : TypedAstNode(static_cast<TypedAstNode const &>(other)) {}
-
-private:
-    // Completed predicate evidence belongs to this checked expression. Like
-    // checked types, it is discarded by source cloning and semantic cleanup.
-    std::optional<bool> conditionValue_;
-};
-
-class AnnotatedExpression : public Annotated<Expression> {
-public:
-    AnnotatedExpression() = delete;
-    ~AnnotatedExpression() override = default;
-
-    NO_COPY_SEMANTIC(AnnotatedExpression);
-    NO_MOVE_SEMANTIC(AnnotatedExpression);
-
-    [[nodiscard]] bool IsAnnotatedExpression() const noexcept override
+    Expression(Expression const &other) : TypedAstNode(static_cast<TypedAstNode const &>(other))
     {
-        return true;
+        // A cloned expression has not been checked in its new context.
+        SetConditionValue(std::nullopt);
     }
 
-    void SetTypeAnnotation(TypeNode *typeAnnotation);
-
-protected:
-    explicit AnnotatedExpression(AstNodeType const type, TypeNode *const typeAnnotation)
-        : Annotated<Expression>(type, typeAnnotation)
-    {
-    }
-    explicit AnnotatedExpression(AstNodeType const type) : Annotated<Expression>(type) {}
-
-    explicit AnnotatedExpression(AnnotatedExpression const &other, ArenaAllocator *allocator);
+    enum class Condition : uint8_t { UNKNOWN, FALSE_VALUE, TRUE_VALUE };
+    using ConditionField = TypeField::NextField<Condition, 2U>;
 };
 
 class MaybeOptionalExpression : public Expression {

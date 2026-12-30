@@ -215,8 +215,6 @@ private:
     void InstantiateArguments();
     [[nodiscard]] bool InstantiateArgumentsImpl(Scope **scope, Scope *iter, const ir::AstNode *node);
     void BuildVarDeclarator(ir::VariableDeclarator *varDecl);
-    void BuildVarDeclaratorId(ir::AstNode *childNode);
-    void BuildVarDeclaratorIdFromIdentifier(ir::Identifier *ident);
     void BuildForUpdateLoop(ir::ForUpdateStatement *forUpdateStmt);
     void BuildForInOfLoop(varbinder::LoopScope *loopScope, ir::AstNode *left, ir::Expression *right,
                           ir::Statement *body);
@@ -293,7 +291,6 @@ public:
     }
     void ThrowError(const lexer::SourcePosition &pos, const diagnostic::DiagnosticKind &kind,
                     const util::DiagnosticMessageParams &params) const;
-    bool IsGlobalIdentifier(const util::StringView &str) const;
 
     void ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scope);
 

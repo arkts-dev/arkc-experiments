@@ -72,7 +72,7 @@
               },
               "end": {
                 "line": 17,
-                "column": 6,
+                "column": 12,
                 "program": "predefined_types.ets"
               }
             }
@@ -126,7 +126,7 @@
               },
               "end": {
                 "line": 18,
-                "column": 6,
+                "column": 13,
                 "program": "predefined_types.ets"
               }
             }
@@ -180,7 +180,7 @@
               },
               "end": {
                 "line": 19,
-                "column": 6,
+                "column": 11,
                 "program": "predefined_types.ets"
               }
             }
@@ -234,7 +234,7 @@
               },
               "end": {
                 "line": 20,
-                "column": 6,
+                "column": 12,
                 "program": "predefined_types.ets"
               }
             }
@@ -288,7 +288,7 @@
               },
               "end": {
                 "line": 22,
-                "column": 6,
+                "column": 13,
                 "program": "predefined_types.ets"
               }
             }
@@ -342,7 +342,7 @@
               },
               "end": {
                 "line": 23,
-                "column": 6,
+                "column": 14,
                 "program": "predefined_types.ets"
               }
             }
@@ -396,7 +396,7 @@
               },
               "end": {
                 "line": 25,
-                "column": 6,
+                "column": 12,
                 "program": "predefined_types.ets"
               }
             }
@@ -409,7 +409,7 @@
             "program": "predefined_types.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "predefined_types.ets"
           }
@@ -422,7 +422,7 @@
           "program": "predefined_types.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "predefined_types.ets"
         }

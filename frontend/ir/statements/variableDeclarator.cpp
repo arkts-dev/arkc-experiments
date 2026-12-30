@@ -20,17 +20,30 @@
 #include "variableDeclarator.h"
 
 namespace ark::es2panda::ir {
+TypeNode *VariableDeclarator::TakeTypeAnnotation() noexcept
+{
+    TypeNode *type = annotation_;
+    DetachChild(annotation_);
+    annotation_ = nullptr;
+    return type;
+}
+
 void VariableDeclarator::TransformChildren(const NodeTransformer &cb)
 {
-    if (auto *transformedNode = cb(id_); id_ != transformedNode) {
-        id_->SetTransformedNode(transformedNode);
-        id_ = transformedNode->AsExpression();
+    if (auto *id = cb(id_); id_ != id) {
+        id_->SetTransformedNode(id);
+        ReplaceChild(id_, id->AsExpression());
     }
-
+    if (annotation_ != nullptr) {
+        if (auto *type = cb(annotation_); type != annotation_) {
+            annotation_->SetTransformedNode(type);
+            ReplaceChild(annotation_, type->AsExpression()->AsTypeNode());
+        }
+    }
     if (init_ != nullptr) {
-        if (auto *transformedNode = cb(init_); init_ != transformedNode) {
-            init_->SetTransformedNode(transformedNode);
-            init_ = transformedNode->AsExpression();
+        if (auto *init = cb(init_); init != init_) {
+            init_->SetTransformedNode(init);
+            SetInit(init->AsExpression());
         }
     }
 }
@@ -38,7 +51,9 @@ void VariableDeclarator::TransformChildren(const NodeTransformer &cb)
 void VariableDeclarator::Iterate(const NodeTraverser &cb) const
 {
     cb(id_);
-
+    if (annotation_ != nullptr) {
+        cb(annotation_);
+    }
     if (init_ != nullptr) {
         cb(init_);
     }
@@ -46,7 +61,10 @@ void VariableDeclarator::Iterate(const NodeTraverser &cb) const
 
 void VariableDeclarator::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "VariableDeclarator"}, {"id", id_}, {"init", AstDumper::Nullish(init_)}});
+    dumper->Add({{"type", "VariableDeclarator"},
+                 {"id", id_},
+                 {"typeAnnotation", AstDumper::Optional(annotation_)},
+                 {"init", AstDumper::Nullish(init_)}});
 }
 
 void VariableDeclarator::Dump(ir::SrcDumper *dumper) const
@@ -56,12 +74,9 @@ void VariableDeclarator::Dump(ir::SrcDumper *dumper) const
         if (id_->HasAnyModifier(ir::ModifierFlags::OPTIONAL)) {
             dumper->Add("?");
         }
-        if (id_->IsAnnotatedExpression()) {
-            auto *type = id_->AsAnnotatedExpression()->TypeAnnotation();
-            if (type != nullptr) {
-                dumper->Add(": ");
-                type->Dump(dumper);
-            }
+        if (annotation_ != nullptr) {
+            dumper->Add(": ");
+            annotation_->Dump(dumper);
         }
     }
     if (init_ != nullptr) {
@@ -74,13 +89,17 @@ VariableDeclarator *VariableDeclarator::Clone(ArenaAllocator *const allocator, A
 {
     auto *const id = id_ != nullptr ? id_->Clone(allocator, nullptr)->AsExpression() : nullptr;
     auto *const init = init_ != nullptr ? init_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const clone = allocator->New<VariableDeclarator>(flag_, id, init);
+    auto *type = annotation_ != nullptr ? annotation_->Clone(allocator, nullptr) : nullptr;
+    auto *const clone = allocator->New<VariableDeclarator>(id, init, type);
     ES2PANDA_ASSERT(clone != nullptr);
 
     if (id != nullptr) {
         id->SetParent(clone);
     }
 
+    if (type != nullptr) {
+        type->SetParent(clone);
+    }
     if (init != nullptr) {
         init->SetParent(clone);
     }

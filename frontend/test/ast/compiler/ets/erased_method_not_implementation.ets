@@ -19,4 +19,4 @@ class Reader implements Entry<Token> {
     read(value: Object): int { return 11; }
 }
 
-/* @@? 18:38 Error Semantic error ESE0190: 'Reader' must implement abstract method 'read(value: Token): Int' from 'Entry'. */
+/* @@? 18:7 Error Semantic error ESE0190: 'Reader' must implement abstract method 'read(value: Token): Int' from 'Entry'. */

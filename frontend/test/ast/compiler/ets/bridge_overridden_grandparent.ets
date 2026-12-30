@@ -33,5 +33,5 @@ function main() {
 }
 
 /* @@? 21:42 Error Semantic error ESE0136: Method 'read(v: Object): Int' in 'Parent' does not override any method. */
-/* @@? 23:54 Error Semantic error ESE0190: 'Child' must implement abstract method 'read(v: Special): Int' from 'Entry'. */
+/* @@? 23:7 Error Semantic error ESE0190: 'Child' must implement abstract method 'read(v: Special): Int' from 'Entry'. */
 /* @@? 24:18 Error Semantic error ESE0136: Method 'read(v: Kind): Int' in 'Child' does not override any method. */

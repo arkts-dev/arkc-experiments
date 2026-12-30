@@ -44,6 +44,17 @@ module's global class. The call stays in the module initializer, ordered
 with respect to other top-level statements. A function reading `count`
 refers to that field.
 
+An identifier is a leaf. Its range covers the spelling alone. The parameter
+or variable declarator owns its type annotation and initializer. A rest
+parameter has the same structure as an ordinary parameter. Spreading an
+argument remains an expression. A leading string literal such as
+`"use strict"` is an ordinary expression statement in every function.
+
+A module variable declaration such as `let [a, b] = pair()` becomes one destructuring
+declaration in the static block. Each field takes its type and initial value
+from the corresponding local. This keeps initializer effects and contextual
+typing in one place. An exported variable still needs its own declared type.
+
 The parser keeps `T[]` and `readonly T[]` as array type nodes. The checker
 selects `std.core.Array<T>` and `std.core.ReadonlyArray<T>` directly.
 Annotation fields retain their fixed storage representation. A written
@@ -60,6 +71,7 @@ children before their parents. One traversal handles these source forms.
 | Ambient index signature | Getter and setter declarations with the written key and element types. |
 | Interface property | Getter and, for writable properties, setter. Only a written question mark supplies optional defaults. A required property whose type contains `undefined` still needs an implementation. |
 | `c?.f(arg())` | A temporary holds the receiver. The nullish arm yields `undefined`. Only the other arm evaluates the selector and arguments. |
+| `let [a, b]: T = expr` | One temporary of type `T` checks and evaluates `expr`. Destructuring reads the result. |
 | Expression-bodied arrow | A block with a return, or an expression statement for an explicit primitive `void` result. |
 
 `DefaultParametersLowering` moves initializers into a callee prologue.

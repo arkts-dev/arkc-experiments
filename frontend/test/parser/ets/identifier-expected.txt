@@ -193,7 +193,7 @@
             "program": "identifier.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "identifier.ets"
           }
@@ -206,7 +206,7 @@
           "program": "identifier.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "identifier.ets"
         }

@@ -43,9 +43,7 @@
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
-#include "ir/base/spreadElement.h"
 #include "ir/ets/module.h"
-#include "ir/ets/parameterExpression.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/functionExpression.h"
@@ -361,18 +359,7 @@ static void AddTypedMembers(public_lib::Context *ctx, ArenaVector<ir::AstNode *>
             origin = delegate->origin;
             addField(delegate->field, delegate->type);
         }
-        ArenaVector<ir::Expression *> params(allocator->Adapter());
-        for (auto *slot : signature->Params()) {
-            auto *id = Gensym(ctx);
-            id->SetTypeAnnotation(ctx->AllocNode<ir::OpaqueTypeNode>(slot->TsType(), allocator));
-            params.push_back(
-                ctx->AllocNode<ir::ParameterExpression>(id, params.size() >= signature->MinArgCount(), allocator));
-        }
-        if (signature->HasRestParameter()) {
-            auto *rest = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, Gensym(ctx));
-            rest->SetTypeAnnotation(ctx->AllocNode<ir::OpaqueTypeNode>(signature->RestVar()->TsType(), allocator));
-            params.push_back(ctx->AllocNode<ir::ParameterExpression>(rest, false, allocator));
-        }
+        auto params = CreateSignatureParameters(ctx, signature);
         auto *types = source != nullptr && source->TypeParams() != nullptr
                           ? source->TypeParams()->Clone(allocator, nullptr)
                           : nullptr;

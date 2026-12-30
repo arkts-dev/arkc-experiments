@@ -587,8 +587,8 @@
             "program": "string_template_3.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 21,
+            "column": 2,
             "program": "string_template_3.ets"
           }
         }
@@ -600,8 +600,8 @@
           "program": "string_template_3.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 21,
+          "column": 2,
           "program": "string_template_3.ets"
         }
       }

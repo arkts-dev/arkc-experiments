@@ -275,8 +275,6 @@ public:
         }
     }
 
-    [[nodiscard]] std::size_t FormalParamsLength() const noexcept;
-
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {
         return true;

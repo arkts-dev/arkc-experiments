@@ -75,24 +75,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "param",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 35,
-                              "program": "genericDefaultParam_3.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 36,
-                              "program": "genericDefaultParam_3.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 27,
+                          "program": "genericDefaultParam_3.ets"
                         },
+                        "end": {
+                          "line": 16,
+                          "column": 32,
+                          "program": "genericDefaultParam_3.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -109,7 +109,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 27,
+                          "column": 35,
                           "program": "genericDefaultParam_3.ets"
                         },
                         "end": {
@@ -324,7 +324,7 @@
             "program": "genericDefaultParam_3.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "genericDefaultParam_3.ets"
           }
@@ -337,7 +337,7 @@
           "program": "genericDefaultParam_3.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "genericDefaultParam_3.ets"
         }

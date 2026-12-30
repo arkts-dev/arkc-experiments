@@ -161,24 +161,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "A",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 13,
-                                    "program": "ambient_indexer_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 14,
-                                    "program": "ambient_indexer_1.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 9,
+                                "program": "ambient_indexer_1.ets"
                               },
+                              "end": {
+                                "line": 19,
+                                "column": 10,
+                                "program": "ambient_indexer_1.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "A",
                               "loc": {
                                 "start": {
                                   "line": 19,
@@ -195,12 +195,12 @@
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 9,
+                                "column": 13,
                                 "program": "ambient_indexer_1.ets"
                               },
                               "end": {
                                 "line": 19,
-                                "column": 10,
+                                "column": 14,
                                 "program": "ambient_indexer_1.ets"
                               }
                             }
@@ -342,7 +342,7 @@
             "program": "ambient_indexer_1.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "ambient_indexer_1.ets"
           }
@@ -355,7 +355,7 @@
           "program": "ambient_indexer_1.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "ambient_indexer_1.ets"
         }

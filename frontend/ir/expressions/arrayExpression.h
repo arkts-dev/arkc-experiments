@@ -25,7 +25,7 @@ class NodeChecker;
 namespace ark::es2panda::compiler {
 }  // namespace ark::es2panda::compiler
 namespace ark::es2panda::ir {
-class ArrayExpression final : public AnnotatedExpression {
+class ArrayExpression final : public Expression {
 private:
     struct Tag final {};
 
@@ -44,7 +44,7 @@ public:
 
     explicit ArrayExpression(AstNodeType nodeType, ArenaVector<Expression *> &&elements,
                              [[maybe_unused]] ArenaAllocator *const allocator, bool const trailingComma)
-        : AnnotatedExpression(nodeType), elements_(std::move(elements)), trailingComma_(trailingComma)
+        : Expression(nodeType), elements_(std::move(elements)), trailingComma_(trailingComma)
     {
     }
 
@@ -78,19 +78,9 @@ public:
         return isDeclaration_;
     }
 
-    [[nodiscard]] bool IsOptional() const noexcept
-    {
-        return optional_;
-    }
-
     void SetDeclaration() noexcept
     {
         isDeclaration_ = true;
-    }
-
-    void SetOptional(bool optional) noexcept
-    {
-        optional_ = optional;
     }
 
 
@@ -111,7 +101,6 @@ private:
     ArenaVector<Expression *> elements_;
     bool isDeclaration_ {};
     bool trailingComma_ {};
-    bool optional_ {};
 };
 }  // namespace ark::es2panda::ir
 

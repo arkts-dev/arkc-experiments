@@ -81,22 +81,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "delete",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 22,
-                                  "program": "delete-non-keyword.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 25,
-                                  "program": "delete-non-keyword.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -106,6 +90,22 @@
                               "end": {
                                 "line": 18,
                                 "column": 19,
+                                "program": "delete-non-keyword.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 22,
+                                "program": "delete-non-keyword.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 25,
                                 "program": "delete-non-keyword.ets"
                               }
                             }
@@ -299,14 +299,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 15,
+                "program": "delete-non-keyword.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 15,
+                "program": "delete-non-keyword.ets"
               }
             }
           }
@@ -314,7 +314,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 14,
+            "column": 7,
             "program": "delete-non-keyword.ets"
           },
           "end": {
@@ -366,7 +366,7 @@
             "program": "delete-non-keyword.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "delete-non-keyword.ets"
           }
@@ -379,7 +379,7 @@
           "program": "delete-non-keyword.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "delete-non-keyword.ets"
         }

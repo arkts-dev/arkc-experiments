@@ -223,24 +223,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a0",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 21,
-                              "program": "generics_instantiation_1.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 22,
-                              "program": "generics_instantiation_1.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 17,
+                          "program": "generics_instantiation_1.ets"
                         },
+                        "end": {
+                          "line": 18,
+                          "column": 19,
+                          "program": "generics_instantiation_1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 18,
@@ -257,7 +257,7 @@
                       "loc": {
                         "start": {
                           "line": 18,
-                          "column": 17,
+                          "column": 21,
                           "program": "generics_instantiation_1.ets"
                         },
                         "end": {
@@ -635,7 +635,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 27,
+            "column": 7,
             "program": "generics_instantiation_1.ets"
           },
           "end": {
@@ -732,24 +732,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "token",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Object",
-                          "loc": {
-                            "start": {
-                              "line": 27,
-                              "column": 23,
-                              "program": "generics_instantiation_1.ets"
-                            },
-                            "end": {
-                              "line": 27,
-                              "column": 29,
-                              "program": "generics_instantiation_1.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 16,
+                          "program": "generics_instantiation_1.ets"
                         },
+                        "end": {
+                          "line": 27,
+                          "column": 21,
+                          "program": "generics_instantiation_1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Object",
                         "loc": {
                           "start": {
                             "line": 27,
@@ -766,7 +766,7 @@
                       "loc": {
                         "start": {
                           "line": 27,
-                          "column": 16,
+                          "column": 23,
                           "program": "generics_instantiation_1.ets"
                         },
                         "end": {
@@ -817,45 +817,45 @@
                           "id": {
                             "type": "Identifier",
                             "name": "refToken",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "B",
-                                "loc": {
-                                  "start": {
-                                    "line": 28,
-                                    "column": 23,
-                                    "program": "generics_instantiation_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 28,
-                                    "column": 24,
-                                    "program": "generics_instantiation_1.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 13,
+                                "program": "generics_instantiation_1.ets"
                               },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 28,
-                                          "column": 25,
-                                          "program": "generics_instantiation_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 28,
-                                          "column": 31,
-                                          "program": "generics_instantiation_1.ets"
-                                        }
-                                      }
-                                    },
+                              "end": {
+                                "line": 28,
+                                "column": 21,
+                                "program": "generics_instantiation_1.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "B",
+                              "loc": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 23,
+                                  "program": "generics_instantiation_1.ets"
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 24,
+                                  "program": "generics_instantiation_1.ets"
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 28,
@@ -868,25 +868,25 @@
                                         "program": "generics_instantiation_1.ets"
                                       }
                                     }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 28,
-                                    "column": 24,
-                                    "program": "generics_instantiation_1.ets"
                                   },
-                                  "end": {
-                                    "line": 28,
-                                    "column": 32,
-                                    "program": "generics_instantiation_1.ets"
+                                  "loc": {
+                                    "start": {
+                                      "line": 28,
+                                      "column": 25,
+                                      "program": "generics_instantiation_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 28,
+                                      "column": 31,
+                                      "program": "generics_instantiation_1.ets"
+                                    }
                                   }
                                 }
-                              },
+                              ],
                               "loc": {
                                 "start": {
                                   "line": 28,
-                                  "column": 23,
+                                  "column": 24,
                                   "program": "generics_instantiation_1.ets"
                                 },
                                 "end": {
@@ -899,12 +899,12 @@
                             "loc": {
                               "start": {
                                 "line": 28,
-                                "column": 13,
+                                "column": 23,
                                 "program": "generics_instantiation_1.ets"
                               },
                               "end": {
                                 "line": 28,
-                                "column": 21,
+                                "column": 32,
                                 "program": "generics_instantiation_1.ets"
                               }
                             }
@@ -1224,45 +1224,45 @@
                           "id": {
                             "type": "Identifier",
                             "name": "ref",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "B",
-                                "loc": {
-                                  "start": {
-                                    "line": 31,
-                                    "column": 18,
-                                    "program": "generics_instantiation_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 31,
-                                    "column": 19,
-                                    "program": "generics_instantiation_1.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 31,
+                                "column": 13,
+                                "program": "generics_instantiation_1.ets"
                               },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Object",
-                                      "loc": {
-                                        "start": {
-                                          "line": 31,
-                                          "column": 20,
-                                          "program": "generics_instantiation_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 31,
-                                          "column": 26,
-                                          "program": "generics_instantiation_1.ets"
-                                        }
-                                      }
-                                    },
+                              "end": {
+                                "line": 31,
+                                "column": 16,
+                                "program": "generics_instantiation_1.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "B",
+                              "loc": {
+                                "start": {
+                                  "line": 31,
+                                  "column": 18,
+                                  "program": "generics_instantiation_1.ets"
+                                },
+                                "end": {
+                                  "line": 31,
+                                  "column": 19,
+                                  "program": "generics_instantiation_1.ets"
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Object",
                                     "loc": {
                                       "start": {
                                         "line": 31,
@@ -1275,25 +1275,25 @@
                                         "program": "generics_instantiation_1.ets"
                                       }
                                     }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 31,
-                                    "column": 19,
-                                    "program": "generics_instantiation_1.ets"
                                   },
-                                  "end": {
-                                    "line": 31,
-                                    "column": 27,
-                                    "program": "generics_instantiation_1.ets"
+                                  "loc": {
+                                    "start": {
+                                      "line": 31,
+                                      "column": 20,
+                                      "program": "generics_instantiation_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 31,
+                                      "column": 26,
+                                      "program": "generics_instantiation_1.ets"
+                                    }
                                   }
                                 }
-                              },
+                              ],
                               "loc": {
                                 "start": {
                                   "line": 31,
-                                  "column": 18,
+                                  "column": 19,
                                   "program": "generics_instantiation_1.ets"
                                 },
                                 "end": {
@@ -1306,12 +1306,12 @@
                             "loc": {
                               "start": {
                                 "line": 31,
-                                "column": 13,
+                                "column": 18,
                                 "program": "generics_instantiation_1.ets"
                               },
                               "end": {
                                 "line": 31,
-                                "column": 16,
+                                "column": 27,
                                 "program": "generics_instantiation_1.ets"
                               }
                             }
@@ -1975,14 +1975,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 26,
+                "column": 10,
+                "program": "generics_instantiation_1.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 26,
+                "column": 10,
+                "program": "generics_instantiation_1.ets"
               }
             }
           }
@@ -1990,7 +1990,7 @@
         "loc": {
           "start": {
             "line": 26,
-            "column": 9,
+            "column": 7,
             "program": "generics_instantiation_1.ets"
           },
           "end": {
@@ -2042,7 +2042,7 @@
             "program": "generics_instantiation_1.ets"
           },
           "end": {
-            "line": 1,
+            "line": 37,
             "column": 1,
             "program": "generics_instantiation_1.ets"
           }
@@ -2055,7 +2055,7 @@
           "program": "generics_instantiation_1.ets"
         },
         "end": {
-          "line": 1,
+          "line": 37,
           "column": 1,
           "program": "generics_instantiation_1.ets"
         }

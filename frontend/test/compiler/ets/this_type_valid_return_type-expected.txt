@@ -263,14 +263,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "this_type_valid_return_type.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "this_type_valid_return_type.ets"
               }
             }
           }
@@ -278,7 +278,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "this_type_valid_return_type.ets"
           },
           "end": {
@@ -330,7 +330,7 @@
             "program": "this_type_valid_return_type.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "this_type_valid_return_type.ets"
           }
@@ -343,7 +343,7 @@
           "program": "this_type_valid_return_type.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "this_type_valid_return_type.ets"
         }

@@ -148,26 +148,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "i",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 19,
-                                "column": 9,
-                                "program": "test_interface.ets"
-                              },
-                              "end": {
-                                "line": 19,
-                                "column": 12,
-                                "program": "test_interface.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 19,
                               "column": 5,
+                              "program": "test_interface.ets"
+                            },
+                            "end": {
+                              "line": 19,
+                              "column": 12,
+                              "program": "test_interface.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 9,
                               "program": "test_interface.ets"
                             },
                             "end": {
@@ -387,26 +387,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "pi",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 10,
-                                "program": "test_interface.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 16,
-                                "program": "test_interface.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 20,
                               "column": 5,
+                              "program": "test_interface.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 16,
+                              "program": "test_interface.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 10,
                               "program": "test_interface.ets"
                             },
                             "end": {
@@ -626,26 +626,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "i",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 22,
-                                "column": 13,
-                                "program": "test_interface.ets"
-                              },
-                              "end": {
-                                "line": 22,
-                                "column": 16,
-                                "program": "test_interface.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 22,
                               "column": 9,
+                              "program": "test_interface.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 10,
+                              "program": "test_interface.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 13,
                               "program": "test_interface.ets"
                             },
                             "end": {
@@ -793,26 +793,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "b",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "boolean",
-                            "loc": {
-                              "start": {
-                                "line": 24,
-                                "column": 21,
-                                "program": "test_interface.ets"
-                              },
-                              "end": {
-                                "line": 24,
-                                "column": 28,
-                                "program": "test_interface.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 24,
                               "column": 17,
+                              "program": "test_interface.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 18,
+                              "program": "test_interface.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "boolean",
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 21,
                               "program": "test_interface.ets"
                             },
                             "end": {
@@ -995,7 +995,7 @@
             "program": "test_interface.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "test_interface.ets"
           }
@@ -1008,7 +1008,7 @@
           "program": "test_interface.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "test_interface.ets"
         }

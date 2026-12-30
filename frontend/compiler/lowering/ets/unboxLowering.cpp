@@ -325,11 +325,15 @@ static bool LowerLocalSlot(UnboxContext *ctx, varbinder::Variable *slot)
 
 static void HandleVariableDeclarator(UnboxContext *uctx, ir::VariableDeclarator *vdecl)
 {
-    auto *slot = vdecl->Id()->Variable();
-    if (LowerLocalSlot(uctx, slot)) {
-        vdecl->SetTsType(slot->TsType());
-        vdecl->Id()->SetTsType(slot->TsType());
-    }
+    vdecl->ForEachBinding([&](ir::Identifier *id) {
+        auto *slot = id->Variable();
+        if (LowerLocalSlot(uctx, slot)) {
+            id->SetTsType(slot->TsType());
+            if (vdecl->Id() == id) {
+                vdecl->SetTsType(slot->TsType());
+            }
+        }
+    });
 }
 
 static void HandleDeclarationNode(UnboxContext *uctx, ir::AstNode *ast)

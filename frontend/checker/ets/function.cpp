@@ -404,8 +404,9 @@ static void ReportUninferredLambdaParameters(Checker *checker, ir::AstNode *node
     // error-recovery types or inventing a missing generic argument.
     if (node->IsArrowFunctionExpression()) {
         for (auto *parameter : node->AsArrowFunctionExpression()->Function()->Params()) {
-            auto *identifier = parameter->AsParameterExpression()->Ident();
-            if (identifier->TypeAnnotation() == nullptr && identifier->TsType() != nullptr &&
+            auto *param = parameter->AsParameterExpression();
+            auto *identifier = param->Ident();
+            if (param->TypeAnnotation() == nullptr && identifier->TsType() != nullptr &&
                 identifier->TsType()->IsTypeError()) {
                 checker->LogError(diagnostic::PARAMETER_TYPE_INFERENCE_FAILED, {identifier->Name()},
                                   parameter->Start());

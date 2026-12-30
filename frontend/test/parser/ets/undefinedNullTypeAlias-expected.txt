@@ -81,21 +81,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "und",
-                            "typeAnnotation": {
-                              "type": "UndefinedType",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 15,
-                                  "program": "undefinedNullTypeAlias.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 24,
-                                  "program": "undefinedNullTypeAlias.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -109,6 +94,21 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "UndefinedType",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 15,
+                                "program": "undefinedNullTypeAlias.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 24,
+                                "program": "undefinedNullTypeAlias.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -118,7 +118,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 12,
+                              "column": 24,
                               "program": "undefinedNullTypeAlias.ets"
                             }
                           }
@@ -146,21 +146,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "nul",
-                            "typeAnnotation": {
-                              "type": "NullType",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 15,
-                                  "program": "undefinedNullTypeAlias.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 19,
-                                  "program": "undefinedNullTypeAlias.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -174,6 +159,21 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "NullType",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 15,
+                                "program": "undefinedNullTypeAlias.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 19,
+                                "program": "undefinedNullTypeAlias.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -183,7 +183,7 @@
                             },
                             "end": {
                               "line": 18,
-                              "column": 12,
+                              "column": 19,
                               "program": "undefinedNullTypeAlias.ets"
                             }
                           }
@@ -391,7 +391,7 @@
             "program": "undefinedNullTypeAlias.ets"
           },
           "end": {
-            "line": 1,
+            "line": 22,
             "column": 1,
             "program": "undefinedNullTypeAlias.ets"
           }
@@ -404,7 +404,7 @@
           "program": "undefinedNullTypeAlias.ets"
         },
         "end": {
-          "line": 1,
+          "line": 22,
           "column": 1,
           "program": "undefinedNullTypeAlias.ets"
         }

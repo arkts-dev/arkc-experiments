@@ -133,11 +133,9 @@ void TSTypeAliasDeclaration::Dump(ir::SrcDumper *dumper) const
         dumper->Add(">");
     }
     dumper->Add(" = ");
-    if (Id()->IsAnnotatedExpression()) {
-        auto type = TypeAnnotation();
-        ES2PANDA_ASSERT(type);
-        type->Dump(dumper);
-    }
+    auto *type = TypeAnnotation();
+    ES2PANDA_ASSERT(type != nullptr);
+    type->Dump(dumper);
     dumper->Add(";");
     dumper->Endl();
 }

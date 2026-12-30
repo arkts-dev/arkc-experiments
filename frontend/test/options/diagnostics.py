@@ -733,6 +733,54 @@ def check_verifier_diagnostics(root):
     source = "class A { run(x: int): int { return x } }\nfunction main(): void { new A().run(2) }"
     compile_source(root / "method.ets", source, "--ast-verifier:phases=each", succeeds=True)
 
+    # A parameter's name, type and default each keep their own source range.
+    # Check after every lowering, including generated lambda methods.
+    source = """namespace Q { export class Item {} }
+namespace Q { export function echo(x: Item): Item { return x } }
+class Box { x: int = 3 }
+interface I { read(s: string): int }
+type A = int[]
+function read(this: Box, n: int = 3): int { return n }
+function sum(...xs: int[]): int {
+    let values: A = xs
+    let total: int = 0
+    let id = (x: int): int => x
+    for (let x: int of values) { total += id(x) }
+    return total
+}"""
+    compile_source(root / "bindings.ets", source, "--ast-verifier:phases=each",
+                   "--ast-verifier:errors=EveryChildInParentRange", succeeds=True)
+
+
+def check_pattern_declarations(root):
+    for declaration, expected in (
+        ("let [a, b]: Missing = [1, 2]", ["ESE0371"]),
+        ("let []: Missing = [1, 2]", ["ESE0371"]),
+        ("let [a, b]: string[] = [1, 2]", ["ESE0227", "ESE0227"]),
+        ("let [a, b]: int[] = 1", ["ESE0318"]),
+        ("let [a, b]: [int] = [1]", ["ESE1181350"]),
+        ("let [a, b]: int = 1", ["ESE324680"]),
+        ("let [a, b]: int[] = missing()", ["ESE0143"]),
+        ("let [a, a] = [1, 2]", ["ESE0351"]),
+    ):
+        for source in (declaration, f"function f(): void {{ {declaration} }}"):
+            output = compile_source(root / "pattern.ets", source)
+            assert codes(output) == expected, (source, output)
+            assert "gensym" not in output, output
+
+    cycle = compile_source(root / "cycle.ets", "let [a, b] = [a, 1]")
+    assert codes(cycle) == ["ESE0308"] and "involving 'a'" in cycle, cycle
+
+    source = """type Pair = [int, string]
+let [a, b]: Pair = [1, "b"]
+let [step, text]: [(n: int) => int, string] = [(n) => n + a, b]
+function f(): int {
+    let [c, d]: int[] = [step(a), 2]
+    return c + d
+}"""
+    compile_source(root / "context.ets", source, "--ast-verifier:phases=each",
+                   "--ast-verifier:errors=EveryChildInParentRange", succeeds=True)
+
 
 def check_diagnostic_wording(root):
     def reject(name, source, code, message):
@@ -1254,6 +1302,7 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
     check_keyword_roles(root / "keywords")
     check_parser_recovery(root / "parser")
     check_verifier_diagnostics(root / "verifier")
+    check_pattern_declarations(root / "patterns")
     check_diagnostic_wording(root / "wording")
     check_distinct_diagnostics(root / "distinct")
     check_diagnostic_paths(root / "paths")

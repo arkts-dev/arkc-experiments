@@ -165,7 +165,7 @@ protected:
 
     void BindClassDefinition(ir::ClassDefinition *classDef);
 
-    std::tuple<varbinder::Decl *, varbinder::Variable *> AddOrGetVarDecl(ir::VariableDeclaratorFlag flag,
+    std::tuple<varbinder::Decl *, varbinder::Variable *> AddOrGetVarDecl(const ir::VariableDeclaration *declaration,
                                                                          const ir::Identifier *id);
 
 private:
@@ -249,7 +249,6 @@ private:
         return nullptr;
     }
 
-    void BindVarDecl(ir::Identifier *binding, ir::Expression *init, varbinder::Decl *decl, varbinder::Variable *var);
     void DeclareClassMethod(ir::MethodDefinition *method);
     void MaybeAddOverload(ir::MethodDefinition *method, ir::Identifier *methodName, varbinder::Variable *found,
                           varbinder::ClassScope *clsScope, varbinder::LocalScope *targetScope);

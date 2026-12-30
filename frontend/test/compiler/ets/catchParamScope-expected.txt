@@ -75,24 +75,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "error",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Throwable",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 24,
-                              "program": "catchParamScope.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 33,
-                              "program": "catchParamScope.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 17,
+                          "program": "catchParamScope.ets"
                         },
+                        "end": {
+                          "line": 16,
+                          "column": 22,
+                          "program": "catchParamScope.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Throwable",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -109,7 +109,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 17,
+                          "column": 24,
                           "program": "catchParamScope.ets"
                         },
                         "end": {
@@ -279,29 +279,29 @@
                           "id": {
                             "type": "Identifier",
                             "name": "fn",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [],
-                              "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 19,
-                                    "program": "catchParamScope.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 23,
-                                    "program": "catchParamScope.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "catchParamScope.ets"
                               },
+                              "end": {
+                                "line": 20,
+                                "column": 11,
+                                "program": "catchParamScope.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [],
+                            "returnType": {
+                              "type": "BuiltinType",
+                              "name": "void",
                               "loc": {
                                 "start": {
                                   "line": 20,
-                                  "column": 13,
+                                  "column": 19,
                                   "program": "catchParamScope.ets"
                                 },
                                 "end": {
@@ -314,12 +314,12 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 9,
+                                "column": 13,
                                 "program": "catchParamScope.ets"
                               },
                               "end": {
                                 "line": 20,
-                                "column": 11,
+                                "column": 23,
                                 "program": "catchParamScope.ets"
                               }
                             }
@@ -629,7 +629,7 @@
             "program": "catchParamScope.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "catchParamScope.ets"
           }
@@ -642,7 +642,7 @@
           "program": "catchParamScope.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "catchParamScope.ets"
         }

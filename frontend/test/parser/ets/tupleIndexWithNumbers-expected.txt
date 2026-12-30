@@ -97,55 +97,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "tuple",
-                            "typeAnnotation": {
-                              "type": "Tuple",
-                              "types": [
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 15,
-                                      "program": "tupleIndexWithNumbers.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 21,
-                                      "program": "tupleIndexWithNumbers.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 23,
-                                      "program": "tupleIndexWithNumbers.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 29,
-                                      "program": "tupleIndexWithNumbers.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 14,
-                                  "program": "tupleIndexWithNumbers.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 30,
-                                  "program": "tupleIndexWithNumbers.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -155,6 +106,55 @@
                               "end": {
                                 "line": 17,
                                 "column": 12,
+                                "program": "tupleIndexWithNumbers.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "Tuple",
+                            "types": [
+                              {
+                                "type": "BuiltinType",
+                                "name": "number",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 15,
+                                    "program": "tupleIndexWithNumbers.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 21,
+                                    "program": "tupleIndexWithNumbers.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "BuiltinType",
+                                "name": "number",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 23,
+                                    "program": "tupleIndexWithNumbers.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 29,
+                                    "program": "tupleIndexWithNumbers.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 14,
+                                "program": "tupleIndexWithNumbers.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 30,
                                 "program": "tupleIndexWithNumbers.ets"
                               }
                             }
@@ -394,7 +394,7 @@
             "program": "tupleIndexWithNumbers.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "tupleIndexWithNumbers.ets"
           }
@@ -407,7 +407,7 @@
           "program": "tupleIndexWithNumbers.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "tupleIndexWithNumbers.ets"
         }

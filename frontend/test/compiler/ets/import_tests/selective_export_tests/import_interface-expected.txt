@@ -288,14 +288,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 43,
+                "program": "import_interface.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 43,
+                "program": "import_interface.ets"
               }
             }
           }
@@ -303,7 +303,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 42,
+            "column": 7,
             "program": "import_interface.ets"
           },
           "end": {
@@ -486,14 +486,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 47,
+                "program": "import_interface.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 47,
+                "program": "import_interface.ets"
               }
             }
           }
@@ -501,7 +501,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 46,
+            "column": 7,
             "program": "import_interface.ets"
           },
           "end": {
@@ -553,7 +553,7 @@
             "program": "import_interface.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "import_interface.ets"
           }
@@ -566,7 +566,7 @@
           "program": "import_interface.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "import_interface.ets"
         }

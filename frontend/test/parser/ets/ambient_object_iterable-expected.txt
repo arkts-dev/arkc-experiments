@@ -273,22 +273,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "i",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 10,
-                                  "program": "ambient_object_iterable.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 13,
-                                  "program": "ambient_object_iterable.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -298,6 +282,22 @@
                               "end": {
                                 "line": 21,
                                 "column": 8,
+                                "program": "ambient_object_iterable.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 10,
+                                "program": "ambient_object_iterable.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 13,
                                 "program": "ambient_object_iterable.ets"
                               }
                             }
@@ -1314,8 +1314,8 @@
             "program": "ambient_object_iterable.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 38,
+            "column": 2,
             "program": "ambient_object_iterable.ets"
           }
         }
@@ -1327,8 +1327,8 @@
           "program": "ambient_object_iterable.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 38,
+          "column": 2,
           "program": "ambient_object_iterable.ets"
         }
       }

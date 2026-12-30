@@ -65,6 +65,10 @@ static void MergeNamespaces(ir::Module *module, public_lib::Context *ctx)
         } else if (ns->HasAnnotations()) {
             first->SetAnnotations(std::move(ns->AnnotationsForUpdate()));
         }
+        // A source range can span fragments of the same file only.
+        if (first->Start().Program() == ns->End().Program()) {
+            first->SetEnd(ns->End());
+        }
         auto &statements = ns->StatementsForUpdates();
         if (first->Statements().empty()) {
             first->SetStatements(std::move(statements));
@@ -238,7 +242,7 @@ static ir::VariableDeclaration *MakeDefaultConstant(public_lib::Context *ctx, ir
     auto *allocator = ctx->Allocator();
     auto *id = ctx->AllocNode<ir::Identifier>(Signatures::REEXPORT_DEFAULT_ANONYMOUSLY, allocator);
     id->SetRange(value->Range());
-    auto *binding = ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::CONST, id, value);
+    auto *binding = ctx->AllocNode<ir::VariableDeclarator>(id, value);
     binding->SetRange(value->Range());
     ArenaVector<ir::VariableDeclarator *> bindings(allocator->Adapter());
     bindings.push_back(binding);

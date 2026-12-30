@@ -3010,14 +3010,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 34,
+                "program": "binary_operations.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 34,
+                "program": "binary_operations.ets"
               }
             }
           }
@@ -3025,7 +3025,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 33,
+            "column": 14,
             "program": "binary_operations.ets"
           },
           "end": {
@@ -3077,7 +3077,7 @@
             "program": "binary_operations.ets"
           },
           "end": {
-            "line": 1,
+            "line": 42,
             "column": 1,
             "program": "binary_operations.ets"
           }
@@ -3090,7 +3090,7 @@
           "program": "binary_operations.ets"
         },
         "end": {
-          "line": 1,
+          "line": 42,
           "column": 1,
           "program": "binary_operations.ets"
         }

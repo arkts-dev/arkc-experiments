@@ -483,26 +483,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "a",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 25,
-                                "column": 21,
-                                "program": "methodOverrideDifferentSignature.ets"
-                              },
-                              "end": {
-                                "line": 25,
-                                "column": 24,
-                                "program": "methodOverrideDifferentSignature.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 25,
                               "column": 18,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 19,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 21,
                               "program": "methodOverrideDifferentSignature.ets"
                             },
                             "end": {
@@ -634,26 +634,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "b",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
-                            "loc": {
-                              "start": {
-                                "line": 26,
-                                "column": 12,
-                                "program": "methodOverrideDifferentSignature.ets"
-                              },
-                              "end": {
-                                "line": 26,
-                                "column": 18,
-                                "program": "methodOverrideDifferentSignature.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 26,
                               "column": 9,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 10,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 12,
                               "program": "methodOverrideDifferentSignature.ets"
                             },
                             "end": {
@@ -854,14 +854,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 32,
+                "program": "methodOverrideDifferentSignature.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 32,
+                "program": "methodOverrideDifferentSignature.ets"
               }
             }
           }
@@ -869,7 +869,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 31,
+            "column": 16,
             "program": "methodOverrideDifferentSignature.ets"
           },
           "end": {
@@ -1102,26 +1102,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "a",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 35,
-                                "column": 21,
-                                "program": "methodOverrideDifferentSignature.ets"
-                              },
-                              "end": {
-                                "line": 35,
-                                "column": 24,
-                                "program": "methodOverrideDifferentSignature.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 35,
                               "column": 18,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            },
+                            "end": {
+                              "line": 35,
+                              "column": 19,
+                              "program": "methodOverrideDifferentSignature.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 35,
+                              "column": 21,
                               "program": "methodOverrideDifferentSignature.ets"
                             },
                             "end": {
@@ -1322,14 +1322,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 31,
+                "column": 20,
+                "program": "methodOverrideDifferentSignature.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 31,
+                "column": 20,
+                "program": "methodOverrideDifferentSignature.ets"
               }
             }
           }
@@ -1337,7 +1337,7 @@
         "loc": {
           "start": {
             "line": 31,
-            "column": 19,
+            "column": 7,
             "program": "methodOverrideDifferentSignature.ets"
           },
           "end": {
@@ -1389,7 +1389,7 @@
             "program": "methodOverrideDifferentSignature.ets"
           },
           "end": {
-            "line": 1,
+            "line": 39,
             "column": 1,
             "program": "methodOverrideDifferentSignature.ets"
           }
@@ -1402,7 +1402,7 @@
           "program": "methodOverrideDifferentSignature.ets"
         },
         "end": {
-          "line": 1,
+          "line": 39,
           "column": 1,
           "program": "methodOverrideDifferentSignature.ets"
         }

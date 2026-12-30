@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 14,
-                            "program": "assert.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 17,
-                            "program": "assert.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 10,
+                          "program": "assert.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 11,
+                          "program": "assert.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 14,
                           "program": "assert.ets"
                         },
                         "end": {
@@ -930,14 +930,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 21,
+                "program": "assert.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 21,
+                "program": "assert.ets"
               }
             }
           }
@@ -945,7 +945,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 20,
+            "column": 7,
             "program": "assert.ets"
           },
           "end": {
@@ -997,7 +997,7 @@
             "program": "assert.ets"
           },
           "end": {
-            "line": 1,
+            "line": 24,
             "column": 1,
             "program": "assert.ets"
           }
@@ -1010,7 +1010,7 @@
           "program": "assert.ets"
         },
         "end": {
-          "line": 1,
+          "line": 24,
           "column": 1,
           "program": "assert.ets"
         }

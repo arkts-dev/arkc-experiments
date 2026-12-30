@@ -35,5 +35,5 @@ function main() {
     arktest.assertEQ(read(new WideChild()), 41);
 }
 
-/* @@? 24:52 Error Semantic error ESE0190: 'Child' must implement abstract method 'read(value: Token): Int' from 'Entry'. */
-/* @@? 30:60 Error Semantic error ESE0190: 'WideChild' must implement abstract method 'read(value: Token): Int' from 'Entry'. */
+/* @@? 24:7 Error Semantic error ESE0190: 'Child' must implement abstract method 'read(value: Token): Int' from 'Entry'. */
+/* @@? 30:7 Error Semantic error ESE0190: 'WideChild' must implement abstract method 'read(value: Token): Int' from 'Entry'. */

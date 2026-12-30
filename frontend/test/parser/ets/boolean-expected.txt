@@ -139,8 +139,8 @@
             "program": "boolean.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 17,
+            "column": 17,
             "program": "boolean.ets"
           }
         }
@@ -152,8 +152,8 @@
           "program": "boolean.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 17,
+          "column": 17,
           "program": "boolean.ets"
         }
       }

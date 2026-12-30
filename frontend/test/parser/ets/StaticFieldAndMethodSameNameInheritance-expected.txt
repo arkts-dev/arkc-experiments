@@ -233,14 +233,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
               }
             }
           }
@@ -248,7 +248,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "StaticFieldAndMethodSameNameInheritance.ets"
           },
           "end": {
@@ -484,14 +484,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 20,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 20,
+                "program": "StaticFieldAndMethodSameNameInheritance.ets"
               }
             }
           }
@@ -499,7 +499,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 19,
+            "column": 7,
             "program": "StaticFieldAndMethodSameNameInheritance.ets"
           },
           "end": {
@@ -848,7 +848,7 @@
             "program": "StaticFieldAndMethodSameNameInheritance.ets"
           },
           "end": {
-            "line": 1,
+            "line": 28,
             "column": 1,
             "program": "StaticFieldAndMethodSameNameInheritance.ets"
           }
@@ -861,7 +861,7 @@
           "program": "StaticFieldAndMethodSameNameInheritance.ets"
         },
         "end": {
-          "line": 1,
+          "line": 28,
           "column": 1,
           "program": "StaticFieldAndMethodSameNameInheritance.ets"
         }

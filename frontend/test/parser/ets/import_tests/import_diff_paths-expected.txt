@@ -391,8 +391,8 @@
             "program": "import_diff_paths.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 21,
+            "column": 2,
             "program": "import_diff_paths.ets"
           }
         }
@@ -404,8 +404,8 @@
           "program": "import_diff_paths.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 21,
+          "column": 2,
           "program": "import_diff_paths.ets"
         }
       }

@@ -360,14 +360,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 18,
+                "program": "asyncfun_lambda_lib.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 18,
+                "program": "asyncfun_lambda_lib.ets"
               }
             }
           }
@@ -375,7 +375,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 17,
+            "column": 14,
             "program": "asyncfun_lambda_lib.ets"
           },
           "end": {
@@ -709,14 +709,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 17,
+                "column": 18,
+                "program": "asyncfun_lambda_lib.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 17,
+                "column": 18,
+                "program": "asyncfun_lambda_lib.ets"
               }
             }
           }
@@ -724,7 +724,7 @@
         "loc": {
           "start": {
             "line": 17,
-            "column": 17,
+            "column": 14,
             "program": "asyncfun_lambda_lib.ets"
           },
           "end": {
@@ -821,29 +821,29 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a0",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "void",
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 33,
-                              "program": "asyncfun_lambda_lib.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 37,
-                              "program": "asyncfun_lambda_lib.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 23,
+                          "program": "asyncfun_lambda_lib.ets"
                         },
+                        "end": {
+                          "line": 18,
+                          "column": 25,
+                          "program": "asyncfun_lambda_lib.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 18,
-                            "column": 27,
+                            "column": 33,
                             "program": "asyncfun_lambda_lib.ets"
                           },
                           "end": {
@@ -856,7 +856,7 @@
                       "loc": {
                         "start": {
                           "line": 18,
-                          "column": 23,
+                          "column": 27,
                           "program": "asyncfun_lambda_lib.ets"
                         },
                         "end": {
@@ -1043,14 +1043,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 18,
+                "program": "asyncfun_lambda_lib.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 18,
+                "program": "asyncfun_lambda_lib.ets"
               }
             }
           }
@@ -1058,7 +1058,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 17,
+            "column": 14,
             "program": "asyncfun_lambda_lib.ets"
           },
           "end": {
@@ -1315,14 +1315,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 19,
+                "column": 18,
+                "program": "asyncfun_lambda_lib.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 19,
+                "column": 18,
+                "program": "asyncfun_lambda_lib.ets"
               }
             }
           }
@@ -1330,7 +1330,7 @@
         "loc": {
           "start": {
             "line": 19,
-            "column": 17,
+            "column": 14,
             "program": "asyncfun_lambda_lib.ets"
           },
           "end": {
@@ -1382,7 +1382,7 @@
             "program": "asyncfun_lambda_lib.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "asyncfun_lambda_lib.ets"
           }
@@ -1395,7 +1395,7 @@
           "program": "asyncfun_lambda_lib.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "asyncfun_lambda_lib.ets"
         }

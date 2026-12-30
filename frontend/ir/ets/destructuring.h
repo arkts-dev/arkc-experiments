@@ -22,15 +22,15 @@
 
 namespace ark::es2panda::ir {
 
-class Destructuring final : public AnnotatedExpression {
+class Destructuring final : public Expression {
 public:
     explicit Destructuring(ArenaAllocator *allocator) noexcept
-        : AnnotatedExpression(AstNodeType::DESTRUCTURING), elements_(allocator->Adapter())
+        : Expression(AstNodeType::DESTRUCTURING), elements_(allocator->Adapter())
     {
     }
 
     explicit Destructuring(ArenaVector<Expression *> elements) noexcept
-        : AnnotatedExpression(AstNodeType::DESTRUCTURING), elements_(std::move(elements))
+        : Expression(AstNodeType::DESTRUCTURING), elements_(std::move(elements))
     {
         // Strip OmittedExpressions from the end
         while (!elements_.empty() && elements_.back()->IsOmittedExpression()) {

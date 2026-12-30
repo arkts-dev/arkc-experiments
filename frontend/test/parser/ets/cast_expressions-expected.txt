@@ -97,22 +97,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "byte_",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "byte",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 14,
-                                  "program": "cast_expressions.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 18,
-                                  "program": "cast_expressions.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -122,6 +106,22 @@
                               "end": {
                                 "line": 17,
                                 "column": 12,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "byte",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 14,
+                                "program": "cast_expressions.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 18,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -178,24 +178,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "Byte_",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Byte",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 14,
-                                    "program": "cast_expressions.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 18,
-                                    "program": "cast_expressions.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 7,
+                                "program": "cast_expressions.ets"
                               },
+                              "end": {
+                                "line": 18,
+                                "column": 12,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Byte",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -212,12 +212,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 7,
+                                "column": 14,
                                 "program": "cast_expressions.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 12,
+                                "column": 18,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -2335,22 +2335,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "short_",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "short",
-                              "loc": {
-                                "start": {
-                                  "line": 47,
-                                  "column": 15,
-                                  "program": "cast_expressions.ets"
-                                },
-                                "end": {
-                                  "line": 47,
-                                  "column": 20,
-                                  "program": "cast_expressions.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 47,
@@ -2360,6 +2344,22 @@
                               "end": {
                                 "line": 47,
                                 "column": 13,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "short",
+                            "loc": {
+                              "start": {
+                                "line": 47,
+                                "column": 15,
+                                "program": "cast_expressions.ets"
+                              },
+                              "end": {
+                                "line": 47,
+                                "column": 20,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -2416,24 +2416,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "Short_",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Short",
-                                "loc": {
-                                  "start": {
-                                    "line": 48,
-                                    "column": 15,
-                                    "program": "cast_expressions.ets"
-                                  },
-                                  "end": {
-                                    "line": 48,
-                                    "column": 20,
-                                    "program": "cast_expressions.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 48,
+                                "column": 7,
+                                "program": "cast_expressions.ets"
                               },
+                              "end": {
+                                "line": 48,
+                                "column": 13,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Short",
                               "loc": {
                                 "start": {
                                   "line": 48,
@@ -2450,12 +2450,12 @@
                             "loc": {
                               "start": {
                                 "line": 48,
-                                "column": 7,
+                                "column": 15,
                                 "program": "cast_expressions.ets"
                               },
                               "end": {
                                 "line": 48,
-                                "column": 13,
+                                "column": 20,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -4458,22 +4458,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "char_",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "char",
-                              "loc": {
-                                "start": {
-                                  "line": 76,
-                                  "column": 14,
-                                  "program": "cast_expressions.ets"
-                                },
-                                "end": {
-                                  "line": 76,
-                                  "column": 18,
-                                  "program": "cast_expressions.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 76,
@@ -4483,6 +4467,22 @@
                               "end": {
                                 "line": 76,
                                 "column": 12,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "char",
+                            "loc": {
+                              "start": {
+                                "line": 76,
+                                "column": 14,
+                                "program": "cast_expressions.ets"
+                              },
+                              "end": {
+                                "line": 76,
+                                "column": 18,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -4606,24 +4606,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "Char_",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Char",
-                                "loc": {
-                                  "start": {
-                                    "line": 77,
-                                    "column": 14,
-                                    "program": "cast_expressions.ets"
-                                  },
-                                  "end": {
-                                    "line": 77,
-                                    "column": 18,
-                                    "program": "cast_expressions.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 77,
+                                "column": 7,
+                                "program": "cast_expressions.ets"
                               },
+                              "end": {
+                                "line": 77,
+                                "column": 12,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Char",
                               "loc": {
                                 "start": {
                                   "line": 77,
@@ -4640,12 +4640,12 @@
                             "loc": {
                               "start": {
                                 "line": 77,
-                                "column": 7,
+                                "column": 14,
                                 "program": "cast_expressions.ets"
                               },
                               "end": {
                                 "line": 77,
-                                "column": 12,
+                                "column": 18,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -6684,22 +6684,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "int_",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 105,
-                                  "column": 13,
-                                  "program": "cast_expressions.ets"
-                                },
-                                "end": {
-                                  "line": 105,
-                                  "column": 16,
-                                  "program": "cast_expressions.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 105,
@@ -6709,6 +6693,22 @@
                               "end": {
                                 "line": 105,
                                 "column": 11,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 105,
+                                "column": 13,
+                                "program": "cast_expressions.ets"
+                              },
+                              "end": {
+                                "line": 105,
+                                "column": 16,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -6765,24 +6765,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "Int_",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Int",
-                                "loc": {
-                                  "start": {
-                                    "line": 106,
-                                    "column": 13,
-                                    "program": "cast_expressions.ets"
-                                  },
-                                  "end": {
-                                    "line": 106,
-                                    "column": 16,
-                                    "program": "cast_expressions.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 106,
+                                "column": 7,
+                                "program": "cast_expressions.ets"
                               },
+                              "end": {
+                                "line": 106,
+                                "column": 11,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Int",
                               "loc": {
                                 "start": {
                                   "line": 106,
@@ -6799,12 +6799,12 @@
                             "loc": {
                               "start": {
                                 "line": 106,
-                                "column": 7,
+                                "column": 13,
                                 "program": "cast_expressions.ets"
                               },
                               "end": {
                                 "line": 106,
-                                "column": 11,
+                                "column": 16,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -8692,22 +8692,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "long_",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "long",
-                              "loc": {
-                                "start": {
-                                  "line": 133,
-                                  "column": 14,
-                                  "program": "cast_expressions.ets"
-                                },
-                                "end": {
-                                  "line": 133,
-                                  "column": 18,
-                                  "program": "cast_expressions.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 133,
@@ -8717,6 +8701,22 @@
                               "end": {
                                 "line": 133,
                                 "column": 12,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "long",
+                            "loc": {
+                              "start": {
+                                "line": 133,
+                                "column": 14,
+                                "program": "cast_expressions.ets"
+                              },
+                              "end": {
+                                "line": 133,
+                                "column": 18,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -8773,24 +8773,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "Long_",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Long",
-                                "loc": {
-                                  "start": {
-                                    "line": 134,
-                                    "column": 14,
-                                    "program": "cast_expressions.ets"
-                                  },
-                                  "end": {
-                                    "line": 134,
-                                    "column": 18,
-                                    "program": "cast_expressions.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 134,
+                                "column": 7,
+                                "program": "cast_expressions.ets"
                               },
+                              "end": {
+                                "line": 134,
+                                "column": 12,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Long",
                               "loc": {
                                 "start": {
                                   "line": 134,
@@ -8807,12 +8807,12 @@
                             "loc": {
                               "start": {
                                 "line": 134,
-                                "column": 7,
+                                "column": 14,
                                 "program": "cast_expressions.ets"
                               },
                               "end": {
                                 "line": 134,
-                                "column": 12,
+                                "column": 18,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -10585,22 +10585,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "float_",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "float",
-                              "loc": {
-                                "start": {
-                                  "line": 160,
-                                  "column": 15,
-                                  "program": "cast_expressions.ets"
-                                },
-                                "end": {
-                                  "line": 160,
-                                  "column": 20,
-                                  "program": "cast_expressions.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 160,
@@ -10610,6 +10594,22 @@
                               "end": {
                                 "line": 160,
                                 "column": 13,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "float",
+                            "loc": {
+                              "start": {
+                                "line": 160,
+                                "column": 15,
+                                "program": "cast_expressions.ets"
+                              },
+                              "end": {
+                                "line": 160,
+                                "column": 20,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -10666,24 +10666,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "Float_",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Float",
-                                "loc": {
-                                  "start": {
-                                    "line": 161,
-                                    "column": 15,
-                                    "program": "cast_expressions.ets"
-                                  },
-                                  "end": {
-                                    "line": 161,
-                                    "column": 20,
-                                    "program": "cast_expressions.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 161,
+                                "column": 7,
+                                "program": "cast_expressions.ets"
                               },
+                              "end": {
+                                "line": 161,
+                                "column": 13,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Float",
                               "loc": {
                                 "start": {
                                   "line": 161,
@@ -10700,12 +10700,12 @@
                             "loc": {
                               "start": {
                                 "line": 161,
-                                "column": 7,
+                                "column": 15,
                                 "program": "cast_expressions.ets"
                               },
                               "end": {
                                 "line": 161,
-                                "column": 13,
+                                "column": 20,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -12248,22 +12248,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "double_",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 185,
-                                  "column": 16,
-                                  "program": "cast_expressions.ets"
-                                },
-                                "end": {
-                                  "line": 185,
-                                  "column": 22,
-                                  "program": "cast_expressions.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 185,
@@ -12273,6 +12257,22 @@
                               "end": {
                                 "line": 185,
                                 "column": 14,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 185,
+                                "column": 16,
+                                "program": "cast_expressions.ets"
+                              },
+                              "end": {
+                                "line": 185,
+                                "column": 22,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -12329,24 +12329,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "Double_",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Double",
-                                "loc": {
-                                  "start": {
-                                    "line": 186,
-                                    "column": 16,
-                                    "program": "cast_expressions.ets"
-                                  },
-                                  "end": {
-                                    "line": 186,
-                                    "column": 22,
-                                    "program": "cast_expressions.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 186,
+                                "column": 7,
+                                "program": "cast_expressions.ets"
                               },
+                              "end": {
+                                "line": 186,
+                                "column": 14,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Double",
                               "loc": {
                                 "start": {
                                   "line": 186,
@@ -12363,12 +12363,12 @@
                             "loc": {
                               "start": {
                                 "line": 186,
-                                "column": 7,
+                                "column": 16,
                                 "program": "cast_expressions.ets"
                               },
                               "end": {
                                 "line": 186,
-                                "column": 14,
+                                "column": 22,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -13796,22 +13796,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "boolean_",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "boolean",
-                              "loc": {
-                                "start": {
-                                  "line": 209,
-                                  "column": 17,
-                                  "program": "cast_expressions.ets"
-                                },
-                                "end": {
-                                  "line": 209,
-                                  "column": 24,
-                                  "program": "cast_expressions.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 209,
@@ -13821,6 +13805,22 @@
                               "end": {
                                 "line": 209,
                                 "column": 15,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "boolean",
+                            "loc": {
+                              "start": {
+                                "line": 209,
+                                "column": 17,
+                                "program": "cast_expressions.ets"
+                              },
+                              "end": {
+                                "line": 209,
+                                "column": 24,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -13877,24 +13877,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "Boolean_",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Boolean",
-                                "loc": {
-                                  "start": {
-                                    "line": 210,
-                                    "column": 17,
-                                    "program": "cast_expressions.ets"
-                                  },
-                                  "end": {
-                                    "line": 210,
-                                    "column": 24,
-                                    "program": "cast_expressions.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 210,
+                                "column": 7,
+                                "program": "cast_expressions.ets"
                               },
+                              "end": {
+                                "line": 210,
+                                "column": 15,
+                                "program": "cast_expressions.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Boolean",
                               "loc": {
                                 "start": {
                                   "line": 210,
@@ -13911,12 +13911,12 @@
                             "loc": {
                               "start": {
                                 "line": 210,
-                                "column": 7,
+                                "column": 17,
                                 "program": "cast_expressions.ets"
                               },
                               "end": {
                                 "line": 210,
-                                "column": 15,
+                                "column": 24,
                                 "program": "cast_expressions.ets"
                               }
                             }
@@ -14634,7 +14634,7 @@
             "program": "cast_expressions.ets"
           },
           "end": {
-            "line": 1,
+            "line": 225,
             "column": 1,
             "program": "cast_expressions.ets"
           }
@@ -14647,7 +14647,7 @@
           "program": "cast_expressions.ets"
         },
         "end": {
-          "line": 1,
+          "line": 225,
           "column": 1,
           "program": "cast_expressions.ets"
         }

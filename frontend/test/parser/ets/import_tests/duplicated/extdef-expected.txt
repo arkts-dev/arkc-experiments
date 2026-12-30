@@ -177,24 +177,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Demo",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 13,
-                                    "program": "extdef.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 17,
-                                    "program": "extdef.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 9,
+                                "program": "extdef.ets"
                               },
+                              "end": {
+                                "line": 19,
+                                "column": 10,
+                                "program": "extdef.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Demo",
                               "loc": {
                                 "start": {
                                   "line": 19,
@@ -211,12 +211,12 @@
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 9,
+                                "column": 13,
                                 "program": "extdef.ets"
                               },
                               "end": {
                                 "line": 19,
-                                "column": 10,
+                                "column": 17,
                                 "program": "extdef.ets"
                               }
                             }
@@ -456,7 +456,7 @@
             "program": "extdef.ets"
           },
           "end": {
-            "line": 1,
+            "line": 22,
             "column": 1,
             "program": "extdef.ets"
           }
@@ -469,7 +469,7 @@
           "program": "extdef.ets"
         },
         "end": {
-          "line": 1,
+          "line": 22,
           "column": 1,
           "program": "extdef.ets"
         }

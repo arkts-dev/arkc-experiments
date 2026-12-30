@@ -97,53 +97,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "x",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Double",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 13,
-                                      "program": "array_expression_implicit_cast_assignment.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 19,
-                                      "program": "array_expression_implicit_cast_assignment.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 13,
-                                    "program": "array_expression_implicit_cast_assignment.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 19,
-                                    "program": "array_expression_implicit_cast_assignment.ets"
-                                  }
-                                }
-                              },
-                              "annotations": [],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 13,
-                                  "program": "array_expression_implicit_cast_assignment.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 21,
-                                  "program": "array_expression_implicit_cast_assignment.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -157,6 +110,53 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Double",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 13,
+                                    "program": "array_expression_implicit_cast_assignment.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 19,
+                                    "program": "array_expression_implicit_cast_assignment.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 13,
+                                  "program": "array_expression_implicit_cast_assignment.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 19,
+                                  "program": "array_expression_implicit_cast_assignment.ets"
+                                }
+                              }
+                            },
+                            "annotations": [],
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 13,
+                                "program": "array_expression_implicit_cast_assignment.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 21,
+                                "program": "array_expression_implicit_cast_assignment.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -166,7 +166,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 10,
+                              "column": 21,
                               "program": "array_expression_implicit_cast_assignment.ets"
                             }
                           }
@@ -328,7 +328,7 @@
             "program": "array_expression_implicit_cast_assignment.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "array_expression_implicit_cast_assignment.ets"
           }
@@ -341,7 +341,7 @@
           "program": "array_expression_implicit_cast_assignment.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "array_expression_implicit_cast_assignment.ets"
         }

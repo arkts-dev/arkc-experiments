@@ -83,6 +83,10 @@ export class Item {
 }
 function make(): Item { return new Item() }
 let base: int = 5
+let count = 0
+function next(): int { return ++count }
+export function pattern(): int { return first + last + count }
+const [first, , last]: int[] = [next(), next(), next()]
 export function size(values: int[] = [1, 2], n: int = values.length): int { return n }
 export function select(Item: Item = make(), get: () => int = (): int => base): Item {
     let base: int = 100
@@ -95,6 +99,7 @@ export function select(Item: Item = make(), get: () => int = (): int => base): I
     header = decl.read_text()
     assert "Item?: Item" in header and "get?:" in header, header
     assert "make()" not in header and "base" not in header, header
+    assert all(name not in header for name in ("gensym", "first", "last", "next")), header
     assert "fetch(x?: int): Core.Promise<int>" in header, header
 
     for mode in ("source", "plain", "embedded", "index"):
@@ -123,6 +128,14 @@ function main(): void {
 """)
         run(*consume)
         execute(app, lib, expected="22 25 2 1")
+
+        # A private pattern contributes no exported names. Its initializer runs once.
+        entry.write_text("""module app
+import {pattern} from items
+function main(): void { console.log(pattern(), pattern()) }
+""")
+        run(*consume)
+        execute(app, lib, expected="7 7")
 
         # A generated async result keeps its standard type when source lookup
         # hides both the short name and the root of the standard path.

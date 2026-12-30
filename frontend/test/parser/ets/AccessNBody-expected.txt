@@ -667,26 +667,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 28,
-                            "column": 29,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 28,
-                            "column": 35,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 28,
                           "column": 25,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 26,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 29,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -714,26 +714,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "y",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 28,
-                            "column": 41,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 28,
-                            "column": 47,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 28,
                           "column": 37,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 38,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 41,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -761,26 +761,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "z",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 28,
-                            "column": 53,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 28,
-                            "column": 59,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 28,
                           "column": 49,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 50,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 53,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -808,26 +808,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "vx",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 28,
-                            "column": 66,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 28,
-                            "column": 72,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 28,
                           "column": 61,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 63,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 66,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -855,26 +855,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "vy",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 28,
-                            "column": 79,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 28,
-                            "column": 85,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 28,
                           "column": 74,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 76,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 79,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -902,26 +902,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "vz",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 28,
-                            "column": 92,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 28,
-                            "column": 98,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 28,
                           "column": 87,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 89,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 92,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -949,26 +949,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "mass",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 28,
-                            "column": 107,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 28,
-                            "column": 113,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 28,
                           "column": 100,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 104,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 107,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -1766,26 +1766,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "px",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 38,
-                            "column": 34,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 38,
-                            "column": 40,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 38,
                           "column": 29,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 38,
+                          "column": 31,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 38,
+                          "column": 34,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -1813,26 +1813,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "py",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 38,
-                            "column": 47,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 38,
-                            "column": 53,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 38,
                           "column": 42,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 38,
+                          "column": 44,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 38,
+                          "column": 47,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -1860,26 +1860,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "pz",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 38,
-                            "column": 60,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 38,
-                            "column": 66,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 38,
                           "column": 55,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 38,
+                          "column": 57,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 38,
+                          "column": 60,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -2553,7 +2553,7 @@
         "loc": {
           "start": {
             "line": 19,
-            "column": 20,
+            "column": 14,
             "program": "AccessNBody.ets"
           },
           "end": {
@@ -2735,26 +2735,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "bodies",
-                      "typeAnnotation": {
-                        "type": "TSArrayType",
-                        "elementType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Body",
-                            "loc": {
-                              "start": {
-                                "line": 48,
-                                "column": 34,
-                                "program": "AccessNBody.ets"
-                              },
-                              "end": {
-                                "line": 48,
-                                "column": 38,
-                                "program": "AccessNBody.ets"
-                              }
-                            }
-                          },
+                      "loc": {
+                        "start": {
+                          "line": 48,
+                          "column": 25,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 48,
+                          "column": 31,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TSArrayType",
+                      "elementType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Body",
                           "loc": {
                             "start": {
                               "line": 48,
@@ -2768,7 +2768,6 @@
                             }
                           }
                         },
-                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 48,
@@ -2777,15 +2776,16 @@
                           },
                           "end": {
                             "line": 48,
-                            "column": 40,
+                            "column": 38,
                             "program": "AccessNBody.ets"
                           }
                         }
                       },
+                      "annotations": [],
                       "loc": {
                         "start": {
                           "line": 48,
-                          "column": 25,
+                          "column": 34,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -2915,22 +2915,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "px",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 50,
-                                  "column": 19,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 50,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 50,
@@ -2940,6 +2924,22 @@
                               "end": {
                                 "line": 50,
                                 "column": 16,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 50,
+                                "column": 19,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 50,
+                                "column": 25,
                                 "program": "AccessNBody.ets"
                               }
                             }
@@ -2996,22 +2996,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "py",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 51,
-                                  "column": 19,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 51,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 51,
@@ -3021,6 +3005,22 @@
                               "end": {
                                 "line": 51,
                                 "column": 16,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 51,
+                                "column": 19,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 51,
+                                "column": 25,
                                 "program": "AccessNBody.ets"
                               }
                             }
@@ -3077,22 +3077,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "pz",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 52,
-                                  "column": 19,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 52,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 52,
@@ -3102,6 +3086,22 @@
                               "end": {
                                 "line": 52,
                                 "column": 16,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 52,
+                                "column": 19,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 52,
+                                "column": 25,
                                 "program": "AccessNBody.ets"
                               }
                             }
@@ -3158,22 +3158,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "size",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 53,
-                                  "column": 21,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 53,
-                                  "column": 24,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 53,
@@ -3183,6 +3167,22 @@
                               "end": {
                                 "line": 53,
                                 "column": 18,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 53,
+                                "column": 21,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 53,
+                                "column": 24,
                                 "program": "AccessNBody.ets"
                               }
                             }
@@ -3356,22 +3356,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "i",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 54,
-                                    "column": 23,
-                                    "program": "AccessNBody.ets"
-                                  },
-                                  "end": {
-                                    "line": 54,
-                                    "column": 26,
-                                    "program": "AccessNBody.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 54,
@@ -3381,6 +3365,22 @@
                                 "end": {
                                   "line": 54,
                                   "column": 20,
+                                  "program": "AccessNBody.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 54,
+                                  "column": 23,
+                                  "program": "AccessNBody.ets"
+                                },
+                                "end": {
+                                  "line": 54,
+                                  "column": 26,
                                   "program": "AccessNBody.ets"
                                 }
                               }
@@ -3521,24 +3521,24 @@
                                 "id": {
                                   "type": "Identifier",
                                   "name": "b",
-                                  "typeAnnotation": {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Body",
-                                      "loc": {
-                                        "start": {
-                                          "line": 55,
-                                          "column": 22,
-                                          "program": "AccessNBody.ets"
-                                        },
-                                        "end": {
-                                          "line": 55,
-                                          "column": 26,
-                                          "program": "AccessNBody.ets"
-                                        }
-                                      }
+                                  "loc": {
+                                    "start": {
+                                      "line": 55,
+                                      "column": 18,
+                                      "program": "AccessNBody.ets"
                                     },
+                                    "end": {
+                                      "line": 55,
+                                      "column": 19,
+                                      "program": "AccessNBody.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Body",
                                     "loc": {
                                       "start": {
                                         "line": 55,
@@ -3555,12 +3555,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 55,
-                                      "column": 18,
+                                      "column": 22,
                                       "program": "AccessNBody.ets"
                                     },
                                     "end": {
                                       "line": 55,
-                                      "column": 19,
+                                      "column": 26,
                                       "program": "AccessNBody.ets"
                                     }
                                   }
@@ -3682,22 +3682,6 @@
                                 "id": {
                                   "type": "Identifier",
                                   "name": "m",
-                                  "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "double",
-                                    "loc": {
-                                      "start": {
-                                        "line": 56,
-                                        "column": 22,
-                                        "program": "AccessNBody.ets"
-                                      },
-                                      "end": {
-                                        "line": 56,
-                                        "column": 28,
-                                        "program": "AccessNBody.ets"
-                                      }
-                                    }
-                                  },
                                   "loc": {
                                     "start": {
                                       "line": 56,
@@ -3707,6 +3691,22 @@
                                     "end": {
                                       "line": 56,
                                       "column": 19,
+                                      "program": "AccessNBody.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "BuiltinType",
+                                  "name": "double",
+                                  "loc": {
+                                    "start": {
+                                      "line": 56,
+                                      "column": 22,
+                                      "program": "AccessNBody.ets"
+                                    },
+                                    "end": {
+                                      "line": 56,
+                                      "column": 28,
                                       "program": "AccessNBody.ets"
                                     }
                                   }
@@ -4500,26 +4500,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "dt",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 64,
-                            "column": 27,
-                            "program": "AccessNBody.ets"
-                          },
-                          "end": {
-                            "line": 64,
-                            "column": 33,
-                            "program": "AccessNBody.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 64,
                           "column": 22,
+                          "program": "AccessNBody.ets"
+                        },
+                        "end": {
+                          "line": 64,
+                          "column": 24,
+                          "program": "AccessNBody.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 64,
+                          "column": 27,
                           "program": "AccessNBody.ets"
                         },
                         "end": {
@@ -4570,22 +4570,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "dx",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 65,
-                                  "column": 19,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 65,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 65,
@@ -4599,6 +4583,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 65,
+                                "column": 19,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 65,
+                                "column": 25,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -4608,7 +4608,7 @@
                             },
                             "end": {
                               "line": 65,
-                              "column": 16,
+                              "column": 25,
                               "program": "AccessNBody.ets"
                             }
                           }
@@ -4636,22 +4636,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "dy",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 66,
-                                  "column": 19,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 66,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 66,
@@ -4665,6 +4649,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 66,
+                                "column": 19,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 66,
+                                "column": 25,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -4674,7 +4674,7 @@
                             },
                             "end": {
                               "line": 66,
-                              "column": 16,
+                              "column": 25,
                               "program": "AccessNBody.ets"
                             }
                           }
@@ -4702,22 +4702,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "dz",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 67,
-                                  "column": 19,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 67,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 67,
@@ -4731,6 +4715,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 67,
+                                "column": 19,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 67,
+                                "column": 25,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -4740,7 +4740,7 @@
                             },
                             "end": {
                               "line": 67,
-                              "column": 16,
+                              "column": 25,
                               "program": "AccessNBody.ets"
                             }
                           }
@@ -4768,22 +4768,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "distance",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 68,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 68,
-                                  "column": 31,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 68,
@@ -4797,6 +4781,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 68,
+                                "column": 25,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 68,
+                                "column": 31,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -4806,7 +4806,7 @@
                             },
                             "end": {
                               "line": 68,
-                              "column": 22,
+                              "column": 31,
                               "program": "AccessNBody.ets"
                             }
                           }
@@ -4834,22 +4834,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "mag",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 69,
-                                  "column": 20,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 69,
-                                  "column": 26,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 69,
@@ -4863,6 +4847,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 69,
+                                "column": 20,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 69,
+                                "column": 26,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -4872,7 +4872,7 @@
                             },
                             "end": {
                               "line": 69,
-                              "column": 17,
+                              "column": 26,
                               "program": "AccessNBody.ets"
                             }
                           }
@@ -4900,22 +4900,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "size",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 70,
-                                  "column": 21,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 70,
-                                  "column": 24,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 70,
@@ -4925,6 +4909,22 @@
                               "end": {
                                 "line": 70,
                                 "column": 18,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 70,
+                                "column": 21,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 70,
+                                "column": 24,
                                 "program": "AccessNBody.ets"
                               }
                             }
@@ -5098,22 +5098,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "i",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 71,
-                                    "column": 23,
-                                    "program": "AccessNBody.ets"
-                                  },
-                                  "end": {
-                                    "line": 71,
-                                    "column": 26,
-                                    "program": "AccessNBody.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 71,
@@ -5123,6 +5107,22 @@
                                 "end": {
                                   "line": 71,
                                   "column": 20,
+                                  "program": "AccessNBody.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 71,
+                                  "column": 23,
+                                  "program": "AccessNBody.ets"
+                                },
+                                "end": {
+                                  "line": 71,
+                                  "column": 26,
                                   "program": "AccessNBody.ets"
                                 }
                               }
@@ -5263,24 +5263,24 @@
                                 "id": {
                                   "type": "Identifier",
                                   "name": "bodyi",
-                                  "typeAnnotation": {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Body",
-                                      "loc": {
-                                        "start": {
-                                          "line": 72,
-                                          "column": 26,
-                                          "program": "AccessNBody.ets"
-                                        },
-                                        "end": {
-                                          "line": 72,
-                                          "column": 30,
-                                          "program": "AccessNBody.ets"
-                                        }
-                                      }
+                                  "loc": {
+                                    "start": {
+                                      "line": 72,
+                                      "column": 18,
+                                      "program": "AccessNBody.ets"
                                     },
+                                    "end": {
+                                      "line": 72,
+                                      "column": 23,
+                                      "program": "AccessNBody.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Body",
                                     "loc": {
                                       "start": {
                                         "line": 72,
@@ -5297,12 +5297,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 72,
-                                      "column": 18,
+                                      "column": 26,
                                       "program": "AccessNBody.ets"
                                     },
                                     "end": {
                                       "line": 72,
-                                      "column": 23,
+                                      "column": 30,
                                       "program": "AccessNBody.ets"
                                     }
                                   }
@@ -5426,22 +5426,6 @@
                                   "id": {
                                     "type": "Identifier",
                                     "name": "j",
-                                    "typeAnnotation": {
-                                      "type": "BuiltinType",
-                                      "name": "int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 73,
-                                          "column": 27,
-                                          "program": "AccessNBody.ets"
-                                        },
-                                        "end": {
-                                          "line": 73,
-                                          "column": 30,
-                                          "program": "AccessNBody.ets"
-                                        }
-                                      }
-                                    },
                                     "loc": {
                                       "start": {
                                         "line": 73,
@@ -5451,6 +5435,22 @@
                                       "end": {
                                         "line": 73,
                                         "column": 24,
+                                        "program": "AccessNBody.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "BuiltinType",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 73,
+                                        "column": 27,
+                                        "program": "AccessNBody.ets"
+                                      },
+                                      "end": {
+                                        "line": 73,
+                                        "column": 30,
                                         "program": "AccessNBody.ets"
                                       }
                                     }
@@ -5623,24 +5623,24 @@
                                       "id": {
                                         "type": "Identifier",
                                         "name": "bodyj",
-                                        "typeAnnotation": {
-                                          "type": "TypeReference",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Body",
-                                            "loc": {
-                                              "start": {
-                                                "line": 74,
-                                                "column": 30,
-                                                "program": "AccessNBody.ets"
-                                              },
-                                              "end": {
-                                                "line": 74,
-                                                "column": 34,
-                                                "program": "AccessNBody.ets"
-                                              }
-                                            }
+                                        "loc": {
+                                          "start": {
+                                            "line": 74,
+                                            "column": 22,
+                                            "program": "AccessNBody.ets"
                                           },
+                                          "end": {
+                                            "line": 74,
+                                            "column": 27,
+                                            "program": "AccessNBody.ets"
+                                          }
+                                        }
+                                      },
+                                      "typeAnnotation": {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Body",
                                           "loc": {
                                             "start": {
                                               "line": 74,
@@ -5657,12 +5657,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 74,
-                                            "column": 22,
+                                            "column": 30,
                                             "program": "AccessNBody.ets"
                                           },
                                           "end": {
                                             "line": 74,
-                                            "column": 27,
+                                            "column": 34,
                                             "program": "AccessNBody.ets"
                                           }
                                         }
@@ -7897,22 +7897,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "i",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 88,
-                                    "column": 23,
-                                    "program": "AccessNBody.ets"
-                                  },
-                                  "end": {
-                                    "line": 88,
-                                    "column": 26,
-                                    "program": "AccessNBody.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 88,
@@ -7922,6 +7906,22 @@
                                 "end": {
                                   "line": 88,
                                   "column": 20,
+                                  "program": "AccessNBody.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 88,
+                                  "column": 23,
+                                  "program": "AccessNBody.ets"
+                                },
+                                "end": {
+                                  "line": 88,
+                                  "column": 26,
                                   "program": "AccessNBody.ets"
                                 }
                               }
@@ -8062,24 +8062,24 @@
                                 "id": {
                                   "type": "Identifier",
                                   "name": "body",
-                                  "typeAnnotation": {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Body",
-                                      "loc": {
-                                        "start": {
-                                          "line": 89,
-                                          "column": 25,
-                                          "program": "AccessNBody.ets"
-                                        },
-                                        "end": {
-                                          "line": 89,
-                                          "column": 29,
-                                          "program": "AccessNBody.ets"
-                                        }
-                                      }
+                                  "loc": {
+                                    "start": {
+                                      "line": 89,
+                                      "column": 18,
+                                      "program": "AccessNBody.ets"
                                     },
+                                    "end": {
+                                      "line": 89,
+                                      "column": 22,
+                                      "program": "AccessNBody.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Body",
                                     "loc": {
                                       "start": {
                                         "line": 89,
@@ -8096,12 +8096,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 89,
-                                      "column": 18,
+                                      "column": 25,
                                       "program": "AccessNBody.ets"
                                     },
                                     "end": {
                                       "line": 89,
-                                      "column": 22,
+                                      "column": 29,
                                       "program": "AccessNBody.ets"
                                     }
                                   }
@@ -8853,22 +8853,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "dx",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 96,
-                                  "column": 19,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 96,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 96,
@@ -8882,6 +8866,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 96,
+                                "column": 19,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 96,
+                                "column": 25,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -8891,7 +8891,7 @@
                             },
                             "end": {
                               "line": 96,
-                              "column": 16,
+                              "column": 25,
                               "program": "AccessNBody.ets"
                             }
                           }
@@ -8919,22 +8919,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "dy",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 97,
-                                  "column": 19,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 97,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 97,
@@ -8948,6 +8932,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 97,
+                                "column": 19,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 97,
+                                "column": 25,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -8957,7 +8957,7 @@
                             },
                             "end": {
                               "line": 97,
-                              "column": 16,
+                              "column": 25,
                               "program": "AccessNBody.ets"
                             }
                           }
@@ -8985,22 +8985,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "dz",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 98,
-                                  "column": 19,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 98,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 98,
@@ -9014,6 +8998,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 98,
+                                "column": 19,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 98,
+                                "column": 25,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -9023,7 +9023,7 @@
                             },
                             "end": {
                               "line": 98,
-                              "column": 16,
+                              "column": 25,
                               "program": "AccessNBody.ets"
                             }
                           }
@@ -9051,22 +9051,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "distance",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 99,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 99,
-                                  "column": 31,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 99,
@@ -9080,6 +9064,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 99,
+                                "column": 25,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 99,
+                                "column": 31,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -9089,7 +9089,7 @@
                             },
                             "end": {
                               "line": 99,
-                              "column": 22,
+                              "column": 31,
                               "program": "AccessNBody.ets"
                             }
                           }
@@ -9117,22 +9117,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "e",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 100,
-                                  "column": 18,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 100,
-                                  "column": 24,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 100,
@@ -9142,6 +9126,22 @@
                               "end": {
                                 "line": 100,
                                 "column": 15,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 100,
+                                "column": 18,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 100,
+                                "column": 24,
                                 "program": "AccessNBody.ets"
                               }
                             }
@@ -9198,22 +9198,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "size",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 101,
-                                  "column": 21,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 101,
-                                  "column": 24,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 101,
@@ -9223,6 +9207,22 @@
                               "end": {
                                 "line": 101,
                                 "column": 18,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 101,
+                                "column": 21,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 101,
+                                "column": 24,
                                 "program": "AccessNBody.ets"
                               }
                             }
@@ -9396,22 +9396,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "i",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 102,
-                                    "column": 23,
-                                    "program": "AccessNBody.ets"
-                                  },
-                                  "end": {
-                                    "line": 102,
-                                    "column": 26,
-                                    "program": "AccessNBody.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 102,
@@ -9421,6 +9405,22 @@
                                 "end": {
                                   "line": 102,
                                   "column": 20,
+                                  "program": "AccessNBody.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 102,
+                                  "column": 23,
+                                  "program": "AccessNBody.ets"
+                                },
+                                "end": {
+                                  "line": 102,
+                                  "column": 26,
                                   "program": "AccessNBody.ets"
                                 }
                               }
@@ -9561,24 +9561,24 @@
                                 "id": {
                                   "type": "Identifier",
                                   "name": "bodyi",
-                                  "typeAnnotation": {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Body",
-                                      "loc": {
-                                        "start": {
-                                          "line": 103,
-                                          "column": 26,
-                                          "program": "AccessNBody.ets"
-                                        },
-                                        "end": {
-                                          "line": 103,
-                                          "column": 30,
-                                          "program": "AccessNBody.ets"
-                                        }
-                                      }
+                                  "loc": {
+                                    "start": {
+                                      "line": 103,
+                                      "column": 18,
+                                      "program": "AccessNBody.ets"
                                     },
+                                    "end": {
+                                      "line": 103,
+                                      "column": 23,
+                                      "program": "AccessNBody.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Body",
                                     "loc": {
                                       "start": {
                                         "line": 103,
@@ -9595,12 +9595,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 103,
-                                      "column": 18,
+                                      "column": 26,
                                       "program": "AccessNBody.ets"
                                     },
                                     "end": {
                                       "line": 103,
-                                      "column": 23,
+                                      "column": 30,
                                       "program": "AccessNBody.ets"
                                     }
                                   }
@@ -10242,22 +10242,6 @@
                                   "id": {
                                     "type": "Identifier",
                                     "name": "j",
-                                    "typeAnnotation": {
-                                      "type": "BuiltinType",
-                                      "name": "int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 105,
-                                          "column": 27,
-                                          "program": "AccessNBody.ets"
-                                        },
-                                        "end": {
-                                          "line": 105,
-                                          "column": 30,
-                                          "program": "AccessNBody.ets"
-                                        }
-                                      }
-                                    },
                                     "loc": {
                                       "start": {
                                         "line": 105,
@@ -10267,6 +10251,22 @@
                                       "end": {
                                         "line": 105,
                                         "column": 24,
+                                        "program": "AccessNBody.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "BuiltinType",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 105,
+                                        "column": 27,
+                                        "program": "AccessNBody.ets"
+                                      },
+                                      "end": {
+                                        "line": 105,
+                                        "column": 30,
                                         "program": "AccessNBody.ets"
                                       }
                                     }
@@ -10439,24 +10439,24 @@
                                       "id": {
                                         "type": "Identifier",
                                         "name": "bodyj",
-                                        "typeAnnotation": {
-                                          "type": "TypeReference",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Body",
-                                            "loc": {
-                                              "start": {
-                                                "line": 106,
-                                                "column": 30,
-                                                "program": "AccessNBody.ets"
-                                              },
-                                              "end": {
-                                                "line": 106,
-                                                "column": 34,
-                                                "program": "AccessNBody.ets"
-                                              }
-                                            }
+                                        "loc": {
+                                          "start": {
+                                            "line": 106,
+                                            "column": 22,
+                                            "program": "AccessNBody.ets"
                                           },
+                                          "end": {
+                                            "line": 106,
+                                            "column": 27,
+                                            "program": "AccessNBody.ets"
+                                          }
+                                        }
+                                      },
+                                      "typeAnnotation": {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Body",
                                           "loc": {
                                             "start": {
                                               "line": 106,
@@ -10473,12 +10473,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 106,
-                                            "column": 22,
+                                            "column": 30,
                                             "program": "AccessNBody.ets"
                                           },
                                           "end": {
                                             "line": 106,
-                                            "column": 27,
+                                            "column": 34,
                                             "program": "AccessNBody.ets"
                                           }
                                         }
@@ -11668,7 +11668,7 @@
         "loc": {
           "start": {
             "line": 46,
-            "column": 20,
+            "column": 7,
             "program": "AccessNBody.ets"
           },
           "end": {
@@ -14824,22 +14824,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "ret",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 141,
-                                  "column": 19,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 141,
-                                  "column": 25,
-                                  "program": "AccessNBody.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 141,
@@ -14849,6 +14833,22 @@
                               "end": {
                                 "line": 141,
                                 "column": 16,
+                                "program": "AccessNBody.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 141,
+                                "column": 19,
+                                "program": "AccessNBody.ets"
+                              },
+                              "end": {
+                                "line": 141,
+                                "column": 25,
                                 "program": "AccessNBody.ets"
                               }
                             }
@@ -14907,22 +14907,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "n",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 142,
-                                    "column": 22,
-                                    "program": "AccessNBody.ets"
-                                  },
-                                  "end": {
-                                    "line": 142,
-                                    "column": 25,
-                                    "program": "AccessNBody.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 142,
@@ -14932,6 +14916,22 @@
                                 "end": {
                                   "line": 142,
                                   "column": 19,
+                                  "program": "AccessNBody.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 142,
+                                  "column": 22,
+                                  "program": "AccessNBody.ets"
+                                },
+                                "end": {
+                                  "line": 142,
+                                  "column": 25,
                                   "program": "AccessNBody.ets"
                                 }
                               }
@@ -15151,24 +15151,24 @@
                                 "id": {
                                   "type": "Identifier",
                                   "name": "bodies",
-                                  "typeAnnotation": {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "NBodySystem",
-                                      "loc": {
-                                        "start": {
-                                          "line": 143,
-                                          "column": 26,
-                                          "program": "AccessNBody.ets"
-                                        },
-                                        "end": {
-                                          "line": 143,
-                                          "column": 37,
-                                          "program": "AccessNBody.ets"
-                                        }
-                                      }
+                                  "loc": {
+                                    "start": {
+                                      "line": 143,
+                                      "column": 17,
+                                      "program": "AccessNBody.ets"
                                     },
+                                    "end": {
+                                      "line": 143,
+                                      "column": 23,
+                                      "program": "AccessNBody.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "NBodySystem",
                                     "loc": {
                                       "start": {
                                         "line": 143,
@@ -15185,12 +15185,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 143,
-                                      "column": 17,
+                                      "column": 26,
                                       "program": "AccessNBody.ets"
                                     },
                                     "end": {
                                       "line": 143,
-                                      "column": 23,
+                                      "column": 37,
                                       "program": "AccessNBody.ets"
                                     }
                                   }
@@ -15626,22 +15626,6 @@
                                 "id": {
                                   "type": "Identifier",
                                   "name": "max",
-                                  "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "int",
-                                    "loc": {
-                                      "start": {
-                                        "line": 144,
-                                        "column": 23,
-                                        "program": "AccessNBody.ets"
-                                      },
-                                      "end": {
-                                        "line": 144,
-                                        "column": 26,
-                                        "program": "AccessNBody.ets"
-                                      }
-                                    }
-                                  },
                                   "loc": {
                                     "start": {
                                       "line": 144,
@@ -15651,6 +15635,22 @@
                                     "end": {
                                       "line": 144,
                                       "column": 20,
+                                      "program": "AccessNBody.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "BuiltinType",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 144,
+                                      "column": 23,
+                                      "program": "AccessNBody.ets"
+                                    },
+                                    "end": {
+                                      "line": 144,
+                                      "column": 26,
                                       "program": "AccessNBody.ets"
                                     }
                                   }
@@ -15854,22 +15854,6 @@
                                   "id": {
                                     "type": "Identifier",
                                     "name": "i",
-                                    "typeAnnotation": {
-                                      "type": "BuiltinType",
-                                      "name": "int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 146,
-                                          "column": 26,
-                                          "program": "AccessNBody.ets"
-                                        },
-                                        "end": {
-                                          "line": 146,
-                                          "column": 29,
-                                          "program": "AccessNBody.ets"
-                                        }
-                                      }
-                                    },
                                     "loc": {
                                       "start": {
                                         "line": 146,
@@ -15879,6 +15863,22 @@
                                       "end": {
                                         "line": 146,
                                         "column": 23,
+                                        "program": "AccessNBody.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "BuiltinType",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 146,
+                                        "column": 26,
+                                        "program": "AccessNBody.ets"
+                                      },
+                                      "end": {
+                                        "line": 146,
+                                        "column": 29,
                                         "program": "AccessNBody.ets"
                                       }
                                     }
@@ -16583,14 +16583,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 118,
+                "column": 28,
+                "program": "AccessNBody.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 118,
+                "column": 28,
+                "program": "AccessNBody.ets"
               }
             }
           }
@@ -16598,7 +16598,7 @@
         "loc": {
           "start": {
             "line": 118,
-            "column": 27,
+            "column": 14,
             "program": "AccessNBody.ets"
           },
           "end": {
@@ -16948,7 +16948,7 @@
             "program": "AccessNBody.ets"
           },
           "end": {
-            "line": 1,
+            "line": 160,
             "column": 1,
             "program": "AccessNBody.ets"
           }
@@ -16961,7 +16961,7 @@
           "program": "AccessNBody.ets"
         },
         "end": {
-          "line": 1,
+          "line": 160,
           "column": 1,
           "program": "AccessNBody.ets"
         }

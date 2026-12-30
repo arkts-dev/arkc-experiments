@@ -58,24 +58,25 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Number",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 11,
-                              "program": "interfaceMethodWithOptional.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 17,
-                              "program": "interfaceMethodWithOptional.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 7,
+                          "program": "interfaceMethodWithOptional.ets"
                         },
+                        "end": {
+                          "line": 17,
+                          "column": 8,
+                          "program": "interfaceMethodWithOptional.ets"
+                        }
+                      }
+                    },
+                    "optional": true,
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Number",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -92,7 +93,7 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 7,
+                          "column": 11,
                           "program": "interfaceMethodWithOptional.ets"
                         },
                         "end": {
@@ -245,7 +246,7 @@
             "program": "interfaceMethodWithOptional.ets"
           },
           "end": {
-            "line": 1,
+            "line": 19,
             "column": 1,
             "program": "interfaceMethodWithOptional.ets"
           }
@@ -258,7 +259,7 @@
           "program": "interfaceMethodWithOptional.ets"
         },
         "end": {
-          "line": 1,
+          "line": 19,
           "column": 1,
           "program": "interfaceMethodWithOptional.ets"
         }

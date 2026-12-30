@@ -17,7 +17,6 @@
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
-#include "ir/base/spreadElement.h"
 #include "ir/expression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/srcDump.h"
@@ -42,224 +41,102 @@ varbinder::Scope *DefaultParameterScope(AstNode const *statement) noexcept
     return parameter == nullptr || parameter->Variable() == nullptr ? nullptr : parameter->Variable()->GetScope();
 }
 
-void ParameterExpression::SetSpread(SpreadElement *spread)
+ParameterExpression::ParameterExpression(Identifier *ident, TypeNode *annotation, Kind kind, ArenaAllocator *allocator,
+                                         Expression *initializer)
+    : AnnotationAllowed<Expression>(AstNodeType::PARAMETER_EXPRESSION, allocator),
+      ident_(ident),
+      annotation_(annotation),
+      kind_(kind)
 {
-    spread_ = spread;
-    if (spread != nullptr) {
-        spread->SetParent(this);
-        ident_ = spread->Argument()->AsIdentifier();
+    ES2PANDA_ASSERT(ident != nullptr);
+    ident->SetParent(this);
+    if (annotation != nullptr) {
+        annotation->SetParent(this);
     }
-}
-
-ParameterExpression::ParameterExpression(AnnotatedExpression *const identOrSpread, bool isOptional,
-                                         ArenaAllocator *const allocator)
-    : AnnotationAllowed<Expression>(AstNodeType::PARAMETER_EXPRESSION, allocator)
-{
-    SetOptional(isOptional);
-
-    if (identOrSpread == nullptr) {
-        return;
-    }
-    identOrSpread->SetParent(this);
-    SetRange(identOrSpread->Range());
-    if (identOrSpread->IsIdentifier()) {
-        ident_ = identOrSpread->AsIdentifier();
-    } else if (identOrSpread->IsRestElement()) {
-        spread_ = identOrSpread->AsRestElement();
-        ES2PANDA_ASSERT(spread_->Argument()->IsIdentifier());
-        ident_ = spread_->Argument()->AsIdentifier();
-        ident_->SetParent(spread_);
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
-}
-
-ParameterExpression::ParameterExpression(AnnotatedExpression *const identOrSpread, ir::Expression *initializer,
-                                         ArenaAllocator *const allocator)
-    : ParameterExpression(identOrSpread, true, allocator)
-{
     SetInitializer(initializer);
-}
-
-const util::StringView &ParameterExpression::Name() const noexcept
-{
-    return Ident()->Name();
-}
-
-const Identifier *ParameterExpression::Ident() const noexcept
-{
-    return AsMutable<ParameterExpression>()->ident_;
-}
-
-Identifier *ParameterExpression::Ident() noexcept
-{
-    return AsMutable<ParameterExpression>()->ident_;
-}
-
-const SpreadElement *ParameterExpression::RestParameter() const noexcept
-{
-    return AsMutable<ParameterExpression>()->spread_;
-}
-
-SpreadElement *ParameterExpression::RestParameter() noexcept
-{
-    return AsMutable<ParameterExpression>()->spread_;
-}
-
-const Expression *ParameterExpression::Initializer() const noexcept
-{
-    return AsMutable<ParameterExpression>()->initializer_;
-}
-
-Expression *ParameterExpression::Initializer() noexcept
-{
-    return AsMutable<ParameterExpression>()->initializer_;
-}
-
-varbinder::Variable *ParameterExpression::Variable() const noexcept
-{
-    return Ident()->Variable();
-}
-
-TypeNode const *ParameterExpression::TypeAnnotation() const noexcept
-{
-    return !IsRestParameter() ? Ident()->TypeAnnotation() : Spread()->TypeAnnotation();
-}
-
-TypeNode *ParameterExpression::TypeAnnotation() noexcept
-{
-    return !IsRestParameter() ? Ident()->TypeAnnotation() : Spread()->TypeAnnotation();
-}
-
-void ParameterExpression::SetTypeAnnotation(TypeNode *typeNode) noexcept
-{
-    !IsRestParameter() ? Ident()->SetTsTypeAnnotation(typeNode) : Spread()->SetTsTypeAnnotation(typeNode);
-}
-
-void ParameterExpression::SetVariable(varbinder::Variable *const variable) noexcept
-{
-    Ident()->SetVariable(variable);
+    auto end = annotation != nullptr ? annotation->End() : ident->End();
+    SetRange({ident->Start(), initializer != nullptr ? initializer->End() : end});
 }
 
 void ParameterExpression::TransformChildren(const NodeTransformer &cb)
 {
-    if (IsRestParameter()) {
-        SetSpread(cb(Spread())->AsRestElement());
-    } else {
-        SetIdent(cb(Ident())->AsIdentifier());
+    SetIdent(cb(ident_)->AsIdentifier());
+    if (annotation_ != nullptr) {
+        ReplaceChild(annotation_, cb(annotation_)->AsExpression()->AsTypeNode());
     }
-    if (auto *initializer = Initializer()) {
-        SetInitializer(cb(initializer)->AsExpression());
+    if (initializer_ != nullptr) {
+        SetInitializer(cb(initializer_)->AsExpression());
     }
     TransformAnnotations(cb);
 }
 
 void ParameterExpression::Iterate(const NodeTraverser &cb) const
 {
-    if (IsRestParameter()) {
-        auto const spread = AsMutable()->AsParameterExpression()->spread_;
-        cb(spread);
-    } else {
-        auto const ident = AsMutable()->AsParameterExpression()->ident_;
-        cb(ident);
+    cb(ident_);
+    if (annotation_ != nullptr) {
+        cb(annotation_);
     }
-
-    auto const initializer = AsMutable()->AsParameterExpression()->initializer_;
-    if (initializer != nullptr) {
-        cb(initializer);
+    if (initializer_ != nullptr) {
+        cb(initializer_);
     }
-
     IterateAnnotations(cb);
 }
 
-void ParameterExpression::Dump(ir::AstDumper *const dumper) const
+void ParameterExpression::Dump(ir::AstDumper *dumper) const
 {
-    if (!IsRestParameter()) {
-        dumper->Add({{"type", "ParameterExpression"},
-                     {"name", Ident()},
-                     {"initializer", AstDumper::Optional(Initializer())},
-                     {"annotations", AstDumper::Optional(Annotations())}});
-    } else {
-        dumper->Add({{"type", "ParameterExpression"},
-                     {"rest parameter", Spread()},
-                     {"annotations", AstDumper::Optional(Annotations())}});
-    }
+    dumper->Add({{"type", "ParameterExpression"},
+                 {"name", Ident()},
+                 {"rest", AstDumper::Optional(IsRestParameter())},
+                 {"optional", AstDumper::Optional(IsOptional())},
+                 {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
+                 {"initializer", AstDumper::Optional(Initializer())},
+                 {"annotations", AstDumper::Optional(Annotations())}});
 }
 
-void ParameterExpression::Dump(ir::SrcDumper *const dumper) const
+void ParameterExpression::Dump(ir::SrcDumper *dumper) const
 {
     DumpAnnotations(dumper);
-
     if (IsRestParameter()) {
-        Spread()->Dump(dumper);
-    } else {
-        auto const *ident = Ident();
-        ES2PANDA_ASSERT(ident != nullptr);
-        auto const *initializer = Initializer();
-        // The implementation supplies the default. Callers only need to know that
-        // the argument may be omitted, including for named constructors.
-        const bool dumpDefault = initializer != nullptr && !dumper->IsDeclgen();
+        dumper->Add("...");
+    }
+    auto const *ident = Ident();
+    ES2PANDA_ASSERT(ident != nullptr);
+    auto const *original = ident->OriginalNode();
+    if (dumper->IsDeclgen() && original != nullptr && original->IsIdentifier()) {
+        ident = original->AsIdentifier();
+    }
+    ident->Dump(dumper);
 
-        auto const *original = ident->OriginalNode();
-        if (dumper->IsDeclgen() && original != nullptr && original->IsIdentifier()) {
-            ident = original->AsIdentifier();
+    // The implementation supplies the default. Callers only need to know that
+    // the argument may be omitted, including for named constructors.
+    const bool dumpDefault = initializer_ != nullptr && !dumper->IsDeclgen();
+    if (auto const *type = TypeAnnotation()) {
+        if (IsOptional() && !dumpDefault) {
+            dumper->Add("?");
         }
-        ident->Dump(dumper);
-
-        auto *typeAnnotation = TypeAnnotation();
-        if (typeAnnotation != nullptr) {
-            if (IsOptional() && !dumpDefault) {
-                dumper->Add("?");
-            }
-
-            if (dumper->IsDeclgen() && typeAnnotation->OriginalNode() != nullptr) {
-                typeAnnotation = typeAnnotation->OriginalNode()->AsExpression()->AsTypeNode();
-            }
-            dumper->Add(": ");
-            typeAnnotation->Dump(dumper);
+        if (dumper->IsDeclgen() && type->OriginalNode() != nullptr) {
+            type = type->OriginalNode()->AsExpression()->AsTypeNode();
         }
-
-        if (dumpDefault) {
-            dumper->Add(" = ");
-            initializer->Dump(dumper);
-        }
+        dumper->Add(": ");
+        type->Dump(dumper);
+    }
+    if (dumpDefault) {
+        dumper->Add(" = ");
+        initializer_->Dump(dumper);
     }
 }
 
-ParameterExpression *ParameterExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+ParameterExpression *ParameterExpression::Clone(ArenaAllocator *allocator, AstNode *parent)
 {
-    AnnotatedExpression *identOrSpread = nullptr;
-    if (Spread() != nullptr) {
-        auto spreadClone = Spread()->Clone(allocator, nullptr);
-        ES2PANDA_ASSERT(spreadClone != nullptr);
-        identOrSpread = spreadClone->AsAnnotatedExpression();
-    } else {
-        auto identClone = Ident()->Clone(allocator, nullptr);
-        ES2PANDA_ASSERT(identClone != nullptr);
-        identOrSpread = identClone->AsAnnotatedExpression();
-    }
-    auto *const initializer =
-        Initializer() != nullptr ? Initializer()->Clone(allocator, nullptr)->AsExpression() : nullptr;
-
-    auto *const clone = Initializer() != nullptr
-                            ? allocator->New<ParameterExpression>(identOrSpread, initializer, allocator)
-                            : allocator->New<ParameterExpression>(identOrSpread, IsOptional(), allocator);
-    ES2PANDA_ASSERT(identOrSpread != nullptr);
-    // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-    identOrSpread->SetParent(clone);
-
-    if (initializer != nullptr) {
-        initializer->SetParent(clone);
-    }
-
+    auto *ident = ident_->Clone(allocator, nullptr);
+    ES2PANDA_ASSERT(ident != nullptr);
+    auto *annotation = annotation_ != nullptr ? annotation_->Clone(allocator, nullptr) : nullptr;
+    auto *initializer = initializer_ != nullptr ? initializer_->Clone(allocator, nullptr)->AsExpression() : nullptr;
+    auto *clone = allocator->New<ParameterExpression>(ident, annotation, kind_, allocator, initializer);
     ES2PANDA_ASSERT(clone != nullptr);
-    if (parent != nullptr) {
-        clone->SetParent(parent);
-    }
-
+    clone->SetParent(parent);
     clone->SetRange(Range());
     clone->SetAnnotations(Annotations());
-
     return clone;
 }
 

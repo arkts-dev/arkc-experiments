@@ -123,24 +123,25 @@
                     "name": {
                       "type": "Identifier",
                       "name": "param",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Number",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 17,
-                              "program": "OptionalParametersWithGenericReturnTypes.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 23,
-                              "program": "OptionalParametersWithGenericReturnTypes.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 9,
+                          "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
+                        "end": {
+                          "line": 17,
+                          "column": 14,
+                          "program": "OptionalParametersWithGenericReturnTypes.ets"
+                        }
+                      }
+                    },
+                    "optional": true,
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Number",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -157,7 +158,7 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 9,
+                          "column": 17,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
@@ -438,14 +439,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 13,
+                "program": "OptionalParametersWithGenericReturnTypes.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 13,
+                "program": "OptionalParametersWithGenericReturnTypes.ets"
               }
             }
           }
@@ -453,7 +454,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 12,
+            "column": 7,
             "program": "OptionalParametersWithGenericReturnTypes.ets"
           },
           "end": {
@@ -629,24 +630,25 @@
                     "name": {
                       "type": "Identifier",
                       "name": "param",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Number",
-                          "loc": {
-                            "start": {
-                              "line": 23,
-                              "column": 17,
-                              "program": "OptionalParametersWithGenericReturnTypes.ets"
-                            },
-                            "end": {
-                              "line": 23,
-                              "column": 23,
-                              "program": "OptionalParametersWithGenericReturnTypes.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 9,
+                          "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
+                        "end": {
+                          "line": 23,
+                          "column": 14,
+                          "program": "OptionalParametersWithGenericReturnTypes.ets"
+                        }
+                      }
+                    },
+                    "optional": true,
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Number",
                         "loc": {
                           "start": {
                             "line": 23,
@@ -663,7 +665,7 @@
                       "loc": {
                         "start": {
                           "line": 23,
-                          "column": 9,
+                          "column": 17,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
@@ -975,14 +977,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 15,
+                "program": "OptionalParametersWithGenericReturnTypes.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 15,
+                "program": "OptionalParametersWithGenericReturnTypes.ets"
               }
             }
           }
@@ -990,7 +992,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 14,
+            "column": 7,
             "program": "OptionalParametersWithGenericReturnTypes.ets"
           },
           "end": {
@@ -1042,7 +1044,7 @@
             "program": "OptionalParametersWithGenericReturnTypes.ets"
           },
           "end": {
-            "line": 1,
+            "line": 28,
             "column": 1,
             "program": "OptionalParametersWithGenericReturnTypes.ets"
           }
@@ -1055,7 +1057,7 @@
           "program": "OptionalParametersWithGenericReturnTypes.ets"
         },
         "end": {
-          "line": 1,
+          "line": 28,
           "column": 1,
           "program": "OptionalParametersWithGenericReturnTypes.ets"
         }

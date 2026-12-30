@@ -168,14 +168,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 12,
+                "program": "switch_readonly_member_compare_char_2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 12,
+                "program": "switch_readonly_member_compare_char_2.ets"
               }
             }
           }
@@ -183,7 +183,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 11,
+            "column": 7,
             "program": "switch_readonly_member_compare_char_2.ets"
           },
           "end": {
@@ -373,14 +373,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 12,
+                "program": "switch_readonly_member_compare_char_2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 12,
+                "program": "switch_readonly_member_compare_char_2.ets"
               }
             }
           }
@@ -388,7 +388,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 11,
+            "column": 7,
             "program": "switch_readonly_member_compare_char_2.ets"
           },
           "end": {
@@ -890,7 +890,7 @@
             "program": "switch_readonly_member_compare_char_2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 36,
             "column": 1,
             "program": "switch_readonly_member_compare_char_2.ets"
           }
@@ -903,7 +903,7 @@
           "program": "switch_readonly_member_compare_char_2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 36,
           "column": 1,
           "program": "switch_readonly_member_compare_char_2.ets"
         }

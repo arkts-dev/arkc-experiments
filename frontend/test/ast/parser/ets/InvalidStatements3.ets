@@ -53,7 +53,6 @@ for (let i = 1 in [0, 1, 2]) {}
 /* @@? 29:13 Error Syntax error ESY0230: Expected ')', got '{'. */
 /* @@? 31:9 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@? 31:13 Error Syntax error ESY0227: Unexpected token 'x'. */
-/* @@? 34:5 Error Syntax error ESY0199: A function with a non-simple parameter list cannot contain a 'use strict' directive. */
 /* @@? 38:5 Error Syntax error ESY0210: An annotation declaration cannot have an access modifier. */
 /* @@? 38:5 Error Syntax error ESY0227: Unexpected token 'private'. */
 /* @@? 38:13 Error Syntax error ESY0227: Unexpected token '@'. */

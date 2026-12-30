@@ -194,26 +194,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a0",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 18,
-                            "column": 13,
-                            "program": "arrowFunctionCapture.ets"
-                          },
-                          "end": {
-                            "line": 18,
-                            "column": 16,
-                            "program": "arrowFunctionCapture.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 18,
                           "column": 9,
+                          "program": "arrowFunctionCapture.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 11,
+                          "program": "arrowFunctionCapture.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 13,
                           "program": "arrowFunctionCapture.ets"
                         },
                         "end": {
@@ -264,43 +264,27 @@
                           "id": {
                             "type": "Identifier",
                             "name": "func",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [
-                                {
-                                  "type": "ParameterExpression",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "a1",
-                                    "typeAnnotation": {
-                                      "type": "BuiltinType",
-                                      "name": "int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 19,
-                                          "column": 24,
-                                          "program": "arrowFunctionCapture.ets"
-                                        },
-                                        "end": {
-                                          "line": 19,
-                                          "column": 27,
-                                          "program": "arrowFunctionCapture.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 20,
-                                        "program": "arrowFunctionCapture.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 27,
-                                        "program": "arrowFunctionCapture.ets"
-                                      }
-                                    }
-                                  },
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 13,
+                                "program": "arrowFunctionCapture.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 17,
+                                "program": "arrowFunctionCapture.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [
+                              {
+                                "type": "ParameterExpression",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "a1",
                                   "loc": {
                                     "start": {
                                       "line": 19,
@@ -309,32 +293,48 @@
                                     },
                                     "end": {
                                       "line": 19,
+                                      "column": 22,
+                                      "program": "arrowFunctionCapture.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "BuiltinType",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 24,
+                                      "program": "arrowFunctionCapture.ets"
+                                    },
+                                    "end": {
+                                      "line": 19,
                                       "column": 27,
                                       "program": "arrowFunctionCapture.ets"
                                     }
                                   }
-                                }
-                              ],
-                              "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 19,
-                                    "column": 32,
+                                    "column": 20,
                                     "program": "arrowFunctionCapture.ets"
                                   },
                                   "end": {
                                     "line": 19,
-                                    "column": 36,
+                                    "column": 27,
                                     "program": "arrowFunctionCapture.ets"
                                   }
                                 }
-                              },
+                              }
+                            ],
+                            "returnType": {
+                              "type": "BuiltinType",
+                              "name": "void",
                               "loc": {
                                 "start": {
                                   "line": 19,
-                                  "column": 19,
+                                  "column": 32,
                                   "program": "arrowFunctionCapture.ets"
                                 },
                                 "end": {
@@ -347,12 +347,12 @@
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 13,
+                                "column": 19,
                                 "program": "arrowFunctionCapture.ets"
                               },
                               "end": {
                                 "line": 19,
-                                "column": 17,
+                                "column": 36,
                                 "program": "arrowFunctionCapture.ets"
                               }
                             }
@@ -371,26 +371,26 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "a1",
-                                    "typeAnnotation": {
-                                      "type": "BuiltinType",
-                                      "name": "int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 19,
-                                          "column": 44,
-                                          "program": "arrowFunctionCapture.ets"
-                                        },
-                                        "end": {
-                                          "line": 19,
-                                          "column": 47,
-                                          "program": "arrowFunctionCapture.ets"
-                                        }
-                                      }
-                                    },
                                     "loc": {
                                       "start": {
                                         "line": 19,
                                         "column": 40,
+                                        "program": "arrowFunctionCapture.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 42,
+                                        "program": "arrowFunctionCapture.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "BuiltinType",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 44,
                                         "program": "arrowFunctionCapture.ets"
                                       },
                                       "end": {
@@ -853,14 +853,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "arrowFunctionCapture.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "arrowFunctionCapture.ets"
               }
             }
           }
@@ -868,7 +868,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "arrowFunctionCapture.ets"
           },
           "end": {
@@ -920,7 +920,7 @@
             "program": "arrowFunctionCapture.ets"
           },
           "end": {
-            "line": 1,
+            "line": 28,
             "column": 1,
             "program": "arrowFunctionCapture.ets"
           }
@@ -933,7 +933,7 @@
           "program": "arrowFunctionCapture.ets"
         },
         "end": {
-          "line": 1,
+          "line": 28,
           "column": 1,
           "program": "arrowFunctionCapture.ets"
         }

@@ -182,7 +182,7 @@
             "program": "import_interface_test_1.ets"
           },
           "end": {
-            "line": 1,
+            "line": 19,
             "column": 1,
             "program": "import_interface_test_1.ets"
           }
@@ -195,7 +195,7 @@
           "program": "import_interface_test_1.ets"
         },
         "end": {
-          "line": 1,
+          "line": 19,
           "column": 1,
           "program": "import_interface_test_1.ets"
         }

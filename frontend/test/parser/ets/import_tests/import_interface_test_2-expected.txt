@@ -392,14 +392,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 48,
+                "program": "import_interface_test_2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 48,
+                "program": "import_interface_test_2.ets"
               }
             }
           }
@@ -407,7 +407,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 47,
+            "column": 14,
             "program": "import_interface_test_2.ets"
           },
           "end": {
@@ -459,8 +459,8 @@
             "program": "import_interface_test_2.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 22,
+            "column": 2,
             "program": "import_interface_test_2.ets"
           }
         }
@@ -472,8 +472,8 @@
           "program": "import_interface_test_2.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 22,
+          "column": 2,
           "program": "import_interface_test_2.ets"
         }
       }

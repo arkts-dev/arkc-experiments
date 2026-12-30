@@ -58,11 +58,6 @@
 namespace ark::es2panda::util {
 // Helpers
 
-bool Helpers::IsGlobalIdentifier(const util::StringView &str)
-{
-    return (str.Is("NaN") || str.Is("undefined") || str.Is("Infinity"));
-}
-
 bool Helpers::ContainSpreadElement(const ArenaVector<ir::Expression *> &args)
 {
     return std::any_of(args.begin(), args.end(), [](const auto *it) { return it->IsSpreadElement(); });
@@ -416,44 +411,41 @@ bool Helpers::IsPattern(const ir::AstNode *node)
     return node->IsArrayPattern() || node->IsObjectPattern() || node->IsAssignmentPattern();
 }
 
-static void CollectBindingName(varbinder::Binder *vb, ir::AstNode *node, std::vector<ir::Identifier *> *bindings)
+static void CollectBindingName(ir::AstNode *node, std::vector<ir::Identifier *> *bindings)
 {
     switch (node->Type()) {
         case ir::AstNodeType::IDENTIFIER: {
-            if (!vb->IsGlobalIdentifier(node->AsIdentifier()->Name())) {
-                bindings->push_back(node->AsIdentifier());
-            }
-
+            bindings->push_back(node->AsIdentifier());
             break;
         }
         case ir::AstNodeType::OBJECT_PATTERN: {
             for (auto *prop : node->AsObjectPattern()->Properties()) {
-                CollectBindingName(vb, prop, bindings);
+                CollectBindingName(prop, bindings);
             }
             break;
         }
         case ir::AstNodeType::ARRAY_PATTERN: {
             for (auto *element : node->AsArrayPattern()->Elements()) {
-                CollectBindingName(vb, element, bindings);
+                CollectBindingName(element, bindings);
             }
             break;
         }
         case ir::AstNodeType::DESTRUCTURING: {
             for (auto *element : node->AsDestructuring()->Elements()) {
-                CollectBindingName(vb, element, bindings);
+                CollectBindingName(element, bindings);
             }
             break;
         }
         case ir::AstNodeType::ASSIGNMENT_PATTERN: {
-            CollectBindingName(vb, node->AsAssignmentPattern()->Left(), bindings);
+            CollectBindingName(node->AsAssignmentPattern()->Left(), bindings);
             break;
         }
         case ir::AstNodeType::PROPERTY: {
-            CollectBindingName(vb, node->AsProperty()->Value(), bindings);
+            CollectBindingName(node->AsProperty()->Value(), bindings);
             break;
         }
         case ir::AstNodeType::REST_ELEMENT: {
-            CollectBindingName(vb, node->AsRestElement()->Argument(), bindings);
+            CollectBindingName(node->AsRestElement()->Argument(), bindings);
             break;
         }
         default:
@@ -461,10 +453,10 @@ static void CollectBindingName(varbinder::Binder *vb, ir::AstNode *node, std::ve
     }
 }
 
-std::vector<ir::Identifier *> Helpers::CollectBindingNames(varbinder::Binder *vb, ir::Expression *node)
+std::vector<ir::Identifier *> Helpers::CollectBindingNames(ir::Expression *node)
 {
     std::vector<ir::Identifier *> bindings;
-    CollectBindingName(vb, node, &bindings);
+    CollectBindingName(node, &bindings);
     return bindings;
 }
 

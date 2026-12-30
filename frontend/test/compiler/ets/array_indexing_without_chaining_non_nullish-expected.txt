@@ -114,14 +114,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "array_indexing_without_chaining_non_nullish.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "array_indexing_without_chaining_non_nullish.ets"
               }
             }
           }
@@ -129,7 +129,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "array_indexing_without_chaining_non_nullish.ets"
           },
           "end": {
@@ -336,7 +336,7 @@
             "program": "array_indexing_without_chaining_non_nullish.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "array_indexing_without_chaining_non_nullish.ets"
           }
@@ -349,7 +349,7 @@
           "program": "array_indexing_without_chaining_non_nullish.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "array_indexing_without_chaining_non_nullish.ets"
         }

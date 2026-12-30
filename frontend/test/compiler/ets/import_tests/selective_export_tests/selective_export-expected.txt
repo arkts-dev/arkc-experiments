@@ -303,14 +303,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 18,
+                "program": "selective_export.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 18,
+                "program": "selective_export.ets"
               }
             }
           }
@@ -318,7 +318,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 17,
+            "column": 7,
             "program": "selective_export.ets"
           },
           "end": {
@@ -672,14 +672,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 28,
+                "column": 26,
+                "program": "selective_export.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 28,
+                "column": 26,
+                "program": "selective_export.ets"
               }
             }
           }
@@ -687,7 +687,7 @@
         "loc": {
           "start": {
             "line": 28,
-            "column": 25,
+            "column": 14,
             "program": "selective_export.ets"
           },
           "end": {
@@ -1178,7 +1178,7 @@
             "program": "selective_export.ets"
           },
           "end": {
-            "line": 1,
+            "line": 43,
             "column": 1,
             "program": "selective_export.ets"
           }
@@ -1191,7 +1191,7 @@
           "program": "selective_export.ets"
         },
         "end": {
-          "line": 1,
+          "line": 43,
           "column": 1,
           "program": "selective_export.ets"
         }

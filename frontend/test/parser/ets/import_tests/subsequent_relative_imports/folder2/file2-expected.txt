@@ -194,14 +194,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 17,
+                "program": "file2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 17,
+                "program": "file2.ets"
               }
             }
           }
@@ -209,7 +209,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 16,
+            "column": 14,
             "program": "file2.ets"
           },
           "end": {
@@ -261,7 +261,7 @@
             "program": "file2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "file2.ets"
           }
@@ -274,7 +274,7 @@
           "program": "file2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "file2.ets"
         }

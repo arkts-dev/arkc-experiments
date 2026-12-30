@@ -2209,6 +2209,28 @@ imports determine the available roots. Loading or initializing a
 dependency grants no names. Import-free discovery and an absolute root
 escape are deferred.
 
+**Assessment.** Keep explicit imports. An absolute spelling could avoid
+an alias when a local hides a long module name. There are two separate
+choices here.
+
+* Bypassing a shadowing declaration for an already imported module would
+  need distinct syntax. An import alias already handles that case and
+  follows the ordinary scope rules.
+* Discovering a module without an import would require a definition of
+  which providers the caller may use. A private dependency of a facade
+  can disappear from its generated declaration. Using every loaded
+  provider would therefore give source clients more names than binary
+  clients. The same file could also compile only in a batch that happens
+  to include the missing provider.
+
+To offer discovery later, limit it to declared direct dependencies and
+give the compiler, IDE and build driver the same module index. A use must
+record a dependency on the selected provider. Incremental builds must
+also invalidate a failed lookup when that provider appears. Otherwise a
+clean build and an incremental build can select different names.
+Resolving a path must obey exports and leave initialization order alone.
+Calling `initModule` still grants no names.
+
 ## 99. Which names are intrinsic, and what must survive compilation?
 
 **Decision.** The reserved type words are `bigint`, `boolean`, `byte`,
@@ -2279,7 +2301,43 @@ literal must not publish the library class as that literal's type.
 Preserve an authorized spelling or diagnose a type that cannot be
 published. When diagnostic names collide, identify the two origins.
 
-**Status of decisions 95–99.** These are the target rules. Existing
-programs can rely on different lookup, file grouping and declaration
-behavior. Updating the frontend, standard library, clients and regression
-tests remains part of the implementation.
+**Compatibility.** Decisions 95–99 change source lookup, module grouping
+and declaration handling. See [module examples](frontend/docs/import_export.md)
+and [the lowering rules](frontend/docs/lowering-phases.md).
+
+## 100. What does a type annotation on an array pattern describe?
+
+```ets
+type Step = (n: int) => int
+let [step, text]: [Step, string] = [(n) => n + 1, "ok"]
+```
+
+**Implemented pending review.** Check the initializer as a single value of
+the written type, then bind the elements. The annotation supplies the
+parameter type of the lambda above. The initializer runs once, even for
+an empty pattern. Module and local declarations follow the same rule.
+
+The old compiler accepted the annotation but discarded it. It even
+accepted `let [a, b]: Missing = [1, 2]`. We can instead require a typed
+temporary and reject annotations on patterns. Either way, exported
+variables currently require individual declared types. Write separate
+declarations for them.
+
+## 101. Which declarations can the modifier `type` select?
+
+```ets
+import type { C } from library
+let item = new C()
+function make(): C { return item }
+export type { make }
+```
+
+**Open.** The [module specification](runtime/plugins/ets/doc/spec/13_modules.rst)
+permits construction through the imported class and requires a type
+target for an export. The compiler accepts construction. It also accepts
+the last line and can emit an ordinary exported function for it.
+
+Should `type` require a type target on both imports and exports, or only
+on exports? This is independent of whether the consumer can call a
+constructor. Annotations currently require an ordinary import. Both
+clause and per-name modifiers carry that restriction.

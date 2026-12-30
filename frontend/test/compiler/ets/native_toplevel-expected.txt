@@ -75,24 +75,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "name",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "String",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 28,
-                              "program": "native_toplevel.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 34,
-                              "program": "native_toplevel.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 22,
+                          "program": "native_toplevel.ets"
                         },
+                        "end": {
+                          "line": 16,
+                          "column": 26,
+                          "program": "native_toplevel.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "String",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -109,7 +109,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 22,
+                          "column": 28,
                           "program": "native_toplevel.ets"
                         },
                         "end": {
@@ -212,7 +212,7 @@
             "program": "native_toplevel.ets"
           },
           "end": {
-            "line": 1,
+            "line": 17,
             "column": 1,
             "program": "native_toplevel.ets"
           }
@@ -225,7 +225,7 @@
           "program": "native_toplevel.ets"
         },
         "end": {
-          "line": 1,
+          "line": 17,
           "column": 1,
           "program": "native_toplevel.ets"
         }

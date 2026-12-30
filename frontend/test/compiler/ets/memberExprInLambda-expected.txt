@@ -160,38 +160,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "arr",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "BuiltinType",
-                                "name": "number",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 16,
-                                    "program": "memberExprInLambda.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 22,
-                                    "program": "memberExprInLambda.ets"
-                                  }
-                                }
-                              },
-                              "annotations": [],
-                              "loc": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 16,
-                                  "program": "memberExprInLambda.ets"
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 24,
-                                  "program": "memberExprInLambda.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -201,6 +169,38 @@
                               "end": {
                                 "line": 19,
                                 "column": 14,
+                                "program": "memberExprInLambda.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "BuiltinType",
+                              "name": "number",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 16,
+                                  "program": "memberExprInLambda.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 22,
+                                  "program": "memberExprInLambda.ets"
+                                }
+                              }
+                            },
+                            "annotations": [],
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 16,
+                                "program": "memberExprInLambda.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 24,
                                 "program": "memberExprInLambda.ets"
                               }
                             }
@@ -322,24 +322,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "ITERATE_FUNC",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "BenchmarkFunc",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 25,
-                                    "program": "memberExprInLambda.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 38,
-                                    "program": "memberExprInLambda.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 11,
+                                "program": "memberExprInLambda.ets"
                               },
+                              "end": {
+                                "line": 20,
+                                "column": 23,
+                                "program": "memberExprInLambda.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "BenchmarkFunc",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -356,12 +356,12 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 11,
+                                "column": 25,
                                 "program": "memberExprInLambda.ets"
                               },
                               "end": {
                                 "line": 20,
-                                "column": 23,
+                                "column": 38,
                                 "program": "memberExprInLambda.ets"
                               }
                             }
@@ -606,8 +606,8 @@
             "program": "memberExprInLambda.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 23,
+            "column": 2,
             "program": "memberExprInLambda.ets"
           }
         }
@@ -619,8 +619,8 @@
           "program": "memberExprInLambda.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 23,
+          "column": 2,
           "program": "memberExprInLambda.ets"
         }
       }

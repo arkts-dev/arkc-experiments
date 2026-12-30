@@ -148,8 +148,7 @@ static ir::VariableDeclarator *DeclareBox(public_lib::Context *ctx, ir::Identifi
     auto *init = CreateBox(ctx, id, value);
     auto *allocator = ctx->allocator;
     auto *binding = ctx->AllocNode<ir::Identifier>(name, allocator);
-    auto *decl = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
-        allocator, ir::VariableDeclaratorFlag::CONST, binding, init);
+    auto *decl = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(allocator, binding, init);
     auto *variable = allocator->New<varbinder::LocalVariable>(allocator->New<varbinder::ConstDecl>(name, binding),
                                                               varbinder::VariableFlags::LOCAL |
                                                                   varbinder::VariableFlags::INITIALIZED);

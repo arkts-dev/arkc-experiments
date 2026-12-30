@@ -112,27 +112,27 @@
                           "id": {
                             "type": "Identifier",
                             "name": "an",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "A",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 18,
-                                        "program": "returnNullableFromMethod.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 19,
-                                        "program": "returnNullableFromMethod.ets"
-                                      }
-                                    }
-                                  },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 13,
+                                "program": "returnNullableFromMethod.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 15,
+                                "program": "returnNullableFromMethod.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "A",
                                   "loc": {
                                     "start": {
                                       "line": 18,
@@ -146,44 +146,44 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 22,
-                                      "program": "returnNullableFromMethod.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 26,
-                                      "program": "returnNullableFromMethod.ets"
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 18,
+                                    "program": "returnNullableFromMethod.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 19,
+                                    "program": "returnNullableFromMethod.ets"
                                   }
                                 }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 18,
-                                  "program": "returnNullableFromMethod.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 26,
-                                  "program": "returnNullableFromMethod.ets"
+                              },
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 18,
+                                    "column": 22,
+                                    "program": "returnNullableFromMethod.ets"
+                                  },
+                                  "end": {
+                                    "line": 18,
+                                    "column": 26,
+                                    "program": "returnNullableFromMethod.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 13,
+                                "column": 18,
                                 "program": "returnNullableFromMethod.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 15,
+                                "column": 26,
                                 "program": "returnNullableFromMethod.ets"
                               }
                             }
@@ -439,14 +439,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "returnNullableFromMethod.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "returnNullableFromMethod.ets"
               }
             }
           }
@@ -454,7 +454,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "returnNullableFromMethod.ets"
           },
           "end": {
@@ -506,7 +506,7 @@
             "program": "returnNullableFromMethod.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "returnNullableFromMethod.ets"
           }
@@ -519,7 +519,7 @@
           "program": "returnNullableFromMethod.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "returnNullableFromMethod.ets"
         }

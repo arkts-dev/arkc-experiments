@@ -325,21 +325,23 @@ void ScopesInitPhase::VisitVariableDeclaration(ir::VariableDeclaration *decl)
 
 void ScopesInitPhase::VisitVariableDeclarator(ir::VariableDeclarator *varDecl)
 {
-    auto init = varDecl->Id();
-    std::vector<ir::Identifier *> bindings = util::Helpers::CollectBindingNames(Binder(), init);
-    for (auto *binding : bindings) {
+    auto *declaration = varDecl->Parent()->AsVariableDeclaration();
+    varDecl->ForEachBinding([&](ir::Identifier *binding) {
         auto name = binding->Name();
         if (binding->Variable() == nullptr && !name.Is(ERROR_LITERAL)) {
             auto var = Binder()->GetScope()->FindLocal(name, varbinder::ResolveBindingOptions::ALL_VARIABLES);
             if (var != nullptr) {
                 Binder()->ThrowRedeclaration(binding->Start(), name, var->Declaration()->Type());
-                continue;
+                return;
             }
         }
 
-        auto [decl, var] = AddOrGetVarDecl(varDecl->Flag(), binding);
-        BindVarDecl(binding, init, decl, var);
-    }
+        auto [decl, var] = AddOrGetVarDecl(declaration, binding);
+        binding->SetVariable(var);
+        var->SetScope(Binder()->GetScope());
+        var->AddFlag(varbinder::VariableFlags::LOCAL);
+        decl->BindNode(binding);
+    });
     Iterate(varDecl);
 }
 
@@ -469,8 +471,8 @@ void ScopesInitPhase::BindClassDefinition(ir::ClassDefinition *classDef)
     }
 }
 
-std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVarDecl(ir::VariableDeclaratorFlag flag,
-                                                                                      const ir::Identifier *id)
+std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVarDecl(
+    const ir::VariableDeclaration *declaration, const ir::Identifier *id)
 {
     auto name = id->Name();
     auto scope = Binder()->GetScope();
@@ -491,11 +493,12 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
         }
     }
 
-    switch (flag) {
-        case ir::VariableDeclaratorFlag::LET:
-        case ir::VariableDeclaratorFlag::VAR:
+    using Kind = ir::VariableDeclaration::VariableDeclarationKind;
+    switch (declaration->Kind()) {
+        case Kind::LET:
+        case Kind::VAR:
             return Binder()->NewVarDecl<varbinder::LetDecl>(id->Start(), name);
-        case ir::VariableDeclaratorFlag::CONST:
+        case Kind::CONST:
             return Binder()->NewVarDecl<varbinder::ConstDecl>(id->Start(), name);
         default:
             ES2PANDA_UNREACHABLE();
@@ -569,15 +572,6 @@ bool ScopesInitPhase::Perform()
 
     runIfNecessary(Context()->parserProgram);
     return true;
-}
-
-void ScopesInitPhase::BindVarDecl(ir::Identifier *binding, ir::Expression *init, varbinder::Decl *decl,
-                                  varbinder::Variable *var)
-{
-    binding->SetVariable(var);
-    var->SetScope(Binder()->GetScope());
-    var->AddFlag(varbinder::VariableFlags::LOCAL);
-    decl->BindNode(init);
 }
 
 void ScopesInitPhase::VisitBlockExpression(ir::BlockExpression *blockExpr)

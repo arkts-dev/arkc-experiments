@@ -75,24 +75,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Int",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 17,
-                              "program": "lambda-type-inference-overloaded.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 20,
-                              "program": "lambda-type-inference-overloaded.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 14,
+                          "program": "lambda-type-inference-overloaded.ets"
                         },
+                        "end": {
+                          "line": 16,
+                          "column": 15,
+                          "program": "lambda-type-inference-overloaded.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Int",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -109,7 +109,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 14,
+                          "column": 17,
                           "program": "lambda-type-inference-overloaded.ets"
                         },
                         "end": {
@@ -244,29 +244,29 @@
                         "name": {
                           "type": "Identifier",
                           "name": "callback",
-                          "typeAnnotation": {
-                            "type": "FunctionType",
-                            "params": [],
-                            "returnType": {
-                              "type": "BuiltinType",
-                              "name": "void",
-                              "loc": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 30,
-                                  "program": "lambda-type-inference-overloaded.ets"
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 34,
-                                  "program": "lambda-type-inference-overloaded.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 14,
+                              "program": "lambda-type-inference-overloaded.ets"
                             },
+                            "end": {
+                              "line": 19,
+                              "column": 22,
+                              "program": "lambda-type-inference-overloaded.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "FunctionType",
+                          "params": [],
+                          "returnType": {
+                            "type": "BuiltinType",
+                            "name": "void",
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 24,
+                                "column": 30,
                                 "program": "lambda-type-inference-overloaded.ets"
                               },
                               "end": {
@@ -279,7 +279,7 @@
                           "loc": {
                             "start": {
                               "line": 19,
-                              "column": 14,
+                              "column": 24,
                               "program": "lambda-type-inference-overloaded.ets"
                             },
                             "end": {
@@ -476,47 +476,47 @@
                         "name": {
                           "type": "Identifier",
                           "name": "callback",
-                          "typeAnnotation": {
-                            "type": "FunctionType",
-                            "params": [
-                              {
-                                "type": "ParameterExpression",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "x",
-                                  "typeAnnotation": {
-                                    "type": "BuiltinType",
-                                    "name": "int",
-                                    "loc": {
-                                      "start": {
-                                        "line": 23,
-                                        "column": 28,
-                                        "program": "lambda-type-inference-overloaded.ets"
-                                      },
-                                      "end": {
-                                        "line": 23,
-                                        "column": 31,
-                                        "program": "lambda-type-inference-overloaded.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 25,
-                                      "program": "lambda-type-inference-overloaded.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 31,
-                                      "program": "lambda-type-inference-overloaded.ets"
-                                    }
-                                  }
-                                },
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 14,
+                              "program": "lambda-type-inference-overloaded.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 22,
+                              "program": "lambda-type-inference-overloaded.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "FunctionType",
+                          "params": [
+                            {
+                              "type": "ParameterExpression",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "x",
                                 "loc": {
                                   "start": {
                                     "line": 23,
                                     "column": 25,
+                                    "program": "lambda-type-inference-overloaded.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 26,
+                                    "program": "lambda-type-inference-overloaded.ets"
+                                  }
+                                }
+                              },
+                              "typeAnnotation": {
+                                "type": "BuiltinType",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 28,
                                     "program": "lambda-type-inference-overloaded.ets"
                                   },
                                   "end": {
@@ -526,46 +526,46 @@
                                   }
                                 }
                               },
-                              {
-                                "type": "ParameterExpression",
+                              "loc": {
+                                "start": {
+                                  "line": 23,
+                                  "column": 25,
+                                  "program": "lambda-type-inference-overloaded.ets"
+                                },
+                                "end": {
+                                  "line": 23,
+                                  "column": 31,
+                                  "program": "lambda-type-inference-overloaded.ets"
+                                }
+                              }
+                            },
+                            {
+                              "type": "ParameterExpression",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "y",
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 33,
+                                    "program": "lambda-type-inference-overloaded.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 34,
+                                    "program": "lambda-type-inference-overloaded.ets"
+                                  }
+                                }
+                              },
+                              "typeAnnotation": {
+                                "type": "TypeReference",
                                 "name": {
                                   "type": "Identifier",
-                                  "name": "y",
-                                  "typeAnnotation": {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "String",
-                                      "loc": {
-                                        "start": {
-                                          "line": 23,
-                                          "column": 36,
-                                          "program": "lambda-type-inference-overloaded.ets"
-                                        },
-                                        "end": {
-                                          "line": 23,
-                                          "column": 42,
-                                          "program": "lambda-type-inference-overloaded.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 23,
-                                        "column": 36,
-                                        "program": "lambda-type-inference-overloaded.ets"
-                                      },
-                                      "end": {
-                                        "line": 23,
-                                        "column": 42,
-                                        "program": "lambda-type-inference-overloaded.ets"
-                                      }
-                                    }
-                                  },
+                                  "name": "String",
                                   "loc": {
                                     "start": {
                                       "line": 23,
-                                      "column": 33,
+                                      "column": 36,
                                       "program": "lambda-type-inference-overloaded.ets"
                                     },
                                     "end": {
@@ -578,7 +578,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 23,
-                                    "column": 33,
+                                    "column": 36,
                                     "program": "lambda-type-inference-overloaded.ets"
                                   },
                                   "end": {
@@ -587,28 +587,28 @@
                                     "program": "lambda-type-inference-overloaded.ets"
                                   }
                                 }
-                              }
-                            ],
-                            "returnType": {
-                              "type": "BuiltinType",
-                              "name": "boolean",
+                              },
                               "loc": {
                                 "start": {
                                   "line": 23,
-                                  "column": 47,
+                                  "column": 33,
                                   "program": "lambda-type-inference-overloaded.ets"
                                 },
                                 "end": {
                                   "line": 23,
-                                  "column": 54,
+                                  "column": 42,
                                   "program": "lambda-type-inference-overloaded.ets"
                                 }
                               }
-                            },
+                            }
+                          ],
+                          "returnType": {
+                            "type": "BuiltinType",
+                            "name": "boolean",
                             "loc": {
                               "start": {
                                 "line": 23,
-                                "column": 24,
+                                "column": 47,
                                 "program": "lambda-type-inference-overloaded.ets"
                               },
                               "end": {
@@ -621,7 +621,7 @@
                           "loc": {
                             "start": {
                               "line": 23,
-                              "column": 14,
+                              "column": 24,
                               "program": "lambda-type-inference-overloaded.ets"
                             },
                             "end": {
@@ -672,22 +672,6 @@
                               "id": {
                                 "type": "Identifier",
                                 "name": "x",
-                                "typeAnnotation": {
-                                  "type": "BuiltinType",
-                                  "name": "boolean",
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 12,
-                                      "program": "lambda-type-inference-overloaded.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 19,
-                                      "program": "lambda-type-inference-overloaded.ets"
-                                    }
-                                  }
-                                },
                                 "loc": {
                                   "start": {
                                     "line": 24,
@@ -697,6 +681,22 @@
                                   "end": {
                                     "line": 24,
                                     "column": 10,
+                                    "program": "lambda-type-inference-overloaded.ets"
+                                  }
+                                }
+                              },
+                              "typeAnnotation": {
+                                "type": "BuiltinType",
+                                "name": "boolean",
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 12,
+                                    "program": "lambda-type-inference-overloaded.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 19,
                                     "program": "lambda-type-inference-overloaded.ets"
                                   }
                                 }
@@ -1450,7 +1450,7 @@
             "program": "lambda-type-inference-overloaded.ets"
           },
           "end": {
-            "line": 1,
+            "line": 35,
             "column": 1,
             "program": "lambda-type-inference-overloaded.ets"
           }
@@ -1463,7 +1463,7 @@
           "program": "lambda-type-inference-overloaded.ets"
         },
         "end": {
-          "line": 1,
+          "line": 35,
           "column": 1,
           "program": "lambda-type-inference-overloaded.ets"
         }

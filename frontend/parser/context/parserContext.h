@@ -44,7 +44,6 @@ enum class ParserStatus : uint64_t {
     IN_LABELED = 1U << 15U,
 
     EXPORT_DEFAULT_REACHED = 1U << 16U,
-    HAS_COMPLEX_PARAM = 1U << 17U,
     IN_SWITCH = 1U << 18U,
 
     MODULE = 1U << 19U,

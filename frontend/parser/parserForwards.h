@@ -79,7 +79,6 @@ enum class ModifierFlags : uint32_t;
 enum class Primitives;
 enum class ClassDefinitionModifiers : uint32_t;
 enum class CatchClauseType;
-enum class VariableDeclaratorFlag : uint8_t;
 }  // namespace ark::es2panda::ir
 
 namespace ark::es2panda::parser {
@@ -112,15 +111,9 @@ public:
 
 class ArrowFunctionDescriptor final {
 public:
-    explicit ArrowFunctionDescriptor(ArenaVector<ir::Expression *> &&p, lexer::SourcePosition sl, ParserStatus ns)
-        : params(p), startLoc(sl), newStatus(ns)
-    {
-    }
-
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     ArenaVector<ir::Expression *> params;
     lexer::SourcePosition startLoc;
-    ParserStatus newStatus;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 

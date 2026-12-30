@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg0",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 23,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 29,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 17,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 21,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 23,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -122,26 +122,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg1",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 37,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 43,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 31,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 35,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 37,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -169,26 +169,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg2",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 51,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 57,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 45,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 49,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 51,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -216,26 +216,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg3",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 65,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 71,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 59,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 63,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 65,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -263,26 +263,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg4",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 79,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 85,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 73,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 77,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 79,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -310,26 +310,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg5",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 93,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 99,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 87,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 91,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 93,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -357,26 +357,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg6",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 107,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 113,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 101,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 105,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 107,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -508,26 +508,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg0",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 15,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 21,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 9,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 13,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 15,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -555,26 +555,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg1",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 29,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 35,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 23,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 27,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 29,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -602,26 +602,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg2",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 43,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 49,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 37,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 41,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 43,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -649,26 +649,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg3",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 57,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 63,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 51,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 55,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 57,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -696,26 +696,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg4",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 71,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 77,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 65,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 69,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 71,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -743,26 +743,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg5",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 85,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 91,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 79,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 83,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 85,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -790,26 +790,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg6",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 99,
-                            "program": "regression-target-type-context.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 105,
-                            "program": "regression-target-type-context.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 93,
+                          "program": "regression-target-type-context.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 97,
+                          "program": "regression-target-type-context.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 99,
                           "program": "regression-target-type-context.ets"
                         },
                         "end": {
@@ -1011,22 +1011,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "x",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "boolean",
-                              "loc": {
-                                "start": {
-                                  "line": 25,
-                                  "column": 15,
-                                  "program": "regression-target-type-context.ets"
-                                },
-                                "end": {
-                                  "line": 25,
-                                  "column": 22,
-                                  "program": "regression-target-type-context.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 25,
@@ -1036,6 +1020,22 @@
                               "end": {
                                 "line": 25,
                                 "column": 12,
+                                "program": "regression-target-type-context.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "boolean",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 15,
+                                "program": "regression-target-type-context.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 22,
                                 "program": "regression-target-type-context.ets"
                               }
                             }
@@ -1455,7 +1455,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 11,
+            "column": 7,
             "program": "regression-target-type-context.ets"
           },
           "end": {
@@ -1884,22 +1884,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "ret",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 38,
-                                  "column": 13,
-                                  "program": "regression-target-type-context.ets"
-                                },
-                                "end": {
-                                  "line": 38,
-                                  "column": 19,
-                                  "program": "regression-target-type-context.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 38,
@@ -1909,6 +1893,22 @@
                               "end": {
                                 "line": 38,
                                 "column": 10,
+                                "program": "regression-target-type-context.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 38,
+                                "column": 13,
+                                "program": "regression-target-type-context.ets"
+                              },
+                              "end": {
+                                "line": 38,
+                                "column": 19,
                                 "program": "regression-target-type-context.ets"
                               }
                             }
@@ -1965,24 +1965,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "BarInstance",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Bar",
-                                "loc": {
-                                  "start": {
-                                    "line": 39,
-                                    "column": 21,
-                                    "program": "regression-target-type-context.ets"
-                                  },
-                                  "end": {
-                                    "line": 39,
-                                    "column": 24,
-                                    "program": "regression-target-type-context.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 7,
+                                "program": "regression-target-type-context.ets"
                               },
+                              "end": {
+                                "line": 39,
+                                "column": 18,
+                                "program": "regression-target-type-context.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Bar",
                               "loc": {
                                 "start": {
                                   "line": 39,
@@ -1999,12 +1999,12 @@
                             "loc": {
                               "start": {
                                 "line": 39,
-                                "column": 7,
+                                "column": 21,
                                 "program": "regression-target-type-context.ets"
                               },
                               "end": {
                                 "line": 39,
-                                "column": 18,
+                                "column": 24,
                                 "program": "regression-target-type-context.ets"
                               }
                             }
@@ -2403,7 +2403,7 @@
             "program": "regression-target-type-context.ets"
           },
           "end": {
-            "line": 1,
+            "line": 43,
             "column": 1,
             "program": "regression-target-type-context.ets"
           }
@@ -2416,7 +2416,7 @@
           "program": "regression-target-type-context.ets"
         },
         "end": {
-          "line": 1,
+          "line": 43,
           "column": 1,
           "program": "regression-target-type-context.ets"
         }

@@ -26,8 +26,6 @@
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
-#include "ir/expressions/literals/numberLiteral.h"
-#include "ir/expressions/memberExpression.h"
 #include "ir/statement.h"
 #include "ir/statements/emptyStatement.h"
 #include "ir/statements/expressionStatement.h"
@@ -138,8 +136,7 @@ void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *va
             continue;
         }
         auto id = declarator->Id()->AsIdentifier();
-        auto typeAnn = id->TypeAnnotation();
-        id->SetTsTypeAnnotation(nullptr);
+        auto *typeAnn = declarator->TakeTypeAnnotation();
         auto modifiers = varDecl->Modifiers() | declarator->Modifiers();
         auto *field = util::NodeAllocator::ForceSetParent<ir::ClassProperty>(
             allocator_, id->Clone(allocator_, nullptr), declarator->Init(), typeAnn, modifiers, allocator_, false);
@@ -221,58 +218,38 @@ ir::ExpressionStatement *GlobalDeclTransformer::InitTopLevelProperty(ir::ClassPr
 void GlobalDeclTransformer::ProcessDestructuringDeclarator(ir::VariableDeclarator *destructDecl,
                                                            ir::VariableDeclaration *varDecl)
 {
-    auto *destructuring = destructDecl->Id()->AsDestructuring();
-    auto *init = destructDecl->Init();
-    // The fields need independent types, but the initializer belongs to the
-    // declaration. Evaluate it once in the static block, even for empty patterns.
-    auto *source = Gensym(parser_->Context());
-    source->SetRange(destructuring->Range());
-    if (init != nullptr) {
-        auto *temporary = util::NodeAllocator::ForceSetParent<ir::VariableDeclarator>(
-            allocator_, ir::VariableDeclaratorFlag::CONST, source, init);
-        temporary->SetRange(destructDecl->Range());
-        ArenaVector<ir::VariableDeclarator *> declarators(allocator_->Adapter());
-        declarators.push_back(temporary);
-        auto *statement = util::NodeAllocator::Alloc<ir::VariableDeclaration>(
-            allocator_, ir::VariableDeclaration::VariableDeclarationKind::CONST, allocator_, std::move(declarators));
-        statement->SetRange(destructDecl->Range());
-        result_.initializers.emplace_back(statement);
-    }
+    // Destructure once in the static block. Each field takes its type and
+    // initial value from the corresponding local, including for tuple literals.
+    ArenaVector<ir::VariableDeclarator *> declarators(allocator_->Adapter());
+    declarators.push_back(destructDecl);
+    auto *statement = util::NodeAllocator::ForceSetParent<ir::VariableDeclaration>(
+        allocator_, ir::VariableDeclaration::VariableDeclarationKind::CONST, allocator_, std::move(declarators));
+    statement->SetRange(destructDecl->Range());
+    result_.initializers.emplace_back(statement);
 
-    uint32_t index = 0;
-    for (auto *elem : destructuring->Elements()) {
-        auto position = index++;
-        if (!elem->IsIdentifier()) {
-            continue;
+    auto *pattern = destructDecl->Id()->AsDestructuring();
+    pattern->RewriteChildren([&](ir::AstNode *element) -> ir::AstNode * {
+        if (!element->IsIdentifier()) {
+            return element;
         }
-        auto *id = elem->AsIdentifier();
-        auto read = [&](ir::Expression *array) {
-            auto *number = allocator_->New<ir::NumberLiteral>(lexer::Number(position));
-            number->SetRange(id->Range());
-            auto *access = util::NodeAllocator::Alloc<ir::MemberExpression>(
-                allocator_, array, number, ir::MemberExpressionKind::ELEMENT_ACCESS);
-            access->SetRange(id->Range());
-            return access;
-        };
-        auto *elemInit = init == nullptr ? nullptr : read(init->Clone(allocator_, nullptr)->AsExpression());
-        auto typeAnn = id->TypeAnnotation();
-        id->SetTsTypeAnnotation(nullptr);
+        auto *id = element->AsIdentifier();
+        auto *local = Gensym(parser_->Context());
+        local->SetRange(id->Range());
+
         auto modifiers = varDecl->Modifiers() | destructDecl->Modifiers() | id->Modifiers();
-        auto *field = util::NodeAllocator::ForceSetParent<ir::ClassProperty>(
-            allocator_, id->Clone(allocator_, nullptr), elemInit, typeAnn, modifiers, allocator_, false);
+        auto *field = util::NodeAllocator::ForceSetParent<ir::ClassProperty>(allocator_, id, nullptr, nullptr,
+                                                                             modifiers, allocator_, false);
         field->SetRange(destructDecl->Range());
         field->SetIsTopLevelLexicalDecl();
+        field->SetIsImmediateInit();
+        field->SetOriginalNode(local);
         if (varDecl->HasAnnotations()) {
             field->SetAnnotations(varDecl->Annotations());
         }
-
         result_.members.emplace_back(field);
-        if (elemInit != nullptr) {
-            field->SetIsImmediateInit();
-            auto *value = read(source->Clone(allocator_, nullptr));
-            result_.initializers.emplace_back(CreateAssignmentStatement(field, value));
-        }
-    }
+        result_.initializers.emplace_back(CreateAssignmentStatement(field, local->Clone(allocator_, nullptr)));
+        return local;
+    });
 }
 
 }  // namespace ark::es2panda::compiler

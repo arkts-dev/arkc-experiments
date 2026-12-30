@@ -233,7 +233,6 @@ options:
     - NoPrimitiveTypes
     - EnumHasCorrectType
     - IdentifierHasVariable
-    - ReferenceTypeAnnotationIsNull
     - ArithmeticOperationValid
     - SequenceExpressionHasLastType
     - ForLoopCorrectlyInitialized
@@ -271,7 +270,6 @@ options:
     - NodeHasType
     - NoPrimitiveTypes
     - EnumHasCorrectType
-    - ReferenceTypeAnnotationIsNull
     - SequenceExpressionHasLastType
     - VariableHasEnclosingScope
     - VariableHasScope

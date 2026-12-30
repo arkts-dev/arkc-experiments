@@ -403,7 +403,7 @@
             "program": "import_all_alias_1.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "import_all_alias_1.ets"
           }
@@ -416,7 +416,7 @@
           "program": "import_all_alias_1.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "import_all_alias_1.ets"
         }

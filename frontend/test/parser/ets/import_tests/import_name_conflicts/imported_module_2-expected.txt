@@ -168,14 +168,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 17,
+                "program": "imported_module_2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 17,
+                "program": "imported_module_2.ets"
               }
             }
           }
@@ -183,7 +183,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 16,
+            "column": 14,
             "program": "imported_module_2.ets"
           },
           "end": {
@@ -319,14 +319,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 24,
+                "column": 14,
+                "program": "imported_module_2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 24,
+                "column": 14,
+                "program": "imported_module_2.ets"
               }
             }
           }
@@ -334,7 +334,7 @@
         "loc": {
           "start": {
             "line": 24,
-            "column": 13,
+            "column": 7,
             "program": "imported_module_2.ets"
           },
           "end": {
@@ -706,26 +706,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 31,
-                            "column": 34,
-                            "program": "imported_module_2.ets"
-                          },
-                          "end": {
-                            "line": 31,
-                            "column": 37,
-                            "program": "imported_module_2.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 31,
                           "column": 30,
+                          "program": "imported_module_2.ets"
+                        },
+                        "end": {
+                          "line": 31,
+                          "column": 31,
+                          "program": "imported_module_2.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 31,
+                          "column": 34,
                           "program": "imported_module_2.ets"
                         },
                         "end": {
@@ -861,7 +861,7 @@
             "program": "imported_module_2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 35,
             "column": 1,
             "program": "imported_module_2.ets"
           }
@@ -874,7 +874,7 @@
           "program": "imported_module_2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 35,
           "column": 1,
           "program": "imported_module_2.ets"
         }

@@ -97,24 +97,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Int",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 16,
-                                    "program": "switchStatementBoxing.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 19,
-                                    "program": "switchStatementBoxing.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 13,
+                                "program": "switchStatementBoxing.ets"
                               },
+                              "end": {
+                                "line": 18,
+                                "column": 14,
+                                "program": "switchStatementBoxing.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Int",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -131,12 +131,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 13,
+                                "column": 16,
                                 "program": "switchStatementBoxing.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 14,
+                                "column": 19,
                                 "program": "switchStatementBoxing.ets"
                               }
                             }
@@ -193,22 +193,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "b",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "byte",
-                              "loc": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 18,
-                                  "program": "switchStatementBoxing.ets"
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 22,
-                                  "program": "switchStatementBoxing.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -218,6 +202,22 @@
                               "end": {
                                 "line": 19,
                                 "column": 16,
+                                "program": "switchStatementBoxing.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "byte",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 18,
+                                "program": "switchStatementBoxing.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 22,
                                 "program": "switchStatementBoxing.ets"
                               }
                             }
@@ -525,14 +525,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "switchStatementBoxing.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "switchStatementBoxing.ets"
               }
             }
           }
@@ -540,7 +540,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "switchStatementBoxing.ets"
           },
           "end": {
@@ -592,7 +592,7 @@
             "program": "switchStatementBoxing.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "switchStatementBoxing.ets"
           }
@@ -605,7 +605,7 @@
           "program": "switchStatementBoxing.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "switchStatementBoxing.ets"
         }

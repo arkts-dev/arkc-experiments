@@ -75,27 +75,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "first",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 22,
-                                "column": 32,
-                                "program": "generics_implicit_lambda1.ets"
-                              },
-                              "end": {
-                                "line": 22,
-                                "column": 33,
-                                "program": "generics_implicit_lambda1.ets"
-                              }
-                            }
-                          },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 19,
+                          "program": "generics_implicit_lambda1.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 24,
+                          "program": "generics_implicit_lambda1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 22,
@@ -112,7 +112,7 @@
                         "loc": {
                           "start": {
                             "line": 22,
-                            "column": 26,
+                            "column": 32,
                             "program": "generics_implicit_lambda1.ets"
                           },
                           "end": {
@@ -125,7 +125,7 @@
                       "loc": {
                         "start": {
                           "line": 22,
-                          "column": 19,
+                          "column": 26,
                           "program": "generics_implicit_lambda1.ets"
                         },
                         "end": {
@@ -153,29 +153,29 @@
                     "name": {
                       "type": "Identifier",
                       "name": "second",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "void",
-                          "loc": {
-                            "start": {
-                              "line": 22,
-                              "column": 49,
-                              "program": "generics_implicit_lambda1.ets"
-                            },
-                            "end": {
-                              "line": 22,
-                              "column": 53,
-                              "program": "generics_implicit_lambda1.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 35,
+                          "program": "generics_implicit_lambda1.ets"
                         },
+                        "end": {
+                          "line": 22,
+                          "column": 41,
+                          "program": "generics_implicit_lambda1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 22,
-                            "column": 43,
+                            "column": 49,
                             "program": "generics_implicit_lambda1.ets"
                           },
                           "end": {
@@ -188,7 +188,7 @@
                       "loc": {
                         "start": {
                           "line": 22,
-                          "column": 35,
+                          "column": 43,
                           "program": "generics_implicit_lambda1.ets"
                         },
                         "end": {
@@ -561,27 +561,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "first",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 28,
-                                "column": 37,
-                                "program": "generics_implicit_lambda1.ets"
-                              },
-                              "end": {
-                                "line": 28,
-                                "column": 38,
-                                "program": "generics_implicit_lambda1.ets"
-                              }
-                            }
-                          },
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 24,
+                          "program": "generics_implicit_lambda1.ets"
+                        },
+                        "end": {
+                          "line": 28,
+                          "column": 29,
+                          "program": "generics_implicit_lambda1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 28,
@@ -598,7 +598,7 @@
                         "loc": {
                           "start": {
                             "line": 28,
-                            "column": 31,
+                            "column": 37,
                             "program": "generics_implicit_lambda1.ets"
                           },
                           "end": {
@@ -611,7 +611,7 @@
                       "loc": {
                         "start": {
                           "line": 28,
-                          "column": 24,
+                          "column": 31,
                           "program": "generics_implicit_lambda1.ets"
                         },
                         "end": {
@@ -639,29 +639,29 @@
                     "name": {
                       "type": "Identifier",
                       "name": "second",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "void",
-                          "loc": {
-                            "start": {
-                              "line": 28,
-                              "column": 54,
-                              "program": "generics_implicit_lambda1.ets"
-                            },
-                            "end": {
-                              "line": 28,
-                              "column": 58,
-                              "program": "generics_implicit_lambda1.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 40,
+                          "program": "generics_implicit_lambda1.ets"
                         },
+                        "end": {
+                          "line": 28,
+                          "column": 46,
+                          "program": "generics_implicit_lambda1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 28,
-                            "column": 48,
+                            "column": 54,
                             "program": "generics_implicit_lambda1.ets"
                           },
                           "end": {
@@ -674,7 +674,7 @@
                       "loc": {
                         "start": {
                           "line": 28,
-                          "column": 40,
+                          "column": 48,
                           "program": "generics_implicit_lambda1.ets"
                         },
                         "end": {
@@ -1086,14 +1086,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 21,
+                "column": 10,
+                "program": "generics_implicit_lambda1.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 21,
+                "column": 10,
+                "program": "generics_implicit_lambda1.ets"
               }
             }
           }
@@ -1101,7 +1101,7 @@
         "loc": {
           "start": {
             "line": 21,
-            "column": 9,
+            "column": 7,
             "program": "generics_implicit_lambda1.ets"
           },
           "end": {
@@ -1198,27 +1198,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "first",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 30,
-                                "program": "generics_implicit_lambda1.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 31,
-                                "program": "generics_implicit_lambda1.ets"
-                              }
-                            }
-                          },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 17,
+                          "program": "generics_implicit_lambda1.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 22,
+                          "program": "generics_implicit_lambda1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -1235,7 +1235,7 @@
                         "loc": {
                           "start": {
                             "line": 16,
-                            "column": 24,
+                            "column": 30,
                             "program": "generics_implicit_lambda1.ets"
                           },
                           "end": {
@@ -1248,7 +1248,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 17,
+                          "column": 24,
                           "program": "generics_implicit_lambda1.ets"
                         },
                         "end": {
@@ -2221,8 +2221,8 @@
             "program": "generics_implicit_lambda1.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 44,
+            "column": 2,
             "program": "generics_implicit_lambda1.ets"
           }
         }
@@ -2234,8 +2234,8 @@
           "program": "generics_implicit_lambda1.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 44,
+          "column": 2,
           "program": "generics_implicit_lambda1.ets"
         }
       }

@@ -303,14 +303,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "StaticFieldAndMethodSameName.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "StaticFieldAndMethodSameName.ets"
               }
             }
           }
@@ -318,7 +318,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "StaticFieldAndMethodSameName.ets"
           },
           "end": {
@@ -667,7 +667,7 @@
             "program": "StaticFieldAndMethodSameName.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "StaticFieldAndMethodSameName.ets"
           }
@@ -680,7 +680,7 @@
           "program": "StaticFieldAndMethodSameName.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "StaticFieldAndMethodSameName.ets"
         }

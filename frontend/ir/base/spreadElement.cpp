@@ -13,21 +13,20 @@
  * limitations under the License.
  */
 
+#include "es2panda.h"
 #include "ir/expressions/arrayExpression.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/astDump.h"
 #include "ir/astNode.h"
 #include "ir/expression.h"
 #include "ir/srcDump.h"
-#include "ir/typeNode.h"
 #include "spreadElement.h"
 
 namespace ark::es2panda::ir {
 SpreadElement::SpreadElement([[maybe_unused]] Tag const tag, SpreadElement const &other,
                              ArenaAllocator *const allocator)
-    : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator)
+    : Expression(other)
 {
-    optional_ = other.optional_;
     resolvedSpreadKind_ = other.resolvedSpreadKind_;
     resolvedSpreadSourceType_ = other.resolvedSpreadSourceType_;
     resolvedSpreadElementType_ = other.resolvedSpreadElementType_;
@@ -82,42 +81,25 @@ void SpreadElement::TransformChildren(const NodeTransformer &cb)
 {
     if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
         argument_->SetTransformedNode(transformedNode);
-        argument_ = transformedNode->AsExpression();
-    }
-
-    if (auto *const typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformedNode);
-            SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
-        }
+        ReplaceChild(argument_, transformedNode->AsExpression());
     }
 }
 
 void SpreadElement::Iterate(const NodeTraverser &cb) const
 {
     cb(argument_);
-
-    if (TypeAnnotation() != nullptr) {
-        cb(TypeAnnotation());
-    }
 }
 
 void SpreadElement::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", (Type() == AstNodeType::SPREAD_ELEMENT) ? "SpreadElement" : "RestElement"},
-                 {"argument", argument_},
-                 {"typeAnnotation", AstDumper::Optional(TypeAnnotation())}});
+    dumper->Add(
+        {{"type", (Type() == AstNodeType::SPREAD_ELEMENT) ? "SpreadElement" : "RestElement"}, {"argument", argument_}});
 }
 
 void SpreadElement::Dump(ir::SrcDumper *dumper) const
 {
     dumper->Add("...");
     argument_->Dump(dumper);
-    auto type = TypeAnnotation();
-    if (type != nullptr) {
-        dumper->Add(": ");
-        type->Dump(dumper);
-    }
 }
 
 std::string SpreadElement::ToString() const

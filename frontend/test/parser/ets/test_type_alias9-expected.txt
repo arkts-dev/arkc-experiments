@@ -295,7 +295,7 @@
             "program": "test_type_alias9.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "test_type_alias9.ets"
           }
@@ -308,7 +308,7 @@
           "program": "test_type_alias9.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "test_type_alias9.ets"
         }

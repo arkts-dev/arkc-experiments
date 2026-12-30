@@ -123,45 +123,46 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg1",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Class1",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 24,
-                              "program": "constructor_with_optional_parameter.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 30,
-                              "program": "constructor_with_optional_parameter.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 17,
+                          "program": "constructor_with_optional_parameter.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "T",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 31,
-                                    "program": "constructor_with_optional_parameter.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 32,
-                                    "program": "constructor_with_optional_parameter.ets"
-                                  }
-                                }
-                              },
+                        "end": {
+                          "line": 17,
+                          "column": 21,
+                          "program": "constructor_with_optional_parameter.ets"
+                        }
+                      }
+                    },
+                    "optional": true,
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Class1",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 24,
+                            "program": "constructor_with_optional_parameter.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 30,
+                            "program": "constructor_with_optional_parameter.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "T",
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -174,25 +175,25 @@
                                   "program": "constructor_with_optional_parameter.ets"
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 30,
-                              "program": "constructor_with_optional_parameter.ets"
                             },
-                            "end": {
-                              "line": 17,
-                              "column": 33,
-                              "program": "constructor_with_optional_parameter.ets"
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 31,
+                                "program": "constructor_with_optional_parameter.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 32,
+                                "program": "constructor_with_optional_parameter.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 17,
-                            "column": 24,
+                            "column": 30,
                             "program": "constructor_with_optional_parameter.ets"
                           },
                           "end": {
@@ -205,7 +206,7 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 17,
+                          "column": 24,
                           "program": "constructor_with_optional_parameter.ets"
                         },
                         "end": {
@@ -289,7 +290,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 17,
+            "column": 7,
             "program": "constructor_with_optional_parameter.ets"
           },
           "end": {
@@ -461,7 +462,7 @@
             "program": "constructor_with_optional_parameter.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "constructor_with_optional_parameter.ets"
           }
@@ -474,7 +475,7 @@
           "program": "constructor_with_optional_parameter.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "constructor_with_optional_parameter.ets"
         }

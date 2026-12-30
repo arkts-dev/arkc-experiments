@@ -233,14 +233,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 15,
+                "program": "static_function_override_2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 15,
+                "program": "static_function_override_2.ets"
               }
             }
           }
@@ -248,7 +248,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 14,
+            "column": 7,
             "program": "static_function_override_2.ets"
           },
           "end": {
@@ -533,14 +533,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 30,
+                "program": "static_function_override_2.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 30,
+                "program": "static_function_override_2.ets"
               }
             }
           }
@@ -548,7 +548,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 29,
+            "column": 7,
             "program": "static_function_override_2.ets"
           },
           "end": {
@@ -600,7 +600,7 @@
             "program": "static_function_override_2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "static_function_override_2.ets"
           }
@@ -613,7 +613,7 @@
           "program": "static_function_override_2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "static_function_override_2.ets"
         }

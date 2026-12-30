@@ -801,7 +801,7 @@
             "program": "import_alias_and_without_alias_2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "import_alias_and_without_alias_2.ets"
           }
@@ -814,7 +814,7 @@
           "program": "import_alias_and_without_alias_2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "import_alias_and_without_alias_2.ets"
         }

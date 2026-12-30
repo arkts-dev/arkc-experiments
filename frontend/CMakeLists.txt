@@ -243,7 +243,6 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/invariants/nodeHasParent.cpp
   ast_verifier/invariants/nodeHasSourceRange.cpp
   ast_verifier/invariants/nodeHasType.cpp
-  ast_verifier/invariants/referenceTypeAnnotationIsNull.cpp
   ast_verifier/invariants/forLoopCorrectlyInitialized.cpp
   ast_verifier/invariants/modifierAccessValid.cpp
   ast_verifier/invariants/sequenceExpressionHasLastType.cpp

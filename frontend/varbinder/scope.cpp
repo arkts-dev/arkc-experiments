@@ -404,7 +404,7 @@ std::tuple<Variable *, ir::Expression *> ParamScope::AddParamDecl(ArenaAllocator
     }
 
     if (pattern) {
-        std::vector<ir::Identifier *> bindings = util::Helpers::CollectBindingNames(vb, parameter);
+        std::vector<ir::Identifier *> bindings = util::Helpers::CollectBindingNames(parameter);
 
         for (auto *binding : bindings) {
             auto *varDecl = allocator->New<VarDecl>(binding->Name());

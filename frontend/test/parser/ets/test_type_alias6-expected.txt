@@ -132,7 +132,7 @@
             "program": "test_type_alias6.ets"
           },
           "end": {
-            "line": 1,
+            "line": 18,
             "column": 1,
             "program": "test_type_alias6.ets"
           }
@@ -145,7 +145,7 @@
           "program": "test_type_alias6.ets"
         },
         "end": {
-          "line": 1,
+          "line": 18,
           "column": 1,
           "program": "test_type_alias6.ets"
         }

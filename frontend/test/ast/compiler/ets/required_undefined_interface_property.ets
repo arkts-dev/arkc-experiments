@@ -22,15 +22,15 @@ interface Other { other: int; }
 interface Provided { field: Object | undefined; }
 interface Nullable { field: Object | undefined | null; }
 
-class Missing implements Explicit /* @@ classDirect */{}
-class MissingAlias implements Aliased /* @@ classAlias */{}
-class MissingGeneric implements Generic<MaybeText> /* @@ classGeneric */{}
+class /* @@ classDirect */Missing implements Explicit {}
+class /* @@ classAlias */MissingAlias implements Aliased {}
+class /* @@ classGeneric */MissingGeneric implements Generic<MaybeText> {}
 
-class GetterOnly implements Explicit /* @@ getterOnly */{
+class /* @@ getterOnly */GetterOnly implements Explicit {
     get value(): string | undefined { return undefined; }
 }
 
-class SetterOnly implements Explicit /* @@ setterOnly */{
+class /* @@ setterOnly */SetterOnly implements Explicit {
     set value(v: string | undefined) {}
 }
 

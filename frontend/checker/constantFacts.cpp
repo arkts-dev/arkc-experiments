@@ -312,8 +312,7 @@ static const ir::TypeNode *DeclaredType(const ir::Expression *expr)
         return parent->AsClassProperty()->TypeAnnotation();
     }
     if (parent->IsVariableDeclarator() && parent->AsVariableDeclarator()->Init() == expr) {
-        auto *id = parent->AsVariableDeclarator()->Id();
-        return id->IsIdentifier() ? id->AsIdentifier()->TypeAnnotation() : nullptr;
+        return parent->AsVariableDeclarator()->TypeAnnotation();
     }
     return nullptr;
 }

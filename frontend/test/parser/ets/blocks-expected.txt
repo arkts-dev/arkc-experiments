@@ -30,7 +30,7 @@
             "program": "blocks.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "blocks.ets"
           }
@@ -43,7 +43,7 @@
           "program": "blocks.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "blocks.ets"
         }

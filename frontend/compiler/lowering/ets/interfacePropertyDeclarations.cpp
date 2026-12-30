@@ -95,8 +95,8 @@ static ir::MethodDefinition *CreateAccessor(public_lib::Context *ctx, ir::ClassP
     auto *result = AccessorType(ctx, field);
     if (setter) {
         auto *identifier = ctx->AllocNode<ir::Identifier>(name, allocator);
-        identifier->SetTypeAnnotation(result);
-        parameters.push_back(ctx->AllocNode<ir::ParameterExpression>(identifier, false, allocator));
+        parameters.push_back(ctx->AllocNode<ir::ParameterExpression>(
+            identifier, result, ir::ParameterExpression::Kind::REQUIRED, allocator));
         result = nullptr;
     }
     auto *body = optional && !ambient ? DefaultBody(ctx, setter) : nullptr;

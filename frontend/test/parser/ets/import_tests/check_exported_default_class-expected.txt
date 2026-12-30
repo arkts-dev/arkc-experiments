@@ -145,24 +145,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "test_class",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "ExportDefaultClass",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 19,
-                                    "program": "check_exported_default_class.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 37,
-                                    "program": "check_exported_default_class.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 7,
+                                "program": "check_exported_default_class.ets"
                               },
+                              "end": {
+                                "line": 19,
+                                "column": 17,
+                                "program": "check_exported_default_class.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "ExportDefaultClass",
                               "loc": {
                                 "start": {
                                   "line": 19,
@@ -179,12 +179,12 @@
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 7,
+                                "column": 19,
                                 "program": "check_exported_default_class.ets"
                               },
                               "end": {
                                 "line": 19,
-                                "column": 17,
+                                "column": 37,
                                 "program": "check_exported_default_class.ets"
                               }
                             }
@@ -326,7 +326,7 @@
             "program": "check_exported_default_class.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "check_exported_default_class.ets"
           }
@@ -339,7 +339,7 @@
           "program": "check_exported_default_class.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "check_exported_default_class.ets"
         }

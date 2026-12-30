@@ -237,22 +237,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "bitwiseAndValue",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "long",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 26,
-                                  "program": "BitopsBitwiseAnd.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 30,
-                                  "program": "BitopsBitwiseAnd.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -262,6 +246,22 @@
                               "end": {
                                 "line": 21,
                                 "column": 24,
+                                "program": "BitopsBitwiseAnd.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "long",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 26,
+                                "program": "BitopsBitwiseAnd.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 30,
                                 "program": "BitopsBitwiseAnd.ets"
                               }
                             }
@@ -320,22 +320,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "i",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 22,
-                                    "column": 17,
-                                    "program": "BitopsBitwiseAnd.ets"
-                                  },
-                                  "end": {
-                                    "line": 22,
-                                    "column": 20,
-                                    "program": "BitopsBitwiseAnd.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 22,
@@ -345,6 +329,22 @@
                                 "end": {
                                   "line": 22,
                                   "column": 15,
+                                  "program": "BitopsBitwiseAnd.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 22,
+                                  "column": 17,
+                                  "program": "BitopsBitwiseAnd.ets"
+                                },
+                                "end": {
+                                  "line": 22,
+                                  "column": 20,
                                   "program": "BitopsBitwiseAnd.ets"
                                 }
                               }
@@ -939,14 +939,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 32,
+                "program": "BitopsBitwiseAnd.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 32,
+                "program": "BitopsBitwiseAnd.ets"
               }
             }
           }
@@ -954,7 +954,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 31,
+            "column": 14,
             "program": "BitopsBitwiseAnd.ets"
           },
           "end": {
@@ -1304,7 +1304,7 @@
             "program": "BitopsBitwiseAnd.ets"
           },
           "end": {
-            "line": 1,
+            "line": 34,
             "column": 1,
             "program": "BitopsBitwiseAnd.ets"
           }
@@ -1317,7 +1317,7 @@
           "program": "BitopsBitwiseAnd.ets"
         },
         "end": {
-          "line": 1,
+          "line": 34,
           "column": 1,
           "program": "BitopsBitwiseAnd.ets"
         }

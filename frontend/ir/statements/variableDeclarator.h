@@ -18,31 +18,27 @@
 
 #include "ir/expression.h"
 #include "ir/statement.h"
-namespace ark::es2panda::checker {
-}  // namespace ark::es2panda::checker
-namespace ark::es2panda::ir {
-class Expression;
 
-enum class VariableDeclaratorFlag : uint8_t {
-    LET,
-    CONST,
-    VAR,
-    UNKNOWN,
-};
+namespace ark::es2panda::ir {
 
 class VariableDeclarator final : public TypedStatement {
 public:
-    explicit VariableDeclarator(VariableDeclaratorFlag flag, Expression *ident)
-        : TypedStatement(AstNodeType::VARIABLE_DECLARATOR), id_(ident), flag_(flag)
+    explicit VariableDeclarator(Expression *ident, Expression *init = nullptr, TypeNode *annotation = nullptr)
+        : TypedStatement(AstNodeType::VARIABLE_DECLARATOR), id_(ident), annotation_(annotation), init_(init)
     {
     }
 
-    explicit VariableDeclarator(VariableDeclaratorFlag flag, Expression *ident, Expression *init)
-        : TypedStatement(AstNodeType::VARIABLE_DECLARATOR), id_(ident), init_(init), flag_(flag)
+    TypeNode *TypeAnnotation() noexcept
     {
+        return annotation_;
     }
 
-    // NOTE (vivienvoros): these friend relationships can be removed once there are getters for private fields
+    const TypeNode *TypeAnnotation() const noexcept
+    {
+        return annotation_;
+    }
+
+    TypeNode *TakeTypeAnnotation() noexcept;
 
     Expression *Init()
     {
@@ -69,15 +65,19 @@ public:
         return id_;
     }
 
-    void SetId(Expression *id)
+    // A pattern has one local per written name. Holes have no storage.
+    template <class Visitor>
+    void ForEachBinding(const Visitor &visit) const
     {
-        id_ = id;
-        id_->SetParent(this);
-    }
-
-    VariableDeclaratorFlag Flag()
-    {
-        return flag_;
+        if (id_->IsIdentifier()) {
+            visit(id_->AsIdentifier());
+        } else if (id_->IsDestructuring()) {
+            id_->Iterate([&](AstNode *element) {
+                if (element->IsIdentifier()) {
+                    visit(element->AsIdentifier());
+                }
+            });
+        }
     }
 
     void TransformChildren(const NodeTransformer &cb) override;
@@ -94,8 +94,8 @@ public:
 
 private:
     EPtr<Expression> id_;
+    EPtr<TypeNode> annotation_;
     EPtr<Expression> init_ {};
-    const VariableDeclaratorFlag flag_;
 };
 }  // namespace ark::es2panda::ir
 

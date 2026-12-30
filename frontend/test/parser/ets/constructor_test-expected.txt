@@ -230,26 +230,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "b",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 31,
-                                "program": "constructor_test.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 37,
-                                "program": "constructor_test.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 21,
                               "column": 27,
+                              "program": "constructor_test.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 28,
+                              "program": "constructor_test.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 31,
                               "program": "constructor_test.ets"
                             },
                             "end": {
@@ -277,26 +277,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "c",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "char",
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 43,
-                                "program": "constructor_test.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 47,
-                                "program": "constructor_test.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 21,
                               "column": 39,
+                              "program": "constructor_test.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 40,
+                              "program": "constructor_test.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "char",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 43,
                               "program": "constructor_test.ets"
                             },
                             "end": {
@@ -324,26 +324,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "i",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 53,
-                                "program": "constructor_test.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 56,
-                                "program": "constructor_test.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 21,
                               "column": 49,
+                              "program": "constructor_test.ets"
+                            },
+                            "end": {
+                              "line": 21,
+                              "column": 50,
+                              "program": "constructor_test.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 53,
                               "program": "constructor_test.ets"
                             },
                             "end": {
@@ -475,26 +475,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "i",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 24,
-                                "column": 29,
-                                "program": "constructor_test.ets"
-                              },
-                              "end": {
-                                "line": 24,
-                                "column": 32,
-                                "program": "constructor_test.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 24,
                               "column": 25,
+                              "program": "constructor_test.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 26,
+                              "program": "constructor_test.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 29,
                               "program": "constructor_test.ets"
                             },
                             "end": {
@@ -592,7 +592,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 32,
+            "column": 14,
             "program": "constructor_test.ets"
           },
           "end": {
@@ -874,26 +874,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "i",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 34,
-                                "column": 31,
-                                "program": "constructor_test.ets"
-                              },
-                              "end": {
-                                "line": 34,
-                                "column": 34,
-                                "program": "constructor_test.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 34,
                               "column": 27,
+                              "program": "constructor_test.ets"
+                            },
+                            "end": {
+                              "line": 34,
+                              "column": 28,
+                              "program": "constructor_test.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 34,
+                              "column": 31,
                               "program": "constructor_test.ets"
                             },
                             "end": {
@@ -1088,7 +1088,7 @@
         "loc": {
           "start": {
             "line": 29,
-            "column": 41,
+            "column": 7,
             "program": "constructor_test.ets"
           },
           "end": {
@@ -1140,7 +1140,7 @@
             "program": "constructor_test.ets"
           },
           "end": {
-            "line": 1,
+            "line": 39,
             "column": 1,
             "program": "constructor_test.ets"
           }
@@ -1153,7 +1153,7 @@
           "program": "constructor_test.ets"
         },
         "end": {
-          "line": 1,
+          "line": 39,
           "column": 1,
           "program": "constructor_test.ets"
         }

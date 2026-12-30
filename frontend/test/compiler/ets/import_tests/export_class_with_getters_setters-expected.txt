@@ -114,14 +114,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 25,
+                "program": "export_class_with_getters_setters.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 25,
+                "program": "export_class_with_getters_setters.ets"
               }
             }
           }
@@ -129,7 +129,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 24,
+            "column": 14,
             "program": "export_class_with_getters_setters.ets"
           },
           "end": {
@@ -314,24 +314,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "node",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "TestClass",
-                              "loc": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 9,
-                                  "program": "export_class_with_getters_setters.ets"
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 18,
-                                  "program": "export_class_with_getters_setters.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 19,
+                              "column": 3,
+                              "program": "export_class_with_getters_setters.ets"
                             },
+                            "end": {
+                              "line": 19,
+                              "column": 18,
+                              "program": "export_class_with_getters_setters.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "TestClass",
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -348,7 +348,7 @@
                           "loc": {
                             "start": {
                               "line": 19,
-                              "column": 3,
+                              "column": 9,
                               "program": "export_class_with_getters_setters.ets"
                             },
                             "end": {
@@ -746,14 +746,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 49,
+                "program": "export_class_with_getters_setters.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 49,
+                "program": "export_class_with_getters_setters.ets"
               }
             }
           }
@@ -761,7 +761,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 48,
+            "column": 14,
             "program": "export_class_with_getters_setters.ets"
           },
           "end": {
@@ -813,7 +813,7 @@
             "program": "export_class_with_getters_setters.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "export_class_with_getters_setters.ets"
           }
@@ -826,7 +826,7 @@
           "program": "export_class_with_getters_setters.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "export_class_with_getters_setters.ets"
         }

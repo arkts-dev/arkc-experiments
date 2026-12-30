@@ -246,22 +246,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "i",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 17,
-                                  "program": "empty_statement.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 20,
-                                  "program": "empty_statement.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -271,6 +255,22 @@
                               "end": {
                                 "line": 20,
                                 "column": 14,
+                                "program": "empty_statement.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 17,
+                                "program": "empty_statement.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 20,
                                 "program": "empty_statement.ets"
                               }
                             }
@@ -807,14 +807,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 25,
+                "program": "empty_statement.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 25,
+                "program": "empty_statement.ets"
               }
             }
           }
@@ -822,7 +822,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 24,
+            "column": 7,
             "program": "empty_statement.ets"
           },
           "end": {
@@ -874,7 +874,7 @@
             "program": "empty_statement.ets"
           },
           "end": {
-            "line": 1,
+            "line": 32,
             "column": 1,
             "program": "empty_statement.ets"
           }
@@ -887,7 +887,7 @@
           "program": "empty_statement.ets"
         },
         "end": {
-          "line": 1,
+          "line": 32,
           "column": 1,
           "program": "empty_statement.ets"
         }

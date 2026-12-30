@@ -262,22 +262,22 @@
                     "name": {
                       "type": "Identifier",
                       "name": "ordinal",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 1,
-                            "program": "enum_as_class_member_getValue_call.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 1,
-                            "program": "enum_as_class_member_getValue_call.ets"
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         }
-                      },
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
                       "loc": {
                         "start": {
                           "line": 20,
@@ -309,22 +309,22 @@
                     "name": {
                       "type": "Identifier",
                       "name": "value",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 1,
-                            "program": "enum_as_class_member_getValue_call.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 1,
-                            "program": "enum_as_class_member_getValue_call.ets"
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         }
-                      },
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
                       "loc": {
                         "start": {
                           "line": 20,
@@ -356,24 +356,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "name",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "String",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         },
+                        "end": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "String",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -1657,24 +1657,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "#name",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "String",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         },
+                        "end": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "String",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -2502,22 +2502,22 @@
                     "name": {
                       "type": "Identifier",
                       "name": "#value",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 1,
-                            "program": "enum_as_class_member_getValue_call.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 1,
-                            "program": "enum_as_class_member_getValue_call.ets"
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         }
-                      },
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
                       "loc": {
                         "start": {
                           "line": 20,
@@ -3694,24 +3694,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "e",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Color",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         },
+                        "end": {
+                          "line": 20,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Color",
                         "loc": {
                           "start": {
                             "line": 20,
@@ -4224,22 +4224,22 @@
                     "name": {
                       "type": "Identifier",
                       "name": "ordinal",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 26,
-                            "column": 1,
-                            "program": "enum_as_class_member_getValue_call.ets"
-                          },
-                          "end": {
-                            "line": 26,
-                            "column": 1,
-                            "program": "enum_as_class_member_getValue_call.ets"
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         }
-                      },
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
                       "loc": {
                         "start": {
                           "line": 26,
@@ -4271,24 +4271,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "value",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "String",
-                          "loc": {
-                            "start": {
-                              "line": 26,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            },
-                            "end": {
-                              "line": 26,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         },
+                        "end": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "String",
                         "loc": {
                           "start": {
                             "line": 26,
@@ -4333,24 +4333,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "name",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "String",
-                          "loc": {
-                            "start": {
-                              "line": 26,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            },
-                            "end": {
-                              "line": 26,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         },
+                        "end": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "String",
                         "loc": {
                           "start": {
                             "line": 26,
@@ -5649,24 +5649,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "#name",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "String",
-                          "loc": {
-                            "start": {
-                              "line": 26,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            },
-                            "end": {
-                              "line": 26,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         },
+                        "end": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "String",
                         "loc": {
                           "start": {
                             "line": 26,
@@ -6494,24 +6494,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "#value",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "String",
-                          "loc": {
-                            "start": {
-                              "line": 26,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            },
-                            "end": {
-                              "line": 26,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         },
+                        "end": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "String",
                         "loc": {
                           "start": {
                             "line": 26,
@@ -7701,24 +7701,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "e",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Shape",
-                          "loc": {
-                            "start": {
-                              "line": 26,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            },
-                            "end": {
-                              "line": 26,
-                              "column": 1,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         },
+                        "end": {
+                          "line": 26,
+                          "column": 1,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Shape",
                         "loc": {
                           "start": {
                             "line": 26,
@@ -8167,24 +8167,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "sub",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Color",
-                          "loc": {
-                            "start": {
-                              "line": 36,
-                              "column": 22,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            },
-                            "end": {
-                              "line": 36,
-                              "column": 27,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 36,
+                          "column": 17,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         },
+                        "end": {
+                          "line": 36,
+                          "column": 20,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Color",
                         "loc": {
                           "start": {
                             "line": 36,
@@ -8201,7 +8201,7 @@
                       "loc": {
                         "start": {
                           "line": 36,
-                          "column": 17,
+                          "column": 22,
                           "program": "enum_as_class_member_getValue_call.ets"
                         },
                         "end": {
@@ -8229,24 +8229,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "shape",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Shape",
-                          "loc": {
-                            "start": {
-                              "line": 36,
-                              "column": 36,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            },
-                            "end": {
-                              "line": 36,
-                              "column": 41,
-                              "program": "enum_as_class_member_getValue_call.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 36,
+                          "column": 29,
+                          "program": "enum_as_class_member_getValue_call.ets"
                         },
+                        "end": {
+                          "line": 36,
+                          "column": 34,
+                          "program": "enum_as_class_member_getValue_call.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Shape",
                         "loc": {
                           "start": {
                             "line": 36,
@@ -8263,7 +8263,7 @@
                       "loc": {
                         "start": {
                           "line": 36,
-                          "column": 29,
+                          "column": 36,
                           "program": "enum_as_class_member_getValue_call.ets"
                         },
                         "end": {
@@ -8936,7 +8936,7 @@
         "loc": {
           "start": {
             "line": 32,
-            "column": 9,
+            "column": 7,
             "program": "enum_as_class_member_getValue_call.ets"
           },
           "end": {
@@ -8988,7 +8988,7 @@
             "program": "enum_as_class_member_getValue_call.ets"
           },
           "end": {
-            "line": 1,
+            "line": 47,
             "column": 1,
             "program": "enum_as_class_member_getValue_call.ets"
           }
@@ -9001,7 +9001,7 @@
           "program": "enum_as_class_member_getValue_call.ets"
         },
         "end": {
-          "line": 1,
+          "line": 47,
           "column": 1,
           "program": "enum_as_class_member_getValue_call.ets"
         }

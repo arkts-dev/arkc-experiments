@@ -168,7 +168,7 @@
               },
               "end": {
                 "line": 19,
-                "column": 8,
+                "column": 22,
                 "program": "package_module_2.ets"
               }
             }
@@ -181,7 +181,7 @@
             "program": "package_module_2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "package_module_2.ets"
           }
@@ -194,7 +194,7 @@
           "program": "package_module_2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "package_module_2.ets"
         }

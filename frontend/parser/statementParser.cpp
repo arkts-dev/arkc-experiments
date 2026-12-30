@@ -272,7 +272,6 @@ void Parser::ConsumeSemicolon(ir::Statement *statement)
 ArenaVector<ir::Statement *> Parser::ParseStatementList(StatementParsingFlags flags)
 {
     ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
-    ParseDirectivePrologue(&statements);
 
     auto endType =
         (flags & StatementParsingFlags::GLOBAL) != 0 ? lexer::TokenType::EOS : lexer::TokenType::PUNCTUATOR_RIGHT_BRACE;
@@ -286,44 +285,6 @@ ArenaVector<ir::Statement *> Parser::ParseStatementList(StatementParsingFlags fl
     }
 
     return statements;
-}
-
-bool Parser::ParseDirective(ArenaVector<ir::Statement *> *statements)
-{
-    ES2PANDA_ASSERT(lexer_->GetToken().Type() == lexer::TokenType::LITERAL_STRING);
-
-    const util::StringView &str = lexer_->GetToken().String();
-
-    const auto status = static_cast<ParserStatus>(
-        context_.Status() & (ParserStatus::CONSTRUCTOR_FUNCTION | ParserStatus::HAS_COMPLEX_PARAM));
-    if (status == ParserStatus::HAS_COMPLEX_PARAM && str.Is("use strict")) {
-        LogError(diagnostic::USE_STRICT_WITH_NON_SIMPLE_PARAMETERS);
-    }
-
-    ir::Expression *exprNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
-    if (exprNode == nullptr) {  // Error processing.
-        return false;
-    }
-
-    bool isDirective = exprNode->IsStringLiteral();
-
-    auto *exprStatement = AllocNode<ir::ExpressionStatement>(exprNode);
-    ES2PANDA_ASSERT(exprStatement != nullptr);
-    exprStatement->SetRange(exprNode->Range());
-
-    ConsumeSemicolon(exprStatement);
-    statements->push_back(exprStatement);
-
-    return isDirective;
-}
-
-void Parser::ParseDirectivePrologue(ArenaVector<ir::Statement *> *statements)
-{
-    while (true) {
-        if (lexer_->GetToken().Type() != lexer::TokenType::LITERAL_STRING || !ParseDirective(statements)) {
-            break;
-        }
-    }
 }
 
 ir::BlockStatement *Parser::ParseBlockStatement()
@@ -1015,33 +976,6 @@ ir::CatchClause *Parser::ParseCatchClause()
     catchClause->SetRange({catchStartLoc, endLoc});
 
     return catchClause;
-}
-
-ir::VariableDeclaratorFlag Parser::GetFlag(VariableParsingFlags flags)
-{
-    constexpr auto VARIABLE_FLAGS =
-        (VariableParsingFlags::VAR | VariableParsingFlags::LET | VariableParsingFlags::CONST);
-    switch (static_cast<VariableParsingFlags>(flags & VARIABLE_FLAGS)) {
-        case VariableParsingFlags::CONST:
-            return ir::VariableDeclaratorFlag::CONST;
-        case VariableParsingFlags::VAR:
-            return ir::VariableDeclaratorFlag::VAR;
-        case VariableParsingFlags::LET:
-            return ir::VariableDeclaratorFlag::LET;
-        default:
-            ES2PANDA_UNREACHABLE();
-    }
-}
-
-ir::VariableDeclarator *Parser::ParseVariableDeclarator(VariableParsingFlags flags)
-{
-    lexer::SourcePosition startLoc = lexer_->GetToken().Start();
-    ir::Expression *init = ParseVariableDeclaratorKey(flags);
-    if (init == nullptr) {  // Error processing.
-        return nullptr;
-    }
-
-    return ParseVariableDeclarator(init, startLoc, flags);
 }
 
 ir::Statement *Parser::ParseVariableDeclaration(VariableParsingFlags flags)

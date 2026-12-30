@@ -75,25 +75,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "isPrime",
-                      "typeAnnotation": {
-                        "type": "TSArrayType",
-                        "elementType": {
-                          "type": "BuiltinType",
-                          "name": "int",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 26,
-                              "program": "BitopsNSieveBits.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 29,
-                              "program": "BitopsNSieveBits.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 17,
+                          "program": "BitopsNSieveBits.ets"
                         },
-                        "annotations": [],
+                        "end": {
+                          "line": 17,
+                          "column": 24,
+                          "program": "BitopsNSieveBits.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TSArrayType",
+                      "elementType": {
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -102,15 +101,16 @@
                           },
                           "end": {
                             "line": 17,
-                            "column": 31,
+                            "column": 29,
                             "program": "BitopsNSieveBits.ets"
                           }
                         }
                       },
+                      "annotations": [],
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 17,
+                          "column": 26,
                           "program": "BitopsNSieveBits.ets"
                         },
                         "end": {
@@ -138,26 +138,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "n1",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 37,
-                            "program": "BitopsNSieveBits.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 40,
-                            "program": "BitopsNSieveBits.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 33,
+                          "program": "BitopsNSieveBits.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 35,
+                          "program": "BitopsNSieveBits.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 37,
                           "program": "BitopsNSieveBits.ets"
                         },
                         "end": {
@@ -185,26 +185,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "n2",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 46,
-                            "program": "BitopsNSieveBits.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 49,
-                            "program": "BitopsNSieveBits.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 42,
+                          "program": "BitopsNSieveBits.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 44,
+                          "program": "BitopsNSieveBits.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 46,
                           "program": "BitopsNSieveBits.ets"
                         },
                         "end": {
@@ -255,22 +255,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "i",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 12,
-                                  "program": "BitopsNSieveBits.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 15,
-                                  "program": "BitopsNSieveBits.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -284,6 +268,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 12,
+                                "program": "BitopsNSieveBits.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 15,
+                                "program": "BitopsNSieveBits.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -293,7 +293,7 @@
                             },
                             "end": {
                               "line": 18,
-                              "column": 10,
+                              "column": 15,
                               "program": "BitopsNSieveBits.ets"
                             }
                           }
@@ -321,22 +321,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "m",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 12,
-                                  "program": "BitopsNSieveBits.ets"
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 15,
-                                  "program": "BitopsNSieveBits.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -346,6 +330,22 @@
                               "end": {
                                 "line": 19,
                                 "column": 10,
+                                "program": "BitopsNSieveBits.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 12,
+                                "program": "BitopsNSieveBits.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 15,
                                 "program": "BitopsNSieveBits.ets"
                               }
                             }
@@ -434,22 +434,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "size",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 15,
-                                  "program": "BitopsNSieveBits.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 18,
-                                  "program": "BitopsNSieveBits.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -459,6 +443,22 @@
                               "end": {
                                 "line": 20,
                                 "column": 13,
+                                "program": "BitopsNSieveBits.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 15,
+                                "program": "BitopsNSieveBits.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 18,
                                 "program": "BitopsNSieveBits.ets"
                               }
                             }
@@ -1186,22 +1186,6 @@
                                         "id": {
                                           "type": "Identifier",
                                           "name": "j",
-                                          "typeAnnotation": {
-                                            "type": "BuiltinType",
-                                            "name": "int",
-                                            "loc": {
-                                              "start": {
-                                                "line": 28,
-                                                "column": 21,
-                                                "program": "BitopsNSieveBits.ets"
-                                              },
-                                              "end": {
-                                                "line": 28,
-                                                "column": 24,
-                                                "program": "BitopsNSieveBits.ets"
-                                              }
-                                            }
-                                          },
                                           "loc": {
                                             "start": {
                                               "line": 28,
@@ -1211,6 +1195,22 @@
                                             "end": {
                                               "line": 28,
                                               "column": 19,
+                                              "program": "BitopsNSieveBits.ets"
+                                            }
+                                          }
+                                        },
+                                        "typeAnnotation": {
+                                          "type": "BuiltinType",
+                                          "name": "int",
+                                          "loc": {
+                                            "start": {
+                                              "line": 28,
+                                              "column": 21,
+                                              "program": "BitopsNSieveBits.ets"
+                                            },
+                                            "end": {
+                                              "line": 28,
+                                              "column": 24,
                                               "program": "BitopsNSieveBits.ets"
                                             }
                                           }
@@ -1787,26 +1787,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "n1",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 35,
-                            "column": 28,
-                            "program": "BitopsNSieveBits.ets"
-                          },
-                          "end": {
-                            "line": 35,
-                            "column": 31,
-                            "program": "BitopsNSieveBits.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 35,
                           "column": 24,
+                          "program": "BitopsNSieveBits.ets"
+                        },
+                        "end": {
+                          "line": 35,
+                          "column": 26,
+                          "program": "BitopsNSieveBits.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 35,
+                          "column": 28,
                           "program": "BitopsNSieveBits.ets"
                         },
                         "end": {
@@ -1834,26 +1834,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "n2",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 35,
-                            "column": 37,
-                            "program": "BitopsNSieveBits.ets"
-                          },
-                          "end": {
-                            "line": 35,
-                            "column": 40,
-                            "program": "BitopsNSieveBits.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 35,
                           "column": 33,
+                          "program": "BitopsNSieveBits.ets"
+                        },
+                        "end": {
+                          "line": 35,
+                          "column": 35,
+                          "program": "BitopsNSieveBits.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 35,
+                          "column": 37,
                           "program": "BitopsNSieveBits.ets"
                         },
                         "end": {
@@ -1920,38 +1920,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "isPrime",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 37,
-                                    "column": 18,
-                                    "program": "BitopsNSieveBits.ets"
-                                  },
-                                  "end": {
-                                    "line": 37,
-                                    "column": 21,
-                                    "program": "BitopsNSieveBits.ets"
-                                  }
-                                }
-                              },
-                              "annotations": [],
-                              "loc": {
-                                "start": {
-                                  "line": 37,
-                                  "column": 18,
-                                  "program": "BitopsNSieveBits.ets"
-                                },
-                                "end": {
-                                  "line": 37,
-                                  "column": 23,
-                                  "program": "BitopsNSieveBits.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 37,
@@ -1961,6 +1929,38 @@
                               "end": {
                                 "line": 37,
                                 "column": 16,
+                                "program": "BitopsNSieveBits.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 37,
+                                  "column": 18,
+                                  "program": "BitopsNSieveBits.ets"
+                                },
+                                "end": {
+                                  "line": 37,
+                                  "column": 21,
+                                  "program": "BitopsNSieveBits.ets"
+                                }
+                              }
+                            },
+                            "annotations": [],
+                            "loc": {
+                              "start": {
+                                "line": 37,
+                                "column": 18,
+                                "program": "BitopsNSieveBits.ets"
+                              },
+                              "end": {
+                                "line": 37,
+                                "column": 23,
                                 "program": "BitopsNSieveBits.ets"
                               }
                             }
@@ -2720,38 +2720,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "result",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 47,
-                                    "column": 17,
-                                    "program": "BitopsNSieveBits.ets"
-                                  },
-                                  "end": {
-                                    "line": 47,
-                                    "column": 20,
-                                    "program": "BitopsNSieveBits.ets"
-                                  }
-                                }
-                              },
-                              "annotations": [],
-                              "loc": {
-                                "start": {
-                                  "line": 47,
-                                  "column": 17,
-                                  "program": "BitopsNSieveBits.ets"
-                                },
-                                "end": {
-                                  "line": 47,
-                                  "column": 22,
-                                  "program": "BitopsNSieveBits.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 47,
@@ -2761,6 +2729,38 @@
                               "end": {
                                 "line": 47,
                                 "column": 15,
+                                "program": "BitopsNSieveBits.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 47,
+                                  "column": 17,
+                                  "program": "BitopsNSieveBits.ets"
+                                },
+                                "end": {
+                                  "line": 47,
+                                  "column": 20,
+                                  "program": "BitopsNSieveBits.ets"
+                                }
+                              }
+                            },
+                            "annotations": [],
+                            "loc": {
+                              "start": {
+                                "line": 47,
+                                "column": 17,
+                                "program": "BitopsNSieveBits.ets"
+                              },
+                              "end": {
+                                "line": 47,
+                                "column": 22,
                                 "program": "BitopsNSieveBits.ets"
                               }
                             }
@@ -2964,22 +2964,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "sum",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "long",
-                              "loc": {
-                                "start": {
-                                  "line": 48,
-                                  "column": 14,
-                                  "program": "BitopsNSieveBits.ets"
-                                },
-                                "end": {
-                                  "line": 48,
-                                  "column": 18,
-                                  "program": "BitopsNSieveBits.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 48,
@@ -2989,6 +2973,22 @@
                               "end": {
                                 "line": 48,
                                 "column": 12,
+                                "program": "BitopsNSieveBits.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "long",
+                            "loc": {
+                              "start": {
+                                "line": 48,
+                                "column": 14,
+                                "program": "BitopsNSieveBits.ets"
+                              },
+                              "end": {
+                                "line": 48,
+                                "column": 18,
                                 "program": "BitopsNSieveBits.ets"
                               }
                             }
@@ -3047,22 +3047,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "i",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 49,
-                                    "column": 17,
-                                    "program": "BitopsNSieveBits.ets"
-                                  },
-                                  "end": {
-                                    "line": 49,
-                                    "column": 20,
-                                    "program": "BitopsNSieveBits.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 49,
@@ -3072,6 +3056,22 @@
                                 "end": {
                                   "line": 49,
                                   "column": 15,
+                                  "program": "BitopsNSieveBits.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "int",
+                              "loc": {
+                                "start": {
+                                  "line": 49,
+                                  "column": 17,
+                                  "program": "BitopsNSieveBits.ets"
+                                },
+                                "end": {
+                                  "line": 49,
+                                  "column": 20,
                                   "program": "BitopsNSieveBits.ets"
                                 }
                               }
@@ -3668,14 +3668,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 32,
+                "program": "BitopsNSieveBits.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 32,
+                "program": "BitopsNSieveBits.ets"
               }
             }
           }
@@ -3683,7 +3683,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 31,
+            "column": 14,
             "program": "BitopsNSieveBits.ets"
           },
           "end": {
@@ -4033,7 +4033,7 @@
             "program": "BitopsNSieveBits.ets"
           },
           "end": {
-            "line": 1,
+            "line": 61,
             "column": 1,
             "program": "BitopsNSieveBits.ets"
           }
@@ -4046,7 +4046,7 @@
           "program": "BitopsNSieveBits.ets"
         },
         "end": {
-          "line": 1,
+          "line": 61,
           "column": 1,
           "program": "BitopsNSieveBits.ets"
         }

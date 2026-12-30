@@ -27,26 +27,26 @@
             "name": {
               "type": "Identifier",
               "name": "n",
-              "typeAnnotation": {
-                "type": "BuiltinType",
-                "name": "int",
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 21,
-                    "program": "test-type-alias-call4.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 24,
-                    "program": "test-type-alias-call4.ets"
-                  }
-                }
-              },
               "loc": {
                 "start": {
                   "line": 16,
                   "column": 18,
+                  "program": "test-type-alias-call4.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 19,
+                  "program": "test-type-alias-call4.ets"
+                }
+              }
+            },
+            "typeAnnotation": {
+              "type": "BuiltinType",
+              "name": "int",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 21,
                   "program": "test-type-alias-call4.ets"
                 },
                 "end": {
@@ -166,26 +166,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "n",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 18,
-                            "column": 44,
-                            "program": "test-type-alias-call4.ets"
-                          },
-                          "end": {
-                            "line": 18,
-                            "column": 47,
-                            "program": "test-type-alias-call4.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 18,
                           "column": 41,
+                          "program": "test-type-alias-call4.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 42,
+                          "program": "test-type-alias-call4.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 44,
                           "program": "test-type-alias-call4.ets"
                         },
                         "end": {
@@ -627,14 +627,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 17,
+                "column": 10,
+                "program": "test-type-alias-call4.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 17,
+                "column": 10,
+                "program": "test-type-alias-call4.ets"
               }
             }
           }
@@ -642,7 +642,7 @@
         "loc": {
           "start": {
             "line": 17,
-            "column": 9,
+            "column": 7,
             "program": "test-type-alias-call4.ets"
           },
           "end": {
@@ -694,7 +694,7 @@
             "program": "test-type-alias-call4.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "test-type-alias-call4.ets"
           }
@@ -707,7 +707,7 @@
           "program": "test-type-alias-call4.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "test-type-alias-call4.ets"
         }

@@ -222,7 +222,7 @@ semantic:
 
 - name: DESTRUCTURING_SIZE_MISMATCH
   id: 1181350
-  message: "The tuple has {} elements. The pattern requires {}."
+  message: "A tuple of length {} cannot fill a pattern of length {}."
 
 - name: DUPLICATE_ACCESSOR
   id: 219

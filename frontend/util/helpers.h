@@ -28,7 +28,6 @@ class Program;
 
 namespace ark::es2panda::varbinder {
 class Variable;
-class Binder;
 }  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::checker {
@@ -65,7 +64,6 @@ class Helpers final {
 public:
     Helpers() = delete;
 
-    static bool IsGlobalIdentifier(const util::StringView &str);
     static bool ContainSpreadElement(const ArenaVector<ir::Expression *> &args);
     static util::StringView LiteralToPropName(const ir::Expression *lit);
 
@@ -122,7 +120,7 @@ public:
     [[nodiscard]] static bool IsMethodType(checker::Type const *type) noexcept;
     static bool IsBindingPattern(const ir::AstNode *node);
     static bool IsPattern(const ir::AstNode *node);
-    static std::vector<ir::Identifier *> CollectBindingNames(varbinder::Binder *vb, ir::Expression *node);
+    static std::vector<ir::Identifier *> CollectBindingNames(ir::Expression *node);
     static util::StringView FunctionName(const ir::ScriptFunction *func);
     static std::tuple<util::StringView, bool> ParamName(ArenaAllocator *allocator, const ir::Expression *param,
                                                         std::uint32_t index);

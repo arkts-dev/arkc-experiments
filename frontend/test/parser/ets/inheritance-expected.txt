@@ -210,14 +210,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 27,
+                "program": "inheritance.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 27,
+                "program": "inheritance.ets"
               }
             }
           }
@@ -225,7 +225,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 26,
+            "column": 14,
             "program": "inheritance.ets"
           },
           "end": {
@@ -484,14 +484,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 25,
+                "column": 77,
+                "program": "inheritance.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 25,
+                "column": 77,
+                "program": "inheritance.ets"
               }
             }
           }
@@ -499,7 +499,7 @@
         "loc": {
           "start": {
             "line": 25,
-            "column": 76,
+            "column": 7,
             "program": "inheritance.ets"
           },
           "end": {
@@ -665,14 +665,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 28,
+                "column": 40,
+                "program": "inheritance.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 28,
+                "column": 40,
+                "program": "inheritance.ets"
               }
             }
           }
@@ -680,7 +680,7 @@
         "loc": {
           "start": {
             "line": 28,
-            "column": 39,
+            "column": 7,
             "program": "inheritance.ets"
           },
           "end": {
@@ -893,14 +893,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 31,
+                "column": 75,
+                "program": "inheritance.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 31,
+                "column": 75,
+                "program": "inheritance.ets"
               }
             }
           }
@@ -908,7 +908,7 @@
         "loc": {
           "start": {
             "line": 31,
-            "column": 74,
+            "column": 16,
             "program": "inheritance.ets"
           },
           "end": {
@@ -1074,14 +1074,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 34,
+                "column": 47,
+                "program": "inheritance.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 34,
+                "column": 47,
+                "program": "inheritance.ets"
               }
             }
           }
@@ -1089,7 +1089,7 @@
         "loc": {
           "start": {
             "line": 34,
-            "column": 46,
+            "column": 14,
             "program": "inheritance.ets"
           },
           "end": {
@@ -1141,7 +1141,7 @@
             "program": "inheritance.ets"
           },
           "end": {
-            "line": 1,
+            "line": 36,
             "column": 1,
             "program": "inheritance.ets"
           }
@@ -1154,7 +1154,7 @@
           "program": "inheritance.ets"
         },
         "end": {
-          "line": 1,
+          "line": 36,
           "column": 1,
           "program": "inheritance.ets"
         }

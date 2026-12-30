@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "t",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 17,
-                            "program": "default_parameter_implicitly_typed_return_void.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 23,
-                            "program": "default_parameter_implicitly_typed_return_void.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 16,
                           "column": 14,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 15,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "string",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 17,
                           "program": "default_parameter_implicitly_typed_return_void.ets"
                         },
                         "end": {
@@ -122,26 +122,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "gensym%%_1",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 29,
-                            "program": "default_parameter_implicitly_typed_return_void.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 35,
-                            "program": "default_parameter_implicitly_typed_return_void.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 16,
                           "column": 25,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 26,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        }
+                      }
+                    },
+                    "optional": true,
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "string",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 29,
                           "program": "default_parameter_implicitly_typed_return_void.ets"
                         },
                         "end": {
@@ -169,26 +170,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "gensym%%_2",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 52,
-                            "program": "default_parameter_implicitly_typed_return_void.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 58,
-                            "program": "default_parameter_implicitly_typed_return_void.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 16,
                           "column": 49,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 50,
+                          "program": "default_parameter_implicitly_typed_return_void.ets"
+                        }
+                      }
+                    },
+                    "optional": true,
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "string",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 52,
                           "program": "default_parameter_implicitly_typed_return_void.ets"
                         },
                         "end": {
@@ -231,7 +233,7 @@
                               },
                               "end": {
                                 "line": 16,
-                                "column": 35,
+                                "column": 26,
                                 "program": "default_parameter_implicitly_typed_return_void.ets"
                               }
                             }
@@ -375,7 +377,7 @@
                               },
                               "end": {
                                 "line": 16,
-                                "column": 58,
+                                "column": 50,
                                 "program": "default_parameter_implicitly_typed_return_void.ets"
                               }
                             }
@@ -507,7 +509,7 @@
                   "loc": {
                     "start": {
                       "line": 16,
-                      "column": 72,
+                      "column": 25,
                       "program": "default_parameter_implicitly_typed_return_void.ets"
                     },
                     "end": {
@@ -750,7 +752,7 @@
             "program": "default_parameter_implicitly_typed_return_void.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "default_parameter_implicitly_typed_return_void.ets"
           }
@@ -763,7 +765,7 @@
           "program": "default_parameter_implicitly_typed_return_void.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "default_parameter_implicitly_typed_return_void.ets"
         }

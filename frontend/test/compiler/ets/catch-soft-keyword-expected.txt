@@ -114,14 +114,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 14,
+                "program": "catch-soft-keyword.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 14,
+                "program": "catch-soft-keyword.ets"
               }
             }
           }
@@ -129,7 +129,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 13,
+            "column": 7,
             "program": "catch-soft-keyword.ets"
           },
           "end": {
@@ -384,14 +384,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 19,
+                "column": 12,
+                "program": "catch-soft-keyword.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 19,
+                "column": 12,
+                "program": "catch-soft-keyword.ets"
               }
             }
           }
@@ -399,7 +399,7 @@
         "loc": {
           "start": {
             "line": 19,
-            "column": 11,
+            "column": 7,
             "program": "catch-soft-keyword.ets"
           },
           "end": {
@@ -518,22 +518,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "catch",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 24,
-                                  "column": 14,
-                                  "program": "catch-soft-keyword.ets"
-                                },
-                                "end": {
-                                  "line": 24,
-                                  "column": 17,
-                                  "program": "catch-soft-keyword.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 24,
@@ -543,6 +527,22 @@
                               "end": {
                                 "line": 24,
                                 "column": 12,
+                                "program": "catch-soft-keyword.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 14,
+                                "program": "catch-soft-keyword.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 17,
                                 "program": "catch-soft-keyword.ets"
                               }
                             }
@@ -734,7 +734,7 @@
             "program": "catch-soft-keyword.ets"
           },
           "end": {
-            "line": 1,
+            "line": 29,
             "column": 1,
             "program": "catch-soft-keyword.ets"
           }
@@ -747,7 +747,7 @@
           "program": "catch-soft-keyword.ets"
         },
         "end": {
-          "line": 1,
+          "line": 29,
           "column": 1,
           "program": "catch-soft-keyword.ets"
         }

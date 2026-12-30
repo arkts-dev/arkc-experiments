@@ -27,7 +27,7 @@ struct IteratorProtocol;
 }
 
 namespace ark::es2panda::ir {
-class SpreadElement final : public AnnotatedExpression {
+class SpreadElement final : public Expression {
 private:
     struct Tag final {};
 
@@ -42,7 +42,7 @@ public:
 
     explicit SpreadElement(AstNodeType const nodeType, [[maybe_unused]] ArenaAllocator *const allocator,
                            Expression *const argument)
-        : AnnotatedExpression(nodeType), argument_(argument)
+        : Expression(nodeType), argument_(argument)
     {
         ES2PANDA_ASSERT(argument_ != nullptr);
     }
@@ -57,16 +57,6 @@ public:
     [[nodiscard]] Expression *Argument() noexcept
     {
         return argument_;
-    }
-
-    [[nodiscard]] bool IsOptional() const noexcept
-    {
-        return optional_;
-    }
-
-    void SetOptional(bool optional) noexcept
-    {
-        optional_ = optional;
     }
 
     void SetResolvedSpread(ResolvedSpreadKind kind, checker::Type *sourceType, checker::Type *elementType,
@@ -116,7 +106,6 @@ public:
 
 private:
     Expression *argument_ = nullptr;
-    bool optional_ {false};
     ResolvedSpreadKind resolvedSpreadKind_ {ResolvedSpreadKind::INVALID};
     checker::Type *resolvedSpreadSourceType_ {nullptr};
     checker::Type *resolvedSpreadElementType_ {nullptr};

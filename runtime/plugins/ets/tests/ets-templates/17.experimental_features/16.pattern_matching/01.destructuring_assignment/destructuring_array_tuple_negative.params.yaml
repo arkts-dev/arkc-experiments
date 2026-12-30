@@ -21,7 +21,7 @@ cases:
       let n: number = 1;
       let s: string = "a";
       [n,s] = [1.5];
-    expected_out: "Semantic error ESE1181350: The tuple has 1 elements. The pattern requires 2."
+    expected_out: "Semantic error ESE1181350: A tuple of length 1 cannot fill a pattern of length 2."
 
   - doc: "Destructuring Assignment - FixedArrays"
     decl: |-

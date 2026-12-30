@@ -465,24 +465,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "aClass",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "AC",
-                                "loc": {
-                                  "start": {
-                                    "line": 23,
-                                    "column": 17,
-                                    "program": "asyncfunc_lambda_main.ets"
-                                  },
-                                  "end": {
-                                    "line": 23,
-                                    "column": 19,
-                                    "program": "asyncfunc_lambda_main.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "asyncfunc_lambda_main.ets"
                               },
+                              "end": {
+                                "line": 23,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "AC",
                               "loc": {
                                 "start": {
                                   "line": 23,
@@ -499,12 +499,12 @@
                             "loc": {
                               "start": {
                                 "line": 23,
-                                "column": 9,
+                                "column": 17,
                                 "program": "asyncfunc_lambda_main.ets"
                               },
                               "end": {
                                 "line": 23,
-                                "column": 15,
+                                "column": 19,
                                 "program": "asyncfunc_lambda_main.ets"
                               }
                             }
@@ -688,24 +688,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "bClass",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "BC",
-                                "loc": {
-                                  "start": {
-                                    "line": 26,
-                                    "column": 17,
-                                    "program": "asyncfunc_lambda_main.ets"
-                                  },
-                                  "end": {
-                                    "line": 26,
-                                    "column": 19,
-                                    "program": "asyncfunc_lambda_main.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "asyncfunc_lambda_main.ets"
                               },
+                              "end": {
+                                "line": 26,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "BC",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -722,12 +722,12 @@
                             "loc": {
                               "start": {
                                 "line": 26,
-                                "column": 9,
+                                "column": 17,
                                 "program": "asyncfunc_lambda_main.ets"
                               },
                               "end": {
                                 "line": 26,
-                                "column": 15,
+                                "column": 19,
                                 "program": "asyncfunc_lambda_main.ets"
                               }
                             }
@@ -896,24 +896,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "cClass",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "CC",
-                                "loc": {
-                                  "start": {
-                                    "line": 29,
-                                    "column": 17,
-                                    "program": "asyncfunc_lambda_main.ets"
-                                  },
-                                  "end": {
-                                    "line": 29,
-                                    "column": 19,
-                                    "program": "asyncfunc_lambda_main.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 9,
+                                "program": "asyncfunc_lambda_main.ets"
                               },
+                              "end": {
+                                "line": 29,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "CC",
                               "loc": {
                                 "start": {
                                   "line": 29,
@@ -930,12 +930,12 @@
                             "loc": {
                               "start": {
                                 "line": 29,
-                                "column": 9,
+                                "column": 17,
                                 "program": "asyncfunc_lambda_main.ets"
                               },
                               "end": {
                                 "line": 29,
-                                "column": 15,
+                                "column": 19,
                                 "program": "asyncfunc_lambda_main.ets"
                               }
                             }
@@ -1172,24 +1172,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "dClass",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "DC",
-                                "loc": {
-                                  "start": {
-                                    "line": 32,
-                                    "column": 17,
-                                    "program": "asyncfunc_lambda_main.ets"
-                                  },
-                                  "end": {
-                                    "line": 32,
-                                    "column": 19,
-                                    "program": "asyncfunc_lambda_main.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 9,
+                                "program": "asyncfunc_lambda_main.ets"
                               },
+                              "end": {
+                                "line": 32,
+                                "column": 15,
+                                "program": "asyncfunc_lambda_main.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "DC",
                               "loc": {
                                 "start": {
                                   "line": 32,
@@ -1206,12 +1206,12 @@
                             "loc": {
                               "start": {
                                 "line": 32,
-                                "column": 9,
+                                "column": 17,
                                 "program": "asyncfunc_lambda_main.ets"
                               },
                               "end": {
                                 "line": 32,
-                                "column": 15,
+                                "column": 19,
                                 "program": "asyncfunc_lambda_main.ets"
                               }
                             }
@@ -1434,7 +1434,7 @@
             "program": "asyncfunc_lambda_main.ets"
           },
           "end": {
-            "line": 1,
+            "line": 35,
             "column": 1,
             "program": "asyncfunc_lambda_main.ets"
           }
@@ -1447,7 +1447,7 @@
           "program": "asyncfunc_lambda_main.ets"
         },
         "end": {
-          "line": 1,
+          "line": 35,
           "column": 1,
           "program": "asyncfunc_lambda_main.ets"
         }

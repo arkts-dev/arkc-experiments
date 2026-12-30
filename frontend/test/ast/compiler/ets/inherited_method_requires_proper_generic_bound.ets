@@ -17,6 +17,6 @@ interface Entry { read<T>(value: T): T }
 class Parent {
     read<U extends string>(value: U): U { return value; }
 }
-class Child extends Parent implements Entry /* @@ bound */{}
+class /* @@ bound */Child extends Parent implements Entry {}
 
 /* @@@ bound Error Semantic error ESE0190: 'Child' must implement abstract method 'read<T>(value: T): T' from 'Entry'. */

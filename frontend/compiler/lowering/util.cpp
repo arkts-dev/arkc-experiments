@@ -20,6 +20,7 @@
 #include "checker/semanticAnalyzer.h"
 #include "checker/types/ets/methodType.h"
 #include "checker/types/ets/objectType.h"
+#include "checker/types/signature.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
@@ -29,6 +30,7 @@
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/ets/intrinsicNode.h"
+#include "ir/ets/parameterExpression.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expression.h"
 #include "ir/expressions/callExpression.h"
@@ -132,6 +134,25 @@ varbinder::Scope *NearestScope(const ir::AstNode *ast)
     }
 
     return ast == nullptr ? nullptr : ast->Scope();
+}
+
+ArenaVector<ir::Expression *> CreateSignatureParameters(public_lib::Context *ctx, const checker::Signature *signature)
+{
+    using Kind = ir::ParameterExpression::Kind;
+    auto *allocator = ctx->Allocator();
+    ArenaVector<ir::Expression *> params(allocator->Adapter());
+    params.reserve(signature->ArgCount() + static_cast<size_t>(signature->HasRestParameter()));
+    auto append = [&](checker::Type *type, Kind kind) {
+        auto *annotation = ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator);
+        params.push_back(ctx->AllocNode<ir::ParameterExpression>(Gensym(ctx), annotation, kind, allocator));
+    };
+    for (auto *slot : signature->Params()) {
+        append(slot->TsType(), params.size() < signature->MinArgCount() ? Kind::REQUIRED : Kind::OPTIONAL);
+    }
+    if (signature->HasRestParameter()) {
+        append(signature->RestVar()->TsType(), Kind::REST);
+    }
+    return params;
 }
 
 ir::Identifier *Gensym(public_lib::Context *context)
@@ -323,7 +344,7 @@ ir::Identifier *CaptureLoweredInput(public_lib::Context *ctx, ir::Expression *in
     auto *allocator = ctx->allocator;
     auto *id = Gensym(ctx);
     id->SetTsType(input->TsType());
-    auto *declaration = ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET, id);
+    auto *declaration = ctx->AllocNode<ir::VariableDeclarator>(id);
     ArenaVector<ir::VariableDeclarator *> declarations(allocator->Adapter());
     declarations.push_back(declaration);
     statements.push_back(ctx->AllocNode<ir::VariableDeclaration>(

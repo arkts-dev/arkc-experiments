@@ -207,61 +207,61 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "type_a",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 12,
-                                    "program": "generic_typealias_7_neg.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 18,
-                                    "program": "generic_typealias_7_neg.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "generic_typealias_7_neg.ets"
                               },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "BuiltinType",
-                                    "name": "int",
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 19,
-                                        "program": "generic_typealias_7_neg.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 22,
-                                        "program": "generic_typealias_7_neg.ets"
-                                      }
-                                    }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 18,
-                                    "program": "generic_typealias_7_neg.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 23,
-                                    "program": "generic_typealias_7_neg.ets"
-                                  }
-                                }
-                              },
+                              "end": {
+                                "line": 18,
+                                "column": 10,
+                                "program": "generic_typealias_7_neg.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "type_a",
                               "loc": {
                                 "start": {
                                   "line": 18,
                                   "column": 12,
+                                  "program": "generic_typealias_7_neg.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 18,
+                                  "program": "generic_typealias_7_neg.ets"
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "BuiltinType",
+                                  "name": "int",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 19,
+                                      "program": "generic_typealias_7_neg.ets"
+                                    },
+                                    "end": {
+                                      "line": 18,
+                                      "column": 22,
+                                      "program": "generic_typealias_7_neg.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 18,
                                   "program": "generic_typealias_7_neg.ets"
                                 },
                                 "end": {
@@ -274,12 +274,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 9,
+                                "column": 12,
                                 "program": "generic_typealias_7_neg.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 10,
+                                "column": 23,
                                 "program": "generic_typealias_7_neg.ets"
                               }
                             }
@@ -390,7 +390,7 @@
             "program": "generic_typealias_7_neg.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "generic_typealias_7_neg.ets"
           }
@@ -403,7 +403,7 @@
           "program": "generic_typealias_7_neg.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "generic_typealias_7_neg.ets"
         }

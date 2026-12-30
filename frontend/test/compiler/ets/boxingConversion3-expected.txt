@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 21,
-                            "program": "boxingConversion3.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 24,
-                            "program": "boxingConversion3.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 16,
                           "column": 18,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 19,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 21,
                           "program": "boxingConversion3.ets"
                         },
                         "end": {
@@ -242,26 +242,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "short",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 25,
-                            "program": "boxingConversion3.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 30,
-                            "program": "boxingConversion3.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 22,
+                          "program": "boxingConversion3.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 23,
+                          "program": "boxingConversion3.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "short",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 25,
                           "program": "boxingConversion3.ets"
                         },
                         "end": {
@@ -526,24 +526,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Byte",
-                                "loc": {
-                                  "start": {
-                                    "line": 25,
-                                    "column": 12,
-                                    "program": "boxingConversion3.ets"
-                                  },
-                                  "end": {
-                                    "line": 25,
-                                    "column": 16,
-                                    "program": "boxingConversion3.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "boxingConversion3.ets"
                               },
+                              "end": {
+                                "line": 25,
+                                "column": 10,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Byte",
                               "loc": {
                                 "start": {
                                   "line": 25,
@@ -560,12 +560,12 @@
                             "loc": {
                               "start": {
                                 "line": 25,
-                                "column": 9,
+                                "column": 12,
                                 "program": "boxingConversion3.ets"
                               },
                               "end": {
                                 "line": 25,
-                                "column": 10,
+                                "column": 16,
                                 "program": "boxingConversion3.ets"
                               }
                             }
@@ -622,24 +622,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "b",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Short",
-                                "loc": {
-                                  "start": {
-                                    "line": 26,
-                                    "column": 12,
-                                    "program": "boxingConversion3.ets"
-                                  },
-                                  "end": {
-                                    "line": 26,
-                                    "column": 17,
-                                    "program": "boxingConversion3.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "boxingConversion3.ets"
                               },
+                              "end": {
+                                "line": 26,
+                                "column": 10,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Short",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -656,12 +656,12 @@
                             "loc": {
                               "start": {
                                 "line": 26,
-                                "column": 9,
+                                "column": 12,
                                 "program": "boxingConversion3.ets"
                               },
                               "end": {
                                 "line": 26,
-                                "column": 10,
+                                "column": 17,
                                 "program": "boxingConversion3.ets"
                               }
                             }
@@ -718,24 +718,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "c",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Char",
-                                "loc": {
-                                  "start": {
-                                    "line": 27,
-                                    "column": 12,
-                                    "program": "boxingConversion3.ets"
-                                  },
-                                  "end": {
-                                    "line": 27,
-                                    "column": 16,
-                                    "program": "boxingConversion3.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 9,
+                                "program": "boxingConversion3.ets"
                               },
+                              "end": {
+                                "line": 27,
+                                "column": 10,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Char",
                               "loc": {
                                 "start": {
                                   "line": 27,
@@ -752,12 +752,12 @@
                             "loc": {
                               "start": {
                                 "line": 27,
-                                "column": 9,
+                                "column": 12,
                                 "program": "boxingConversion3.ets"
                               },
                               "end": {
                                 "line": 27,
-                                "column": 10,
+                                "column": 16,
                                 "program": "boxingConversion3.ets"
                               }
                             }
@@ -1059,22 +1059,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "d",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 31,
-                                  "column": 12,
-                                  "program": "boxingConversion3.ets"
-                                },
-                                "end": {
-                                  "line": 31,
-                                  "column": 15,
-                                  "program": "boxingConversion3.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 31,
@@ -1084,6 +1068,22 @@
                               "end": {
                                 "line": 31,
                                 "column": 10,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 31,
+                                "column": 12,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 31,
+                                "column": 15,
                                 "program": "boxingConversion3.ets"
                               }
                             }
@@ -1174,22 +1174,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "e",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 32,
-                                  "column": 12,
-                                  "program": "boxingConversion3.ets"
-                                },
-                                "end": {
-                                  "line": 32,
-                                  "column": 18,
-                                  "program": "boxingConversion3.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 32,
@@ -1199,6 +1183,22 @@
                               "end": {
                                 "line": 32,
                                 "column": 10,
+                                "program": "boxingConversion3.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 12,
+                                "program": "boxingConversion3.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 18,
                                 "program": "boxingConversion3.ets"
                               }
                             }
@@ -1343,7 +1343,7 @@
             "program": "boxingConversion3.ets"
           },
           "end": {
-            "line": 1,
+            "line": 34,
             "column": 1,
             "program": "boxingConversion3.ets"
           }
@@ -1356,7 +1356,7 @@
           "program": "boxingConversion3.ets"
         },
         "end": {
-          "line": 1,
+          "line": 34,
           "column": 1,
           "program": "boxingConversion3.ets"
         }

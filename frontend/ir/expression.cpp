@@ -13,28 +13,12 @@
  * limitations under the License.
  */
 
+#include "es2panda.h"
 #include "ir/astNode.h"
 #include "expression.h"
 #include "ir/expressions/identifier.h"
-#include "typeNode.h"
 
 namespace ark::es2panda::ir {
-
-AnnotatedExpression::AnnotatedExpression(AnnotatedExpression const &other, ArenaAllocator *const allocator)
-    : Annotated<Expression>(static_cast<Annotated<Expression> const &>(other))
-{
-    if (auto *const annotation = other.TypeAnnotation(); annotation != nullptr) {
-        SetTsTypeAnnotation(annotation->Clone(allocator, this)->AsTypeNode());
-    }
-}
-
-void AnnotatedExpression::SetTypeAnnotation(TypeNode *typeAnnotation)
-{
-    this->SetTsTypeAnnotation(typeAnnotation);
-    if (typeAnnotation != nullptr) {
-        typeAnnotation->SetParent(this);
-    }
-}
 
 bool Expression::IsBrokenExpression() const noexcept
 {

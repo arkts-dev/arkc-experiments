@@ -183,26 +183,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "p",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 19,
-                            "column": 12,
-                            "program": "declare_class.d.ets"
-                          },
-                          "end": {
-                            "line": 19,
-                            "column": 18,
-                            "program": "declare_class.d.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 19,
                           "column": 9,
+                          "program": "declare_class.d.ets"
+                        },
+                        "end": {
+                          "line": 19,
+                          "column": 10,
+                          "program": "declare_class.d.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "string",
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 12,
                           "program": "declare_class.d.ets"
                         },
                         "end": {
@@ -335,26 +335,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "p",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "double",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 19,
-                            "program": "declare_class.d.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 25,
-                            "program": "declare_class.d.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 20,
                           "column": 16,
+                          "program": "declare_class.d.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 17,
+                          "program": "declare_class.d.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "double",
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 19,
                           "program": "declare_class.d.ets"
                         },
                         "end": {
@@ -439,7 +439,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "declare_class.d.ets"
           },
           "end": {
@@ -491,7 +491,7 @@
             "program": "declare_class.d.ets"
           },
           "end": {
-            "line": 1,
+            "line": 22,
             "column": 1,
             "program": "declare_class.d.ets"
           }
@@ -504,7 +504,7 @@
           "program": "declare_class.d.ets"
         },
         "end": {
-          "line": 1,
+          "line": 22,
           "column": 1,
           "program": "declare_class.d.ets"
         }

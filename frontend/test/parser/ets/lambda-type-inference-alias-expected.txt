@@ -27,26 +27,26 @@
             "name": {
               "type": "Identifier",
               "name": "x",
-              "typeAnnotation": {
-                "type": "BuiltinType",
-                "name": "int",
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 19,
-                    "program": "lambda-type-inference-alias.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 22,
-                    "program": "lambda-type-inference-alias.ets"
-                  }
-                }
-              },
               "loc": {
                 "start": {
                   "line": 16,
                   "column": 16,
+                  "program": "lambda-type-inference-alias.ets"
+                },
+                "end": {
+                  "line": 16,
+                  "column": 17,
+                  "program": "lambda-type-inference-alias.ets"
+                }
+              }
+            },
+            "typeAnnotation": {
+              "type": "BuiltinType",
+              "name": "int",
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 19,
                   "program": "lambda-type-inference-alias.ets"
                 },
                 "end": {
@@ -248,24 +248,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "callback",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "myfunc1",
-                          "loc": {
-                            "start": {
-                              "line": 19,
-                              "column": 24,
-                              "program": "lambda-type-inference-alias.ets"
-                            },
-                            "end": {
-                              "line": 19,
-                              "column": 31,
-                              "program": "lambda-type-inference-alias.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 14,
+                          "program": "lambda-type-inference-alias.ets"
                         },
+                        "end": {
+                          "line": 19,
+                          "column": 22,
+                          "program": "lambda-type-inference-alias.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "myfunc1",
                         "loc": {
                           "start": {
                             "line": 19,
@@ -282,7 +282,7 @@
                       "loc": {
                         "start": {
                           "line": 19,
-                          "column": 14,
+                          "column": 24,
                           "program": "lambda-type-inference-alias.ets"
                         },
                         "end": {
@@ -654,7 +654,7 @@
             "program": "lambda-type-inference-alias.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "lambda-type-inference-alias.ets"
           }
@@ -667,7 +667,7 @@
           "program": "lambda-type-inference-alias.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "lambda-type-inference-alias.ets"
         }

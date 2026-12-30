@@ -75,29 +75,29 @@
                     "name": {
                       "type": "Identifier",
                       "name": "callback",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "void",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 44,
-                              "program": "lambda-type-inference.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 48,
-                              "program": "lambda-type-inference.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 28,
+                          "program": "lambda-type-inference.ets"
                         },
+                        "end": {
+                          "line": 16,
+                          "column": 36,
+                          "program": "lambda-type-inference.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "void",
                         "loc": {
                           "start": {
                             "line": 16,
-                            "column": 38,
+                            "column": 44,
                             "program": "lambda-type-inference.ets"
                           },
                           "end": {
@@ -110,7 +110,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 28,
+                          "column": 38,
                           "program": "lambda-type-inference.ets"
                         },
                         "end": {
@@ -307,29 +307,29 @@
                     "name": {
                       "type": "Identifier",
                       "name": "callback",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "int",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 43,
-                              "program": "lambda-type-inference.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 46,
-                              "program": "lambda-type-inference.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 27,
+                          "program": "lambda-type-inference.ets"
                         },
+                        "end": {
+                          "line": 20,
+                          "column": 35,
+                          "program": "lambda-type-inference.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "int",
                         "loc": {
                           "start": {
                             "line": 20,
-                            "column": 37,
+                            "column": 43,
                             "program": "lambda-type-inference.ets"
                           },
                           "end": {
@@ -342,7 +342,7 @@
                       "loc": {
                         "start": {
                           "line": 20,
-                          "column": 27,
+                          "column": 37,
                           "program": "lambda-type-inference.ets"
                         },
                         "end": {
@@ -393,22 +393,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "x",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 12,
-                                  "program": "lambda-type-inference.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 15,
-                                  "program": "lambda-type-inference.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -418,6 +402,22 @@
                               "end": {
                                 "line": 21,
                                 "column": 10,
+                                "program": "lambda-type-inference.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 12,
+                                "program": "lambda-type-inference.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 15,
                                 "program": "lambda-type-inference.ets"
                               }
                             }
@@ -589,47 +589,47 @@
                     "name": {
                       "type": "Identifier",
                       "name": "callback",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "x",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "int",
-                                "loc": {
-                                  "start": {
-                                    "line": 24,
-                                    "column": 46,
-                                    "program": "lambda-type-inference.ets"
-                                  },
-                                  "end": {
-                                    "line": 24,
-                                    "column": 49,
-                                    "program": "lambda-type-inference.ets"
-                                  }
-                                }
-                              },
-                              "loc": {
-                                "start": {
-                                  "line": 24,
-                                  "column": 43,
-                                  "program": "lambda-type-inference.ets"
-                                },
-                                "end": {
-                                  "line": 24,
-                                  "column": 49,
-                                  "program": "lambda-type-inference.ets"
-                                }
-                              }
-                            },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 32,
+                          "program": "lambda-type-inference.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 40,
+                          "program": "lambda-type-inference.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "x",
                             "loc": {
                               "start": {
                                 "line": 24,
                                 "column": 43,
+                                "program": "lambda-type-inference.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 44,
+                                "program": "lambda-type-inference.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 46,
                                 "program": "lambda-type-inference.ets"
                               },
                               "end": {
@@ -639,46 +639,46 @@
                               }
                             }
                           },
-                          {
-                            "type": "ParameterExpression",
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 43,
+                              "program": "lambda-type-inference.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 49,
+                              "program": "lambda-type-inference.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "y",
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 51,
+                                "program": "lambda-type-inference.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 52,
+                                "program": "lambda-type-inference.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
                             "name": {
                               "type": "Identifier",
-                              "name": "y",
-                              "typeAnnotation": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "String",
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 54,
-                                      "program": "lambda-type-inference.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 60,
-                                      "program": "lambda-type-inference.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 24,
-                                    "column": 54,
-                                    "program": "lambda-type-inference.ets"
-                                  },
-                                  "end": {
-                                    "line": 24,
-                                    "column": 60,
-                                    "program": "lambda-type-inference.ets"
-                                  }
-                                }
-                              },
+                              "name": "String",
                               "loc": {
                                 "start": {
                                   "line": 24,
-                                  "column": 51,
+                                  "column": 54,
                                   "program": "lambda-type-inference.ets"
                                 },
                                 "end": {
@@ -691,7 +691,7 @@
                             "loc": {
                               "start": {
                                 "line": 24,
-                                "column": 51,
+                                "column": 54,
                                 "program": "lambda-type-inference.ets"
                               },
                               "end": {
@@ -700,28 +700,28 @@
                                 "program": "lambda-type-inference.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "boolean",
+                          },
                           "loc": {
                             "start": {
                               "line": 24,
-                              "column": 65,
+                              "column": 51,
                               "program": "lambda-type-inference.ets"
                             },
                             "end": {
                               "line": 24,
-                              "column": 72,
+                              "column": 60,
                               "program": "lambda-type-inference.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "boolean",
                         "loc": {
                           "start": {
                             "line": 24,
-                            "column": 42,
+                            "column": 65,
                             "program": "lambda-type-inference.ets"
                           },
                           "end": {
@@ -734,7 +734,7 @@
                       "loc": {
                         "start": {
                           "line": 24,
-                          "column": 32,
+                          "column": 42,
                           "program": "lambda-type-inference.ets"
                         },
                         "end": {
@@ -785,22 +785,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "x",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "boolean",
-                              "loc": {
-                                "start": {
-                                  "line": 25,
-                                  "column": 12,
-                                  "program": "lambda-type-inference.ets"
-                                },
-                                "end": {
-                                  "line": 25,
-                                  "column": 19,
-                                  "program": "lambda-type-inference.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 25,
@@ -810,6 +794,22 @@
                               "end": {
                                 "line": 25,
                                 "column": 10,
+                                "program": "lambda-type-inference.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "boolean",
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 12,
+                                "program": "lambda-type-inference.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 19,
                                 "program": "lambda-type-inference.ets"
                               }
                             }
@@ -2019,26 +2019,26 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "x",
-                                    "typeAnnotation": {
-                                      "type": "BuiltinType",
-                                      "name": "int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 43,
-                                          "column": 31,
-                                          "program": "lambda-type-inference.ets"
-                                        },
-                                        "end": {
-                                          "line": 43,
-                                          "column": 34,
-                                          "program": "lambda-type-inference.ets"
-                                        }
-                                      }
-                                    },
                                     "loc": {
                                       "start": {
                                         "line": 43,
                                         "column": 28,
+                                        "program": "lambda-type-inference.ets"
+                                      },
+                                      "end": {
+                                        "line": 43,
+                                        "column": 29,
+                                        "program": "lambda-type-inference.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "BuiltinType",
+                                    "name": "int",
+                                    "loc": {
+                                      "start": {
+                                        "line": 43,
+                                        "column": 31,
                                         "program": "lambda-type-inference.ets"
                                       },
                                       "end": {
@@ -2066,24 +2066,24 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "y",
-                                    "typeAnnotation": {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "String",
-                                        "loc": {
-                                          "start": {
-                                            "line": 43,
-                                            "column": 39,
-                                            "program": "lambda-type-inference.ets"
-                                          },
-                                          "end": {
-                                            "line": 43,
-                                            "column": 45,
-                                            "program": "lambda-type-inference.ets"
-                                          }
-                                        }
+                                    "loc": {
+                                      "start": {
+                                        "line": 43,
+                                        "column": 36,
+                                        "program": "lambda-type-inference.ets"
                                       },
+                                      "end": {
+                                        "line": 43,
+                                        "column": 37,
+                                        "program": "lambda-type-inference.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "String",
                                       "loc": {
                                         "start": {
                                           "line": 43,
@@ -2100,7 +2100,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 43,
-                                        "column": 36,
+                                        "column": 39,
                                         "program": "lambda-type-inference.ets"
                                       },
                                       "end": {
@@ -2629,7 +2629,7 @@
             "program": "lambda-type-inference.ets"
           },
           "end": {
-            "line": 1,
+            "line": 50,
             "column": 1,
             "program": "lambda-type-inference.ets"
           }
@@ -2642,7 +2642,7 @@
           "program": "lambda-type-inference.ets"
         },
         "end": {
-          "line": 1,
+          "line": 50,
           "column": 1,
           "program": "lambda-type-inference.ets"
         }

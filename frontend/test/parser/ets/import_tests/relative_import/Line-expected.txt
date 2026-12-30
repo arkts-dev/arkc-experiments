@@ -293,24 +293,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "start",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Point",
-                          "loc": {
-                            "start": {
-                              "line": 22,
-                              "column": 24,
-                              "program": "Line.ets"
-                            },
-                            "end": {
-                              "line": 22,
-                              "column": 29,
-                              "program": "Line.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 17,
+                          "program": "Line.ets"
                         },
+                        "end": {
+                          "line": 22,
+                          "column": 22,
+                          "program": "Line.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Point",
                         "loc": {
                           "start": {
                             "line": 22,
@@ -327,7 +327,7 @@
                       "loc": {
                         "start": {
                           "line": 22,
-                          "column": 17,
+                          "column": 24,
                           "program": "Line.ets"
                         },
                         "end": {
@@ -355,24 +355,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "end",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Point",
-                          "loc": {
-                            "start": {
-                              "line": 22,
-                              "column": 36,
-                              "program": "Line.ets"
-                            },
-                            "end": {
-                              "line": 22,
-                              "column": 41,
-                              "program": "Line.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 31,
+                          "program": "Line.ets"
                         },
+                        "end": {
+                          "line": 22,
+                          "column": 34,
+                          "program": "Line.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Point",
                         "loc": {
                           "start": {
                             "line": 22,
@@ -389,7 +389,7 @@
                       "loc": {
                         "start": {
                           "line": 22,
-                          "column": 31,
+                          "column": 36,
                           "program": "Line.ets"
                         },
                         "end": {
@@ -664,7 +664,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 26,
+            "column": 14,
             "program": "Line.ets"
           },
           "end": {
@@ -716,7 +716,7 @@
             "program": "Line.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "Line.ets"
           }
@@ -729,7 +729,7 @@
           "program": "Line.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "Line.ets"
         }

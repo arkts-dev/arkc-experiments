@@ -40,15 +40,12 @@ static ir::Statement *TransformInitializer(public_lib::Context *ctx, ir::Paramet
     auto *allocator = ctx->Allocator();
     auto *identifier = param->Ident();
     auto *initializer = param->Initializer();
-    auto *annotation = param->TypeAnnotation();
     auto *incoming = Gensym(ctx);
     incoming->SetRange(identifier->Range());
     // The local keeps the written name. Declaration output needs that name,
     // but no copy of the initializer that moves into the prologue.
     incoming->SetOriginalNode(identifier);
     param->SetIdent(incoming);
-    identifier->SetTypeAnnotation(nullptr);
-    incoming->SetTypeAnnotation(annotation);
     param->SetInitializer(nullptr);
     ES2PANDA_ASSERT(param->IsOptional());
 
@@ -58,7 +55,7 @@ static ir::Statement *TransformInitializer(public_lib::Context *ctx, ir::Paramet
     auto *providedValue = ctx->AllocNode<ir::Identifier>(incoming->Name(), allocator);
     auto *value = ctx->AllocNode<ir::ConditionalExpression>(test, providedValue, initializer);
     ArenaVector<ir::VariableDeclarator *> declarators(allocator->Adapter());
-    declarators.push_back(ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET, identifier, value));
+    declarators.push_back(ctx->AllocNode<ir::VariableDeclarator>(identifier, value));
     return ctx->AllocNode<ir::VariableDeclaration>(ir::VariableDeclaration::VariableDeclarationKind::LET, allocator,
                                                    std::move(declarators));
 }
@@ -84,6 +81,8 @@ static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunct
     auto const body = function->Body()->AsBlockStatement();
     auto &bodyStmt = body->StatementsForUpdates();
 
+    // The prologue evaluates the written defaults before the first body statement.
+    body->SetStart(params.front()->Start());
     bodyStmt.insert(bodyStmt.begin(), params.size(), nullptr);
 
     for (std::size_t dfltIdx = 0U; dfltIdx < params.size(); ++dfltIdx) {

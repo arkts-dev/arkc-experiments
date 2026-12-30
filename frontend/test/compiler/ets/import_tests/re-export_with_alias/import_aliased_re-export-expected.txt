@@ -482,24 +482,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "tmp_var",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "AliasedClass",
-                                "loc": {
-                                  "start": {
-                                    "line": 23,
-                                    "column": 18,
-                                    "program": "import_aliased_re-export.ets"
-                                  },
-                                  "end": {
-                                    "line": 23,
-                                    "column": 30,
-                                    "program": "import_aliased_re-export.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "import_aliased_re-export.ets"
                               },
+                              "end": {
+                                "line": 23,
+                                "column": 16,
+                                "program": "import_aliased_re-export.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "AliasedClass",
                               "loc": {
                                 "start": {
                                   "line": 23,
@@ -516,12 +516,12 @@
                             "loc": {
                               "start": {
                                 "line": 23,
-                                "column": 9,
+                                "column": 18,
                                 "program": "import_aliased_re-export.ets"
                               },
                               "end": {
                                 "line": 23,
-                                "column": 16,
+                                "column": 30,
                                 "program": "import_aliased_re-export.ets"
                               }
                             }
@@ -744,7 +744,7 @@
             "program": "import_aliased_re-export.ets"
           },
           "end": {
-            "line": 1,
+            "line": 26,
             "column": 1,
             "program": "import_aliased_re-export.ets"
           }
@@ -757,7 +757,7 @@
           "program": "import_aliased_re-export.ets"
         },
         "end": {
-          "line": 1,
+          "line": 26,
           "column": 1,
           "program": "import_aliased_re-export.ets"
         }

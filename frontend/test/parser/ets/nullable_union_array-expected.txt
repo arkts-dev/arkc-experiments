@@ -97,45 +97,45 @@
                           "id": {
                             "type": "Identifier",
                             "name": "values",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "UnionType",
-                                "types": [
-                                  {
-                                    "type": "BuiltinType",
-                                    "name": "string",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 18,
-                                        "program": "nullable_union_array.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 24,
-                                        "program": "nullable_union_array.ets"
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Int",
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 25,
-                                          "program": "nullable_union_array.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 28,
-                                          "program": "nullable_union_array.ets"
-                                        }
-                                      }
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "nullable_union_array.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 15,
+                                "program": "nullable_union_array.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "UnionType",
+                              "types": [
+                                {
+                                  "type": "BuiltinType",
+                                  "name": "string",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 18,
+                                      "program": "nullable_union_array.ets"
                                     },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 24,
+                                      "program": "nullable_union_array.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "TypeReference",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "Int",
                                     "loc": {
                                       "start": {
                                         "line": 17,
@@ -149,36 +149,35 @@
                                       }
                                     }
                                   },
-                                  {
-                                    "type": "NullType",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 29,
-                                        "program": "nullable_union_array.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 33,
-                                        "program": "nullable_union_array.ets"
-                                      }
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 25,
+                                      "program": "nullable_union_array.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 28,
+                                      "program": "nullable_union_array.ets"
                                     }
                                   }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 17,
-                                    "program": "nullable_union_array.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 33,
-                                    "program": "nullable_union_array.ets"
+                                },
+                                {
+                                  "type": "NullType",
+                                  "loc": {
+                                    "start": {
+                                      "line": 17,
+                                      "column": 29,
+                                      "program": "nullable_union_array.ets"
+                                    },
+                                    "end": {
+                                      "line": 17,
+                                      "column": 33,
+                                      "program": "nullable_union_array.ets"
+                                    }
                                   }
                                 }
-                              },
-                              "annotations": [],
+                              ],
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -187,20 +186,21 @@
                                 },
                                 "end": {
                                   "line": 17,
-                                  "column": 36,
+                                  "column": 33,
                                   "program": "nullable_union_array.ets"
                                 }
                               }
                             },
+                            "annotations": [],
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 9,
+                                "column": 17,
                                 "program": "nullable_union_array.ets"
                               },
                               "end": {
                                 "line": 17,
-                                "column": 15,
+                                "column": 36,
                                 "program": "nullable_union_array.ets"
                               }
                             }
@@ -424,7 +424,7 @@
             "program": "nullable_union_array.ets"
           },
           "end": {
-            "line": 1,
+            "line": 19,
             "column": 1,
             "program": "nullable_union_array.ets"
           }
@@ -437,7 +437,7 @@
           "program": "nullable_union_array.ets"
         },
         "end": {
-          "line": 1,
+          "line": 19,
           "column": 1,
           "program": "nullable_union_array.ets"
         }

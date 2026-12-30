@@ -97,54 +97,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "int",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 11,
-                                      "program": "ensureNotNullLocalNotNullable.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 14,
-                                      "program": "ensureNotNullLocalNotNullable.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "UndefinedType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 15,
-                                      "program": "ensureNotNullLocalNotNullable.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 24,
-                                      "program": "ensureNotNullLocalNotNullable.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 11,
-                                  "program": "ensureNotNullLocalNotNullable.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 24,
-                                  "program": "ensureNotNullLocalNotNullable.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -158,6 +110,54 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "BuiltinType",
+                                "name": "int",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 11,
+                                    "program": "ensureNotNullLocalNotNullable.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 14,
+                                    "program": "ensureNotNullLocalNotNullable.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "UndefinedType",
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 15,
+                                    "program": "ensureNotNullLocalNotNullable.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 24,
+                                    "program": "ensureNotNullLocalNotNullable.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 11,
+                                "program": "ensureNotNullLocalNotNullable.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 24,
+                                "program": "ensureNotNullLocalNotNullable.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -167,7 +167,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 8,
+                              "column": 24,
                               "program": "ensureNotNullLocalNotNullable.ets"
                             }
                           }
@@ -295,7 +295,7 @@
             "program": "ensureNotNullLocalNotNullable.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "ensureNotNullLocalNotNullable.ets"
           }
@@ -308,7 +308,7 @@
           "program": "ensureNotNullLocalNotNullable.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "ensureNotNullLocalNotNullable.ets"
         }

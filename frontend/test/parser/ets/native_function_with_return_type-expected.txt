@@ -302,7 +302,7 @@
             "program": "native_function_with_return_type.ets"
           },
           "end": {
-            "line": 1,
+            "line": 22,
             "column": 1,
             "program": "native_function_with_return_type.ets"
           }
@@ -315,7 +315,7 @@
           "program": "native_function_with_return_type.ets"
         },
         "end": {
-          "line": 1,
+          "line": 22,
           "column": 1,
           "program": "native_function_with_return_type.ets"
         }

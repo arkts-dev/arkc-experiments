@@ -240,14 +240,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 28,
+                "program": "generics_recursive.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 28,
+                "program": "generics_recursive.ets"
               }
             }
           }
@@ -255,7 +255,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 27,
+            "column": 7,
             "program": "generics_recursive.ets"
           },
           "end": {
@@ -503,45 +503,45 @@
                     "name": {
                       "type": "Identifier",
                       "name": "a",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "A",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 10,
-                              "program": "generics_recursive.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 11,
-                              "program": "generics_recursive.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 7,
+                          "program": "generics_recursive.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "TB",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 12,
-                                    "program": "generics_recursive.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 14,
-                                    "program": "generics_recursive.ets"
-                                  }
-                                }
-                              },
+                        "end": {
+                          "line": 20,
+                          "column": 8,
+                          "program": "generics_recursive.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "A",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 10,
+                            "program": "generics_recursive.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 11,
+                            "program": "generics_recursive.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "TB",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -554,25 +554,25 @@
                                   "program": "generics_recursive.ets"
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 11,
-                              "program": "generics_recursive.ets"
                             },
-                            "end": {
-                              "line": 20,
-                              "column": 15,
-                              "program": "generics_recursive.ets"
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 12,
+                                "program": "generics_recursive.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 14,
+                                "program": "generics_recursive.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 20,
-                            "column": 10,
+                            "column": 11,
                             "program": "generics_recursive.ets"
                           },
                           "end": {
@@ -585,7 +585,7 @@
                       "loc": {
                         "start": {
                           "line": 20,
-                          "column": 7,
+                          "column": 10,
                           "program": "generics_recursive.ets"
                         },
                         "end": {
@@ -838,14 +838,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 14,
+                "program": "generics_recursive.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 14,
+                "program": "generics_recursive.ets"
               }
             }
           }
@@ -853,7 +853,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 13,
+            "column": 7,
             "program": "generics_recursive.ets"
           },
           "end": {
@@ -1029,51 +1029,51 @@
                     "name": {
                       "type": "Identifier",
                       "name": "iter",
-                      "typeAnnotation": {
-                        "type": "UnionType",
-                        "types": [
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "ArrayLike",
-                              "loc": {
-                                "start": {
-                                  "line": 26,
-                                  "column": 23,
-                                  "program": "generics_recursive.ets"
-                                },
-                                "end": {
-                                  "line": 26,
-                                  "column": 32,
-                                  "program": "generics_recursive.ets"
-                                }
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 17,
+                          "program": "generics_recursive.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 21,
+                          "program": "generics_recursive.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "UnionType",
+                      "types": [
+                        {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "ArrayLike",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 23,
+                                "program": "generics_recursive.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 32,
+                                "program": "generics_recursive.ets"
                               }
-                            },
-                            "typeArguments": {
-                              "type": "TSTypeParameterInstantiation",
-                              "params": [
-                                {
-                                  "type": "Tuple",
-                                  "types": [
-                                    {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "K",
-                                        "loc": {
-                                          "start": {
-                                            "line": 26,
-                                            "column": 34,
-                                            "program": "generics_recursive.ets"
-                                          },
-                                          "end": {
-                                            "line": 26,
-                                            "column": 35,
-                                            "program": "generics_recursive.ets"
-                                          }
-                                        }
-                                      },
+                            }
+                          },
+                          "typeArguments": {
+                            "type": "TSTypeParameterInstantiation",
+                            "params": [
+                              {
+                                "type": "Tuple",
+                                "types": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "K",
                                       "loc": {
                                         "start": {
                                           "line": 26,
@@ -1087,24 +1087,24 @@
                                         }
                                       }
                                     },
-                                    {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "V",
-                                        "loc": {
-                                          "start": {
-                                            "line": 26,
-                                            "column": 37,
-                                            "program": "generics_recursive.ets"
-                                          },
-                                          "end": {
-                                            "line": 26,
-                                            "column": 38,
-                                            "program": "generics_recursive.ets"
-                                          }
-                                        }
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 34,
+                                        "program": "generics_recursive.ets"
                                       },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 35,
+                                        "program": "generics_recursive.ets"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "V",
                                       "loc": {
                                         "start": {
                                           "line": 26,
@@ -1117,39 +1117,39 @@
                                           "program": "generics_recursive.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 33,
-                                      "program": "generics_recursive.ets"
                                     },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 39,
-                                      "program": "generics_recursive.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 37,
+                                        "program": "generics_recursive.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 38,
+                                        "program": "generics_recursive.ets"
+                                      }
                                     }
                                   }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 26,
-                                  "column": 32,
-                                  "program": "generics_recursive.ets"
-                                },
-                                "end": {
-                                  "line": 26,
-                                  "column": 40,
-                                  "program": "generics_recursive.ets"
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 33,
+                                    "program": "generics_recursive.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 39,
+                                    "program": "generics_recursive.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 26,
-                                "column": 23,
+                                "column": 32,
                                 "program": "generics_recursive.ets"
                               },
                               "end": {
@@ -1159,48 +1159,48 @@
                               }
                             }
                           },
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Iterable",
-                              "loc": {
-                                "start": {
-                                  "line": 26,
-                                  "column": 43,
-                                  "program": "generics_recursive.ets"
-                                },
-                                "end": {
-                                  "line": 26,
-                                  "column": 51,
-                                  "program": "generics_recursive.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 23,
+                              "program": "generics_recursive.ets"
                             },
-                            "typeArguments": {
-                              "type": "TSTypeParameterInstantiation",
-                              "params": [
-                                {
-                                  "type": "Tuple",
-                                  "types": [
-                                    {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "K",
-                                        "loc": {
-                                          "start": {
-                                            "line": 26,
-                                            "column": 53,
-                                            "program": "generics_recursive.ets"
-                                          },
-                                          "end": {
-                                            "line": 26,
-                                            "column": 54,
-                                            "program": "generics_recursive.ets"
-                                          }
-                                        }
-                                      },
+                            "end": {
+                              "line": 26,
+                              "column": 40,
+                              "program": "generics_recursive.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Iterable",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 43,
+                                "program": "generics_recursive.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 51,
+                                "program": "generics_recursive.ets"
+                              }
+                            }
+                          },
+                          "typeArguments": {
+                            "type": "TSTypeParameterInstantiation",
+                            "params": [
+                              {
+                                "type": "Tuple",
+                                "types": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "K",
                                       "loc": {
                                         "start": {
                                           "line": 26,
@@ -1214,24 +1214,24 @@
                                         }
                                       }
                                     },
-                                    {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "V",
-                                        "loc": {
-                                          "start": {
-                                            "line": 26,
-                                            "column": 56,
-                                            "program": "generics_recursive.ets"
-                                          },
-                                          "end": {
-                                            "line": 26,
-                                            "column": 57,
-                                            "program": "generics_recursive.ets"
-                                          }
-                                        }
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 53,
+                                        "program": "generics_recursive.ets"
                                       },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 54,
+                                        "program": "generics_recursive.ets"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "V",
                                       "loc": {
                                         "start": {
                                           "line": 26,
@@ -1244,39 +1244,39 @@
                                           "program": "generics_recursive.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 52,
-                                      "program": "generics_recursive.ets"
                                     },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 58,
-                                      "program": "generics_recursive.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 56,
+                                        "program": "generics_recursive.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 57,
+                                        "program": "generics_recursive.ets"
+                                      }
                                     }
                                   }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 26,
-                                  "column": 51,
-                                  "program": "generics_recursive.ets"
-                                },
-                                "end": {
-                                  "line": 26,
-                                  "column": 59,
-                                  "program": "generics_recursive.ets"
+                                ],
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 52,
+                                    "program": "generics_recursive.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 58,
+                                    "program": "generics_recursive.ets"
+                                  }
                                 }
                               }
-                            },
+                            ],
                             "loc": {
                               "start": {
                                 "line": 26,
-                                "column": 43,
+                                "column": 51,
                                 "program": "generics_recursive.ets"
                               },
                               "end": {
@@ -1285,25 +1285,25 @@
                                 "program": "generics_recursive.ets"
                               }
                             }
-                          }
-                        ],
-                        "loc": {
-                          "start": {
-                            "line": 26,
-                            "column": 23,
-                            "program": "generics_recursive.ets"
                           },
-                          "end": {
-                            "line": 26,
-                            "column": 59,
-                            "program": "generics_recursive.ets"
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 43,
+                              "program": "generics_recursive.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 59,
+                              "program": "generics_recursive.ets"
+                            }
                           }
                         }
-                      },
+                      ],
                       "loc": {
                         "start": {
                           "line": 26,
-                          "column": 17,
+                          "column": 23,
                           "program": "generics_recursive.ets"
                         },
                         "end": {
@@ -1582,7 +1582,7 @@
         "loc": {
           "start": {
             "line": 25,
-            "column": 15,
+            "column": 7,
             "program": "generics_recursive.ets"
           },
           "end": {
@@ -1766,14 +1766,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 31,
+                "column": 13,
+                "program": "generics_recursive.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 31,
+                "column": 13,
+                "program": "generics_recursive.ets"
               }
             }
           }
@@ -1781,7 +1781,7 @@
         "loc": {
           "start": {
             "line": 31,
-            "column": 12,
+            "column": 7,
             "program": "generics_recursive.ets"
           },
           "end": {
@@ -2682,14 +2682,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 37,
+                "column": 17,
+                "program": "generics_recursive.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 37,
+                "column": 17,
+                "program": "generics_recursive.ets"
               }
             }
           }
@@ -2697,7 +2697,7 @@
         "loc": {
           "start": {
             "line": 37,
-            "column": 16,
+            "column": 7,
             "program": "generics_recursive.ets"
           },
           "end": {
@@ -3091,7 +3091,7 @@
             "program": "generics_recursive.ets"
           },
           "end": {
-            "line": 1,
+            "line": 45,
             "column": 1,
             "program": "generics_recursive.ets"
           }
@@ -3104,7 +3104,7 @@
           "program": "generics_recursive.ets"
         },
         "end": {
-          "line": 1,
+          "line": 45,
           "column": 1,
           "program": "generics_recursive.ets"
         }

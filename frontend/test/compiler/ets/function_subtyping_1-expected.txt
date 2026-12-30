@@ -114,14 +114,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "function_subtyping_1.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "function_subtyping_1.ets"
               }
             }
           }
@@ -129,7 +129,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "function_subtyping_1.ets"
           },
           "end": {
@@ -295,14 +295,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 17,
+                "column": 20,
+                "program": "function_subtyping_1.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 17,
+                "column": 20,
+                "program": "function_subtyping_1.ets"
               }
             }
           }
@@ -310,7 +310,7 @@
         "loc": {
           "start": {
             "line": 17,
-            "column": 19,
+            "column": 7,
             "program": "function_subtyping_1.ets"
           },
           "end": {
@@ -429,49 +429,49 @@
                           "id": {
                             "type": "Identifier",
                             "name": "x",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [
-                                {
-                                  "type": "ParameterExpression",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "function_subtyping_1.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 10,
+                                "program": "function_subtyping_1.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [
+                              {
+                                "type": "ParameterExpression",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "p",
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 13,
+                                      "program": "function_subtyping_1.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 14,
+                                      "program": "function_subtyping_1.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "TypeReference",
                                   "name": {
                                     "type": "Identifier",
-                                    "name": "p",
-                                    "typeAnnotation": {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "B",
-                                        "loc": {
-                                          "start": {
-                                            "line": 20,
-                                            "column": 16,
-                                            "program": "function_subtyping_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 20,
-                                            "column": 17,
-                                            "program": "function_subtyping_1.ets"
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 20,
-                                          "column": 16,
-                                          "program": "function_subtyping_1.ets"
-                                        },
-                                        "end": {
-                                          "line": 20,
-                                          "column": 17,
-                                          "program": "function_subtyping_1.ets"
-                                        }
-                                      }
-                                    },
+                                    "name": "B",
                                     "loc": {
                                       "start": {
                                         "line": 20,
-                                        "column": 13,
+                                        "column": 16,
                                         "program": "function_subtyping_1.ets"
                                       },
                                       "end": {
@@ -484,7 +484,7 @@
                                   "loc": {
                                     "start": {
                                       "line": 20,
-                                      "column": 13,
+                                      "column": 16,
                                       "program": "function_subtyping_1.ets"
                                     },
                                     "end": {
@@ -493,26 +493,26 @@
                                       "program": "function_subtyping_1.ets"
                                     }
                                   }
-                                }
-                              ],
-                              "returnType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 22,
-                                      "program": "function_subtyping_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 23,
-                                      "program": "function_subtyping_1.ets"
-                                    }
-                                  }
                                 },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 13,
+                                    "program": "function_subtyping_1.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 17,
+                                    "program": "function_subtyping_1.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "returnType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 20,
@@ -529,7 +529,7 @@
                               "loc": {
                                 "start": {
                                   "line": 20,
-                                  "column": 12,
+                                  "column": 22,
                                   "program": "function_subtyping_1.ets"
                                 },
                                 "end": {
@@ -542,12 +542,12 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 9,
+                                "column": 12,
                                 "program": "function_subtyping_1.ets"
                               },
                               "end": {
                                 "line": 20,
-                                "column": 10,
+                                "column": 23,
                                 "program": "function_subtyping_1.ets"
                               }
                             }
@@ -566,24 +566,24 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "p",
-                                    "typeAnnotation": {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "A",
-                                        "loc": {
-                                          "start": {
-                                            "line": 20,
-                                            "column": 30,
-                                            "program": "function_subtyping_1.ets"
-                                          },
-                                          "end": {
-                                            "line": 20,
-                                            "column": 31,
-                                            "program": "function_subtyping_1.ets"
-                                          }
-                                        }
+                                    "loc": {
+                                      "start": {
+                                        "line": 20,
+                                        "column": 27,
+                                        "program": "function_subtyping_1.ets"
                                       },
+                                      "end": {
+                                        "line": 20,
+                                        "column": 28,
+                                        "program": "function_subtyping_1.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "A",
                                       "loc": {
                                         "start": {
                                           "line": 20,
@@ -600,7 +600,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 20,
-                                        "column": 27,
+                                        "column": 30,
                                         "program": "function_subtyping_1.ets"
                                       },
                                       "end": {
@@ -850,8 +850,8 @@
             "program": "function_subtyping_1.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 21,
+            "column": 2,
             "program": "function_subtyping_1.ets"
           }
         }
@@ -863,8 +863,8 @@
           "program": "function_subtyping_1.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 21,
+          "column": 2,
           "program": "function_subtyping_1.ets"
         }
       }

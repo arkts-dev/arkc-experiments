@@ -114,14 +114,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "lambda_cast_infer_type_narrowing.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "lambda_cast_infer_type_narrowing.ets"
               }
             }
           }
@@ -129,7 +129,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "lambda_cast_infer_type_narrowing.ets"
           },
           "end": {
@@ -291,24 +291,24 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "a",
-                                      "typeAnnotation": {
-                                        "type": "TypeReference",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "A",
-                                          "loc": {
-                                            "start": {
-                                              "line": 22,
-                                              "column": 22,
-                                              "program": "lambda_cast_infer_type_narrowing.ets"
-                                            },
-                                            "end": {
-                                              "line": 22,
-                                              "column": 23,
-                                              "program": "lambda_cast_infer_type_narrowing.ets"
-                                            }
-                                          }
+                                      "loc": {
+                                        "start": {
+                                          "line": 22,
+                                          "column": 18,
+                                          "program": "lambda_cast_infer_type_narrowing.ets"
                                         },
+                                        "end": {
+                                          "line": 22,
+                                          "column": 19,
+                                          "program": "lambda_cast_infer_type_narrowing.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "A",
                                         "loc": {
                                           "start": {
                                             "line": 22,
@@ -325,7 +325,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 22,
-                                          "column": 18,
+                                          "column": 22,
                                           "program": "lambda_cast_infer_type_narrowing.ets"
                                         },
                                         "end": {
@@ -462,24 +462,24 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "b",
-                                    "typeAnnotation": {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "B",
-                                        "loc": {
-                                          "start": {
-                                            "line": 22,
-                                            "column": 55,
-                                            "program": "lambda_cast_infer_type_narrowing.ets"
-                                          },
-                                          "end": {
-                                            "line": 22,
-                                            "column": 56,
-                                            "program": "lambda_cast_infer_type_narrowing.ets"
-                                          }
-                                        }
+                                    "loc": {
+                                      "start": {
+                                        "line": 22,
+                                        "column": 51,
+                                        "program": "lambda_cast_infer_type_narrowing.ets"
                                       },
+                                      "end": {
+                                        "line": 22,
+                                        "column": 52,
+                                        "program": "lambda_cast_infer_type_narrowing.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "B",
                                       "loc": {
                                         "start": {
                                           "line": 22,
@@ -496,7 +496,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 22,
-                                        "column": 51,
+                                        "column": 55,
                                         "program": "lambda_cast_infer_type_narrowing.ets"
                                       },
                                       "end": {
@@ -613,49 +613,49 @@
                           "id": {
                             "type": "Identifier",
                             "name": "expected",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [
-                                {
-                                  "type": "ParameterExpression",
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 13,
+                                "program": "lambda_cast_infer_type_narrowing.ets"
+                              },
+                              "end": {
+                                "line": 23,
+                                "column": 21,
+                                "program": "lambda_cast_infer_type_narrowing.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [
+                              {
+                                "type": "ParameterExpression",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "a",
+                                  "loc": {
+                                    "start": {
+                                      "line": 23,
+                                      "column": 25,
+                                      "program": "lambda_cast_infer_type_narrowing.ets"
+                                    },
+                                    "end": {
+                                      "line": 23,
+                                      "column": 26,
+                                      "program": "lambda_cast_infer_type_narrowing.ets"
+                                    }
+                                  }
+                                },
+                                "typeAnnotation": {
+                                  "type": "TypeReference",
                                   "name": {
                                     "type": "Identifier",
-                                    "name": "a",
-                                    "typeAnnotation": {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "B",
-                                        "loc": {
-                                          "start": {
-                                            "line": 23,
-                                            "column": 29,
-                                            "program": "lambda_cast_infer_type_narrowing.ets"
-                                          },
-                                          "end": {
-                                            "line": 23,
-                                            "column": 30,
-                                            "program": "lambda_cast_infer_type_narrowing.ets"
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 23,
-                                          "column": 29,
-                                          "program": "lambda_cast_infer_type_narrowing.ets"
-                                        },
-                                        "end": {
-                                          "line": 23,
-                                          "column": 30,
-                                          "program": "lambda_cast_infer_type_narrowing.ets"
-                                        }
-                                      }
-                                    },
+                                    "name": "B",
                                     "loc": {
                                       "start": {
                                         "line": 23,
-                                        "column": 25,
+                                        "column": 29,
                                         "program": "lambda_cast_infer_type_narrowing.ets"
                                       },
                                       "end": {
@@ -668,7 +668,7 @@
                                   "loc": {
                                     "start": {
                                       "line": 23,
-                                      "column": 25,
+                                      "column": 29,
                                       "program": "lambda_cast_infer_type_narrowing.ets"
                                     },
                                     "end": {
@@ -677,26 +677,26 @@
                                       "program": "lambda_cast_infer_type_narrowing.ets"
                                     }
                                   }
-                                }
-                              ],
-                              "returnType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "A",
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 35,
-                                      "program": "lambda_cast_infer_type_narrowing.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 36,
-                                      "program": "lambda_cast_infer_type_narrowing.ets"
-                                    }
-                                  }
                                 },
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 25,
+                                    "program": "lambda_cast_infer_type_narrowing.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 30,
+                                    "program": "lambda_cast_infer_type_narrowing.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "returnType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "A",
                                 "loc": {
                                   "start": {
                                     "line": 23,
@@ -713,7 +713,7 @@
                               "loc": {
                                 "start": {
                                   "line": 23,
-                                  "column": 24,
+                                  "column": 35,
                                   "program": "lambda_cast_infer_type_narrowing.ets"
                                 },
                                 "end": {
@@ -726,12 +726,12 @@
                             "loc": {
                               "start": {
                                 "line": 23,
-                                "column": 13,
+                                "column": 24,
                                 "program": "lambda_cast_infer_type_narrowing.ets"
                               },
                               "end": {
                                 "line": 23,
-                                "column": 21,
+                                "column": 36,
                                 "program": "lambda_cast_infer_type_narrowing.ets"
                               }
                             }
@@ -925,14 +925,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 20,
+                "program": "lambda_cast_infer_type_narrowing.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 20,
+                "program": "lambda_cast_infer_type_narrowing.ets"
               }
             }
           }
@@ -940,7 +940,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 19,
+            "column": 7,
             "program": "lambda_cast_infer_type_narrowing.ets"
           },
           "end": {
@@ -992,7 +992,7 @@
             "program": "lambda_cast_infer_type_narrowing.ets"
           },
           "end": {
-            "line": 1,
+            "line": 26,
             "column": 1,
             "program": "lambda_cast_infer_type_narrowing.ets"
           }
@@ -1005,7 +1005,7 @@
           "program": "lambda_cast_infer_type_narrowing.ets"
         },
         "end": {
-          "line": 1,
+          "line": 26,
           "column": 1,
           "program": "lambda_cast_infer_type_narrowing.ets"
         }

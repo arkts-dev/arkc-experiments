@@ -44,7 +44,6 @@
 #include "ir/base/property.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/scriptFunctionSignature.h"
-#include "ir/base/spreadElement.h"
 #include "ir/ets/genericInstantiatedNode.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
@@ -401,19 +400,9 @@ static varbinder::Variable *AppendParameter(varbinder::Binder *binder, ArenaVect
     auto *allocator = binder->Allocator();
     auto *annotation = allocator->New<ir::OpaqueTypeNode>(type, allocator);
     auto *id = allocator->New<ir::Identifier>(name, allocator);
-    ir::ParameterExpression *param;
-    if (rest) {
-        auto *spread = util::NodeAllocator::ForceSetParent<ir::SpreadElement>(allocator, ir::AstNodeType::REST_ELEMENT,
-                                                                              allocator, id);
-        annotation->SetParent(spread);
-        spread->SetTypeAnnotation(annotation);
-        spread->SetTsType(type);
-        param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, spread, false, allocator);
-    } else {
-        annotation->SetParent(id);
-        id->SetTsTypeAnnotation(annotation);
-        param = util::NodeAllocator::ForceSetParent<ir::ParameterExpression>(allocator, id, false, allocator);
-    }
+    using Kind = ir::ParameterExpression::Kind;
+    auto *param =
+        allocator->New<ir::ParameterExpression>(id, annotation, rest ? Kind::REST : Kind::REQUIRED, allocator);
     parameters.push_back(param);
     return InitNewParameterVariable(binder, param, type);
 }
@@ -438,26 +427,20 @@ static ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir
     }
 
     for (auto *oldParam : lambda->Function()->Params()) {
-        auto *oldParamType = oldParam->AsParameterExpression()->Ident()->TsType();
-        auto *newParamType = oldParamType->Substitute(checker->Relation(), substitution);
-        auto *newParam = oldParam->AsParameterExpression()->Clone(allocator, nullptr);
+        auto *source = oldParam->AsParameterExpression();
+        auto *type = source->Ident()->TsType()->Substitute(checker->Relation(), substitution);
+        if (source->IsOptional()) {
+            type = checker::CreateUnionType(checker, {type, checker->GlobalUndefinedType()});
+        }
+        // The implementation receives undefined for each omitted argument.
+        ES2PANDA_ASSERT(source->Initializer() == nullptr);
+        auto *variable = AppendParameter(varBinder, resParams, source->Name(), type, source->IsRestParameter());
+        auto *newParam = resParams.back()->AsParameterExpression();
         ES2PANDA_ASSERT(newParam != nullptr);
-
-        if (newParam->IsOptional()) {
-            newParam->SetOptional(false);
-            newParamType = checker::CreateUnionType(checker, {newParamType, checker->GlobalUndefinedType()});
-        }
-
-        newParam->SetTypeAnnotation(allocator->New<ir::OpaqueTypeNode>(newParamType, allocator));
-        auto *var = InitNewParameterVariable(varBinder, newParam, newParamType);
-        if (newParam->IsRestParameter()) {
-            newParam->TypeAnnotation()->SetParent(newParam->Spread());
-            newParam->Spread()->SetTsType(newParamType);
-        } else {
-            newParam->TypeAnnotation()->SetParent(newParam->Ident());
-        }
-        resParams.push_back(newParam);
-        varMap[oldParam->AsParameterExpression()->Variable()] = var;
+        newParam->SetRange(source->Range());
+        newParam->Ident()->SetRange(source->Ident()->Range());
+        newParam->SetAnnotations(source->Annotations());
+        varMap[source->Variable()] = variable;
     }
 
     return {std::move(resParams), std::move(varMap)};
@@ -509,8 +492,10 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::Checker *checker
                 node->AsScriptFunction()->Signature()->Substitute(checker->Relation(), &substitution));
         }
         if (node->IsVariableDeclarator()) {
-            auto *id = node->AsVariableDeclarator()->Id();
-            id->Variable()->SetTsType(id->Variable()->TsType()->Substitute(checker->Relation(), &substitution));
+            node->AsVariableDeclarator()->ForEachBinding([&](ir::Identifier *id) {
+                auto *variable = id->Variable();
+                variable->SetTsType(variable->TsType()->Substitute(checker->Relation(), &substitution));
+            });
         }
         if (node->IsReturnStatement()) {
             auto *statement = node->AsReturnStatement();
@@ -537,6 +522,7 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     auto modifierFlags = ir::ModifierFlags::PUBLIC | isStatic | cmInfo->auxModifierFlags;
 
     auto *calleeNameId = allocator->New<ir::Identifier>(cmInfo->calleeName, allocator);
+    calleeNameId->SetRange({func->Start(), func->Start()});
     func->SetIdent(calleeNameId);
     calleeNameId->SetParent(func);
 
@@ -544,6 +530,8 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     auto *funcExpr = util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(allocator, func);
     auto *method = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
         allocator, ir::MethodDefinitionKind::METHOD, calleeNameClone, funcExpr, modifierFlags, allocator, false);
+    funcExpr->SetRange(func->Range());
+    method->SetRange(func->Range());
     if (info->calleeClass != nullptr) {
         info->calleeClass->Definition()->EmplaceBody(method);
     } else {
@@ -633,6 +621,7 @@ static ir::MethodDefinition *CreateCalleeMethod(public_lib::Context *ctx, ir::Ar
              ir::FunctionSignature(newTypeParams, std::move(params), returnTypeAnnotation,
                                    arrowSignature->IsExtensionFunction()),
              ir::ScriptFunctionFlags::METHOD | cmInfo->auxFunctionFlags, modifierFlags});
+    func->SetRange(lambda->Range());
     auto *funcScope = cmInfo->body == nullptr ? allocator->New<varbinder::FunctionScope>(allocator, paramScope)
                                               : cmInfo->body->Scope()->AsFunctionScope();
     ES2PANDA_ASSERT(funcScope);
@@ -757,8 +746,10 @@ static ir::ScriptFunction *CreateLambdaClassInvokeMethod(public_lib::Context *ct
     ArenaVector<ir::Expression *> params(allocator->Adapter());
     auto parameter = [&](checker::Type *type) {
         auto name = GenName(ctx).View();
-        auto *id = ctx->AllocNode<ir::Identifier>(name, ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator), allocator);
-        params.push_back(ctx->AllocNode<ir::ParameterExpression>(id, false, allocator));
+        auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
+        auto *annotation = ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator);
+        params.push_back(ctx->AllocNode<ir::ParameterExpression>(id, annotation,
+                                                                 ir::ParameterExpression::Kind::REQUIRED, allocator));
     };
     auto const arity = signature->InvocationArity();
     bool const packed = arity >= checker::GlobalTypesHolder::FUNCTION_N_ARITY;
@@ -803,10 +794,10 @@ static UnsafeCallMembers AddUnsafeCall(public_lib::Context *ctx, ir::ClassDefini
     }
     auto *any = checker->GlobalAnyType();
     auto *name = ctx->AllocNode<ir::Identifier>("args", allocator);
-    auto *rest = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, name);
-    rest->SetTypeAnnotation(ctx->AllocNode<ir::OpaqueTypeNode>(checker->CreateArrayType(any), allocator));
+    auto *array = ctx->AllocNode<ir::OpaqueTypeNode>(checker->CreateArrayType(any), allocator);
     ArenaVector<ir::Expression *> params(allocator->Adapter());
-    params.push_back(ctx->AllocNode<ir::ParameterExpression>(rest, false, allocator));
+    params.push_back(
+        ctx->AllocNode<ir::ParameterExpression>(name, array, ir::ParameterExpression::Kind::REST, allocator));
     auto *result = ctx->AllocNode<ir::OpaqueTypeNode>(any, allocator);
     methods.call =
         AddClosureMethod(ctx, definition, "unsafeCall", ir::FunctionSignature(nullptr, std::move(params), result),
@@ -1049,6 +1040,9 @@ static bool DeclaredBeforeCapture(varbinder::Variable const *binding, ir::Script
         return scope == enclosing->Scope()->ParamScope();
     }
     auto *id = decl->Node();
+    if (id != nullptr && id->Parent() != nullptr && id->Parent()->IsDestructuring()) {
+        id = id->Parent();
+    }
     auto *var = id == nullptr ? nullptr : id->Parent();
     if (!decl->IsLetOrConstDecl() || var == nullptr || !var->IsVariableDeclarator() ||
         var->AsVariableDeclarator()->Id() != id) {

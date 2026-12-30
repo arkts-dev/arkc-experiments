@@ -130,7 +130,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 12,
+            "column": 7,
             "program": "new_expressions.ets"
           },
           "end": {
@@ -399,7 +399,7 @@
             "program": "new_expressions.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "new_expressions.ets"
           }
@@ -412,7 +412,7 @@
           "program": "new_expressions.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "new_expressions.ets"
         }

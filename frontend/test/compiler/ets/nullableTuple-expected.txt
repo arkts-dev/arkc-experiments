@@ -271,24 +271,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "x",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "TNumberStringPair",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 11,
-                                    "program": "nullableTuple.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 28,
-                                    "program": "nullableTuple.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 8,
+                                "program": "nullableTuple.ets"
                               },
+                              "end": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "nullableTuple.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "TNumberStringPair",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -305,12 +305,12 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 8,
+                                "column": 11,
                                 "program": "nullableTuple.ets"
                               },
                               "end": {
                                 "line": 20,
-                                "column": 9,
+                                "column": 28,
                                 "program": "nullableTuple.ets"
                               }
                             }
@@ -400,24 +400,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "y",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "TTupleUnion",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 11,
-                                    "program": "nullableTuple.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 22,
-                                    "program": "nullableTuple.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 8,
+                                "program": "nullableTuple.ets"
                               },
+                              "end": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "nullableTuple.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "TTupleUnion",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -434,12 +434,12 @@
                             "loc": {
                               "start": {
                                 "line": 21,
-                                "column": 8,
+                                "column": 11,
                                 "program": "nullableTuple.ets"
                               },
                               "end": {
                                 "line": 21,
-                                "column": 9,
+                                "column": 22,
                                 "program": "nullableTuple.ets"
                               }
                             }
@@ -697,7 +697,7 @@
             "program": "nullableTuple.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "nullableTuple.ets"
           }
@@ -710,7 +710,7 @@
           "program": "nullableTuple.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "nullableTuple.ets"
         }

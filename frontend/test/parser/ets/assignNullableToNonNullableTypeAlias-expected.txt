@@ -114,14 +114,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "assignNullableToNonNullableTypeAlias.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "assignNullableToNonNullableTypeAlias.ets"
               }
             }
           }
@@ -129,7 +129,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "assignNullableToNonNullableTypeAlias.ets"
           },
           "end": {
@@ -342,24 +342,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "x",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Object",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 13,
-                                    "program": "assignNullableToNonNullableTypeAlias.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 19,
-                                    "program": "assignNullableToNonNullableTypeAlias.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "assignNullableToNonNullableTypeAlias.ets"
                               },
+                              "end": {
+                                "line": 21,
+                                "column": 10,
+                                "program": "assignNullableToNonNullableTypeAlias.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Object",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -376,12 +376,12 @@
                             "loc": {
                               "start": {
                                 "line": 21,
-                                "column": 9,
+                                "column": 13,
                                 "program": "assignNullableToNonNullableTypeAlias.ets"
                               },
                               "end": {
                                 "line": 21,
-                                "column": 10,
+                                "column": 19,
                                 "program": "assignNullableToNonNullableTypeAlias.ets"
                               }
                             }
@@ -395,7 +395,7 @@
                             },
                             "end": {
                               "line": 21,
-                              "column": 10,
+                              "column": 19,
                               "program": "assignNullableToNonNullableTypeAlias.ets"
                             }
                           }
@@ -423,24 +423,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "an",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "AN",
-                                "loc": {
-                                  "start": {
-                                    "line": 22,
-                                    "column": 14,
-                                    "program": "assignNullableToNonNullableTypeAlias.ets"
-                                  },
-                                  "end": {
-                                    "line": 22,
-                                    "column": 16,
-                                    "program": "assignNullableToNonNullableTypeAlias.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 9,
+                                "program": "assignNullableToNonNullableTypeAlias.ets"
                               },
+                              "end": {
+                                "line": 22,
+                                "column": 11,
+                                "program": "assignNullableToNonNullableTypeAlias.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "AN",
                               "loc": {
                                 "start": {
                                   "line": 22,
@@ -457,12 +457,12 @@
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 9,
+                                "column": 14,
                                 "program": "assignNullableToNonNullableTypeAlias.ets"
                               },
                               "end": {
                                 "line": 22,
-                                "column": 11,
+                                "column": 16,
                                 "program": "assignNullableToNonNullableTypeAlias.ets"
                               }
                             }
@@ -667,7 +667,7 @@
             "program": "assignNullableToNonNullableTypeAlias.ets"
           },
           "end": {
-            "line": 1,
+            "line": 26,
             "column": 1,
             "program": "assignNullableToNonNullableTypeAlias.ets"
           }
@@ -680,7 +680,7 @@
           "program": "assignNullableToNonNullableTypeAlias.ets"
         },
         "end": {
-          "line": 1,
+          "line": 26,
           "column": 1,
           "program": "assignNullableToNonNullableTypeAlias.ets"
         }

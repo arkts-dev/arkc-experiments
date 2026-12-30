@@ -306,24 +306,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "foo",
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 17,
-                              "program": "this_callee.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 20,
-                              "program": "this_callee.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 21,
+                          "column": 14,
+                          "program": "this_callee.ets"
                         },
+                        "end": {
+                          "line": 21,
+                          "column": 15,
+                          "program": "this_callee.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "foo",
                         "loc": {
                           "start": {
                             "line": 21,
@@ -340,7 +340,7 @@
                       "loc": {
                         "start": {
                           "line": 21,
-                          "column": 14,
+                          "column": 17,
                           "program": "this_callee.ets"
                         },
                         "end": {
@@ -782,24 +782,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "foo",
-                          "loc": {
-                            "start": {
-                              "line": 29,
-                              "column": 18,
-                              "program": "this_callee.ets"
-                            },
-                            "end": {
-                              "line": 29,
-                              "column": 21,
-                              "program": "this_callee.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 15,
+                          "program": "this_callee.ets"
                         },
+                        "end": {
+                          "line": 29,
+                          "column": 16,
+                          "program": "this_callee.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "foo",
                         "loc": {
                           "start": {
                             "line": 29,
@@ -816,7 +816,7 @@
                       "loc": {
                         "start": {
                           "line": 29,
-                          "column": 15,
+                          "column": 18,
                           "program": "this_callee.ets"
                         },
                         "end": {
@@ -844,26 +844,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "y",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 29,
-                            "column": 26,
-                            "program": "this_callee.ets"
-                          },
-                          "end": {
-                            "line": 29,
-                            "column": 29,
-                            "program": "this_callee.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 29,
                           "column": 23,
+                          "program": "this_callee.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 24,
+                          "program": "this_callee.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 26,
                           "program": "this_callee.ets"
                         },
                         "end": {
@@ -1097,14 +1097,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 12,
+                "program": "this_callee.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 12,
+                "program": "this_callee.ets"
               }
             }
           }
@@ -1112,7 +1112,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 11,
+            "column": 7,
             "program": "this_callee.ets"
           },
           "end": {
@@ -1164,7 +1164,7 @@
             "program": "this_callee.ets"
           },
           "end": {
-            "line": 1,
+            "line": 33,
             "column": 1,
             "program": "this_callee.ets"
           }
@@ -1177,7 +1177,7 @@
           "program": "this_callee.ets"
         },
         "end": {
-          "line": 1,
+          "line": 33,
           "column": 1,
           "program": "this_callee.ets"
         }

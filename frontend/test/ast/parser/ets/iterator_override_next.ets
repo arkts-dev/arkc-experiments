@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-class CLterator implements Iterator <string> /* @@ label */{
+class /* @@ label */CLterator implements Iterator <string> {
     next(): Iterator<string> {}
 }
 

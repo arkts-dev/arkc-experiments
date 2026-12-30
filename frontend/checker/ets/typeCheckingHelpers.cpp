@@ -189,15 +189,18 @@ static Type *GetTypeFromVarLikeVariableDeclaration(Checker *checker, varbinder::
     }
 
     auto *declNode = var->Declaration()->Node();
-    if (declNode->IsIdentifier() || declNode->IsDestructuring()) {
+    auto name = var->Declaration()->Name();
+    if (declNode->IsIdentifier()) {
+        auto *origin = declNode->OriginalNode();
+        if (origin != nullptr && origin->IsIdentifier()) {
+            name = origin->AsIdentifier()->Name();
+        }
         declNode = declNode->Parent();
     }
-    TypeStackElement tse(
-        checker, var->Declaration(),
-        // OHOS CC thinks initializer lists are statement blocks...
-        // CC-OFFNXT(G.FMT.03-CPP) project code style
-        {{diagnostic::CIRCULAR_DEPENDENCY, util::DiagnosticMessageParams {var->Declaration()->Name()}}},
-        declNode->Start());
+    if (declNode->IsDestructuring()) {
+        declNode = declNode->Parent();
+    }
+    TypeStackElement tse(checker, var->Declaration(), {{diagnostic::CIRCULAR_DEPENDENCY, {name}}}, declNode->Start());
     if (tse.HasTypeError()) {
         var->SetTsType(checker->GlobalTypeError());
         return checker->GlobalTypeError();

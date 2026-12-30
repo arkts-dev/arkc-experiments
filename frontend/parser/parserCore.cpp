@@ -194,6 +194,7 @@ void Parser::CreateImplicitConstructor(ArenaVector<ir::AstNode *> &properties, i
     ES2PANDA_ASSERT(ctor != nullptr);
 
     const lexer::SourceRange range(startLoc, startLoc);
+    ctor->SetRange(range);
     ctor->IterateRecursively([&range](ir::AstNode *node) { node->SetRange(range); });
     properties.push_back(ctor);
 }
@@ -252,7 +253,7 @@ ArenaVector<ir::Expression *> Parser::ParseFunctionParams()
         }
         auto *param = parameter->IsParameterExpression() ? parameter->AsParameterExpression() : nullptr;
         const bool optional = param != nullptr && param->IsOptional();
-        if (seenOptional && !optional && (param == nullptr || param->RestParameter() == nullptr)) {
+        if (seenOptional && !optional && (param == nullptr || !param->IsRestParameter())) {
             LogError(diagnostic::REQUIRED_PARAMETER_AFTER_OPTIONAL, {}, parameter->Start());
         }
 

@@ -182,7 +182,7 @@
             "program": "check_exported_3.ets"
           },
           "end": {
-            "line": 1,
+            "line": 19,
             "column": 1,
             "program": "check_exported_3.ets"
           }
@@ -195,7 +195,7 @@
           "program": "check_exported_3.ets"
         },
         "end": {
-          "line": 1,
+          "line": 19,
           "column": 1,
           "program": "check_exported_3.ets"
         }

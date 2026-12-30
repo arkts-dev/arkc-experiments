@@ -72,43 +72,28 @@
                 "params": [
                   {
                     "type": "ParameterExpression",
-                    "rest parameter": {
-                      "type": "RestElement",
-                      "argument": {
-                        "type": "Identifier",
-                        "name": "n",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 17,
-                            "program": "functions_with_ambiguous_rest_parameter.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 18,
-                            "program": "functions_with_ambiguous_rest_parameter.ets"
-                          }
-                        }
-                      },
-                      "typeAnnotation": {
-                        "type": "TSArrayType",
-                        "elementType": {
-                          "type": "BuiltinType",
-                          "name": "number",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 20,
-                              "program": "functions_with_ambiguous_rest_parameter.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 26,
-                              "program": "functions_with_ambiguous_rest_parameter.ets"
-                            }
-                          }
+                    "name": {
+                      "type": "Identifier",
+                      "name": "n",
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 17,
+                          "program": "functions_with_ambiguous_rest_parameter.ets"
                         },
-                        "annotations": [],
+                        "end": {
+                          "line": 16,
+                          "column": 18,
+                          "program": "functions_with_ambiguous_rest_parameter.ets"
+                        }
+                      }
+                    },
+                    "rest": true,
+                    "typeAnnotation": {
+                      "type": "TSArrayType",
+                      "elementType": {
+                        "type": "BuiltinType",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -117,15 +102,16 @@
                           },
                           "end": {
                             "line": 16,
-                            "column": 28,
+                            "column": 26,
                             "program": "functions_with_ambiguous_rest_parameter.ets"
                           }
                         }
                       },
+                      "annotations": [],
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 14,
+                          "column": 20,
                           "program": "functions_with_ambiguous_rest_parameter.ets"
                         },
                         "end": {
@@ -257,43 +243,28 @@
                     "params": [
                       {
                         "type": "ParameterExpression",
-                        "rest parameter": {
-                          "type": "RestElement",
-                          "argument": {
-                            "type": "Identifier",
-                            "name": "s",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 17,
-                                "program": "functions_with_ambiguous_rest_parameter.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 18,
-                                "program": "functions_with_ambiguous_rest_parameter.ets"
-                              }
-                            }
-                          },
-                          "typeAnnotation": {
-                            "type": "TSArrayType",
-                            "elementType": {
-                              "type": "BuiltinType",
-                              "name": "string",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 20,
-                                  "program": "functions_with_ambiguous_rest_parameter.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 26,
-                                  "program": "functions_with_ambiguous_rest_parameter.ets"
-                                }
-                              }
+                        "name": {
+                          "type": "Identifier",
+                          "name": "s",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 17,
+                              "program": "functions_with_ambiguous_rest_parameter.ets"
                             },
-                            "annotations": [],
+                            "end": {
+                              "line": 20,
+                              "column": 18,
+                              "program": "functions_with_ambiguous_rest_parameter.ets"
+                            }
+                          }
+                        },
+                        "rest": true,
+                        "typeAnnotation": {
+                          "type": "TSArrayType",
+                          "elementType": {
+                            "type": "BuiltinType",
+                            "name": "string",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -302,15 +273,16 @@
                               },
                               "end": {
                                 "line": 20,
-                                "column": 28,
+                                "column": 26,
                                 "program": "functions_with_ambiguous_rest_parameter.ets"
                               }
                             }
                           },
+                          "annotations": [],
                           "loc": {
                             "start": {
                               "line": 20,
-                              "column": 14,
+                              "column": 20,
                               "program": "functions_with_ambiguous_rest_parameter.ets"
                             },
                             "end": {
@@ -596,8 +568,8 @@
             "program": "functions_with_ambiguous_rest_parameter.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 26,
+            "column": 2,
             "program": "functions_with_ambiguous_rest_parameter.ets"
           }
         }
@@ -609,8 +581,8 @@
           "program": "functions_with_ambiguous_rest_parameter.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 26,
+          "column": 2,
           "program": "functions_with_ambiguous_rest_parameter.ets"
         }
       }

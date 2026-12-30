@@ -17,7 +17,7 @@
     length(): number;
 }
 
-class C implements A /* @@ label1 */{
+class /* @@ label1 */C implements A {
     override get length/* @@ label2 */(): number {
         return 0;
     }

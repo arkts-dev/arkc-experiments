@@ -31,72 +31,76 @@ public:
     NO_COPY_SEMANTIC(ParameterExpression);
     NO_MOVE_SEMANTIC(ParameterExpression);
 
-    explicit ParameterExpression(AnnotatedExpression *identOrSpread, bool isOptional, ArenaAllocator *const allocator);
+    enum class Kind : uint8_t { REQUIRED, OPTIONAL, REST };
 
-    explicit ParameterExpression(AnnotatedExpression *identOrSpread, ir::Expression *initializer,
-                                 ArenaAllocator *const allocator);
+    explicit ParameterExpression(Identifier *ident, TypeNode *annotation, Kind kind, ArenaAllocator *allocator,
+                                 Expression *initializer = nullptr);
 
-    [[nodiscard]] const util::StringView &Name() const noexcept;
+    [[nodiscard]] const util::StringView &Name() const noexcept
+    {
+        return ident_->Name();
+    }
 
-    [[nodiscard]] const Identifier *Ident() const noexcept;
-    [[nodiscard]] Identifier *Ident() noexcept;
+    [[nodiscard]] Identifier *Ident() noexcept
+    {
+        return ident_;
+    }
+
+    [[nodiscard]] const Identifier *Ident() const noexcept
+    {
+        return ident_;
+    }
 
     void SetIdent(Identifier *ident) noexcept
     {
-        this->AsMutable<ParameterExpression>()->ident_ = ident;
-        ES2PANDA_ASSERT(ident);
-        ident->SetParent(this);
+        ES2PANDA_ASSERT(ident != nullptr);
+        ReplaceChild(ident_, ident);
     }
 
-    SpreadElement *Spread() noexcept
+    [[nodiscard]] varbinder::Variable *Variable() const noexcept
     {
-        return AsMutable<ParameterExpression>()->spread_;
+        return ident_->Variable();
     }
 
-    const SpreadElement *Spread() const noexcept
+    void SetVariable(varbinder::Variable *variable) noexcept
     {
-        return AsMutable<ParameterExpression>()->spread_;
+        ident_->SetVariable(variable);
     }
 
-    void SetSpread(SpreadElement *spread);
+    [[nodiscard]] const TypeNode *TypeAnnotation() const noexcept
+    {
+        return annotation_;
+    }
 
-    [[nodiscard]] const SpreadElement *RestParameter() const noexcept;
-    [[nodiscard]] SpreadElement *RestParameter() noexcept;
-
-    [[nodiscard]] const Expression *Initializer() const noexcept;
-    [[nodiscard]] Expression *Initializer() noexcept;
-
-    [[nodiscard]] varbinder::Variable *Variable() const noexcept;
-    void SetVariable(varbinder::Variable *variable) noexcept;
-
-    [[nodiscard]] TypeNode const *TypeAnnotation() const noexcept;
-    [[nodiscard]] TypeNode *TypeAnnotation() noexcept;
-
-    void SetTypeAnnotation(TypeNode *typeNode) noexcept;
+    [[nodiscard]] TypeNode *TypeAnnotation() noexcept
+    {
+        return annotation_;
+    }
 
     [[nodiscard]] bool IsOptional() const noexcept
     {
-        return AsMutable<ParameterExpression>()->isOptional_;
-    }
-
-    void SetOptional(bool value) noexcept
-    {
-        this->AsMutable<ParameterExpression>()->isOptional_ = value;
-        ES2PANDA_ASSERT(IsOptional() || Initializer() == nullptr);
-    }
-
-    void SetInitializer(Expression *initExpr) noexcept
-    {
-        ES2PANDA_ASSERT(IsOptional() || initExpr == nullptr);
-        initializer_ = initExpr;
-        if (initExpr != nullptr) {
-            initExpr->SetParent(this);
-        }
+        return kind_ == Kind::OPTIONAL;
     }
 
     [[nodiscard]] bool IsRestParameter() const noexcept
     {
-        return Spread() != nullptr;
+        return kind_ == Kind::REST;
+    }
+
+    [[nodiscard]] const Expression *Initializer() const noexcept
+    {
+        return initializer_;
+    }
+
+    [[nodiscard]] Expression *Initializer() noexcept
+    {
+        return initializer_;
+    }
+
+    void SetInitializer(Expression *initializer) noexcept
+    {
+        ES2PANDA_ASSERT(IsOptional() || initializer == nullptr);
+        ReplaceChild(initializer_, initializer);
     }
 
     [[nodiscard]] ParameterExpression *Clone(ArenaAllocator *allocator, AstNode *parent) override;
@@ -112,11 +116,10 @@ public:
     }
 
 private:
-
     EPtr<Identifier> ident_;
-    EPtr<Expression> initializer_ = nullptr;
-    EPtr<SpreadElement> spread_ = nullptr;
-    bool isOptional_ = false;
+    EPtr<TypeNode> annotation_;
+    EPtr<Expression> initializer_ {};
+    const Kind kind_;
 };
 }  // namespace ark::es2panda::ir
 

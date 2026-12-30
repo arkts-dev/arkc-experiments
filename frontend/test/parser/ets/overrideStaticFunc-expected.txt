@@ -233,14 +233,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 12,
+                "program": "overrideStaticFunc.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 12,
+                "program": "overrideStaticFunc.ets"
               }
             }
           }
@@ -248,7 +248,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 11,
+            "column": 7,
             "program": "overrideStaticFunc.ets"
           },
           "end": {
@@ -533,14 +533,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 24,
+                "program": "overrideStaticFunc.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 24,
+                "program": "overrideStaticFunc.ets"
               }
             }
           }
@@ -548,7 +548,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 23,
+            "column": 7,
             "program": "overrideStaticFunc.ets"
           },
           "end": {
@@ -768,7 +768,7 @@
             "program": "overrideStaticFunc.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "overrideStaticFunc.ets"
           }
@@ -781,7 +781,7 @@
           "program": "overrideStaticFunc.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "overrideStaticFunc.ets"
         }

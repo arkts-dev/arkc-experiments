@@ -720,14 +720,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 17,
+                "program": "class_static_initializer.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 17,
+                "program": "class_static_initializer.ets"
               }
             }
           }
@@ -735,7 +735,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 16,
+            "column": 7,
             "program": "class_static_initializer.ets"
           },
           "end": {
@@ -787,7 +787,7 @@
             "program": "class_static_initializer.ets"
           },
           "end": {
-            "line": 1,
+            "line": 27,
             "column": 1,
             "program": "class_static_initializer.ets"
           }
@@ -800,7 +800,7 @@
           "program": "class_static_initializer.ets"
         },
         "end": {
-          "line": 1,
+          "line": 27,
           "column": 1,
           "program": "class_static_initializer.ets"
         }

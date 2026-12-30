@@ -210,14 +210,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 19,
+                "column": 10,
+                "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 19,
+                "column": 10,
+                "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               }
             }
           }
@@ -225,7 +225,7 @@
         "loc": {
           "start": {
             "line": 19,
-            "column": 9,
+            "column": 7,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
@@ -484,14 +484,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 36,
+                "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 36,
+                "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               }
             }
           }
@@ -499,7 +499,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 35,
+            "column": 7,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
@@ -665,14 +665,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 21,
+                "column": 20,
+                "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 21,
+                "column": 20,
+                "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               }
             }
           }
@@ -680,7 +680,7 @@
         "loc": {
           "start": {
             "line": 21,
-            "column": 19,
+            "column": 7,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
@@ -777,24 +777,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "I",
-                          "loc": {
-                            "start": {
-                              "line": 23,
-                              "column": 17,
-                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                            },
-                            "end": {
-                              "line": 23,
-                              "column": 18,
-                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 14,
+                          "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
+                        "end": {
+                          "line": 23,
+                          "column": 15,
+                          "program": "method-resolution-class-and-interface-in-signatures_5.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "I",
                         "loc": {
                           "start": {
                             "line": 23,
@@ -811,7 +811,7 @@
                       "loc": {
                         "start": {
                           "line": 23,
-                          "column": 14,
+                          "column": 17,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
@@ -978,24 +978,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "x",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "J",
-                              "loc": {
-                                "start": {
-                                  "line": 26,
-                                  "column": 17,
-                                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                },
-                                "end": {
-                                  "line": 26,
-                                  "column": 18,
-                                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 14,
+                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
+                            "end": {
+                              "line": 26,
+                              "column": 15,
+                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "J",
                             "loc": {
                               "start": {
                                 "line": 26,
@@ -1012,7 +1012,7 @@
                           "loc": {
                             "start": {
                               "line": 26,
-                              "column": 14,
+                              "column": 17,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
@@ -1192,24 +1192,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "x",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "A",
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 17,
-                                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 18,
-                                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 14,
+                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
+                            "end": {
+                              "line": 29,
+                              "column": 15,
+                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "A",
                             "loc": {
                               "start": {
                                 "line": 29,
@@ -1226,7 +1226,7 @@
                           "loc": {
                             "start": {
                               "line": 29,
-                              "column": 14,
+                              "column": 17,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
@@ -1406,24 +1406,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "x",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "B",
-                              "loc": {
-                                "start": {
-                                  "line": 32,
-                                  "column": 17,
-                                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                },
-                                "end": {
-                                  "line": 32,
-                                  "column": 18,
-                                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 32,
+                              "column": 14,
+                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
+                            "end": {
+                              "line": 32,
+                              "column": 15,
+                              "program": "method-resolution-class-and-interface-in-signatures_5.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "B",
                             "loc": {
                               "start": {
                                 "line": 32,
@@ -1440,7 +1440,7 @@
                           "loc": {
                             "start": {
                               "line": 32,
-                              "column": 14,
+                              "column": 17,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
@@ -1656,22 +1656,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "b",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "string",
-                              "loc": {
-                                "start": {
-                                  "line": 37,
-                                  "column": 13,
-                                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                },
-                                "end": {
-                                  "line": 37,
-                                  "column": 19,
-                                  "program": "method-resolution-class-and-interface-in-signatures_5.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 37,
@@ -1681,6 +1665,22 @@
                               "end": {
                                 "line": 37,
                                 "column": 10,
+                                "program": "method-resolution-class-and-interface-in-signatures_5.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "string",
+                            "loc": {
+                              "start": {
+                                "line": 37,
+                                "column": 13,
+                                "program": "method-resolution-class-and-interface-in-signatures_5.ets"
+                              },
+                              "end": {
+                                "line": 37,
+                                "column": 19,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               }
                             }
@@ -1887,7 +1887,7 @@
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
-            "line": 1,
+            "line": 41,
             "column": 1,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           }
@@ -1900,7 +1900,7 @@
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         },
         "end": {
-          "line": 1,
+          "line": 41,
           "column": 1,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         }

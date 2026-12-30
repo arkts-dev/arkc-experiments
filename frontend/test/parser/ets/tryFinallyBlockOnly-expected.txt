@@ -230,7 +230,7 @@
             "program": "tryFinallyBlockOnly.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "tryFinallyBlockOnly.ets"
           }
@@ -243,7 +243,7 @@
           "program": "tryFinallyBlockOnly.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "tryFinallyBlockOnly.ets"
         }

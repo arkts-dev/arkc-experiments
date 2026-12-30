@@ -17,7 +17,7 @@ interface Interface {
     instance_field: number
 }
 
-class Derived implements Interface /* @@ label */{
+class /* @@ label */Derived implements Interface {
   private instance_field_: number = -1;
 
   

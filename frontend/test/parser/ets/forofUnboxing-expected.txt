@@ -162,26 +162,26 @@
                           "id": {
                             "type": "Identifier",
                             "name": "arr",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Long",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 14,
-                                      "program": "forofUnboxing.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 18,
-                                      "program": "forofUnboxing.ets"
-                                    }
-                                  }
-                                },
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "forofUnboxing.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 12,
+                                "program": "forofUnboxing.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Long",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -195,7 +195,6 @@
                                   }
                                 }
                               },
-                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -204,20 +203,21 @@
                                 },
                                 "end": {
                                   "line": 18,
-                                  "column": 20,
+                                  "column": 18,
                                   "program": "forofUnboxing.ets"
                                 }
                               }
                             },
+                            "annotations": [],
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 9,
+                                "column": 14,
                                 "program": "forofUnboxing.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 12,
+                                "column": 20,
                                 "program": "forofUnboxing.ets"
                               }
                             }
@@ -562,22 +562,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "i",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "long",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 17,
-                                    "program": "forofUnboxing.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 21,
-                                    "program": "forofUnboxing.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 19,
@@ -591,6 +575,22 @@
                                 }
                               }
                             },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "long",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 17,
+                                  "program": "forofUnboxing.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 21,
+                                  "program": "forofUnboxing.ets"
+                                }
+                              }
+                            },
                             "init": null,
                             "loc": {
                               "start": {
@@ -600,7 +600,7 @@
                               },
                               "end": {
                                 "line": 19,
-                                "column": 15,
+                                "column": 21,
                                 "program": "forofUnboxing.ets"
                               }
                             }
@@ -615,7 +615,7 @@
                           },
                           "end": {
                             "line": 19,
-                            "column": 15,
+                            "column": 21,
                             "program": "forofUnboxing.ets"
                           }
                         }
@@ -900,7 +900,7 @@
             "program": "forofUnboxing.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "forofUnboxing.ets"
           }
@@ -913,7 +913,7 @@
           "program": "forofUnboxing.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "forofUnboxing.ets"
         }

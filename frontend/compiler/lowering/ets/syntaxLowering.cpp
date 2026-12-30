@@ -140,7 +140,7 @@ static ir::AstNode *LowerChain(public_lib::Context *ctx, ir::ChainExpression *ch
     auto *name = Gensym(ctx);
     auto *source = TakeReceiver(chain->GetExpression(), name->Clone(allocator, nullptr));
     ArenaVector<ir::VariableDeclarator *> declarators(allocator->Adapter());
-    declarators.push_back(ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::LET, name, source));
+    declarators.push_back(ctx->AllocNode<ir::VariableDeclarator>(name, source));
     auto *test = ctx->AllocNode<ir::BinaryExpression>(
         name->Clone(allocator, nullptr), ctx->AllocNode<ir::NullLiteral>(), lexer::TokenType::PUNCTUATOR_EQUAL);
     auto *result = ctx->AllocNode<ir::ConditionalExpression>(test, ctx->AllocNode<ir::UndefinedLiteral>(), chain);
@@ -159,8 +159,8 @@ static ir::MethodDefinition *IndexMethod(public_lib::Context *ctx, ir::IndexSign
     ArenaVector<ir::Expression *> parameters(allocator->Adapter());
     auto parameter = [&](util::StringView name, ir::TypeNode *type) {
         auto *id = ctx->AllocNode<ir::Identifier>(name, allocator);
-        id->SetTypeAnnotation(type);
-        parameters.push_back(ctx->AllocNode<ir::ParameterExpression>(id, false, allocator));
+        parameters.push_back(
+            ctx->AllocNode<ir::ParameterExpression>(id, type, ir::ParameterExpression::Kind::REQUIRED, allocator));
     };
 
     // The setter takes the original annotations. The getter needs its own children.
@@ -216,6 +216,30 @@ static void LowerIndexSignature(public_lib::Context *ctx, ir::AstNode *owner, Ar
     }
 }
 
+static void LowerPatternAnnotation(public_lib::Context *ctx, ir::VariableDeclarator *declarator)
+{
+    if (declarator->TypeAnnotation() == nullptr || declarator->Init() == nullptr) {
+        return;
+    }
+    // let [a, b]: T = expr reads from a single binding initialized as T.
+    // Using a normal initializer preserves contextual typing and assignment checks.
+    auto *allocator = ctx->Allocator();
+    auto *name = Gensym(ctx);
+    auto *type = declarator->TakeTypeAnnotation();
+    auto *init = declarator->Init();
+    name->SetRange(declarator->Id()->Range());
+    ArenaVector<ir::VariableDeclarator *> temps(allocator->Adapter());
+    temps.push_back(ctx->AllocNode<ir::VariableDeclarator>(name, init, type));
+    ArenaVector<ir::Statement *> body(allocator->Adapter());
+    body.push_back(ctx->AllocNode<ir::VariableDeclaration>(ir::VariableDeclaration::VariableDeclarationKind::CONST,
+                                                           allocator, std::move(temps)));
+    body.push_back(ctx->AllocNode<ir::ExpressionStatement>(name->Clone(allocator, nullptr)));
+    auto *value = ctx->AllocNode<ir::BlockExpression>(std::move(body));
+    value->SetRange(declarator->Range());
+    declarator->SetInit(value);
+    RefineSourceRanges(value);
+}
+
 bool SyntaxLowering::PerformForProgram(parser::Program *program)
 {
     const bool module = program->Is<util::ModuleKind::MODULE>();
@@ -241,6 +265,8 @@ bool SyntaxLowering::PerformForProgram(parser::Program *program)
         }
         if (node->IsArrowFunctionExpression()) {
             LowerArrowBody(ctx, node->AsArrowFunctionExpression()->Function());
+        } else if (node->IsVariableDeclarator() && node->AsVariableDeclarator()->Id()->IsDestructuring()) {
+            LowerPatternAnnotation(ctx, node->AsVariableDeclarator());
         } else if (node->IsChainExpression() && module) {
             return LowerChain(ctx, node->AsChainExpression());
         } else if (node->IsClassDefinition()) {

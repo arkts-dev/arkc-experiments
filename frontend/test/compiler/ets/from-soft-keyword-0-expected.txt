@@ -232,14 +232,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 13,
+                "program": "from-soft-keyword-0.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 13,
+                "program": "from-soft-keyword-0.ets"
               }
             }
           }
@@ -247,7 +247,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 12,
+            "column": 7,
             "program": "from-soft-keyword-0.ets"
           },
           "end": {
@@ -502,14 +502,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 12,
+                "program": "from-soft-keyword-0.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 12,
+                "program": "from-soft-keyword-0.ets"
               }
             }
           }
@@ -517,7 +517,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 11,
+            "column": 7,
             "program": "from-soft-keyword-0.ets"
           },
           "end": {
@@ -636,22 +636,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "from",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 27,
-                                  "column": 15,
-                                  "program": "from-soft-keyword-0.ets"
-                                },
-                                "end": {
-                                  "line": 27,
-                                  "column": 18,
-                                  "program": "from-soft-keyword-0.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 27,
@@ -661,6 +645,22 @@
                               "end": {
                                 "line": 27,
                                 "column": 13,
+                                "program": "from-soft-keyword-0.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 15,
+                                "program": "from-soft-keyword-0.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 18,
                                 "program": "from-soft-keyword-0.ets"
                               }
                             }
@@ -771,7 +771,7 @@
             "program": "from-soft-keyword-0.ets"
           },
           "end": {
-            "line": 1,
+            "line": 29,
             "column": 1,
             "program": "from-soft-keyword-0.ets"
           }
@@ -784,7 +784,7 @@
           "program": "from-soft-keyword-0.ets"
         },
         "end": {
-          "line": 1,
+          "line": 29,
           "column": 1,
           "program": "from-soft-keyword-0.ets"
         }

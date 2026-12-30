@@ -230,7 +230,7 @@
             "program": "array_expression_implicit_cast_return.ets"
           },
           "end": {
-            "line": 1,
+            "line": 19,
             "column": 1,
             "program": "array_expression_implicit_cast_return.ets"
           }
@@ -243,7 +243,7 @@
           "program": "array_expression_implicit_cast_return.ets"
         },
         "end": {
-          "line": 1,
+          "line": 19,
           "column": 1,
           "program": "array_expression_implicit_cast_return.ets"
         }

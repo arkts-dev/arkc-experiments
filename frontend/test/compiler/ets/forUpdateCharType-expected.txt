@@ -97,24 +97,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "mystring",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "String",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 18,
-                                    "program": "forUpdateCharType.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 24,
-                                    "program": "forUpdateCharType.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 7,
+                                "program": "forUpdateCharType.ets"
                               },
+                              "end": {
+                                "line": 17,
+                                "column": 15,
+                                "program": "forUpdateCharType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "String",
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -131,12 +131,12 @@
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 7,
+                                "column": 18,
                                 "program": "forUpdateCharType.ets"
                               },
                               "end": {
                                 "line": 17,
-                                "column": 15,
+                                "column": 24,
                                 "program": "forUpdateCharType.ets"
                               }
                             }
@@ -195,22 +195,6 @@
                             "id": {
                               "type": "Identifier",
                               "name": "a",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "char",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 15,
-                                    "program": "forUpdateCharType.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 19,
-                                    "program": "forUpdateCharType.ets"
-                                  }
-                                }
-                              },
                               "loc": {
                                 "start": {
                                   "line": 19,
@@ -220,6 +204,22 @@
                                 "end": {
                                   "line": 19,
                                   "column": 13,
+                                  "program": "forUpdateCharType.ets"
+                                }
+                              }
+                            },
+                            "typeAnnotation": {
+                              "type": "BuiltinType",
+                              "name": "char",
+                              "loc": {
+                                "start": {
+                                  "line": 19,
+                                  "column": 15,
+                                  "program": "forUpdateCharType.ets"
+                                },
+                                "end": {
+                                  "line": 19,
+                                  "column": 19,
                                   "program": "forUpdateCharType.ets"
                                 }
                               }
@@ -832,7 +832,7 @@
             "program": "forUpdateCharType.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "forUpdateCharType.ets"
           }
@@ -845,7 +845,7 @@
           "program": "forUpdateCharType.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "forUpdateCharType.ets"
         }

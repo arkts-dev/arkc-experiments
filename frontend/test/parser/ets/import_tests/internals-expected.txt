@@ -272,26 +272,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "name",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "string",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 12,
-                                "program": "internals.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 18,
-                                "program": "internals.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 20,
                               "column": 5,
+                              "program": "internals.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 18,
+                              "program": "internals.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "string",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 12,
                               "program": "internals.ets"
                             },
                             "end": {
@@ -442,7 +442,7 @@
             "program": "internals.ets"
           },
           "end": {
-            "line": 1,
+            "line": 22,
             "column": 1,
             "program": "internals.ets"
           }
@@ -455,7 +455,7 @@
           "program": "internals.ets"
         },
         "end": {
-          "line": 1,
+          "line": 22,
           "column": 1,
           "program": "internals.ets"
         }

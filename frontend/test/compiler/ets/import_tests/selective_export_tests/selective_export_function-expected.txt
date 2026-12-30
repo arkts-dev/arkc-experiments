@@ -150,7 +150,7 @@
             "program": "selective_export_function.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "selective_export_function.ets"
           }
@@ -163,7 +163,7 @@
           "program": "selective_export_function.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "selective_export_function.ets"
         }

@@ -27,24 +27,24 @@
             "name": {
               "type": "Identifier",
               "name": "pointer",
-              "typeAnnotation": {
-                "type": "TypeReference",
-                "name": {
-                  "type": "Identifier",
-                  "name": "A",
-                  "loc": {
-                    "start": {
-                      "line": 16,
-                      "column": 36,
-                      "program": "generic_typealias_func_type_lib.ets"
-                    },
-                    "end": {
-                      "line": 16,
-                      "column": 37,
-                      "program": "generic_typealias_func_type_lib.ets"
-                    }
-                  }
+              "loc": {
+                "start": {
+                  "line": 16,
+                  "column": 27,
+                  "program": "generic_typealias_func_type_lib.ets"
                 },
+                "end": {
+                  "line": 16,
+                  "column": 34,
+                  "program": "generic_typealias_func_type_lib.ets"
+                }
+              }
+            },
+            "typeAnnotation": {
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "A",
                 "loc": {
                   "start": {
                     "line": 16,
@@ -61,7 +61,7 @@
               "loc": {
                 "start": {
                   "line": 16,
-                  "column": 27,
+                  "column": 36,
                   "program": "generic_typealias_func_type_lib.ets"
                 },
                 "end": {
@@ -295,61 +295,61 @@
                     "name": {
                       "type": "Identifier",
                       "name": "exec",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Exec",
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 30,
-                              "program": "generic_typealias_func_type_lib.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 34,
-                              "program": "generic_typealias_func_type_lib.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 24,
+                          "program": "generic_typealias_func_type_lib.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "BuiltinType",
-                              "name": "number",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 35,
-                                  "program": "generic_typealias_func_type_lib.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 41,
-                                  "program": "generic_typealias_func_type_lib.ets"
-                                }
-                              }
-                            },
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "C",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 43,
-                                    "program": "generic_typealias_func_type_lib.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 44,
-                                    "program": "generic_typealias_func_type_lib.ets"
-                                  }
-                                }
+                        "end": {
+                          "line": 18,
+                          "column": 28,
+                          "program": "generic_typealias_func_type_lib.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Exec",
+                        "loc": {
+                          "start": {
+                            "line": 18,
+                            "column": 30,
+                            "program": "generic_typealias_func_type_lib.ets"
+                          },
+                          "end": {
+                            "line": 18,
+                            "column": 34,
+                            "program": "generic_typealias_func_type_lib.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "BuiltinType",
+                            "name": "number",
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 35,
+                                "program": "generic_typealias_func_type_lib.ets"
                               },
+                              "end": {
+                                "line": 18,
+                                "column": 41,
+                                "program": "generic_typealias_func_type_lib.ets"
+                              }
+                            }
+                          },
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "C",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -362,25 +362,25 @@
                                   "program": "generic_typealias_func_type_lib.ets"
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 34,
-                              "program": "generic_typealias_func_type_lib.ets"
                             },
-                            "end": {
-                              "line": 18,
-                              "column": 45,
-                              "program": "generic_typealias_func_type_lib.ets"
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 43,
+                                "program": "generic_typealias_func_type_lib.ets"
+                              },
+                              "end": {
+                                "line": 18,
+                                "column": 44,
+                                "program": "generic_typealias_func_type_lib.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 18,
-                            "column": 30,
+                            "column": 34,
                             "program": "generic_typealias_func_type_lib.ets"
                           },
                           "end": {
@@ -393,7 +393,7 @@
                       "loc": {
                         "start": {
                           "line": 18,
-                          "column": 24,
+                          "column": 30,
                           "program": "generic_typealias_func_type_lib.ets"
                         },
                         "end": {
@@ -626,7 +626,7 @@
             "program": "generic_typealias_func_type_lib.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "generic_typealias_func_type_lib.ets"
           }
@@ -639,7 +639,7 @@
           "program": "generic_typealias_func_type_lib.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "generic_typealias_func_type_lib.ets"
         }

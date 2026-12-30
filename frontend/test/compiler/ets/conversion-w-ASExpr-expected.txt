@@ -97,24 +97,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "apple",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Byte",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 17,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 21,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 17,
+                                "column": 14,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Byte",
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -131,12 +131,12 @@
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 9,
+                                "column": 17,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 17,
-                                "column": 14,
+                                "column": 21,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -224,24 +224,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "banana",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Short",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 18,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 23,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 18,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 18,
+                                "column": 15,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Short",
                               "loc": {
                                 "start": {
                                   "line": 18,
@@ -258,12 +258,12 @@
                             "loc": {
                               "start": {
                                 "line": 18,
-                                "column": 9,
+                                "column": 18,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 18,
-                                "column": 15,
+                                "column": 23,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -351,24 +351,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "cherry",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Int",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 18,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 21,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 19,
+                                "column": 15,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Int",
                               "loc": {
                                 "start": {
                                   "line": 19,
@@ -385,12 +385,12 @@
                             "loc": {
                               "start": {
                                 "line": 19,
-                                "column": 9,
+                                "column": 18,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 19,
-                                "column": 15,
+                                "column": 21,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -478,24 +478,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "date",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Long",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 16,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 20,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 20,
+                                "column": 13,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Long",
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -512,12 +512,12 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 9,
+                                "column": 16,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 20,
-                                "column": 13,
+                                "column": 20,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -605,24 +605,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "elderberry",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Float",
-                                "loc": {
-                                  "start": {
-                                    "line": 21,
-                                    "column": 22,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 21,
-                                    "column": 27,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 21,
+                                "column": 19,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Float",
                               "loc": {
                                 "start": {
                                   "line": 21,
@@ -639,12 +639,12 @@
                             "loc": {
                               "start": {
                                 "line": 21,
-                                "column": 9,
+                                "column": 22,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 21,
-                                "column": 19,
+                                "column": 27,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -732,24 +732,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "fig",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Float",
-                                "loc": {
-                                  "start": {
-                                    "line": 22,
-                                    "column": 15,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 22,
-                                    "column": 20,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 22,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 22,
+                                "column": 12,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Float",
                               "loc": {
                                 "start": {
                                   "line": 22,
@@ -766,12 +766,12 @@
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 9,
+                                "column": 15,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 22,
-                                "column": 12,
+                                "column": 20,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -828,24 +828,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "grape",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Double",
-                                "loc": {
-                                  "start": {
-                                    "line": 23,
-                                    "column": 17,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 23,
-                                    "column": 23,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 23,
+                                "column": 14,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Double",
                               "loc": {
                                 "start": {
                                   "line": 23,
@@ -862,12 +862,12 @@
                             "loc": {
                               "start": {
                                 "line": 23,
-                                "column": 9,
+                                "column": 17,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 23,
-                                "column": 14,
+                                "column": 23,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -955,24 +955,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "honeydewmelon",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Double",
-                                "loc": {
-                                  "start": {
-                                    "line": 24,
-                                    "column": 25,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 24,
-                                    "column": 31,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 24,
+                                "column": 22,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Double",
                               "loc": {
                                 "start": {
                                   "line": 24,
@@ -989,12 +989,12 @@
                             "loc": {
                               "start": {
                                 "line": 24,
-                                "column": 9,
+                                "column": 25,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 24,
-                                "column": 22,
+                                "column": 31,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -1082,24 +1082,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "indian_fig",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Char",
-                                "loc": {
-                                  "start": {
-                                    "line": 25,
-                                    "column": 22,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 25,
-                                    "column": 26,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 25,
+                                "column": 19,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Char",
                               "loc": {
                                 "start": {
                                   "line": 25,
@@ -1116,12 +1116,12 @@
                             "loc": {
                               "start": {
                                 "line": 25,
-                                "column": 9,
+                                "column": 22,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 25,
-                                "column": 19,
+                                "column": 26,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -1245,24 +1245,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "raspberry",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Short",
-                                "loc": {
-                                  "start": {
-                                    "line": 28,
-                                    "column": 21,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 28,
-                                    "column": 26,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 28,
+                                "column": 18,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Short",
                               "loc": {
                                 "start": {
                                   "line": 28,
@@ -1279,12 +1279,12 @@
                             "loc": {
                               "start": {
                                 "line": 28,
-                                "column": 9,
+                                "column": 21,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 28,
-                                "column": 18,
+                                "column": 26,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -1391,24 +1391,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "strawberry",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Int",
-                                "loc": {
-                                  "start": {
-                                    "line": 29,
-                                    "column": 22,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 29,
-                                    "column": 25,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 29,
+                                "column": 19,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Int",
                               "loc": {
                                 "start": {
                                   "line": 29,
@@ -1425,12 +1425,12 @@
                             "loc": {
                               "start": {
                                 "line": 29,
-                                "column": 9,
+                                "column": 22,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 29,
-                                "column": 19,
+                                "column": 25,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -1537,24 +1537,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "tomato",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Long",
-                                "loc": {
-                                  "start": {
-                                    "line": 30,
-                                    "column": 18,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  },
-                                  "end": {
-                                    "line": 30,
-                                    "column": 22,
-                                    "program": "conversion-w-ASExpr.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 30,
+                                "column": 9,
+                                "program": "conversion-w-ASExpr.ets"
                               },
+                              "end": {
+                                "line": 30,
+                                "column": 15,
+                                "program": "conversion-w-ASExpr.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Long",
                               "loc": {
                                 "start": {
                                   "line": 30,
@@ -1571,12 +1571,12 @@
                             "loc": {
                               "start": {
                                 "line": 30,
-                                "column": 9,
+                                "column": 18,
                                 "program": "conversion-w-ASExpr.ets"
                               },
                               "end": {
                                 "line": 30,
-                                "column": 15,
+                                "column": 22,
                                 "program": "conversion-w-ASExpr.ets"
                               }
                             }
@@ -1753,7 +1753,7 @@
             "program": "conversion-w-ASExpr.ets"
           },
           "end": {
-            "line": 1,
+            "line": 34,
             "column": 1,
             "program": "conversion-w-ASExpr.ets"
           }
@@ -1766,7 +1766,7 @@
           "program": "conversion-w-ASExpr.ets"
         },
         "end": {
-          "line": 1,
+          "line": 34,
           "column": 1,
           "program": "conversion-w-ASExpr.ets"
         }

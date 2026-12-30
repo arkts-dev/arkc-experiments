@@ -223,24 +223,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "union0",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 25,
-                              "program": "union_types_5.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 26,
-                              "program": "union_types_5.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 17,
+                          "program": "union_types_5.ets"
                         },
+                        "end": {
+                          "line": 18,
+                          "column": 23,
+                          "program": "union_types_5.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 18,
@@ -257,7 +257,7 @@
                       "loc": {
                         "start": {
                           "line": 18,
-                          "column": 17,
+                          "column": 25,
                           "program": "union_types_5.ets"
                         },
                         "end": {
@@ -437,7 +437,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 27,
+            "column": 7,
             "program": "union_types_5.ets"
           },
           "end": {
@@ -643,14 +643,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 10,
+                "program": "union_types_5.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 10,
+                "program": "union_types_5.ets"
               }
             }
           }
@@ -658,7 +658,7 @@
         "loc": {
           "start": {
             "line": 22,
-            "column": 9,
+            "column": 7,
             "program": "union_types_5.ets"
           },
           "end": {
@@ -864,14 +864,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 25,
+                "column": 10,
+                "program": "union_types_5.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 25,
+                "column": 10,
+                "program": "union_types_5.ets"
               }
             }
           }
@@ -879,7 +879,7 @@
         "loc": {
           "start": {
             "line": 25,
-            "column": 9,
+            "column": 7,
             "program": "union_types_5.ets"
           },
           "end": {
@@ -976,27 +976,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "UnionType",
-                        "types": [
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "B",
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 17,
-                                  "program": "union_types_5.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 18,
-                                  "program": "union_types_5.ets"
-                                }
-                              }
-                            },
+                      "loc": {
+                        "start": {
+                          "line": 29,
+                          "column": 14,
+                          "program": "union_types_5.ets"
+                        },
+                        "end": {
+                          "line": 29,
+                          "column": 15,
+                          "program": "union_types_5.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "UnionType",
+                      "types": [
+                        {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "B",
                             "loc": {
                               "start": {
                                 "line": 29,
@@ -1010,24 +1010,24 @@
                               }
                             }
                           },
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "C",
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 19,
-                                  "program": "union_types_5.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 20,
-                                  "program": "union_types_5.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 17,
+                              "program": "union_types_5.ets"
                             },
+                            "end": {
+                              "line": 29,
+                              "column": 18,
+                              "program": "union_types_5.ets"
+                            }
+                          }
+                        },
+                        {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "C",
                             "loc": {
                               "start": {
                                 "line": 29,
@@ -1040,25 +1040,25 @@
                                 "program": "union_types_5.ets"
                               }
                             }
-                          }
-                        ],
-                        "loc": {
-                          "start": {
-                            "line": 29,
-                            "column": 17,
-                            "program": "union_types_5.ets"
                           },
-                          "end": {
-                            "line": 29,
-                            "column": 20,
-                            "program": "union_types_5.ets"
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 19,
+                              "program": "union_types_5.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 20,
+                              "program": "union_types_5.ets"
+                            }
                           }
                         }
-                      },
+                      ],
                       "loc": {
                         "start": {
                           "line": 29,
-                          "column": 14,
+                          "column": 17,
                           "program": "union_types_5.ets"
                         },
                         "end": {
@@ -1838,48 +1838,48 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "A",
-                          "loc": {
-                            "start": {
-                              "line": 39,
-                              "column": 17,
-                              "program": "union_types_5.ets"
-                            },
-                            "end": {
-                              "line": 39,
-                              "column": 18,
-                              "program": "union_types_5.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 39,
+                          "column": 14,
+                          "program": "union_types_5.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "B",
-                                    "loc": {
-                                      "start": {
-                                        "line": 39,
-                                        "column": 19,
-                                        "program": "union_types_5.ets"
-                                      },
-                                      "end": {
-                                        "line": 39,
-                                        "column": 20,
-                                        "program": "union_types_5.ets"
-                                      }
-                                    }
-                                  },
+                        "end": {
+                          "line": 39,
+                          "column": 15,
+                          "program": "union_types_5.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "A",
+                        "loc": {
+                          "start": {
+                            "line": 39,
+                            "column": 17,
+                            "program": "union_types_5.ets"
+                          },
+                          "end": {
+                            "line": 39,
+                            "column": 18,
+                            "program": "union_types_5.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "B",
                                   "loc": {
                                     "start": {
                                       "line": 39,
@@ -1893,24 +1893,24 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "C",
-                                    "loc": {
-                                      "start": {
-                                        "line": 39,
-                                        "column": 21,
-                                        "program": "union_types_5.ets"
-                                      },
-                                      "end": {
-                                        "line": 39,
-                                        "column": 22,
-                                        "program": "union_types_5.ets"
-                                      }
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 39,
+                                    "column": 19,
+                                    "program": "union_types_5.ets"
                                   },
+                                  "end": {
+                                    "line": 39,
+                                    "column": 20,
+                                    "program": "union_types_5.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "C",
                                   "loc": {
                                     "start": {
                                       "line": 39,
@@ -1923,39 +1923,39 @@
                                       "program": "union_types_5.ets"
                                     }
                                   }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 39,
-                                  "column": 19,
-                                  "program": "union_types_5.ets"
                                 },
-                                "end": {
-                                  "line": 39,
-                                  "column": 22,
-                                  "program": "union_types_5.ets"
+                                "loc": {
+                                  "start": {
+                                    "line": 39,
+                                    "column": 21,
+                                    "program": "union_types_5.ets"
+                                  },
+                                  "end": {
+                                    "line": 39,
+                                    "column": 22,
+                                    "program": "union_types_5.ets"
+                                  }
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 39,
-                              "column": 18,
-                              "program": "union_types_5.ets"
-                            },
-                            "end": {
-                              "line": 39,
-                              "column": 23,
-                              "program": "union_types_5.ets"
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 19,
+                                "program": "union_types_5.ets"
+                              },
+                              "end": {
+                                "line": 39,
+                                "column": 22,
+                                "program": "union_types_5.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 39,
-                            "column": 17,
+                            "column": 18,
                             "program": "union_types_5.ets"
                           },
                           "end": {
@@ -1968,7 +1968,7 @@
                       "loc": {
                         "start": {
                           "line": 39,
-                          "column": 14,
+                          "column": 17,
                           "program": "union_types_5.ets"
                         },
                         "end": {
@@ -2902,48 +2902,48 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "A",
-                                "loc": {
-                                  "start": {
-                                    "line": 50,
-                                    "column": 12,
-                                    "program": "union_types_5.ets"
-                                  },
-                                  "end": {
-                                    "line": 50,
-                                    "column": 13,
-                                    "program": "union_types_5.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 50,
+                                "column": 9,
+                                "program": "union_types_5.ets"
                               },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "UnionType",
-                                    "types": [
-                                      {
-                                        "type": "TypeReference",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "B",
-                                          "loc": {
-                                            "start": {
-                                              "line": 50,
-                                              "column": 14,
-                                              "program": "union_types_5.ets"
-                                            },
-                                            "end": {
-                                              "line": 50,
-                                              "column": 15,
-                                              "program": "union_types_5.ets"
-                                            }
-                                          }
-                                        },
+                              "end": {
+                                "line": 50,
+                                "column": 10,
+                                "program": "union_types_5.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "A",
+                              "loc": {
+                                "start": {
+                                  "line": 50,
+                                  "column": 12,
+                                  "program": "union_types_5.ets"
+                                },
+                                "end": {
+                                  "line": 50,
+                                  "column": 13,
+                                  "program": "union_types_5.ets"
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "UnionType",
+                                  "types": [
+                                    {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "B",
                                         "loc": {
                                           "start": {
                                             "line": 50,
@@ -2957,24 +2957,24 @@
                                           }
                                         }
                                       },
-                                      {
-                                        "type": "TypeReference",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "C",
-                                          "loc": {
-                                            "start": {
-                                              "line": 50,
-                                              "column": 16,
-                                              "program": "union_types_5.ets"
-                                            },
-                                            "end": {
-                                              "line": 50,
-                                              "column": 17,
-                                              "program": "union_types_5.ets"
-                                            }
-                                          }
+                                      "loc": {
+                                        "start": {
+                                          "line": 50,
+                                          "column": 14,
+                                          "program": "union_types_5.ets"
                                         },
+                                        "end": {
+                                          "line": 50,
+                                          "column": 15,
+                                          "program": "union_types_5.ets"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "C",
                                         "loc": {
                                           "start": {
                                             "line": 50,
@@ -2987,39 +2987,39 @@
                                             "program": "union_types_5.ets"
                                           }
                                         }
-                                      }
-                                    ],
-                                    "loc": {
-                                      "start": {
-                                        "line": 50,
-                                        "column": 14,
-                                        "program": "union_types_5.ets"
                                       },
-                                      "end": {
-                                        "line": 50,
-                                        "column": 17,
-                                        "program": "union_types_5.ets"
+                                      "loc": {
+                                        "start": {
+                                          "line": 50,
+                                          "column": 16,
+                                          "program": "union_types_5.ets"
+                                        },
+                                        "end": {
+                                          "line": 50,
+                                          "column": 17,
+                                          "program": "union_types_5.ets"
+                                        }
                                       }
                                     }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 50,
-                                    "column": 13,
-                                    "program": "union_types_5.ets"
-                                  },
-                                  "end": {
-                                    "line": 50,
-                                    "column": 18,
-                                    "program": "union_types_5.ets"
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 50,
+                                      "column": 14,
+                                      "program": "union_types_5.ets"
+                                    },
+                                    "end": {
+                                      "line": 50,
+                                      "column": 17,
+                                      "program": "union_types_5.ets"
+                                    }
                                   }
                                 }
-                              },
+                              ],
                               "loc": {
                                 "start": {
                                   "line": 50,
-                                  "column": 12,
+                                  "column": 13,
                                   "program": "union_types_5.ets"
                                 },
                                 "end": {
@@ -3032,12 +3032,12 @@
                             "loc": {
                               "start": {
                                 "line": 50,
-                                "column": 9,
+                                "column": 12,
                                 "program": "union_types_5.ets"
                               },
                               "end": {
                                 "line": 50,
-                                "column": 10,
+                                "column": 18,
                                 "program": "union_types_5.ets"
                               }
                             }
@@ -3776,7 +3776,7 @@
             "program": "union_types_5.ets"
           },
           "end": {
-            "line": 1,
+            "line": 58,
             "column": 1,
             "program": "union_types_5.ets"
           }
@@ -3789,7 +3789,7 @@
           "program": "union_types_5.ets"
         },
         "end": {
-          "line": 1,
+          "line": 58,
           "column": 1,
           "program": "union_types_5.ets"
         }

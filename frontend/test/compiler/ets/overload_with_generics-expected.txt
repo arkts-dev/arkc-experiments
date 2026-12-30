@@ -75,24 +75,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "A1",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 32,
-                              "program": "overload_with_generics.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 34,
-                              "program": "overload_with_generics.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 27,
+                          "program": "overload_with_generics.ets"
                         },
+                        "end": {
+                          "line": 17,
+                          "column": 30,
+                          "program": "overload_with_generics.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "A1",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -109,7 +109,7 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 27,
+                          "column": 32,
                           "program": "overload_with_generics.ets"
                         },
                         "end": {
@@ -292,24 +292,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "arg1",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "A1",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 37,
-                                  "program": "overload_with_generics.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 39,
-                                  "program": "overload_with_generics.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 31,
+                              "program": "overload_with_generics.ets"
                             },
+                            "end": {
+                              "line": 18,
+                              "column": 35,
+                              "program": "overload_with_generics.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "A1",
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -326,7 +326,7 @@
                           "loc": {
                             "start": {
                               "line": 18,
-                              "column": 31,
+                              "column": 37,
                               "program": "overload_with_generics.ets"
                             },
                             "end": {
@@ -354,24 +354,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "arg2",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "A2",
-                              "loc": {
-                                "start": {
-                                  "line": 18,
-                                  "column": 47,
-                                  "program": "overload_with_generics.ets"
-                                },
-                                "end": {
-                                  "line": 18,
-                                  "column": 49,
-                                  "program": "overload_with_generics.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 41,
+                              "program": "overload_with_generics.ets"
                             },
+                            "end": {
+                              "line": 18,
+                              "column": 45,
+                              "program": "overload_with_generics.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "A2",
                             "loc": {
                               "start": {
                                 "line": 18,
@@ -388,7 +388,7 @@
                           "loc": {
                             "start": {
                               "line": 18,
-                              "column": 41,
+                              "column": 47,
                               "program": "overload_with_generics.ets"
                             },
                             "end": {
@@ -668,14 +668,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "overload_with_generics.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "overload_with_generics.ets"
               }
             }
           }
@@ -683,7 +683,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "overload_with_generics.ets"
           },
           "end": {
@@ -1099,7 +1099,7 @@
             "program": "overload_with_generics.ets"
           },
           "end": {
-            "line": 1,
+            "line": 26,
             "column": 1,
             "program": "overload_with_generics.ets"
           }
@@ -1112,7 +1112,7 @@
           "program": "overload_with_generics.ets"
         },
         "end": {
-          "line": 1,
+          "line": 26,
           "column": 1,
           "program": "overload_with_generics.ets"
         }

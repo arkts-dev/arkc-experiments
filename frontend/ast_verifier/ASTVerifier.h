@@ -32,7 +32,6 @@
 #include "ast_verifier/invariants/nodeHasParent.h"
 #include "ast_verifier/invariants/nodeHasSourceRange.h"
 #include "ast_verifier/invariants/nodeHasType.h"
-#include "ast_verifier/invariants/referenceTypeAnnotationIsNull.h"
 #include "ast_verifier/invariants/variableHasScope.h"
 #include "ast_verifier/invariants/variableHasEnclosingScope.h"
 #include "ast_verifier/invariants/forLoopCorrectlyInitialized.h"
@@ -65,10 +64,10 @@ namespace ark::es2panda::compiler::ast_verifier {
 using InvariantsRegistry =
     InvariantsRegistryImpl<NodeHasParent, NodeHasSourceRange, EveryChildHasValidParent, EveryChildInParentRange,
                            CheckStructDeclaration, VariableHasScope, NodeHasType, NoPrimitiveTypes, EnumHasCorrectType,
-                           IdentifierHasVariable, ReferenceTypeAnnotationIsNull, ArithmeticOperationValid,
-                           SequenceExpressionHasLastType, ForLoopCorrectlyInitialized, VariableHasEnclosingScope,
-                           ModifierAccessValid, VariableNameIdentifierNameSame, CheckAbstractMethod,
-                           GetterSetterValidation, CheckScopeDeclaration, CheckConstProperties>;
+                           IdentifierHasVariable, ArithmeticOperationValid, SequenceExpressionHasLastType,
+                           ForLoopCorrectlyInitialized, VariableHasEnclosingScope, ModifierAccessValid,
+                           VariableNameIdentifierNameSame, CheckAbstractMethod, GetterSetterValidation,
+                           CheckScopeDeclaration, CheckConstProperties>;
 
 /*
  * ASTVerifier checks whether various conditions are invariant (across AST transformations).

@@ -97,22 +97,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "char",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 17,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -122,6 +106,22 @@
                               "end": {
                                 "line": 17,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "char",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 17,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -357,22 +357,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "b",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "byte",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 17,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -382,6 +366,22 @@
                               "end": {
                                 "line": 20,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "byte",
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 17,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -550,24 +550,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "c",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Short",
-                                "loc": {
-                                  "start": {
-                                    "line": 23,
-                                    "column": 13,
-                                    "program": "conditionalExpressionType.ets"
-                                  },
-                                  "end": {
-                                    "line": 23,
-                                    "column": 18,
-                                    "program": "conditionalExpressionType.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 23,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
                               },
+                              "end": {
+                                "line": 23,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Short",
                               "loc": {
                                 "start": {
                                   "line": 23,
@@ -584,12 +584,12 @@
                             "loc": {
                               "start": {
                                 "line": 23,
-                                "column": 9,
+                                "column": 13,
                                 "program": "conditionalExpressionType.ets"
                               },
                               "end": {
                                 "line": 23,
-                                "column": 10,
+                                "column": 18,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -758,22 +758,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "d",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "char",
-                              "loc": {
-                                "start": {
-                                  "line": 26,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 26,
-                                  "column": 17,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 26,
@@ -783,6 +767,22 @@
                               "end": {
                                 "line": 26,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "char",
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 17,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -1018,24 +1018,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "e",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Byte",
-                                "loc": {
-                                  "start": {
-                                    "line": 29,
-                                    "column": 13,
-                                    "program": "conditionalExpressionType.ets"
-                                  },
-                                  "end": {
-                                    "line": 29,
-                                    "column": 17,
-                                    "program": "conditionalExpressionType.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
                               },
+                              "end": {
+                                "line": 29,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Byte",
                               "loc": {
                                 "start": {
                                   "line": 29,
@@ -1052,12 +1052,12 @@
                             "loc": {
                               "start": {
                                 "line": 29,
-                                "column": 9,
+                                "column": 13,
                                 "program": "conditionalExpressionType.ets"
                               },
                               "end": {
                                 "line": 29,
-                                "column": 10,
+                                "column": 17,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -1226,22 +1226,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "f",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "short",
-                              "loc": {
-                                "start": {
-                                  "line": 32,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 32,
-                                  "column": 18,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 32,
@@ -1251,6 +1235,22 @@
                               "end": {
                                 "line": 32,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "short",
+                            "loc": {
+                              "start": {
+                                "line": 32,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 32,
+                                "column": 18,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -1419,22 +1419,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "g",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 35,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 35,
-                                  "column": 19,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 35,
@@ -1444,6 +1428,22 @@
                               "end": {
                                 "line": 35,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 35,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 35,
+                                "column": 19,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -1732,24 +1732,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Char",
-                                "loc": {
-                                  "start": {
-                                    "line": 40,
-                                    "column": 13,
-                                    "program": "conditionalExpressionType.ets"
-                                  },
-                                  "end": {
-                                    "line": 40,
-                                    "column": 17,
-                                    "program": "conditionalExpressionType.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 40,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
                               },
+                              "end": {
+                                "line": 40,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Char",
                               "loc": {
                                 "start": {
                                   "line": 40,
@@ -1766,12 +1766,12 @@
                             "loc": {
                               "start": {
                                 "line": 40,
-                                "column": 9,
+                                "column": 13,
                                 "program": "conditionalExpressionType.ets"
                               },
                               "end": {
                                 "line": 40,
-                                "column": 10,
+                                "column": 17,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -1828,22 +1828,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "b",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "char",
-                              "loc": {
-                                "start": {
-                                  "line": 41,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 41,
-                                  "column": 17,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 41,
@@ -1853,6 +1837,22 @@
                               "end": {
                                 "line": 41,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "char",
+                            "loc": {
+                              "start": {
+                                "line": 41,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 41,
+                                "column": 17,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -2021,24 +2021,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "c",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Int",
-                                "loc": {
-                                  "start": {
-                                    "line": 44,
-                                    "column": 13,
-                                    "program": "conditionalExpressionType.ets"
-                                  },
-                                  "end": {
-                                    "line": 44,
-                                    "column": 16,
-                                    "program": "conditionalExpressionType.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 44,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
                               },
+                              "end": {
+                                "line": 44,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Int",
                               "loc": {
                                 "start": {
                                   "line": 44,
@@ -2055,12 +2055,12 @@
                             "loc": {
                               "start": {
                                 "line": 44,
-                                "column": 9,
+                                "column": 13,
                                 "program": "conditionalExpressionType.ets"
                               },
                               "end": {
                                 "line": 44,
-                                "column": 10,
+                                "column": 16,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -2117,22 +2117,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "d",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 45,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 45,
-                                  "column": 16,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 45,
@@ -2142,6 +2126,22 @@
                               "end": {
                                 "line": 45,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 45,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 45,
+                                "column": 16,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -2430,22 +2430,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "double",
-                              "loc": {
-                                "start": {
-                                  "line": 50,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 50,
-                                  "column": 19,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 50,
@@ -2455,6 +2439,22 @@
                               "end": {
                                 "line": 50,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "double",
+                            "loc": {
+                              "start": {
+                                "line": 50,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 50,
+                                "column": 19,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -2511,22 +2511,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "b",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "float",
-                              "loc": {
-                                "start": {
-                                  "line": 51,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 51,
-                                  "column": 18,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 51,
@@ -2536,6 +2520,22 @@
                               "end": {
                                 "line": 51,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "float",
+                            "loc": {
+                              "start": {
+                                "line": 51,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 51,
+                                "column": 18,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -2592,22 +2592,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "c",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "long",
-                              "loc": {
-                                "start": {
-                                  "line": 52,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 52,
-                                  "column": 17,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 52,
@@ -2617,6 +2601,22 @@
                               "end": {
                                 "line": 52,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "long",
+                            "loc": {
+                              "start": {
+                                "line": 52,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 52,
+                                "column": 17,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -2673,22 +2673,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "d",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 53,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 53,
-                                  "column": 16,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 53,
@@ -2698,6 +2682,22 @@
                               "end": {
                                 "line": 53,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 53,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 53,
+                                "column": 16,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -2754,24 +2754,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "e",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Short",
-                                "loc": {
-                                  "start": {
-                                    "line": 54,
-                                    "column": 13,
-                                    "program": "conditionalExpressionType.ets"
-                                  },
-                                  "end": {
-                                    "line": 54,
-                                    "column": 18,
-                                    "program": "conditionalExpressionType.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 54,
+                                "column": 9,
+                                "program": "conditionalExpressionType.ets"
                               },
+                              "end": {
+                                "line": 54,
+                                "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Short",
                               "loc": {
                                 "start": {
                                   "line": 54,
@@ -2788,12 +2788,12 @@
                             "loc": {
                               "start": {
                                 "line": 54,
-                                "column": 9,
+                                "column": 13,
                                 "program": "conditionalExpressionType.ets"
                               },
                               "end": {
                                 "line": 54,
-                                "column": 10,
+                                "column": 18,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -2850,22 +2850,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "f",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "byte",
-                              "loc": {
-                                "start": {
-                                  "line": 55,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 55,
-                                  "column": 17,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 55,
@@ -2875,6 +2859,22 @@
                               "end": {
                                 "line": 55,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "byte",
+                            "loc": {
+                              "start": {
+                                "line": 55,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 55,
+                                "column": 17,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -2931,22 +2931,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "g",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "char",
-                              "loc": {
-                                "start": {
-                                  "line": 56,
-                                  "column": 13,
-                                  "program": "conditionalExpressionType.ets"
-                                },
-                                "end": {
-                                  "line": 56,
-                                  "column": 17,
-                                  "program": "conditionalExpressionType.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 56,
@@ -2956,6 +2940,22 @@
                               "end": {
                                 "line": 56,
                                 "column": 10,
+                                "program": "conditionalExpressionType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "char",
+                            "loc": {
+                              "start": {
+                                "line": 56,
+                                "column": 13,
+                                "program": "conditionalExpressionType.ets"
+                              },
+                              "end": {
+                                "line": 56,
+                                "column": 17,
                                 "program": "conditionalExpressionType.ets"
                               }
                             }
@@ -4069,7 +4069,7 @@
             "program": "conditionalExpressionType.ets"
           },
           "end": {
-            "line": 1,
+            "line": 71,
             "column": 1,
             "program": "conditionalExpressionType.ets"
           }
@@ -4082,7 +4082,7 @@
           "program": "conditionalExpressionType.ets"
         },
         "end": {
-          "line": 1,
+          "line": 71,
           "column": 1,
           "program": "conditionalExpressionType.ets"
         }

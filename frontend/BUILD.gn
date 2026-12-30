@@ -65,7 +65,6 @@ libes2panda_sources = [
   "ast_verifier/invariants/nodeHasParent.cpp",
   "ast_verifier/invariants/nodeHasSourceRange.cpp",
   "ast_verifier/invariants/nodeHasType.cpp",
-  "ast_verifier/invariants/referenceTypeAnnotationIsNull.cpp",
   "ast_verifier/invariants/sequenceExpressionHasLastType.cpp",
   "ast_verifier/invariants/variableHasEnclosingScope.cpp",
   "ast_verifier/invariants/variableHasScope.cpp",

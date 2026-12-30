@@ -154,24 +154,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "e",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 19,
-                              "program": "generics_instantiation_3.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 20,
-                              "program": "generics_instantiation_3.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 16,
+                          "program": "generics_instantiation_3.ets"
                         },
+                        "end": {
+                          "line": 17,
+                          "column": 17,
+                          "program": "generics_instantiation_3.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "T",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -188,7 +188,7 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 16,
+                          "column": 19,
                           "program": "generics_instantiation_3.ets"
                         },
                         "end": {
@@ -605,14 +605,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 28,
+                "program": "generics_instantiation_3.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 28,
+                "program": "generics_instantiation_3.ets"
               }
             }
           }
@@ -620,7 +620,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 27,
+            "column": 7,
             "program": "generics_instantiation_3.ets"
           },
           "end": {
@@ -672,7 +672,7 @@
             "program": "generics_instantiation_3.ets"
           },
           "end": {
-            "line": 1,
+            "line": 23,
             "column": 1,
             "program": "generics_instantiation_3.ets"
           }
@@ -685,7 +685,7 @@
           "program": "generics_instantiation_3.ets"
         },
         "end": {
-          "line": 1,
+          "line": 23,
           "column": 1,
           "program": "generics_instantiation_3.ets"
         }

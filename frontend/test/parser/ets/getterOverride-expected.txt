@@ -464,14 +464,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 21,
+                "column": 27,
+                "program": "getterOverride.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 21,
+                "column": 27,
+                "program": "getterOverride.ets"
               }
             }
           }
@@ -479,7 +479,7 @@
         "loc": {
           "start": {
             "line": 21,
-            "column": 26,
+            "column": 7,
             "program": "getterOverride.ets"
           },
           "end": {
@@ -531,8 +531,8 @@
             "program": "getterOverride.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 25,
+            "column": 2,
             "program": "getterOverride.ets"
           }
         }
@@ -544,8 +544,8 @@
           "program": "getterOverride.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 25,
+          "column": 2,
           "program": "getterOverride.ets"
         }
       }

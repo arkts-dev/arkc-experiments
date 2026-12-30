@@ -15,7 +15,7 @@
 
 interface I1 { foo () {} }
 interface I2 { foo () {} }
-class C implements I1, I2 /* @@ label */{
+class /* @@ label */C implements I1, I2 {
 }
 
 function main() {

@@ -58,26 +58,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "id",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 14,
-                            "program": "lambda_optional_param_1.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 20,
-                            "program": "lambda_optional_param_1.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 11,
+                          "program": "lambda_optional_param_1.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 13,
+                          "program": "lambda_optional_param_1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "string",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 14,
                           "program": "lambda_optional_param_1.ets"
                         },
                         "end": {
@@ -105,43 +105,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "callback",
-                      "typeAnnotation": {
-                        "type": "FunctionType",
-                        "params": [
-                          {
-                            "type": "ParameterExpression",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "y",
-                              "typeAnnotation": {
-                                "type": "BuiltinType",
-                                "name": "number",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 35,
-                                    "program": "lambda_optional_param_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 41,
-                                    "program": "lambda_optional_param_1.ets"
-                                  }
-                                }
-                              },
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 32,
-                                  "program": "lambda_optional_param_1.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 41,
-                                  "program": "lambda_optional_param_1.ets"
-                                }
-                              }
-                            },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 22,
+                          "program": "lambda_optional_param_1.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 30,
+                          "program": "lambda_optional_param_1.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "FunctionType",
+                      "params": [
+                        {
+                          "type": "ParameterExpression",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "y",
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -150,32 +134,49 @@
                               },
                               "end": {
                                 "line": 17,
+                                "column": 33,
+                                "program": "lambda_optional_param_1.ets"
+                              }
+                            }
+                          },
+                          "optional": true,
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "number",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 35,
+                                "program": "lambda_optional_param_1.ets"
+                              },
+                              "end": {
+                                "line": 17,
                                 "column": 41,
                                 "program": "lambda_optional_param_1.ets"
                               }
                             }
-                          }
-                        ],
-                        "returnType": {
-                          "type": "BuiltinType",
-                          "name": "number",
+                          },
                           "loc": {
                             "start": {
                               "line": 17,
-                              "column": 44,
+                              "column": 32,
                               "program": "lambda_optional_param_1.ets"
                             },
                             "end": {
                               "line": 17,
-                              "column": 50,
+                              "column": 41,
                               "program": "lambda_optional_param_1.ets"
                             }
                           }
-                        },
+                        }
+                      ],
+                      "returnType": {
+                        "type": "BuiltinType",
+                        "name": "number",
                         "loc": {
                           "start": {
                             "line": 17,
-                            "column": 31,
+                            "column": 44,
                             "program": "lambda_optional_param_1.ets"
                           },
                           "end": {
@@ -188,7 +189,7 @@
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 22,
+                          "column": 31,
                           "program": "lambda_optional_param_1.ets"
                         },
                         "end": {
@@ -341,8 +342,8 @@
             "program": "lambda_optional_param_1.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 18,
+            "column": 2,
             "program": "lambda_optional_param_1.ets"
           }
         }
@@ -354,8 +355,8 @@
           "program": "lambda_optional_param_1.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 18,
+          "column": 2,
           "program": "lambda_optional_param_1.ets"
         }
       }

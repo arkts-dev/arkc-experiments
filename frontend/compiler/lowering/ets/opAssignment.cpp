@@ -86,7 +86,7 @@ static ir::Identifier *SaveResult(public_lib::Context *ctx, ir::Expression *valu
     auto *id = Gensym(ctx);
     auto *allocator = ctx->Allocator();
     ArenaVector<ir::VariableDeclarator *> decls(allocator->Adapter());
-    decls.push_back(ctx->AllocNode<ir::VariableDeclarator>(ir::VariableDeclaratorFlag::CONST, id, value));
+    decls.push_back(ctx->AllocNode<ir::VariableDeclarator>(id, value));
     statements.push_back(ctx->AllocNode<ir::VariableDeclaration>(
         ir::VariableDeclaration::VariableDeclarationKind::CONST, allocator, std::move(decls)));
     return id;

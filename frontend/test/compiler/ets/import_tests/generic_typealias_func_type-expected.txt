@@ -188,26 +188,26 @@
                                   "name": {
                                     "type": "Identifier",
                                     "name": "num",
-                                    "typeAnnotation": {
-                                      "type": "BuiltinType",
-                                      "name": "number",
-                                      "loc": {
-                                        "start": {
-                                          "line": 19,
-                                          "column": 14,
-                                          "program": "generic_typealias_func_type.ets"
-                                        },
-                                        "end": {
-                                          "line": 19,
-                                          "column": 20,
-                                          "program": "generic_typealias_func_type.ets"
-                                        }
-                                      }
-                                    },
                                     "loc": {
                                       "start": {
                                         "line": 19,
                                         "column": 10,
+                                        "program": "generic_typealias_func_type.ets"
+                                      },
+                                      "end": {
+                                        "line": 19,
+                                        "column": 13,
+                                        "program": "generic_typealias_func_type.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "BuiltinType",
+                                    "name": "number",
+                                    "loc": {
+                                      "start": {
+                                        "line": 19,
+                                        "column": 14,
                                         "program": "generic_typealias_func_type.ets"
                                       },
                                       "end": {
@@ -443,7 +443,7 @@
             "program": "generic_typealias_func_type.ets"
           },
           "end": {
-            "line": 1,
+            "line": 21,
             "column": 1,
             "program": "generic_typealias_func_type.ets"
           }
@@ -456,7 +456,7 @@
           "program": "generic_typealias_func_type.ets"
         },
         "end": {
-          "line": 1,
+          "line": 21,
           "column": 1,
           "program": "generic_typealias_func_type.ets"
         }

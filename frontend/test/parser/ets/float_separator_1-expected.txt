@@ -81,22 +81,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "float",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 12,
-                                  "program": "float_separator_1.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 17,
-                                  "program": "float_separator_1.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -106,6 +90,22 @@
                               "end": {
                                 "line": 17,
                                 "column": 10,
+                                "program": "float_separator_1.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "float",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 12,
+                                "program": "float_separator_1.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 17,
                                 "program": "float_separator_1.ets"
                               }
                             }
@@ -216,7 +216,7 @@
             "program": "float_separator_1.ets"
           },
           "end": {
-            "line": 1,
+            "line": 19,
             "column": 1,
             "program": "float_separator_1.ets"
           }
@@ -229,7 +229,7 @@
           "program": "float_separator_1.ets"
         },
         "end": {
-          "line": 1,
+          "line": 19,
           "column": 1,
           "program": "float_separator_1.ets"
         }

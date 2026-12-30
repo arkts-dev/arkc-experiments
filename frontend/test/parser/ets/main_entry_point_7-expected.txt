@@ -213,26 +213,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "a",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 25,
-                                "column": 12,
-                                "program": "main_entry_point_7.ets"
-                              },
-                              "end": {
-                                "line": 25,
-                                "column": 15,
-                                "program": "main_entry_point_7.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 25,
                               "column": 10,
+                              "program": "main_entry_point_7.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 11,
+                              "program": "main_entry_point_7.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 12,
                               "program": "main_entry_point_7.ets"
                             },
                             "end": {
@@ -465,14 +465,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 11,
+                "program": "main_entry_point_7.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 11,
+                "program": "main_entry_point_7.ets"
               }
             }
           }
@@ -480,7 +480,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 10,
+            "column": 7,
             "program": "main_entry_point_7.ets"
           },
           "end": {
@@ -669,7 +669,7 @@
             "program": "main_entry_point_7.ets"
           },
           "end": {
-            "line": 1,
+            "line": 29,
             "column": 1,
             "program": "main_entry_point_7.ets"
           }
@@ -682,7 +682,7 @@
           "program": "main_entry_point_7.ets"
         },
         "end": {
-          "line": 1,
+          "line": 29,
           "column": 1,
           "program": "main_entry_point_7.ets"
         }

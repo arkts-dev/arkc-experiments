@@ -22,6 +22,10 @@
 
 #include <string_view>
 
+namespace ark::es2panda::checker {
+class Signature;
+}  // namespace ark::es2panda::checker
+
 namespace ark::es2panda::ir {
 class AnnotationUsage;
 }  // namespace ark::es2panda::ir
@@ -41,6 +45,7 @@ ir::AstNode *RefineSourceRanges(ir::AstNode *node);
 bool HasGlobalClassParent(const ir::AstNode *node);
 varbinder::Scope *NearestScope(const ir::AstNode *ast);
 ir::Identifier *Gensym(public_lib::Context *context);
+ArenaVector<ir::Expression *> CreateSignatureParameters(public_lib::Context *ctx, const checker::Signature *signature);
 util::UString GenName(public_lib::Context *context);
 [[nodiscard]] std::string GenNameString(public_lib::Context *context);
 // Prepare a generated subtree or copy for binding in its new scope. Preserve

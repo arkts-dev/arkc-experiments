@@ -581,7 +581,7 @@
             "program": "labeledDoWhileStatement.ets"
           },
           "end": {
-            "line": 1,
+            "line": 29,
             "column": 1,
             "program": "labeledDoWhileStatement.ets"
           }
@@ -594,7 +594,7 @@
           "program": "labeledDoWhileStatement.ets"
         },
         "end": {
-          "line": 1,
+          "line": 29,
           "column": 1,
           "program": "labeledDoWhileStatement.ets"
         }

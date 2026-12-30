@@ -97,51 +97,51 @@
                           "id": {
                             "type": "Identifier",
                             "name": "src14",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "FunctionType",
-                                "params": [
-                                  {
-                                    "type": "ParameterExpression",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 7,
+                                "program": "lambdaFunctionArrayDeclaration.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 12,
+                                "program": "lambdaFunctionArrayDeclaration.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "FunctionType",
+                              "params": [
+                                {
+                                  "type": "ParameterExpression",
+                                  "name": {
+                                    "type": "Identifier",
+                                    "name": "x",
+                                    "loc": {
+                                      "start": {
+                                        "line": 17,
+                                        "column": 16,
+                                        "program": "lambdaFunctionArrayDeclaration.ets"
+                                      },
+                                      "end": {
+                                        "line": 17,
+                                        "column": 17,
+                                        "program": "lambdaFunctionArrayDeclaration.ets"
+                                      }
+                                    }
+                                  },
+                                  "typeAnnotation": {
+                                    "type": "TypeReference",
                                     "name": {
                                       "type": "Identifier",
-                                      "name": "x",
-                                      "typeAnnotation": {
-                                        "type": "TypeReference",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "Char",
-                                          "loc": {
-                                            "start": {
-                                              "line": 17,
-                                              "column": 19,
-                                              "program": "lambdaFunctionArrayDeclaration.ets"
-                                            },
-                                            "end": {
-                                              "line": 17,
-                                              "column": 23,
-                                              "program": "lambdaFunctionArrayDeclaration.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 17,
-                                            "column": 19,
-                                            "program": "lambdaFunctionArrayDeclaration.ets"
-                                          },
-                                          "end": {
-                                            "line": 17,
-                                            "column": 23,
-                                            "program": "lambdaFunctionArrayDeclaration.ets"
-                                          }
-                                        }
-                                      },
+                                      "name": "Char",
                                       "loc": {
                                         "start": {
                                           "line": 17,
-                                          "column": 16,
+                                          "column": 19,
                                           "program": "lambdaFunctionArrayDeclaration.ets"
                                         },
                                         "end": {
@@ -154,7 +154,7 @@
                                     "loc": {
                                       "start": {
                                         "line": 17,
-                                        "column": 16,
+                                        "column": 19,
                                         "program": "lambdaFunctionArrayDeclaration.ets"
                                       },
                                       "end": {
@@ -163,28 +163,28 @@
                                         "program": "lambdaFunctionArrayDeclaration.ets"
                                       }
                                     }
-                                  }
-                                ],
-                                "returnType": {
-                                  "type": "BuiltinType",
-                                  "name": "char",
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 17,
-                                      "column": 28,
+                                      "column": 16,
                                       "program": "lambdaFunctionArrayDeclaration.ets"
                                     },
                                     "end": {
                                       "line": 17,
-                                      "column": 32,
+                                      "column": 23,
                                       "program": "lambdaFunctionArrayDeclaration.ets"
                                     }
                                   }
-                                },
+                                }
+                              ],
+                              "returnType": {
+                                "type": "BuiltinType",
+                                "name": "char",
                                 "loc": {
                                   "start": {
                                     "line": 17,
-                                    "column": 14,
+                                    "column": 28,
                                     "program": "lambdaFunctionArrayDeclaration.ets"
                                   },
                                   "end": {
@@ -194,7 +194,6 @@
                                   }
                                 }
                               },
-                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 17,
@@ -203,20 +202,21 @@
                                 },
                                 "end": {
                                   "line": 17,
-                                  "column": 35,
+                                  "column": 32,
                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                 }
                               }
                             },
+                            "annotations": [],
                             "loc": {
                               "start": {
                                 "line": 17,
-                                "column": 7,
+                                "column": 14,
                                 "program": "lambdaFunctionArrayDeclaration.ets"
                               },
                               "end": {
                                 "line": 17,
-                                "column": 12,
+                                "column": 35,
                                 "program": "lambdaFunctionArrayDeclaration.ets"
                               }
                             }
@@ -238,24 +238,24 @@
                                       "name": {
                                         "type": "Identifier",
                                         "name": "p",
-                                        "typeAnnotation": {
-                                          "type": "TypeReference",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Char",
-                                            "loc": {
-                                              "start": {
-                                                "line": 17,
-                                                "column": 43,
-                                                "program": "lambdaFunctionArrayDeclaration.ets"
-                                              },
-                                              "end": {
-                                                "line": 17,
-                                                "column": 47,
-                                                "program": "lambdaFunctionArrayDeclaration.ets"
-                                              }
-                                            }
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 40,
+                                            "program": "lambdaFunctionArrayDeclaration.ets"
                                           },
+                                          "end": {
+                                            "line": 17,
+                                            "column": 41,
+                                            "program": "lambdaFunctionArrayDeclaration.ets"
+                                          }
+                                        }
+                                      },
+                                      "typeAnnotation": {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Char",
                                           "loc": {
                                             "start": {
                                               "line": 17,
@@ -272,7 +272,7 @@
                                         "loc": {
                                           "start": {
                                             "line": 17,
-                                            "column": 40,
+                                            "column": 43,
                                             "program": "lambdaFunctionArrayDeclaration.ets"
                                           },
                                           "end": {
@@ -521,7 +521,7 @@
             "program": "lambdaFunctionArrayDeclaration.ets"
           },
           "end": {
-            "line": 1,
+            "line": 20,
             "column": 1,
             "program": "lambdaFunctionArrayDeclaration.ets"
           }
@@ -534,7 +534,7 @@
           "program": "lambdaFunctionArrayDeclaration.ets"
         },
         "end": {
-          "line": 1,
+          "line": 20,
           "column": 1,
           "program": "lambdaFunctionArrayDeclaration.ets"
         }

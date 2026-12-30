@@ -72,44 +72,30 @@
                 "params": [
                   {
                     "type": "ParameterExpression",
-                    "rest parameter": {
-                      "type": "RestElement",
-                      "argument": {
-                        "type": "Identifier",
-                        "name": "items",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 21,
-                            "program": "class_def_varargs_2.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 26,
-                            "program": "class_def_varargs_2.ets"
-                          }
+                    "name": {
+                      "type": "Identifier",
+                      "name": "items",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 21,
+                          "program": "class_def_varargs_2.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 26,
+                          "program": "class_def_varargs_2.ets"
                         }
-                      },
-                      "typeAnnotation": {
-                        "type": "TSArrayType",
-                        "elementType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Object",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 28,
-                                "program": "class_def_varargs_2.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 34,
-                                "program": "class_def_varargs_2.ets"
-                              }
-                            }
-                          },
+                      }
+                    },
+                    "rest": true,
+                    "typeAnnotation": {
+                      "type": "TSArrayType",
+                      "elementType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Object",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -123,7 +109,6 @@
                             }
                           }
                         },
-                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 17,
@@ -132,15 +117,16 @@
                           },
                           "end": {
                             "line": 17,
-                            "column": 36,
+                            "column": 34,
                             "program": "class_def_varargs_2.ets"
                           }
                         }
                       },
+                      "annotations": [],
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 17,
+                          "column": 28,
                           "program": "class_def_varargs_2.ets"
                         },
                         "end": {
@@ -224,7 +210,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "class_def_varargs_2.ets"
           },
           "end": {
@@ -620,7 +606,7 @@
             "program": "class_def_varargs_2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 24,
             "column": 1,
             "program": "class_def_varargs_2.ets"
           }
@@ -633,7 +619,7 @@
           "program": "class_def_varargs_2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 24,
           "column": 1,
           "program": "class_def_varargs_2.ets"
         }

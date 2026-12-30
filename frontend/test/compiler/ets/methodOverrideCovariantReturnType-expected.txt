@@ -232,14 +232,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 19,
+                "program": "methodOverrideCovariantReturnType.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 19,
+                "program": "methodOverrideCovariantReturnType.ets"
               }
             }
           }
@@ -247,7 +247,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 18,
+            "column": 16,
             "program": "methodOverrideCovariantReturnType.ets"
           },
           "end": {
@@ -913,14 +913,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 24,
+                "column": 32,
+                "program": "methodOverrideCovariantReturnType.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 24,
+                "column": 32,
+                "program": "methodOverrideCovariantReturnType.ets"
               }
             }
           }
@@ -928,7 +928,7 @@
         "loc": {
           "start": {
             "line": 24,
-            "column": 31,
+            "column": 7,
             "program": "methodOverrideCovariantReturnType.ets"
           },
           "end": {
@@ -1064,14 +1064,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 33,
+                "column": 10,
+                "program": "methodOverrideCovariantReturnType.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 33,
+                "column": 10,
+                "program": "methodOverrideCovariantReturnType.ets"
               }
             }
           }
@@ -1079,7 +1079,7 @@
         "loc": {
           "start": {
             "line": 33,
-            "column": 9,
+            "column": 7,
             "program": "methodOverrideCovariantReturnType.ets"
           },
           "end": {
@@ -1243,24 +1243,24 @@
                           "id": {
                             "type": "Identifier",
                             "name": "classD",
-                            "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "D",
-                                "loc": {
-                                  "start": {
-                                    "line": 39,
-                                    "column": 21,
-                                    "program": "methodOverrideCovariantReturnType.ets"
-                                  },
-                                  "end": {
-                                    "line": 39,
-                                    "column": 22,
-                                    "program": "methodOverrideCovariantReturnType.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 39,
+                                "column": 13,
+                                "program": "methodOverrideCovariantReturnType.ets"
                               },
+                              "end": {
+                                "line": 39,
+                                "column": 19,
+                                "program": "methodOverrideCovariantReturnType.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "D",
                               "loc": {
                                 "start": {
                                   "line": 39,
@@ -1277,12 +1277,12 @@
                             "loc": {
                               "start": {
                                 "line": 39,
-                                "column": 13,
+                                "column": 21,
                                 "program": "methodOverrideCovariantReturnType.ets"
                               },
                               "end": {
                                 "line": 39,
-                                "column": 19,
+                                "column": 22,
                                 "program": "methodOverrideCovariantReturnType.ets"
                               }
                             }
@@ -1486,26 +1486,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "a",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "int",
-                            "loc": {
-                              "start": {
-                                "line": 42,
-                                "column": 12,
-                                "program": "methodOverrideCovariantReturnType.ets"
-                              },
-                              "end": {
-                                "line": 42,
-                                "column": 15,
-                                "program": "methodOverrideCovariantReturnType.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 42,
                               "column": 9,
+                              "program": "methodOverrideCovariantReturnType.ets"
+                            },
+                            "end": {
+                              "line": 42,
+                              "column": 10,
+                              "program": "methodOverrideCovariantReturnType.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "int",
+                          "loc": {
+                            "start": {
+                              "line": 42,
+                              "column": 12,
                               "program": "methodOverrideCovariantReturnType.ets"
                             },
                             "end": {
@@ -1571,24 +1571,24 @@
                               "id": {
                                 "type": "Identifier",
                                 "name": "classC",
-                                "typeAnnotation": {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "C",
-                                    "loc": {
-                                      "start": {
-                                        "line": 43,
-                                        "column": 21,
-                                        "program": "methodOverrideCovariantReturnType.ets"
-                                      },
-                                      "end": {
-                                        "line": 43,
-                                        "column": 22,
-                                        "program": "methodOverrideCovariantReturnType.ets"
-                                      }
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 43,
+                                    "column": 13,
+                                    "program": "methodOverrideCovariantReturnType.ets"
                                   },
+                                  "end": {
+                                    "line": 43,
+                                    "column": 19,
+                                    "program": "methodOverrideCovariantReturnType.ets"
+                                  }
+                                }
+                              },
+                              "typeAnnotation": {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "C",
                                   "loc": {
                                     "start": {
                                       "line": 43,
@@ -1605,12 +1605,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 43,
-                                    "column": 13,
+                                    "column": 21,
                                     "program": "methodOverrideCovariantReturnType.ets"
                                   },
                                   "end": {
                                     "line": 43,
-                                    "column": 19,
+                                    "column": 22,
                                     "program": "methodOverrideCovariantReturnType.ets"
                                   }
                                 }
@@ -1880,14 +1880,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 37,
+                "column": 20,
+                "program": "methodOverrideCovariantReturnType.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 37,
+                "column": 20,
+                "program": "methodOverrideCovariantReturnType.ets"
               }
             }
           }
@@ -1895,7 +1895,7 @@
         "loc": {
           "start": {
             "line": 37,
-            "column": 19,
+            "column": 7,
             "program": "methodOverrideCovariantReturnType.ets"
           },
           "end": {
@@ -1947,7 +1947,7 @@
             "program": "methodOverrideCovariantReturnType.ets"
           },
           "end": {
-            "line": 1,
+            "line": 47,
             "column": 1,
             "program": "methodOverrideCovariantReturnType.ets"
           }
@@ -1960,7 +1960,7 @@
           "program": "methodOverrideCovariantReturnType.ets"
         },
         "end": {
-          "line": 1,
+          "line": 47,
           "column": 1,
           "program": "methodOverrideCovariantReturnType.ets"
         }

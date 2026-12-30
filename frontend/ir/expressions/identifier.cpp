@@ -32,7 +32,6 @@
 #include "ir/statements/forOfStatement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsEnumMember.h"
-#include "ir/typeNode.h"
 #include "varbinder/binder.h"
 
 namespace ark::es2panda::ir {
@@ -151,30 +150,22 @@ bool Identifier::IsReceiver() const noexcept
     return Name() == varbinder::Binder::MANDATORY_PARAM_THIS;
 }
 
-Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, ArenaAllocator *const allocator)
-    : AnnotatedExpression(static_cast<AnnotatedExpression const &>(other), allocator),
-      accessors_(other.accessors_),
-      name_(other.name_)
+Identifier::Identifier(Tag, Identifier const &other)
+    : Expression(other), accessors_(other.accessors_), name_(other.name_)
 {
 }
 
 Identifier::Identifier(ArenaAllocator *const allocator) : Identifier(ERROR_LITERAL, allocator) {}
 
 Identifier::Identifier(util::StringView name, [[maybe_unused]] ArenaAllocator *allocator, Lookup lookup)
-    : AnnotatedExpression(AstNodeType::IDENTIFIER), name_(name)
+    : Expression(AstNodeType::IDENTIFIER), name_(name)
 {
     LookupField::Set(static_cast<uint64_t>(lookup), &bitFields_);
 }
 
-Identifier::Identifier(util::StringView const name, TypeNode *const typeAnnotation,
-                       [[maybe_unused]] ArenaAllocator *const allocator)
-    : AnnotatedExpression(AstNodeType::IDENTIFIER, typeAnnotation), name_(name)
-{
-}
-
 Identifier *Identifier::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const clone = allocator->New<Identifier>(Tag {}, *this, allocator);
+    auto *const clone = allocator->New<Identifier>(Tag {}, *this);
     ES2PANDA_ASSERT(clone != nullptr);
 
     clone->SetTsType(TsType());
@@ -186,30 +177,13 @@ Identifier *Identifier::Clone(ArenaAllocator *const allocator, AstNode *const pa
     return clone;
 }
 
-void Identifier::TransformChildren(const NodeTransformer &cb)
-{
-    if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
-            typeAnnotation->SetTransformedNode(transformedNode);
-            SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
-        }
-    }
-}
-
-void Identifier::Iterate(const NodeTraverser &cb) const
-{
-    if (TypeAnnotation() != nullptr) {
-        cb(TypeAnnotation());
-    }
-}
-
 void Identifier::Dump(ir::AstDumper *dumper) const
 {
     if (IsErrorPlaceHolder()) {
-        dumper->Add({{"type", "ErrorIdentifier"}, {"typeAnnotation", AstDumper::Optional(TypeAnnotation())}});
+        dumper->Add({{"type", "ErrorIdentifier"}});
         return;
     }
-    dumper->Add({{"type", "Identifier"}, {"name", Name()}, {"typeAnnotation", AstDumper::Optional(TypeAnnotation())}});
+    dumper->Add({{"type", "Identifier"}, {"name", Name()}});
 }
 
 void Identifier::Dump(ir::SrcDumper *dumper) const
@@ -235,6 +209,6 @@ std::string Identifier::ToString() const
         return std::string {Name().Utf8()};
     }
 
-    return AnnotatedExpression::ToString();
+    return Expression::ToString();
 }
 }  // namespace ark::es2panda::ir

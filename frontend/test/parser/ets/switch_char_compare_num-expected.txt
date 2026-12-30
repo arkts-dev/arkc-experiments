@@ -331,7 +331,7 @@
             "program": "switch_char_compare_num.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "switch_char_compare_num.ets"
           }
@@ -344,7 +344,7 @@
           "program": "switch_char_compare_num.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "switch_char_compare_num.ets"
         }

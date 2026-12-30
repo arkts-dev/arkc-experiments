@@ -72,7 +72,7 @@
               },
               "end": {
                 "line": 16,
-                "column": 11,
+                "column": 16,
                 "program": "async_with_lambda.ets"
               }
             }
@@ -129,26 +129,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "param",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 18,
-                            "column": 28,
-                            "program": "async_with_lambda.ets"
-                          },
-                          "end": {
-                            "line": 18,
-                            "column": 31,
-                            "program": "async_with_lambda.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 18,
                           "column": 21,
+                          "program": "async_with_lambda.ets"
+                        },
+                        "end": {
+                          "line": 18,
+                          "column": 26,
+                          "program": "async_with_lambda.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 28,
                           "program": "async_with_lambda.ets"
                         },
                         "end": {
@@ -294,22 +294,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "local",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "int",
-                              "loc": {
-                                "start": {
-                                  "line": 19,
-                                  "column": 16,
-                                  "program": "async_with_lambda.ets"
-                                },
-                                "end": {
-                                  "line": 19,
-                                  "column": 19,
-                                  "program": "async_with_lambda.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 19,
@@ -323,6 +307,22 @@
                               }
                             }
                           },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "int",
+                            "loc": {
+                              "start": {
+                                "line": 19,
+                                "column": 16,
+                                "program": "async_with_lambda.ets"
+                              },
+                              "end": {
+                                "line": 19,
+                                "column": 19,
+                                "program": "async_with_lambda.ets"
+                              }
+                            }
+                          },
                           "init": null,
                           "loc": {
                             "start": {
@@ -332,7 +332,7 @@
                             },
                             "end": {
                               "line": 19,
-                              "column": 14,
+                              "column": 19,
                               "program": "async_with_lambda.ets"
                             }
                           }
@@ -360,29 +360,29 @@
                           "id": {
                             "type": "Identifier",
                             "name": "lambda",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [],
-                              "returnType": {
-                                "type": "BuiltinType",
-                                "name": "void",
-                                "loc": {
-                                  "start": {
-                                    "line": 20,
-                                    "column": 23,
-                                    "program": "async_with_lambda.ets"
-                                  },
-                                  "end": {
-                                    "line": 20,
-                                    "column": 27,
-                                    "program": "async_with_lambda.ets"
-                                  }
-                                }
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "async_with_lambda.ets"
                               },
+                              "end": {
+                                "line": 20,
+                                "column": 15,
+                                "program": "async_with_lambda.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [],
+                            "returnType": {
+                              "type": "BuiltinType",
+                              "name": "void",
                               "loc": {
                                 "start": {
                                   "line": 20,
-                                  "column": 17,
+                                  "column": 23,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
@@ -395,12 +395,12 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 9,
+                                "column": 17,
                                 "program": "async_with_lambda.ets"
                               },
                               "end": {
                                 "line": 20,
-                                "column": 15,
+                                "column": 27,
                                 "program": "async_with_lambda.ets"
                               }
                             }
@@ -667,51 +667,51 @@
                           "id": {
                             "type": "Identifier",
                             "name": "async_lambda",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [],
-                              "returnType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Promise",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 29,
-                                      "program": "async_with_lambda.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 36,
-                                      "program": "async_with_lambda.ets"
-                                    }
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "async_with_lambda.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 21,
+                                "program": "async_with_lambda.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [],
+                            "returnType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Promise",
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 29,
+                                    "program": "async_with_lambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 36,
+                                    "program": "async_with_lambda.ets"
                                   }
-                                },
-                                "typeArguments": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "UnionType",
-                                      "types": [
-                                        {
-                                          "type": "TypeReference",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Object",
-                                            "loc": {
-                                              "start": {
-                                                "line": 26,
-                                                "column": 37,
-                                                "program": "async_with_lambda.ets"
-                                              },
-                                              "end": {
-                                                "line": 26,
-                                                "column": 43,
-                                                "program": "async_with_lambda.ets"
-                                              }
-                                            }
-                                          },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "UnionType",
+                                    "types": [
+                                      {
+                                        "type": "TypeReference",
+                                        "name": {
+                                          "type": "Identifier",
+                                          "name": "Object",
                                           "loc": {
                                             "start": {
                                               "line": 26,
@@ -725,53 +725,53 @@
                                             }
                                           }
                                         },
-                                        {
-                                          "type": "NullType",
-                                          "loc": {
-                                            "start": {
-                                              "line": 26,
-                                              "column": 46,
-                                              "program": "async_with_lambda.ets"
-                                            },
-                                            "end": {
-                                              "line": 26,
-                                              "column": 50,
-                                              "program": "async_with_lambda.ets"
-                                            }
+                                        "loc": {
+                                          "start": {
+                                            "line": 26,
+                                            "column": 37,
+                                            "program": "async_with_lambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 26,
+                                            "column": 43,
+                                            "program": "async_with_lambda.ets"
                                           }
                                         }
-                                      ],
-                                      "loc": {
-                                        "start": {
-                                          "line": 26,
-                                          "column": 37,
-                                          "program": "async_with_lambda.ets"
-                                        },
-                                        "end": {
-                                          "line": 26,
-                                          "column": 50,
-                                          "program": "async_with_lambda.ets"
+                                      },
+                                      {
+                                        "type": "NullType",
+                                        "loc": {
+                                          "start": {
+                                            "line": 26,
+                                            "column": 46,
+                                            "program": "async_with_lambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 26,
+                                            "column": 50,
+                                            "program": "async_with_lambda.ets"
+                                          }
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 36,
-                                      "program": "async_with_lambda.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 51,
-                                      "program": "async_with_lambda.ets"
+                                    ],
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 37,
+                                        "program": "async_with_lambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 50,
+                                        "program": "async_with_lambda.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 26,
-                                    "column": 29,
+                                    "column": 36,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
@@ -784,7 +784,7 @@
                               "loc": {
                                 "start": {
                                   "line": 26,
-                                  "column": 23,
+                                  "column": 29,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
@@ -797,12 +797,12 @@
                             "loc": {
                               "start": {
                                 "line": 26,
-                                "column": 9,
+                                "column": 23,
                                 "program": "async_with_lambda.ets"
                               },
                               "end": {
                                 "line": 26,
-                                "column": 21,
+                                "column": 51,
                                 "program": "async_with_lambda.ets"
                               }
                             }
@@ -1195,48 +1195,48 @@
                           "id": {
                             "type": "Identifier",
                             "name": "asyncLambda",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [],
-                              "returnType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Promise",
-                                  "loc": {
-                                    "start": {
-                                      "line": 33,
-                                      "column": 28,
-                                      "program": "async_with_lambda.ets"
-                                    },
-                                    "end": {
-                                      "line": 33,
-                                      "column": 35,
-                                      "program": "async_with_lambda.ets"
-                                    }
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 9,
+                                "program": "async_with_lambda.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 20,
+                                "program": "async_with_lambda.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [],
+                            "returnType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Promise",
+                                "loc": {
+                                  "start": {
+                                    "line": 33,
+                                    "column": 28,
+                                    "program": "async_with_lambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 33,
+                                    "column": 35,
+                                    "program": "async_with_lambda.ets"
                                   }
-                                },
-                                "typeArguments": {
-                                  "type": "TSTypeParameterInstantiation",
-                                  "params": [
-                                    {
-                                      "type": "TypeReference",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "Object",
-                                        "loc": {
-                                          "start": {
-                                            "line": 33,
-                                            "column": 36,
-                                            "program": "async_with_lambda.ets"
-                                          },
-                                          "end": {
-                                            "line": 33,
-                                            "column": 42,
-                                            "program": "async_with_lambda.ets"
-                                          }
-                                        }
-                                      },
+                                }
+                              },
+                              "typeArguments": {
+                                "type": "TSTypeParameterInstantiation",
+                                "params": [
+                                  {
+                                    "type": "TypeReference",
+                                    "name": {
+                                      "type": "Identifier",
+                                      "name": "Object",
                                       "loc": {
                                         "start": {
                                           "line": 33,
@@ -1249,25 +1249,25 @@
                                           "program": "async_with_lambda.ets"
                                         }
                                       }
-                                    }
-                                  ],
-                                  "loc": {
-                                    "start": {
-                                      "line": 33,
-                                      "column": 35,
-                                      "program": "async_with_lambda.ets"
                                     },
-                                    "end": {
-                                      "line": 33,
-                                      "column": 43,
-                                      "program": "async_with_lambda.ets"
+                                    "loc": {
+                                      "start": {
+                                        "line": 33,
+                                        "column": 36,
+                                        "program": "async_with_lambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 33,
+                                        "column": 42,
+                                        "program": "async_with_lambda.ets"
+                                      }
                                     }
                                   }
-                                },
+                                ],
                                 "loc": {
                                   "start": {
                                     "line": 33,
-                                    "column": 28,
+                                    "column": 35,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
@@ -1280,7 +1280,7 @@
                               "loc": {
                                 "start": {
                                   "line": 33,
-                                  "column": 22,
+                                  "column": 28,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
@@ -1293,12 +1293,12 @@
                             "loc": {
                               "start": {
                                 "line": 33,
-                                "column": 9,
+                                "column": 22,
                                 "program": "async_with_lambda.ets"
                               },
                               "end": {
                                 "line": 33,
-                                "column": 20,
+                                "column": 43,
                                 "program": "async_with_lambda.ets"
                               }
                             }
@@ -1492,49 +1492,49 @@
                                                 "name": {
                                                   "type": "Identifier",
                                                   "name": "resolve",
-                                                  "typeAnnotation": {
-                                                    "type": "FunctionType",
-                                                    "params": [
-                                                      {
-                                                        "type": "ParameterExpression",
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 34,
+                                                      "column": 37,
+                                                      "program": "async_with_lambda.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 34,
+                                                      "column": 44,
+                                                      "program": "async_with_lambda.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "typeAnnotation": {
+                                                  "type": "FunctionType",
+                                                  "params": [
+                                                    {
+                                                      "type": "ParameterExpression",
+                                                      "name": {
+                                                        "type": "Identifier",
+                                                        "name": "value",
+                                                        "loc": {
+                                                          "start": {
+                                                            "line": 34,
+                                                            "column": 47,
+                                                            "program": "async_with_lambda.ets"
+                                                          },
+                                                          "end": {
+                                                            "line": 34,
+                                                            "column": 52,
+                                                            "program": "async_with_lambda.ets"
+                                                          }
+                                                        }
+                                                      },
+                                                      "typeAnnotation": {
+                                                        "type": "TypeReference",
                                                         "name": {
                                                           "type": "Identifier",
-                                                          "name": "value",
-                                                          "typeAnnotation": {
-                                                            "type": "TypeReference",
-                                                            "name": {
-                                                              "type": "Identifier",
-                                                              "name": "Object",
-                                                              "loc": {
-                                                                "start": {
-                                                                  "line": 34,
-                                                                  "column": 54,
-                                                                  "program": "async_with_lambda.ets"
-                                                                },
-                                                                "end": {
-                                                                  "line": 34,
-                                                                  "column": 60,
-                                                                  "program": "async_with_lambda.ets"
-                                                                }
-                                                              }
-                                                            },
-                                                            "loc": {
-                                                              "start": {
-                                                                "line": 34,
-                                                                "column": 54,
-                                                                "program": "async_with_lambda.ets"
-                                                              },
-                                                              "end": {
-                                                                "line": 34,
-                                                                "column": 60,
-                                                                "program": "async_with_lambda.ets"
-                                                              }
-                                                            }
-                                                          },
+                                                          "name": "Object",
                                                           "loc": {
                                                             "start": {
                                                               "line": 34,
-                                                              "column": 47,
+                                                              "column": 54,
                                                               "program": "async_with_lambda.ets"
                                                             },
                                                             "end": {
@@ -1547,7 +1547,7 @@
                                                         "loc": {
                                                           "start": {
                                                             "line": 34,
-                                                            "column": 47,
+                                                            "column": 54,
                                                             "program": "async_with_lambda.ets"
                                                           },
                                                           "end": {
@@ -1556,28 +1556,28 @@
                                                             "program": "async_with_lambda.ets"
                                                           }
                                                         }
-                                                      }
-                                                    ],
-                                                    "returnType": {
-                                                      "type": "BuiltinType",
-                                                      "name": "void",
+                                                      },
                                                       "loc": {
                                                         "start": {
                                                           "line": 34,
-                                                          "column": 65,
+                                                          "column": 47,
                                                           "program": "async_with_lambda.ets"
                                                         },
                                                         "end": {
                                                           "line": 34,
-                                                          "column": 69,
+                                                          "column": 60,
                                                           "program": "async_with_lambda.ets"
                                                         }
                                                       }
-                                                    },
+                                                    }
+                                                  ],
+                                                  "returnType": {
+                                                    "type": "BuiltinType",
+                                                    "name": "void",
                                                     "loc": {
                                                       "start": {
                                                         "line": 34,
-                                                        "column": 46,
+                                                        "column": 65,
                                                         "program": "async_with_lambda.ets"
                                                       },
                                                       "end": {
@@ -1590,7 +1590,7 @@
                                                   "loc": {
                                                     "start": {
                                                       "line": 34,
-                                                      "column": 37,
+                                                      "column": 46,
                                                       "program": "async_with_lambda.ets"
                                                     },
                                                     "end": {
@@ -1957,7 +1957,7 @@
             "program": "async_with_lambda.ets"
           },
           "end": {
-            "line": 1,
+            "line": 40,
             "column": 1,
             "program": "async_with_lambda.ets"
           }
@@ -1970,7 +1970,7 @@
           "program": "async_with_lambda.ets"
         },
         "end": {
-          "line": 1,
+          "line": 40,
           "column": 1,
           "program": "async_with_lambda.ets"
         }

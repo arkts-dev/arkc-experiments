@@ -58,27 +58,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "other",
-                      "typeAnnotation": {
-                        "type": "UnionType",
-                        "types": [
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Object",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 24,
-                                  "program": "generic_function.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 30,
-                                  "program": "generic_function.ets"
-                                }
-                              }
-                            },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 17,
+                          "program": "generic_function.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 22,
+                          "program": "generic_function.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "UnionType",
+                      "types": [
+                        {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Object",
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -92,39 +92,39 @@
                               }
                             }
                           },
-                          {
-                            "type": "NullType",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 31,
-                                "program": "generic_function.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 35,
-                                "program": "generic_function.ets"
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 24,
+                              "program": "generic_function.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 30,
+                              "program": "generic_function.ets"
                             }
                           }
-                        ],
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 24,
-                            "program": "generic_function.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 35,
-                            "program": "generic_function.ets"
+                        },
+                        {
+                          "type": "NullType",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 31,
+                              "program": "generic_function.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 35,
+                              "program": "generic_function.ets"
+                            }
                           }
                         }
-                      },
+                      ],
                       "loc": {
                         "start": {
                           "line": 17,
-                          "column": 17,
+                          "column": 24,
                           "program": "generic_function.ets"
                         },
                         "end": {
@@ -322,27 +322,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "UnionType",
-                        "types": [
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 44,
-                                  "program": "generic_function.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 45,
-                                  "program": "generic_function.ets"
-                                }
-                              }
-                            },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 41,
+                          "program": "generic_function.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 42,
+                          "program": "generic_function.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "UnionType",
+                      "types": [
+                        {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "T",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -356,39 +356,39 @@
                               }
                             }
                           },
-                          {
-                            "type": "NullType",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 46,
-                                "program": "generic_function.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 50,
-                                "program": "generic_function.ets"
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 44,
+                              "program": "generic_function.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 45,
+                              "program": "generic_function.ets"
                             }
                           }
-                        ],
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 44,
-                            "program": "generic_function.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 50,
-                            "program": "generic_function.ets"
+                        },
+                        {
+                          "type": "NullType",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 46,
+                              "program": "generic_function.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 50,
+                              "program": "generic_function.ets"
+                            }
                           }
                         }
-                      },
+                      ],
                       "loc": {
                         "start": {
                           "line": 20,
-                          "column": 41,
+                          "column": 44,
                           "program": "generic_function.ets"
                         },
                         "end": {
@@ -416,27 +416,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "y",
-                      "typeAnnotation": {
-                        "type": "UnionType",
-                        "types": [
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 55,
-                                  "program": "generic_function.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 56,
-                                  "program": "generic_function.ets"
-                                }
-                              }
-                            },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 52,
+                          "program": "generic_function.ets"
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 53,
+                          "program": "generic_function.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "UnionType",
+                      "types": [
+                        {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "T",
                             "loc": {
                               "start": {
                                 "line": 20,
@@ -450,39 +450,39 @@
                               }
                             }
                           },
-                          {
-                            "type": "NullType",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 57,
-                                "program": "generic_function.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 61,
-                                "program": "generic_function.ets"
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 55,
+                              "program": "generic_function.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 56,
+                              "program": "generic_function.ets"
                             }
                           }
-                        ],
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 55,
-                            "program": "generic_function.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 61,
-                            "program": "generic_function.ets"
+                        },
+                        {
+                          "type": "NullType",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 57,
+                              "program": "generic_function.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 61,
+                              "program": "generic_function.ets"
+                            }
                           }
                         }
-                      },
+                      ],
                       "loc": {
                         "start": {
                           "line": 20,
-                          "column": 52,
+                          "column": 55,
                           "program": "generic_function.ets"
                         },
                         "end": {
@@ -1033,7 +1033,7 @@
             "program": "generic_function.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "generic_function.ets"
           }
@@ -1046,7 +1046,7 @@
           "program": "generic_function.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "generic_function.ets"
         }

@@ -110,7 +110,7 @@
             "program": "file1.ets"
           },
           "end": {
-            "line": 1,
+            "line": 17,
             "column": 1,
             "program": "file1.ets"
           }
@@ -123,7 +123,7 @@
           "program": "file1.ets"
         },
         "end": {
-          "line": 1,
+          "line": 17,
           "column": 1,
           "program": "file1.ets"
         }

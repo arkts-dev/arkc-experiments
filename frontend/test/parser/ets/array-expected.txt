@@ -230,25 +230,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "arg",
-                      "typeAnnotation": {
-                        "type": "TSArrayType",
-                        "elementType": {
-                          "type": "BuiltinType",
-                          "name": "double",
-                          "loc": {
-                            "start": {
-                              "line": 19,
-                              "column": 20,
-                              "program": "array.ets"
-                            },
-                            "end": {
-                              "line": 19,
-                              "column": 26,
-                              "program": "array.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 19,
+                          "column": 14,
+                          "program": "array.ets"
                         },
-                        "annotations": [],
+                        "end": {
+                          "line": 19,
+                          "column": 17,
+                          "program": "array.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TSArrayType",
+                      "elementType": {
+                        "type": "BuiltinType",
+                        "name": "double",
                         "loc": {
                           "start": {
                             "line": 19,
@@ -257,15 +256,16 @@
                           },
                           "end": {
                             "line": 19,
-                            "column": 28,
+                            "column": 26,
                             "program": "array.ets"
                           }
                         }
                       },
+                      "annotations": [],
                       "loc": {
                         "start": {
                           "line": 19,
-                          "column": 14,
+                          "column": 20,
                           "program": "array.ets"
                         },
                         "end": {
@@ -669,27 +669,26 @@
                           "id": {
                             "type": "Identifier",
                             "name": "a",
-                            "typeAnnotation": {
+                            "loc": {
+                              "start": {
+                                "line": 26,
+                                "column": 9,
+                                "program": "array.ets"
+                              },
+                              "end": {
+                                "line": 26,
+                                "column": 10,
+                                "program": "array.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
                               "type": "TSArrayType",
                               "elementType": {
-                                "type": "TSArrayType",
-                                "elementType": {
-                                  "type": "BuiltinType",
-                                  "name": "byte",
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 12,
-                                      "program": "array.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 16,
-                                      "program": "array.ets"
-                                    }
-                                  }
-                                },
-                                "annotations": [],
+                                "type": "BuiltinType",
+                                "name": "byte",
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -698,7 +697,7 @@
                                   },
                                   "end": {
                                     "line": 26,
-                                    "column": 18,
+                                    "column": 16,
                                     "program": "array.ets"
                                   }
                                 }
@@ -712,20 +711,21 @@
                                 },
                                 "end": {
                                   "line": 26,
-                                  "column": 20,
+                                  "column": 18,
                                   "program": "array.ets"
                                 }
                               }
                             },
+                            "annotations": [],
                             "loc": {
                               "start": {
                                 "line": 26,
-                                "column": 9,
+                                "column": 12,
                                 "program": "array.ets"
                               },
                               "end": {
                                 "line": 26,
-                                "column": 10,
+                                "column": 20,
                                 "program": "array.ets"
                               }
                             }
@@ -847,27 +847,26 @@
                           "id": {
                             "type": "Identifier",
                             "name": "b",
-                            "typeAnnotation": {
+                            "loc": {
+                              "start": {
+                                "line": 27,
+                                "column": 9,
+                                "program": "array.ets"
+                              },
+                              "end": {
+                                "line": 27,
+                                "column": 10,
+                                "program": "array.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
                               "type": "TSArrayType",
                               "elementType": {
-                                "type": "TSArrayType",
-                                "elementType": {
-                                  "type": "BuiltinType",
-                                  "name": "byte",
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 12,
-                                      "program": "array.ets"
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 16,
-                                      "program": "array.ets"
-                                    }
-                                  }
-                                },
-                                "annotations": [],
+                                "type": "BuiltinType",
+                                "name": "byte",
                                 "loc": {
                                   "start": {
                                     "line": 27,
@@ -876,7 +875,7 @@
                                   },
                                   "end": {
                                     "line": 27,
-                                    "column": 18,
+                                    "column": 16,
                                     "program": "array.ets"
                                   }
                                 }
@@ -890,20 +889,21 @@
                                 },
                                 "end": {
                                   "line": 27,
-                                  "column": 20,
+                                  "column": 18,
                                   "program": "array.ets"
                                 }
                               }
                             },
+                            "annotations": [],
                             "loc": {
                               "start": {
                                 "line": 27,
-                                "column": 9,
+                                "column": 12,
                                 "program": "array.ets"
                               },
                               "end": {
                                 "line": 27,
-                                "column": 10,
+                                "column": 20,
                                 "program": "array.ets"
                               }
                             }
@@ -1013,7 +1013,7 @@
             "program": "array.ets"
           },
           "end": {
-            "line": 1,
+            "line": 31,
             "column": 1,
             "program": "array.ets"
           }
@@ -1026,7 +1026,7 @@
           "program": "array.ets"
         },
         "end": {
-          "line": 1,
+          "line": 31,
           "column": 1,
           "program": "array.ets"
         }

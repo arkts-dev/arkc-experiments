@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "self",
-                      "typeAnnotation": {
-                        "type": "TSArrayType",
-                        "elementType": {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "T",
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 37,
-                                "program": "default_parameter9.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 38,
-                                "program": "default_parameter9.ets"
-                              }
-                            }
-                          },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 31,
+                          "program": "default_parameter9.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 35,
+                          "program": "default_parameter9.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TSArrayType",
+                      "elementType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -108,7 +108,6 @@
                             }
                           }
                         },
-                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 16,
@@ -117,15 +116,16 @@
                           },
                           "end": {
                             "line": 16,
-                            "column": 40,
+                            "column": 38,
                             "program": "default_parameter9.ets"
                           }
                         }
                       },
+                      "annotations": [],
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 31,
+                          "column": 37,
                           "program": "default_parameter9.ets"
                         },
                         "end": {
@@ -153,24 +153,25 @@
                     "name": {
                       "type": "Identifier",
                       "name": "end",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Number",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 48,
-                              "program": "default_parameter9.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 54,
-                              "program": "default_parameter9.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 42,
+                          "program": "default_parameter9.ets"
                         },
+                        "end": {
+                          "line": 16,
+                          "column": 45,
+                          "program": "default_parameter9.ets"
+                        }
+                      }
+                    },
+                    "optional": true,
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Number",
                         "loc": {
                           "start": {
                             "line": 16,
@@ -187,7 +188,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 42,
+                          "column": 48,
                           "program": "default_parameter9.ets"
                         },
                         "end": {
@@ -402,7 +403,7 @@
             "program": "default_parameter9.ets"
           },
           "end": {
-            "line": 1,
+            "line": 19,
             "column": 1,
             "program": "default_parameter9.ets"
           }
@@ -415,7 +416,7 @@
           "program": "default_parameter9.ets"
         },
         "end": {
-          "line": 1,
+          "line": 19,
           "column": 1,
           "program": "default_parameter9.ets"
         }

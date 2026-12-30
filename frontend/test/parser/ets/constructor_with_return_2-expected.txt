@@ -296,7 +296,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "constructor_with_return_2.ets"
           },
           "end": {
@@ -348,7 +348,7 @@
             "program": "constructor_with_return_2.ets"
           },
           "end": {
-            "line": 1,
+            "line": 24,
             "column": 1,
             "program": "constructor_with_return_2.ets"
           }
@@ -361,7 +361,7 @@
           "program": "constructor_with_return_2.ets"
         },
         "end": {
-          "line": 1,
+          "line": 24,
           "column": 1,
           "program": "constructor_with_return_2.ets"
         }

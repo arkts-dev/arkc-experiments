@@ -533,6 +533,15 @@ checker::Type *NodeChecker::Check(ir::ClassProperty *st)
 
     FlowScope flow(checker->Analyzer());
 
+    // A module pattern binds its elements in the static block. A use of the
+    // field can request the local's type before that block has been checked.
+    auto *origin = st->OriginalNode();
+    if (st->IsTopLevelLexicalDecl() && origin != nullptr && origin->IsIdentifier() && origin->Parent() != nullptr &&
+        origin->Parent()->IsDestructuring()) {
+        auto *binding = origin->Variable();
+        st->Id()->Variable()->SetTsType(binding != nullptr ? checker->GetTypeOfVariable(binding)
+                                                           : checker->GlobalTypeError());
+    }
     checker::Type *propertyType =
         checker->CheckVariableDeclaration(st->Id(), st->TypeAnnotation(), st->Value(), st->Modifiers());
 
@@ -1010,8 +1019,6 @@ checker::Type *NodeChecker::Check(ir::ParameterExpression *expr)
 
     if (expr->Ident()->TsType() != nullptr) {
         expr->SetTsType(expr->Ident()->TsType());
-    } else if (expr->IsRestParameter()) {
-        expr->SetTsType(checker->Analyzer().CheckNode(expr->RestParameter()));
     } else {
         expr->SetTsType(checker->Analyzer().CheckNode(expr->Ident()));
     }
@@ -5847,7 +5854,7 @@ checker::Type *NodeChecker::Check(ir::VariableDeclarator *st)
 
     auto *init = st->Init();
     auto *parameter = ir::ParameterForDefaultInitializer(st->Parent());
-    auto *annotation = parameter == nullptr ? ident->TypeAnnotation() : parameter->TypeAnnotation();
+    auto *annotation = parameter == nullptr ? st->TypeAnnotation() : parameter->TypeAnnotation();
     auto *variableType = checker->CheckVariableDeclaration(ident, annotation, init, flags);
     if (variableType != nullptr) {
         if (variableType->IsTypeError()) {

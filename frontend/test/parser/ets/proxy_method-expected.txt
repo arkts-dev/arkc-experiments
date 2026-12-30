@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "s",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 12,
-                            "program": "proxy_method.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 18,
-                            "program": "proxy_method.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 9,
+                          "program": "proxy_method.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 10,
+                          "program": "proxy_method.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "string",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 12,
                           "program": "proxy_method.ets"
                         },
                         "end": {
@@ -122,26 +122,27 @@
                     "name": {
                       "type": "Identifier",
                       "name": "q",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "string",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 24,
-                            "program": "proxy_method.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 30,
-                            "program": "proxy_method.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 20,
+                          "program": "proxy_method.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 21,
+                          "program": "proxy_method.ets"
+                        }
+                      }
+                    },
+                    "optional": true,
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "string",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 24,
                           "program": "proxy_method.ets"
                         },
                         "end": {
@@ -443,14 +444,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "proxy_method.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 10,
+                "program": "proxy_method.ets"
               }
             }
           }
@@ -458,7 +459,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 9,
+            "column": 7,
             "program": "proxy_method.ets"
           },
           "end": {
@@ -744,7 +745,7 @@
             "program": "proxy_method.ets"
           },
           "end": {
-            "line": 1,
+            "line": 25,
             "column": 1,
             "program": "proxy_method.ets"
           }
@@ -757,7 +758,7 @@
           "program": "proxy_method.ets"
         },
         "end": {
-          "line": 1,
+          "line": 25,
           "column": 1,
           "program": "proxy_method.ets"
         }

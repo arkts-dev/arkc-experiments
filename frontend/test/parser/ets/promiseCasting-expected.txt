@@ -107,26 +107,26 @@
             "name": {
               "type": "Identifier",
               "name": "p",
-              "typeAnnotation": {
-                "type": "BuiltinType",
-                "name": "int",
-                "loc": {
-                  "start": {
-                    "line": 19,
-                    "column": 15,
-                    "program": "promiseCasting.ets"
-                  },
-                  "end": {
-                    "line": 19,
-                    "column": 18,
-                    "program": "promiseCasting.ets"
-                  }
-                }
-              },
               "loc": {
                 "start": {
                   "line": 19,
                   "column": 12,
+                  "program": "promiseCasting.ets"
+                },
+                "end": {
+                  "line": 19,
+                  "column": 13,
+                  "program": "promiseCasting.ets"
+                }
+              }
+            },
+            "typeAnnotation": {
+              "type": "BuiltinType",
+              "name": "int",
+              "loc": {
+                "start": {
+                  "line": 19,
+                  "column": 15,
                   "program": "promiseCasting.ets"
                 },
                 "end": {
@@ -351,26 +351,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "i",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 23,
-                            "column": 17,
-                            "program": "promiseCasting.ets"
-                          },
-                          "end": {
-                            "line": 23,
-                            "column": 20,
-                            "program": "promiseCasting.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 23,
                           "column": 14,
+                          "program": "promiseCasting.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 15,
+                          "program": "promiseCasting.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 17,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
@@ -634,26 +634,26 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "p",
-                                      "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 29,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 29,
-                                            "column": 16,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
                                       "loc": {
                                         "start": {
                                           "line": 29,
                                           "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 29,
+                                          "column": 11,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 29,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
@@ -813,26 +813,26 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "p",
-                                      "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 30,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 30,
-                                            "column": 16,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
                                       "loc": {
                                         "start": {
                                           "line": 30,
                                           "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 30,
+                                          "column": 11,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 30,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
@@ -992,26 +992,26 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "p",
-                                      "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 31,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 31,
-                                            "column": 16,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
                                       "loc": {
                                         "start": {
                                           "line": 31,
                                           "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 31,
+                                          "column": 11,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 31,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
@@ -1171,26 +1171,26 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "p",
-                                      "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 32,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 32,
-                                            "column": 16,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
                                       "loc": {
                                         "start": {
                                           "line": 32,
                                           "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 32,
+                                          "column": 11,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 32,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
@@ -1350,26 +1350,26 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "p",
-                                      "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 33,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 33,
-                                            "column": 16,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
                                       "loc": {
                                         "start": {
                                           "line": 33,
                                           "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 33,
+                                          "column": 11,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 33,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
@@ -1529,26 +1529,26 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "p",
-                                      "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 34,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 34,
-                                            "column": 16,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
                                       "loc": {
                                         "start": {
                                           "line": 34,
                                           "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 34,
+                                          "column": 11,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 34,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
@@ -1708,26 +1708,26 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "p",
-                                      "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 35,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 35,
-                                            "column": 16,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
                                       "loc": {
                                         "start": {
                                           "line": 35,
                                           "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 35,
+                                          "column": 11,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 35,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
@@ -1887,26 +1887,26 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "p",
-                                      "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 36,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 36,
-                                            "column": 16,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
                                       "loc": {
                                         "start": {
                                           "line": 36,
                                           "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 36,
+                                          "column": 11,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 36,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
@@ -2066,26 +2066,26 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "p",
-                                      "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 37,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 37,
-                                            "column": 16,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
                                       "loc": {
                                         "start": {
                                           "line": 37,
                                           "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 37,
+                                          "column": 11,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 37,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
@@ -2245,26 +2245,26 @@
                                     "name": {
                                       "type": "Identifier",
                                       "name": "p",
-                                      "typeAnnotation": {
-                                        "type": "BuiltinType",
-                                        "name": "int",
-                                        "loc": {
-                                          "start": {
-                                            "line": 38,
-                                            "column": 13,
-                                            "program": "promiseCasting.ets"
-                                          },
-                                          "end": {
-                                            "line": 38,
-                                            "column": 16,
-                                            "program": "promiseCasting.ets"
-                                          }
-                                        }
-                                      },
                                       "loc": {
                                         "start": {
                                           "line": 38,
                                           "column": 10,
+                                          "program": "promiseCasting.ets"
+                                        },
+                                        "end": {
+                                          "line": 38,
+                                          "column": 11,
+                                          "program": "promiseCasting.ets"
+                                        }
+                                      }
+                                    },
+                                    "typeAnnotation": {
+                                      "type": "BuiltinType",
+                                      "name": "int",
+                                      "loc": {
+                                        "start": {
+                                          "line": 38,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
@@ -2458,26 +2458,26 @@
                           "id": {
                             "type": "Identifier",
                             "name": "ps",
-                            "typeAnnotation": {
-                              "type": "TSArrayType",
-                              "elementType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 42,
-                                      "column": 13,
-                                      "program": "promiseCasting.ets"
-                                    },
-                                    "end": {
-                                      "line": 42,
-                                      "column": 19,
-                                      "program": "promiseCasting.ets"
-                                    }
-                                  }
-                                },
+                            "loc": {
+                              "start": {
+                                "line": 42,
+                                "column": 9,
+                                "program": "promiseCasting.ets"
+                              },
+                              "end": {
+                                "line": 42,
+                                "column": 11,
+                                "program": "promiseCasting.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 42,
@@ -2491,7 +2491,6 @@
                                   }
                                 }
                               },
-                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 42,
@@ -2500,20 +2499,21 @@
                                 },
                                 "end": {
                                   "line": 42,
-                                  "column": 21,
+                                  "column": 19,
                                   "program": "promiseCasting.ets"
                                 }
                               }
                             },
+                            "annotations": [],
                             "loc": {
                               "start": {
                                 "line": 42,
-                                "column": 9,
+                                "column": 13,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
                                 "line": 42,
-                                "column": 11,
+                                "column": 21,
                                 "program": "promiseCasting.ets"
                               }
                             }
@@ -3838,7 +3838,7 @@
             "program": "promiseCasting.ets"
           },
           "end": {
-            "line": 1,
+            "line": 55,
             "column": 1,
             "program": "promiseCasting.ets"
           }
@@ -3851,7 +3851,7 @@
           "program": "promiseCasting.ets"
         },
         "end": {
-          "line": 1,
+          "line": 55,
           "column": 1,
           "program": "promiseCasting.ets"
         }

@@ -217,14 +217,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 22,
+                "program": "infer_overriding_method_return_type.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 16,
+                "column": 22,
+                "program": "infer_overriding_method_return_type.ets"
               }
             }
           }
@@ -232,7 +232,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 21,
+            "column": 16,
             "program": "infer_overriding_method_return_type.ets"
           },
           "end": {
@@ -533,14 +533,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 29,
+                "program": "infer_overriding_method_return_type.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 20,
+                "column": 29,
+                "program": "infer_overriding_method_return_type.ets"
               }
             }
           }
@@ -548,7 +548,7 @@
         "loc": {
           "start": {
             "line": 20,
-            "column": 28,
+            "column": 7,
             "program": "infer_overriding_method_return_type.ets"
           },
           "end": {
@@ -600,8 +600,8 @@
             "program": "infer_overriding_method_return_type.ets"
           },
           "end": {
-            "line": 1,
-            "column": 1,
+            "line": 24,
+            "column": 2,
             "program": "infer_overriding_method_return_type.ets"
           }
         }
@@ -613,8 +613,8 @@
           "program": "infer_overriding_method_return_type.ets"
         },
         "end": {
-          "line": 1,
-          "column": 1,
+          "line": 24,
+          "column": 2,
           "program": "infer_overriding_method_return_type.ets"
         }
       }

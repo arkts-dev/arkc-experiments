@@ -19,10 +19,10 @@
 #include "ir/expression.h"
 
 namespace ark::es2panda::ir {
-class TSTypeAssertion final : public AnnotatedExpression {
+class TSTypeAssertion final : public Annotated<Expression> {
 public:
     explicit TSTypeAssertion(TypeNode *typeAnnotation, Expression *expression)
-        : AnnotatedExpression(AstNodeType::TS_TYPE_ASSERTION, typeAnnotation), expression_(expression)
+        : Annotated<Expression>(AstNodeType::TS_TYPE_ASSERTION, typeAnnotation), expression_(expression)
     {
     }
 

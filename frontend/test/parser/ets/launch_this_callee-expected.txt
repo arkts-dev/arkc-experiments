@@ -582,24 +582,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Foo",
-                          "loc": {
-                            "start": {
-                              "line": 25,
-                              "column": 18,
-                              "program": "launch_this_callee.ets"
-                            },
-                            "end": {
-                              "line": 25,
-                              "column": 21,
-                              "program": "launch_this_callee.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 15,
+                          "program": "launch_this_callee.ets"
                         },
+                        "end": {
+                          "line": 25,
+                          "column": 16,
+                          "program": "launch_this_callee.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Foo",
                         "loc": {
                           "start": {
                             "line": 25,
@@ -616,7 +616,7 @@
                       "loc": {
                         "start": {
                           "line": 25,
-                          "column": 15,
+                          "column": 18,
                           "program": "launch_this_callee.ets"
                         },
                         "end": {
@@ -1254,24 +1254,24 @@
                     "name": {
                       "type": "Identifier",
                       "name": "x",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Foo",
-                          "loc": {
-                            "start": {
-                              "line": 35,
-                              "column": 19,
-                              "program": "launch_this_callee.ets"
-                            },
-                            "end": {
-                              "line": 35,
-                              "column": 22,
-                              "program": "launch_this_callee.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 35,
+                          "column": 16,
+                          "program": "launch_this_callee.ets"
                         },
+                        "end": {
+                          "line": 35,
+                          "column": 17,
+                          "program": "launch_this_callee.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Foo",
                         "loc": {
                           "start": {
                             "line": 35,
@@ -1288,7 +1288,7 @@
                       "loc": {
                         "start": {
                           "line": 35,
-                          "column": 16,
+                          "column": 19,
                           "program": "launch_this_callee.ets"
                         },
                         "end": {
@@ -1316,26 +1316,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "y",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 35,
-                            "column": 27,
-                            "program": "launch_this_callee.ets"
-                          },
-                          "end": {
-                            "line": 35,
-                            "column": 30,
-                            "program": "launch_this_callee.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 35,
                           "column": 24,
+                          "program": "launch_this_callee.ets"
+                        },
+                        "end": {
+                          "line": 35,
+                          "column": 25,
+                          "program": "launch_this_callee.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 35,
+                          "column": 27,
                           "program": "launch_this_callee.ets"
                         },
                         "end": {
@@ -1569,14 +1569,14 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 12,
+                "program": "launch_this_callee.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 18,
+                "column": 12,
+                "program": "launch_this_callee.ets"
               }
             }
           }
@@ -1584,7 +1584,7 @@
         "loc": {
           "start": {
             "line": 18,
-            "column": 11,
+            "column": 7,
             "program": "launch_this_callee.ets"
           },
           "end": {
@@ -1636,7 +1636,7 @@
             "program": "launch_this_callee.ets"
           },
           "end": {
-            "line": 1,
+            "line": 39,
             "column": 1,
             "program": "launch_this_callee.ets"
           }
@@ -1649,7 +1649,7 @@
           "program": "launch_this_callee.ets"
         },
         "end": {
-          "line": 1,
+          "line": 39,
           "column": 1,
           "program": "launch_this_callee.ets"
         }

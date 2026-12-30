@@ -16,6 +16,6 @@
 interface Entry<T> { read(value: T): int }
 interface First { read(value: string): int { return 1; } }
 interface Second { read(value: Object): int { return 2; } }
-class Reader implements First, Second, Entry<string> /* @@ implementation */{}
+class /* @@ implementation */Reader implements First, Second, Entry<string> {}
 
 /* @@@ implementation Error Semantic error ESE0190: 'Reader' must implement abstract method 'read(value: String): Int' from 'Entry'. */

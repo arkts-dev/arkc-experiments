@@ -130,11 +130,6 @@ ir::ArrowFunctionExpression *Parser::ParseGenericArrowFunction()
     FunctionParameterContext funcParamContext(&GetContext());
     auto params = ParseFunctionParams();
 
-    ParserStatus arrowStatus = ParserStatus::NO_OPTS;
-    if (std::any_of(params.begin(), params.end(), [](const auto *param) { return !param->IsIdentifier(); })) {
-        arrowStatus = ParserStatus::HAS_COMPLEX_PARAM;
-    }
-
     ir::TypeNode *returnTypeAnnotation = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
         Lexer()->NextToken();  // eat ':'
@@ -146,7 +141,7 @@ ir::ArrowFunctionExpression *Parser::ParseGenericArrowFunction()
         return nullptr;
     }
 
-    ArrowFunctionDescriptor desc(std::move(params), startLoc, arrowStatus);
+    ArrowFunctionDescriptor desc {std::move(params), startLoc};
 
     return ParseArrowFunctionExpressionBody(&arrowFunctionContext, &desc, typeParamDecl, returnTypeAnnotation);
 }
@@ -518,73 +513,41 @@ void Parser::ConvertThisKeywordToIdentIfNecessary()
     }
 }
 
-ParserStatus Parser::ValidateArrowParameterAssignment(ir::AssignmentExpression *assignmentExpr)
-{
-    if (assignmentExpr->Right()->IsAwaitExpression()) {
-        LogError(diagnostic::AWAIT_IN_ARROW_PARAMETER);
-    }
-
-    if (!assignmentExpr->ConvertibleToAssignmentPattern()) {
-        LogError(diagnostic::INVALID_DESTRUCTURING_TARGET);
-    }
-
-    ValidateArrowParameterBindings(assignmentExpr);
-    return ParserStatus::HAS_COMPLEX_PARAM;
-}
-
-ParserStatus Parser::ValidateArrowParameterArray(ir::ArrayExpression *arrayPattern)
-{
-    if (!arrayPattern->ConvertibleToArrayPattern()) {
-        LogError(diagnostic::INVALID_DESTRUCTURING_TARGET);
-    }
-
-    if (!InAmbientContext() && ((GetContext().Status() & ParserStatus::FUNCTION) != 0) && arrayPattern->IsOptional()) {
-        LogError(diagnostic::OPTIONAL_BINDING_PATTERN_PARAMETER, {}, arrayPattern->Start());
-    }
-
-    ValidateArrowParameterBindings(arrayPattern);
-    return ParserStatus::HAS_COMPLEX_PARAM;
-}
-
-ParserStatus Parser::ValidateArrowParameterObject(ir::ObjectExpression *objectPattern)
-{
-    if (!objectPattern->ConvertibleToObjectPattern()) {
-        LogError(diagnostic::INVALID_DESTRUCTURING_TARGET);
-    }
-
-    if (!InAmbientContext() && ((GetContext().Status() & ParserStatus::FUNCTION) != 0) && objectPattern->IsOptional()) {
-        LogError(diagnostic::OPTIONAL_BINDING_PATTERN_PARAMETER, {}, objectPattern->Start());
-    }
-
-    ValidateArrowParameterBindings(objectPattern);
-    return ParserStatus::HAS_COMPLEX_PARAM;
-}
-
-ParserStatus Parser::ValidateArrowParameter(ir::Expression *expr)
+void Parser::ValidateArrowParameter(ir::Expression *expr)
 {
     switch (expr->Type()) {
-        case ir::AstNodeType::SPREAD_ELEMENT: {
+        case ir::AstNodeType::IDENTIFIER:
+            return;
+        case ir::AstNodeType::SPREAD_ELEMENT:
             if (!expr->AsSpreadElement()->ConvertibleToRest(true)) {
                 LogError(diagnostic::INVALID_REST_ELEMENT);
             }
-
-            ValidateArrowParameterBindings(expr);
-            return ParserStatus::HAS_COMPLEX_PARAM;
-        }
-        case ir::AstNodeType::IDENTIFIER: {
-            return ParserStatus::NO_OPTS;
-        }
-        case ir::AstNodeType::OBJECT_EXPRESSION:
-            return ValidateArrowParameterObject(expr->AsObjectExpression());
-        case ir::AstNodeType::ARRAY_EXPRESSION:
-            return ValidateArrowParameterArray(expr->AsArrayExpression());
-        case ir::AstNodeType::ASSIGNMENT_EXPRESSION:
-            return ValidateArrowParameterAssignment(expr->AsAssignmentExpression());
-        default:
             break;
+        case ir::AstNodeType::OBJECT_EXPRESSION:
+            if (!expr->AsObjectExpression()->ConvertibleToObjectPattern()) {
+                LogError(diagnostic::INVALID_DESTRUCTURING_TARGET);
+            }
+            break;
+        case ir::AstNodeType::ARRAY_EXPRESSION:
+            if (!expr->AsArrayExpression()->ConvertibleToArrayPattern()) {
+                LogError(diagnostic::INVALID_DESTRUCTURING_TARGET);
+            }
+            break;
+        case ir::AstNodeType::ASSIGNMENT_EXPRESSION: {
+            auto *assignment = expr->AsAssignmentExpression();
+            if (assignment->Right()->IsAwaitExpression()) {
+                LogError(diagnostic::AWAIT_IN_ARROW_PARAMETER);
+            }
+            if (!assignment->ConvertibleToAssignmentPattern()) {
+                LogError(diagnostic::INVALID_DESTRUCTURING_TARGET);
+            }
+            break;
+        }
+        default:
+            LogError(diagnostic::INVALID_ARROW_PARAMETER);
+            return;
     }
-    LogError(diagnostic::INVALID_ARROW_PARAMETER);
-    return ParserStatus::NO_OPTS;
+    ValidateArrowParameterBindings(expr);
 }
 
 }  // namespace ark::es2panda::parser

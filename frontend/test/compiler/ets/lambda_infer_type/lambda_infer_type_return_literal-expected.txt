@@ -213,27 +213,27 @@
                           "id": {
                             "type": "Identifier",
                             "name": "expected",
-                            "typeAnnotation": {
-                              "type": "FunctionType",
-                              "params": [],
-                              "returnType": {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Int",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 26,
-                                      "program": "lambda_infer_type_return_literal.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 29,
-                                      "program": "lambda_infer_type_return_literal.ets"
-                                    }
-                                  }
-                                },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 9,
+                                "program": "lambda_infer_type_return_literal.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 17,
+                                "program": "lambda_infer_type_return_literal.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "FunctionType",
+                            "params": [],
+                            "returnType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Int",
                                 "loc": {
                                   "start": {
                                     "line": 20,
@@ -250,7 +250,7 @@
                               "loc": {
                                 "start": {
                                   "line": 20,
-                                  "column": 20,
+                                  "column": 26,
                                   "program": "lambda_infer_type_return_literal.ets"
                                 },
                                 "end": {
@@ -263,12 +263,12 @@
                             "loc": {
                               "start": {
                                 "line": 20,
-                                "column": 9,
+                                "column": 20,
                                 "program": "lambda_infer_type_return_literal.ets"
                               },
                               "end": {
                                 "line": 20,
-                                "column": 17,
+                                "column": 29,
                                 "program": "lambda_infer_type_return_literal.ets"
                               }
                             }
@@ -379,7 +379,7 @@
             "program": "lambda_infer_type_return_literal.ets"
           },
           "end": {
-            "line": 1,
+            "line": 22,
             "column": 1,
             "program": "lambda_infer_type_return_literal.ets"
           }
@@ -392,7 +392,7 @@
           "program": "lambda_infer_type_return_literal.ets"
         },
         "end": {
-          "line": 1,
+          "line": 22,
           "column": 1,
           "program": "lambda_infer_type_return_literal.ets"
         }

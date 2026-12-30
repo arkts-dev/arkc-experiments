@@ -203,78 +203,45 @@
                     "name": {
                       "type": "Identifier",
                       "name": "p",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Promise",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 24,
-                              "program": "await_complex_promise.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 31,
-                              "program": "await_complex_promise.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 21,
+                          "program": "await_complex_promise.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Promise",
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 32,
-                                    "program": "await_complex_promise.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 39,
-                                    "program": "await_complex_promise.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "BuiltinType",
-                                    "name": "string",
-                                    "loc": {
-                                      "start": {
-                                        "line": 16,
-                                        "column": 40,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 16,
-                                        "column": 46,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  }
-                                ],
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 39,
-                                    "program": "await_complex_promise.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 48,
-                                    "program": "await_complex_promise.ets"
-                                  }
-                                }
-                              },
+                        "end": {
+                          "line": 16,
+                          "column": 22,
+                          "program": "await_complex_promise.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Promise",
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 24,
+                            "program": "await_complex_promise.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 31,
+                            "program": "await_complex_promise.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Promise",
                               "loc": {
                                 "start": {
                                   "line": 16,
@@ -283,29 +250,62 @@
                                 },
                                 "end": {
                                   "line": 16,
+                                  "column": 39,
+                                  "program": "await_complex_promise.ets"
+                                }
+                              }
+                            },
+                            "typeArguments": {
+                              "type": "TSTypeParameterInstantiation",
+                              "params": [
+                                {
+                                  "type": "BuiltinType",
+                                  "name": "string",
+                                  "loc": {
+                                    "start": {
+                                      "line": 16,
+                                      "column": 40,
+                                      "program": "await_complex_promise.ets"
+                                    },
+                                    "end": {
+                                      "line": 16,
+                                      "column": 46,
+                                      "program": "await_complex_promise.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 16,
+                                  "column": 39,
+                                  "program": "await_complex_promise.ets"
+                                },
+                                "end": {
+                                  "line": 16,
                                   "column": 48,
                                   "program": "await_complex_promise.ets"
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 31,
-                              "program": "await_complex_promise.ets"
                             },
-                            "end": {
-                              "line": 16,
-                              "column": 48,
-                              "program": "await_complex_promise.ets"
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 32,
+                                "program": "await_complex_promise.ets"
+                              },
+                              "end": {
+                                "line": 16,
+                                "column": 48,
+                                "program": "await_complex_promise.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 16,
-                            "column": 24,
+                            "column": 31,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
@@ -318,7 +318,7 @@
                       "loc": {
                         "start": {
                           "line": 16,
-                          "column": 21,
+                          "column": 24,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
@@ -417,22 +417,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "result",
-                            "typeAnnotation": {
-                              "type": "BuiltinType",
-                              "name": "string",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 17,
-                                  "program": "await_complex_promise.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 23,
-                                  "program": "await_complex_promise.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 17,
@@ -442,6 +426,22 @@
                               "end": {
                                 "line": 17,
                                 "column": 15,
+                                "program": "await_complex_promise.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "BuiltinType",
+                            "name": "string",
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 17,
+                                "program": "await_complex_promise.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 23,
                                 "program": "await_complex_promise.ets"
                               }
                             }
@@ -611,85 +611,85 @@
                     "name": {
                       "type": "Identifier",
                       "name": "p",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Promise",
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 24,
-                              "program": "await_complex_promise.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 31,
-                              "program": "await_complex_promise.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 21,
+                          "program": "await_complex_promise.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Promise",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 32,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 39,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  },
-                                  "typeArguments": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "BuiltinType",
-                                        "name": "string",
-                                        "loc": {
-                                          "start": {
-                                            "line": 20,
-                                            "column": 40,
-                                            "program": "await_complex_promise.ets"
-                                          },
-                                          "end": {
-                                            "line": 20,
-                                            "column": 46,
-                                            "program": "await_complex_promise.ets"
-                                          }
-                                        }
-                                      }
-                                    ],
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 39,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 47,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  },
+                        "end": {
+                          "line": 20,
+                          "column": 22,
+                          "program": "await_complex_promise.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Promise",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 24,
+                            "program": "await_complex_promise.ets"
+                          },
+                          "end": {
+                            "line": 20,
+                            "column": 31,
+                            "program": "await_complex_promise.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Promise",
                                   "loc": {
                                     "start": {
                                       "line": 20,
                                       "column": 32,
+                                      "program": "await_complex_promise.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 39,
+                                      "program": "await_complex_promise.ets"
+                                    }
+                                  }
+                                },
+                                "typeArguments": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "BuiltinType",
+                                      "name": "string",
+                                      "loc": {
+                                        "start": {
+                                          "line": 20,
+                                          "column": 40,
+                                          "program": "await_complex_promise.ets"
+                                        },
+                                        "end": {
+                                          "line": 20,
+                                          "column": 46,
+                                          "program": "await_complex_promise.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 39,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
@@ -699,54 +699,54 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 48,
-                                      "program": "await_complex_promise.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 54,
-                                      "program": "await_complex_promise.ets"
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 32,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 47,
+                                    "program": "await_complex_promise.ets"
                                   }
                                 }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 32,
-                                  "program": "await_complex_promise.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 54,
-                                  "program": "await_complex_promise.ets"
+                              },
+                              {
+                                "type": "BuiltinType",
+                                "name": "number",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 48,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 54,
+                                    "program": "await_complex_promise.ets"
+                                  }
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 31,
-                              "program": "await_complex_promise.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 55,
-                              "program": "await_complex_promise.ets"
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 32,
+                                "program": "await_complex_promise.ets"
+                              },
+                              "end": {
+                                "line": 20,
+                                "column": 54,
+                                "program": "await_complex_promise.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 20,
-                            "column": 24,
+                            "column": 31,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
@@ -759,7 +759,7 @@
                       "loc": {
                         "start": {
                           "line": 20,
-                          "column": 21,
+                          "column": 24,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
@@ -858,55 +858,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "result",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "string",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 17,
-                                      "program": "await_complex_promise.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 23,
-                                      "program": "await_complex_promise.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 21,
-                                      "column": 24,
-                                      "program": "await_complex_promise.ets"
-                                    },
-                                    "end": {
-                                      "line": 21,
-                                      "column": 30,
-                                      "program": "await_complex_promise.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 17,
-                                  "program": "await_complex_promise.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 30,
-                                  "program": "await_complex_promise.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 21,
@@ -916,6 +867,55 @@
                               "end": {
                                 "line": 21,
                                 "column": 15,
+                                "program": "await_complex_promise.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "BuiltinType",
+                                "name": "string",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 17,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 23,
+                                    "program": "await_complex_promise.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "BuiltinType",
+                                "name": "number",
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 24,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 30,
+                                    "program": "await_complex_promise.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 21,
+                                "column": 17,
+                                "program": "await_complex_promise.ets"
+                              },
+                              "end": {
+                                "line": 21,
+                                "column": 30,
                                 "program": "await_complex_promise.ets"
                               }
                             }
@@ -1085,85 +1085,85 @@
                     "name": {
                       "type": "Identifier",
                       "name": "p",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Promise",
-                          "loc": {
-                            "start": {
-                              "line": 24,
-                              "column": 24,
-                              "program": "await_complex_promise.ets"
-                            },
-                            "end": {
-                              "line": 24,
-                              "column": 31,
-                              "program": "await_complex_promise.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 21,
+                          "program": "await_complex_promise.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Promise",
-                                    "loc": {
-                                      "start": {
-                                        "line": 24,
-                                        "column": 32,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 24,
-                                        "column": 39,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  },
-                                  "typeArguments": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "BuiltinType",
-                                        "name": "string",
-                                        "loc": {
-                                          "start": {
-                                            "line": 24,
-                                            "column": 40,
-                                            "program": "await_complex_promise.ets"
-                                          },
-                                          "end": {
-                                            "line": 24,
-                                            "column": 46,
-                                            "program": "await_complex_promise.ets"
-                                          }
-                                        }
-                                      }
-                                    ],
-                                    "loc": {
-                                      "start": {
-                                        "line": 24,
-                                        "column": 39,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 24,
-                                        "column": 47,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  },
+                        "end": {
+                          "line": 24,
+                          "column": 22,
+                          "program": "await_complex_promise.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Promise",
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 24,
+                            "program": "await_complex_promise.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 31,
+                            "program": "await_complex_promise.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Promise",
                                   "loc": {
                                     "start": {
                                       "line": 24,
                                       "column": 32,
+                                      "program": "await_complex_promise.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 39,
+                                      "program": "await_complex_promise.ets"
+                                    }
+                                  }
+                                },
+                                "typeArguments": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "BuiltinType",
+                                      "name": "string",
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 40,
+                                          "program": "await_complex_promise.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 46,
+                                          "program": "await_complex_promise.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 39,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
@@ -1173,57 +1173,24 @@
                                     }
                                   }
                                 },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Promise",
-                                    "loc": {
-                                      "start": {
-                                        "line": 24,
-                                        "column": 48,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 24,
-                                        "column": 55,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 32,
+                                    "program": "await_complex_promise.ets"
                                   },
-                                  "typeArguments": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "BuiltinType",
-                                        "name": "number",
-                                        "loc": {
-                                          "start": {
-                                            "line": 24,
-                                            "column": 56,
-                                            "program": "await_complex_promise.ets"
-                                          },
-                                          "end": {
-                                            "line": 24,
-                                            "column": 62,
-                                            "program": "await_complex_promise.ets"
-                                          }
-                                        }
-                                      }
-                                    ],
-                                    "loc": {
-                                      "start": {
-                                        "line": 24,
-                                        "column": 55,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 24,
-                                        "column": 64,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 47,
+                                    "program": "await_complex_promise.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Promise",
                                   "loc": {
                                     "start": {
                                       "line": 24,
@@ -1232,43 +1199,76 @@
                                     },
                                     "end": {
                                       "line": 24,
+                                      "column": 55,
+                                      "program": "await_complex_promise.ets"
+                                    }
+                                  }
+                                },
+                                "typeArguments": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "BuiltinType",
+                                      "name": "number",
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 56,
+                                          "program": "await_complex_promise.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 62,
+                                          "program": "await_complex_promise.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 55,
+                                      "program": "await_complex_promise.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
                                       "column": 64,
                                       "program": "await_complex_promise.ets"
                                     }
                                   }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 24,
-                                  "column": 32,
-                                  "program": "await_complex_promise.ets"
                                 },
-                                "end": {
-                                  "line": 24,
-                                  "column": 64,
-                                  "program": "await_complex_promise.ets"
+                                "loc": {
+                                  "start": {
+                                    "line": 24,
+                                    "column": 48,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 24,
+                                    "column": 64,
+                                    "program": "await_complex_promise.ets"
+                                  }
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 24,
-                              "column": 31,
-                              "program": "await_complex_promise.ets"
-                            },
-                            "end": {
-                              "line": 24,
-                              "column": 64,
-                              "program": "await_complex_promise.ets"
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 24,
+                                "column": 32,
+                                "program": "await_complex_promise.ets"
+                              },
+                              "end": {
+                                "line": 24,
+                                "column": 64,
+                                "program": "await_complex_promise.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 24,
-                            "column": 24,
+                            "column": 31,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
@@ -1281,7 +1281,7 @@
                       "loc": {
                         "start": {
                           "line": 24,
-                          "column": 21,
+                          "column": 24,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
@@ -1380,55 +1380,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "result",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "string",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 17,
-                                      "program": "await_complex_promise.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 23,
-                                      "program": "await_complex_promise.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 24,
-                                      "program": "await_complex_promise.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 30,
-                                      "program": "await_complex_promise.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 25,
-                                  "column": 17,
-                                  "program": "await_complex_promise.ets"
-                                },
-                                "end": {
-                                  "line": 25,
-                                  "column": 30,
-                                  "program": "await_complex_promise.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 25,
@@ -1438,6 +1389,55 @@
                               "end": {
                                 "line": 25,
                                 "column": 15,
+                                "program": "await_complex_promise.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "BuiltinType",
+                                "name": "string",
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 17,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 23,
+                                    "program": "await_complex_promise.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "BuiltinType",
+                                "name": "number",
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 24,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 30,
+                                    "program": "await_complex_promise.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 25,
+                                "column": 17,
+                                "program": "await_complex_promise.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 30,
                                 "program": "await_complex_promise.ets"
                               }
                             }
@@ -1607,96 +1607,63 @@
                     "name": {
                       "type": "Identifier",
                       "name": "p",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Promise",
-                          "loc": {
-                            "start": {
-                              "line": 28,
-                              "column": 24,
-                              "program": "await_complex_promise.ets"
-                            },
-                            "end": {
-                              "line": 28,
-                              "column": 31,
-                              "program": "await_complex_promise.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 28,
+                          "column": 21,
+                          "program": "await_complex_promise.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 28,
-                                      "column": 32,
-                                      "program": "await_complex_promise.ets"
-                                    },
-                                    "end": {
-                                      "line": 28,
-                                      "column": 36,
-                                      "program": "await_complex_promise.ets"
-                                    }
+                        "end": {
+                          "line": 28,
+                          "column": 22,
+                          "program": "await_complex_promise.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Promise",
+                        "loc": {
+                          "start": {
+                            "line": 28,
+                            "column": 24,
+                            "program": "await_complex_promise.ets"
+                          },
+                          "end": {
+                            "line": 28,
+                            "column": 31,
+                            "program": "await_complex_promise.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 32,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 36,
+                                    "program": "await_complex_promise.ets"
                                   }
-                                },
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Promise",
-                                    "loc": {
-                                      "start": {
-                                        "line": 28,
-                                        "column": 37,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 28,
-                                        "column": 44,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  },
-                                  "typeArguments": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "BuiltinType",
-                                        "name": "string",
-                                        "loc": {
-                                          "start": {
-                                            "line": 28,
-                                            "column": 45,
-                                            "program": "await_complex_promise.ets"
-                                          },
-                                          "end": {
-                                            "line": 28,
-                                            "column": 51,
-                                            "program": "await_complex_promise.ets"
-                                          }
-                                        }
-                                      }
-                                    ],
-                                    "loc": {
-                                      "start": {
-                                        "line": 28,
-                                        "column": 44,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 28,
-                                        "column": 53,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  },
+                                }
+                              },
+                              {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Promise",
                                   "loc": {
                                     "start": {
                                       "line": 28,
@@ -1705,43 +1672,76 @@
                                     },
                                     "end": {
                                       "line": 28,
+                                      "column": 44,
+                                      "program": "await_complex_promise.ets"
+                                    }
+                                  }
+                                },
+                                "typeArguments": {
+                                  "type": "TSTypeParameterInstantiation",
+                                  "params": [
+                                    {
+                                      "type": "BuiltinType",
+                                      "name": "string",
+                                      "loc": {
+                                        "start": {
+                                          "line": 28,
+                                          "column": 45,
+                                          "program": "await_complex_promise.ets"
+                                        },
+                                        "end": {
+                                          "line": 28,
+                                          "column": 51,
+                                          "program": "await_complex_promise.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "loc": {
+                                    "start": {
+                                      "line": 28,
+                                      "column": 44,
+                                      "program": "await_complex_promise.ets"
+                                    },
+                                    "end": {
+                                      "line": 28,
                                       "column": 53,
                                       "program": "await_complex_promise.ets"
                                     }
                                   }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 28,
-                                  "column": 32,
-                                  "program": "await_complex_promise.ets"
                                 },
-                                "end": {
-                                  "line": 28,
-                                  "column": 53,
-                                  "program": "await_complex_promise.ets"
+                                "loc": {
+                                  "start": {
+                                    "line": 28,
+                                    "column": 37,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 28,
+                                    "column": 53,
+                                    "program": "await_complex_promise.ets"
+                                  }
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 28,
-                              "column": 31,
-                              "program": "await_complex_promise.ets"
-                            },
-                            "end": {
-                              "line": 28,
-                              "column": 53,
-                              "program": "await_complex_promise.ets"
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 28,
+                                "column": 32,
+                                "program": "await_complex_promise.ets"
+                              },
+                              "end": {
+                                "line": 28,
+                                "column": 53,
+                                "program": "await_complex_promise.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 28,
-                            "column": 24,
+                            "column": 31,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
@@ -1754,7 +1754,7 @@
                       "loc": {
                         "start": {
                           "line": 28,
-                          "column": 21,
+                          "column": 24,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
@@ -1853,54 +1853,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "result",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "NullType",
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 17,
-                                      "program": "await_complex_promise.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 21,
-                                      "program": "await_complex_promise.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "string",
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 22,
-                                      "program": "await_complex_promise.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 28,
-                                      "program": "await_complex_promise.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 17,
-                                  "program": "await_complex_promise.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 28,
-                                  "program": "await_complex_promise.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 29,
@@ -1910,6 +1862,54 @@
                               "end": {
                                 "line": 29,
                                 "column": 15,
+                                "program": "await_complex_promise.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "NullType",
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 17,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 21,
+                                    "program": "await_complex_promise.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "BuiltinType",
+                                "name": "string",
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 22,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 28,
+                                    "program": "await_complex_promise.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 29,
+                                "column": 17,
+                                "program": "await_complex_promise.ets"
+                              },
+                              "end": {
+                                "line": 29,
+                                "column": 28,
                                 "program": "await_complex_promise.ets"
                               }
                             }
@@ -2079,45 +2079,45 @@
                     "name": {
                       "type": "Identifier",
                       "name": "p",
-                      "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Promise",
-                          "loc": {
-                            "start": {
-                              "line": 33,
-                              "column": 24,
-                              "program": "await_complex_promise.ets"
-                            },
-                            "end": {
-                              "line": 33,
-                              "column": 31,
-                              "program": "await_complex_promise.ets"
-                            }
-                          }
+                      "loc": {
+                        "start": {
+                          "line": 33,
+                          "column": 21,
+                          "program": "await_complex_promise.ets"
                         },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Alias",
-                                "loc": {
-                                  "start": {
-                                    "line": 33,
-                                    "column": 32,
-                                    "program": "await_complex_promise.ets"
-                                  },
-                                  "end": {
-                                    "line": 33,
-                                    "column": 37,
-                                    "program": "await_complex_promise.ets"
-                                  }
-                                }
-                              },
+                        "end": {
+                          "line": 33,
+                          "column": 22,
+                          "program": "await_complex_promise.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Promise",
+                        "loc": {
+                          "start": {
+                            "line": 33,
+                            "column": 24,
+                            "program": "await_complex_promise.ets"
+                          },
+                          "end": {
+                            "line": 33,
+                            "column": 31,
+                            "program": "await_complex_promise.ets"
+                          }
+                        }
+                      },
+                      "typeArguments": {
+                        "type": "TSTypeParameterInstantiation",
+                        "params": [
+                          {
+                            "type": "TypeReference",
+                            "name": {
+                              "type": "Identifier",
+                              "name": "Alias",
                               "loc": {
                                 "start": {
                                   "line": 33,
@@ -2130,25 +2130,25 @@
                                   "program": "await_complex_promise.ets"
                                 }
                               }
-                            }
-                          ],
-                          "loc": {
-                            "start": {
-                              "line": 33,
-                              "column": 31,
-                              "program": "await_complex_promise.ets"
                             },
-                            "end": {
-                              "line": 33,
-                              "column": 38,
-                              "program": "await_complex_promise.ets"
+                            "loc": {
+                              "start": {
+                                "line": 33,
+                                "column": 32,
+                                "program": "await_complex_promise.ets"
+                              },
+                              "end": {
+                                "line": 33,
+                                "column": 37,
+                                "program": "await_complex_promise.ets"
+                              }
                             }
                           }
-                        },
+                        ],
                         "loc": {
                           "start": {
                             "line": 33,
-                            "column": 24,
+                            "column": 31,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
@@ -2161,7 +2161,7 @@
                       "loc": {
                         "start": {
                           "line": 33,
-                          "column": 21,
+                          "column": 24,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
@@ -2260,55 +2260,6 @@
                           "id": {
                             "type": "Identifier",
                             "name": "result",
-                            "typeAnnotation": {
-                              "type": "UnionType",
-                              "types": [
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "string",
-                                  "loc": {
-                                    "start": {
-                                      "line": 34,
-                                      "column": 17,
-                                      "program": "await_complex_promise.ets"
-                                    },
-                                    "end": {
-                                      "line": 34,
-                                      "column": 23,
-                                      "program": "await_complex_promise.ets"
-                                    }
-                                  }
-                                },
-                                {
-                                  "type": "BuiltinType",
-                                  "name": "number",
-                                  "loc": {
-                                    "start": {
-                                      "line": 34,
-                                      "column": 24,
-                                      "program": "await_complex_promise.ets"
-                                    },
-                                    "end": {
-                                      "line": 34,
-                                      "column": 30,
-                                      "program": "await_complex_promise.ets"
-                                    }
-                                  }
-                                }
-                              ],
-                              "loc": {
-                                "start": {
-                                  "line": 34,
-                                  "column": 17,
-                                  "program": "await_complex_promise.ets"
-                                },
-                                "end": {
-                                  "line": 34,
-                                  "column": 30,
-                                  "program": "await_complex_promise.ets"
-                                }
-                              }
-                            },
                             "loc": {
                               "start": {
                                 "line": 34,
@@ -2318,6 +2269,55 @@
                               "end": {
                                 "line": 34,
                                 "column": 15,
+                                "program": "await_complex_promise.ets"
+                              }
+                            }
+                          },
+                          "typeAnnotation": {
+                            "type": "UnionType",
+                            "types": [
+                              {
+                                "type": "BuiltinType",
+                                "name": "string",
+                                "loc": {
+                                  "start": {
+                                    "line": 34,
+                                    "column": 17,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 34,
+                                    "column": 23,
+                                    "program": "await_complex_promise.ets"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "BuiltinType",
+                                "name": "number",
+                                "loc": {
+                                  "start": {
+                                    "line": 34,
+                                    "column": 24,
+                                    "program": "await_complex_promise.ets"
+                                  },
+                                  "end": {
+                                    "line": 34,
+                                    "column": 30,
+                                    "program": "await_complex_promise.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 34,
+                                "column": 17,
+                                "program": "await_complex_promise.ets"
+                              },
+                              "end": {
+                                "line": 34,
+                                "column": 30,
                                 "program": "await_complex_promise.ets"
                               }
                             }
@@ -2443,7 +2443,7 @@
             "program": "await_complex_promise.ets"
           },
           "end": {
-            "line": 1,
+            "line": 36,
             "column": 1,
             "program": "await_complex_promise.ets"
           }
@@ -2456,7 +2456,7 @@
           "program": "await_complex_promise.ets"
         },
         "end": {
-          "line": 1,
+          "line": 36,
           "column": 1,
           "program": "await_complex_promise.ets"
         }

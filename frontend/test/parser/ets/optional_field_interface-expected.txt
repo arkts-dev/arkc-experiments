@@ -243,27 +243,27 @@
                         "name": {
                           "type": "Identifier",
                           "name": "field",
-                          "typeAnnotation": {
-                            "type": "UnionType",
-                            "types": [
-                              {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 13,
-                                      "program": "optional_field_interface.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 19,
-                                      "program": "optional_field_interface.ets"
-                                    }
-                                  }
-                                },
+                          "loc": {
+                            "start": {
+                              "line": 18,
+                              "column": 4,
+                              "program": "optional_field_interface.ets"
+                            },
+                            "end": {
+                              "line": 18,
+                              "column": 19,
+                              "program": "optional_field_interface.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "UnionType",
+                          "types": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -277,35 +277,35 @@
                                   }
                                 }
                               },
-                              {
-                                "type": "UndefinedType",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 4,
-                                    "program": "optional_field_interface.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 19,
-                                    "program": "optional_field_interface.ets"
-                                  }
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 13,
+                                  "program": "optional_field_interface.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 19,
+                                  "program": "optional_field_interface.ets"
                                 }
                               }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 18,
-                                "column": 4,
-                                "program": "optional_field_interface.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 19,
-                                "program": "optional_field_interface.ets"
+                            },
+                            {
+                              "type": "UndefinedType",
+                              "loc": {
+                                "start": {
+                                  "line": 18,
+                                  "column": 4,
+                                  "program": "optional_field_interface.ets"
+                                },
+                                "end": {
+                                  "line": 18,
+                                  "column": 19,
+                                  "program": "optional_field_interface.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 18,
@@ -934,27 +934,27 @@
                         "name": {
                           "type": "Identifier",
                           "name": "o",
-                          "typeAnnotation": {
-                            "type": "UnionType",
-                            "types": [
-                              {
-                                "type": "TypeReference",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "Object",
-                                  "loc": {
-                                    "start": {
-                                      "line": 29,
-                                      "column": 18,
-                                      "program": "optional_field_interface.ets"
-                                    },
-                                    "end": {
-                                      "line": 29,
-                                      "column": 24,
-                                      "program": "optional_field_interface.ets"
-                                    }
-                                  }
-                                },
+                          "loc": {
+                            "start": {
+                              "line": 29,
+                              "column": 14,
+                              "program": "optional_field_interface.ets"
+                            },
+                            "end": {
+                              "line": 29,
+                              "column": 15,
+                              "program": "optional_field_interface.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "UnionType",
+                          "types": [
+                            {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Object",
                                 "loc": {
                                   "start": {
                                     "line": 29,
@@ -968,39 +968,39 @@
                                   }
                                 }
                               },
-                              {
-                                "type": "UndefinedType",
-                                "loc": {
-                                  "start": {
-                                    "line": 29,
-                                    "column": 27,
-                                    "program": "optional_field_interface.ets"
-                                  },
-                                  "end": {
-                                    "line": 29,
-                                    "column": 36,
-                                    "program": "optional_field_interface.ets"
-                                  }
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 18,
+                                  "program": "optional_field_interface.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 24,
+                                  "program": "optional_field_interface.ets"
                                 }
                               }
-                            ],
-                            "loc": {
-                              "start": {
-                                "line": 29,
-                                "column": 18,
-                                "program": "optional_field_interface.ets"
-                              },
-                              "end": {
-                                "line": 29,
-                                "column": 36,
-                                "program": "optional_field_interface.ets"
+                            },
+                            {
+                              "type": "UndefinedType",
+                              "loc": {
+                                "start": {
+                                  "line": 29,
+                                  "column": 27,
+                                  "program": "optional_field_interface.ets"
+                                },
+                                "end": {
+                                  "line": 29,
+                                  "column": 36,
+                                  "program": "optional_field_interface.ets"
+                                }
                               }
                             }
-                          },
+                          ],
                           "loc": {
                             "start": {
                               "line": 29,
-                              "column": 14,
+                              "column": 18,
                               "program": "optional_field_interface.ets"
                             },
                             "end": {
@@ -1281,22 +1281,22 @@
             "overloads": [],
             "loc": {
               "start": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 2,
+                "program": "optional_field_interface.ets"
               },
               "end": {
-                "line": 1,
-                "column": 1,
-                "program": null
+                "line": 22,
+                "column": 2,
+                "program": "optional_field_interface.ets"
               }
             }
           }
         ],
         "loc": {
           "start": {
-            "line": 22,
-            "column": 1,
+            "line": 21,
+            "column": 7,
             "program": "optional_field_interface.ets"
           },
           "end": {
@@ -1348,7 +1348,7 @@
             "program": "optional_field_interface.ets"
           },
           "end": {
-            "line": 1,
+            "line": 33,
             "column": 1,
             "program": "optional_field_interface.ets"
           }
@@ -1361,7 +1361,7 @@
           "program": "optional_field_interface.ets"
         },
         "end": {
-          "line": 1,
+          "line": 33,
           "column": 1,
           "program": "optional_field_interface.ets"
         }

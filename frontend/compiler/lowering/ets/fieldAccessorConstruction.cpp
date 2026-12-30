@@ -58,8 +58,9 @@ ir::MethodDefinition *CreateFieldConstructor(Context *ctx, std::vector<ir::Class
     params.reserve(fields.size());
     for (auto *property : fields) {
         auto *parameter = ctx->AllocNode<ir::Identifier>(property->Id()->Name(), allocator);
-        parameter->SetTypeAnnotation(property->TypeAnnotation()->Clone(allocator, parameter));
-        params.push_back(ctx->AllocNode<ir::ParameterExpression>(parameter, false, allocator));
+        auto *type = property->TypeAnnotation()->Clone(allocator, nullptr);
+        params.push_back(ctx->AllocNode<ir::ParameterExpression>(parameter, type,
+                                                                 ir::ParameterExpression::Kind::REQUIRED, allocator));
     }
     auto signature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
     auto flags = ir::ScriptFunctionFlags::CONSTRUCTOR | ir::ScriptFunctionFlags::EXPRESSION;
@@ -121,8 +122,8 @@ static ir::MethodDefinition *CreateFieldAccessorDeclaration(Context *ctx, ir::Cl
     auto *annotation = ctx->AllocNode<ir::OpaqueTypeNode>(type, allocator);
     if (setter) {
         auto *parameter = ctx->AllocNode<ir::Identifier>(name, allocator);
-        parameter->SetTypeAnnotation(annotation);
-        parameters.push_back(ctx->AllocNode<ir::ParameterExpression>(parameter, false, allocator));
+        parameters.push_back(ctx->AllocNode<ir::ParameterExpression>(
+            parameter, annotation, ir::ParameterExpression::Kind::REQUIRED, allocator));
     }
     if (body == nullptr) {
         flags |= ir::ScriptFunctionFlags::EXTERNAL;

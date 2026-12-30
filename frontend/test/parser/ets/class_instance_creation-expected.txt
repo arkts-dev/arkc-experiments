@@ -75,26 +75,26 @@
                     "name": {
                       "type": "Identifier",
                       "name": "i",
-                      "typeAnnotation": {
-                        "type": "BuiltinType",
-                        "name": "int",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 21,
-                            "program": "class_instance_creation.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 24,
-                            "program": "class_instance_creation.ets"
-                          }
-                        }
-                      },
                       "loc": {
                         "start": {
                           "line": 17,
                           "column": 17,
+                          "program": "class_instance_creation.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 18,
+                          "program": "class_instance_creation.ets"
+                        }
+                      }
+                    },
+                    "typeAnnotation": {
+                      "type": "BuiltinType",
+                      "name": "int",
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 21,
                           "program": "class_instance_creation.ets"
                         },
                         "end": {
@@ -316,24 +316,24 @@
                         "name": {
                           "type": "Identifier",
                           "name": "s",
-                          "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "String",
-                              "loc": {
-                                "start": {
-                                  "line": 23,
-                                  "column": 21,
-                                  "program": "class_instance_creation.ets"
-                                },
-                                "end": {
-                                  "line": 23,
-                                  "column": 27,
-                                  "program": "class_instance_creation.ets"
-                                }
-                              }
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 17,
+                              "program": "class_instance_creation.ets"
                             },
+                            "end": {
+                              "line": 23,
+                              "column": 18,
+                              "program": "class_instance_creation.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "String",
                             "loc": {
                               "start": {
                                 "line": 23,
@@ -350,7 +350,7 @@
                           "loc": {
                             "start": {
                               "line": 23,
-                              "column": 17,
+                              "column": 21,
                               "program": "class_instance_creation.ets"
                             },
                             "end": {
@@ -378,26 +378,26 @@
                         "name": {
                           "type": "Identifier",
                           "name": "d",
-                          "typeAnnotation": {
-                            "type": "BuiltinType",
-                            "name": "double",
-                            "loc": {
-                              "start": {
-                                "line": 23,
-                                "column": 33,
-                                "program": "class_instance_creation.ets"
-                              },
-                              "end": {
-                                "line": 23,
-                                "column": 39,
-                                "program": "class_instance_creation.ets"
-                              }
-                            }
-                          },
                           "loc": {
                             "start": {
                               "line": 23,
                               "column": 29,
+                              "program": "class_instance_creation.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 30,
+                              "program": "class_instance_creation.ets"
+                            }
+                          }
+                        },
+                        "typeAnnotation": {
+                          "type": "BuiltinType",
+                          "name": "double",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 33,
                               "program": "class_instance_creation.ets"
                             },
                             "end": {
@@ -893,7 +893,7 @@
         "loc": {
           "start": {
             "line": 16,
-            "column": 32,
+            "column": 7,
             "program": "class_instance_creation.ets"
           },
           "end": {
@@ -945,7 +945,7 @@
             "program": "class_instance_creation.ets"
           },
           "end": {
-            "line": 1,
+            "line": 30,
             "column": 1,
             "program": "class_instance_creation.ets"
           }
@@ -958,7 +958,7 @@
           "program": "class_instance_creation.ets"
         },
         "end": {
-          "line": 1,
+          "line": 30,
           "column": 1,
           "program": "class_instance_creation.ets"
         }
