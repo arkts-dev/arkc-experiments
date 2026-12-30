@@ -13,7 +13,9 @@
  * limitations under the License.
  */
  	 
-class A {} 
+module instanceof_always_known_warn;
+
+class A {}
 class B extends A {}
 class C {}
 function foo<T extends B>(x: T): boolean {
@@ -26,7 +28,6 @@ function bar<T extends B>(x: T): boolean {
 class Array<T> {}
 let b: Array<int> = new Array<int>()
 arktest.assertTrue(b instanceof Array)
+let ordinary: int[] = /* @@ distinct */b
 
-
-
-/* @@? 26:16 Error Semantic error ESE0349: Class 'Array' is already declared. */
+/* @@@ distinct Error Semantic error ESE0318: Type 'instanceof_always_known_warn.Array<Int>' is not assignable to type 'std.core.Array<Int>'. */

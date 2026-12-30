@@ -41,5 +41,5 @@ let vchar: ValueArray<char>;
 /* @@? 23:11 Error Semantic error ESE1547180: A 'ValueArray' element must have a numeric, boolean or char type. */
 /* @@? 24:11 Error Semantic error ESE1547180: A 'ValueArray' element must have a numeric, boolean or char type. */
 /* @@? 25:11 Error Semantic error ESE1547180: A 'ValueArray' element must have a numeric, boolean or char type. */
-/* @@? 26:22 Error Syntax error ESY102460: ArkTS does not support the types 'any' and 'unknown'. */
+/* @@? 26:22 Error Semantic error ESE0371: Cannot find type 'any'. */
 /* @@? 27:11 Error Semantic error ESE1547180: A 'ValueArray' element must have a numeric, boolean or char type. */

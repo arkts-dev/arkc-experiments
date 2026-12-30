@@ -14,14 +14,14 @@
  */
 
 enum Color {
-    Red = 4 / 3.0
+    Red = /* @@ value */4 / 3.0
 }
 
-/* @@ label */enum Date {
+enum Date {
     Day = /* @@ label1 */Date.now()
 }
 
 
 
-/* @@@ label Error Semantic error ESE0350: Class 'Date' conflicts with another kind of declaration. */
+/* @@@ value Error Semantic error ESE0342: The enum member must have the enum's base type. */
 /* @@@ label1 Error Semantic error ESE211578: Cannot infer the enum type. Specify a base type or provide a constant integer or string initializer. */

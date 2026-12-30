@@ -894,8 +894,6 @@ def check_parser_recovery(root):
         ("function f(of: boolean) { for (let x; of; ) { break } }", "ESY0105"),
         ("function f() { for (const x: int; ; ) { break } }", "ESY0100"),
         ("class C { static constructor() {} }", "ESY0201"),
-        ("let a: Array<any>", "ESY102460"),
-        ("let x: unknown", "ESY102460"),
         ("let x = 's' as const", "ESY0311"),
         ("type Bad = Awaited<1 ? number : string>", "ESY0138"),
         ("type FixedArray = number", "ESY0242"),
@@ -917,6 +915,12 @@ def check_parser_recovery(root):
         assert codes(early) == [error], (source, early)
         full = compile_source(path, source)
         assert codes(full) == [error, "ESE0318"], (source, full)
+
+    # These are ordinary identifiers in ArkTS. No implicit TypeScript type is available.
+    for source, spelling in [("let a: Array<any>", "any"), ("let x: unknown", "unknown")]:
+        output = compile_source(root / "absent.ets", source + '\nlet marker: int = "wrong"')
+        assert codes(output) == ["ESE0371", "ESE0318"], output
+        assert f"Cannot find type '{spelling}'." in output, output
 
     for source, error in [
         ("let [a, b]", "ESY183369"),
@@ -1340,8 +1344,9 @@ function g(a: A): void {
     assert output.count("Argument 1 has type") == 2 and output.count("Argument 2 has type") == 1, output
     assert "Expected 1 argument, got 0" in output, output
 
-    output = compile_source(root / "enum_collision.ets", "enum Enum { A = 1 }")
-    assert codes(output) == ["ESE0349"], output
+    compile_source(root / "enum_shadow.ets", "enum Enum { A = 1 }\nconst e: std.core.Enum = Enum.A", succeeds=True)
+    output = compile_source(root / "enum_collision.ets", "enum Enum { A = 1 }\nclass Enum {}")
+    assert codes(output) == ["ESE0369"], output
     compile_source(root / "local_enum.ets", "namespace N { export enum Enum { A = 1 } }", succeeds=True)
 
     output = compile_source(root / "dimensions.ets", """function test(): void {

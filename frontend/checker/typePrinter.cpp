@@ -50,6 +50,10 @@ std::string TypePrinter::Render(Signature const *signature, bool printAsMethod)
 
 void TypePrinter::PrintName(std::string_view name, ir::AstNode const *decl, std::stringstream &ss)
 {
+    if (resolve_ != nullptr && *resolve_ && decl != nullptr) {
+        ss << (*resolve_)(name, decl);
+        return;
+    }
     if (names_ == nullptr || decl == nullptr) {
         ss << name;
         return;

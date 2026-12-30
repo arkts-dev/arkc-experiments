@@ -17,4 +17,4 @@ enum foo {
    Number = 2
 }
 
-/* @@? 17:4  Error Syntax error ESY0295: 'Number' is a predefined type and cannot be used as an identifier. */
+function read(): int { return foo.Number.valueOf() }

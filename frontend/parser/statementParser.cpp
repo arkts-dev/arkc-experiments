@@ -544,7 +544,6 @@ ir::FunctionDeclaration *Parser::ParseFunctionDeclaration(bool canBeAnonymous, P
         lexer_->GetToken().SetTokenStr(ERROR_LITERAL);
     }
 
-    CheckRestrictedBinding();
     auto *identNode = ExpectIdentifier();
 
     newStatus |= ParserStatus::FUNCTION_DECLARATION;
@@ -1284,7 +1283,6 @@ ir::Identifier *Parser::ParseModuleBinding(const lexer::Token &token)
         LogError(diagnostic::EXPECTED_IDENTIFIER);
         return AllocBrokenExpression(token.Loc());
     }
-    CheckRestrictedBinding(token.Ident(), token.Start());
     auto *name = AllocNode<ir::Identifier>(token.Ident(), Allocator());
     ES2PANDA_ASSERT(name != nullptr);
     name->SetRange(token.Loc());

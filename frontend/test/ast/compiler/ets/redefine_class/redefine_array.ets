@@ -14,11 +14,11 @@
  */
 
 class ArrayKeysIterator<T> {
-    private a: Array<T>
+    private /* @@ field */a: Array<T>
 }
 
-export class Array<T> /* @@ label */{
+export class Array<T> {
     a: T
 }
 
-/* @@@ label Error Semantic error ESE0349: Class 'Array' is already declared. */
+/* @@@ field Error Semantic error ESE0280: Field 'a' is not initialized. */

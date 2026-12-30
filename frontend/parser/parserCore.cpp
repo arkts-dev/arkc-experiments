@@ -335,33 +335,10 @@ ir::SpreadElement *Parser::ParseSpreadElement(ExpressionParseFlags flags)
     return spreadElementNode;
 }
 
-void Parser::CheckRestrictedBinding()
-{
-    ES2PANDA_ASSERT(lexer_->GetToken().Type() == lexer::TokenType::LITERAL_IDENT);
-    CheckRestrictedBinding(lexer_->GetToken().KeywordType());
-}
-
-void Parser::CheckRestrictedBinding(lexer::TokenType keywordType)
-{
-    if (keywordType == lexer::TokenType::KEYW_ARGUMENTS || keywordType == lexer::TokenType::KEYW_EVAL) {
-        LogError(diagnostic::STRICT_MODE_EVAL_OR_ARGUMENTS, {}, lexer_->GetToken().Start());
-    }
-}
-
-void Parser::CheckRestrictedBinding(const util::StringView &ident, const lexer::SourcePosition &pos)
-{
-    if (ident.Is("eval") || ident.Is("arguments")) {
-        LogError(diagnostic::STRICT_MODE_EVAL_OR_ARGUMENTS, {}, pos);
-    }
-}
-
 void Parser::ValidateLvalueAssignmentTarget(ir::Expression *node)
 {
     switch (node->Type()) {
-        case ir::AstNodeType::IDENTIFIER: {
-            CheckRestrictedBinding(node->AsIdentifier()->Name(), node->Start());
-            break;
-        }
+        case ir::AstNodeType::IDENTIFIER:
         case ir::AstNodeType::MEMBER_EXPRESSION: {
             break;
         }
@@ -374,10 +351,7 @@ void Parser::ValidateLvalueAssignmentTarget(ir::Expression *node)
 void Parser::ValidateArrowParameterBindings(const ir::Expression *node)
 {
     switch (node->Type()) {
-        case ir::AstNodeType::IDENTIFIER: {
-            CheckRestrictedBinding(node->AsIdentifier()->Name(), node->Start());
-            break;
-        }
+        case ir::AstNodeType::IDENTIFIER:
         case ir::AstNodeType::OMITTED_EXPRESSION: {
             break;
         }

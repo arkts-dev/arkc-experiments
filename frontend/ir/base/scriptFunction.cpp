@@ -291,7 +291,7 @@ void ScriptFunction::DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const
     }
 
     dumper->Add(": ");
-    dumper->GetDeclgen()->Dump(dumper, Signature()->ReturnType());
+    dumper->GetDeclgen()->Dump(dumper, Signature()->ReturnType(), this);
 }
 
 void ScriptFunction::Dump(ir::SrcDumper *dumper) const

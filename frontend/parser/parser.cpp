@@ -739,10 +739,6 @@ ir::TypeReference *Parser::ParseTypeName(TypeAnnotationParsingOptions *options)
         qualifiers.push_back(target);
         target = component("qualified");
     }
-    if (qualifiers.empty() && (target->Name().Is("any") || target->Name().Is("unknown"))) {
-        LogError(diagnostic::UNSUPPORTED_ANY_OR_UNKNOWN, {}, start);
-        target = AllocBrokenExpression(target->Range());
-    }
 
     ir::TSTypeParameterInstantiation *typeParamInst = nullptr;
     // In a type alias or a heritage clause '<' cannot start a comparison.
@@ -1024,7 +1020,6 @@ ir::ExportNamedDeclaration *Parser::ParseSingleExport(ir::ModifierFlags modifier
         // A bare identifier forwards a binding. A call, selector or grouped
         // expression evaluates a value even if it starts with that identifier.
         if (token.Type() == lexer::TokenType::LITERAL_IDENT && value->IsIdentifier()) {
-            CheckRestrictedBinding(token.Ident(), token.Start());
             spec = AllocNode<ir::ExportSpecifier>(value->AsIdentifier());
         } else {
             spec = AllocNode<ir::ExportSpecifier>(value);
@@ -1063,7 +1058,6 @@ bool Parser::IsPrimitiveType(const lexer::TokenType &tokenType)
         case lexer::TokenType::KEYW_LONG:
         case lexer::TokenType::KEYW_SHORT:
         case lexer::TokenType::KEYW_VOID:
-        case lexer::TokenType::KEYW_ANY:
             return true;
         default:
             return false;
@@ -1144,8 +1138,6 @@ bool Parser::ParseExportSpecifier(ExportSpecifiers &result)
         }
         alias = ParseModuleBinding(Lexer()->GetToken());
         Lexer()->NextToken();
-    } else {
-        CheckRestrictedBinding(name->Name(), name->Start());
     }
     result.emplace_back(ExportName {name, alias});
     return true;
@@ -1700,7 +1692,6 @@ ir::Expression *Parser::ParseCatchParam()
         return nullptr;
     }
 
-    CheckRestrictedBinding();
     param = ExpectIdentifier();
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COLON) {
         LogError(diagnostic::CATCH_PARAMETER_TYPE);
@@ -1963,8 +1954,7 @@ ir::Identifier *Parser::ParseDeclaredTypeName(bool isAlias)
     }
     auto *id = ExpectIdentifier(false, !isAlias);
     auto const name = id->Name();
-    if (name == compiler::Signatures::FIXED_ARRAY_TYPE_NAME || name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME ||
-        name.Is("unknown")) {
+    if (name == compiler::Signatures::FIXED_ARRAY_TYPE_NAME || name == compiler::Signatures::VALUE_ARRAY_TYPE_NAME) {
         LogError(diagnostic::RESERVED_TYPE_OR_VARIABLE_NAME, {name}, id->Start());
         return AllocBrokenExpression(id->Range());
     }
@@ -2002,10 +1992,6 @@ ir::FunctionDeclaration *Parser::ParseFunctionDeclaration(bool canBeAnonymous, i
     } else if (!canBeAnonymous) {
         LogError(diagnostic::EXPECTED_IDENTIFIER);
         funcIdentNode = AllocBrokenExpression(Lexer()->GetToken().Loc());
-    }
-
-    if (funcIdentNode != nullptr) {
-        CheckRestrictedBinding(funcIdentNode->Name(), funcIdentNode->Start());
     }
 
     ir::ScriptFunction *func =
@@ -2075,7 +2061,6 @@ ir::FunctionDeclaration *Parser::ParseTopLevelAccessor(ir::ModifierFlags modifie
 
     ir::Identifier *funcIdentNode = ExpectIdentifier();
     ES2PANDA_ASSERT(funcIdentNode != nullptr);
-    CheckRestrictedBinding(funcIdentNode->Name(), funcIdentNode->Start());
 
     ir::ScriptFunction *func =
         isGetter ? ParseFunction(newStatus | ParserStatus::NEED_RETURN_TYPE) : ParseFunction(newStatus);
@@ -2150,14 +2135,6 @@ private:
     lexer::Lexer *saved_;
     lexer::Lexer lexer_;
 };
-
-ir::TypeNode *Parser::ParseTypeFragment(std::string_view source)
-{
-    Fragment fragment(this, source);
-    Lexer()->NextToken();
-    auto options = TypeAnnotationParsingOptions::NO_OPTS;
-    return ParseTypeAnnotation(&options);
-}
 
 ir::Expression *Parser::ParseExpressionFragment(std::string_view source)
 {

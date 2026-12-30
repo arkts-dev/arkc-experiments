@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
-class Function extends Intl.DateTimeFormat /* @@ label */{
+class Function extends Intl.DateTimeFormat {
   let RegExp = Intl.PluralRules
 }
 
 
-/* @@@ label Error Semantic error ESE0350: Variable 'Function' conflicts with another kind of declaration. */
 /* @@? 17:3 Error Syntax error ESY0227: Unexpected token 'let'. */
 /* @@? 17:21 Error Semantic error ESE0087: Property 'PluralRules' does not exist on type 'Intl'. */

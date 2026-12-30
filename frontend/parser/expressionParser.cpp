@@ -1021,18 +1021,6 @@ void Parser::ValidateUpdateExpression(ir::Expression *returnExpression, bool isC
         isChainExpression) {
         LogError(diagnostic::INVALID_UPDATE_TARGET);
     }
-
-    if (returnExpression->IsIdentifier()) {
-        const util::StringView &returnExpressionStr = returnExpression->AsIdentifier()->Name();
-
-        if (returnExpressionStr.Is("eval")) {
-            LogError(diagnostic::ASSIGN_TO_EVAL_IN_STRICT_MODE);
-        }
-
-        if (returnExpressionStr.Is("arguments")) {
-            LogError(diagnostic::ASSIGN_TO_ARGUMENTS_IN_STRICT_MODE);
-        }
-    }
 }
 
 ir::Expression *Parser::SetupChainExpr(ir::Expression *const top, lexer::SourcePosition startLoc)
@@ -1231,7 +1219,6 @@ void Parser::ValidateAccessor(ExpressionParseFlags flags)
 ir::Property *Parser::ParseShorthandProperty(const lexer::LexerPosition *startPos)
 {
     char32_t nextCp = lexer_->Lookahead();
-    lexer::TokenType keywordType = lexer_->GetToken().KeywordType();
 
     /* Rewind the lexer to the beginning of the ident to reparse as common
      * identifier */
@@ -1257,8 +1244,6 @@ ir::Property *Parser::ParseShorthandProperty(const lexer::LexerPosition *startPo
     lexer::SourcePosition end;
 
     if (nextCp == lexer::LEX_CHAR_EQUALS) {
-        CheckRestrictedBinding(keywordType);
-
         lexer_->NextToken();  // substitution
         lexer_->NextToken();  // eat substitution
 
@@ -1535,7 +1520,6 @@ ir::FunctionExpression *Parser::ParseFunctionExpression(ParserStatus newStatus)
         }
 
         if (IsNamedFunctionExpression()) {
-            CheckRestrictedBinding(lexer_->GetToken().KeywordType());
             ident = ExpectIdentifier(false, true);
         }
 

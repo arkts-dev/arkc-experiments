@@ -15,7 +15,9 @@
 
 #include "checker/checker.h"
 #include "checker/typePrinter.h"
+#include "checker/types/ets/objectType.h"
 #include "checker/types/type.h"
+#include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
@@ -33,7 +35,9 @@
 #include "public/public.h"
 #include "srcDump.h"
 #include "util/helpers.h"
+#include "varbinder/binder.h"
 #include "varbinder/declaration.h"
+#include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 #include <algorithm>
@@ -280,14 +284,6 @@ void Declgen::CollectImport(const ir::ImportDeclaration *import)
     imports_.push_back(import);
 }
 
-static auto AstFromType(Declgen *dg, const checker::Type *type)
-{
-    ES2PANDA_ASSERT(type != nullptr);
-    auto typeStr = checker::TypePrinter::ToString(type);
-    auto *parser = dg->GetCtx()->parser;
-    return parser->ParseTypeFragment(typeStr);
-}
-
 static std::string ModuleHeader(const parser::Program &program)
 {
     std::string header = "'use static'\n\n";
@@ -387,9 +383,142 @@ void Declgen::DumpNode(SrcDumper *dumper, const std::string &key)
     std::visit(PostDumper {dumper}, node);
 }
 
-void Declgen::Dump(ir::SrcDumper *dumper, const checker::Type *type)
+static bool NamesDeclaration(const varbinder::Variable *binding, const AstNode *decl)
 {
-    AstFromType(this, type)->Dump(dumper);
+    if (binding == nullptr) {
+        return false;
+    }
+    auto *symbol = binding->Declaration();
+    if (symbol->IsModuleNamespaceDecl()) {
+        auto *ns = symbol->AsModuleNamespaceDecl()->Namespace();
+        return ns != nullptr && ns->Declaration()->Node() == decl;
+    }
+    const auto *node = symbol->Node();
+    if (node == decl) {
+        return true;
+    }
+    if (!node->IsTSTypeAliasDeclaration()) {
+        return false;
+    }
+
+    // Substituting a generic alias could permute, add or discard arguments.
+    auto *alias = node->AsTSTypeAliasDeclaration();
+    auto *type = alias->TypeAnnotation()->TsType();
+    return alias->TypeParams() == nullptr && type != nullptr && type->IsObjectType() &&
+           type->AsObjectType()->TypeArguments().empty() && type->AsObjectType()->GetDeclNode() == decl;
+}
+
+static const ClassDefinition *EnclosingNamespace(const AstNode *decl)
+{
+    auto *parent = util::Helpers::FindAncestorGivenByType(decl, AstNodeType::CLASS_DEFINITION);
+    if (parent == nullptr || !parent->AsClassDefinition()->IsNamespaceTransformed()) {
+        return nullptr;
+    }
+    return parent->AsClassDefinition();
+}
+
+// A qualified spelling must follow public exports of the imported module.
+// The declaration can be published under a different name through a facade.
+static std::string ExportedName(varbinder::Binder *binder, parser::Program *module, const AstNode *decl)
+{
+    auto exports = binder->GetNamedExports(module);
+    for (auto [name, binding] : exports) {
+        if (NamesDeclaration(binding, decl)) {
+            return std::string(name.Utf8());
+        }
+    }
+    return {};
+}
+
+static bool HasModulePath(const varbinder::Scope *scope, const parser::Program *target)
+{
+    auto path = target->ModuleName();
+    auto end = path.find('.');
+    auto *binding = scope->Find(path.substr(0, end), varbinder::ResolveBindingOptions::ALL).variable;
+    while (binding != nullptr && binding->Declaration()->IsModuleNamespaceDecl()) {
+        auto *view = binding->Declaration()->AsModuleNamespaceDecl();
+        if (end == std::string_view::npos) {
+            return view->Target() == target;
+        }
+        path.remove_prefix(end + 1);
+        end = path.find('.');
+        auto next = path.substr(0, end);
+        binding = nullptr;
+        for (auto *child : view->ChildBindings()) {
+            if (child->Name().Utf8() == next) {
+                binding = child;
+                break;
+            }
+        }
+    }
+    return false;
+}
+
+std::string Declgen::TypeName(SrcDumper *dumper, const AstNode *site, const AstNode *decl, std::string_view name)
+{
+    if (decl->IsTSTypeParameter()) {
+        return std::string(name);
+    }
+    auto *scope = compiler::NearestScope(site);
+    auto *binder = ctx_->GetChecker()->Binder();
+    auto lookup = [scope](util::StringView spelling) {
+        return scope->Find(spelling, varbinder::ResolveBindingOptions::ALL).variable;
+    };
+
+    std::string suffix;
+    for (auto *part = decl; part != nullptr; part = EnclosingNamespace(part)) {
+        auto shortName = part == decl ? name : part->AsClassDefinition()->Ident()->Name().Utf8();
+        if (NamesDeclaration(lookup(shortName), part)) {
+            PushTask([this, dumper, key = std::string(shortName)] { DumpNode(dumper, key); });
+            return std::string(shortName) + suffix;
+        }
+        for (auto *import : imports_) {
+            for (auto *spec : import->Specifiers()) {
+                auto *local = ImportBinding(spec);
+                if (local != nullptr && NamesDeclaration(lookup(local->Name()), part)) {
+                    referencedNames_.insert(local->Name().Mutf8());
+                    return local->Name().Mutf8() + suffix;
+                }
+            }
+        }
+        for (auto *import : imports_) {
+            const auto &specs = import->Specifiers();
+            bool wildcard = specs.size() == 1 && specs[0]->IsImportNamespaceSpecifier();
+            if (!wildcard && !import->IsModuleImport()) {
+                continue;
+            }
+            auto *target = binder->GetExternalProgram(import);
+            auto exported = ExportedName(binder, target, part);
+            if (exported.empty()) {
+                continue;
+            }
+            if (wildcard) {
+                auto key = ImportBinding(specs[0])->Name().Mutf8();
+                referencedNames_.insert(key);
+                return key + "." + exported + suffix;
+            }
+            referencedModules_.insert(import);
+            return std::string(target->ModuleName()) + "." + exported + suffix;
+        }
+        suffix = "." + std::string(shortName) + suffix;
+    }
+
+    if (auto *program = decl->Program()) {
+        auto *root = program->ModuleRoot();
+        auto path = root->ModuleName();
+        if (ir::IsExported(decl) && HasModulePath(scope, root)) {
+            return std::string(path) + suffix;
+        }
+    }
+    ctx_->GetChecker()->LogError(diagnostic::UNNAMEABLE_EXPORT_TYPE, {name}, site->Start());
+    return std::string(name);
+}
+
+void Declgen::Dump(ir::SrcDumper *dumper, const checker::Type *type, const AstNode *site)
+{
+    dumper->Add(checker::TypePrinter::ToString(type, [&](auto name, auto *decl) {
+        return TypeName(dumper, site, decl, name);
+    }));
 }
 
 void Declgen::Run()

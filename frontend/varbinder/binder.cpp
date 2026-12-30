@@ -1270,26 +1270,6 @@ static void CheckModuleNames(Binder *binder)
     externalDecls->Visit([&checkTable](auto *program) { checkTable(program->Records()); });
 }
 
-void Binder::CheckPreludeConflicts()
-{
-    // Only types introduced by wildcard imports reserve their names. Top-level
-    // functions and fields are members of the module class and may be shadowed.
-    auto *global = Program()->GlobalClassScope();
-    const Scope *scopes[] = {global->TypeAliasScope(), global->StaticDeclScope(), global->StaticFieldScope(),
-                             global->StaticMethodScope(), global->InstanceDeclScope(), global->InstanceFieldScope(),
-                             global->InstanceMethodScope()};
-    for (auto *scope : scopes) {
-        for (const auto &[name, local] : scope->Bindings()) {
-            auto *imported = TopScope()->Prelude()->FindLocal(name, ResolveBindingOptions::ALL);
-            if (imported == nullptr || imported == local || imported->Declaration()->IsModuleNamespaceDecl() ||
-                imported->Declaration()->IsFunctionDecl() || imported->Declaration()->Node()->IsClassProperty()) {
-                continue;
-            }
-            ThrowRedeclarationError(local->Declaration()->Node()->Start(), imported, local, name);
-        }
-    }
-}
-
 GlobalScope *Binder::BuildPrelude()
 {
     auto *scope = Allocator()->New<GlobalScope>(Allocator());
@@ -1328,7 +1308,6 @@ void Binder::BindImports(GlobalScope *prelude)
         }
         GlobalScopeContext scope(this, program);
         TopScope()->SetPrelude(prelude);
-        CheckPreludeConflicts();
         // Namespace bindings already exist so that a cyclic re-export can
         // refer to them. The module's own declarations are now complete.
         for (auto const &[name, binding] : TopScope()->Bindings()) {

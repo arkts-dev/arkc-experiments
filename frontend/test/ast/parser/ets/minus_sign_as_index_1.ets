@@ -13,10 +13,9 @@
  * limitations under the License.
  */
  
-class URIError extends /* @@ label */WebAssembly /* @@ label1 */{
+class URIError extends /* @@ label */WebAssembly {
   WebAssembly : WeakMap [-6]
 }
 
 /* @@@ label Error Semantic error ESE0371: Cannot find type 'WebAssembly'. */
-/* @@@ label1 Error Semantic error ESE0349: Class 'URIError' is already declared. */
 /* @@? 17:25 Error Syntax error ESY49888: ArkTS does not support indexed access types. */

@@ -949,6 +949,84 @@ function main(): void { console.log(N.use()) }
     assert "[lib.ets:2:16]" in error and error.count("error E") == 1, error
 
 
+# An inferred default export must denote the producer's actual type, even
+# when its short name would select an unrelated class in the same file.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    source, model = root / "model.ets", root / "model.abc"
+    cfg, entry, app = root / "config.json", root / "client.ets", root / "app.abc"
+    args = [compiler, "--extension=ets", "--thread=0"]
+    source.write_text("""module shapes.model
+export class Item { n: int = 42 }
+export function make(): Item { return new Item() }
+export type Alias = Item
+export class Bin<T> { value: T; constructor(v: T) { this.value = v } }
+export namespace Inner { export class Item { n: int = 38 } }
+""")
+    run(*args, f"--arktsconfig={base_config}", source, "--emit-declaration", f"--output={model}")
+    model_dep = {"shapes.model": {"path": str(model)}}
+    provider, library = root / "provider.ets", root / "provider.abc"
+    api, index = root / "api.d.ets", root / "provider.etsd"
+
+    def configure(files, dependencies):
+        cfg.write_text(json.dumps({"extends": str(base_config), "files": files,
+                                   "compilerOptions": {"dependencies": dependencies}}))
+
+    for imports, expression, expected_type, access, value in [
+        ("import * as S from shapes.model", "new S.Item()", "M.Item", "v.n", 42),
+        ("import { Item as Source } from shapes.model", "new Source()", "M.Item", "v.n", 42),
+        ("import { Alias as Original } from shapes.model", "new Original()", "M.Item", "v.n", 42),
+        ("import { Inner as N } from shapes.model", "new N.Item()", "M.Inner.Item", "v.n", 38),
+        ("import { Item as I, Bin as B } from shapes.model", "new B<I>(new I())", "M.Bin<M.Item>", "v.value.n", 42),
+        ("import module shapes.model", "new shapes.model.Inner.Item()", "M.Inner.Item", "v.n", 38),
+        ("import * as S from shapes.model", "new S.Inner.Item()", "M.Inner.Item", "v.n", 38),
+        ("import { Item as any, Bin as unknown } from shapes.model",
+         "new unknown<any>(new any())", "M.Bin<M.Item>", "v.value.n", 42),
+        ("import { make as eval, Bin as arguments, Item as I } from shapes.model",
+         "new arguments<I>(eval())", "M.Bin<M.Item>", "v.value.n", 42),
+        ("", '"word"', "std.core.String", "v.length", 4),
+        ("", "42", "int", "v", 42),
+    ]:
+        provider.write_text(f"""module shapes.provider
+{imports}
+export class String {{}}
+export class Int {{}}
+export class Item {{ n: int = 100 }}
+export class Bin<T> {{}}
+export default ({expression})
+""")
+        configure([provider.name], model_dep)
+        run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration",
+            f"--declaration-output={index}", "--generate-decl:enabled", f"--generate-decl:path={api}")
+        entry.write_text(f"""module app
+import item from shapes.provider
+import * as M from shapes.model
+function main(): void {{
+    let v: {expected_type} = item
+    console.log({access})
+}}
+""")
+        for files, deps in [
+            ([provider.name], {}),
+            ([api.name], {}),
+            ([], {"shapes.provider": {"path": str(library)}}),
+            ([], {"shapes.provider": {"path": str(library), "declarations": str(index)}}),
+        ]:
+            configure([entry.name, *files], {**model_dep, **deps})
+            run(*args, f"--arktsconfig={cfg}", entry, f"--output={app}")
+            execute(app, library, model, expected=str(value))
+
+
+    # The return type of make is visible to the checker but has no spelling here.
+    provider.write_text("""module shapes.provider
+import { make } from shapes.model
+export class Item {}
+export default (make())
+""")
+    configure([provider.name], model_dep)
+    run(*args, f"--arktsconfig={cfg}", provider, f"--output={library}", "--emit-declaration", error="ESE936925")
+
+
 # The consumer sees the type of the default value, without its initializer.
 with tempfile.TemporaryDirectory(dir=work) as directory:
     root = Path(directory)
@@ -1372,8 +1450,7 @@ function main(): void { console.log(render(), greet()); }
     execute(app, lib)
     run(*args, second, "--output=" + str(lib), error="ESY1024122")
 
-    # Implicit imports are visible in every module, but cannot leak through
-    # another module's exports or be replaced by a conflicting declaration.
+    # Each module can shadow the prelude. Automatic bindings are never re-exported.
     original = entry.read_text()
     entry.write_text('module app\nimport { Date as D } from "std/core";\n'
                      'function f(x: Date): D { return x; }\n'
@@ -1385,8 +1462,11 @@ function main(): void { console.log(render(), greet()); }
     run(*args, "--simultaneous", "--output=" + str(app), error="ESE0356: Cannot find imported name 'Date'.")
     entry.write_text(original)
     original = second.read_text()
-    second.write_text(original + "class Date {}\n")
-    run(*args, "--simultaneous", "--output=" + str(app), error="ESE0349: Class 'Date' is already declared.")
+    second.write_text(original + "class Date { value: int = 37 }\n"
+                      "function local(date: Date): int { return date.value }\n")
+    run(*args, "--simultaneous", "--output=" + str(app))
+    second.write_text(second.read_text() + "class Date {}\n")
+    run(*args, "--simultaneous", "--output=" + str(app), error="ESE0369: Identifier 'Date' has already been declared.")
     second.write_text(original)
 
     # The same file can match both an include pattern and an explicit path.

@@ -317,9 +317,6 @@ private:
     ir::Identifier *ParseModuleBinding(const lexer::Token &token);
     void ConsumeSemicolon(ir::Statement *statement);
     ir::Statement *ParseVariableDeclaration(VariableParsingFlags flags = VariableParsingFlags::NO_OPTS);
-    void CheckRestrictedBinding();
-    void CheckRestrictedBinding(lexer::TokenType keywordType);
-    void CheckRestrictedBinding(const util::StringView &ident, const lexer::SourcePosition &pos);
 
     ir::VariableDeclarator *ParseVariableDeclarator(VariableParsingFlags flags);
     ir::FunctionDeclaration *ParseFunctionDeclaration(bool canBeAnonymous = false,
@@ -505,7 +502,6 @@ public:
     [[nodiscard]] bool IsValidIdentifierName(const lexer::Token &token) const noexcept;
     void AddDirectImportsToDirectExternalDecls(const std::vector<Program *> &directImportsFromMainSource) const;
 
-    ir::TypeNode *ParseTypeFragment(std::string_view source);
     ir::Expression *ParseExpressionFragment(std::string_view source);
     ir::MethodDefinition *ParseMethodFragment(std::string_view source);
 

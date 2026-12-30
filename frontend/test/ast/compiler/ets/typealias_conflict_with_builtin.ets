@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-/* @@ label */type Integral  = int;
+type Integral = int
+class /* @@ duplicate */Integral {}
 
-
-/* @@@ label Error Semantic error ESE0350: Class 'Integral' conflicts with another kind of declaration. */
+/* @@@ duplicate Error Semantic error ESE0369: Identifier 'Integral' has already been declared. */

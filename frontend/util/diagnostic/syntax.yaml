@@ -73,14 +73,6 @@ syntax:
   id: 52
   message: "Expected an expression, got '=>'."
 
-- name: ASSIGN_TO_ARGUMENTS_IN_STRICT_MODE
-  id: 57
-  message: "Cannot assign to 'arguments' in strict mode."
-
-- name: ASSIGN_TO_EVAL_IN_STRICT_MODE
-  id: 51
-  message: "Cannot assign to 'eval' in strict mode."
-
 - name: ASTERISK_IN_NAMED_IMPORT_OR_EXPORT
   id: 102
   message: "A named import or export cannot include '*'."
@@ -832,10 +824,6 @@ syntax:
   id: 69198
   message: "A static member cannot use 'override'."
 
-- name: STRICT_MODE_EVAL_OR_ARGUMENTS
-  id: 207
-  message: "Cannot declare or assign to 'eval' or 'arguments' in strict mode."
-
 - name: TOKEN_MISMATCH
   id: 230
   message: "Expected '{}', got '{}'."
@@ -895,10 +883,6 @@ syntax:
 - name: UNQUOTED_IMPORT_PATH
   id: 1024128
   message: "Quote the import path or use a dotted module name."
-
-- name: UNSUPPORTED_ANY_OR_UNKNOWN
-  id: 102460
-  message: "ArkTS does not support the types 'any' and 'unknown'."
 
 - name: UNSUPPORTED_BINARY_IN
   id: 58212

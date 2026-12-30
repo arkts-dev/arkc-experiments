@@ -316,7 +316,6 @@ private:
                            const ir::ImportDeclaration *import, ExportLookup &lookup);
     void InstallImport(ir::Identifier *local, Variable *variable);
     void ValidateExports();
-    void CheckPreludeConflicts();
     GlobalScope *BuildPrelude();
     void ThrowRedeclarationError(const lexer::SourcePosition &pos, const Variable *const var,
                                  const Variable *const variable, util::StringView localName);

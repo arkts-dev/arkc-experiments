@@ -50,7 +50,7 @@ public:
 
     void Reference(SrcDumper *dumper, const Identifier *use);
 
-    void Dump(SrcDumper *dumper, const checker::Type *type);
+    void Dump(SrcDumper *dumper, const checker::Type *type, const AstNode *site);
 
     void CollectImport(const ir::ImportDeclaration *import);
 
@@ -146,12 +146,9 @@ public:
 
     void Run();
 
-    auto GetCtx() const
-    {
-        return ctx_;
-    }
-
 private:
+    std::string TypeName(SrcDumper *dumper, const AstNode *site, const AstNode *decl, std::string_view name);
+
     public_lib::Context *ctx_;
 
     /* "pre-dump": */

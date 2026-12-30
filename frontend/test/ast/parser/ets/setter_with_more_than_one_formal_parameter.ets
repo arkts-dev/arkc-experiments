@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-/* @@ label1 */interface Set {
+interface Set {
     set /* @@ label */value(a: int, b: int, c : int);
  }
 
  
-/* @@@ label1  Error Semantic error ESE0350: Class 'Set' conflicts with another kind of declaration. */
 /* @@@ label Error Syntax error ESY0063: A setter must have exactly one parameter. */

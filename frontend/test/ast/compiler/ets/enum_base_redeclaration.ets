@@ -14,4 +14,7 @@
  */
 
 class Enum {}
-/* @@? 16:12 Error Semantic error ESE0349: Class 'Enum' is already declared. */
+enum Tag { First }
+const tag: Enum = /* @@ mismatch */Tag.First
+
+/* @@@ mismatch Error Semantic error ESE0318: Type 'Tag' is not assignable to type 'Enum'. */

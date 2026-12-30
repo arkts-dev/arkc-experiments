@@ -13,9 +13,10 @@
  * limitations under the License.
  */
 
-class Integral /* @@ label1 */{}
-class Numeric /* @@ label2 */{}
+class Integral {}
+class Numeric {}
+class /* @@ first */Integral {}
+class /* @@ second */Numeric {}
 
-
-/* @@@ label1 Error Semantic error ESE0349: Class 'Integral' is already declared. */
-/* @@@ label2 Error Semantic error ESE0349: Class 'Numeric' is already declared. */
+/* @@@ first Error Semantic error ESE0369: Identifier 'Integral' has already been declared. */
+/* @@@ second Error Semantic error ESE0369: Identifier 'Numeric' has already been declared. */

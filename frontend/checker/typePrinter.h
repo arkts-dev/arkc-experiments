@@ -15,6 +15,7 @@
 
 #ifndef ES2PANDA_CHECKER_TYPE_PRINTER_H
 #define ES2PANDA_CHECKER_TYPE_PRINTER_H
+#include <functional>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -42,9 +43,13 @@ class UnionType;
 // Source and diagnostic rendering; never an identity or backend representation key.
 class TypePrinter final {
 public:
-    static std::string ToString(Type const *type)
+    using NameResolver = std::function<std::string(std::string_view, ir::AstNode const *)>;
+
+    static std::string ToString(Type const *type, const NameResolver &resolve = {})
     {
-        return TypePrinter {}.Render(type);
+        TypePrinter printer;
+        printer.resolve_ = &resolve;
+        return printer.Render(type);
     }
 
     // Render all arguments together. Only a diagnostic with a name collision needs a second pass.
@@ -71,6 +76,7 @@ private:
     };
 
     Names *names_ {};
+    const NameResolver *resolve_ {};
     void PrintName(std::string_view name, ir::AstNode const *decl, std::stringstream &ss);
     void PrintImpl(Type const *type, std::stringstream &ss);
     void PrintImpl(Signature const *signature, std::stringstream &ss, bool printAsMethod = false);

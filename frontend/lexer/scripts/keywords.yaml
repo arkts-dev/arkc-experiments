@@ -17,11 +17,6 @@ keywords:
     keyword: [ets]
     keyword_like: []
 
-  - name: 'any'
-    token: KEYW_ANY
-    keyword_like: [ets]
-    flags: [reserved_type_name, definable_type_name]
-
   - name: 'Any'
     token: KEYW_BUILTIN_ANY
     keyword_like: [ets]
@@ -29,10 +24,6 @@ keywords:
 
   - name: 'anyref'
     token: KEYW_ANYREF
-    keyword_like: []
-
-  - name: 'arguments'
-    token: KEYW_ARGUMENTS
     keyword_like: []
 
   - name: 'as'
@@ -58,21 +49,11 @@ keywords:
     keyword_like: [ets]
     flags: [predefined_type]
 
-  - name: 'BigInt'
-    token: KEYW_BUILTIN_BIGINT
-    keyword_like: [ets]
-    flags:  [predefined_type]
-
   - name: 'boolean'
     token: KEYW_BOOLEAN
     keyword: [ets]
     keyword_like: []
     flags: [reserved_type_name, predefined_type]
-
-  - name: 'Boolean'
-    token: KEYW_BUILTIN_BOOLEAN
-    keyword_like: [ets]
-    flags:  [predefined_type]
 
   - name: 'break'
     token: KEYW_BREAK
@@ -83,11 +64,6 @@ keywords:
     token: KEYW_BYTE
     keyword: [ets]
     flags: [reserved_type_name, predefined_type]
-
-  - name: 'Byte'
-    token: KEYW_BUILTIN_BYTE
-    keyword_like: [ets]
-    flags:  [predefined_type]
 
   - name: 'case'
     token: KEYW_CASE
@@ -103,11 +79,6 @@ keywords:
     token: KEYW_CHAR
     keyword: [ets]
     flags: [reserved_type_name, predefined_type]
-
-  - name: 'Char'
-    token: KEYW_BUILTIN_CHAR
-    keyword_like: [ets]
-    flags:  [predefined_type]
 
   - name: 'class'
     token: KEYW_CLASS
@@ -158,11 +129,6 @@ keywords:
     keyword: [ets]
     flags: [reserved_type_name, predefined_type]
 
-  - name: 'Double'
-    token: KEYW_BUILTIN_DOUBLE
-    keyword_like: [ets]
-    flags:  [predefined_type]
-
   - name: 'else'
     token: KEYW_ELSE
     keyword: [ets]
@@ -175,10 +141,6 @@ keywords:
 
   - name: 'eqref'
     token: KEYW_EQREF
-    keyword_like: []
-
-  - name: 'eval'
-    token: KEYW_EVAL
     keyword_like: []
 
   - name: 'export'
@@ -218,11 +180,6 @@ keywords:
     token: KEYW_FLOAT
     keyword: [ets]
     flags: [reserved_type_name, predefined_type]
-
-  - name: 'Float'
-    token: KEYW_BUILTIN_FLOAT
-    keyword_like: [ets]
-    flags:  [predefined_type]
 
   - name: 'for'
     token: KEYW_FOR
@@ -307,11 +264,6 @@ keywords:
     keyword: [ets]
     flags: [reserved_type_name, predefined_type]
 
-  - name: 'Int'
-    token: KEYW_BUILTIN_INT
-    keyword_like: [ets]
-    flags:  [predefined_type]
-
   - name: 'interface'
     token: KEYW_INTERFACE
     keyword: [ets]
@@ -333,11 +285,6 @@ keywords:
     token: KEYW_LONG
     keyword: [ets]
     flags: [reserved_type_name, predefined_type]
-
-  - name: 'Long'
-    token: KEYW_BUILTIN_LONG
-    keyword_like: [ets]
-    flags:  [predefined_type]
 
   - name: 'meta'
     token: KEYW_META
@@ -380,20 +327,10 @@ keywords:
     keyword_like: [ets]
     flags: [definable_type_name, predefined_type]
 
-  - name: 'Number'
-    token: KEYW_BUILTIN_NUMBER
-    keyword_like: [ets]
-    flags:  [predefined_type]
-
   - name: 'object'
     token: KEYW_OBJECT
     keyword_like: [ets]
     flags: [reserved_type_name, predefined_type]
-
-  - name: 'Object'
-    token: KEYW_BUILTIN_OBJECT
-    keyword_like: [ets]
-    flags:  [predefined_type]
 
   - name: 'of'
     token: KEYW_OF
@@ -449,11 +386,6 @@ keywords:
     keyword: [ets]
     flags: [reserved_type_name, predefined_type]
 
-  - name: 'Short'
-    token: KEYW_BUILTIN_SHORT
-    keyword_like: [ets]
-    flags:  [predefined_type]
-
   - name: 'static'
     token: KEYW_STATIC
     keyword: [ets]
@@ -462,11 +394,6 @@ keywords:
     token: KEYW_STRING
     keyword_like: [ets]
     flags: [predefined_type]
-
-  - name: 'String'
-    token: KEYW_BUILTIN_STRING
-    keyword_like: [ets]
-    flags:  [predefined_type]
 
   - name: 'struct'
     token: KEYW_STRUCT
@@ -533,11 +460,6 @@ keywords:
     keyword: [ets]
     keyword_like: []
     flags: [reserved_type_name, definable_type_name]
-
-  - name: 'unknown'
-    token: KEYW_UNKNOWN
-    keyword_like: []
-    flags: [reserved_type_name]
 
   - name: 'usize'
     token: KEYW_USIZE

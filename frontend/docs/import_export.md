@@ -42,7 +42,17 @@ function main() {
 ```
 
 The binder builds one shared prelude scope from the named exports of these modules.
-Generated code refers to selected runtime declarations through internal aliases.
+Source declarations and explicit imports take precedence over the prelude.
+Two declarations in the same scope still have to obey its redeclaration rules.
+
+A class named `String` shadows the standard class in its module. While `std`
+is visible, `std.core.String` still selects the standard class. An explicit
+`import * as Core from std.core` also provides `Core.String` inside a scope
+that declares its own `std`. Once lookup finds a name, a wrong kind or a missing
+member is an error. Lookup never retries in an outer scope.
+
+Language operations retain their standard meanings. For example, declaring
+`Array` affects a written `Array<T>` and leaves `T[]` unchanged.
 
 ## 4. Local and imported names
 

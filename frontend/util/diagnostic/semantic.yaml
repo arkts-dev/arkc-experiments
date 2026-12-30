@@ -1272,6 +1272,10 @@ semantic:
   id: 70
   message: "Type '{}' does not exist."
 
+- name: UNNAMEABLE_EXPORT_TYPE
+  id: 936925
+  message: "Cannot name type '{}' in the exported declaration. Import the type or provide an explicit annotation."
+
 - name: UNREPRESENTABLE_NUMERIC_CONSTANT
   id: 345
   message: "This constant cannot be represented exactly in the target type."

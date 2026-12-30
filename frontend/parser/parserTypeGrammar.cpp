@@ -674,7 +674,6 @@ ParserStatus Parser::ValidateArrowParameter(ir::Expression *expr)
             return ParserStatus::HAS_COMPLEX_PARAM;
         }
         case ir::AstNodeType::IDENTIFIER: {
-            ValidateArrowParameterBindings(expr);
             return ParserStatus::NO_OPTS;
         }
         case ir::AstNodeType::OBJECT_EXPRESSION:
