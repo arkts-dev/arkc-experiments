@@ -1886,15 +1886,16 @@ type checking and be independent of constant evaluation.
 
 ## 89. Can a declaration named Array change bracket syntax?
 
-**Current behavior.** A visible declaration named `Array` can affect
-`new int[n](fill)` because the generated call looks up `Array.create` in
-the original lexical scope. A written arrow selects the constructor instead.
-A callable passed by name is a fill value.
+**Decision.** `T[]` and `readonly T[]` select the standard array types.
+In `new T[n](fill)` the compiler selects the standard factory. A written
+arrow selects the standard constructor and runs once per index. A callable
+passed by name is a fill value. Written `Array.create` and `new Array`
+follow ordinary lexical lookup.
 
-**Decision.** Bracket syntax always selects the language array type.
-A written `Array.create` follows ordinary lexical lookup. A declaration
-named Array must not redirect a compiler-generated array operation.
-The lowering and shadowing tests still need verification.
+**Implemented.** [Array lookup](frontend/test/runtime/ets/array_bracket_lookup.ets)
+and [construction](frontend/test/runtime/ets/initialized_array_calls.ets)
+exercise both rules under shadowing. A named type after `readonly` must
+resolve to a resizable array or tuple, including through an alias.
 
 ## 90. Which errors must an importer report in an unused source body?
 

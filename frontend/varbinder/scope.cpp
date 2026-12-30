@@ -170,6 +170,14 @@ ConstScopeFindResult Scope::Find(const util::StringView &name, ResolveBindingOpt
 ConstScopeFindResult Scope::FindLexical(const ir::Identifier *use) const
 {
     auto name = use->Name();
+    if (use->LookupOrigin() == ir::Identifier::Lookup::PRELUDE) {
+        auto *scope = this;
+        while (!scope->IsGlobalScope()) {
+            scope = scope->Parent();
+        }
+        auto *prelude = scope->AsGlobalScope()->Prelude();
+        return {name, prelude, 0, 0, prelude->FindLocal(name, ResolveBindingOptions::ALL)};
+    }
     return FindImpl(this, name, [&](const Scope *scope) -> Variable * {
         if (!scope->IsClassScope()) {
             return scope->FindLocal(name, ResolveBindingOptions::ALL);

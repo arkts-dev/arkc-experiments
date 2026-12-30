@@ -76,42 +76,9 @@
                       "type": "Identifier",
                       "name": "isPrime",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 29,
-                              "program": "BitopsNSieveBits.ets"
-                            },
-                            "end": {
-                              "line": 17,
-                              "column": 31,
-                              "program": "BitopsNSieveBits.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 26,
-                                  "program": "BitopsNSieveBits.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 29,
-                                  "program": "BitopsNSieveBits.ets"
-                                }
-                              }
-                            }
-                          ],
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -120,11 +87,12 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 31,
+                              "column": 29,
                               "program": "BitopsNSieveBits.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 17,
@@ -1900,42 +1868,9 @@
                   }
                 ],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Array",
-                    "loc": {
-                      "start": {
-                        "line": 35,
-                        "column": 46,
-                        "program": "BitopsNSieveBits.ets"
-                      },
-                      "end": {
-                        "line": 35,
-                        "column": 48,
-                        "program": "BitopsNSieveBits.ets"
-                      }
-                    }
-                  },
-                  "typeArguments": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "PrimitiveType",
-                        "loc": {
-                          "start": {
-                            "line": 35,
-                            "column": 43,
-                            "program": "BitopsNSieveBits.ets"
-                          },
-                          "end": {
-                            "line": 35,
-                            "column": 46,
-                            "program": "BitopsNSieveBits.ets"
-                          }
-                        }
-                      }
-                    ],
+                  "type": "TSArrayType",
+                  "elementType": {
+                    "type": "PrimitiveType",
                     "loc": {
                       "start": {
                         "line": 35,
@@ -1944,11 +1879,12 @@
                       },
                       "end": {
                         "line": 35,
-                        "column": 48,
+                        "column": 46,
                         "program": "BitopsNSieveBits.ets"
                       }
                     }
                   },
+                  "annotations": [],
                   "loc": {
                     "start": {
                       "line": 35,
@@ -1974,42 +1910,9 @@
                             "type": "Identifier",
                             "name": "isPrime",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 37,
-                                    "column": 21,
-                                    "program": "BitopsNSieveBits.ets"
-                                  },
-                                  "end": {
-                                    "line": 37,
-                                    "column": 23,
-                                    "program": "BitopsNSieveBits.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "PrimitiveType",
-                                    "loc": {
-                                      "start": {
-                                        "line": 37,
-                                        "column": 18,
-                                        "program": "BitopsNSieveBits.ets"
-                                      },
-                                      "end": {
-                                        "line": 37,
-                                        "column": 21,
-                                        "program": "BitopsNSieveBits.ets"
-                                      }
-                                    }
-                                  }
-                                ],
+                              "type": "TSArrayType",
+                              "elementType": {
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 37,
@@ -2018,11 +1921,12 @@
                                   },
                                   "end": {
                                     "line": 37,
-                                    "column": 23,
+                                    "column": 21,
                                     "program": "BitopsNSieveBits.ets"
                                   }
                                 }
                               },
+                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 37,
@@ -2800,42 +2704,9 @@
                             "type": "Identifier",
                             "name": "result",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 47,
-                                    "column": 20,
-                                    "program": "BitopsNSieveBits.ets"
-                                  },
-                                  "end": {
-                                    "line": 47,
-                                    "column": 22,
-                                    "program": "BitopsNSieveBits.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "PrimitiveType",
-                                    "loc": {
-                                      "start": {
-                                        "line": 47,
-                                        "column": 17,
-                                        "program": "BitopsNSieveBits.ets"
-                                      },
-                                      "end": {
-                                        "line": 47,
-                                        "column": 20,
-                                        "program": "BitopsNSieveBits.ets"
-                                      }
-                                    }
-                                  }
-                                ],
+                              "type": "TSArrayType",
+                              "elementType": {
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 47,
@@ -2844,11 +2715,12 @@
                                   },
                                   "end": {
                                     "line": 47,
-                                    "column": 22,
+                                    "column": 20,
                                     "program": "BitopsNSieveBits.ets"
                                   }
                                 }
                               },
+                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 47,

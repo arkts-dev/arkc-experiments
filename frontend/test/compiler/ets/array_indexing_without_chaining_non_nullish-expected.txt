@@ -199,58 +199,25 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "Array",
-                "loc": {
-                  "start": {
-                    "line": 18,
-                    "column": 17,
-                    "program": "array_indexing_without_chaining_non_nullish.ets"
-                  },
-                  "end": {
-                    "line": 18,
-                    "column": 19,
-                    "program": "array_indexing_without_chaining_non_nullish.ets"
-                  }
-                }
-              },
-              "typeArguments": {
-                "type": "TSTypeParameterInstantiation",
-                "params": [
-                  {
-                    "type": "TypeReference",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Object",
-                      "loc": {
-                        "start": {
-                          "line": 18,
-                          "column": 11,
-                          "program": "array_indexing_without_chaining_non_nullish.ets"
-                        },
-                        "end": {
-                          "line": 18,
-                          "column": 17,
-                          "program": "array_indexing_without_chaining_non_nullish.ets"
-                        }
-                      }
+              "type": "TSArrayType",
+              "elementType": {
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Object",
+                  "loc": {
+                    "start": {
+                      "line": 18,
+                      "column": 11,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
                     },
-                    "loc": {
-                      "start": {
-                        "line": 18,
-                        "column": 11,
-                        "program": "array_indexing_without_chaining_non_nullish.ets"
-                      },
-                      "end": {
-                        "line": 18,
-                        "column": 17,
-                        "program": "array_indexing_without_chaining_non_nullish.ets"
-                      }
+                    "end": {
+                      "line": 18,
+                      "column": 17,
+                      "program": "array_indexing_without_chaining_non_nullish.ets"
                     }
                   }
-                ],
+                },
                 "loc": {
                   "start": {
                     "line": 18,
@@ -259,11 +226,12 @@
                   },
                   "end": {
                     "line": 18,
-                    "column": 19,
+                    "column": 17,
                     "program": "array_indexing_without_chaining_non_nullish.ets"
                   }
                 }
               },
+              "annotations": [],
               "loc": {
                 "start": {
                   "line": 18,

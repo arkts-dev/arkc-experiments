@@ -44,12 +44,17 @@ module's global class. The call stays in the module initializer, ordered
 with respect to other top-level statements. A function reading `count`
 refers to that field.
 
+The parser keeps `T[]` and `readonly T[]` as array type nodes. The checker
+selects `std.core.Array<T>` and `std.core.ReadonlyArray<T>` directly.
+Annotation fields retain their fixed storage representation. A written
+`Array` follows lexical lookup. The generated constructor and factory calls
+below bind their receiver in the standard prelude.
+
 [SyntaxLowering](../compiler/lowering/ets/syntaxLowering.cpp) rewrites
 children before their parents. One traversal handles these source forms.
 
 | Source | Result |
 | --- | --- |
-| `T[]` and `readonly T[]` | Lexical references to `Array<T>` and `ReadonlyArray<T>`. Annotation fields keep their array syntax for the annotation representation. |
 | `new T[n](value)` | `Array.create<T>(n, value)`. The fill value is evaluated once, including for an empty array. A callable passed by name is a fill value. |
 | `new T[n]((i) => f(i))` | `new Array<T>(n, (i) => f(i))`. The written arrow selects the constructor. The original size and initializer retain their source ranges. |
 | Ambient index signature | Getter and setter declarations with the written key and element types. |

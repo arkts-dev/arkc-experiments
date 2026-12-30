@@ -914,7 +914,7 @@ static std::optional<ir::AnnotationTargets> GetParentNodeTarget(Checker *checker
     if (parent->IsParameterExpression()) {
         return ir::AnnotationTargets::PARAMETER;
     }
-    if (parent->IsTypeReference() || parent->IsTSTypeParameter() || parent->IsFunctionType()) {
+    if (parent->IsTSTypeParameter() || (parent->IsExpression() && parent->AsExpression()->IsTypeNode())) {
         return ir::AnnotationTargets::TYPE;
     }
     return std::nullopt;

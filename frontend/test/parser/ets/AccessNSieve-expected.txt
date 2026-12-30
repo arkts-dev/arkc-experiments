@@ -271,42 +271,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "Array",
-                "loc": {
-                  "start": {
-                    "line": 20,
-                    "column": 26,
-                    "program": "AccessNSieve.ets"
-                  },
-                  "end": {
-                    "line": 20,
-                    "column": 28,
-                    "program": "AccessNSieve.ets"
-                  }
-                }
-              },
-              "typeArguments": {
-                "type": "TSTypeParameterInstantiation",
-                "params": [
-                  {
-                    "type": "PrimitiveType",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 19,
-                        "program": "AccessNSieve.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 26,
-                        "program": "AccessNSieve.ets"
-                      }
-                    }
-                  }
-                ],
+              "type": "TSArrayType",
+              "elementType": {
+                "type": "PrimitiveType",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -315,11 +282,12 @@
                   },
                   "end": {
                     "line": 20,
-                    "column": 28,
+                    "column": 26,
                     "program": "AccessNSieve.ets"
                   }
                 }
               },
+              "annotations": [],
               "loc": {
                 "start": {
                   "line": 20,

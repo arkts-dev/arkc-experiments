@@ -507,8 +507,9 @@ ir::TypeNode *Parser::ParseTsArrayType(ir::TypeNode *typeNode, TypeAnnotationPar
             return AllocBrokenType(startPos);
         }
 
+        auto range = lexer::SourceRange {typeNode->Start(), Lexer()->GetToken().End()};
         typeNode = AllocNode<ir::TSArrayType>(typeNode, Allocator());
-        typeNode->SetRange({startPos, Lexer()->GetToken().End()});
+        typeNode->SetRange(range);
         Lexer()->NextToken();  // eat ']'
     }
     return typeNode;
@@ -570,9 +571,8 @@ ir::TypeNode *Parser::ParseTypeAnnotationNoPreferParam(TypeAnnotationParsingOpti
 
 static bool IsReadonlyApplicableType(ir::TypeNode *typeNode)
 {
-    return typeNode->IsTSArrayType() || typeNode->IsTuple() ||
-           (typeNode->IsTypeReference() &&
-            typeNode->AsTypeReference()->BaseName()->Name() == compiler::Signatures::ARRAY);
+    // A named type may denote an array or tuple through qualification or an alias.
+    return typeNode->IsTSArrayType() || typeNode->IsTuple() || typeNode->IsTypeReference();
 }
 
 ir::TypeNode *Parser::ParseTypeAnnotation(TypeAnnotationParsingOptions *options)

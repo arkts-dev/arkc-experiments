@@ -874,80 +874,47 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "Array",
-                "loc": {
-                  "start": {
-                    "line": 27,
-                    "column": 34,
-                    "program": "array_creation_expression.ets"
-                  },
-                  "end": {
-                    "line": 27,
-                    "column": 36,
-                    "program": "array_creation_expression.ets"
-                  }
-                }
-              },
-              "typeArguments": {
-                "type": "TSTypeParameterInstantiation",
-                "params": [
+              "type": "TSArrayType",
+              "elementType": {
+                "type": "UnionType",
+                "types": [
                   {
-                    "type": "UnionType",
-                    "types": [
-                      {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "T",
-                          "loc": {
-                            "start": {
-                              "line": 27,
-                              "column": 20,
-                              "program": "array_creation_expression.ets"
-                            },
-                            "end": {
-                              "line": 27,
-                              "column": 21,
-                              "program": "array_creation_expression.ets"
-                            }
-                          }
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "T",
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 20,
+                          "program": "array_creation_expression.ets"
                         },
-                        "loc": {
-                          "start": {
-                            "line": 27,
-                            "column": 20,
-                            "program": "array_creation_expression.ets"
-                          },
-                          "end": {
-                            "line": 27,
-                            "column": 21,
-                            "program": "array_creation_expression.ets"
-                          }
-                        }
-                      },
-                      {
-                        "type": "UndefinedType",
-                        "loc": {
-                          "start": {
-                            "line": 27,
-                            "column": 24,
-                            "program": "array_creation_expression.ets"
-                          },
-                          "end": {
-                            "line": 27,
-                            "column": 33,
-                            "program": "array_creation_expression.ets"
-                          }
+                        "end": {
+                          "line": 27,
+                          "column": 21,
+                          "program": "array_creation_expression.ets"
                         }
                       }
-                    ],
+                    },
                     "loc": {
                       "start": {
                         "line": 27,
-                        "column": 19,
+                        "column": 20,
+                        "program": "array_creation_expression.ets"
+                      },
+                      "end": {
+                        "line": 27,
+                        "column": 21,
+                        "program": "array_creation_expression.ets"
+                      }
+                    }
+                  },
+                  {
+                    "type": "UndefinedType",
+                    "loc": {
+                      "start": {
+                        "line": 27,
+                        "column": 24,
                         "program": "array_creation_expression.ets"
                       },
                       "end": {
@@ -966,11 +933,12 @@
                   },
                   "end": {
                     "line": 27,
-                    "column": 36,
+                    "column": 33,
                     "program": "array_creation_expression.ets"
                   }
                 }
               },
+              "annotations": [],
               "loc": {
                 "start": {
                   "line": 27,

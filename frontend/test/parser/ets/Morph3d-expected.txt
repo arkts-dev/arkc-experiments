@@ -282,42 +282,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "Array",
-                "loc": {
-                  "start": {
-                    "line": 22,
-                    "column": 19,
-                    "program": "Morph3d.ets"
-                  },
-                  "end": {
-                    "line": 22,
-                    "column": 21,
-                    "program": "Morph3d.ets"
-                  }
-                }
-              },
-              "typeArguments": {
-                "type": "TSTypeParameterInstantiation",
-                "params": [
-                  {
-                    "type": "PrimitiveType",
-                    "loc": {
-                      "start": {
-                        "line": 22,
-                        "column": 13,
-                        "program": "Morph3d.ets"
-                      },
-                      "end": {
-                        "line": 22,
-                        "column": 19,
-                        "program": "Morph3d.ets"
-                      }
-                    }
-                  }
-                ],
+              "type": "TSArrayType",
+              "elementType": {
+                "type": "PrimitiveType",
                 "loc": {
                   "start": {
                     "line": 22,
@@ -326,11 +293,12 @@
                   },
                   "end": {
                     "line": 22,
-                    "column": 21,
+                    "column": 19,
                     "program": "Morph3d.ets"
                   }
                 }
               },
+              "annotations": [],
               "loc": {
                 "start": {
                   "line": 22,

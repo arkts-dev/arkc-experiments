@@ -20,7 +20,17 @@ enum value { A = 20, B = A + 1 }
 enum i { A = 30, B = A + 1 }
 enum Same { Same = 40, Next = Same + 1 }
 
+namespace Local {
+    export class Enum {}
+    export class Error {}
+    export class IllegalArgumentError {}
+    export enum State { Ready, Running }
+}
+
 function main(): void {
+    arktest.assertTrue(Local.State.valueOf("Ready") === Local.State.Ready);
+    arktest.expectThrow(() => { Local.State.valueOf("missing"); }, e => e instanceof IllegalArgumentError);
+    arktest.expectThrow(() => { Local.State.fromValue(99); }, e => e instanceof Error);
     arktest.assertTrue(name.valueOf("B") === name.B);
     arktest.assertTrue(value.fromValue(21) === value.B);
     arktest.assertTrue(i.valueOf("B") === i.B);

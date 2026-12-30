@@ -176,6 +176,7 @@ public:
         static_cast<size_t>(GlobalTypeId::TUPLE15_CLASS) - static_cast<size_t>(GlobalTypeId::TUPLE0_CLASS);
 
     Type *GlobalArrayBuiltinType();
+    Type *GlobalReadonlyArrayBuiltinType();
     Type *GlobalMapBuiltinType();
 
     Type *GlobalTypeError();

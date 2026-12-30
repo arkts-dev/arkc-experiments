@@ -24,11 +24,17 @@ namespace Local {
         mark: int = 31;
     }
 
-    export function first(value: int[]): int { return value.mark; }
-    export function second(value: readonly int[]): int { return value.mark; }
+    export function first(value: Array<int>): int { return value.mark; }
+    export function second(value: ReadonlyArray<int>): int { return value.mark; }
+    export function update(value: int[]): void { value[0]++; }
+    export function read(value: readonly int[]): int { return value[0]; }
 }
 
 function main(): void {
     arktest.assertEQ(Local.first(new Local.Array<int>()), 17);
     arktest.assertEQ(Local.second(new Local.ReadonlyArray<int>()), 31);
+
+    let data: int[] = [41];
+    Local.update(data);
+    arktest.assertEQ(Local.read(data), 42);
 }

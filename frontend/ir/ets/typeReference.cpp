@@ -82,6 +82,7 @@ void TypeReference::Dump(ir::AstDumper *dumper) const
     dumper->Add({{"type", "TypeReference"},
                  {"qualifiers", AstDumper::Optional(Qualifiers())},
                  {"name", TargetName()},
+                 {"readonly", AstDumper::Optional(HasAnyModifier(ModifierFlags::READONLY_PARAMETER))},
                  {"typeArguments", AstDumper::Optional(TypeArguments())},
                  {"annotations", AstDumper::Optional(Annotations())}});
 }

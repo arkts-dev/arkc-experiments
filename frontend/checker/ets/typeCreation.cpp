@@ -305,17 +305,25 @@ Type *CreateDifferenceType(Checker *checker, Type *minuend, Type *subtrahend)
     return result;
 }
 
+static ObjectType *InstantiateArray(Checker *checker, ObjectType *base, Type *element)
+{
+    ES2PANDA_ASSERT(base != nullptr && base->TypeArguments().size() == 1U);
+    ES2PANDA_ASSERT(!element->IsPrimitiveType());
+    Substitution substitution;
+    auto *parameter = base->TypeArguments().front()->AsTypeParameter()->GetOriginal();
+    checker->EmplaceSubstituted(&substitution, parameter, element);
+    return base->Substitute(checker->Relation(), &substitution)->AsObjectType();
+}
+
 ResizableArrayType *Checker::CreateResizableArrayType(Type *element)
 {
-    ObjectType *type = GlobalBuiltinResizableArrayType();
-    ES2PANDA_ASSERT(type != nullptr);
-    ResizableArrayType *arrayType = type->AsResizableArrayType();
-    ES2PANDA_ASSERT(arrayType->TypeArguments().size() == 1U);
+    return InstantiateArray(this, GlobalBuiltinResizableArrayType(), element)->AsResizableArrayType();
+}
 
-    auto substitution = Substitution {};
-    ES2PANDA_ASSERT(!element->IsPrimitiveType());
-    EmplaceSubstituted(&substitution, arrayType->TypeArguments()[0]->AsTypeParameter()->GetOriginal(), element);
-    return arrayType->Substitute(Relation(), &substitution)->AsResizableArrayType();
+ObjectType *Checker::CreateReadonlyArrayType(Type *element)
+{
+    auto *base = GetGlobalTypesHolder()->GlobalReadonlyArrayBuiltinType();
+    return InstantiateArray(this, base->AsObjectType(), element);
 }
 
 ArrayType *Checker::CreateArrayType(Type *elementType, bool isValueArray, bool readonly)

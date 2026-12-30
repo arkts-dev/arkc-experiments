@@ -37,17 +37,16 @@ function test_negative_7(param: readonly (() => void) | string): void {
 }
 
 function main(): void {
-    // Function calls to trigger parsing of parameter types
+    // Keep checking call arity even when a parameter type is invalid.
     test_negative_1(42, "test");
     test_negative_2(new MyObject(), "test");
     test_negative_5(true, ["test"]);
     test_negative_6(undefined, 42);
     test_negative_7(() => {}, "test");
-} 
+}
 
-
-/* @@? 19:49 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
-/* @@? 24:51 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
+/* @@? 19:33 Error Semantic error ESE936924: Cannot apply 'readonly' to 'Double'. Expected a resizable array or tuple type. */
+/* @@? 24:33 Error Semantic error ESE936924: Cannot apply 'readonly' to 'MyObject'. Expected a resizable array or tuple type. */
 /* @@? 28:50 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
 /* @@? 32:47 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */
 /* @@? 36:55 Error Syntax error ESY0141: The 'readonly' type modifier requires a resizable array or tuple type. */

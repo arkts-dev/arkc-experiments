@@ -76,58 +76,25 @@
                       "type": "Identifier",
                       "name": "val",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 23,
-                              "program": "tupleAsTypeParam1.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 25,
-                              "program": "tupleAsTypeParam1.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "T",
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 22,
-                                    "program": "tupleAsTypeParam1.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 23,
-                                    "program": "tupleAsTypeParam1.ets"
-                                  }
-                                }
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "T",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 22,
+                                "program": "tupleAsTypeParam1.ets"
                               },
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 22,
-                                  "program": "tupleAsTypeParam1.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 23,
-                                  "program": "tupleAsTypeParam1.ets"
-                                }
+                              "end": {
+                                "line": 16,
+                                "column": 23,
+                                "program": "tupleAsTypeParam1.ets"
                               }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 16,
@@ -136,11 +103,12 @@
                             },
                             "end": {
                               "line": 16,
-                              "column": 25,
+                              "column": 23,
                               "program": "tupleAsTypeParam1.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 16,

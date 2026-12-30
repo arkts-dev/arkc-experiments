@@ -313,6 +313,7 @@ public:
 
     // Type creation
     ResizableArrayType *CreateResizableArrayType(Type *element);
+    ObjectType *CreateReadonlyArrayType(Type *element);
     ArrayType *CreateArrayType(Type *elementType, bool isValueArray = false, bool readonly = false);
 
     TupleType *CreateTupleType(std::vector<Type *> elements, bool readonly);

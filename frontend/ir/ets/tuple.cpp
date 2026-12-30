@@ -46,6 +46,7 @@ void Tuple::Dump(ir::AstDumper *const dumper) const
 {
     dumper->Add({{"type", "Tuple"},
                  {"types", AstDumper::Optional(typeAnnotationList_)},
+                 {"readonly", AstDumper::Optional(HasAnyModifier(ModifierFlags::READONLY_PARAMETER))},
                  {"annotations", AstDumper::Optional(Annotations())}});
 }
 

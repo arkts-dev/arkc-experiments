@@ -453,58 +453,25 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "Array",
-                "loc": {
-                  "start": {
-                    "line": 21,
-                    "column": 20,
-                    "program": "generics_instantiation_3.ets"
-                  },
-                  "end": {
-                    "line": 21,
-                    "column": 22,
-                    "program": "generics_instantiation_3.ets"
-                  }
-                }
-              },
-              "typeArguments": {
-                "type": "TSTypeParameterInstantiation",
-                "params": [
-                  {
-                    "type": "TypeReference",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "T",
-                      "loc": {
-                        "start": {
-                          "line": 21,
-                          "column": 19,
-                          "program": "generics_instantiation_3.ets"
-                        },
-                        "end": {
-                          "line": 21,
-                          "column": 20,
-                          "program": "generics_instantiation_3.ets"
-                        }
-                      }
+              "type": "TSArrayType",
+              "elementType": {
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "T",
+                  "loc": {
+                    "start": {
+                      "line": 21,
+                      "column": 19,
+                      "program": "generics_instantiation_3.ets"
                     },
-                    "loc": {
-                      "start": {
-                        "line": 21,
-                        "column": 19,
-                        "program": "generics_instantiation_3.ets"
-                      },
-                      "end": {
-                        "line": 21,
-                        "column": 20,
-                        "program": "generics_instantiation_3.ets"
-                      }
+                    "end": {
+                      "line": 21,
+                      "column": 20,
+                      "program": "generics_instantiation_3.ets"
                     }
                   }
-                ],
+                },
                 "loc": {
                   "start": {
                     "line": 21,
@@ -513,11 +480,12 @@
                   },
                   "end": {
                     "line": 21,
-                    "column": 22,
+                    "column": 20,
                     "program": "generics_instantiation_3.ets"
                   }
                 }
               },
+              "annotations": [],
               "loc": {
                 "start": {
                   "line": 21,

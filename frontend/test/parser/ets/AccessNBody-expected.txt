@@ -2605,58 +2605,25 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "Array",
-                "loc": {
-                  "start": {
-                    "line": 47,
-                    "column": 19,
-                    "program": "AccessNBody.ets"
-                  },
-                  "end": {
-                    "line": 47,
-                    "column": 21,
-                    "program": "AccessNBody.ets"
-                  }
-                }
-              },
-              "typeArguments": {
-                "type": "TSTypeParameterInstantiation",
-                "params": [
-                  {
-                    "type": "TypeReference",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Body",
-                      "loc": {
-                        "start": {
-                          "line": 47,
-                          "column": 15,
-                          "program": "AccessNBody.ets"
-                        },
-                        "end": {
-                          "line": 47,
-                          "column": 19,
-                          "program": "AccessNBody.ets"
-                        }
-                      }
+              "type": "TSArrayType",
+              "elementType": {
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "Body",
+                  "loc": {
+                    "start": {
+                      "line": 47,
+                      "column": 15,
+                      "program": "AccessNBody.ets"
                     },
-                    "loc": {
-                      "start": {
-                        "line": 47,
-                        "column": 15,
-                        "program": "AccessNBody.ets"
-                      },
-                      "end": {
-                        "line": 47,
-                        "column": 19,
-                        "program": "AccessNBody.ets"
-                      }
+                    "end": {
+                      "line": 47,
+                      "column": 19,
+                      "program": "AccessNBody.ets"
                     }
                   }
-                ],
+                },
                 "loc": {
                   "start": {
                     "line": 47,
@@ -2665,11 +2632,12 @@
                   },
                   "end": {
                     "line": 47,
-                    "column": 21,
+                    "column": 19,
                     "program": "AccessNBody.ets"
                   }
                 }
               },
+              "annotations": [],
               "loc": {
                 "start": {
                   "line": 47,
@@ -2750,58 +2718,25 @@
                       "type": "Identifier",
                       "name": "bodies",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 48,
-                              "column": 38,
-                              "program": "AccessNBody.ets"
-                            },
-                            "end": {
-                              "line": 48,
-                              "column": 40,
-                              "program": "AccessNBody.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Body",
-                                "loc": {
-                                  "start": {
-                                    "line": 48,
-                                    "column": 34,
-                                    "program": "AccessNBody.ets"
-                                  },
-                                  "end": {
-                                    "line": 48,
-                                    "column": 38,
-                                    "program": "AccessNBody.ets"
-                                  }
-                                }
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Body",
+                            "loc": {
+                              "start": {
+                                "line": 48,
+                                "column": 34,
+                                "program": "AccessNBody.ets"
                               },
-                              "loc": {
-                                "start": {
-                                  "line": 48,
-                                  "column": 34,
-                                  "program": "AccessNBody.ets"
-                                },
-                                "end": {
-                                  "line": 48,
-                                  "column": 38,
-                                  "program": "AccessNBody.ets"
-                                }
+                              "end": {
+                                "line": 48,
+                                "column": 38,
+                                "program": "AccessNBody.ets"
                               }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 48,
@@ -2810,11 +2745,12 @@
                             },
                             "end": {
                               "line": 48,
-                              "column": 40,
+                              "column": 38,
                               "program": "AccessNBody.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 48,

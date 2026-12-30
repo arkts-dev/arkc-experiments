@@ -1407,25 +1407,10 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TSArrayType",
-              "elementType": {
-                "type": "TypeReference",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Color",
-                  "loc": {
-                    "start": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 23,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "FixedArray",
                 "loc": {
                   "start": {
                     "line": 23,
@@ -1439,7 +1424,54 @@
                   }
                 }
               },
-              "annotations": [],
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Color",
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 1,
+                          "program": "enum_export.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 1,
+                          "program": "enum_export.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 23,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  },
+                  "end": {
+                    "line": 23,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 23,
@@ -3371,25 +3403,10 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TSArrayType",
-                  "elementType": {
-                    "type": "TypeReference",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Color",
-                      "loc": {
-                        "start": {
-                          "line": 23,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 23,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    },
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "FixedArray",
                     "loc": {
                       "start": {
                         "line": 23,
@@ -3403,7 +3420,54 @@
                       }
                     }
                   },
-                  "annotations": [],
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Color",
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 23,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      },
+                      "end": {
+                        "line": 23,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 23,
@@ -5103,25 +5167,10 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TSArrayType",
-              "elementType": {
-                "type": "TypeReference",
-                "name": {
-                  "type": "Identifier",
-                  "name": "Commands",
-                  "loc": {
-                    "start": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    },
-                    "end": {
-                      "line": 27,
-                      "column": 1,
-                      "program": "enum_export.ets"
-                    }
-                  }
-                },
+              "type": "TypeReference",
+              "name": {
+                "type": "Identifier",
+                "name": "FixedArray",
                 "loc": {
                   "start": {
                     "line": 27,
@@ -5135,7 +5184,54 @@
                   }
                 }
               },
-              "annotations": [],
+              "typeArguments": {
+                "type": "TSTypeParameterInstantiation",
+                "params": [
+                  {
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Commands",
+                      "loc": {
+                        "start": {
+                          "line": 27,
+                          "column": 1,
+                          "program": "enum_export.ets"
+                        },
+                        "end": {
+                          "line": 27,
+                          "column": 1,
+                          "program": "enum_export.ets"
+                        }
+                      }
+                    },
+                    "loc": {
+                      "start": {
+                        "line": 27,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      },
+                      "end": {
+                        "line": 27,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      }
+                    }
+                  }
+                ],
+                "loc": {
+                  "start": {
+                    "line": 27,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  },
+                  "end": {
+                    "line": 27,
+                    "column": 1,
+                    "program": "enum_export.ets"
+                  }
+                }
+              },
               "loc": {
                 "start": {
                   "line": 27,
@@ -7099,25 +7195,10 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TSArrayType",
-                  "elementType": {
-                    "type": "TypeReference",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Commands",
-                      "loc": {
-                        "start": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        },
-                        "end": {
-                          "line": 27,
-                          "column": 1,
-                          "program": "enum_export.ets"
-                        }
-                      }
-                    },
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "FixedArray",
                     "loc": {
                       "start": {
                         "line": 27,
@@ -7131,7 +7212,54 @@
                       }
                     }
                   },
-                  "annotations": [],
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Commands",
+                          "loc": {
+                            "start": {
+                              "line": 27,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            },
+                            "end": {
+                              "line": 27,
+                              "column": 1,
+                              "program": "enum_export.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 27,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          },
+                          "end": {
+                            "line": 27,
+                            "column": 1,
+                            "program": "enum_export.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 27,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      },
+                      "end": {
+                        "line": 27,
+                        "column": 1,
+                        "program": "enum_export.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 27,

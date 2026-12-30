@@ -5918,14 +5918,13 @@ checker::Type *NodeChecker::Check(ir::WhileStatement *st)
 
 checker::Type *NodeChecker::Check(ir::TSArrayType *node)
 {
-    Checker *checker = GetChecker();
-    checker->CheckAnnotations(node);
-    checker->Analyzer().CheckNode(node->ElementType());
-    node->SetTsType(checker::TypeResolver(checker).Resolve(node));
-
-    ES2PANDA_ASSERT(node->TsType()->IsArrayType());
-
-    return node->TsType();
+    auto *type = checker::TypeResolver(GetChecker()).Resolve(node);
+    if (node->IsAnnotationField()) {
+        ES2PANDA_ASSERT(type->IsArrayType() || type->IsTypeError());
+    } else {
+        ES2PANDA_ASSERT(type->IsResizableArrayType() || type->IsReadonlyArrayType() || type->IsTypeError());
+    }
+    return type;
 }
 
 static bool ValueFitsTargetType(lexer::Number number, const ir::TypeNode *target)

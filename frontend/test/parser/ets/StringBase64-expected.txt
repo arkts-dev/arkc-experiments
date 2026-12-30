@@ -2299,42 +2299,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "Array",
-                "loc": {
-                  "start": {
-                    "line": 19,
-                    "column": 42,
-                    "program": "StringBase64.ets"
-                  },
-                  "end": {
-                    "line": 19,
-                    "column": 44,
-                    "program": "StringBase64.ets"
-                  }
-                }
-              },
-              "typeArguments": {
-                "type": "TSTypeParameterInstantiation",
-                "params": [
-                  {
-                    "type": "PrimitiveType",
-                    "loc": {
-                      "start": {
-                        "line": 19,
-                        "column": 39,
-                        "program": "StringBase64.ets"
-                      },
-                      "end": {
-                        "line": 19,
-                        "column": 42,
-                        "program": "StringBase64.ets"
-                      }
-                    }
-                  }
-                ],
+              "type": "TSArrayType",
+              "elementType": {
+                "type": "PrimitiveType",
                 "loc": {
                   "start": {
                     "line": 19,
@@ -2343,11 +2310,12 @@
                   },
                   "end": {
                     "line": 19,
-                    "column": 44,
+                    "column": 42,
                     "program": "StringBase64.ets"
                   }
                 }
               },
+              "annotations": [],
               "loc": {
                 "start": {
                   "line": 19,

@@ -1268,42 +1268,9 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "Array",
-                "loc": {
-                  "start": {
-                    "line": 20,
-                    "column": 36,
-                    "program": "MathCordic.ets"
-                  },
-                  "end": {
-                    "line": 20,
-                    "column": 38,
-                    "program": "MathCordic.ets"
-                  }
-                }
-              },
-              "typeArguments": {
-                "type": "TSTypeParameterInstantiation",
-                "params": [
-                  {
-                    "type": "PrimitiveType",
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 30,
-                        "program": "MathCordic.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 36,
-                        "program": "MathCordic.ets"
-                      }
-                    }
-                  }
-                ],
+              "type": "TSArrayType",
+              "elementType": {
+                "type": "PrimitiveType",
                 "loc": {
                   "start": {
                     "line": 20,
@@ -1312,11 +1279,12 @@
                   },
                   "end": {
                     "line": 20,
-                    "column": 38,
+                    "column": 36,
                     "program": "MathCordic.ets"
                   }
                 }
               },
+              "annotations": [],
               "loc": {
                 "start": {
                   "line": 20,

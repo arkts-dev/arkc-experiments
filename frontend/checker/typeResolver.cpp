@@ -25,6 +25,7 @@
 #include "checker/types/ets/intersectionType.h"
 #include "checker/types/ets/objectType.h"
 #include "checker/types/ets/objectTypeConstants.h"
+#include "checker/types/ets/resizableArrayType.h"
 #include "checker/types/ets/returnTypeUtilityType.h"
 #include "checker/types/ets/tupleType.h"
 #include "checker/types/ets/unionType.h"
@@ -156,7 +157,7 @@ static checker::Type *HandleUnsafeVarianceModifier(checker::Checker *checker, ch
     return baseType;
 }
 
-static Type *ApplyTypeAnnotations(Checker *checker, ir::TypeReference *node, Type *originalType)
+static Type *ApplyTypeAnnotations(Checker *checker, ir::TypeNode *node, Type *originalType)
 {
     if (!node->HasAnnotations()) {
         return originalType;
@@ -378,7 +379,11 @@ static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
         return node->TsType();
     }
     auto *type = ResolveNamedType(checker, node);
-    if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER)) {
+    if (node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER) && !type->IsTypeError()) {
+        if (!type->IsResizableArrayType() && !type->IsTupleType()) {
+            checker->LogError(diagnostic::INVALID_READONLY_TARGET, {type}, node->Start());
+            return node->SetTsType(checker->GlobalTypeError());
+        }
         type = checker->GetReadonlyCollectionType(type);
     }
 
@@ -393,20 +398,26 @@ static Type *ResolveNode(Checker *checker, ir::TypeReference *node)
 
 static Type *ResolveNode(Checker *checker, ir::TSArrayType *node)
 {
-    auto *element = TypeResolver(checker).Resolve(node->ElementType());
-    bool valueArray = false;
-    if (node->IsAnnotationField()) {
-        // Annotation fields store integer and other primitive constants in value arrays.
-        // String and enum fields use reference arrays, whose slots admit undefined.
-        valueArray = checker->MaybeUnboxType(element)->IsPrimitiveType();
-        if (!valueArray && (element->IsStringType() || element->IsEnumType())) {
-            element = CreateUnionType(checker, {element, checker->GlobalUndefinedType()});
-        }
+    if (node->TsType() != nullptr) {
+        return node->TsType();
     }
-    auto *type = checker->CreateArrayType(element, valueArray,
-                                          node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER));
-    node->SetTsType(type);
-    return type;
+    checker->CheckAnnotations(node);
+    Type *element = checker->Analyzer().CheckNode(node->ElementType());
+    bool readonly = node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER);
+    if (!node->IsAnnotationField()) {
+        if (element->IsTypeError()) {
+            return node->SetTsType(element);
+        }
+        auto *type = readonly ? checker->CreateReadonlyArrayType(element) : checker->CreateResizableArrayType(element);
+        return node->SetTsType(ApplyTypeAnnotations(checker, node, type));
+    }
+
+    // Annotation fields store primitive constants in value arrays. Reference slots admit undefined.
+    bool valueArray = checker->MaybeUnboxType(element)->IsPrimitiveType();
+    if (!valueArray && (element->IsStringType() || element->IsEnumType())) {
+        element = CreateUnionType(checker, {element, checker->GlobalUndefinedType()});
+    }
+    return node->SetTsType(checker->CreateArrayType(element, valueArray, readonly));
 }
 
 static Type *ResolveNode(Checker *checker, ir::NonNullishTypeNode *node)

@@ -162,58 +162,25 @@
                             "type": "Identifier",
                             "name": "arr",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 18,
-                                    "column": 18,
-                                    "program": "forofUnboxing.ets"
-                                  },
-                                  "end": {
-                                    "line": 18,
-                                    "column": 20,
-                                    "program": "forofUnboxing.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Long",
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 14,
-                                          "program": "forofUnboxing.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 18,
-                                          "program": "forofUnboxing.ets"
-                                        }
-                                      }
+                              "type": "TSArrayType",
+                              "elementType": {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "Long",
+                                  "loc": {
+                                    "start": {
+                                      "line": 18,
+                                      "column": 14,
+                                      "program": "forofUnboxing.ets"
                                     },
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 14,
-                                        "program": "forofUnboxing.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 18,
-                                        "program": "forofUnboxing.ets"
-                                      }
+                                    "end": {
+                                      "line": 18,
+                                      "column": 18,
+                                      "program": "forofUnboxing.ets"
                                     }
                                   }
-                                ],
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 18,
@@ -222,11 +189,12 @@
                                   },
                                   "end": {
                                     "line": 18,
-                                    "column": 20,
+                                    "column": 18,
                                     "program": "forofUnboxing.ets"
                                   }
                                 }
                               },
+                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 18,

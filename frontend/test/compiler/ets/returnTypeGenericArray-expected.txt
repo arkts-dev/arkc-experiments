@@ -54,80 +54,47 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Array",
-                    "loc": {
-                      "start": {
-                        "line": 17,
-                        "column": 42,
-                        "program": "returnTypeGenericArray.ets"
-                      },
-                      "end": {
-                        "line": 17,
-                        "column": 44,
-                        "program": "returnTypeGenericArray.ets"
-                      }
-                    }
-                  },
-                  "typeArguments": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
+                  "type": "TSArrayType",
+                  "elementType": {
+                    "type": "UnionType",
+                    "types": [
                       {
-                        "type": "UnionType",
-                        "types": [
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 28,
-                                  "program": "returnTypeGenericArray.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 29,
-                                  "program": "returnTypeGenericArray.ets"
-                                }
-                              }
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 28,
+                              "program": "returnTypeGenericArray.ets"
                             },
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 28,
-                                "program": "returnTypeGenericArray.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 29,
-                                "program": "returnTypeGenericArray.ets"
-                              }
-                            }
-                          },
-                          {
-                            "type": "UndefinedType",
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 32,
-                                "program": "returnTypeGenericArray.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 41,
-                                "program": "returnTypeGenericArray.ets"
-                              }
+                            "end": {
+                              "line": 17,
+                              "column": 29,
+                              "program": "returnTypeGenericArray.ets"
                             }
                           }
-                        ],
+                        },
                         "loc": {
                           "start": {
                             "line": 17,
-                            "column": 27,
+                            "column": 28,
+                            "program": "returnTypeGenericArray.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 29,
+                            "program": "returnTypeGenericArray.ets"
+                          }
+                        }
+                      },
+                      {
+                        "type": "UndefinedType",
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 32,
                             "program": "returnTypeGenericArray.ets"
                           },
                           "end": {
@@ -146,11 +113,12 @@
                       },
                       "end": {
                         "line": 17,
-                        "column": 44,
+                        "column": 41,
                         "program": "returnTypeGenericArray.ets"
                       }
                     }
                   },
+                  "annotations": [],
                   "loc": {
                     "start": {
                       "line": 17,
@@ -509,80 +477,47 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Array",
-                    "loc": {
-                      "start": {
-                        "line": 21,
-                        "column": 51,
-                        "program": "returnTypeGenericArray.ets"
-                      },
-                      "end": {
-                        "line": 21,
-                        "column": 53,
-                        "program": "returnTypeGenericArray.ets"
-                      }
-                    }
-                  },
-                  "typeArguments": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
+                  "type": "TSArrayType",
+                  "elementType": {
+                    "type": "UnionType",
+                    "types": [
                       {
-                        "type": "UnionType",
-                        "types": [
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "T",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 37,
-                                  "program": "returnTypeGenericArray.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 38,
-                                  "program": "returnTypeGenericArray.ets"
-                                }
-                              }
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "T",
+                          "loc": {
+                            "start": {
+                              "line": 21,
+                              "column": 37,
+                              "program": "returnTypeGenericArray.ets"
                             },
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 37,
-                                "program": "returnTypeGenericArray.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 38,
-                                "program": "returnTypeGenericArray.ets"
-                              }
-                            }
-                          },
-                          {
-                            "type": "UndefinedType",
-                            "loc": {
-                              "start": {
-                                "line": 21,
-                                "column": 41,
-                                "program": "returnTypeGenericArray.ets"
-                              },
-                              "end": {
-                                "line": 21,
-                                "column": 50,
-                                "program": "returnTypeGenericArray.ets"
-                              }
+                            "end": {
+                              "line": 21,
+                              "column": 38,
+                              "program": "returnTypeGenericArray.ets"
                             }
                           }
-                        ],
+                        },
                         "loc": {
                           "start": {
                             "line": 21,
-                            "column": 36,
+                            "column": 37,
+                            "program": "returnTypeGenericArray.ets"
+                          },
+                          "end": {
+                            "line": 21,
+                            "column": 38,
+                            "program": "returnTypeGenericArray.ets"
+                          }
+                        }
+                      },
+                      {
+                        "type": "UndefinedType",
+                        "loc": {
+                          "start": {
+                            "line": 21,
+                            "column": 41,
                             "program": "returnTypeGenericArray.ets"
                           },
                           "end": {
@@ -601,11 +536,12 @@
                       },
                       "end": {
                         "line": 21,
-                        "column": 53,
+                        "column": 50,
                         "program": "returnTypeGenericArray.ets"
                       }
                     }
                   },
+                  "annotations": [],
                   "loc": {
                     "start": {
                       "line": 21,

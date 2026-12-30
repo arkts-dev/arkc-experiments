@@ -91,58 +91,25 @@
                         }
                       },
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 26,
-                              "program": "functions_with_ambiguous_rest_parameter.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 28,
-                              "program": "functions_with_ambiguous_rest_parameter.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "number",
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 20,
-                                    "program": "functions_with_ambiguous_rest_parameter.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 26,
-                                    "program": "functions_with_ambiguous_rest_parameter.ets"
-                                  }
-                                }
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "number",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 20,
+                                "program": "functions_with_ambiguous_rest_parameter.ets"
                               },
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 20,
-                                  "program": "functions_with_ambiguous_rest_parameter.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 26,
-                                  "program": "functions_with_ambiguous_rest_parameter.ets"
-                                }
+                              "end": {
+                                "line": 16,
+                                "column": 26,
+                                "program": "functions_with_ambiguous_rest_parameter.ets"
                               }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 16,
@@ -151,11 +118,12 @@
                             },
                             "end": {
                               "line": 16,
-                              "column": 28,
+                              "column": 26,
                               "program": "functions_with_ambiguous_rest_parameter.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 16,
@@ -322,58 +290,25 @@
                             }
                           },
                           "typeAnnotation": {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Array",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 26,
-                                  "program": "functions_with_ambiguous_rest_parameter.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 28,
-                                  "program": "functions_with_ambiguous_rest_parameter.ets"
-                                }
-                              }
-                            },
-                            "typeArguments": {
-                              "type": "TSTypeParameterInstantiation",
-                              "params": [
-                                {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "string",
-                                    "loc": {
-                                      "start": {
-                                        "line": 20,
-                                        "column": 20,
-                                        "program": "functions_with_ambiguous_rest_parameter.ets"
-                                      },
-                                      "end": {
-                                        "line": 20,
-                                        "column": 26,
-                                        "program": "functions_with_ambiguous_rest_parameter.ets"
-                                      }
-                                    }
+                            "type": "TSArrayType",
+                            "elementType": {
+                              "type": "TypeReference",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "string",
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 20,
+                                    "program": "functions_with_ambiguous_rest_parameter.ets"
                                   },
-                                  "loc": {
-                                    "start": {
-                                      "line": 20,
-                                      "column": 20,
-                                      "program": "functions_with_ambiguous_rest_parameter.ets"
-                                    },
-                                    "end": {
-                                      "line": 20,
-                                      "column": 26,
-                                      "program": "functions_with_ambiguous_rest_parameter.ets"
-                                    }
+                                  "end": {
+                                    "line": 20,
+                                    "column": 26,
+                                    "program": "functions_with_ambiguous_rest_parameter.ets"
                                   }
                                 }
-                              ],
+                              },
                               "loc": {
                                 "start": {
                                   "line": 20,
@@ -382,11 +317,12 @@
                                 },
                                 "end": {
                                   "line": 20,
-                                  "column": 28,
+                                  "column": 26,
                                   "program": "functions_with_ambiguous_rest_parameter.ets"
                                 }
                               }
                             },
+                            "annotations": [],
                             "loc": {
                               "start": {
                                 "line": 20,

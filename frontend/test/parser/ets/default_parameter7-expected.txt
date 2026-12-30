@@ -91,58 +91,25 @@
                         }
                       },
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 24,
-                              "program": "default_parameter7.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 26,
-                              "program": "default_parameter7.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Int",
-                                "loc": {
-                                  "start": {
-                                    "line": 16,
-                                    "column": 21,
-                                    "program": "default_parameter7.ets"
-                                  },
-                                  "end": {
-                                    "line": 16,
-                                    "column": 24,
-                                    "program": "default_parameter7.ets"
-                                  }
-                                }
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "TypeReference",
+                          "name": {
+                            "type": "Identifier",
+                            "name": "Int",
+                            "loc": {
+                              "start": {
+                                "line": 16,
+                                "column": 21,
+                                "program": "default_parameter7.ets"
                               },
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 21,
-                                  "program": "default_parameter7.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 24,
-                                  "program": "default_parameter7.ets"
-                                }
+                              "end": {
+                                "line": 16,
+                                "column": 24,
+                                "program": "default_parameter7.ets"
                               }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 16,
@@ -151,11 +118,12 @@
                             },
                             "end": {
                               "line": 16,
-                              "column": 26,
+                              "column": 24,
                               "program": "default_parameter7.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 16,

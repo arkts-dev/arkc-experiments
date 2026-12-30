@@ -58,9 +58,9 @@
 #include "ir/statements/throwStatement.h"
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
-#include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsEnumDeclaration.h"
 #include "ir/ts/tsEnumMember.h"
+#include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
 #include "lexer/token/number.h"
 #include "util/es2pandaMacros.h"
@@ -88,9 +88,24 @@ namespace {
     return refIdent;
 }
 
-[[nodiscard]] static ir::TypeReference *MakeTypeReference(public_lib::Context *ctx, const util::StringView &name)
+static ir::TypeReference *EnumReference(public_lib::Context *ctx, const ir::ClassDefinition *owner)
 {
-    auto *const ident = ctx->AllocNode<ir::Identifier>(name, ctx->Allocator());
+    auto *ident = ctx->AllocNode<ir::Identifier>(owner->Ident()->Name(), ctx->Allocator());
+    return ctx->AllocNode<ir::TypeReference>(ident, nullptr, ctx->Allocator());
+}
+
+static ir::TypeReference *EnumArrayType(public_lib::Context *ctx, const ir::ClassDefinition *owner)
+{
+    // Both the private lookup table and the public values() signature use FixedArray<E>.
+    ir::TypeNode *element = EnumReference(ctx, owner);
+    auto *args = ctx->AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(&element, 1U));
+    auto *name = ctx->AllocNode<ir::Identifier>(Signatures::FIXED_ARRAY_TYPE_NAME, ctx->Allocator());
+    return ctx->AllocNode<ir::TypeReference>(name, args, ctx->Allocator());
+}
+
+static ir::TypeReference *PreludeType(public_lib::Context *ctx, util::StringView name)
+{
+    auto *ident = ctx->AllocNode<ir::Identifier>(name, ctx->Allocator(), ir::Identifier::Lookup::PRELUDE);
     return ctx->AllocNode<ir::TypeReference>(ident, nullptr, ctx->Allocator());
 }
 
@@ -213,7 +228,7 @@ void EnumLoweringPhase::CreateEnumItemFields(const ir::TSEnumDeclaration *enumDe
         auto *member = entry->AsTSEnumMember();
         auto *id = AllocNode<ir::Identifier>(member->Name(), Allocator());
         id->SetRange(member->Key()->Range());
-        auto *type = MakeTypeReference(context_, enumClass->Ident()->Name());
+        auto *type = EnumReference(context_, enumClass);
         ir::NewClassInstanceExpression *init = nullptr;
         if (!ambient) {
             ArenaVector<ir::Expression *> args(Allocator()->Adapter());
@@ -244,7 +259,7 @@ ir::TypeNode *EnumLoweringPhase::CreateType(EnumLoweringPhase::EnumType enumType
         case EnumType::LONG:
             return AllocNode<ir::PrimitiveType>(ir::PrimitiveKind::LONG, Allocator());
         case EnumType::STRING:
-            return MakeTypeReference(context_, STRING_REFERENCE_TYPE);
+            return PreludeType(context_, STRING_REFERENCE_TYPE);
         default:
             ES2PANDA_UNREACHABLE();
     }
@@ -259,7 +274,7 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *cons
                                                     : ir::ClassDefinitionModifiers::STRING_ENUM_TRANSFORMED;
     auto baseClassDefinitionFlag = ir::ClassDefinitionModifiers::CLASS_DECL | enumFlag;
 
-    auto *superClass = MakeTypeReference(context_, BASE_CLASS_NAME);
+    auto *superClass = PreludeType(context_, BASE_CLASS_NAME);
     auto *classDef = AllocNode<ir::ClassDefinition>(
         Allocator(), ident,
         flags.isLocal ? baseClassDefinitionFlag | ir::ClassDefinitionModifiers::LOCAL : baseClassDefinitionFlag,
@@ -339,7 +354,7 @@ ir::ScriptFunction *EnumLoweringPhase::CreateFunctionForCtorOfEnumClass(ir::Clas
     auto *const inputValueParam = MakeFunctionParam(context_, PARAM_VALUE, enumType);
     params.push_back(inputValueParam);
 
-    auto *const stringTypeAnnotation = MakeTypeReference(context_, STRING_REFERENCE_TYPE);
+    auto *const stringTypeAnnotation = PreludeType(context_, STRING_REFERENCE_TYPE);
     auto *const inputNameParam = MakeFunctionParam(context_, PARAM_NAME, stringTypeAnnotation);
     params.push_back(inputNameParam);
 
@@ -448,7 +463,7 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateEnumClass(ir::TSEnumDeclaration *
     CreateEnumItemFields(enumDecl, enumClass);
     auto *const items = AllocNode<ir::Identifier>(ITEMS_ARRAY_NAME, Allocator());
     if (!enumDecl->HasAnyModifier(ir::ModifierFlags::DECLARE)) {
-        auto *type = AllocNode<ir::TSArrayType>(MakeTypeReference(context_, enumClass->Ident()->Name()), Allocator());
+        auto *type = EnumArrayType(context_, enumClass);
         auto *directory = AllocNode<ir::ClassProperty>(
             items, CreateEnumItemsArray(enumDecl, enumClass), type,
             ir::ModifierFlags::STATIC | ir::ModifierFlags::PRIVATE | ir::ModifierFlags::READONLY, Allocator(), false);
@@ -458,7 +473,7 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateEnumClass(ir::TSEnumDeclaration *
     CreatePayloadMethod(enumDecl, enumClass, CreateType(TYPE, enumDecl, enumClass));
     // Lookup bodies name their owner. Their private bindings must not shadow it.
     CreateLookupMethod(enumDecl, enumClass, items, checker::EnumType::VALUE_OF_METHOD_NAME,
-                       MakeFunctionParam(context_, "#name", MakeTypeReference(context_, STRING_REFERENCE_TYPE)));
+                       MakeFunctionParam(context_, "#name", PreludeType(context_, STRING_REFERENCE_TYPE)));
     CreateLookupMethod(enumDecl, enumClass, items, checker::EnumType::FROM_VALUE_METHOD_NAME,
                        MakeFunctionParam(context_, "#value", CreateType(TYPE, enumDecl, enumClass)));
     CreateEnumValuesMethod(enumDecl, enumClass);
@@ -719,7 +734,7 @@ static ir::ThrowStatement *CreateThrowStatement(public_lib::Context *ctx, ir::Pa
     ArenaVector<ir::Expression *> newExprArgs(ctx->Allocator()->Adapter());
     newExprArgs.push_back(newExprArg);
 
-    auto *const exceptionReference = MakeTypeReference(ctx, errorType);
+    auto *const exceptionReference = PreludeType(ctx, errorType);
     auto *const newExpr = ctx->AllocNode<ir::NewClassInstanceExpression>(exceptionReference, std::move(newExprArgs));
     return ctx->AllocNode<ir::ThrowStatement>(newExpr);
 }
@@ -834,7 +849,7 @@ void EnumLoweringPhase::CreateLookupMethod(ir::TSEnumDeclaration *enumDecl, ir::
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
     params.push_back(input);
     auto *function =
-        MakeFunction({std::move(params), std::move(body), MakeTypeReference(context_, enumClass->Ident()->Name()),
+        MakeFunction({std::move(params), std::move(body), EnumReference(context_, enumClass),
                       enumDecl, ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
     auto *id = AllocNode<ir::Identifier>(method, Allocator());
     function->SetIdent(id);
@@ -849,8 +864,7 @@ void EnumLoweringPhase::CreateEnumValuesMethod(const ir::TSEnumDeclaration *enum
     }
 
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
-    auto *const enumArrayTypeAnnotation =
-        AllocNode<ir::TSArrayType>(MakeTypeReference(context_, enumClass->Ident()->Name()), Allocator());
+    auto *const enumArrayTypeAnnotation = EnumArrayType(context_, enumClass);
 
     auto *const function = MakeFunction({std::move(params), std::move(body), enumArrayTypeAnnotation, enumDecl,
                                          ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
@@ -879,7 +893,7 @@ void EnumLoweringPhase::CreatePayloadMethod(const ir::TSEnumDeclaration *enumDec
 void EnumLoweringPhase::CreateEnumDollarGetMethod(ir::TSEnumDeclaration const *const enumDecl,
                                                   ir::ClassDefinition *const enumClass)
 {
-    auto *const inputTypeAnnotation = MakeTypeReference(context_, enumClass->Ident()->Name());
+    auto *const inputTypeAnnotation = EnumReference(context_, enumClass);
     auto *const inputNameIdent = MakeFunctionParam(context_, "e", inputTypeAnnotation);
     auto *const paramRefIdent = MakeParamRefIdent(context_, inputNameIdent);
     auto *const callExpr = CreateCallInstanceMethod(context_, checker::EnumType::GET_NAME_METHOD_NAME, paramRefIdent);
@@ -889,7 +903,7 @@ void EnumLoweringPhase::CreateEnumDollarGetMethod(ir::TSEnumDeclaration const *c
 
     ArenaVector<ir::Expression *> params(Allocator()->Adapter());
     params.push_back(inputNameIdent);
-    auto *const stringTypeAnnotation = MakeTypeReference(context_, STRING_REFERENCE_TYPE);
+    auto *const stringTypeAnnotation = PreludeType(context_, STRING_REFERENCE_TYPE);
     auto *const function = MakeFunction({std::move(params), std::move(body), stringTypeAnnotation, enumDecl,
                                          ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC});
     auto *const functionIdent = AllocNode<ir::Identifier>(checker::EnumType::DOLLAR_GET_METHOD_NAME, Allocator());

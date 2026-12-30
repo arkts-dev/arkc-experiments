@@ -16,7 +16,7 @@
 enum Season { Spring, Summer }
 
 function main(): void {
-    const first = Season.values();
+    const first: FixedArray<Season> = Season.values();
     first[0] = Season.Summer;
     const second = Season.values();
     arktest.assertEQ(second.length, 2);

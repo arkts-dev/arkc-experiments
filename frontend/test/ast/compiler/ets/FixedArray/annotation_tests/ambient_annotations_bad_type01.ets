@@ -22,7 +22,7 @@ import {ClassAuthor, Color} from "./annotation_src"
     /* @@ label5 */favorColor: Color
     /* @@ label6 */color: FixedArray<Color | undefined>
     reviewers: FixedArray<string | undefined> = ["Bob", "Jim", "Tom"]
-    reviewersAge: int/* @@ label7 */[] = [18, 21, 32]
+    reviewersAge: /* @@ label7 */int[] = [18, 21, 32]
     testBools: ValueArray<boolean> = [false, true, false]
     values: number[] = [1, 2, 3, 4, +5, 6, 7, 8, -9]
 }

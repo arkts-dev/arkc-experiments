@@ -160,9 +160,10 @@ Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, 
 
 Identifier::Identifier(ArenaAllocator *const allocator) : Identifier(ERROR_LITERAL, allocator) {}
 
-Identifier::Identifier(util::StringView const name, [[maybe_unused]] ArenaAllocator *const allocator)
+Identifier::Identifier(util::StringView name, [[maybe_unused]] ArenaAllocator *allocator, Lookup lookup)
     : AnnotatedExpression(AstNodeType::IDENTIFIER), name_(name)
 {
+    LookupField::Set(static_cast<uint64_t>(lookup), &bitFields_);
 }
 
 Identifier::Identifier(util::StringView const name, TypeNode *const typeAnnotation,

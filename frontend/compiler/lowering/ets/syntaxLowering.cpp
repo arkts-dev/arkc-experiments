@@ -45,7 +45,6 @@
 #include "ir/statements/variableDeclaration.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/indexSignature.h"
-#include "ir/ts/tsArrayType.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsNonNullExpression.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
@@ -56,40 +55,11 @@
 
 namespace ark::es2panda::compiler {
 
-// Bracket syntax currently resolves Array and ReadonlyArray lexically.
-static ir::TypeReference *ArrayReference(public_lib::Context *ctx, ir::TSArrayType *node)
-{
-    auto *allocator = ctx->Allocator();
-    auto *element = node->ElementType();
-    auto range = node->Range();
-    if (element->Start().index < range.start.index) {
-        range.start = element->Start();
-    }
-    const bool readonly = node->HasAnyModifier(ir::ModifierFlags::READONLY_PARAMETER);
-    auto *name = ctx->AllocNode<ir::Identifier>(readonly ? "ReadonlyArray" : Signatures::ARRAY, allocator);
-    name->SetRange(node->Range());
-    auto *args = ctx->AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(&element, 1U));
-    args->SetRange(range);
-    auto *type = ctx->AllocNode<ir::TypeReference>(name, args, allocator);
-    if (node->HasAnnotations()) {
-        auto start = node->Annotations().front()->Start();
-        if (start.index < range.start.index) {
-            range.start = start;
-        }
-        type->SetAnnotations(std::move(node->AnnotationsForUpdate()));
-    }
-    type->SetRange(range);
-    auto modifiers = node->Modifiers();
-    modifiers &= ~ir::ModifierFlags::READONLY_PARAMETER;
-    type->AddModifiers(modifiers);
-    return type;
-}
-
 static ir::Expression *LowerArrayCreation(public_lib::Context *ctx, ir::NewArrayInstanceExpression *node)
 {
     auto *allocator = ctx->Allocator();
     auto *element = node->TypeReference();
-    auto *name = ctx->AllocNode<ir::Identifier>(Signatures::ARRAY, allocator);
+    auto *name = ctx->AllocNode<ir::Identifier>(Signatures::ARRAY, allocator, ir::Identifier::Lookup::PRELUDE);
     auto *types = ctx->AllocNode<ir::TSTypeParameterInstantiation>(ir::TypeArgumentView(&element, 1U));
     name->SetRange(element->Range());
     types->SetRange(element->Range());
@@ -253,9 +223,6 @@ bool SyntaxLowering::PerformForProgram(parser::Program *program)
     auto *checks =
         source && !Context()->IsCompilationInput(program) ? &Context()->GetChecker()->ConstantChecks(program) : nullptr;
     auto lower = [ctx = Context(), module, source, checks](ir::AstNode *node) -> ir::AstNode * {
-        if (node->IsTSArrayType() && !node->AsTSArrayType()->IsAnnotationField()) {
-            return ArrayReference(ctx, node->AsTSArrayType());
-        }
         if (node->IsTSInterfaceBody()) {
             auto *body = node->AsTSInterfaceBody();
             if (source) {

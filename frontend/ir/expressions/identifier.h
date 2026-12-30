@@ -33,15 +33,24 @@ enum class IdentifierRole : uint8_t { BINDING, VALUE, TYPE_NAME, ANNOTATION_NAME
 class Identifier final : public AnnotatedExpression {
 private:
     struct Tag final {};
+    using LookupField = TypeField::NextField<uint64_t, 1U>;
 
 public:
     NO_COPY_SEMANTIC(Identifier);
     NO_MOVE_SEMANTIC(Identifier);
 
+    // Lowered language operations can name a prelude declaration before scopes exist.
+    enum class Lookup : uint8_t { LEXICAL, PRELUDE };
+
     explicit Identifier(ArenaAllocator *const allocator);
-    explicit Identifier(util::StringView const name, ArenaAllocator *const allocator);
+    explicit Identifier(util::StringView name, ArenaAllocator *allocator, Lookup lookup = Lookup::LEXICAL);
     explicit Identifier(util::StringView const name, TypeNode *const typeAnnotation, ArenaAllocator *const allocator);
     explicit Identifier(Tag tag, Identifier const &other, ArenaAllocator *allocator);
+
+    [[nodiscard]] Lookup LookupOrigin() const noexcept
+    {
+        return static_cast<Lookup>(LookupField::Decode(bitFields_));
+    }
 
     [[nodiscard]] const util::StringView &Name() const noexcept
     {

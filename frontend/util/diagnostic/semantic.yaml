@@ -611,6 +611,10 @@ semantic:
   id: 63
   message: "Expected an object type for this object literal, got '{}'."
 
+- name: INVALID_READONLY_TARGET
+  id: 936924
+  message: "Cannot apply 'readonly' to '{}'. Expected a resizable array or tuple type."
+
 - name: INVALID_REFERENCE
   id: 329
   message: "Invalid reference '{}'."

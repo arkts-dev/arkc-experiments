@@ -1864,58 +1864,25 @@
                   "type": "TSTypeParameterInstantiation",
                   "params": [
                     {
-                      "type": "TypeReference",
-                      "name": {
-                        "type": "Identifier",
-                        "name": "Array",
-                        "loc": {
-                          "start": {
-                            "line": 20,
-                            "column": 43,
-                            "program": "type_variance1.ets"
-                          },
-                          "end": {
-                            "line": 20,
-                            "column": 45,
-                            "program": "type_variance1.ets"
-                          }
-                        }
-                      },
-                      "typeArguments": {
-                        "type": "TSTypeParameterInstantiation",
-                        "params": [
-                          {
-                            "type": "TypeReference",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "Object",
-                              "loc": {
-                                "start": {
-                                  "line": 20,
-                                  "column": 37,
-                                  "program": "type_variance1.ets"
-                                },
-                                "end": {
-                                  "line": 20,
-                                  "column": 43,
-                                  "program": "type_variance1.ets"
-                                }
-                              }
+                      "type": "TSArrayType",
+                      "elementType": {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Object",
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 37,
+                              "program": "type_variance1.ets"
                             },
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 37,
-                                "program": "type_variance1.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 43,
-                                "program": "type_variance1.ets"
-                              }
+                            "end": {
+                              "line": 20,
+                              "column": 43,
+                              "program": "type_variance1.ets"
                             }
                           }
-                        ],
+                        },
                         "loc": {
                           "start": {
                             "line": 20,
@@ -1924,11 +1891,12 @@
                           },
                           "end": {
                             "line": 20,
-                            "column": 45,
+                            "column": 43,
                             "program": "type_variance1.ets"
                           }
                         }
                       },
+                      "annotations": [],
                       "loc": {
                         "start": {
                           "line": 20,
@@ -2011,58 +1979,25 @@
                 "type": "TSTypeParameterInstantiation",
                 "params": [
                   {
-                    "type": "TypeReference",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Array",
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 25,
-                          "program": "type_variance1.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 27,
-                          "program": "type_variance1.ets"
-                        }
-                      }
-                    },
-                    "typeArguments": {
-                      "type": "TSTypeParameterInstantiation",
-                      "params": [
-                        {
-                          "type": "TypeReference",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "Object",
-                            "loc": {
-                              "start": {
-                                "line": 20,
-                                "column": 19,
-                                "program": "type_variance1.ets"
-                              },
-                              "end": {
-                                "line": 20,
-                                "column": 25,
-                                "program": "type_variance1.ets"
-                              }
-                            }
+                    "type": "TSArrayType",
+                    "elementType": {
+                      "type": "TypeReference",
+                      "name": {
+                        "type": "Identifier",
+                        "name": "Object",
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 19,
+                            "program": "type_variance1.ets"
                           },
-                          "loc": {
-                            "start": {
-                              "line": 20,
-                              "column": 19,
-                              "program": "type_variance1.ets"
-                            },
-                            "end": {
-                              "line": 20,
-                              "column": 25,
-                              "program": "type_variance1.ets"
-                            }
+                          "end": {
+                            "line": 20,
+                            "column": 25,
+                            "program": "type_variance1.ets"
                           }
                         }
-                      ],
+                      },
                       "loc": {
                         "start": {
                           "line": 20,
@@ -2071,11 +2006,12 @@
                         },
                         "end": {
                           "line": 20,
-                          "column": 27,
+                          "column": 25,
                           "program": "type_variance1.ets"
                         }
                       }
                     },
+                    "annotations": [],
                     "loc": {
                       "start": {
                         "line": 20,
@@ -2448,58 +2384,25 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Array",
-                                      "loc": {
-                                        "start": {
-                                          "line": 40,
-                                          "column": 24,
-                                          "program": "type_variance1.ets"
-                                        },
-                                        "end": {
-                                          "line": 40,
-                                          "column": 26,
-                                          "program": "type_variance1.ets"
-                                        }
-                                      }
-                                    },
-                                    "typeArguments": {
-                                      "type": "TSTypeParameterInstantiation",
-                                      "params": [
-                                        {
-                                          "type": "TypeReference",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Object",
-                                            "loc": {
-                                              "start": {
-                                                "line": 40,
-                                                "column": 18,
-                                                "program": "type_variance1.ets"
-                                              },
-                                              "end": {
-                                                "line": 40,
-                                                "column": 24,
-                                                "program": "type_variance1.ets"
-                                              }
-                                            }
+                                    "type": "TSArrayType",
+                                    "elementType": {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Object",
+                                        "loc": {
+                                          "start": {
+                                            "line": 40,
+                                            "column": 18,
+                                            "program": "type_variance1.ets"
                                           },
-                                          "loc": {
-                                            "start": {
-                                              "line": 40,
-                                              "column": 18,
-                                              "program": "type_variance1.ets"
-                                            },
-                                            "end": {
-                                              "line": 40,
-                                              "column": 24,
-                                              "program": "type_variance1.ets"
-                                            }
+                                          "end": {
+                                            "line": 40,
+                                            "column": 24,
+                                            "program": "type_variance1.ets"
                                           }
                                         }
-                                      ],
+                                      },
                                       "loc": {
                                         "start": {
                                           "line": 40,
@@ -2508,11 +2411,12 @@
                                         },
                                         "end": {
                                           "line": 40,
-                                          "column": 26,
+                                          "column": 24,
                                           "program": "type_variance1.ets"
                                         }
                                       }
                                     },
+                                    "annotations": [],
                                     "loc": {
                                       "start": {
                                         "line": 40,
@@ -2590,58 +2494,25 @@
                                 "type": "TSTypeParameterInstantiation",
                                 "params": [
                                   {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Array",
-                                      "loc": {
-                                        "start": {
-                                          "line": 40,
-                                          "column": 43,
-                                          "program": "type_variance1.ets"
-                                        },
-                                        "end": {
-                                          "line": 40,
-                                          "column": 45,
-                                          "program": "type_variance1.ets"
-                                        }
-                                      }
-                                    },
-                                    "typeArguments": {
-                                      "type": "TSTypeParameterInstantiation",
-                                      "params": [
-                                        {
-                                          "type": "TypeReference",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Object",
-                                            "loc": {
-                                              "start": {
-                                                "line": 40,
-                                                "column": 37,
-                                                "program": "type_variance1.ets"
-                                              },
-                                              "end": {
-                                                "line": 40,
-                                                "column": 43,
-                                                "program": "type_variance1.ets"
-                                              }
-                                            }
+                                    "type": "TSArrayType",
+                                    "elementType": {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Object",
+                                        "loc": {
+                                          "start": {
+                                            "line": 40,
+                                            "column": 37,
+                                            "program": "type_variance1.ets"
                                           },
-                                          "loc": {
-                                            "start": {
-                                              "line": 40,
-                                              "column": 37,
-                                              "program": "type_variance1.ets"
-                                            },
-                                            "end": {
-                                              "line": 40,
-                                              "column": 43,
-                                              "program": "type_variance1.ets"
-                                            }
+                                          "end": {
+                                            "line": 40,
+                                            "column": 43,
+                                            "program": "type_variance1.ets"
                                           }
                                         }
-                                      ],
+                                      },
                                       "loc": {
                                         "start": {
                                           "line": 40,
@@ -2650,11 +2521,12 @@
                                         },
                                         "end": {
                                           "line": 40,
-                                          "column": 45,
+                                          "column": 43,
                                           "program": "type_variance1.ets"
                                         }
                                       }
                                     },
+                                    "annotations": [],
                                     "loc": {
                                       "start": {
                                         "line": 40,

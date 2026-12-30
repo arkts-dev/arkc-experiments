@@ -51,42 +51,9 @@
               "type": "UnionType",
               "types": [
                 {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Array",
-                    "loc": {
-                      "start": {
-                        "line": 16,
-                        "column": 11,
-                        "program": "arrayHoldingNullValue.ets"
-                      },
-                      "end": {
-                        "line": 16,
-                        "column": 13,
-                        "program": "arrayHoldingNullValue.ets"
-                      }
-                    }
-                  },
-                  "typeArguments": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "PrimitiveType",
-                        "loc": {
-                          "start": {
-                            "line": 16,
-                            "column": 8,
-                            "program": "arrayHoldingNullValue.ets"
-                          },
-                          "end": {
-                            "line": 16,
-                            "column": 11,
-                            "program": "arrayHoldingNullValue.ets"
-                          }
-                        }
-                      }
-                    ],
+                  "type": "TSArrayType",
+                  "elementType": {
+                    "type": "PrimitiveType",
                     "loc": {
                       "start": {
                         "line": 16,
@@ -95,11 +62,12 @@
                       },
                       "end": {
                         "line": 16,
-                        "column": 13,
+                        "column": 11,
                         "program": "arrayHoldingNullValue.ets"
                       }
                     }
                   },
+                  "annotations": [],
                   "loc": {
                     "start": {
                       "line": 16,
@@ -132,7 +100,7 @@
               "loc": {
                 "start": {
                   "line": 16,
-                  "column": 11,
+                  "column": 8,
                   "program": "arrayHoldingNullValue.ets"
                 },
                 "end": {
@@ -184,42 +152,9 @@
               "type": "UnionType",
               "types": [
                 {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Array",
-                    "loc": {
-                      "start": {
-                        "line": 17,
-                        "column": 14,
-                        "program": "arrayHoldingNullValue.ets"
-                      },
-                      "end": {
-                        "line": 17,
-                        "column": 16,
-                        "program": "arrayHoldingNullValue.ets"
-                      }
-                    }
-                  },
-                  "typeArguments": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "PrimitiveType",
-                        "loc": {
-                          "start": {
-                            "line": 17,
-                            "column": 8,
-                            "program": "arrayHoldingNullValue.ets"
-                          },
-                          "end": {
-                            "line": 17,
-                            "column": 14,
-                            "program": "arrayHoldingNullValue.ets"
-                          }
-                        }
-                      }
-                    ],
+                  "type": "TSArrayType",
+                  "elementType": {
+                    "type": "PrimitiveType",
                     "loc": {
                       "start": {
                         "line": 17,
@@ -228,11 +163,12 @@
                       },
                       "end": {
                         "line": 17,
-                        "column": 16,
+                        "column": 14,
                         "program": "arrayHoldingNullValue.ets"
                       }
                     }
                   },
+                  "annotations": [],
                   "loc": {
                     "start": {
                       "line": 17,
@@ -265,7 +201,7 @@
               "loc": {
                 "start": {
                   "line": 17,
-                  "column": 14,
+                  "column": 8,
                   "program": "arrayHoldingNullValue.ets"
                 },
                 "end": {
@@ -317,58 +253,25 @@
               "type": "UnionType",
               "types": [
                 {
-                  "type": "TypeReference",
-                  "name": {
-                    "type": "Identifier",
-                    "name": "Array",
-                    "loc": {
-                      "start": {
-                        "line": 18,
-                        "column": 14,
-                        "program": "arrayHoldingNullValue.ets"
-                      },
-                      "end": {
-                        "line": 18,
-                        "column": 16,
-                        "program": "arrayHoldingNullValue.ets"
-                      }
-                    }
-                  },
-                  "typeArguments": {
-                    "type": "TSTypeParameterInstantiation",
-                    "params": [
-                      {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Double",
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 8,
-                              "program": "arrayHoldingNullValue.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 14,
-                              "program": "arrayHoldingNullValue.ets"
-                            }
-                          }
+                  "type": "TSArrayType",
+                  "elementType": {
+                    "type": "TypeReference",
+                    "name": {
+                      "type": "Identifier",
+                      "name": "Double",
+                      "loc": {
+                        "start": {
+                          "line": 18,
+                          "column": 8,
+                          "program": "arrayHoldingNullValue.ets"
                         },
-                        "loc": {
-                          "start": {
-                            "line": 18,
-                            "column": 8,
-                            "program": "arrayHoldingNullValue.ets"
-                          },
-                          "end": {
-                            "line": 18,
-                            "column": 14,
-                            "program": "arrayHoldingNullValue.ets"
-                          }
+                        "end": {
+                          "line": 18,
+                          "column": 14,
+                          "program": "arrayHoldingNullValue.ets"
                         }
                       }
-                    ],
+                    },
                     "loc": {
                       "start": {
                         "line": 18,
@@ -377,11 +280,12 @@
                       },
                       "end": {
                         "line": 18,
-                        "column": 16,
+                        "column": 14,
                         "program": "arrayHoldingNullValue.ets"
                       }
                     }
                   },
+                  "annotations": [],
                   "loc": {
                     "start": {
                       "line": 18,
@@ -414,7 +318,7 @@
               "loc": {
                 "start": {
                   "line": 18,
-                  "column": 14,
+                  "column": 8,
                   "program": "arrayHoldingNullValue.ets"
                 },
                 "end": {
@@ -515,42 +419,9 @@
                               "type": "UnionType",
                               "types": [
                                 {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Array",
-                                    "loc": {
-                                      "start": {
-                                        "line": 21,
-                                        "column": 19,
-                                        "program": "arrayHoldingNullValue.ets"
-                                      },
-                                      "end": {
-                                        "line": 21,
-                                        "column": 21,
-                                        "program": "arrayHoldingNullValue.ets"
-                                      }
-                                    }
-                                  },
-                                  "typeArguments": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "PrimitiveType",
-                                        "loc": {
-                                          "start": {
-                                            "line": 21,
-                                            "column": 14,
-                                            "program": "arrayHoldingNullValue.ets"
-                                          },
-                                          "end": {
-                                            "line": 21,
-                                            "column": 19,
-                                            "program": "arrayHoldingNullValue.ets"
-                                          }
-                                        }
-                                      }
-                                    ],
+                                  "type": "TSArrayType",
+                                  "elementType": {
+                                    "type": "PrimitiveType",
                                     "loc": {
                                       "start": {
                                         "line": 21,
@@ -559,11 +430,12 @@
                                       },
                                       "end": {
                                         "line": 21,
-                                        "column": 21,
+                                        "column": 19,
                                         "program": "arrayHoldingNullValue.ets"
                                       }
                                     }
                                   },
+                                  "annotations": [],
                                   "loc": {
                                     "start": {
                                       "line": 21,
@@ -596,7 +468,7 @@
                               "loc": {
                                 "start": {
                                   "line": 21,
-                                  "column": 19,
+                                  "column": 14,
                                   "program": "arrayHoldingNullValue.ets"
                                 },
                                 "end": {
@@ -675,42 +547,9 @@
                               "type": "UnionType",
                               "types": [
                                 {
-                                  "type": "TypeReference",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "Array",
-                                    "loc": {
-                                      "start": {
-                                        "line": 22,
-                                        "column": 16,
-                                        "program": "arrayHoldingNullValue.ets"
-                                      },
-                                      "end": {
-                                        "line": 22,
-                                        "column": 18,
-                                        "program": "arrayHoldingNullValue.ets"
-                                      }
-                                    }
-                                  },
-                                  "typeArguments": {
-                                    "type": "TSTypeParameterInstantiation",
-                                    "params": [
-                                      {
-                                        "type": "PrimitiveType",
-                                        "loc": {
-                                          "start": {
-                                            "line": 22,
-                                            "column": 12,
-                                            "program": "arrayHoldingNullValue.ets"
-                                          },
-                                          "end": {
-                                            "line": 22,
-                                            "column": 16,
-                                            "program": "arrayHoldingNullValue.ets"
-                                          }
-                                        }
-                                      }
-                                    ],
+                                  "type": "TSArrayType",
+                                  "elementType": {
+                                    "type": "PrimitiveType",
                                     "loc": {
                                       "start": {
                                         "line": 22,
@@ -719,11 +558,12 @@
                                       },
                                       "end": {
                                         "line": 22,
-                                        "column": 18,
+                                        "column": 16,
                                         "program": "arrayHoldingNullValue.ets"
                                       }
                                     }
                                   },
+                                  "annotations": [],
                                   "loc": {
                                     "start": {
                                       "line": 22,
@@ -756,7 +596,7 @@
                               "loc": {
                                 "start": {
                                   "line": 22,
-                                  "column": 16,
+                                  "column": 12,
                                   "program": "arrayHoldingNullValue.ets"
                                 },
                                 "end": {

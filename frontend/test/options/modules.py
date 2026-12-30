@@ -772,10 +772,30 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
         assert start["line"] == end["line"] == 2, part
         assert line[start["column"] - 1:end["column"] - 1] == part["name"], part
 
+    line = "type T = Outer.Inner[][]"
+    entry.write_text("module app\n" + line + "\n"
+                     "type A = readonly int[]\ntype B = readonly Array<int>\ntype C = readonly [int, int]\n")
+    syntax = run(*args, f"--arktsconfig={base_config}", entry, "--parse-only", "--dump-ast")
+    tree, _ = json.JSONDecoder().raw_decode(syntax)
+    aliases = [s for s in tree["statements"] if s["type"] == "TSTypeAliasDeclaration"]
+    node, array, named, pair = [s["typeAnnotation"] for s in aliases]
+    assert "readonly" not in node
+    assert all(t["readonly"] for t in (array, named, pair))
+    for expected in ("Outer.Inner[][]", "Outer.Inner[]"):
+        assert node["type"] == "TSArrayType", node
+        start, end = node["loc"]["start"], node["loc"]["end"]
+        assert line[start["column"] - 1:end["column"] - 1] == expected, node
+        node = node["elementType"]
+    assert node["type"] == "TypeReference" and node["name"]["name"] == "Inner", node
+
     source.write_text("""module types.example
 export namespace N {
     export type Id<T> = T
     export type Seq<T> = T[]
+    export type View<ReadonlyArray> = readonly ReadonlyArray[]
+    export function copy<Array>(values: View<Array>): Array[] {
+        return new Array[values.length]((i: int): Array => values[i])
+    }
     export type Count = int
     export type Choose<X, Y = X> = Y
     export type ListOf<X, Y = X[]> = Y
@@ -814,11 +834,14 @@ export namespace N {
     let g: M.N.Choose<int, string> = "hi"
     let pair: M.N.Pair<string, int> = new Alias.Pair<int, string>(f[0], g).flip()
     let equal: M.N.Pair<int> = new Alias.Pair<int>(1, 2)
-    console.log(pair.first, pair.second, equal.second)
+    let view: M.N.View<int> = a
+    let copy: int[] = Alias.copy<int>(view)
+    copy[0]++
+    console.log(pair.first, pair.second, equal.second, a[0], copy[0])
 }
 """)
         run(*consume)
-        execute(app, library, expected="hi 17 2")
+        execute(app, library, expected="hi 17 2 17 18")
 
         for use, reason in [
             ('M.N.Id<int> = "wrong"', "ESE0318"),
@@ -2622,6 +2645,10 @@ export enum Names: string { Initial = "start" }
 """)
     entry.write_text("""module app
 import { Steps as Values, Names } from "library";
+const numbers: FixedArray<Values> = Values.values()
+const labels: FixedArray<Names> = Names.values()
+arktest.assertTrue(numbers[2] === Values.Third)
+arktest.assertTrue(labels[0] === Names.Initial)
 console.log(Values.Third.valueOf(), Names.Initial.valueOf());
 """)
     run(*args, f"--arktsconfig={base_config}", "--emit-declaration", source, f"--output={lib}")

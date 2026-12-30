@@ -632,58 +632,25 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "Array",
-                "loc": {
-                  "start": {
-                    "line": 27,
-                    "column": 22,
-                    "program": "ambient_object_iterable_api.d.ets"
-                  },
-                  "end": {
-                    "line": 27,
-                    "column": 24,
-                    "program": "ambient_object_iterable_api.d.ets"
-                  }
-                }
-              },
-              "typeArguments": {
-                "type": "TSTypeParameterInstantiation",
-                "params": [
-                  {
-                    "type": "TypeReference",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "string",
-                      "loc": {
-                        "start": {
-                          "line": 27,
-                          "column": 16,
-                          "program": "ambient_object_iterable_api.d.ets"
-                        },
-                        "end": {
-                          "line": 27,
-                          "column": 22,
-                          "program": "ambient_object_iterable_api.d.ets"
-                        }
-                      }
+              "type": "TSArrayType",
+              "elementType": {
+                "type": "TypeReference",
+                "name": {
+                  "type": "Identifier",
+                  "name": "string",
+                  "loc": {
+                    "start": {
+                      "line": 27,
+                      "column": 16,
+                      "program": "ambient_object_iterable_api.d.ets"
                     },
-                    "loc": {
-                      "start": {
-                        "line": 27,
-                        "column": 16,
-                        "program": "ambient_object_iterable_api.d.ets"
-                      },
-                      "end": {
-                        "line": 27,
-                        "column": 22,
-                        "program": "ambient_object_iterable_api.d.ets"
-                      }
+                    "end": {
+                      "line": 27,
+                      "column": 22,
+                      "program": "ambient_object_iterable_api.d.ets"
                     }
                   }
-                ],
+                },
                 "loc": {
                   "start": {
                     "line": 27,
@@ -692,11 +659,12 @@
                   },
                   "end": {
                     "line": 27,
-                    "column": 24,
+                    "column": 22,
                     "program": "ambient_object_iterable_api.d.ets"
                   }
                 }
               },
+              "annotations": [],
               "loc": {
                 "start": {
                   "line": 27,

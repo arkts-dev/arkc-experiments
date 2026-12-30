@@ -137,42 +137,9 @@
                         }
                       },
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 32,
-                              "program": "rest_parameter_02.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 34,
-                              "program": "rest_parameter_02.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 16,
-                                  "column": 29,
-                                  "program": "rest_parameter_02.ets"
-                                },
-                                "end": {
-                                  "line": 16,
-                                  "column": 32,
-                                  "program": "rest_parameter_02.ets"
-                                }
-                              }
-                            }
-                          ],
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 16,
@@ -181,11 +148,12 @@
                             },
                             "end": {
                               "line": 16,
-                              "column": 34,
+                              "column": 32,
                               "program": "rest_parameter_02.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 16,

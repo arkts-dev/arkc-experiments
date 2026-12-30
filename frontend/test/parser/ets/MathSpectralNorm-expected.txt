@@ -575,42 +575,9 @@
                       "type": "Identifier",
                       "name": "u",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 32,
-                              "program": "MathSpectralNorm.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 34,
-                              "program": "MathSpectralNorm.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 26,
-                                  "program": "MathSpectralNorm.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 32,
-                                  "program": "MathSpectralNorm.ets"
-                                }
-                              }
-                            }
-                          ],
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 21,
@@ -619,11 +586,12 @@
                             },
                             "end": {
                               "line": 21,
-                              "column": 34,
+                              "column": 32,
                               "program": "MathSpectralNorm.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 21,
@@ -669,42 +637,9 @@
                       "type": "Identifier",
                       "name": "v",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 21,
-                              "column": 45,
-                              "program": "MathSpectralNorm.ets"
-                            },
-                            "end": {
-                              "line": 21,
-                              "column": 47,
-                              "program": "MathSpectralNorm.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 39,
-                                  "program": "MathSpectralNorm.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 45,
-                                  "program": "MathSpectralNorm.ets"
-                                }
-                              }
-                            }
-                          ],
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 21,
@@ -713,11 +648,12 @@
                             },
                             "end": {
                               "line": 21,
-                              "column": 47,
+                              "column": 45,
                               "program": "MathSpectralNorm.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 21,
@@ -1722,42 +1658,9 @@
                       "type": "Identifier",
                       "name": "u",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 31,
-                              "column": 33,
-                              "program": "MathSpectralNorm.ets"
-                            },
-                            "end": {
-                              "line": 31,
-                              "column": 35,
-                              "program": "MathSpectralNorm.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 31,
-                                  "column": 27,
-                                  "program": "MathSpectralNorm.ets"
-                                },
-                                "end": {
-                                  "line": 31,
-                                  "column": 33,
-                                  "program": "MathSpectralNorm.ets"
-                                }
-                              }
-                            }
-                          ],
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 31,
@@ -1766,11 +1669,12 @@
                             },
                             "end": {
                               "line": 31,
-                              "column": 35,
+                              "column": 33,
                               "program": "MathSpectralNorm.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 31,
@@ -1816,42 +1720,9 @@
                       "type": "Identifier",
                       "name": "v",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 31,
-                              "column": 46,
-                              "program": "MathSpectralNorm.ets"
-                            },
-                            "end": {
-                              "line": 31,
-                              "column": 48,
-                              "program": "MathSpectralNorm.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 31,
-                                  "column": 40,
-                                  "program": "MathSpectralNorm.ets"
-                                },
-                                "end": {
-                                  "line": 31,
-                                  "column": 46,
-                                  "program": "MathSpectralNorm.ets"
-                                }
-                              }
-                            }
-                          ],
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 31,
@@ -1860,11 +1731,12 @@
                             },
                             "end": {
                               "line": 31,
-                              "column": 48,
+                              "column": 46,
                               "program": "MathSpectralNorm.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 31,
@@ -2869,42 +2741,9 @@
                       "type": "Identifier",
                       "name": "u",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 41,
-                              "column": 34,
-                              "program": "MathSpectralNorm.ets"
-                            },
-                            "end": {
-                              "line": 41,
-                              "column": 36,
-                              "program": "MathSpectralNorm.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 41,
-                                  "column": 28,
-                                  "program": "MathSpectralNorm.ets"
-                                },
-                                "end": {
-                                  "line": 41,
-                                  "column": 34,
-                                  "program": "MathSpectralNorm.ets"
-                                }
-                              }
-                            }
-                          ],
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 41,
@@ -2913,11 +2752,12 @@
                             },
                             "end": {
                               "line": 41,
-                              "column": 36,
+                              "column": 34,
                               "program": "MathSpectralNorm.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 41,
@@ -2963,42 +2803,9 @@
                       "type": "Identifier",
                       "name": "v",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 41,
-                              "column": 47,
-                              "program": "MathSpectralNorm.ets"
-                            },
-                            "end": {
-                              "line": 41,
-                              "column": 49,
-                              "program": "MathSpectralNorm.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 41,
-                                  "column": 41,
-                                  "program": "MathSpectralNorm.ets"
-                                },
-                                "end": {
-                                  "line": 41,
-                                  "column": 47,
-                                  "program": "MathSpectralNorm.ets"
-                                }
-                              }
-                            }
-                          ],
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 41,
@@ -3007,11 +2814,12 @@
                             },
                             "end": {
                               "line": 41,
-                              "column": 49,
+                              "column": 47,
                               "program": "MathSpectralNorm.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 41,
@@ -3057,42 +2865,9 @@
                       "type": "Identifier",
                       "name": "w",
                       "typeAnnotation": {
-                        "type": "TypeReference",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "Array",
-                          "loc": {
-                            "start": {
-                              "line": 41,
-                              "column": 60,
-                              "program": "MathSpectralNorm.ets"
-                            },
-                            "end": {
-                              "line": 41,
-                              "column": 62,
-                              "program": "MathSpectralNorm.ets"
-                            }
-                          }
-                        },
-                        "typeArguments": {
-                          "type": "TSTypeParameterInstantiation",
-                          "params": [
-                            {
-                              "type": "PrimitiveType",
-                              "loc": {
-                                "start": {
-                                  "line": 41,
-                                  "column": 54,
-                                  "program": "MathSpectralNorm.ets"
-                                },
-                                "end": {
-                                  "line": 41,
-                                  "column": 60,
-                                  "program": "MathSpectralNorm.ets"
-                                }
-                              }
-                            }
-                          ],
+                        "type": "TSArrayType",
+                        "elementType": {
+                          "type": "PrimitiveType",
                           "loc": {
                             "start": {
                               "line": 41,
@@ -3101,11 +2876,12 @@
                             },
                             "end": {
                               "line": 41,
-                              "column": 62,
+                              "column": 60,
                               "program": "MathSpectralNorm.ets"
                             }
                           }
                         },
+                        "annotations": [],
                         "loc": {
                           "start": {
                             "line": 41,
@@ -3632,42 +3408,9 @@
                             "type": "Identifier",
                             "name": "u",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 49,
-                                    "column": 18,
-                                    "program": "MathSpectralNorm.ets"
-                                  },
-                                  "end": {
-                                    "line": 49,
-                                    "column": 20,
-                                    "program": "MathSpectralNorm.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "PrimitiveType",
-                                    "loc": {
-                                      "start": {
-                                        "line": 49,
-                                        "column": 12,
-                                        "program": "MathSpectralNorm.ets"
-                                      },
-                                      "end": {
-                                        "line": 49,
-                                        "column": 18,
-                                        "program": "MathSpectralNorm.ets"
-                                      }
-                                    }
-                                  }
-                                ],
+                              "type": "TSArrayType",
+                              "elementType": {
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 49,
@@ -3676,11 +3419,12 @@
                                   },
                                   "end": {
                                     "line": 49,
-                                    "column": 20,
+                                    "column": 18,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
                               },
+                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 49,
@@ -3875,42 +3619,9 @@
                             "type": "Identifier",
                             "name": "w",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 51,
-                                    "column": 18,
-                                    "program": "MathSpectralNorm.ets"
-                                  },
-                                  "end": {
-                                    "line": 51,
-                                    "column": 20,
-                                    "program": "MathSpectralNorm.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "PrimitiveType",
-                                    "loc": {
-                                      "start": {
-                                        "line": 51,
-                                        "column": 12,
-                                        "program": "MathSpectralNorm.ets"
-                                      },
-                                      "end": {
-                                        "line": 51,
-                                        "column": 18,
-                                        "program": "MathSpectralNorm.ets"
-                                      }
-                                    }
-                                  }
-                                ],
+                              "type": "TSArrayType",
+                              "elementType": {
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 51,
@@ -3919,11 +3630,12 @@
                                   },
                                   "end": {
                                     "line": 51,
-                                    "column": 20,
+                                    "column": 18,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
                               },
+                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 51,
@@ -4118,42 +3830,9 @@
                             "type": "Identifier",
                             "name": "v",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 53,
-                                    "column": 18,
-                                    "program": "MathSpectralNorm.ets"
-                                  },
-                                  "end": {
-                                    "line": 53,
-                                    "column": 20,
-                                    "program": "MathSpectralNorm.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "PrimitiveType",
-                                    "loc": {
-                                      "start": {
-                                        "line": 53,
-                                        "column": 12,
-                                        "program": "MathSpectralNorm.ets"
-                                      },
-                                      "end": {
-                                        "line": 53,
-                                        "column": 18,
-                                        "program": "MathSpectralNorm.ets"
-                                      }
-                                    }
-                                  }
-                                ],
+                              "type": "TSArrayType",
+                              "elementType": {
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 53,
@@ -4162,11 +3841,12 @@
                                   },
                                   "end": {
                                     "line": 53,
-                                    "column": 20,
+                                    "column": 18,
                                     "program": "MathSpectralNorm.ets"
                                   }
                                 }
                               },
+                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 53,

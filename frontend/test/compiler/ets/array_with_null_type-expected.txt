@@ -97,42 +97,9 @@
                             "type": "Identifier",
                             "name": "foo",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 18,
-                                    "program": "array_with_null_type.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 20,
-                                    "program": "array_with_null_type.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "NullType",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 14,
-                                        "program": "array_with_null_type.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 18,
-                                        "program": "array_with_null_type.ets"
-                                      }
-                                    }
-                                  }
-                                ],
+                              "type": "TSArrayType",
+                              "elementType": {
+                                "type": "NullType",
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -141,11 +108,12 @@
                                   },
                                   "end": {
                                     "line": 17,
-                                    "column": 20,
+                                    "column": 18,
                                     "program": "array_with_null_type.ets"
                                   }
                                 }
                               },
+                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 17,

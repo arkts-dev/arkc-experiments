@@ -1001,25 +1001,10 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "TSArrayType",
-                  "elementType": {
-                    "type": "TypeReference",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "Item",
-                      "loc": {
-                        "start": {
-                          "line": 16,
-                          "column": 1,
-                          "program": "declare_enum.d.ets"
-                        },
-                        "end": {
-                          "line": 16,
-                          "column": 1,
-                          "program": "declare_enum.d.ets"
-                        }
-                      }
-                    },
+                  "type": "TypeReference",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "FixedArray",
                     "loc": {
                       "start": {
                         "line": 16,
@@ -1033,7 +1018,54 @@
                       }
                     }
                   },
-                  "annotations": [],
+                  "typeArguments": {
+                    "type": "TSTypeParameterInstantiation",
+                    "params": [
+                      {
+                        "type": "TypeReference",
+                        "name": {
+                          "type": "Identifier",
+                          "name": "Item",
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 1,
+                              "program": "declare_enum.d.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 1,
+                              "program": "declare_enum.d.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 1,
+                            "program": "declare_enum.d.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 1,
+                            "program": "declare_enum.d.ets"
+                          }
+                        }
+                      }
+                    ],
+                    "loc": {
+                      "start": {
+                        "line": 16,
+                        "column": 1,
+                        "program": "declare_enum.d.ets"
+                      },
+                      "end": {
+                        "line": 16,
+                        "column": 1,
+                        "program": "declare_enum.d.ets"
+                      }
+                    }
+                  },
                   "loc": {
                     "start": {
                       "line": 16,

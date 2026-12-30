@@ -159,58 +159,25 @@
                             "type": "Identifier",
                             "name": "arr",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 19,
-                                    "column": 22,
-                                    "program": "memberExprInLambda.ets"
-                                  },
-                                  "end": {
-                                    "line": 19,
-                                    "column": 24,
-                                    "program": "memberExprInLambda.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "loc": {
-                                        "start": {
-                                          "line": 19,
-                                          "column": 16,
-                                          "program": "memberExprInLambda.ets"
-                                        },
-                                        "end": {
-                                          "line": 19,
-                                          "column": 22,
-                                          "program": "memberExprInLambda.ets"
-                                        }
-                                      }
+                              "type": "TSArrayType",
+                              "elementType": {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "number",
+                                  "loc": {
+                                    "start": {
+                                      "line": 19,
+                                      "column": 16,
+                                      "program": "memberExprInLambda.ets"
                                     },
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 16,
-                                        "program": "memberExprInLambda.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 22,
-                                        "program": "memberExprInLambda.ets"
-                                      }
+                                    "end": {
+                                      "line": 19,
+                                      "column": 22,
+                                      "program": "memberExprInLambda.ets"
                                     }
                                   }
-                                ],
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 19,
@@ -219,11 +186,12 @@
                                   },
                                   "end": {
                                     "line": 19,
-                                    "column": 24,
+                                    "column": 22,
                                     "program": "memberExprInLambda.ets"
                                   }
                                 }
                               },
+                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 19,

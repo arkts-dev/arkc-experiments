@@ -29,8 +29,10 @@ namespace Local {
         static create<V>(n: int, v: V): int { return n + 10; }
     }
 
-    export function filled(): int { return new int[4](1); }
-    export function generated(): int { return new int[4]((i: int) => i).mark; }
+    export function filled(): int { return Array.create<int>(4, 1); }
+    export function generated(): int { return new Array<int>(4, (i: int) => i).mark; }
+    export function repeated(): int[] { return new int[4](1); }
+    export function indexed(): int[] { return new int[4]((i: int) => i); }
 }
 
 function main(): void {
@@ -70,4 +72,6 @@ function main(): void {
     arktest.assertEQ(events, "s01");
     arktest.assertEQ(Local.filled(), 14);
     arktest.assertEQ(Local.generated(), 5);
+    arktest.assertEQ(Local.repeated()[3], 1);
+    arktest.assertEQ(Local.indexed()[3], 3);
 }

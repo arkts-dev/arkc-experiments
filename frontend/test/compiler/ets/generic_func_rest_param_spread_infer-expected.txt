@@ -216,58 +216,25 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Array",
-                                      "loc": {
-                                        "start": {
-                                          "line": 17,
-                                          "column": 45,
-                                          "program": "generic_func_rest_param_spread_infer.ets"
-                                        },
-                                        "end": {
-                                          "line": 17,
-                                          "column": 47,
-                                          "program": "generic_func_rest_param_spread_infer.ets"
-                                        }
-                                      }
-                                    },
-                                    "typeArguments": {
-                                      "type": "TSTypeParameterInstantiation",
-                                      "params": [
-                                        {
-                                          "type": "TypeReference",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Int",
-                                            "loc": {
-                                              "start": {
-                                                "line": 17,
-                                                "column": 42,
-                                                "program": "generic_func_rest_param_spread_infer.ets"
-                                              },
-                                              "end": {
-                                                "line": 17,
-                                                "column": 45,
-                                                "program": "generic_func_rest_param_spread_infer.ets"
-                                              }
-                                            }
+                                    "type": "TSArrayType",
+                                    "elementType": {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Int",
+                                        "loc": {
+                                          "start": {
+                                            "line": 17,
+                                            "column": 42,
+                                            "program": "generic_func_rest_param_spread_infer.ets"
                                           },
-                                          "loc": {
-                                            "start": {
-                                              "line": 17,
-                                              "column": 42,
-                                              "program": "generic_func_rest_param_spread_infer.ets"
-                                            },
-                                            "end": {
-                                              "line": 17,
-                                              "column": 45,
-                                              "program": "generic_func_rest_param_spread_infer.ets"
-                                            }
+                                          "end": {
+                                            "line": 17,
+                                            "column": 45,
+                                            "program": "generic_func_rest_param_spread_infer.ets"
                                           }
                                         }
-                                      ],
+                                      },
                                       "loc": {
                                         "start": {
                                           "line": 17,
@@ -276,11 +243,12 @@
                                         },
                                         "end": {
                                           "line": 17,
-                                          "column": 47,
+                                          "column": 45,
                                           "program": "generic_func_rest_param_spread_infer.ets"
                                         }
                                       }
                                     },
+                                    "annotations": [],
                                     "loc": {
                                       "start": {
                                         "line": 17,
@@ -506,58 +474,25 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Array",
-                                      "loc": {
-                                        "start": {
-                                          "line": 18,
-                                          "column": 48,
-                                          "program": "generic_func_rest_param_spread_infer.ets"
-                                        },
-                                        "end": {
-                                          "line": 18,
-                                          "column": 50,
-                                          "program": "generic_func_rest_param_spread_infer.ets"
-                                        }
-                                      }
-                                    },
-                                    "typeArguments": {
-                                      "type": "TSTypeParameterInstantiation",
-                                      "params": [
-                                        {
-                                          "type": "TypeReference",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Double",
-                                            "loc": {
-                                              "start": {
-                                                "line": 18,
-                                                "column": 42,
-                                                "program": "generic_func_rest_param_spread_infer.ets"
-                                              },
-                                              "end": {
-                                                "line": 18,
-                                                "column": 48,
-                                                "program": "generic_func_rest_param_spread_infer.ets"
-                                              }
-                                            }
+                                    "type": "TSArrayType",
+                                    "elementType": {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Double",
+                                        "loc": {
+                                          "start": {
+                                            "line": 18,
+                                            "column": 42,
+                                            "program": "generic_func_rest_param_spread_infer.ets"
                                           },
-                                          "loc": {
-                                            "start": {
-                                              "line": 18,
-                                              "column": 42,
-                                              "program": "generic_func_rest_param_spread_infer.ets"
-                                            },
-                                            "end": {
-                                              "line": 18,
-                                              "column": 48,
-                                              "program": "generic_func_rest_param_spread_infer.ets"
-                                            }
+                                          "end": {
+                                            "line": 18,
+                                            "column": 48,
+                                            "program": "generic_func_rest_param_spread_infer.ets"
                                           }
                                         }
-                                      ],
+                                      },
                                       "loc": {
                                         "start": {
                                           "line": 18,
@@ -566,11 +501,12 @@
                                         },
                                         "end": {
                                           "line": 18,
-                                          "column": 50,
+                                          "column": 48,
                                           "program": "generic_func_rest_param_spread_infer.ets"
                                         }
                                       }
                                     },
+                                    "annotations": [],
                                     "loc": {
                                       "start": {
                                         "line": 18,
@@ -796,58 +732,25 @@
                                     }
                                   },
                                   "typeAnnotation": {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "Array",
-                                      "loc": {
-                                        "start": {
-                                          "line": 19,
-                                          "column": 48,
-                                          "program": "generic_func_rest_param_spread_infer.ets"
-                                        },
-                                        "end": {
-                                          "line": 19,
-                                          "column": 50,
-                                          "program": "generic_func_rest_param_spread_infer.ets"
-                                        }
-                                      }
-                                    },
-                                    "typeArguments": {
-                                      "type": "TSTypeParameterInstantiation",
-                                      "params": [
-                                        {
-                                          "type": "TypeReference",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "Object",
-                                            "loc": {
-                                              "start": {
-                                                "line": 19,
-                                                "column": 42,
-                                                "program": "generic_func_rest_param_spread_infer.ets"
-                                              },
-                                              "end": {
-                                                "line": 19,
-                                                "column": 48,
-                                                "program": "generic_func_rest_param_spread_infer.ets"
-                                              }
-                                            }
+                                    "type": "TSArrayType",
+                                    "elementType": {
+                                      "type": "TypeReference",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Object",
+                                        "loc": {
+                                          "start": {
+                                            "line": 19,
+                                            "column": 42,
+                                            "program": "generic_func_rest_param_spread_infer.ets"
                                           },
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 42,
-                                              "program": "generic_func_rest_param_spread_infer.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 48,
-                                              "program": "generic_func_rest_param_spread_infer.ets"
-                                            }
+                                          "end": {
+                                            "line": 19,
+                                            "column": 48,
+                                            "program": "generic_func_rest_param_spread_infer.ets"
                                           }
                                         }
-                                      ],
+                                      },
                                       "loc": {
                                         "start": {
                                           "line": 19,
@@ -856,11 +759,12 @@
                                         },
                                         "end": {
                                           "line": 19,
-                                          "column": 50,
+                                          "column": 48,
                                           "program": "generic_func_rest_param_spread_infer.ets"
                                         }
                                       }
                                     },
+                                    "annotations": [],
                                     "loc": {
                                       "start": {
                                         "line": 19,

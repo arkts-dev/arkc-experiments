@@ -1257,58 +1257,25 @@
                             "type": "Identifier",
                             "name": "array",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 32,
-                                    "column": 27,
-                                    "program": "tuple_types_15.ets"
-                                  },
-                                  "end": {
-                                    "line": 32,
-                                    "column": 29,
-                                    "program": "tuple_types_15.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "TypeReference",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "array_tuple",
-                                      "loc": {
-                                        "start": {
-                                          "line": 32,
-                                          "column": 16,
-                                          "program": "tuple_types_15.ets"
-                                        },
-                                        "end": {
-                                          "line": 32,
-                                          "column": 27,
-                                          "program": "tuple_types_15.ets"
-                                        }
-                                      }
+                              "type": "TSArrayType",
+                              "elementType": {
+                                "type": "TypeReference",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "array_tuple",
+                                  "loc": {
+                                    "start": {
+                                      "line": 32,
+                                      "column": 16,
+                                      "program": "tuple_types_15.ets"
                                     },
-                                    "loc": {
-                                      "start": {
-                                        "line": 32,
-                                        "column": 16,
-                                        "program": "tuple_types_15.ets"
-                                      },
-                                      "end": {
-                                        "line": 32,
-                                        "column": 27,
-                                        "program": "tuple_types_15.ets"
-                                      }
+                                    "end": {
+                                      "line": 32,
+                                      "column": 27,
+                                      "program": "tuple_types_15.ets"
                                     }
                                   }
-                                ],
+                                },
                                 "loc": {
                                   "start": {
                                     "line": 32,
@@ -1317,11 +1284,12 @@
                                   },
                                   "end": {
                                     "line": 32,
-                                    "column": 29,
+                                    "column": 27,
                                     "program": "tuple_types_15.ets"
                                   }
                                 }
                               },
+                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 32,

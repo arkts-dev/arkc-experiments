@@ -46,7 +46,10 @@ void TSArrayType::Iterate(const NodeTraverser &cb) const
 
 void TSArrayType::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "TSArrayType"}, {"elementType", elementType_}, {"annotations", Annotations()}});
+    dumper->Add({{"type", "TSArrayType"},
+                 {"elementType", elementType_},
+                 {"readonly", AstDumper::Optional(HasAnyModifier(ModifierFlags::READONLY_PARAMETER))},
+                 {"annotations", Annotations()}});
 }
 
 void TSArrayType::Dump(ir::SrcDumper *dumper) const

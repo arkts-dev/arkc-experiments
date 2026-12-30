@@ -20,90 +20,25 @@
         }
       },
       "typeAnnotation": {
-        "type": "TypeReference",
-        "name": {
-          "type": "Identifier",
-          "name": "Array",
-          "loc": {
-            "start": {
-              "line": 16,
-              "column": 20,
-              "program": "type_alias_2.ets"
-            },
-            "end": {
-              "line": 16,
-              "column": 22,
-              "program": "type_alias_2.ets"
-            }
-          }
-        },
-        "typeArguments": {
-          "type": "TSTypeParameterInstantiation",
-          "params": [
-            {
-              "type": "TypeReference",
-              "name": {
-                "type": "Identifier",
-                "name": "Array",
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 18,
-                    "program": "type_alias_2.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 20,
-                    "program": "type_alias_2.ets"
-                  }
-                }
+        "type": "TSArrayType",
+        "elementType": {
+          "type": "TSArrayType",
+          "elementType": {
+            "type": "PrimitiveType",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 15,
+                "program": "type_alias_2.ets"
               },
-              "typeArguments": {
-                "type": "TSTypeParameterInstantiation",
-                "params": [
-                  {
-                    "type": "PrimitiveType",
-                    "loc": {
-                      "start": {
-                        "line": 16,
-                        "column": 15,
-                        "program": "type_alias_2.ets"
-                      },
-                      "end": {
-                        "line": 16,
-                        "column": 18,
-                        "program": "type_alias_2.ets"
-                      }
-                    }
-                  }
-                ],
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 15,
-                    "program": "type_alias_2.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 20,
-                    "program": "type_alias_2.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 15,
-                  "program": "type_alias_2.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 20,
-                  "program": "type_alias_2.ets"
-                }
+              "end": {
+                "line": 16,
+                "column": 18,
+                "program": "type_alias_2.ets"
               }
             }
-          ],
+          },
+          "annotations": [],
           "loc": {
             "start": {
               "line": 16,
@@ -112,11 +47,12 @@
             },
             "end": {
               "line": 16,
-              "column": 22,
+              "column": 20,
               "program": "type_alias_2.ets"
             }
           }
         },
+        "annotations": [],
         "loc": {
           "start": {
             "line": 16,

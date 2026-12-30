@@ -312,6 +312,11 @@ Type *GlobalTypesHolder::GlobalArrayBuiltinType()
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::ARRAY_BUILTIN));
 }
 
+Type *GlobalTypesHolder::GlobalReadonlyArrayBuiltinType()
+{
+    return globalTypes_.at(static_cast<size_t>(GlobalTypeId::READONLY_ARRAY));
+}
+
 Type *GlobalTypesHolder::GlobalBoxBuiltinType()
 {
     return globalTypes_.at(static_cast<size_t>(GlobalTypeId::BOX_BUILTIN));

@@ -82,42 +82,9 @@
                             "type": "Identifier",
                             "name": "a",
                             "typeAnnotation": {
-                              "type": "TypeReference",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "Array",
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 19,
-                                    "program": "inferingEntryPointReturn.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 21,
-                                    "program": "inferingEntryPointReturn.ets"
-                                  }
-                                }
-                              },
-                              "typeArguments": {
-                                "type": "TSTypeParameterInstantiation",
-                                "params": [
-                                  {
-                                    "type": "PrimitiveType",
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 12,
-                                        "program": "inferingEntryPointReturn.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 19,
-                                        "program": "inferingEntryPointReturn.ets"
-                                      }
-                                    }
-                                  }
-                                ],
+                              "type": "TSArrayType",
+                              "elementType": {
+                                "type": "PrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -126,11 +93,12 @@
                                   },
                                   "end": {
                                     "line": 17,
-                                    "column": 21,
+                                    "column": 19,
                                     "program": "inferingEntryPointReturn.ets"
                                   }
                                 }
                               },
+                              "annotations": [],
                               "loc": {
                                 "start": {
                                   "line": 17,
