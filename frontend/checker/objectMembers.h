@@ -54,6 +54,7 @@ private:
     friend class ObjectType;
     ObjectType::PropertyMap const &Bindings(ObjectType const *object, PropertyType kind);
     void ResolveBinding(ObjectType const *object, varbinder::LocalVariable *binding);
+    void DeclareModuleMembers(ObjectType const *owner);
     void DeclareMembers(ObjectType const *owner);
     void Specialize(ObjectType const *object, ObjectType const *base);
 

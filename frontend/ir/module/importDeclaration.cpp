@@ -21,6 +21,7 @@
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/module/importSpecifier.h"
 #include "ir/srcDump.h"
+#include "parser/program/program.h"
 
 namespace ark::es2panda::ir {
 
@@ -65,6 +66,15 @@ void ImportDeclaration::TransformChildren(const NodeTransformer &cb)
     }
 }
 
+util::StringView ImportDeclaration::SimpleModuleName() const
+{
+    if (!IsModuleImport() || Target() == nullptr || !Target()->HasModuleDeclaration()) {
+        return util::StringView {};
+    }
+    auto name = Target()->ModuleName();
+    return name.find('.') == std::string_view::npos ? util::StringView(name) : util::StringView {};
+}
+
 void ImportDeclaration::Iterate(const NodeTraverser &cb) const
 {
     for (auto *it : VectorIterationGuard(Specifiers())) {
@@ -75,7 +85,10 @@ void ImportDeclaration::Iterate(const NodeTraverser &cb) const
 
 void ImportDeclaration::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", "ImportDeclaration"}, {"source", Source()}, {"specifiers", Specifiers()}});
+    dumper->Add({{"type", "ImportDeclaration"},
+                 {"source", Source()},
+                 {"module", AstDumper::Optional(IsModuleImport())},
+                 {"specifiers", Specifiers()}});
 }
 
 void ImportDeclaration::Dump(ir::SrcDumper *dumper) const
@@ -89,6 +102,13 @@ void ImportDeclaration::Dump(ir::SrcDumper *dumper) const
 
 void ImportDeclaration::DumpImport(SrcDumper *dumper, Span<AstNode *const> specifiers) const
 {
+    if (IsModuleImport()) {
+        dumper->Add("import module ");
+        Source()->Dump(dumper);
+        dumper->Add(";");
+        dumper->Endl();
+        return;
+    }
     if (specifiers.Empty()) {
         return;
     }

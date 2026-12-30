@@ -1996,12 +1996,10 @@ static PropertySearchFlags GetSearchFlags(ir::MemberExpression const *memberExpr
                                           varbinder::Variable const *targetRef, ObjectType const *receiver)
 {
     auto searchFlag = GetInitialSearchFlags(memberExpr);
-    searchFlag |= PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::SEARCH_IN_INTERFACES;
-    if (targetRef != nullptr && targetRef->Declaration() != nullptr &&
-        targetRef->Declaration()->Node()->IsClassDefinition() &&
-        targetRef->Declaration()->Node()->AsClassDefinition()->IsNamespaceTransformed()) {
+    if (targetRef != nullptr && targetRef->HasFlag(varbinder::VariableFlags::NAMESPACE)) {
         return searchFlag;
     }
+    searchFlag |= PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::SEARCH_IN_INTERFACES;
 
     if (targetRef != nullptr &&
         (targetRef->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE_OR_ENUM) ||
@@ -2326,6 +2324,13 @@ static void CheckDerivedStaticMemberAccess(Checker *checker, const varbinder::Va
     checker->LogDiagnostic(diagnostic::INHERITED_STATIC_MEMBER_ACCESS, {ident->Name(), declaringType}, ident->Start());
 }
 
+static bool IsNamespaceQualifier(const ir::MemberExpression *expr)
+{
+    auto *parent = expr->Parent();
+    return parent->IsMemberExpression() && parent->AsMemberExpression()->Object() == expr &&
+           !parent->AsMemberExpression()->IsComputed();
+}
+
 // checker->NOLINTNEXTLINE(readability-function-size)
 static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
                                                            ir::MemberExpression const *memberExpr, ObjectType *target,
@@ -2338,7 +2343,22 @@ static std::vector<MemberResolution> ResolveMemberReference(Checker *checker,
     CheckAnnotationReference(checker, memberExpr, prop);
     CheckDerivedStaticMemberAccess(checker, targetRef, target, prop, memberExpr->Property()->AsIdentifier());
 
-    varbinder::Variable *const globalFunctionVar = ResolveInstanceExtension(checker, memberExpr, prop);
+    bool const inNamespace = targetRef != nullptr && targetRef->HasFlag(varbinder::VariableFlags::NAMESPACE);
+    if (inNamespace && !IsNamespaceQualifier(memberExpr)) {
+        // A value lookup can omit declarations. Still identify a namespace
+        // here to report the invalid use at the selected component.
+        auto *decl = prop;
+        if (decl == nullptr && (searchFlag & PropertySearchFlags::SEARCH_DECL) == 0) {
+            decl = target->GetProperty(checker, name, PropertySearchFlags::SEARCH_DECL, memberExpr);
+        }
+        if (decl != nullptr && decl->HasFlag(varbinder::VariableFlags::NAMESPACE)) {
+            auto const &error =
+                IsUsedAsCall(memberExpr) ? diagnostic::NAMESPACE_NOT_CALLABLE : diagnostic::NAMESPACE_AS_VALUE;
+            checker->LogError(error, {name}, memberExpr->Property()->Start());
+            return {};
+        }
+    }
+    auto *globalFunctionVar = inNamespace ? nullptr : ResolveInstanceExtension(checker, memberExpr, prop);
     if (targetRef != nullptr && targetRef->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE)) {
         // Note: extension function only for instance.
         ValidateResolvedProperty(checker, &prop, target, memberExpr->Property()->AsIdentifier(), searchFlag);
@@ -4864,18 +4884,11 @@ checker::Type *NodeChecker::Check(ir::ImportDeclaration *st)
 
 checker::Type *NodeChecker::Check(ir::ImportNamespaceSpecifier *st)
 {
-    Checker *checker = GetChecker();
-    if (st->Local()->Name().Empty()) {
+    auto *local = st->Local();
+    if (local->Variable() == nullptr) {
         return nullptr;
     }
-
-    if (st->Local()->AsIdentifier()->TsType() != nullptr) {
-        return st->Local()->TsType();
-    }
-
-    ES2PANDA_ASSERT(st->Parent()->IsImportDeclaration());
-    auto *importDecl = st->Parent()->AsImportDeclaration();
-    return checker->GetImportNamespaceType(importDecl, st->Local()->AsIdentifier());
+    return local->SetTsType(GetChecker()->GetTypeOfVariable(local->Variable()));
 }
 
 static void CheckStatements(SemanticAnalyzer &analyzer, const ArenaVector<ir::Statement *> &statements)

@@ -57,12 +57,14 @@ a different name without introducing a local variable.
 
 ## 5. Import directives
 
-Imports and re-exports accept two forms of operand after `from`. This
-extends the [preview grammar](../../runtime/plugins/ets/doc/spec/13_modules.rst),
-where `importPath` accepts only a string literal.
+Imports and re-exports accept a quoted locator or a dotted module name.
+The [preview grammar](../../runtime/plugins/ets/doc/spec/13_modules.rst)
+requires a string literal after `from`. This compiler also accepts exact
+module requests and the `import module` form.
 
 ```text
 moduleRequest = StringLiteral | Identifier ('.' Identifier)*
+moduleImport  = 'import' 'module' moduleRequest
 ```
 
 A quoted locator can select a file, an alias, a package entry or a declared
@@ -87,6 +89,8 @@ import restricts how the local binding can be used.
 | `import { Point } from "./geometry"` | The same declaration if the file declares `graphics.geometry` |
 | `import { Point as P } from "./geometry"` | The same declaration under `P` |
 | `import * as Geo from "./geometry"` | The module's exports under `Geo` |
+| `import module graphics.geometry` | Its exports under `graphics.geometry` |
+| `import module "./geometry"` | Its exports under the name in the module header |
 | `import P from "./geometry"` | The default export under `P` |
 | `import { default as P } from "./geometry"` | The same default export |
 | `import type { Point } from "./geometry"` | The type `Point` |
@@ -97,166 +101,82 @@ to the selected program without copying provider data. During binding,
 an implementation in the same compilation. This also works when a cycle
 makes the declaration available first.
 
-The scope pass visits the specifiers. `Binder::BindImports` installs the
-local bindings after the modules have scopes. A namespace import gets a
-local declaration. Named imports keep the producer's variables.
+### Qualified imports
+
+```ets
+import module graphics.geometry
+import module graphics
+import * as G from graphics
+```
+
+The first line alone makes `graphics.geometry.Point` available when
+the child exports `Point`. It works even without a parent module.
+The second and third lines both require the parent and expose its
+exports, for example `graphics.version()` and `G.version()`.
+Only an export of `geometry` by the parent can make `G.geometry` work.
+
+`import module` requires a module header, including for a quoted locator.
+A structural prefix cannot be used as a value, called or exported. An
+export of a real module exposes its own public bindings. Paths added by
+the importer stay local. The current module's own name also qualifies
+its public bindings. The prelude provides standard paths such as
+`std.core.Int`.
+
+The scope pass installs module aliases early enough for cyclic imports.
+`Binder::BindImports` collects the paths in each module before resolving
+their common prefixes. A prefix can extend a module or namespace that
+owns that name. A binding to an unrelated owner conflicts even when a
+later selector would distinguish the two. The checker builds the member
+map on first use and retains the original member variables. See
+[the path rules](../../OPEN_LANGUAGE_QUESTIONS.md#97-how-do-qualified-paths-namespaces-and-module-identities-interact)
+and [executable examples](../test/options/modules.py).
+
+The binder checks defining names across required modules, including
+unexported namespace records. A project build also checks every module
+it will emit. An unused provider in a search path cannot conflict with
+a namespace in a single-file build. Distinct declaration roots for one
+module conflict even if they export disjoint names. Use a single root
+with ordered declaration parts. A standalone contract can accompany
+one source or binary provider.
 
 ## 6. Exported declarations and export directives
 
-Top-level declarations can use export modifiers that make the declarations accessible in other compilation units by using import.
-The declarations not marked as exported can be used only inside the compilation unit they are declared in.
-
-In addition, only one top-level declaration can be exported by using the default export scheme. It allows specifying no declared name when importing.
-A compile-time error occurs if more than one top-level declaration is marked as default.
-
-The export directive allows the following:
-* Specifying a selective list of exported declarations with optional renaming; or
-* Specifying a name of one declaration; or
-* Re-exporting declarations from other compilation units; or
-* Export type
-
-One important difference that stands out looking the parser sections  is that unlike import declarations, export declarations are not included in the dumped AST as a separate node, except for reexport declarations. This is a shortcoming that would be useful to address, but requires a major overhaul, which could be part of the rearchitecting phase.
-
-There are compile time checks for the following:
-* Exporting one program element more than once (like, exported as a type and also as a default export)
-* Clashing names, because two program elements cannot be exported on the same name (could occur when aliasing)
-* Trying to type export something, which is not a type
-
-In case of handling some variants of the export (like selective and default export) the compiler extensively use an object called Varbinder
-* It is a persistent object during the entire process of parsing, the lowering phases and checking
-* The binder is shared among all parsed program files, making it suitable for checks, such as those used in default exports.
-
 ### 6.1. Exported declarations
 
-Top-level declarations that can use export modifiers
-
-```
-export class TestClass {}
-
-export function foo(): void {}
-
-export let msg = "hello"
-```
-
-In nutshell, when a top-level declaration is exported, the following happens:
-* The definition is stored in the global scope of the given file
-* It gets a specific *ModifierFlag* after the export is parsed, the flag depends on the type of the export
-* After this, it can be imported by another file using the specific import syntax
-* The file doing the import stores its own definitions and the ones it imports, separately
+`export class Point {}` publishes the class under its declared name.
+A private declaration remains visible to all parts of its own module.
+An imported binding needs an explicit export to become public.
 
 ### 6.2. Default export
 
-Default import binding allows importing a declaration exported from some module as default export
-
-```
-//export.ets
-export default class TestClass {}
-
-//import.ets
-import ImportedClass from "./export"
-```
-
-The basic rules of a default export and import are the following:
-* Only one default export can exist per module, because it has a dedicated syntax
-* When importing a default exported program element, any name can be used, as long as it does not clash with other names
-* The original name of the default export can also be used when importing, but it is not necessary:
-
-A brief description of what happens when the compiler is running:
-* The *default* modifier itself is parsed in the *Parser::ParseMemberModifiers* method
-* The exported declaration itself is parsed in the *Parser::ParseTopLevelDeclStatement* method
-* It gets the *ModifierFlags::DEFAULT_EXPORT* flag
-* As mentioned, only one default export is allowed per module and since every parsed program uses the same binder it is stored there as a member
-* This member of the binder is set in the *ScopesInitPhase::ParseGlobalClass* method, where an error is thrown if more than one default export exists
+A module can supply one default export. `import P from graphics.geometry`
+selects it under the local name `P`. A bare identifier in
+`export default value` forwards a binding. An expression such as
+`export default make()` runs at that statement's position in the body.
 
 ### 6.3. Single export
 
-Single export directive allows to specify the declaration which will be exported from the current compilation unit using its name.
-```
-export v
-let v = 1
-```
+`export v` names a local declaration. The binder resolves the name after
+the module's declarations and imports are available.
 
 ### 6.4. Selective export
 
-Each top-level declaration can be marked as exported by explicitly listing the names of exported declarations. An export list directive uses the same syntax as an import directive with selective bindings:
-
-```
-function foo(): void {}
-
-export {foo}
+```ets
+import { Point } from graphics.geometry
+function make(): Point { return new Point() }
+export { Point, make as create }
 ```
 
-Renaming is optional:
+A consumer can select `Point` and `create`. The latter retains the
+declaration of `make`. Neither the alias in the export list nor the
+consumer's choice of local name creates a second function.
 
-```
-function foo(): void {}
-
-export {foo as test_func}
-```
-
-The selective export directive is parsed in the *Parser::ParseExport* method, it will calls the *Parser::ParseNamedSpecifiers* method to parse the export specifiers, which are the selective bindings after the *export* keyword:
-```
-export {a, b, c}
-```
-
-At this point these are only identifiers stored in an *ir::Identifier* node for each name.
-
-Most part of the selective exports are handled in the lowering phase of top level statements via the  *ImportExportDecls* AST visitor
-
-A brief description of how it works currently:
-* In the first step a map named *fieldMap_* is populated with every definion in the parsed file while via visitor methods, like *ImportExportDecls::VisitFunctionDeclaration* and *ImportExportDecls::VisitVariableDeclaration*
-* Another visitor method called *ImportExportDecls::VisitExportNamedDeclaration* stores the selective exported names in another map called *exportNameMap_*
-* The logic is handled in the *ImportExportDecls::HandleGlobalStmts*, which contains checks and throws errors, if necessary
-
-    * This method loops through the *exportnameMap_* map and searches for the given names in the *fieldMap_*
-
-        * If something is found, it gets the *ModifierFlags::EXPORT* flag (it only handles the original names and ignores aliases)
-        * Currently, this solution does not support aliasing and only works with function and variable declarations
-
-As it has been mentioned above, renaming inside selective export is still under development. Its process is currently as follows, and this is what is expected:
-* The logic itself is still handled in the same AST visitor, called *ImportExportDecls*
-* A multimap is introduced to handle aliasing, which is stored in the binder for every parsed file
-* It is populated in the *ImportExportDecls::VisitExportNamedDeclaration* method next to the other map named *exportNameMap_*
-
-* As for the functionalities:
-
-    * It will support renaming, as expected
-    * It will checks for clashing names, when the given alias is a name, which is also exported, like:
-
-        ```
-        export function foo(): void {}
-        let tmp_var = "hello"
-        export {tmp_var as foo}
-        ```
-
-    * It also checks for clashing names between the different types of exports, like export type, default export and export declaration.
-    * A compile time error will be thrown, if something is being imported using its original name, but it was exported with an alias
-    * Similar behaviour will occur if something is being referred by its original name after being imported with a namespace import:
-        ```
-        //export.ets
-        function test_func(): void {}
-
-        export {test_func as foo}
-
-        //import.ets
-        import * as all from "./export
-        all.test_func() //A compile time error will be thrown at this point, since 'test_func' has an alias 'foo'
-        ```
-    * Support for exporting an imported program element will also be added at some point:
-        ```
-        //export.ets
-        export function foo(): void {}
-        //export_imported.ets
-        import {foo} from "./export"
-
-        export {foo}
-        ```
-     * This would also support aliasing:
-        ```
-        import {foo} from "./export"
-
-        export {foo as bar}
-        ```
+`ExportNamedDeclaration` owns its specifiers. Each stores the local
+reference and an optional published name. `ImportExportDecls` records
+the written exports per module or namespace during top-level lowering.
+`Binder::ValidateExports` resolves those references and checks duplicate
+or missing bindings. Declaration generation uses the local bindings to
+retain paths needed by public signatures and explicit exports.
 
 ### 6.5. Re-export
 

@@ -529,10 +529,49 @@ Type *BuildMethodSignature(Checker *checker, ir::MethodDefinition *method)
     return method->TsType();
 }
 
+// Populate the public view on first use, in the same builder as class
+// members. Publishing one snapshot per exported name copies the whole map.
+void ObjectMemberQuery::DeclareModuleMembers(ObjectType const *owner)
+{
+    auto *view = owner->Variable()->Declaration()->AsModuleNamespaceDecl();
+    if (auto *module = view->Target()) {
+        for (auto [name, variable] : checker_->Binder()->GetNamedExports(module)) {
+            auto *node = variable->Declaration()->Node();
+            auto kind = node->IsMethodDefinition() ? PropertyType::STATIC_METHOD
+                        : node->IsClassProperty()  ? PropertyType::STATIC_FIELD
+                                                   : PropertyType::STATIC_DECL;
+            Insert(owner, kind, variable->AsLocalVariable(), name);
+        }
+    }
+    if (auto *ns = view->Namespace()) {
+        auto *type = checker_->GetTypeOfVariable(ns);
+        if (type->IsObjectType()) {
+            for (auto kind : {PropertyType::INSTANCE_DECL, PropertyType::STATIC_DECL, PropertyType::STATIC_METHOD,
+                              PropertyType::STATIC_FIELD}) {
+                for (auto const &[name, member] : Bindings(type->AsObjectType(), kind)) {
+                    // Nested classes and namespaces live in the instance
+                    // declaration scope of a lowered namespace. A module
+                    // exposes one declaration per name, including its paths.
+                    auto slot = kind == PropertyType::INSTANCE_DECL ? PropertyType::STATIC_DECL : kind;
+                    Insert(owner, slot, member, name);
+                }
+            }
+        }
+    }
+    if (!view->ChildBindings().empty()) {
+        Insert(owner, PropertyType::STATIC_DECL, view->ChildBindings());
+    }
+}
+
 void ObjectMemberQuery::DeclareMembers(ObjectType const *owner)
 {
     auto *decl = owner->GetDeclNode();
     if (decl == nullptr || !(decl->IsClassDefinition() || decl->IsTSInterfaceDeclaration())) {
+        auto *binding = owner->Variable();
+        if (binding != nullptr && binding->Declaration() != nullptr &&
+            binding->Declaration()->IsModuleNamespaceDecl()) {
+            DeclareModuleMembers(owner);
+        }
         return;
     }
     auto *scope = decl->IsTSInterfaceDeclaration() ? decl->AsTSInterfaceDeclaration()->Scope()->AsClassScope()

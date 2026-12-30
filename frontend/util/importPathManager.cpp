@@ -708,39 +708,36 @@ public:
 
     void RegisterModule(parser::Program *program, DiagnosticEngine *de)
     {
-        // Handle clashing. Impl-progs are disallowed to clash, while decl-prog are allowed. The restriction is that
-        // entities in clashing declarations shouldn't intersect.
-        ArenaString mname {program->ModuleName()};
-        auto &modulePrograms = modules_[mname];
-        if (program->IsDeclarationModule()) {
-            auto &declProgs = modulePrograms.declProgs;
-            ES2PANDA_ASSERT(std::find(declProgs.begin(), declProgs.end(), program) == declProgs.end());
-            declProgs.push_back(program);
-            if (modulePrograms.implProg != nullptr) {
-                progsByResolvedPath_.at(ArenaString {program->GetImportInfo().Key()}) = modulePrograms.implProg;
-                auto &decls = ipm_->GetGlobalProgram()->GetExternalDecls()->Get<ModuleKind::SOURCE_DECL>();
-                decls.erase(std::remove(decls.begin(), decls.end(), program), decls.end());
-            }
+        // Two paths to the same file have already been coalesced by key.
+        // Disjoint declarations in distinct roots still define the same
+        // module. Only one contract can accompany an implementation.
+        ArenaString name {program->ModuleName()};
+        auto &module = modules_[name];
+        const auto &info = program->GetImportInfo();
+        auto &slot = IsContract(program) ? module.contract : module.implementation;
+        ES2PANDA_ASSERT(slot != program);
+        if (slot != nullptr) {
+            const auto &previous = slot->GetImportInfo();
+            de->LogDiagnostic(diagnostic::DUPLICATE_RUNTIME_FILE_NAME,
+                              DiagnosticMessageParams {info.TextSource(), previous.TextSource(), name});
+            return;
+        }
+        slot = program;
+        if (module.contract == nullptr || module.implementation == nullptr) {
             return;
         }
 
-        if (modulePrograms.implProg != nullptr) {
-            ES2PANDA_ASSERT(modulePrograms.implProg != program);
-            auto absPath1 = program->GetImportInfo().TextSource();
-            auto absPath2 = modulePrograms.implProg->GetImportInfo().TextSource();
-            de->LogDiagnostic(diagnostic::DUPLICATE_RUNTIME_FILE_NAME,
-                              util::DiagnosticMessageParams {absPath1, absPath2, mname});
-        }
-        modulePrograms.implProg = program;
-        if (ipm_->GetGlobalProgram() != nullptr) {
-            // replace registered at this point decl-progs with the impl-prog:
-            auto &extProgramsDecls = ipm_->GetGlobalProgram()->GetExternalDecls()->Get<ModuleKind::SOURCE_DECL>();
-            auto extProgramsDeclsNewEnd = extProgramsDecls.end();
-            for (auto *declProg : modulePrograms.declProgs) {
-                progsByResolvedPath_.at(ArenaString {declProg->GetImportInfo().Key()}) = program;
-                extProgramsDeclsNewEnd = std::remove(extProgramsDecls.begin(), extProgramsDeclsNewEnd, declProg);
-            }
-            extProgramsDecls.erase(extProgramsDeclsNewEnd, extProgramsDecls.end());
+        // A source contract can be parsed before its implementation.
+        // Both keys must resolve to one set of declarations in either order.
+        progsByResolvedPath_.at(ArenaString {module.contract->GetImportInfo().Key()}) = module.implementation;
+        auto *externals = ipm_->GetGlobalProgram()->GetExternalDecls();
+        auto remove = [&module](auto &programs) {
+            programs.erase(std::remove(programs.begin(), programs.end(), module.contract), programs.end());
+        };
+        if (module.contract->Is<ModuleKind::SOURCE_DECL>()) {
+            remove(externals->Get<ModuleKind::SOURCE_DECL>());
+        } else {
+            remove(externals->Get<ModuleKind::CACHE_DECL>());
         }
     }
 
@@ -790,16 +787,22 @@ public:
         } else {
             [[maybe_unused]] const auto &imd = newProg->GetImportInfo();
             ES2PANDA_ASSERT((imd.Kind() == ModuleKind::SOURCE_DECL) || (imd.Kind() == ModuleKind::CACHE_DECL));
-            ES2PANDA_ASSERT(!pointedProgram->IsDeclarationModule());
+            ES2PANDA_ASSERT(IsContract(newProg) && !IsContract(pointedProgram));
         }
     }
 
 private:
+    // An embedded or indexed declaration represents its binary provider.
+    static bool IsContract(const parser::Program *program)
+    {
+        return program->IsDeclarationModule() && !program->GetImportInfo().ReferencesABC();
+    }
+
     ImportPathManager *ipm_ {};
     ArenaMap<ArenaString, parser::Program *, CompareByLength> progsByResolvedPath_;
     struct Module final {
-        parser::Program *implProg {};
-        ArenaVector<parser::Program *> declProgs {};
+        parser::Program *implementation {};
+        parser::Program *contract {};
     };
     ArenaMap<ArenaString, Module, CompareByLength> modules_;
 };

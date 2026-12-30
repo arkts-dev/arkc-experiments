@@ -283,8 +283,6 @@ public:
 
     std::map<util::StringView, Variable *> GetNamedExports(parser::Program *program);
     static Variable *FindDefaultExport(parser::Program *program);
-    bool ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
-                                const ir::ImportDeclaration *import);
 
     void ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl);
     LocalScope *ResolvePropertyReference(ir::ClassProperty *prop, ClassScope *scope);

@@ -250,6 +250,13 @@ static Type *GetTypeFromVariableDeclaration(Checker *checker, varbinder::Variabl
                                                       : checker->Analyzer().CheckNode(node);
             break;
         }
+        case varbinder::DeclType::NAMESPACE: {
+            auto *decl = var->Declaration()->AsModuleNamespaceDecl();
+            auto *type = checker->Allocator()->New<ObjectType>(checker->Types(), checker->Allocator(), decl->Path(),
+                                                               decl->Path(), decl->Node(), ObjectFlags::CLASS);
+            type->SetVariable(var);
+            return var->SetTsType(type);
+        }
         case varbinder::DeclType::IMPORT:
             variableType = checker->Analyzer().CheckNode(var->Declaration()->Node());
             break;

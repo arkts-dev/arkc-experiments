@@ -213,10 +213,6 @@ void ImportExportDecls::VisitTSEnumDeclaration(ir::TSEnumDeclaration *enumDecl)
 void ImportExportDecls::VisitTSTypeAliasDeclaration(ir::TSTypeAliasDeclaration *typeAliasDecl)
 {
     fieldMap_.emplace(typeAliasDecl->Id()->Name(), typeAliasDecl);
-    if (ir::IsExported(typeAliasDecl) || ir::IsDefaultExported(typeAliasDecl)) {
-        auto *id = typeAliasDecl->Id()->AsIdentifier();
-        AddAlias(id->Name(), id, typeAliasDecl);
-    }
 }
 
 void ImportExportDecls::VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *interfaceDecl)
@@ -277,6 +273,13 @@ ir::VariableDeclaration *ImportExportDecls::CollectLocalExports(ir::ExportNamedD
 
 void ImportExportDecls::VisitImportDeclaration(ir::ImportDeclaration *importDecl)
 {
+    if (importDecl->IsModuleImport()) {
+        if (auto name = importDecl->SimpleModuleName(); !name.Empty()) {
+            imports_.emplace(name, importDecl);
+            fieldMap_.emplace(name, importDecl);
+        }
+        return;
+    }
     for (auto *spec : importDecl->Specifiers()) {
         if (auto *local = ir::ImportBinding(spec); local != nullptr) {
             imports_.emplace(local->Name(), spec);

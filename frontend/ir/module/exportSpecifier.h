@@ -34,6 +34,11 @@ public:
         AddModifiers(ModifierFlags::DEFAULT_EXPORT);
     }
 
+    Identifier *Local()
+    {
+        return local_;
+    }
+
     const Identifier *Local() const
     {
         return local_;

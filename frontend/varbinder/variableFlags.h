@@ -35,7 +35,7 @@ namespace ark::es2panda::varbinder {
     _(ANNOTATIONUSAGE, AnnotationUsage)      \
     /* TS */                                 \
     _(TYPE_ALIAS, TypeAliasDecl)             \
-    _(NAMESPACE, NameSpaceDecl)              \
+    _(NAMESPACE, ModuleNamespaceDecl)        \
     _(INTERFACE, InterfaceDecl)              \
     _(ENUM_LITERAL, EnumLiteralDecl)         \
     _(TYPE_PARAMETER, TypeParameterDecl)     \

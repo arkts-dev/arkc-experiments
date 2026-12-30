@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_SCOPES_DECLARATION_H
 #define ES2PANDA_COMPILER_SCOPES_DECLARATION_H
 
+#include "libarkbase/utils/span.h"
 #include "util/diagnosticEngine.h"
 #include "util/es2pandaMacros.h"
 #include "util/ustring.h"
@@ -25,7 +26,12 @@ namespace ark::es2panda::ir {
 class AstNode;
 }  // namespace ark::es2panda::ir
 
+namespace ark::es2panda::parser {
+class Program;
+}  // namespace ark::es2panda::parser
+
 namespace ark::es2panda::varbinder {
+class LocalVariable;
 class Scope;
 class LocalScope;
 
@@ -202,14 +208,49 @@ public:
     }
 };
 
-class NameSpaceDecl final : public Decl {
+// A qualified binding belongs to the importing scope. Its extra children
+// must never become exports of the module or namespace it selects.
+class ModuleNamespaceDecl final : public Decl {
 public:
-    explicit NameSpaceDecl(util::StringView name) : Decl(name) {}
+    using Children = Span<LocalVariable *const>;
+
+    ModuleNamespaceDecl(util::StringView name, ir::AstNode *origin, util::StringView path, parser::Program *target,
+                        Children children = {}, LocalVariable *ns = nullptr)
+        : Decl(name, origin), path_(path), target_(target), children_(children), namespace_(ns)
+    {
+        ES2PANDA_ASSERT(target == nullptr || ns == nullptr);
+    }
 
     DeclType Type() const override
     {
         return DeclType::NAMESPACE;
     }
+
+    util::StringView Path() const
+    {
+        return path_;
+    }
+
+    parser::Program *Target() const
+    {
+        return target_;
+    }
+
+    LocalVariable *Namespace() const
+    {
+        return namespace_;
+    }
+
+    Children ChildBindings() const
+    {
+        return children_;
+    }
+
+private:
+    util::StringView path_;
+    parser::Program *target_;
+    Children children_;
+    LocalVariable *namespace_;
 };
 
 class VarDecl final : public Decl {

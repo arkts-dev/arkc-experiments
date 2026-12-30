@@ -184,8 +184,7 @@ void Identifier::Dump(ir::SrcDumper *dumper) const
     }
 
     if (dumper->IsDeclgen()) {
-        dumper->GetDeclgen()->PushTask(
-            [dumper, name = std::string(name_)] { dumper->GetDeclgen()->DumpNode(dumper, name); });
+        dumper->GetDeclgen()->Reference(dumper, this);
     }
 }
 

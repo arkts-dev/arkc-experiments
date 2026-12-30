@@ -155,10 +155,6 @@ static bool ValidateBoundVariableAccess(checker::Checker *checker, varbinder::Lo
     if (node == nullptr || receiver == nullptr || receiver->GetDeclNode() == nullptr) {
         return false;
     }
-    auto const *receiverDeclaration = receiver->GetDeclNode();
-    if (receiverDeclaration->Parent() != nullptr && receiverDeclaration->Parent()->IsImportNamespaceSpecifier()) {
-        return true;
-    }
     // Accessor variables can be bound to the function or identifier inside a
     // method declaration. Find the class member that owns the access modifiers.
     auto const *owner = node->Parent();
@@ -231,35 +227,10 @@ static bool ValidateCallAccess(ir::CallExpression const *ast, ir::MemberExpressi
                                                                   checker::ObjectFlags::GLOBAL)) {
         return true;
     }
-    const auto *memberObjTypeDeclNode = memberObjType->GetDeclNode();
-    if (memberObjTypeDeclNode == nullptr) {
-        return false;
-    }
-    if (memberObjTypeDeclNode->Parent() != nullptr && memberObjTypeDeclNode->Parent()->IsImportNamespaceSpecifier()) {
-        return true;
-    }
+    // A module path can select a method declared in a different module.
+    // The chosen signature retains the owner which controls access.
     auto *signature = ast->Signature();
-    if (signature == nullptr) {
-        return false;
-    }
-    auto *ownerSign = signature->Owner();
-    if (ownerSign == nullptr) {
-        return false;
-    }
-    auto *ownerSignDeclNode = ownerSign->GetDeclNode();
-    if (ownerSignDeclNode == nullptr) {
-        return false;
-    }
-    if (!ownerSignDeclNode->IsClassDefinition() && !ownerSignDeclNode->IsTSInterfaceDeclaration()) {
-        return false;
-    }
-    bool ret = false;
-    if (memberObjTypeDeclNode->IsClassDefinition()) {
-        ret = ValidateMethodAccessForClass(ast, ownerSignDeclNode, signature);
-    } else if (memberObjTypeDeclNode->IsTSInterfaceDeclaration()) {
-        ret = ValidateMethodAccessForTSInterface(ast, ownerSignDeclNode, signature);
-    }
-    return ret;
+    return memberObjType->GetDeclNode() != nullptr && signature != nullptr && ValidateSignatureAccess(ast, signature);
 }
 
 [[nodiscard]] CheckResult ModifierAccessValid::operator()(checker::Checker *checker, ir::AstNode const *ast)

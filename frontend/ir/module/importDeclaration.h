@@ -53,7 +53,7 @@ private:
 
 Identifier *ImportBinding(AstNode *specifier);
 
-enum class ImportKinds { ALL, TYPES };
+enum class ImportKinds { ALL, TYPES, MODULE };
 using ExportKinds = ImportKinds;
 
 class ImportDeclaration final : public Statement {
@@ -100,6 +100,13 @@ public:
     {
         v->Accept(this);
     }
+
+    bool IsModuleImport() const
+    {
+        return importKinds_ == ImportKinds::MODULE;
+    }
+
+    util::StringView SimpleModuleName() const;
 
     bool IsTypeKind() const
     {

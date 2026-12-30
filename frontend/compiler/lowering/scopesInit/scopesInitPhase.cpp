@@ -125,11 +125,50 @@ void ScopesInitPhase::VisitBlockStatement(ir::BlockStatement *blockStmt)
     HandleBlockStmt(blockStmt, GetScope());
 }
 
+static varbinder::LocalVariable *ModuleAlias(varbinder::Binder *binder, util::StringView name, ir::AstNode *origin,
+                                             parser::Program *target)
+{
+    auto *decl = binder->Allocator()->New<varbinder::ModuleNamespaceDecl>(name, origin, target->ModuleName(), target);
+    auto flags = varbinder::VariableFlags::READONLY | varbinder::VariableFlags::NAMESPACE;
+    auto *binding = binder->Allocator()->New<varbinder::LocalVariable>(decl, flags);
+    binding->SetScope(binder->GetScope());
+    return binding;
+}
+
+static varbinder::Variable *InstallModuleAlias(varbinder::Binder *binder, util::StringView name, ir::AstNode *origin,
+                                               parser::Program *target)
+{
+    if (auto *existing = binder->GetScope()->FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS)) {
+        // Qualified imports are checked together when all paths are known.
+        auto *decl = existing->Declaration();
+        if (origin->IsImportNamespaceSpecifier() &&
+            (!decl->IsModuleNamespaceDecl() || decl->AsModuleNamespaceDecl()->Target() != target)) {
+            binder->ThrowRedeclaration(origin->AsImportNamespaceSpecifier()->Local()->Start(), name,
+                                       varbinder::DeclType::NAMESPACE);
+        }
+        return existing;
+    }
+    auto *binding = ModuleAlias(binder, name, origin, target);
+    binder->GetScope()->InsertBinding(name, binding);
+    return binding;
+}
+
 void ScopesInitPhase::VisitImportDeclaration(ir::ImportDeclaration *import)
 {
-    if (import->IsValid()) {
-        Iterate(import);
+    if (!import->IsValid()) {
+        return;
     }
+    // A one-component module import is also a local exportable name.
+    // Install it before following re-exports, including across cycles.
+    if (import->IsModuleImport()) {
+        if (auto name = import->SimpleModuleName(); !name.Empty()) {
+            if (auto *target = Binder()->GetExternalProgram(import)) {
+                InstallModuleAlias(Binder(), name, import, target);
+            }
+        }
+        return;
+    }
+    Iterate(import);
 }
 
 varbinder::FunctionParamScope *ScopesInitPhase::HandleFunctionSig(ir::TSTypeParameterDeclaration *typeParams,
@@ -578,17 +617,15 @@ void ScopesInitPhase::VisitClassStaticBlock(ir::ClassStaticBlock *staticBlock)
     func->Id()->SetVariable(var);
 }
 
-void ScopesInitPhase::VisitImportNamespaceSpecifier(ir::ImportNamespaceSpecifier *importSpec)
+void ScopesInitPhase::VisitImportNamespaceSpecifier(ir::ImportNamespaceSpecifier *spec)
 {
-    if (importSpec->Local()->Name().Empty()) {
+    auto *local = spec->Local();
+    if (local->Name().Empty() || local->Variable() != nullptr) {
         return;
     }
-    AddOrGetDecl<varbinder::ImportDecl>(Binder(), importSpec->Local()->Name(), importSpec, importSpec->Start(),
-                                        importSpec->Local()->Name(), importSpec);
-    auto var = Binder()->GetScope()->FindLocal(importSpec->Local()->Name(), varbinder::ResolveBindingOptions::BINDINGS);
-    importSpec->Local()->SetVariable(var);
-    var->AddFlag(varbinder::VariableFlags::NAMESPACE);
-    Iterate(importSpec);
+    if (auto *target = Binder()->GetExternalProgram(spec->Parent()->AsImportDeclaration())) {
+        local->SetVariable(InstallModuleAlias(Binder(), local->Name(), spec, target));
+    }
 }
 
 void ScopesInitPhase::VisitImportSpecifier(ir::ImportSpecifier *importSpec)
@@ -721,11 +758,9 @@ void ScopesInitPhase::VisitReExportDeclaration(ir::ReExportDeclaration *reExport
         if (id->Name().Empty() || id->Variable() != nullptr) {
             continue;
         }
-        auto *decl = Allocator()->New<varbinder::ImportDecl>(id->Name(), spec);
-        auto flags = varbinder::VariableFlags::READONLY | varbinder::VariableFlags::NAMESPACE;
-        auto *binding = Allocator()->New<varbinder::LocalVariable>(decl, flags);
-        binding->SetScope(Binder()->GetScope());
-        id->SetVariable(binding);
+        if (auto *target = Binder()->GetExternalProgram(edge)) {
+            id->SetVariable(ModuleAlias(Binder(), id->Name(), spec, target));
+        }
     }
 }
 

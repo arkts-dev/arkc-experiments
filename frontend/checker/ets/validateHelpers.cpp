@@ -80,8 +80,8 @@ static bool IsStaticInvoke(ir::MemberExpression *const expr)
         }
     }
 
-    return (ident != nullptr &&
-            (ident->Variable()->Declaration()->IsClassDecl() || ident->Variable()->Declaration()->IsImportDecl()));
+    return (ident != nullptr && (ident->Variable()->Declaration()->IsClassDecl() ||
+                                 ident->Variable()->Declaration()->IsModuleNamespaceDecl()));
 }
 
 void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type *const type)
@@ -123,8 +123,7 @@ void Checker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type
     }
 
     ES2PANDA_ASSERT(ident->Variable() != nullptr);
-    if (ident->Variable()->Declaration()->Node() != nullptr &&
-        ident->Variable()->Declaration()->Node()->IsImportNamespaceSpecifier()) {
+    if (ident->Variable()->Declaration()->IsModuleNamespaceDecl()) {
         std::ignore = TypeError(ident, diagnostic::NAMESPACE_NOT_CALLABLE, {ident->ToString()}, ident->Start());
     }
     if (type->IsMethodType()) {

@@ -14,7 +14,7 @@
  */
 
 import * as b from "./imported_module_1.ets"
-import /* @@ label */* as b from "./imported_module_2.ets"
+import * as /* @@ label */b from "./imported_module_2.ets"
 
 function main() : void {}
 

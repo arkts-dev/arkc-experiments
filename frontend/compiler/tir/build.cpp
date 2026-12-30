@@ -1819,8 +1819,7 @@ static bool IsStaticQualifier(ir::Expression const *expr)
         }
     }
     auto const *decl = binding != nullptr ? binding->Declaration() : nullptr;
-    return decl != nullptr && (decl->IsClassDecl() || decl->IsTypeAliasDecl() || decl->IsNameSpaceDecl() ||
-                               (decl->Node() != nullptr && decl->Node()->IsImportNamespaceSpecifier()));
+    return decl != nullptr && (decl->IsClassDecl() || decl->IsTypeAliasDecl() || decl->IsModuleNamespaceDecl());
 }
 
 static tir::Value const *BuildUnionCall(BodyBuilder const &body, ir::CallExpression const *call,

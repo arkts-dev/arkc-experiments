@@ -37,6 +37,11 @@ public:
     bool Collect(const ArkTsConfig &config, const std::vector<std::string> &files, std::string_view inputPath = {},
                  std::string_view input = {});
     const Module *Find(std::string_view name) const;
+    bool HasImplementation(std::string_view name) const
+    {
+        return implementations_.find(name) != implementations_.end();
+    }
+
     const Module *ModuleForFile(std::string_view path) const;
     bool IsPart(std::string_view path) const;
     std::vector<std::string> Implementations() const;

@@ -553,8 +553,9 @@ private:
     static int NFTWCallBack(const char *fpath, const struct stat * /*unused*/, int tflag, struct FTW * /*unused*/);
 #endif
     ir::AstNode *ParseModuleRequest();
-    ir::ImportDeclaration *ParseImportFrom(ArenaVector<ir::AstNode *> &&specifiers, lexer::SourcePosition start,
-                                           ir::ImportKinds kind);
+    ir::ImportDeclaration *ParseImportClause();
+    ir::ImportDeclaration *ParseImportRequest(ArenaVector<ir::AstNode *> &&specifiers, lexer::SourcePosition start,
+                                              ir::ImportKinds kind);
     ArenaVector<ir::Statement *> ParseTopLevelDeclaration();
     bool ParseDefaultExportAlias(ExportSpecifiers &result);
     bool ParseExportSpecifier(ExportSpecifiers &result);

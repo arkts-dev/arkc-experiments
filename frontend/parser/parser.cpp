@@ -912,7 +912,7 @@ ir::Statement *Parser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierF
         SkipInvalidImport();
         return AllocBrokenStatement(startLoc);
     }
-    auto *source = ParseImportFrom(std::move(specifiers), startLoc, ir::ImportKinds::ALL);
+    auto *source = ParseImportRequest(std::move(specifiers), startLoc, ir::ImportKinds::ALL);
     auto *reExport = AllocNode<ir::ReExportDeclaration>(source);
     reExport->AddModifiers(modifiers);
     reExport->SetRange(source->Range());
@@ -944,15 +944,16 @@ ir::AstNode *Parser::ParseModuleRequest()
     return request;
 }
 
-ir::ImportDeclaration *Parser::ParseImportFrom(ArenaVector<ir::AstNode *> &&specifiers, lexer::SourcePosition start,
-                                               ir::ImportKinds kind)
+ir::ImportDeclaration *Parser::ParseImportRequest(ArenaVector<ir::AstNode *> &&specifiers, lexer::SourcePosition start,
+                                                  ir::ImportKinds kind)
 {
-    const bool hasFrom = Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_FROM);
-    if (!hasFrom) {
+    const bool hasRequest =
+        kind == ir::ImportKinds::MODULE || Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_FROM);
+    if (!hasRequest) {
         LogError(diagnostic::EXPECTED_TOKEN, {"from"});
     }
     auto loc = Lexer()->GetToken().Loc();
-    auto *source = hasFrom ? ParseModuleRequest() : nullptr;
+    auto *source = hasRequest ? ParseModuleRequest() : nullptr;
     if (source == nullptr) {
         auto *error = AllocNode<ir::StringLiteral>(ERROR_LITERAL);
         error->SetRange(loc);
@@ -969,6 +970,12 @@ ir::ImportDeclaration *Parser::ParseImportFrom(ArenaVector<ir::AstNode *> &&spec
         LogError(diagnostic::UNSUPPORTED_IMPORT_ASSERTION);
         return importDeclaration;
     }
+    if (kind == ir::ImportKinds::MODULE && !Lexer()->GetToken().NewLine() &&
+        Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_AS) {
+        LogUnexpectedToken(Lexer()->GetToken());
+        SkipInvalidImport();
+        return importDeclaration;
+    }
     ConsumeSemicolon(importDeclaration);
     return importDeclaration;
 }
@@ -981,16 +988,24 @@ ir::ImportDeclaration *Parser::BuildImportDeclaration(ir::ImportKinds importKind
     return AllocNode<ir::ImportDeclaration>(source, target, std::move(specifiers), importKind);
 }
 
+ir::ImportDeclaration *Parser::ParseImportClause()
+{
+    auto start = Lexer()->GetToken().Start();
+    Lexer()->NextToken();  // import
+    ArenaVector<ir::AstNode *> specifiers(Allocator()->Adapter());
+    if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_MODULE)) {
+        return ParseImportRequest(std::move(specifiers), start, ir::ImportKinds::MODULE);
+    }
+    auto kind = TryEatTypeKeyword() ? ir::ImportKinds::TYPES : ir::ImportKinds::ALL;
+    ParseImportSpecifiers(&specifiers, kind);
+    return specifiers.empty() ? nullptr : ParseImportRequest(std::move(specifiers), start, kind);
+}
+
 void Parser::ParseImportDeclarations(ArenaVector<ir::Statement *> &statements)
 {
     while (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_IMPORT) {
-        auto start = Lexer()->GetToken().Start();
-        Lexer()->NextToken();  // eat import
-        const auto kind = TryEatTypeKeyword() ? ir::ImportKinds::TYPES : ir::ImportKinds::ALL;
-        ArenaVector<ir::AstNode *> specifiers(Allocator()->Adapter());
-        ParseImportSpecifiers(&specifiers, kind);
-        if (!specifiers.empty()) {
-            statements.push_back(ParseImportFrom(std::move(specifiers), start, kind));
+        if (auto *import = ParseImportClause()) {
+            statements.push_back(import);
         }
     }
 }
@@ -1716,17 +1731,9 @@ ir::Statement *Parser::ParseImportDeclaration([[maybe_unused]] StatementParsingF
         return ParseExpressionStatement();
     }
 
-    lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
-    Lexer()->NextToken();  // eat import
-
-    ArenaVector<ir::AstNode *> specifiers(Allocator()->Adapter());
-
-    ParseImportSpecifiers(&specifiers, ir::ImportKinds::ALL);
-    if (specifiers.empty()) {
-        return AllocBrokenStatement(startLoc);
-    }
-    auto *importDeclaration = ParseImportFrom(std::move(specifiers), startLoc, ir::ImportKinds::ALL);
-    return isError ? AllocBrokenStatement(startLoc) : importDeclaration;
+    auto start = Lexer()->GetToken().Start();
+    auto *decl = ParseImportClause();
+    return isError || decl == nullptr ? AllocBrokenStatement(start) : decl;
 }
 
 ir::Statement *Parser::ParseExportDeclaration([[maybe_unused]] StatementParsingFlags flags)

@@ -19,7 +19,6 @@
 #include "checker/ets/typeRelationContext.h"
 #include "checker/flowState.h"
 #include "checker/iteration.h"
-#include "checker/objectMembers.h"
 #include "checker/semanticAnalyzerHelpers.h"
 #include "checker/signatureRelations.h"
 #include "checker/typeCreation.h"
@@ -56,7 +55,6 @@
 #include "ir/ets/functionType.h"
 #include "ir/ets/newClassInstanceExpression.h"
 #include "ir/ets/parameterExpression.h"
-#include "ir/module/importDeclaration.h"
 #include "ir/ets/typeReference.h"
 #include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
@@ -80,7 +78,6 @@
 #include "ir/ts/tsTypeParameter.h"
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "ir/typeNode.h"
-#include "parser/program/program.h"
 #include "util/es2pandaMacros.h"
 #include "util/helpers.h"
 
@@ -90,7 +87,7 @@
 
 namespace ark::es2panda::checker {
 
-static Type *ResolveReferencedType(Checker *checker, varbinder::LocalVariable *refVar, const ir::Expression *name);
+static Type *ResolveReferencedType(Checker *checker, varbinder::LocalVariable *refVar, const ir::Identifier *name);
 static std::pair<varbinder::Variable *, const ObjectType *> FindVariableInClassOrEnclosing(Checker *checker,
                                                                                            const util::StringView name,
                                                                                            const ObjectType *classType)
@@ -839,15 +836,16 @@ Type *Checker::GetReferencedTypeBase(ir::Identifier *name)
     return name->SetTsType(ResolveReferencedType(this, var->AsLocalVariable(), name));
 }
 
-static Type *ResolveReferencedType(Checker *checker, varbinder::LocalVariable *refVar, const ir::Expression *name)
+static Type *ResolveReferencedType(Checker *checker, varbinder::LocalVariable *refVar, const ir::Identifier *name)
 {
+    if (refVar->Declaration()->IsModuleNamespaceDecl()) {
+        checker->LogError(diagnostic::NAMESPACE_AS_TYPE, {name->Name()}, name->Start());
+        return checker->GlobalTypeError();
+    }
     switch (refVar->Declaration()->Node()->Type()) {
         case ir::AstNodeType::TS_INTERFACE_DECLARATION:
             return checker->GetTypeFromInterfaceReference(refVar);
         case ir::AstNodeType::TS_ENUM_DECLARATION:
-            return checker->GlobalTypeError();
-        case ir::AstNodeType::IMPORT_NAMESPACE_SPECIFIER:
-            checker->LogError(diagnostic::NAMESPACE_AS_TYPE, {refVar->Name()}, name->Start());
             return checker->GlobalTypeError();
         case ir::AstNodeType::CLASS_DECLARATION:
         case ir::AstNodeType::STRUCT_DECLARATION:
@@ -1440,31 +1438,6 @@ void Checker::ModifyPreferredType(ir::ArrayExpression *const arrayExpr, Type *co
             ModifyPreferredType(element->AsArrayExpression(), nullptr);
         }
     }
-}
-
-Type *Checker::GetImportNamespaceType(ir::ImportDeclaration *importDecl, ir::Identifier *ident)
-{
-    auto *program = Binder()->GetExternalProgram(importDecl);
-    if (program == nullptr) {
-        return GlobalTypeError();
-    }
-    auto name = program->ModuleName();
-    auto *type = Allocator()->New<ObjectType>(Types(), Allocator(), name, name, ident, ObjectFlags::CLASS);
-    type->SetSuperType(GlobalObjectType());
-    if (auto *binding = ident->Variable()) {
-        binding->SetTsType(type);
-    }
-    for (auto [exported, variable] : Binder()->GetNamedExports(program)) {
-        auto *node = variable->Declaration()->Node();
-        auto kind = PropertyType::STATIC_DECL;
-        if (node->IsMethodDefinition()) {
-            kind = PropertyType::STATIC_METHOD;
-        } else if (node->IsClassProperty()) {
-            kind = PropertyType::STATIC_FIELD;
-        }
-        ObjectMemberQuery(this).Insert(type, kind, variable->AsLocalVariable(), exported);
-    }
-    return type;
 }
 
 using Variance = TypeParameter::Variance;

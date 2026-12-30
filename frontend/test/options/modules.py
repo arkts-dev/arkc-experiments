@@ -259,6 +259,423 @@ with tempfile.TemporaryDirectory(dir=work) as directory:
             assert str(lib) in errors and str(other) in errors, errors
 
 
+# A module path grants only the explicitly imported modules. Its prefixes
+# can also name real modules without changing what their aliases expose.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    entry, app = root / "entry.ets", root / "app.abc"
+    cfg = root / "arktsconfig.json"
+    files = {"entry.ets": "", "parent.ets": """module graphics
+export function version(): int { return 73 }
+""", "child.ets": """module graphics.geometry
+export class Point { value: int = 17 }
+export type Id<T> = T
+export function point(): Point { return new Point() }
+""", "others.ets": """module graphics.colors
+export class Red { value: int = 9 }
+""", "extra.ets": """module graphics.geometry.transforms
+export function amount(): int { return 3 }
+""", "facade.ets": """module facade
+export * as G from graphics
+"""}
+    for path, text in files.items():
+        (root / path).write_text(text)
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": list(files)}))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}"]
+    for file in ("parent", "child", "others", "extra", "facade"):
+        run(*args, root / (file + ".ets"), f"--output={root / (file + '.abc')}")
+    libs = [root / (file + ".abc") for file in ("child", "parent", "others", "extra", "facade")]
+    consume = [*args, entry, f"--output={app}"]
+    child, parent = "import module graphics.geometry", "import module graphics"
+    alias = "import * as G from graphics"
+    extra = "import module graphics.geometry.transforms"
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, "extra.ets"]}))
+    entry.write_text("module app\n" + extra +
+                     "\nfunction main(): void { console.log(graphics.geometry.transforms.amount()) }")
+    run(*consume)
+    execute(app, root / "extra.abc", expected="3")
+    for missing in (parent, child):
+        entry.write_text("module app\n" + extra + "\n" + missing)
+        run(*consume, error="ESE0360")
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": list(files)}))
+
+    body = """export function f(): int { return 23 }
+function main(): void {
+    let v: graphics.geometry.Id<graphics.geometry.Point> = graphics.geometry.point()
+    let x: std.core.Int = std.core.Int.toInt(v.value)
+    console.log(x, new graphics.colors.Red().value, graphics.geometry.transforms.amount(), app.f())
+}
+"""
+    for order in ([child, 'import module "./child"', "import module graphics.colors",
+                   "import module graphics.geometry.transforms"],
+                  ["import module graphics.geometry.transforms", "import module graphics.colors", child]):
+        entry.write_text("module app\n" + "\n".join(order) + "\n" + body)
+        run(*consume)
+        execute(app, *libs, expected="17 9 3 23")
+
+    expr = "console.log(graphics.version(), G.version(), new graphics.geometry.Point().value)"
+    for order in ([parent, child, alias], [child, alias, parent], [alias, child, "import * as graphics from graphics"],
+                  [child, parent, "import * as graphics from graphics", alias, alias],
+                  [child, parent, "import { G } from facade"]):
+        entry.write_text("module app\n" + "\n".join(order) + "\nfunction main(): void { " + expr + " }\n")
+        run(*consume)
+        execute(app, *libs, expected="73 73 17")
+
+    # Simple imports and structural prefixes share the module scope with
+    # every source declaration, even if neither name is used.
+    for binding in (child, parent, "import * as graphics from graphics"):
+        for local in ("class graphics {}", "function graphics(): int { return 1 }",
+                      "let graphics: int = 0", "namespace graphics {}"):
+            entry.write_text(f"module app\n{binding}\n{local}\n")
+            errors = run(*consume, error="ESE0369: Identifier 'graphics' has already been declared.")
+            assert errors.count("error E") == 1, errors
+        (root / "facade.ets").write_text(f"module facade\n{binding}\n")
+        for request in ("import { graphics }", "export { graphics }", "export { graphics as G }"):
+            entry.write_text(f"module app\n{request} from facade\n")
+            errors = run(*consume, error="ESE0355")
+            assert errors.count("error E") == 1, errors
+        entry.write_text("module app\nimport { graphics } from facade\ngraphics.version()")
+        errors = run(*consume, error="ESE0355")
+        assert errors.count("error E") == 1, errors
+    (root / "facade.ets").write_text("module facade\nclass Record {}\nexport { Record as R }")
+    entry.write_text("module app\nexport { Record } from facade")
+    run(*consume, error="ESE0356")
+    # A default alias has no named export unless one is written.
+    (root / "facade.ets").write_text("""module facade
+export class A { value: int = 7 }
+export default type D = A
+export type Named = A
+""")
+    run(*args, root / "facade.ets", f"--output={root / 'facade.abc'}")
+    entry.write_text("""module app
+import D from facade
+import module facade
+function main(): void {
+    let v: D = new facade.Named()
+    console.log(v.value, new D().value)
+}
+""")
+    run(*consume)
+    execute(app, root / "facade.abc", expected="7 7")
+    for clause in ("import { D }", "export { D as Named }"):
+        entry.write_text(f"module app\n{clause} from facade")
+        run(*consume, error="ESE0353")
+    for binding in ("import module facade", "import * as facade from facade"):
+        entry.write_text(f"module app\n{binding}\nlet v: facade.D")
+        run(*consume, error="ESE0070")
+
+    other = "import * as graphics from graphics.colors"
+    for order in ([child, other], [other, child]):
+        entry.write_text("module app\n" + "\n".join(order))
+        run(*consume, error="ESE0369")
+    entry.write_text("module app\nimport module graphics.geometry as G\n")
+    errors = run(*consume, error="ESY0227")
+    assert errors.count("error ") == 1, errors
+
+    for binding in (parent, "import * as graphics from graphics"):
+        for publish in ("export { graphics as default }", "export default graphics"):
+            (root / "facade.ets").write_text(f"module facade\n{binding}\n{child}\n{publish}")
+            run(*args, root / "facade.ets", f"--output={root / 'facade.abc'}")
+            entry.write_text("module app\nimport G from facade\nfunction main(): void { console.log(G.version()) }")
+            run(*consume)
+            execute(app, *libs, expected="73")
+            entry.write_text("module app\nimport G from facade\nlet v: G.geometry.Point")
+            run(*consume, error="ESE0070")
+
+    # A dotted path may begin with a structural prefix. It has no members
+    # except the child bindings, no value, and no initializer of its own.
+    for imports, statement, reason in [
+        ([alias, parent, child], "let v: G.geometry.Point = new graphics.geometry.Point()", "ESE0070"),
+        ([child], "console.log(graphics.version())", "ESE0087"),
+        ([child, parent], "let v: graphics.colors.Red = new graphics.colors.Red()", "ESE0070"),
+        ([child], "let v = graphics", "ESE395839"),
+        ([child], "let v = graphics.geometry", "ESE43831"),
+        ([child], "let v: graphics = 1", "ESE0158"),
+        ([child], "let v: graphics.geometry = 1", "ESE0158"),
+        ([child], "graphics()", "ESE0295"),
+        ([child], "graphics.geometry()", "ESE0295"),
+        ([child], "console.log(graphics.geometry.toString())", "ESE0087")
+    ]:
+        entry.write_text("module app\n" + "\n".join(imports) + "\nfunction main(): void { " + statement + " }\n")
+        errors = run(*consume, error=reason)
+        assert errors.count("error E") == 1, errors
+    entry.write_text("module app\nimport module graphics.geometry\nexport { graphics }\n")
+    run(*consume, error="ESE293854")
+    entry.write_text("module app\nfunction hidden(): int { return 7 }\nfunction main(): void { app.hidden() }")
+    run(*consume, error="ESE0087")
+    (root / "plain.ets").write_text("export function f():int { return 7 }")
+    entry.write_text('module app\nimport module "./plain"\n')
+    run(*consume, error="ESE1024131")
+    entry.write_text("module app\nimport module graphics.geometry\n")
+    phase = "plugins-after-parse"
+    dump = run(*consume, "--exit-after-phase", phase, "--dump-ets-src-after-phases", phase)
+    assert "import module graphics.geometry;" in dump, dump
+
+    # A path through an exported namespace sees that namespace's own
+    # members too. An alias of the parent does not acquire the new child.
+    (root / "parent.ets").write_text("""module graphics
+export namespace geometry {
+    export class Owned { x: int = 7 }
+    export type Count = int
+    class Hidden {}
+    function internal(): int { return 31 }
+    export function f(): int { return 3 }
+}
+""")
+    run(*args, root / "parent.ets", f"--output={root / 'parent.abc'}")
+    imports = "module app\nimport module graphics.geometry.transforms\nimport module graphics\n" + alias + "\n"
+    entry.write_text(imports + """function main(): void {
+    let v: graphics.geometry.Owned = new G.geometry.Owned()
+    let x: graphics.geometry.Count = graphics.geometry.transforms.amount()
+    console.log(v.x, x, graphics.geometry.f())
+}
+""")
+    run(*consume)
+    execute(app, root / "parent.abc", root / "extra.abc", expected="7 3 3")
+    entry.write_text(imports + "function main(): void { G.geometry.transforms.amount() }")
+    run(*consume, error="ESE0087")
+
+    for use in ("let x: graphics.geometry.Hidden", "graphics.geometry.internal()"):
+        entry.write_text(imports + "function main(): void { " + use + " }")
+        run(*consume, error="ESE0206")
+
+    # Successive genuine namespaces can both contribute to a path.
+    (root / "parent.ets").write_text("""module graphics
+export namespace geometry {
+    export namespace sub { export class Owned { value: int = 13 } }
+}
+""")
+    (root / "extra.ets").write_text(files["extra.ets"].replace("geometry.", "geometry.sub."))
+    for name in ("parent", "extra"):
+        run(*args, root / f"{name}.ets", f"--output={root / (name + '.abc')}")
+    entry.write_text("""module app
+import module graphics
+import module graphics.geometry.sub.transforms
+function main(): void {
+    let v = new graphics.geometry.sub.Owned()
+    console.log(v.value, graphics.geometry.sub.transforms.amount())
+}
+""")
+    run(*consume)
+    execute(app, root / "parent.abc", root / "extra.abc", expected="13 3")
+    (root / "extra.ets").write_text(files["extra.ets"])
+    run(*args, root / "extra.ets", f"--output={root / 'extra.abc'}")
+
+    for member in ("export namespace geometry {}", "namespace geometry {}"):
+        (root / "parent.ets").write_text("module graphics\n" + member + "\n")
+        for bindings in ("import * as C from graphics.geometry\n" + alias, child + "\n" + parent):
+            entry.write_text("module app\n" + bindings + "\n")
+            errors = run(*consume, error="ESE0369: Identifier 'graphics.geometry' has already been declared.")
+            assert errors.count("error E") == 1, errors
+    (root / "parent.ets").write_text("module graphics\nexport function geometry(): int { return 1 }")
+    for order in ([child, parent], [parent, child]):
+        entry.write_text("module app\n" + "\n".join(order) + "\n")
+        run(*consume, error="ESE0369: Identifier 'graphics.geometry' has already been declared.")
+    (root / "parent.ets").write_text("module graphics\nexport * as geometry from graphics.geometry")
+    run(*args, root / "parent.ets", f"--output={root / 'parent.abc'}")
+    entry.write_text(imports + child + """
+function main(): void {
+    let v: G.geometry.Point = graphics.geometry.point()
+    console.log(v.value, graphics.geometry.transforms.amount())
+}
+""")
+    run(*consume)
+    execute(app, root / "parent.abc", root / "child.abc", root / "extra.abc", expected="17 3")
+    entry.write_text(imports + child + "\nfunction main(): void { G.geometry.transforms.amount() }")
+    run(*consume, error="ESE0087")
+    (root / "parent.ets").write_text("module graphics\nexport * as geometry from graphics.colors")
+    entry.write_text(imports)
+    run(*consume, error="ESE0369: Identifier 'graphics.geometry' has already been declared.")
+
+
+
+# Publish one module and a type from a different, qualified import. A
+# consumer must not get extra children through the public module alias.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    entry, app = root / "app.ets", root / "app.abc"
+    cfg = root / "config.json"
+    entry.write_text("module app\n")
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}"]
+    sources = {
+        "graphics": "module graphics\nexport function version(): int { return 73 }",
+        "graphics.geometry": """module graphics.geometry
+export class Point { value: int = 17 }
+export function make(): Point { return new Point() }
+""",
+        "graphics.colors": "module graphics.colors\nexport function privateHelper(): int { return 1 }",
+        "leaf": """module leaf
+import module graphics
+import module graphics.geometry
+export function create(): graphics.geometry.Point {
+    graphics.version()
+    return graphics.geometry.make()
+}
+""",
+        "api": """module api
+import module graphics.geometry
+import module graphics.colors
+import module graphics
+export { graphics, graphics as Forwarded }
+export function make(): graphics.geometry.Point {
+    graphics.colors.privateHelper()
+    return graphics.geometry.make()
+}
+"""
+    }
+    for name in sources:
+        (root / f"{name}.ets").write_text(sources[name])
+    source_names = [f"{name}.ets" for name in sources]
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name, *source_names]}))
+    for name in sources:
+        run(*args, root / f"{name}.ets", f"--output={root / (name + '.abc')}", "--emit-declaration",
+            f"--declaration-output={root / (name + '.etsd')}", "--generate-decl:enabled",
+            f"--generate-decl:path={root / (name + '.d.ets')}")
+    header = (root / "api.d.ets").read_text()
+    assert "import module graphics.geometry;" in header and "import module graphics;" in header, header
+    assert "graphics.colors" not in header, header
+    assert "export { graphics, graphics as Forwarded }" in header, header
+    header = (root / "leaf.d.ets").read_text()
+    assert "import module graphics.geometry;" in header and "import module graphics;" not in header, header
+    libs = [root / f"{name}.abc" for name in sources]
+    imports = """module app
+import module api
+import module graphics.geometry
+import { graphics as G } from api
+"""
+    main = """function main(): void {
+    let v: graphics.geometry.Point = api.make()
+    console.log(v.value, api.graphics.version(), G.version(), api.Forwarded.version())
+}
+"""
+
+    def configure(mode, public):
+        project = {"extends": str(base_config), "files": [entry.name]}
+        if mode == "source":
+            project["files"].extend(source_names)
+        elif mode == "plain":
+            project["files"].extend(f"{name}.d.ets" for name in public)
+        else:
+            deps = {name: {"path": str(root / f"{name}.abc")} for name in public}
+            if mode == "index":
+                for name in deps:
+                    deps[name]["declarations"] = str(root / f"{name}.etsd")
+            project["compilerOptions"] = {"dependencies": deps}
+        cfg.write_text(json.dumps(project))
+
+    for mode in ("source", "plain", "embedded", "index"):
+        if mode == "plain":
+            for name in source_names:
+                (root / name).unlink()
+        if mode == "embedded":
+            for name in sources:
+                (root / f"{name}.d.ets").unlink()
+        configure(mode, ("graphics", "graphics.geometry", "api"))
+        entry.write_text(imports + main)
+        run(*args, entry, f"--output={app}")
+        execute(app, *libs, expected="17 73 73 73")
+        for path in ("G.geometry", "api.graphics.geometry", "api.Forwarded.colors"):
+            entry.write_text(imports + f"function main(): void {{ let x: {path}.Point = api.make() }}")
+            run(*args, entry, f"--output={app}", error="ESE0070")
+
+        # A parent used only in the implementation is absent even when
+        # its name is a prefix of a public type in the signature.
+        configure(mode, ("graphics.geometry", "leaf"))
+        entry.write_text("""module app
+import module leaf
+import module graphics.geometry
+function main(): void {
+    let v: graphics.geometry.Point = leaf.create()
+    console.log(v.value)
+}
+""")
+        run(*args, entry, f"--output={app}")
+        execute(app, *libs, expected="17")
+
+
+# Namespace ownership survives declaration emission. An unused provider
+# in the search index does not claim a name in the consumer's composition.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    entry = root / "client.ets"
+    cfg = root / "config.json"
+    modules = {
+        "graphics": """module graphics
+namespace geometry { namespace vectors { export class Hidden {} } }
+export function f(): int { return 1 }
+""",
+        "graphics.geometry": "module graphics.geometry\nexport function g(): int { return 2 }",
+        "graphics.geometry.vectors": "module graphics.geometry.vectors\nexport function h(): int { return 3 }",
+    }
+    options = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}"]
+    for name, text in modules.items():
+        src = root / f"{name}.ets"
+        src.write_text(text)
+        cfg.write_text(json.dumps({"extends": str(base_config), "files": [src.name]}))
+        run(*options, src, f"--output={root / (name + '.abc')}", "--emit-declaration",
+            f"--declaration-output={root / (name + '.etsd')}", "--generate-decl:enabled",
+            f"--generate-decl:path={root / (name + '.d.ets')}")
+    assert "namespace vectors" in (root / "graphics.d.ets").read_text()
+    for mode in ("source", "plain", "embedded", "index"):
+        project = {"extends": str(base_config), "files": [entry.name]}
+        if mode == "plain":
+            for name in modules:
+                (root / f"{name}.ets").unlink()
+        if mode == "embedded":
+            for name in modules:
+                (root / f"{name}.d.ets").unlink()
+        if mode in ("source", "plain"):
+            suffix = ".ets" if mode == "source" else ".d.ets"
+            project["files"].extend(name + suffix for name in modules)
+        else:
+            deps = {name: {"path": str(root / f"{name}.abc")} for name in modules}
+            if mode == "index":
+                for name in deps:
+                    deps[name]["declarations"] = str(root / f"{name}.etsd")
+            project["compilerOptions"] = {"dependencies": deps}
+        cfg.write_text(json.dumps(project))
+        app = root / "app.abc"
+        parent = "import * as G from graphics"
+        main = "function main(): void { console.log(G.f()) }"
+        entry.write_text(f"module app\n{parent}\n{main}")
+        run(*options, entry, f"--output={app}")
+        execute(app, root / "graphics.abc", expected="1")
+        for child in ("graphics.geometry", "graphics.geometry.vectors"):
+            alias = f"import * as V from {child}"
+            for order in ([parent, alias], [alias, parent]):
+                entry.write_text("module app\n" + "\n".join(order) + "\n" + main)
+                errors = run(*options, entry, f"--output={app}",
+                             error=f"ESE0369: Identifier '{child}' has already been declared.")
+                assert errors.count("error E") == 1, errors
+
+
+# Relative locators can reach files outside the source index. A second
+# declaration root cannot extend a module, even with disjoint exports.
+with tempfile.TemporaryDirectory(dir=work) as directory:
+    root = Path(directory)
+    entry, cfg = root / "entry.ets", root / "config.json"
+    cfg.write_text(json.dumps({"extends": str(base_config), "files": [entry.name]}))
+    args = [compiler, "--extension=ets", "--thread=0", f"--arktsconfig={cfg}", entry, f"--output={root / 'out.abc'}"]
+    for name in ("game", "game.board"):
+        (root / "left.d.ets").write_text(f"module {name}\nexport class Piece {{}}")
+        (root / "right.d.ets").write_text(f"module {name}\nexport class Board {{}}")
+        for a, b in [['import { Piece } from "./left"', 'import { Board } from "./right"'],
+                     ['import * as L from "./left"', 'import * as R from "./right"'],
+                     ['import module "./left"', 'import module "./right"']]:
+            for first, second in [(a, b), (b, a)]:
+                entry.write_text(f"module app\n{first}\n{second}")
+                errors = run(*args, error=f"same runtime name '{name}'")
+                assert "left.d.ets" in errors and "right.d.ets" in errors, errors
+                assert errors.count("error ") == 1, errors
+        entry.write_text("""module app
+import module "./left"
+import module "./left.d.ets"
+function main(): void { console.log(7) }
+""")
+        run(*args)
+        execute(root / "out.abc", expected="7")
+
+
 # Resolve the complete path before applying generic arguments. A selected
 # suffix cannot claim the privileges of an unqualified intrinsic.
 with tempfile.TemporaryDirectory(dir=work) as directory:
@@ -926,7 +1343,8 @@ function main(): void { console.log(render(), greet()); }
     run(*args, extra, error="Unexpected token")
     extra.write_text("module my.component")
     run(*args, extra, error="ESY1024116")
-    extra.write_text("module my; class component {}")
+    # Require both definitions. A search path alone does not compose them.
+    extra.write_text("module my; import { render } from my.component; class component {}")
     run(*args, extra, error="ESE0369")
     body = second.read_text()
     second.write_text(body + "export const missing: int;")

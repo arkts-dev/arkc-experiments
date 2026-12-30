@@ -20,6 +20,7 @@
 #include "ir/astNodeHelpers.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/ets/typeReference.h"
 #include "ir/expressions/identifier.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
@@ -32,7 +33,10 @@
 #include "public/public.h"
 #include "srcDump.h"
 #include "util/helpers.h"
+#include "varbinder/declaration.h"
+#include "varbinder/variable.h"
 
+#include <algorithm>
 #include <set>
 
 namespace ark::es2panda::ir {
@@ -324,6 +328,51 @@ std::string Declgen::DeclarationHeader(const parser::Program &program) const
     return ModuleHeader(program) + imports.Str();
 }
 
+// Only a directly imported module can supply this path. An alias
+// followed into another program must keep its local spelling instead.
+static const ImportDeclaration *ModuleImport(const Identifier *id)
+{
+    auto *binding = id->Variable();
+    if (binding == nullptr || binding->Declaration() == nullptr || !binding->Declaration()->IsModuleNamespaceDecl()) {
+        return nullptr;
+    }
+    auto *view = binding->Declaration()->AsModuleNamespaceDecl();
+    auto *base = view->Namespace();
+    if (base == nullptr && view->Target() == nullptr) {
+        return nullptr;  // A structural prefix has no dependency of its own.
+    }
+    auto *origin = base != nullptr ? base->Declaration()->Node() : view->Node();
+    if (!origin->IsImportDeclaration() || id->Program() == nullptr ||
+        id->Program()->ModuleRoot() != origin->Program()) {
+        return nullptr;
+    }
+    return origin->AsImportDeclaration();
+}
+
+void Declgen::Reference(SrcDumper *dumper, const Identifier *use)
+{
+    auto *parent = use->Parent();
+    if (parent != nullptr && parent->IsTypeReference()) {
+        auto *type = parent->AsTypeReference();
+        if (type->BaseName() != use) {
+            return;  // Only the first identifier is a lexical reference.
+        }
+        // A direct child import supplies its complete path, even if the
+        // parent module is also available to the implementation.
+        auto qualifiers = type->Qualifiers();
+        for (size_t i = qualifiers.Size(); i > 0; --i) {
+            if (auto *import = ModuleImport(qualifiers[i - 1])) {
+                referencedModules_.insert(import);
+                return;
+            }
+        }
+    } else if (auto *import = ModuleImport(use)) {
+        referencedModules_.insert(import);
+        return;
+    }
+    PushTask([this, dumper, key = std::string(use->Name())] { DumpNode(dumper, key); });
+}
+
 void Declgen::DumpNode(SrcDumper *dumper, const std::string &key)
 {
     referencedNames_.insert(key);
@@ -350,6 +399,18 @@ void Declgen::Run()
         taskQueue_.pop();
         task();
     }
+
+    // Sibling paths may have the same first identifier. Only a selected
+    // module or an explicit export of it belongs in the declaration header.
+    auto unused = [this](const ImportDeclaration *import) {
+        if (import->IsModuleImport()) {
+            return referencedModules_.count(import) == 0;
+        }
+        const auto &specs = import->Specifiers();
+        return specs.size() == 1 && specs[0]->IsImportNamespaceSpecifier() &&
+               referencedNames_.count(std::string(ImportBinding(specs[0])->Name())) == 0;
+    };
+    imports_.erase(std::remove_if(imports_.begin(), imports_.end(), unused), imports_.end());
 }
 
 }  // namespace ark::es2panda::ir

@@ -48,7 +48,7 @@ public:
 
     explicit Declgen(public_lib::Context *ctx) : ctx_ {ctx} {}
 
-    void DumpNode(SrcDumper *dumper, const std::string &key);
+    void Reference(SrcDumper *dumper, const Identifier *use);
 
     void Dump(SrcDumper *dumper, const checker::Type *type);
 
@@ -155,8 +155,10 @@ private:
     public_lib::Context *ctx_;
 
     /* "pre-dump": */
+    void DumpNode(SrcDumper *dumper, const std::string &key);
     std::vector<const ir::ImportDeclaration *> imports_;
     std::unordered_set<std::string> referencedNames_;
+    std::unordered_set<const ImportDeclaration *> referencedModules_;
 
     /* "post-dump": */
     Lock postDumpIndirectDepsPhaseLock_;
