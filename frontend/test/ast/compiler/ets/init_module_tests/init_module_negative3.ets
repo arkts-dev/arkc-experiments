@@ -15,6 +15,5 @@
 
 initModule)
 
-/* @@? 16:11 Error Syntax error ESY0228: Expected '('. */
-/* @@? 21:1 Error Syntax error ESY0227: Unexpected token 'end of file'. */
-/* @@? 21:1 Error Syntax error ESY0228: Expected ')'. */
+/* @@? 16:1 Error Semantic error ESE0143: Cannot resolve name 'initModule'. */
+/* @@? 16:11 Error Syntax error ESY0227: Unexpected token ')'. */

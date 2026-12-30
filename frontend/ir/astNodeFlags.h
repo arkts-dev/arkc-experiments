@@ -67,7 +67,6 @@ enum class ModifierFlags : uint32_t {
 
 enum class ScriptFunctionFlags : uint32_t {
     NONE = 0U,
-    GENERATOR = 1U << 0U,
     ASYNC = 1U << 1U,
     ARROW = 1U << 2U,
     EXPRESSION = 1U << 3U,

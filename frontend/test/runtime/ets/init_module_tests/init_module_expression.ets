@@ -19,7 +19,25 @@ function initModule(): int {
     return 7;
 }
 
+class Counter {
+    n: int = 0
+}
+
+function count(initModule: Counter) {
+    initModule.n++;
+}
+
+function increment(initModule: int): int {
+    initModule++;
+    return initModule;
+}
+
 function main() {
+    const counter = new Counter();
+    count(counter);
+    arktest.assertEQ(counter.n, 1);
+    arktest.assertEQ(increment(41), 42);
+    initModule().toString();
     let result = initModule();
     arktest.assertEQ(result, 7);
     arktest.assertEQ(initModule(), 7);

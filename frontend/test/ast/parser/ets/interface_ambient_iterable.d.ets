@@ -17,4 +17,4 @@ interface IterableInterface  {
   [Symbol.iterator]: Iterable
 }
 
-/* @@? 17:22 Error Semantic error ESE0170: Generic type 'Iterable<T>' requires type arguments. */
+/* @@? 17:20 Error Syntax error ESY0228: Expected '('. */

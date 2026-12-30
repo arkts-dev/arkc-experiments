@@ -45,7 +45,6 @@
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/expressions/updateExpression.h"
-#include "ir/expressions/yieldExpression.h"
 #include "ir/statements/annotationUsage.h"
 #include "ir/ts/tsAsExpression.h"
 #include "ir/ts/tsNonNullExpression.h"
@@ -244,11 +243,12 @@ ir::Expression *Parser::ParsePropertyDefinition(ExpressionParseFlags flags)
     }
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
-        if (ParsePropertyModifiers(flags, &propertyKind, &methodStatus)) {
+        if (ParsePropertyModifiers(flags, &propertyKind)) {
             return ParseShorthandProperty(&startPos);
         }
     } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-        ParseGeneratorPropertyModifier(flags, &methodStatus);
+        LogError(diagnostic::UNSUPPORTED_GENERATOR);
+        Lexer()->NextToken();
     }
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
@@ -452,11 +452,6 @@ ir::Expression *Parser::ParsePrimaryExpression(ExpressionParseFlags flags)
         }
         case lexer::TokenType::PUNCTUATOR_BACK_TICK: {
             return ParseTemplateLiteral();
-        }
-        case lexer::TokenType::KEYW_TYPE: {
-            LogError(diagnostic::MISPLACED_TYPE_ALIAS);
-            ParseTypeAliasDeclaration();  // Try to parse type alias and drop the result.
-            return AllocBrokenExpression(Lexer()->GetToken().Loc());
         }
         case lexer::TokenType::KEYW_FUNCTION: {
             LogError(diagnostic::UNSUPPORTED_FUNCTION_EXPRESSION);
@@ -955,16 +950,6 @@ ir::ArrayExpression *Parser::ParseArrayExpression(ExpressionParseFlags flags)
     return Parser::ParseArrayExpressionImpl(flags, false);
 }
 
-ir::Expression *Parser::ParsePotentialExpressionSequence(ir::Expression *expr, ExpressionParseFlags flags)
-{
-    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA &&
-        (flags & ExpressionParseFlags::ACCEPT_COMMA) != 0 && (flags & ExpressionParseFlags::IN_FOR) != 0U) {
-        return ParseSequenceExpression(expr, (flags & ExpressionParseFlags::ACCEPT_REST) != 0);
-    }
-
-    return expr;
-}
-
 bool Parser::ParsePotentialNonNullExpression(ir::Expression **expression, const lexer::SourcePosition startLoc)
 {
     if (expression == nullptr || Lexer()->GetToken().NewLine()) {
@@ -1034,12 +1019,6 @@ ir::Expression *Parser::ParseExpression(ExpressionParseFlags flags, lexer::Token
         annotations = ParseAnnotations(false);
     }
     const auto start = Lexer()->GetToken().Start();
-    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_YIELD &&
-        (flags & ExpressionParseFlags::DISALLOW_YIELD) == 0U) {
-        ir::YieldExpression *yieldExpr = ParseYieldExpression();
-
-        return ParsePotentialExpressionSequence(yieldExpr, flags);
-    }
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
         return ParseGenericLambdaOrTypeAssertion();
     }

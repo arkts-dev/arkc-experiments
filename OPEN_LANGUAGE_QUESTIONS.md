@@ -2230,6 +2230,14 @@ For example, `readonly x: int` declares a read-only field and
 `readonly[]` denotes a read-only empty tuple. Use `(readonly)[]` for an
 array whose element type is named `readonly`.
 
+The [keyword table](frontend/lexer/scripts/keywords.yaml) separates
+reserved words from contextual words. A contextual word can be used as
+a name unless the enclosing production selects its grammatical role.
+For example, `async get()` names a method, while `get size()` declares
+an accessor. The [module initialization statement](frontend/docs/lowering-phases.md)
+requires a standalone direct call. In `initModule().run()` the callee
+is resolved like any other function. `yield` is an ordinary identifier.
+
 An explicit [enum base](runtime/plugins/ets/doc/spec/11_enums.rst)
 must use `byte`, `short`, `int`, `long`, `float`, `double`, `number` or
 `string`. A named type such as `String` or `String.Item` cannot select

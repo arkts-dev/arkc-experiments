@@ -154,9 +154,6 @@ void Property::Dump(ir::SrcDumper *dumper) const
         if (method->IsAsyncFunc()) {
             dumper->Add("async ");
         }
-        if (method->IsGenerator()) {
-            dumper->Add("*");
-        }
         key_->Dump(dumper);
         method->Dump(dumper);
         return;

@@ -172,9 +172,9 @@ function main(): void {
 /* @@? 37:33 Error Syntax error ESY0227: Unexpected token 'rethrows'. */
 /* @@? 37:33 Error Semantic error ESE0143: Cannot resolve name 'rethrows'. */
 /* @@? 39:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 39:14 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 39:14 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 39:14 Error Syntax error ESY0112: Expected an identifier. */
+/* @@? 39:14 Error Syntax error ESY0316: The keyword 'undefined' cannot be used as an identifier. */
+/* @@? 39:24 Error Syntax error ESY0194: This parameter requires an explicit type. */
+/* @@? 39:24 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 39:24 Error Syntax error ESY0227: Unexpected token 'int'. */
 /* @@? 39:27 Error Syntax error ESY0227: Unexpected token ')'. */
 /* @@? 39:29 Error Syntax error ESY0227: Unexpected token '{'. */
@@ -183,7 +183,7 @@ function main(): void {
 /* @@? 41:6 Error Syntax error ESY0227: Unexpected token '123'. */
 /* @@? 41:10 Error Syntax error ESY0072: Invalid assignment target. */
 /* @@? 41:12 Error Syntax error ESY0227: Unexpected token 'int'. */
-/* @@? 43:6 Error Syntax error ESY0224: Expected an identifier, got 'null'. */
+/* @@? 43:6 Error Syntax error ESY0316: The keyword 'null' cannot be used as an identifier. */
 /* @@? 45:6 Error Syntax error ESY0316: The keyword 'this' cannot be used as an identifier. */
 /* @@? 47:7 Error Syntax error ESY0100: A 'const' declaration requires an initializer. */
 /* @@? 49:13 Error Syntax error ESY0194: This parameter requires an explicit type. */
@@ -215,34 +215,9 @@ function main(): void {
 /* @@? 93:3 Error Syntax error ESY0233: Expected a constructor, method, accessor or property. */
 /* @@? 103:14 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
 /* @@? 104:21 Error Semantic error ESE1320121: A rest parameter must have an array or tuple type. */
-/* @@? 115:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 115:26 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 115:26 Error Syntax error ESY0227: Unexpected token 'case'. */
-/* @@? 115:26 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 115:26 Error Syntax error ESY0112: Expected an identifier. */
-/* @@? 115:30 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 115:32 Error Syntax error ESY0227: Unexpected token 'U'. */
-/* @@? 115:32 Error Semantic error ESE0143: Cannot resolve name 'U'. */
-/* @@? 115:33 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 115:34 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 115:36 Error Syntax error ESY0227: Unexpected token 'T'. */
-/* @@? 115:36 Error Semantic error ESE0143: Cannot resolve name 'T'. */
-/* @@? 115:38 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 116:5 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
-/* @@? 119:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 119:26 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 119:26 Error Syntax error ESY0227: Unexpected token 'case'. */
-/* @@? 119:26 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 119:26 Error Syntax error ESY0112: Expected an identifier. */
-/* @@? 119:30 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 119:32 Error Syntax error ESY0227: Unexpected token 'U'. */
-/* @@? 119:32 Error Semantic error ESE0143: Cannot resolve name 'U'. */
-/* @@? 119:33 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 119:34 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 119:36 Error Syntax error ESY0227: Unexpected token 'T'. */
-/* @@? 119:36 Error Semantic error ESE0143: Cannot resolve name 'T'. */
-/* @@? 119:38 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 120:5 Error Syntax error ESY0163: Cannot use 'return' outside a function. */
+/* @@? 115:26 Error Syntax error ESY0316: The keyword 'case' cannot be used as an identifier. */
+/* @@? 119:1 Error Semantic error ESE0131: Another overload of 'foo' has the same runtime parameter types. */
+/* @@? 119:26 Error Syntax error ESY0316: The keyword 'case' cannot be used as an identifier. */
 /* @@? 123:5 Error Syntax error ESY0224: Expected an identifier, got ','. */
 /* @@? 123:6 Error Syntax error ESY0227: Unexpected token 'abc'. */
 /* @@? 123:6 Error Semantic error ESE0143: Cannot resolve name 'abc'. */

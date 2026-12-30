@@ -20,11 +20,5 @@ class A {
 function foo (partial: A) {}
 
 
-/* @@? 17:15 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 17:16 Error Syntax error ESY0112: Expected an identifier. */
-/* @@? 17:16 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 17:16 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 17:16 Error Syntax error ESY0227: Unexpected token 'break'. */
-/* @@? 17:21 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 17:23 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 18:1 Error Syntax error ESY0227: Unexpected token '}'. */
+/* @@? 17:16 Error Syntax error ESY0316: The keyword 'break' cannot be used as an identifier. */
+/* @@? 17:21 Error Syntax error ESY0194: This parameter requires an explicit type. */

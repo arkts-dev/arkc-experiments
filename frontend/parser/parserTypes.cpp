@@ -529,7 +529,7 @@ ir::TypeNode *Parser::ParseTypeAnnotation(TypeAnnotationParsingOptions *options)
     const auto startPos = Lexer()->GetToken().Start();
     if ((*options &
          (TypeAnnotationParsingOptions::DISALLOW_UNION | TypeAnnotationParsingOptions::ANNOTATION_NOT_ALLOW)) == 0 &&
-        Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_TYPEOF)) {
+        Lexer()->TryEatTokenType(lexer::TokenType::KEYW_TYPEOF)) {
         LogError(diagnostic::TYPEOF_IN_TYPE_ANNOTATION);
         return AllocBrokenType(Lexer()->GetToken().Loc());
     }

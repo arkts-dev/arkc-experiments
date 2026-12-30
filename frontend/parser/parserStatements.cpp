@@ -47,7 +47,6 @@
 #include "ir/expressions/typeofExpression.h"
 #include "ir/expressions/unaryExpression.h"
 #include "ir/expressions/updateExpression.h"
-#include "ir/expressions/yieldExpression.h"
 #include "ir/module/exportNamedDeclaration.h"
 #include "ir/module/exportSpecifier.h"
 #include "ir/module/importDeclaration.h"
@@ -237,29 +236,20 @@ ir::Statement *Parser::ParseTopLevelStatement()
     return result;
 }
 
-ir::Statement *Parser::ParseInitModuleStatement()
+ir::Statement *Parser::FinishInitModuleStatement(ir::ExpressionStatement *statement)
 {
-    auto start = Lexer()->GetToken().Start();
-    auto *callee = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-    callee->SetRange(Lexer()->GetToken().Loc());
-    Lexer()->NextToken();  // eat initModule
-    if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-        LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
-        return AllocBrokenStatement(start);
+    auto *call = statement->GetExpression()->AsCallExpression();
+    if (!call->Callee()->IsIdentifier() || call->IsOptional() || call->TypeParams() != nullptr) {
+        return statement;
     }
-
-    auto *call = ParseCallExpression(callee, false);
     const auto &args = call->Arguments();
     if (args.size() != 1 || !args.front()->IsStringLiteral() || call->TrailingLambda() != nullptr) {
-        LogError(diagnostic::INVALID_INIT_MODULE_ARGUMENT, {}, start);
+        LogError(diagnostic::INVALID_INIT_MODULE_ARGUMENT, {}, call->Start());
         return AllocBrokenStatement(call->Range());
     }
 
     auto *target = GetImportPathManager()->ResolveImport(GetProgram(), *args.front());
     ES2PANDA_ASSERT(target != nullptr || DiagnosticEngine().IsAnyError());
-    auto *statement = AllocNode<ir::ExpressionStatement>(call);
-    statement->SetRange(call->Range());
-    ConsumeSemicolon(statement);
     moduleInitializations_.push_back({statement, target});
     return statement;
 }
@@ -311,7 +301,7 @@ ir::Statement *Parser::ParseFunctionStatement(const StatementParsingFlags flags)
 {
     ES2PANDA_ASSERT((flags & StatementParsingFlags::GLOBAL) == 0);
     LogError(diagnostic::NESTED_FUNCTION_DECLARATION);
-    Parser::ParseFunctionStatementCommon(flags);  // Try to parse function body but skip result.
+    ParseFunctionDeclaration(false, ir::ModifierFlags::NONE);
     return AllocBrokenStatement(Lexer()->GetToken().Loc());
 }
 

@@ -46,13 +46,11 @@ public:
     NO_MOVE_SEMANTIC(CallExpression);
 
     explicit CallExpression(Expression *const callee, ArenaVector<Expression *> &&arguments,
-                            TSTypeParameterInstantiation *const typeParams, bool const optional,
-                            bool const trailingComma = false)
+                            TSTypeParameterInstantiation *const typeParams, bool const optional)
         : MaybeOptionalExpression(AstNodeType::CALL_EXPRESSION, optional),
           callee_(callee),
           typeParams_(typeParams),
-          arguments_(std::move(arguments)),
-          hasTrailingComma_(trailingComma)
+          arguments_(std::move(arguments))
     {
     }
 
@@ -104,11 +102,6 @@ public:
         arrowView_ = nullptr;
         factory_ = nullptr;
         uncheckedType_ = nullptr;
-    }
-
-    [[nodiscard]] bool HasTrailingComma() const noexcept
-    {
-        return hasTrailingComma_;
     }
 
     [[nodiscard]] checker::Signature const *Signature() noexcept
@@ -198,7 +191,6 @@ protected:
     // for trailing lambda feature in ets
     EPtr<ArrowFunctionExpression> trailingLambda_ {};
     EPtr<checker::Type> uncheckedType_ {};
-    bool hasTrailingComma_ {false};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 }  // namespace ark::es2panda::ir

@@ -17,7 +17,7 @@ function b()
 {
     
     /* @@ label */function c(a: int)
-/* @@ label1 */}
+}
 
 
 function main()
@@ -27,4 +27,3 @@ function main()
 
 
 /* @@@ label Error Syntax error ESY0135: A function declaration cannot be nested here. */
-/* @@@ label1 Error Syntax error ESY0230: Expected '{', got '}'. */

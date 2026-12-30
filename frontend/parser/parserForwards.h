@@ -66,7 +66,6 @@ class WithStatement;
 class MemberExpression;
 class MethodDefinition;
 class Property;
-class YieldExpression;
 class MetaProperty;
 class EmptyStatement;
 class DebuggerStatement;

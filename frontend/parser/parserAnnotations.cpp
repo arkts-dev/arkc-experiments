@@ -145,13 +145,13 @@ ir::AnnotationDeclaration *Parser::ParseAnnotationDeclaration(ir::ModifierFlags 
     return annotationDecl;
 }
 
-static bool IsMemberAccessModifiers(lexer::TokenType type)
+static bool IsMemberModifier(lexer::TokenType type)
 {
     return type == lexer::TokenType::KEYW_STATIC || type == lexer::TokenType::KEYW_ASYNC ||
            type == lexer::TokenType::KEYW_PUBLIC || type == lexer::TokenType::KEYW_PROTECTED ||
-           type == lexer::TokenType::KEYW_PRIVATE || type == lexer::TokenType::KEYW_READONLY ||
-           type == lexer::TokenType::KEYW_ABSTRACT || type == lexer::TokenType::KEYW_CONST ||
-           type == lexer::TokenType::KEYW_FINAL || type == lexer::TokenType::KEYW_NATIVE;
+           type == lexer::TokenType::KEYW_PRIVATE || type == lexer::TokenType::KEYW_ABSTRACT ||
+           type == lexer::TokenType::KEYW_CONST || type == lexer::TokenType::KEYW_FINAL ||
+           type == lexer::TokenType::KEYW_NATIVE;
 }
 
 ArenaVector<ir::AstNode *> Parser::ParseAnnotationProperties(ir::ModifierFlags memberModifiers)
@@ -167,11 +167,20 @@ ArenaVector<ir::AstNode *> Parser::ParseAnnotationProperties(ir::ModifierFlags m
             continue;
         }
         RejectDeclareModifier();
-        while (IsMemberAccessModifiers(Lexer()->GetToken().Type())) {
-            LogError(diagnostic::ANNOTATION_PROPERTY_ACCESS_MODIFIER, {}, Lexer()->GetToken().Start());
+        while (IsMemberModifier(Lexer()->GetToken().Type()) ||
+               StartsNamedDeclaration(lexer::TokenType::KEYW_READONLY)) {
+            LogError(diagnostic::ANNOTATION_PROPERTY_MODIFIER, {TokenToString(Lexer()->GetToken().KeywordType())},
+                     Lexer()->GetToken().Start());
             Lexer()->NextToken();
         }
 
+        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
+            auto start = Lexer()->GetToken().Start();
+            Lexer()->NextToken();
+            RejectBracketedMember(start);
+            Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COMMA);
+            continue;
+        }
         auto *fieldName = ExpectIdentifier();
         ES2PANDA_ASSERT(fieldName != nullptr);
         bool needTypeAnnotation = (memberModifiers & ir::ModifierFlags::ANNOTATION_USAGE) == 0U;

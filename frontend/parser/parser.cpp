@@ -267,7 +267,7 @@ void Parser::ParseModuleHeader()
         LogError(diagnostic::MODULE_PART_AS_ROOT, {header.name}, start);
     } else if (!header.name.empty()) {
         program->SetDeclaredModuleName(header.name);
-        if (!Lexer()->GetToken().NewLine() && Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_WITH)) {
+        if (!Lexer()->GetToken().NewLine() && Lexer()->TryEatContextualKeyword(lexer::TokenType::KEYW_WITH)) {
             ParseModuleParts();
         }
     }
@@ -504,15 +504,11 @@ bool Parser::CheckAccessorDeclaration(ir::ModifierFlags memberModifiers)
         return false;
     }
 
-    ir::ModifierFlags methodModifiersNotAccessorModifiers = ir::ModifierFlags::ASYNC;
-    if ((memberModifiers & methodModifiersNotAccessorModifiers) != 0) {
+    const auto next = PeekToken();
+    const bool isAccessor = next.Type() == lexer::TokenType::LITERAL_IDENT || next.IsKeyword();
+    if (isAccessor && (memberModifiers & ir::ModifierFlags::ASYNC) != 0) {
         LogError(diagnostic::ASYNC_ACCESSOR);
     }
-
-    auto pos = Lexer()->Save();
-    Lexer()->NextToken();
-    bool const isAccessor = Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT;
-    Lexer()->Rewind(pos);
     return isAccessor;
 }
 
@@ -520,7 +516,11 @@ ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties
                                     const lexer::SourcePosition &startLoc, bool isDefault)
 {
     if (CheckAccessorDeclaration(memberModifiers)) {
-        return ParseClassGetterSetterMethod(properties, memberModifiers, isDefault);
+        auto *method = ParseClassGetterSetterMethod(properties, memberModifiers, isDefault);
+        if (method->Id()->IsErrorPlaceHolder()) {
+            return AllocBrokenStatement(method->Range());
+        }
+        return method;
     }
 
     auto parseClassMethod = [&memberModifiers, isDefault, this](ir::Identifier *methodName) {
@@ -531,26 +531,34 @@ ir::AstNode *Parser::ParseInnerRest(const ArenaVector<ir::AstNode *> &properties
     };
 
     if (InAmbientContext()) {
-        if (auto *property = HandleAmbientDeclaration(memberModifiers, parseClassMethod); property != nullptr) {
+        if (auto *property = TryParseAmbientSignature(memberModifiers, isDefault); property != nullptr) {
             return property;
         }
     }
 
-    auto *memberName = TryParseIdentifier();
-    if (memberName == nullptr) {
-        auto tokenType = Lexer()->GetToken().Type();
-        if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_NEW) ||
-            Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-            LogError(diagnostic::UNSUPPORTED_OBJECT_TYPE_SIGNATURE,
-                     {tokenType == lexer::TokenType::KEYW_NEW ? "Constructor" : "Call"});
-            auto *ident = AllocNode<ir::Identifier>("dummy", Allocator());
-            parseClassMethod(ident);
-            return AllocBrokenStatement(Lexer()->GetToken().Loc());
-        }  // log error here
-        LogUnexpectedToken(Lexer()->GetToken());
-        const auto &rangeToken = Lexer()->GetToken().Loc();
+    auto const &token = Lexer()->GetToken();
+    auto const next = Lexer()->Lookahead();
+    ir::Identifier *memberName;
+    if (token.Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
+        memberName = ParseBracketedMemberName();
+        if (memberName->IsErrorPlaceHolder()) {
+            return AllocBrokenStatement(memberName->Range());
+        }
+    } else if (token.Type() == lexer::TokenType::LITERAL_IDENT || lexer::Token::IsBuiltinType(token.Type()) ||
+               (token.IsKeyword() && (next == lexer::LEX_CHAR_COLON ||
+                                      (next == lexer::LEX_CHAR_LEFT_PAREN && token.Type() != lexer::TokenType::KEYW_NEW)))) {
+        memberName = ExpectIdentifier();
+    } else if (token.Type() == lexer::TokenType::KEYW_NEW ||
+               token.Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
+        const bool construct = Lexer()->TryEatTokenType(lexer::TokenType::KEYW_NEW);
+        LogError(diagnostic::UNSUPPORTED_OBJECT_TYPE_SIGNATURE, {construct ? "Constructor" : "Call"});
+        parseClassMethod(AllocBrokenExpression(token.Loc()));
+        return AllocBrokenStatement(Lexer()->GetToken().Loc());
+    } else {
+        LogUnexpectedToken(token);
+        auto range = token.Loc();
         Lexer()->NextToken();
-        return AllocBrokenStatement(rangeToken);
+        return AllocBrokenStatement(range);
     }
     if (memberName->IsErrorPlaceHolder() && Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COLON &&
         Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
@@ -668,7 +676,7 @@ ir::TSTypeAliasDeclaration *Parser::ParseTypeAliasDeclaration()
 
     ExpectToken(lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
 
-    if (Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_NEW)) {
+    if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_NEW)) {
         LogError(diagnostic::UNSUPPORTED_CONSTRUCTOR_TYPE, {}, typeStart);
         typeAliasDecl->SetTsTypeAnnotation(AllocBrokenType(typeStart));
     }
@@ -947,7 +955,7 @@ ir::ImportDeclaration *Parser::ParseImportRequest(ArenaVector<ir::AstNode *> &&s
                                                   ir::ImportKinds kind)
 {
     const bool hasRequest =
-        kind == ir::ImportKinds::MODULE || Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_FROM);
+        kind == ir::ImportKinds::MODULE || Lexer()->TryEatContextualKeyword(lexer::TokenType::KEYW_FROM);
     if (!hasRequest) {
         LogError(diagnostic::EXPECTED_TOKEN, {"from"});
     }
@@ -1101,7 +1109,6 @@ bool Parser::ParseExportSpecifier(ExportSpecifiers &result)
 
     auto *name = ExpectIdentifier();
     ir::Identifier *alias = nullptr;
-    CheckModuleAsModifier();
     if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_AS)) {
         if ((GetContext().Status() & ParserStatus::IN_NAMESPACE) != 0) {
             LogError(diagnostic::NAMESPACE_EXPORT_ALIAS);
@@ -1144,7 +1151,7 @@ void Parser::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifiers, 
             if (token.Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
                 LogError(diagnostic::ASTERISK_IN_NAMED_IMPORT_OR_EXPORT);
                 Lexer()->NextToken();
-                if (Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_AS)) {
+                if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_AS)) {
                     Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT);
                 }
                 return false;
@@ -1256,7 +1263,7 @@ void Parser::ParseNamespaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, boo
         // The lexer already diagnosed an escaped keyword.
         if (token.Type() == lexer::TokenType::LITERAL_IDENT && token.Ident().Is("as")) {
             Lexer()->NextToken();
-        } else if (!Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_AS)) {
+        } else if (!Lexer()->TryEatTokenType(lexer::TokenType::KEYW_AS)) {
             LogError(diagnostic::TOKEN_MISMATCH, {"as", TokenToString(token.Type())});
             if (!isReExport) {
                 SkipInvalidImport();
@@ -1341,55 +1348,23 @@ void Parser::SkipInvalidImport()
     Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_SEMI_COLON);
 }
 
-void Parser::CheckModuleAsModifier()
+ir::AnnotatedExpression *Parser::ParseParameterName()
 {
-    if ((Lexer()->GetToken().Flags() & lexer::TokenFlags::HAS_ESCAPE) != 0U) {
-        LogError(diagnostic::ESCAPE_IN_AS_KEYWORD);
-    }
-}
-
-ir::AnnotatedExpression *Parser::GetAnnotatedExpressionFromParam()
-{
-    if (lexer::Token::IsBuiltinType(Lexer()->GetToken().Type())) {
-        return ExpectIdentifier();
-    }
-    ir::AnnotatedExpression *parameter = nullptr;
-
-    switch (Lexer()->GetToken().Type()) {
-        case lexer::TokenType::LITERAL_IDENT: {
-            parameter = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-            ES2PANDA_ASSERT(parameter != nullptr);
-
-            parameter->SetRange(Lexer()->GetToken().Loc());
-
-            break;
-        }
-
-        case lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD: {
-            const auto startLoc = Lexer()->GetToken().Start();
-            Lexer()->NextToken();
-
-            if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-                LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
-            }
-
-            auto *const restIdent = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
-            ES2PANDA_ASSERT(restIdent != nullptr);
-            restIdent->SetRange(Lexer()->GetToken().Loc());
-
-            parameter = AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, Allocator(), restIdent);
-            ES2PANDA_ASSERT(parameter != nullptr);
-            parameter->SetRange({startLoc, Lexer()->GetToken().End()});
-            break;
-        }
-
-        default: {
-            LogError(diagnostic::EXPECTED_IDENTIFIER);
-            return AllocBrokenExpression(Lexer()->GetToken().Loc());
-        }
+    auto start = Lexer()->GetToken().Start();
+    bool const rest = Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD);
+    const auto &token = Lexer()->GetToken();
+    if (!rest && token.Type() != lexer::TokenType::LITERAL_IDENT && !token.IsKeyword() &&
+        token.Type() != lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
+        LogError(diagnostic::EXPECTED_IDENTIFIER);
+        return AllocBrokenExpression(token.Loc());
     }
 
-    Lexer()->NextToken();
+    auto *name = ExpectIdentifier();
+    if (!rest) {
+        return name;
+    }
+    auto *parameter = AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, Allocator(), name);
+    parameter->SetRange({start, name->End()});
     return parameter;
 }
 
@@ -1478,8 +1453,10 @@ ir::Expression *Parser::ParseFunctionParameter()
         case lexer::TokenType::KEYW_PRIVATE:
         case lexer::TokenType::KEYW_PUBLIC:
         case lexer::TokenType::KEYW_PROTECTED:
-            LogError(diagnostic::PARAMETER_PROPERTY);
-            Lexer()->NextToken();
+            if (Lexer()->Lookahead() != lexer::LEX_CHAR_COLON) {
+                LogError(diagnostic::PARAMETER_PROPERTY);
+                Lexer()->NextToken();
+            }
             [[fallthrough]];
         default:
             break;
@@ -1493,7 +1470,7 @@ ir::Expression *Parser::ParseFunctionParameter()
         return ParseFunctionReceiver();
     }
 
-    auto *const paramIdent = GetAnnotatedExpressionFromParam();
+    auto *const paramIdent = ParseParameterName();
 
     bool isOptional = false;
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_QUESTION_MARK) {
@@ -1957,7 +1934,6 @@ ir::FunctionDeclaration *Parser::ParseFunctionDeclaration(bool canBeAnonymous, i
 
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_MULTIPLY)) {
         LogError(diagnostic::UNSUPPORTED_GENERATOR);
-        newStatus |= ParserStatus::GENERATOR_FUNCTION;
     }
 
     ir::Identifier *funcIdentNode = nullptr;

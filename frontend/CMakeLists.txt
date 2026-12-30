@@ -353,7 +353,6 @@ set(ES2PANDA_LIB_SRC
   ir/expressions/typeofExpression.cpp
   ir/expressions/unaryExpression.cpp
   ir/expressions/updateExpression.cpp
-  ir/expressions/yieldExpression.cpp
   ir/module/exportNamedDeclaration.cpp
   ir/module/exportSpecifier.cpp
   ir/module/importDeclaration.cpp

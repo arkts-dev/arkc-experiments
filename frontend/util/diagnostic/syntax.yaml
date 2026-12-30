@@ -17,10 +17,6 @@ syntax:
   id: 118
   message: "An abstract method cannot be 'async'."
 
-- name: ABSTRACT_WITHOUT_CLASS
-  id: 184
-  message: "Expected 'class' after 'abstract'."
-
 - name: AMBIENT_CLASS_MISSING_BODY
   id: 4
   message: "A class declaration in a declaration file requires a body."
@@ -65,9 +61,9 @@ syntax:
   id: 28
   message: "This declaration cannot have annotations."
 
-- name: ANNOTATION_PROPERTY_ACCESS_MODIFIER
+- name: ANNOTATION_PROPERTY_MODIFIER
   id: 24
-  message: "An annotation property cannot have an access modifier."
+  message: "An annotation property cannot have the '{}' modifier."
 
 - name: ARROW_IN_EXPRESSION
   id: 52
@@ -190,10 +186,6 @@ syntax:
   id: 191
   message: "A type parameter list cannot be empty."
 
-- name: ESCAPE_IN_AS_KEYWORD
-  id: 108
-  message: "The 'as' keyword cannot contain escape sequences."
-
 - name: ESCAPE_IN_KEYWORD
   id: 271
   message: "A keyword cannot contain escape sequences."
@@ -213,10 +205,6 @@ syntax:
 - name: EXPECTED_CLASS_MEMBER
   id: 233
   message: "Expected a constructor, method, accessor or property."
-
-- name: EXPECTED_FUNCTION_NAME
-  id: 147
-  message: "Expected a function name."
 
 - name: EXPECTED_HEXADECIMAL_DIGIT
   id: 248
@@ -475,14 +463,6 @@ syntax:
   id: 120
   message: "An access modifier must precede all other field or method modifiers."
 
-- name: MISPLACED_FUNCTION_DECLARATION
-  id: 198
-  message: "A function declaration is not allowed here in strict mode."
-
-- name: MISPLACED_GENERATOR_DECLARATION
-  id: 173
-  message: "A generator declaration is not allowed here."
-
 - name: MISPLACED_IMPORT
   id: 226
   message: "Imports must be at the top level, before other declarations, statements and directives."
@@ -490,10 +470,6 @@ syntax:
 - name: MISPLACED_NAMESPACE
   id: 134
   message: "A namespace must be declared at the top level or inside another namespace."
-
-- name: MISPLACED_TYPE_ALIAS
-  id: 129
-  message: "A type alias must be declared at the top level."
 
 - name: MISPLACED_TYPE_DECLARATION
   id: 40
@@ -647,10 +623,6 @@ syntax:
 - name: NESTING_LIMIT_EXCEEDED
   id: 305
   message: "Maximum nesting depth exceeded."
-
-- name: NEWLINE_AFTER_ASYNC
-  id: 197
-  message: "A line break cannot separate 'async' from the method name."
 
 - name: NEWLINE_AFTER_THROW
   id: 172
@@ -828,10 +800,6 @@ syntax:
   id: 212
   message: "A loop using an existing variable cannot add a type annotation."
 
-- name: UNEXPECTED_IDENTIFIER
-  id: 45
-  message: "Unexpected identifier."
-
 - name: UNEXPECTED_QUESTION_MARK
   id: 172384
   message: "Unexpected token '?'."
@@ -1008,10 +976,6 @@ syntax:
   id: 297
   message: "Use 'let' instead of 'var'."
 
-- name: UNSUPPORTED_WITH_STATEMENT
-  id: 161
-  message: "ArkTS does not support 'with' statements."
-
 - name: UNTERMINATED_BLOCK_COMMENT
   id: 245
   message: "Unterminated block comment."
@@ -1031,14 +995,6 @@ syntax:
 - name: WHITESPACE_AFTER_AT
   id: 125879
   message: "Whitespace is not allowed between '@' and the annotation name."
-
-- name: YIELD_IN_ARROW_PARAMETER
-  id: 66
-  message: "'yield' is not allowed in arrow function parameters."
-
-- name: YIELD_IN_GENERATOR_PARAMETER
-  id: 54
-  message: "'yield' is not allowed in generator parameters."
 
 graveyard:
 - 2

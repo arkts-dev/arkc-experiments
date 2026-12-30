@@ -29,23 +29,13 @@ class A {
     }
 }
 
-/* @@? 23:23 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 24:9 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 24:9 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 24:9 Error Syntax error ESY0227: Unexpected token 'let'. */
-/* @@? 24:9 Error Syntax error ESY0112: Expected an identifier. */
+/* @@? 20:9 Error Semantic error ESE0124: Expected 2 arguments, got 1. */
+/* @@? 24:9 Error Syntax error ESY0316: The keyword 'let' cannot be used as an identifier. */
+/* @@? 24:13 Error Syntax error ESY0194: This parameter requires an explicit type. */
+/* @@? 24:13 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 24:20 Error Syntax error ESY177354: ArkTS does not support inline object types. Declare a class or interface. */
 /* @@? 24:21 Error Syntax error ESY0227: Unexpected token '{'. */
 /* @@? 24:23 Error Syntax error ESY0121: Expected a field type annotation. */
 /* @@? 24:23 Error Syntax error ESY0227: Unexpected token '.'. */
 /* @@? 24:31 Error Syntax error ESY0121: Expected a field type annotation. */
-/* @@? 24:34 Error Syntax error ESY0227: Unexpected token '='. */
-/* @@? 24:36 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 24:38 Error Semantic error ESE0143: Cannot resolve name 'caches'. */
-/* @@? 25:21 Error Semantic error ESE44192: A spread argument requires a rest parameter. */
-/* @@? 26:31 Error Semantic error ESE0087: Property 'bar' does not exist on type 'A'. */
-/* @@? 27:5 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 27:7 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 28:9 Error Semantic error ESE0202: Cannot use 'this' in a static context. */
-/* @@? 30:1 Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@? 25:30 Error Semantic error ESE0143: Cannot resolve name 'tuple'. */
+/* @@? 28:18 Error Semantic error ESE0143: Cannot resolve name 'a'. */

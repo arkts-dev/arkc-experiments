@@ -16,8 +16,7 @@
 function main()
 {
     /* @@ label */function b()
-/* @@ label1 */}
+}
 
 
 /* @@@ label Error Syntax error ESY0135: A function declaration cannot be nested here. */
-/* @@@ label1 Error Syntax error ESY0230: Expected '{', got '}'. */

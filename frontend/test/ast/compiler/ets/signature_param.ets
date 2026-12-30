@@ -34,11 +34,9 @@ function foo3() {
 /* @@? 21:1 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 23:1 Error Syntax error ESY0040: Class declarations are not allowed here. */
 /* @@? 25:1 Error Syntax error ESY0135: A function declaration cannot be nested here. */
-/* @@? 25:15 Error Syntax error ESY0112: Expected an identifier. */
-/* @@? 25:15 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 25:15 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 25:15 Error Syntax error ESY0230: Expected '{', got 'let'. */
-/* @@? 25:19 Error Semantic error ESE0351: The name 'f' is already declared in this scope. */
+/* @@? 25:15 Error Syntax error ESY0316: The keyword 'let' cannot be used as an identifier. */
+/* @@? 25:19 Error Syntax error ESY0194: This parameter requires an explicit type. */
+/* @@? 25:19 Error Syntax error ESY0229: Expected ',' or ')'. */
 /* @@? 25:23 Error Semantic error ESE0143: Cannot resolve name 'x'. */
 /* @@? 25:26 Error Syntax error ESY0228: Expected ')'. */
 /* @@? 25:27 Error Syntax error ESY0228: Expected ')'. */

@@ -26,35 +26,7 @@ class A {
 	}
 }
 
-/* @@? 17:7 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 17:23 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 17:23 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 17:23 Error Syntax error ESY0112: Expected an identifier. */
-/* @@? 17:29 Error Syntax error ESY0227: Unexpected token ':'. */
-/* @@? 17:31 Error Syntax error ESY0295: 'number' is a predefined type and cannot be used as an identifier. */
-/* @@? 17:37 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 17:39 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 18:3 Error Syntax error ESY0227: Unexpected token 'while'. */
-/* @@? 18:8 Error Syntax error ESY103145: Call signatures are not supported in object types. */
-/* @@? 18:9 Error Syntax error ESY0112: Expected an identifier. */
-/* @@? 18:9 Error Syntax error ESY0227: Unexpected token 'true'. */
-/* @@? 18:9 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 18:9 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 18:13 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 18:15 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 19:4 Error Syntax error ESY0227: Unexpected token 'if'. */
-/* @@? 19:6 Error Syntax error ESY103145: Call signatures are not supported in object types. */
-/* @@? 19:7 Error Syntax error ESY0194: This parameter requires an explicit type. */
-/* @@? 19:7 Error Syntax error ESY0229: Expected ',' or ')'. */
-/* @@? 19:7 Error Syntax error ESY0227: Unexpected token 'false'. */
-/* @@? 19:7 Error Syntax error ESY0112: Expected an identifier. */
-/* @@? 19:12 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 19:14 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 20:5 Error Syntax error ESY0227: Unexpected token 'break'. */
-/* @@? 21:6 Error Syntax error ESY0227: Unexpected token 'else'. */
-/* @@? 21:11 Error Syntax error ESY0227: Unexpected token '{'. */
-/* @@? 23:5 Error Semantic error ESE0202: Cannot use 'this' in a static context. */
+/* @@? 17:23 Error Syntax error ESY0316: The keyword 'final' cannot be used as an identifier. */
+/* @@? 19:14 Warning Warning W0026: Unreachable statement. */
+/* @@? 23:10 Error Semantic error ESE0087: Property 'func' does not exist on type 'A'. */
 /* @@? 23:21 Error Syntax error ESY0227: Unexpected token 'final'. */
-/* @@? 25:3 Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@? 26:2 Error Syntax error ESY0227: Unexpected token '}'. */
-/* @@? 27:1 Error Syntax error ESY0227: Unexpected token '}'. */

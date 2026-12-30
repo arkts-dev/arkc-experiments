@@ -890,6 +890,25 @@ def check_keyword_roles(root):
         output = compile_source(root / "escaped.ets", f"class {escaped} {{}}")
         assert codes(output) == ["ESY0271"], (word, output)
 
+    # A bad name must not hide the next declaration or create errors about missing bodies.
+    for source in ("function f(class: int) {}", "function f(...false: FixedArray<int>) {}",
+                   "class C { if: int = 0 }", "interface C { override: int }",
+                   "class C { class(): int { return 1 } }"):
+        output = compile_source(root / "bad_name.ets", source + "\nlet v: Missing = 1")
+        assert codes(output) == ["ESY0316", "ESE0371"], (source, output)
+
+    for members in ("enum: int; await: int", "get enum(): int; get await(): int"):
+        output = compile_source(root / "bad_members.ets", f"interface I {{ {members} }}")
+        assert codes(output) == ["ESY0316", "ESY0316"], (members, output)
+
+    for keyword, tail, expected in (("declare", " class C {}", "ESY0104"),
+                                    ("readonly", " value: int = 0 }", "ESY0024")):
+        prefix = "@interface Marker { " if keyword == "readonly" else ""
+        for spelling in (keyword, f"\\u{ord(keyword[0]):04x}{keyword[1:]}"):
+            source = prefix + spelling + tail
+            output = compile_source(root / "modifier.ets", source)
+            assert codes(output) == [expected], (source, output)
+
     for word in ("Any", "FixedArray", "ValueArray", "Awaited", "ReturnType", "NonNullable"):
         reference = word if word == "Any" else f"{word}<int>"
         cases = (
@@ -928,6 +947,12 @@ def check_parser_recovery(root):
         ("class C { static constructor() {} }", "ESY0201"),
         ("let x = 's' as const", "ESY0311"),
         ("type Bad = Awaited<1 ? number : string>", "ESY0138"),
+        ("interface I { foo(): int }\nlet x: I = { *foo(): int { return 1 } }", "ESY0314"),
+        ("class [Symbol.iterator] {}", "ESY0224"),
+        ("class C { [Symbol.iterator]: int = 0 }", "ESY0228"),
+        ("interface I { [Symbol.iterator]: int }", "ESY0228"),
+        ("function f([Symbol.iterator]: int) {}", "ESY0224"),
+        ("interface I { new(): I; foo(): int }", "ESY81515"),
         ("type FixedArray = string<int>", "ESE0169"),
         ("class {}", "ESY0122"),
         ("interface {}", "ESY0122"),
@@ -938,7 +963,7 @@ def check_parser_recovery(root):
         ("@interface Mark { [1, [2, 3], 4] }", "ESY97170"),
         ("class C { ['name']: int = 0 }", "ESY97170"),
         ("class C { [Symbol.other](): int { return 1 } }", "ESY97170"),
-        ("interface null {}", "ESY0224"),
+        ("interface null {}", "ESY0316"),
     ]
     for index, (source, error) in enumerate(cases):
         path = root / f"grammar{index}.ets"

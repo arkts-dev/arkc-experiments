@@ -656,8 +656,7 @@ std::vector<CheckedOperations::StoredValue> CheckedOperations::ReachingValues(
 ir::CallExpression const *DirectSynchronousCall(ir::ScriptFunction const *function)
 {
     auto *arrow = function->Parent();
-    if (arrow == nullptr || !arrow->IsArrowFunctionExpression() || function->IsDeclaredAsync() ||
-        function->IsGenerator()) {
+    if (arrow == nullptr || !arrow->IsArrowFunctionExpression() || function->IsDeclaredAsync()) {
         return nullptr;
     }
     auto *call = arrow->Parent();

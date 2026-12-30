@@ -119,11 +119,6 @@ public:
         return (Flags() & ir::ScriptFunctionFlags::ENTRY_POINT) != 0;
     }
 
-    [[nodiscard]] bool IsGenerator() const noexcept
-    {
-        return (Flags() & ir::ScriptFunctionFlags::GENERATOR) != 0;
-    }
-
     [[nodiscard]] bool IsAsyncFunc() const noexcept
     {
         return (Flags() & ir::ScriptFunctionFlags::ASYNC) != 0;

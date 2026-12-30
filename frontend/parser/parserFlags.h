@@ -48,7 +48,6 @@ enum class ExpressionParseFlags : uint32_t {
     ACCEPT_REST = 1U << 1U,
     EXP_DISALLOW_AS = 1U << 2U,
     DISALLOW_ASSIGNMENT = 1U << 3U,
-    DISALLOW_YIELD = 1U << 4U,
     STOP_AT_IN = 1U << 5U,
     MUST_BE_PATTERN = 1U << 6U,
     POTENTIALLY_IN_PATTERN = 1U << 7U,
@@ -62,10 +61,6 @@ enum class StatementParsingFlags : uint32_t {
     NONE = 0U,
     ALLOW_LEXICAL = 1U << 0U,
     GLOBAL = 1U << 1U,
-    IF_ELSE = 1U << 2U,
-    LABELLED = 1U << 3U,
-
-    STMT_LEXICAL_SCOPE_NEEDED = IF_ELSE | LABELLED,
     STMT_GLOBAL_LEXICAL = GLOBAL | ALLOW_LEXICAL,
 };
 

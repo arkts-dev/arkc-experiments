@@ -19,7 +19,7 @@ function foo(...^number: int[]): int {
 
 
 /* @@? 16:10 Error Semantic error ESE0017: A concrete function or method requires a body. */
-/* @@? 16:17 Error Syntax error ESY0112: Expected an identifier. */
+/* @@? 16:17 Error Syntax error ESY0224: Expected an identifier, got '^'. */
 /* @@? 16:18 Error Syntax error ESY0194: This parameter requires an explicit type. */
 /* @@? 16:18 Error Syntax error ESY0067: A rest element must come last. */
 /* @@? 16:31 Error Syntax error ESY0227: Unexpected token ')'. */

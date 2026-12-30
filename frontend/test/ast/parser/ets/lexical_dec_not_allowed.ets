@@ -17,5 +17,4 @@ while(true) function a (){};
 
 
 /* @@? 16:13 Error Syntax error ESY0135: A function declaration cannot be nested here. */
-/* @@? 16:13 Error Syntax error ESY0175: A lexical declaration in this position requires a block. */
 /* @@? 16:28 Error Syntax error ESY0300: Expected a loop body for 'while'. */

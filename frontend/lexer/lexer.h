@@ -165,7 +165,7 @@ public:
         return false;
     }
 
-    bool TryEatTokenFromKeywordType(lexer::TokenType type)
+    bool TryEatContextualKeyword(lexer::TokenType type)
     {
         if (GetToken().KeywordType() == type) {
             NextToken();
@@ -178,16 +178,6 @@ public:
     ModuleHeader ScanModuleHeader();
     bool IsStaticDirective() const;
     std::string ScanModuleName(SourcePosition *end = nullptr);
-
-    std::optional<Token> TryEatTokenKeyword(lexer::TokenType type)
-    {
-        auto token = GetToken();
-        if (token.KeywordType() == type) {
-            NextToken();
-            return token;
-        }
-        return std::nullopt;
-    }
 
     LexerPosition Save() const
     {

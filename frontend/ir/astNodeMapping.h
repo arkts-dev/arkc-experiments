@@ -173,7 +173,6 @@
     _(VARIABLE_DECLARATION, VariableDeclaration)                                   \
     _(VARIABLE_DECLARATOR, VariableDeclarator)                                     \
     _(WHILE_STATEMENT, WhileStatement)                                             \
-    _(YIELD_EXPRESSION, YieldExpression)                                           \
     _(OPAQUE_TYPE_NODE, OpaqueTypeNode)                                            \
     _(BLOCK_EXPRESSION, BlockExpression)                                           \
     _(BROKEN_TYPE_NODE, BrokenTypeNode)                                            \

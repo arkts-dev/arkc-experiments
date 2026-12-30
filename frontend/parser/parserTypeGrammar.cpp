@@ -30,7 +30,6 @@
 #include "ir/expressions/literals/stringLiteral.h"
 #include "ir/expressions/objectExpression.h"
 #include "ir/expressions/sequenceExpression.h"
-#include "ir/expressions/yieldExpression.h"
 #include "ir/statement.h"
 #include "ir/statements/variableDeclarator.h"
 #include "ir/ts/tsClassImplements.h"
@@ -75,7 +74,7 @@ bool Parser::StartsNamedDeclaration(lexer::TokenType introducer)
            (next.IsKeyword() && next.Type() != lexer::TokenType::KEYW_AS && !lexer::Token::IsBinaryToken(next.Type()));
 }
 
-ir::Statement *Parser::ParsePotentialExpressionStatement(StatementParsingFlags flags)
+ir::Statement *Parser::ParsePotentialExpressionStatement()
 {
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT);
 
@@ -87,19 +86,6 @@ ir::Statement *Parser::ParsePotentialExpressionStatement(StatementParsingFlags f
             }
             break;
         }
-        case lexer::TokenType::KEYW_ABSTRACT: {
-            Lexer()->NextToken();  // eat abstract keyword
-
-            if (Lexer()->GetToken().Type() != lexer::TokenType::KEYW_CLASS) {
-                LogError(diagnostic::ABSTRACT_WITHOUT_CLASS);
-                if (Lexer()->GetToken().IsKeyword()) {
-                    return ParseExpressionStatement(flags);
-                }
-                Lexer()->GetToken().SetTokenType(lexer::TokenType::KEYW_CLASS);
-            }
-
-            return ParseClassStatement(flags, ir::ClassDefinitionModifiers::NONE, ir::ModifierFlags::ABSTRACT);
-        }
         case lexer::TokenType::KEYW_NAMESPACE: {
             if (InAmbientContext() || StartsNamedDeclaration(lexer::TokenType::KEYW_NAMESPACE)) {
                 return ParseNamespace(ir::ModifierFlags::NONE);
@@ -110,7 +96,7 @@ ir::Statement *Parser::ParsePotentialExpressionStatement(StatementParsingFlags f
             break;
         }
     }
-    return ParseExpressionStatement(flags);
+    return ParseExpressionStatement();
 }
 
 ir::TSTypeAssertion *Parser::ParseTypeAssertion()
@@ -313,11 +299,6 @@ ArenaVector<ir::AstNode *> Parser::ParseTypeLiteralOrInterface()
     }
 
     Lexer()->NextToken();  // eat '{'
-
-    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_OVERRIDE) {
-        LogError(diagnostic::OVERRIDE_IN_INTERFACE);
-        Lexer()->NextToken();  // eat 'override'
-    }
 
     auto members = ParseTypeLiteralOrInterfaceBody();
 
@@ -550,10 +531,6 @@ void Parser::ConvertThisKeywordToIdentIfNecessary()
 
 ParserStatus Parser::ValidateArrowParameterAssignment(ir::AssignmentExpression *assignmentExpr)
 {
-    if (assignmentExpr->Right()->IsYieldExpression()) {
-        LogError(diagnostic::YIELD_IN_ARROW_PARAMETER);
-    }
-
     if (assignmentExpr->Right()->IsAwaitExpression()) {
         LogError(diagnostic::AWAIT_IN_ARROW_PARAMETER);
     }

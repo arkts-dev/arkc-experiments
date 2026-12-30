@@ -126,9 +126,7 @@ public:
         return (flags_ & TokenFlags::NEW_LINE) != 0;
     }
 
-    bool IsAsyncModifier() const;
     bool IsForInOf() const;
-    bool IsDeclareModifier() const;
     bool IsUpdate() const;
     bool IsUnary() const;
     [[nodiscard]] bool IsLiteral() const noexcept;

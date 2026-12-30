@@ -30,7 +30,6 @@ enum class ParserStatus : uint64_t {
 
     FUNCTION = 1U << 1U,
     ARROW_FUNCTION = 1U << 2U,
-    GENERATOR_FUNCTION = 1U << 3U,
     ASYNC_FUNCTION = 1U << 4U,
     CONSTRUCTOR_FUNCTION = 1U << 5U,
     FUNCTION_PARAM = 1U << 6U,
@@ -124,11 +123,6 @@ public:
     [[nodiscard]] bool AllowReceiver() const noexcept
     {
         return (status_ & ParserStatus::ALLOW_RECEIVER) != 0;
-    }
-
-    [[nodiscard]] bool IsGenerator() const noexcept
-    {
-        return (status_ & ParserStatus::GENERATOR_FUNCTION) != 0;
     }
 
     [[nodiscard]] bool IsFunctionOrParam() const noexcept

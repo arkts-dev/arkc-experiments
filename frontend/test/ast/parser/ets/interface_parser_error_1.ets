@@ -49,10 +49,8 @@ function mdin() {    let a = new A();
 /* @@? 28:5 Error Syntax error ESY0316: The keyword 'constructor' cannot be used as an identifier. */
 /* @@? 29:18 Error Syntax error ESY0112: Expected an identifier. */
 /* @@? 31:2 Error Syntax error ESY0227: Unexpected token '*'. */
-/* @@? 59:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
+/* @@? 57:1 Error Syntax error ESY0230: Expected '}', got 'end of file'. */
 /* @@? 28:5 Error Syntax error ESY125879: Whitespace is not allowed between '@' and the annotation name. */
 /* @@? 28:5 Error Syntax error ESY0329: Invalid annotation name. */
-/* @@? 28:16 Error Syntax error ESY0028: This declaration cannot have annotations. */
-/* @@? 28:17 Error Syntax error ESY0227: Unexpected token ')'. */
-/* @@? 28:19 Error Syntax error ESY0228: Expected ')'. */
-/* @@? 32:1 Error Syntax error ESY0227: Unexpected token 'function'. */
+/* @@? 28:19 Error Syntax error ESY0028: This declaration cannot have annotations. */
+/* @@? 32:1 Error Syntax error ESY0135: A function declaration cannot be nested here. */

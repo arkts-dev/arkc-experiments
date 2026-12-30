@@ -97,4 +97,3 @@ contextual:
   - { name: 'type', token: KEYW_TYPE }
   - { name: 'var', token: KEYW_VAR }
   - { name: 'with', token: KEYW_WITH }
-  - { name: 'yield', token: KEYW_YIELD }

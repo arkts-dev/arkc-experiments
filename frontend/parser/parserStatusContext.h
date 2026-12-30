@@ -97,10 +97,6 @@ class FunctionContext : public SavedParserContext {
 public:
     explicit FunctionContext(Parser *parser, ParserStatus newStatus) : SavedParserContext(parser, newStatus)
     {
-        if ((newStatus & ParserStatus::GENERATOR_FUNCTION) != 0) {
-            flags_ |= ir::ScriptFunctionFlags::GENERATOR;
-        }
-
         if ((newStatus & ParserStatus::ASYNC_FUNCTION) != 0) {
             flags_ |= ir::ScriptFunctionFlags::ASYNC;
         }

@@ -259,7 +259,7 @@ void ScriptFunction::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", "ScriptFunction"},
                  {"id", AstDumper::Nullish(Id())},
-                 {"generator", IsGenerator()},
+                 {"generator", false},
                  {"async", IsAsyncFunc()},
                  {"expression", ((Flags() & ir::ScriptFunctionFlags::EXPRESSION) != 0)},
                  {"params", Params()},

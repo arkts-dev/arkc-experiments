@@ -32,12 +32,12 @@ sources and prepares declarations in each module and namespace. A named
 default export refers to its existing binding. A default expression
 becomes a constant initialized at the position of the export.
 
-The bundled specification describes `initModule` as a standard library
-function. The parser recognizes the explicit statement with one string
-literal, resolves its locator relative to the source file and records
-the target. `InitModuleLowering` uses that target after parsing its
-header. Calls in expression position, such as `let x = initModule()`,
-follow ordinary lookup.
+A standalone `initModule("./dependency")` statement names a dependency
+before binding. The parser resolves its locator relative to the containing
+source file. `InitModuleLowering` uses that target after parsing the
+dependency's header. Other expressions use ordinary lookup, including
+`let x = initModule()`, `initModule().run()` and `initModule.n++`.
+The bundled specification still describes a library function.
 
 For example, the variable in `let count = next()` becomes a field on the
 module's global class. The call stays in the module initializer, ordered
